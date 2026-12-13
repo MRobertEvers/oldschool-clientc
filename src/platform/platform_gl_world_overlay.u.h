@@ -17,15 +17,21 @@
  *   (D3D9's texture factor 0x38), then where nothing does, at full alpha.
  *
  * Included (a unity part, not a translation unit) by each lane after its GL
- * headers, as platform_gl_world_hold.u.h is. The lane owns one struct
+ * headers, as platform_gl_world_hold.u.h is. A lane on OpenGL ES 2 / WebGL 1
+ * defines PLATFORM_GL_WORLD_OVERLAY_ES2 first: GLSL ES 1.00 (attribute,
+ * varying, gl_FragColor) and no vertex array object -- the attributes are
+ * pointed at the overlay's buffer on every draw, the four that lane keeps
+ * enabled for its whole context (0..3) included, so none is left reading
+ * past the end of another buffer. The lane owns one struct
  * PlatformGLWorldOverlay and calls draw inside its world pass (its viewport
  * and depth target still bound) with its view and projection matrices.
  *
  * Draw leaves: depth test ON, depth write OFF, depth func LEQUAL, blend ON
  * (SRC_ALPHA, ONE_MINUS_SRC_ALPHA; ONE, ONE_MINUS_SRC_ALPHA), cull OFF,
- * polygon offset OFF, program 0, vertex array 0, array buffer 0. A lane with
- * a state cache sets the first four through it before the call and forgets
- * the last three after it.
+ * polygon offset OFF, program 0, vertex array 0, array buffer 0 (ES2: the
+ * attribute pointers 0..3 on the overlay's buffer). A lane with a state cache
+ * sets the first four through it before the call and forgets the rest after
+ * it.
  */
 #ifndef PLATFORM_GL_WORLD_OVERLAY_U_H
 #define PLATFORM_GL_WORLD_OVERLAY_U_H
@@ -47,12 +53,22 @@ enum
 
 /* The colour arrives as the vertex's ARGB word read as four normalized
  * bytes, which on a little-endian host (x86, arm, wasm) are B, G, R, A. */
+#if defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
+static const char* const platform_gl_world_overlay_vs_stage = "#define ATTR attribute\n#define VARY varying\n";
+static const char* const platform_gl_world_overlay_fs_stage =
+    "precision mediump float;\n#define VARY varying\n#define FRAG_COLOR gl_FragColor\n";
+#else
+static const char* const platform_gl_world_overlay_vs_stage = "#define ATTR in\n#define VARY out\n";
+static const char* const platform_gl_world_overlay_fs_stage =
+    "precision mediump float;\n#define VARY in\nout vec4 frag_color;\n#define FRAG_COLOR frag_color\n";
+#endif
+
 static const char* const platform_gl_world_overlay_vs =
-    "in vec3 a_pos;\n"
-    "in vec4 a_color;\n"
+    "ATTR vec3 a_pos;\n"
+    "ATTR vec4 a_color;\n"
     "uniform mat4 u_matrix;\n"
     "uniform float u_alpha;\n"
-    "out vec4 v_color;\n"
+    "VARY vec4 v_color;\n"
     "void main() {\n"
     "    gl_Position = u_matrix * vec4(a_pos, 1.0);\n"
     "    gl_Position.z -= 0.00004 * gl_Position.w;\n"
@@ -60,11 +76,9 @@ static const char* const platform_gl_world_overlay_vs =
     "}\n";
 
 static const char* const platform_gl_world_overlay_fs =
-    "precision mediump float;\n"
-    "in vec4 v_color;\n"
-    "out vec4 fragColor;\n"
+    "VARY vec4 v_color;\n"
     "void main() {\n"
-    "    fragColor = v_color;\n"
+    "    FRAG_COLOR = v_color;\n"
     "}\n";
 
 static inline void
@@ -73,8 +87,10 @@ platform_gl_world_overlay_release(struct PlatformGLWorldOverlay* overlay)
     assert(overlay);
     if( overlay->program )
         glDeleteProgram(overlay->program);
+#if !defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
     if( overlay->vao )
         glDeleteVertexArrays(1, &overlay->vao);
+#endif
     if( overlay->vbo )
         glDeleteBuffers(1, &overlay->vbo);
     overlay->program = 0u;
@@ -89,12 +105,14 @@ platform_gl_world_overlay_shader(
     const char* preamble,
     const char* body)
 {
-    const char* sources[2] = { preamble, body };
+    const char* sources[3] = { preamble,
+        type == GL_VERTEX_SHADER ? platform_gl_world_overlay_vs_stage : platform_gl_world_overlay_fs_stage,
+        body };
     GLuint shader = glCreateShader(type);
     GLint ok = 0;
     if( shader == 0u )
         return 0u;
-    glShaderSource(shader, 2, sources, NULL);
+    glShaderSource(shader, 3, sources, NULL);
     glCompileShader(shader);
     glGetShaderiv(shader, GL_COMPILE_STATUS, &ok);
     if( !ok )
@@ -157,10 +175,31 @@ platform_gl_world_overlay_ensure(
     overlay->u_matrix = glGetUniformLocation(overlay->program, "u_matrix");
     overlay->u_alpha = glGetUniformLocation(overlay->program, "u_alpha");
 
-    glGenVertexArrays(1, &overlay->vao);
-    assert(overlay->vao);
     glGenBuffers(1, &overlay->vbo);
     assert(overlay->vbo);
+#if defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
+    return true;
+}
+
+/* No vertex array object: the pointers go on with every draw. */
+static inline void
+platform_gl_world_overlay_attribs(struct PlatformGLWorldOverlay* overlay)
+{
+    GLsizei const stride = (GLsizei)sizeof(struct ToriRS_WorldOverlayVertex);
+    void const* const color = (const void*)offsetof(struct ToriRS_WorldOverlayVertex, argb);
+    glBindBuffer(GL_ARRAY_BUFFER, overlay->vbo);
+    glEnableVertexAttribArray(PLATFORM_GL_WORLD_OVERLAY_ATTRIB_POS);
+    glVertexAttribPointer(PLATFORM_GL_WORLD_OVERLAY_ATTRIB_POS, 3, GL_FLOAT, GL_FALSE, stride,
+        (const void*)offsetof(struct ToriRS_WorldOverlayVertex, x));
+    glEnableVertexAttribArray(PLATFORM_GL_WORLD_OVERLAY_ATTRIB_COLOR);
+    glVertexAttribPointer(PLATFORM_GL_WORLD_OVERLAY_ATTRIB_COLOR, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, color);
+    /* The lane's other always-enabled slots, unused here, into this buffer. */
+    glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, color);
+    glVertexAttribPointer(3, 4, GL_UNSIGNED_BYTE, GL_TRUE, stride, color);
+}
+#else
+    glGenVertexArrays(1, &overlay->vao);
+    assert(overlay->vao);
     glBindVertexArray(overlay->vao);
     glBindBuffer(GL_ARRAY_BUFFER, overlay->vbo);
     glEnableVertexAttribArray(PLATFORM_GL_WORLD_OVERLAY_ATTRIB_POS);
@@ -181,6 +220,7 @@ platform_gl_world_overlay_ensure(
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     return true;
 }
+#endif
 
 /*
  * Draw `end`'s overlay. `preamble` is the lane's shader version line(s)
@@ -221,14 +261,21 @@ platform_gl_world_overlay_draw(
     glUseProgram(overlay->program);
     glUniformMatrix4fv(overlay->u_matrix, 1, GL_FALSE, matrix);
     glUniform1f(overlay->u_alpha, 1.0f);
+#if defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
+    glBindBuffer(GL_ARRAY_BUFFER, overlay->vbo);
+#else
     glBindVertexArray(overlay->vao);
     glBindBuffer(GL_ARRAY_BUFFER, overlay->vbo);
+#endif
     /* A fresh store each frame: the driver orphans the last one rather than
      * waiting for the GPU to finish reading it. */
     glBufferData(GL_ARRAY_BUFFER,
         (GLsizeiptr)((size_t)end->overlay_vertex_count * sizeof(end->overlay[0])),
         end->overlay,
         GL_STREAM_DRAW);
+#if defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
+    platform_gl_world_overlay_attribs(overlay);
+#endif
 
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
@@ -254,7 +301,9 @@ platform_gl_world_overlay_draw(
 
     glPolygonOffset(0.0f, 0.0f);
     glDisable(GL_POLYGON_OFFSET_FILL);
+#if !defined(PLATFORM_GL_WORLD_OVERLAY_ES2)
     glBindVertexArray(0);
+#endif
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glUseProgram(0);
 }
