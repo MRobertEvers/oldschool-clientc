@@ -221,6 +221,37 @@ test_every_kind_has_its_flag(void)
             "every kind names a flag");
 }
 
+/* The App fills the world overlay only for a renderer that says it draws
+ * it: exactly the three platform defaults, every other kind gets the 2D
+ * overlay. */
+static void
+test_world_overlay_is_the_depth_defaults(void)
+{
+    int drawn = 0;
+    TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_D3D9_DEPTH), "D3D9 z-buffer draws it");
+    TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_OPENGL3_DEPTH), "OpenGL 3 z-buffer draws it");
+    TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_WEBGL2_DEPTH), "WebGL 2 z-buffer draws it");
+    TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_WEBGL1_DEPTH),
+        "WebGL 1 z-buffer (the fallback) does not: the 2D overlay");
+    TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_SOFTWARE_DEPTH), "Soft3D z-buffer does not");
+    TEST_ASSERT(!ToriRS_RendererKindDrawsWorldOverlay(TORIRS_RENDERER_KIND_D3D9), "a painter does not");
+    for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
+        drawn += ToriRS_RendererKindDrawsWorldOverlay((enum ToriRS_RendererKind)kind) ? 1 : 0;
+    TEST_ASSERT(drawn == 3, "no other kind draws it");
+    /* Each lane's default draws it, so the editor looks the same on all three. */
+    {
+        struct ToriRS_RendererLaunchAsk ask = lane_ask(TORIRS_RENDERER_LANE_WEB, WEB_BUILT);
+        TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(ToriRS_RendererLaunchDefault(&ask)),
+            "the web's default draws it");
+        ask = lane_ask(TORIRS_RENDERER_LANE_DESKTOP, DESKTOP_BUILT);
+        TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(ToriRS_RendererLaunchDefault(&ask)),
+            "macOS / Linux's default draws it");
+        ask = lane_ask(TORIRS_RENDERER_LANE_WINDOWS, WINDOWS_BUILT);
+        TEST_ASSERT(ToriRS_RendererKindDrawsWorldOverlay(ToriRS_RendererLaunchDefault(&ask)),
+            "Windows' default draws it");
+    }
+}
+
 static void
 test_fallback_chain_es3_es2_soft3d(void)
 {
@@ -278,6 +309,7 @@ main(void)
     test_headless_runs_keep_soft3d();
     test_every_kind_has_its_flag();
     test_fallback_chain_es3_es2_soft3d();
+    test_world_overlay_is_the_depth_defaults();
     if( g_failures )
     {
         printf("renderer_launch_test: %d failure(s)\n", g_failures);

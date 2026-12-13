@@ -24,6 +24,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_window.h"
+#include "platform/platform_gl_world_overlay.u.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
 
@@ -2077,8 +2078,34 @@ es3z_draw_model(
         es3_zbuffer_emit_model(renderer, command, &placement);
 }
 
+/*
+ * The world overlay (END_3D's payload) over the drawn world, depth-tested
+ * against it (platform_gl_world_overlay.u.h, as the D3D9 z-buffer draws it).
+ * The state the shared draw sets goes through this renderer's cache first,
+ * and what it leaves unbound is forgotten after.
+ */
+static void
+es3z_draw_world_overlay(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
+{
+    assert(renderer);
+    assert(end);
+    es3_set_depth(renderer, true, false);
+    es3_set_blend(renderer, true);
+    es3_set_cull(renderer, false);
+    es3_blend_func_default();
+    platform_gl_world_overlay_draw(
+        &renderer->world_overlay, "#version 300 es\n", renderer->projection, renderer->view, end);
+    renderer->current_program = NULL;
+    renderer->vao_bound = 0u;
+    renderer->bound_array_buffer = 0u;
+}
+
 void
-es3z_end_3d(struct TRSPK_Renderer_ES3* renderer)
+es3z_end_3d(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
 {
     assert(renderer);
     /* The prepared block describes a camera about to go out of scope;
@@ -2102,6 +2129,8 @@ es3z_end_3d(struct TRSPK_Renderer_ES3* renderer)
     }
     es3_zbuffer_end_pass(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es3z_sequence_draw(renderer));
+    if( end && end->overlay_vertex_count > 0 )
+        es3z_draw_world_overlay(renderer, end);
 
 done:
     renderer->has_3d = false;
@@ -2369,7 +2398,7 @@ es3z_dispatch(
     if( command->kind == TORIRSRC_BEGIN_3D )
         es3z_begin_3d(renderer, &command->u.begin_3d);
     else if( command->kind == TORIRSRC_END_3D )
-        es3z_end_3d(renderer);
+        es3z_end_3d(renderer, &command->u.end_3d);
     else if( command->kind == TORIRSRC_DRAW_MODEL )
         es3z_draw_model(renderer, &command->u.model);
     else if( command->kind == TORIRSRC_MODEL_LOAD )
@@ -2488,7 +2517,7 @@ es3z_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
     es3_placement_capture_end();
 #endif
     if( renderer->in3d )
-        es3z_end_3d(renderer);
+        es3z_end_3d(renderer, NULL);
     if( renderer->in2d )
         es3_end_2d(renderer);
     if( renderer->target_offscreen )

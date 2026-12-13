@@ -10,6 +10,15 @@ ToriRS_RendererKindIsSoftware(enum ToriRS_RendererKind kind)
            kind == TORIRS_RENDERER_KIND_SOFTWARE_RSZBUF;
 }
 
+bool
+ToriRS_RendererKindDrawsWorldOverlay(enum ToriRS_RendererKind kind)
+{
+    /* WebGL 1 / ES 2 and ES 3 on Android have no pass for it yet; the OSRS
+     * kinds key depth the client's way, which the overlay's bias is not. */
+    return kind == TORIRS_RENDERER_KIND_D3D9_DEPTH || kind == TORIRS_RENDERER_KIND_OPENGL3_DEPTH ||
+           kind == TORIRS_RENDERER_KIND_WEBGL2_DEPTH;
+}
+
 static bool
 renderer_launch_has(unsigned mask, enum ToriRS_RendererKind kind)
 {

@@ -21,6 +21,7 @@
 
 #include "core/trspk_atlas.h"
 #include "platform/platform_gl_world_hold.h"
+#include "platform/platform_gl_world_overlay.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
 #include "core/trspk_batch32.h"
@@ -428,6 +429,9 @@ struct ToriPlatformSDL2_Renderer_GL3
     GLuint scale_fbo;
     /* The held world picture (TORIRSRC_WORLD_HOLD, platform_gl_world_hold.u.h). */
     struct PlatformGLWorldHold world_hold;
+    /* END_3D's world overlay (platform_gl_world_overlay.u.h): the depth pass
+     * draws it. */
+    struct PlatformGLWorldOverlay world_overlay;
     GLuint scale_color_texture;
     GLuint scale_depth_stencil;
     int scale_fbo_w;

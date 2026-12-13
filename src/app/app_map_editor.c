@@ -12,6 +12,7 @@
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
 #include "app/app_mapeditor_state.h"
+#include "editor/editor_view_state.h"
 #include "app/app_editor_campath.h"
 #include "app/app_record_thumbs.h"
 #include "perf/frame_stats.h"
@@ -4288,6 +4289,61 @@ app_map_editor_level_env(
     }
 }
 
+/*
+ * TORIRS_EDITOR_VIEW=<layers>[,<level mode>[,<roof mode>[,<active level>]]]
+ * -- a photograph of the view state where no agent API reaches (the web
+ * build): once, as soon as the session has its view link, sets the layer
+ * bits (EDITOR_VIEW_STATE_LAYER_*, a number in any C base: 0x39f is the
+ * world, collision on and the three walk layers; | 0x10000 is x-ray) and the modes by their
+ * agent names (all, active_only, ...; shown, hidden_above, as_in_game).
+ * The window then leaves the session's group, so a state the editor server
+ * still holds from another window does not replace it. Read once per
+ * process.
+ */
+static void
+app_map_editor_view_env(struct App* app)
+{
+    static int resolved;
+    struct EditorViewStateLink* link;
+    struct EditorViewState next;
+    char const* value;
+    char level_mode[24] = "";
+    char roof_mode[24] = "";
+    unsigned layers = 0u;
+    int active = -1;
+    int n;
+
+    if( resolved )
+        return;
+    link = App_MapEditorViewLink(app);
+    if( !link || !link->initialised )
+        return;
+    resolved = 1;
+    value = getenv("TORIRS_EDITOR_VIEW");
+    if( !value || !value[0] )
+        return;
+    n = sscanf(value, "%i,%23[^,],%23[^,],%d", (int*)&layers, level_mode, roof_mode, &active);
+    if( n < 1 || (layers & ~(unsigned)EDITOR_VIEW_STATE_LAYER_KNOWN) != 0u )
+    {
+        TORIRS_REPORT("editor: TORIRS_EDITOR_VIEW=%s: not <layers>[,<level mode>[,<roof mode>[,<level>]]]\n", value);
+        return;
+    }
+    next = link->state;
+    next.layers = layers;
+    if( n >= 2 && EditorViewState_LevelModeByName(level_mode) >= 0 )
+        next.level_mode = EditorViewState_LevelModeByName(level_mode);
+    if( n >= 3 && EditorViewState_RoofModeByName(roof_mode) >= 0 )
+        next.roof_mode = EditorViewState_RoofModeByName(roof_mode);
+    if( n >= 4 && active >= 0 && active <= 3 )
+        next.active_level = active;
+    EditorViewStateLink_SetGrouped(link, 0);
+    (void)EditorViewStateLink_Set(link, &next);
+    RedrawRequest_Raise(&app->redraw_request);
+    TORIRS_REPORT("editor: TORIRS_EDITOR_VIEW layers 0x%x, levels %s, roofs %s, level %d (out of the group)\n",
+        next.layers, EditorViewState_LevelModeName(next.level_mode), EditorViewState_RoofModeName(next.roof_mode),
+        next.active_level);
+}
+
 /** This frame's pointer for the previews: the hover tile (or the env's), the
  *  level the next edit writes. Not valid over a panel or the minimenu. */
 static void
@@ -5945,6 +6001,7 @@ app_map_editor_ghost_update(struct App* app)
     app_map_editor_hover_update(app, panel);
     app_map_editor_hover_env_arm(app, ui);
     app_map_editor_level_env(app, ui);
+    app_map_editor_view_env(app);
     /* Nothing lands while a load rewrites the scene: its origin is already
      * the new one, and what stood is down until the load finishes. */
     if( app->world && app->world->load_complete && !WorldLoadState_Inflight(&app->world_load) )
