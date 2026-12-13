@@ -587,8 +587,9 @@ cp_gameval_payload(
  * Archive 14 is nested (interface + component names), 10 is keyed (dbtable +
  * column names), and 11 names songs and jingles in one id space no pack file
  * mirrors. Regenerating any of them flat destroys names nothing else carries,
- * so they ride as bytes — `gamevals/<name>.bin`, indexed by
- * `gamevals/gamevals.filepack` — and `cp_names_emit_gamevals` imports them
+ * so they ride as bytes — `gamevals/<rev>/<name>.bin`, indexed by
+ * `gamevals/<rev>/gamevals.filepack` (cp_tree_dir: the tree's revision, never
+ * the top of gamevals/) — and `cp_names_emit_gamevals` imports them
  * after the flat archives, which is what makes idx24 complete on a pack with
  * no --base.
  */
@@ -1647,7 +1648,8 @@ CP_DECLARE_TYPE(dbtable)
  * docs/PACK_REVCONFIG.md, "A second revision"). Otherwise the tree's own:
  * `<srcdir>/pack/<rev>` for "pack", `rev` the tree's revision (cp_tree_rev:
  * the revconfig's `[sources] rev`, else meta.ini's `[cache] rev_name`; there
- * is no pack/ root), and `<srcdir>/configs` for "configs". A tree whose
+ * is no pack/ root), `<srcdir>/configs/<rev>` for "configs" and
+ * `<srcdir>/gamevals/<rev>` for "gamevals"; any other `sub` is `<srcdir>/<sub>`. A tree whose
  * revision is not known exits: main sets it before any command reads a tree
  * (meta.ini's rev_name, else the command's --rev).
  */

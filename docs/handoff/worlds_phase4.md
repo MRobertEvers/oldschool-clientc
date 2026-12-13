@@ -265,10 +265,15 @@ Step 1's leftovers:
   `worldmap/areas/<world>/`.
 - `maps/multiway.csv`, `maps/instance_singleway.csv`: the server's zone data,
   read by that path for every world (torirs_server_content.c). Left.
-- `gamevals/gameval_*` and `gamevals/gamevals.filepack` at the top: what
-  `cachepack unpack` writes and `cachepack pack` / pack_revconfig_init read
-  there (`gamevals/osrs243/` is the revision's statement). Left: moving them
-  needs cachepack to read the gameval index through pack lines.
+- `gamevals/gameval_*` and `gamevals/gamevals.filepack` at the top (242's
+  bytes; gameval_10.memberpack differed from 243's): deleted. The raw-group
+  index is now `gamevals/osrs243/gamevals.filepack` (243's groups 10, 11,
+  14, 16-19); cachepack (cp_tree_dir "gamevals": unpack's export, the
+  non-revconfig emit, `exact --src`) and pack_revconfig_init's
+  gameval_groups read and write `gamevals/<rev>/`, and every
+  `24_gamevals.pack` line is `<id> = <name> file("<rev>/<name>")`
+  (was `<id> = osrs243/<name>`). The top of gamevals/ holds only revision
+  folders.
 
 Editor: the catalog lists a world's interfaces and clientscripts from its
 pack files (pack/<world>/3_interfaces.pack, 12_clientscripts.pack; the

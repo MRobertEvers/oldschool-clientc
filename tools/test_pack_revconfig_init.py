@@ -74,7 +74,7 @@ class Tree(unittest.TestCase):
         # rest numbered by the build past the pinned high-water mark.
         put(r, "pack/osrs243/npc.names", "// ours\n27400=td_melee\ntd_server\n")
         put(r, "pack/osrs243/varp.names", "bankpin\n")
-        put(r, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
+        put(r, "gamevals/osrs243/gamevals.filepack", "10=gameval_10\n14=gameval_14\n")
         put(r, "pack/osrs243/stat.pack", "// skills\n0=attack\n1=defence\n")
         put(r, "pack/osrs243/category.pack", "5=cooked_meat\n")
 
@@ -87,8 +87,11 @@ class Tree(unittest.TestCase):
         put(self.root, "pack/9_textures.pack", "0=t\n")
         put(self.root, "pack/inv.names", "root_inv\n")
         put(self.root, "pack/zzz.pack", "0=z\n")
+        # Nor the top of gamevals/: its raw groups are the revision's.
+        put(self.root, "gamevals/gamevals.filepack", "17=gameval_17\n")
         init.generate(self.root, "osrs243", None)
         out = os.path.join(self.root, "pack/osrs243")
+        self.assertNotIn("gameval_17", read(out, "24_gamevals.pack"))
         rc = read(out, "pack_revconfig_osrs243.ini")
         self.assertNotIn("9 = ", rc)
         self.assertNotIn("zzz", read(out, "32_server.pack"))
@@ -154,7 +157,7 @@ class Tree(unittest.TestCase):
         gv = body(read(out, "24_gamevals.pack"))
         self.assertIn("1 = gameval_npc", gv)
         self.assertIn("12 = gameval_8_sprites", gv)
-        self.assertIn("10 = gameval_10", gv)
+        self.assertIn('10 = gameval_10 file("osrs243/gameval_10")', gv)
 
     def test_scripts(self):
         # sscompile's output in the default place: a scripts index from its
@@ -226,12 +229,12 @@ class Tree(unittest.TestCase):
         _, again = init.generate(self.root, "osrs243", None, force=True)
         self.assertEqual(again["unchanged"], first["files"])
         self.assertEqual([p for p in paths if os.stat(p).st_mtime != old], [])
-        put(self.root, "gamevals/gamevals.filepack", "10=gameval_10\n14=gameval_14\n16=gameval_16\n")
+        put(self.root, "gamevals/osrs243/gamevals.filepack", "10=gameval_10\n14=gameval_14\n16=gameval_16\n")
         _, edited = init.generate(self.root, "osrs243", None, force=True)
         self.assertEqual(edited["unchanged"], first["files"] - 1)
         self.assertEqual([os.path.relpath(p, out) for p in paths if os.stat(p).st_mtime != old],
                          ["24_gamevals.pack"])
-        self.assertIn("16 = gameval_16", read(out, "24_gamevals.pack"))
+        self.assertIn('16 = gameval_16 file("osrs243/gameval_16")', read(out, "24_gamevals.pack"))
 
     def test_server_revconfig(self):
         """server_revconfig_<name>.ini beside the pack revconfig: the pack
@@ -274,7 +277,7 @@ class Tree(unittest.TestCase):
         self.assertIn("7_models.pack:1", str(cm.exception))
 
     def test_gap_raw_and_named_gameval(self):
-        put(self.root, "gamevals/gamevals.filepack", "1=gameval_1\n")
+        put(self.root, "gamevals/osrs243/gamevals.filepack", "1=gameval_1\n")
         with self.assertRaises(init.Gap):
             init.generate(self.root, "osrs243", None)
 
@@ -318,8 +321,8 @@ class Tree(unittest.TestCase):
         self.assertIn("tables/npc.client.names", npc)
         gv = body(read(out, "24_gamevals.pack"))
         self.assertNotIn("14 = gameval_14", gv)
-        self.assertIn("10 = osrs243/gameval_10", gv)  # the cache's, stated
-        self.assertIn("3 = osrs243/gameval_varp", gv)
+        self.assertIn('10 = gameval_10 file("osrs243/gameval_10")', gv)  # the cache's, stated
+        self.assertIn('3 = gameval_varp file("osrs243/gameval_varp")', gv)
         self.assertFalse(os.path.exists(os.path.join(out, "lane_candidates.txt")))
 
     def test_pure_gamevals_must_match_the_tree(self):

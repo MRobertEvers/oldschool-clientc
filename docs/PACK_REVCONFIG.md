@@ -611,11 +611,12 @@ dbindex/ animayas/`.
   squares, which is a content decision, not a move. `maps/multiway.csv` and
   `maps/instance_singleway.csv` are the server's zone data (LostCity's
   `content/maps/multiway.csv`), read by that path for every world
-  (`torirs_server_content.c`); they are not a cache asset. `gamevals/`
-  holds what `cachepack unpack` writes for the gameval index
-  (`gamevals.filepack` and its members), which `cachepack pack` and
-  `pack_revconfig_init.py` read from there; filing it by revision needs
-  cachepack to read it through pack lines first.
+  (`torirs_server_content.c`); they are not a cache asset. Nothing of
+  Jagex's stays at the top of `gamevals/` either: `cachepack unpack` writes the raw gameval groups and their index
+  (`gamevals.filepack`) to `gamevals/<rev>/` (cp_tree_dir), `cachepack
+  pack` and `pack_revconfig_init.py` read that index from the tree's
+  revision's folder, and every `24_gamevals.pack` line names its group's
+  file (`10 = gameval_10 file("osrs243/gameval_10")`).
 - **Stale Jagex files are not kept.** Files an older cache wrote that no
   pack line of a counted revision names (three interfaces from 242 and
   earlier, 58 models from 241's unpack) were removed: their bytes are in

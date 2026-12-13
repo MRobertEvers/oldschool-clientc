@@ -208,11 +208,13 @@ cp_tree_dir(
         return;
     }
     /* A tree's names folder is its revision's, pack/<rev>/, and its records
-     * are its revision's too, configs/<rev>/; there is no pack/ or configs/
-     * root (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
+     * and raw gameval groups are its revision's too, configs/<rev>/ and
+     * gamevals/<rev>/; there is no pack/, configs/ or gamevals/ root
+     * (docs/PACK_REVCONFIG.md, "First seen"). Every command knows its
      * revision before it reads a tree (main: meta.ini's rev_name, else
      * --rev), so a tree that names none is a caller's bug. */
-    if( strcmp(sub, "pack") == 0 || strcmp(sub, "configs") == 0 )
+    if( strcmp(sub, "pack") == 0 || strcmp(sub, "configs") == 0 ||
+        strcmp(sub, "gamevals") == 0 )
     {
         if( strcmp(g_tree_rev_srcdir, srcdir) != 0 )
             cp_tree_rev(srcdir, NULL);
@@ -1880,7 +1882,14 @@ cp_names_export_raw_gamevals(struct CP_Ctx* ctx)
     if( !rt )
         return 1;
 
-    snprintf(dir, sizeof(dir), "%s/gamevals", ctx->srcdir);
+    /* gamevals/<rev>/ (cp_tree_dir): nothing of the cache's at the top. */
+    {
+        char top[1300];
+
+        snprintf(top, sizeof(top), "%s/gamevals", ctx->srcdir);
+        cp_mkdir(top);
+    }
+    cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "gamevals");
     snprintf(stem, sizeof(stem), "%s/gamevals", dir);
     cp_mkdir(dir);
     cp_member_pack_load(&index, stem, "filepack", "gameval");
@@ -2064,17 +2073,19 @@ cp_names_emit_gamevals(
     /*
      * The archives the flat emit cannot regenerate, from the raw passthrough.
      *
-     * `gamevals/gamevals.filepack` indexes them and `unpack` wrote the bytes
-     * beside it, so a pack with no --base still lands a complete idx24. A tree
-     * from before the passthrough existed simply has no filepack, and this
-     * whole block is a no-op — the two skip messages above are then the final
-     * word, exactly as they were.
+     * `gamevals/<rev>/gamevals.filepack` (cp_tree_dir) indexes them and
+     * `unpack` wrote the bytes beside it, so a pack with no --base still lands
+     * a complete idx24. A tree from before the passthrough existed simply has
+     * no filepack, and this whole block is a no-op — the two skip messages
+     * above are then the final word, exactly as they were.
      */
     {
+        char gv_dir[1100];
         char stem[1300];
         struct LC_Pack raw_index;
 
-        snprintf(stem, sizeof(stem), "%s/gamevals/gamevals", ctx->srcdir);
+        cp_tree_dir(gv_dir, sizeof(gv_dir), ctx->srcdir, "gamevals");
+        snprintf(stem, sizeof(stem), "%s/gamevals", gv_dir);
         cp_member_pack_load(&raw_index, stem, "filepack", "gameval");
         LC_PACK_FOR_EACH(&raw_index, id)
         {
@@ -2087,14 +2098,14 @@ cp_names_emit_gamevals(
 
             if( !name || gameval_archive_emitted(id) )
                 continue;
-            snprintf(path, sizeof(path), "%s/gamevals/%s.bin", ctx->srcdir, name);
+            snprintf(path, sizeof(path), "%s/%s.bin", gv_dir, name);
             in = fopen(path, "rb");
             if( !in )
             {
                 fprintf(stderr,
-                        "cachepack: gamevals/%s is indexed and in the cache, but no file is "
+                        "cachepack: %s is indexed and in the cache, but no file is "
                         "on disk\n",
-                        name);
+                        path);
                 continue;
             }
             fseek(in, 0, SEEK_END);
@@ -2120,7 +2131,7 @@ cp_names_emit_gamevals(
                 lc_pack_free(&raw_index);
                 return 0;
             }
-            snprintf(member_stem, sizeof(member_stem), "%s/gamevals/%s", ctx->srcdir, name);
+            snprintf(member_stem, sizeof(member_stem), "%s/%s", gv_dir, name);
             int file_count = 0;
             int* file_ids = raw_gameval_member_ids(member_stem, &file_count);
             cp_reference_sync(ctx, table_id, id, data, (int)size, file_ids, file_count,

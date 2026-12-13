@@ -14,6 +14,7 @@
 #include "reference_table.h"
 #include "xtea_config.h"
 #include "../../../xteas/xteas.h"
+#include "rscache_nameids.h"
 
 #include <assert.h>
 #ifdef _WIN32
@@ -1745,7 +1746,12 @@ cp_exact_command(
     remove_cache_files(out);
     if( src )
     {
-        snprintf(gamevals, sizeof(gamevals), "%s/gamevals", src);
+        /* The tree's raw gameval groups are its revision's, gamevals/<rev>/
+         * (cp_tree_dir; main's rule: meta.ini's rev_name, else --rev). */
+        char tree_rev[64];
+
+        cp_tree_rev(src, RSCache_TreeRev(src, tree_rev, sizeof(tree_rev)) ? tree_rev : rev);
+        cp_tree_dir(gamevals, sizeof(gamevals), src, "gamevals");
         snprintf(command, sizeof(command),
                  "\"%s\" pack --src \"%s\" --out \"%s\" --rev \"%s\" --assets%s", argv[0], src,
                  out, rev, dir_exists(gamevals) ? " --gamevals" : "");

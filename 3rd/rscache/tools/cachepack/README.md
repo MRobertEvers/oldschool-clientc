@@ -386,7 +386,8 @@ to fall through and simply vanish from a tree-only cache:
   from the pack files, but 14 (interface + component names) and 10 (dbtable +
   column names) are shapes a flat write would destroy, and 11 names songs and
   jingles in one id space no pack file mirrors. They ride as
-  `gamevals/<name>.bin`, indexed by `gamevals/gamevals.filepack`, and the emit
+  `gamevals/<rev>/<name>.bin`, indexed by `gamevals/<rev>/gamevals.filepack`
+  (the tree's revision; nothing sits at the top of `gamevals/`), and the emit
   imports them after the flat archives.
 
 Both are **raw container bytes** — byte-exact by construction, like the

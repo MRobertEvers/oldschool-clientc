@@ -12,8 +12,9 @@
  *
  *   - a config type's group: every record `cp_client_pack_type` encodes, over
  *     the base cache's group (what RSCache_Dat2EditCommit merges), as files;
- *   - a raw config group (`configs/<name>.bin`), a raw gameval group
- *     (`gamevals/<name>.bin`): the stored bytes, whole;
+ *   - a raw config group (`configs/<rev>/<name>.bin`), a raw gameval group
+ *     (`gamevals/<rev>/<name>.bin`, the line's file("<rev>/<name>")): the
+ *     stored bytes, whole;
  *   - a flat gameval group (`gameval_<type or asset pack>`): the names FileList,
  *     gzip, whole;
  *   - an asset index's groups: `cp_asset_payload`, gzip (XTEA where the asset
