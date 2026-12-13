@@ -103,6 +103,20 @@ racy() {
 	cp -p "$S/saved" "$TREE/$file"
 }
 
+# added <name> <new file under the tree> <its text> -- a file made (a new
+# script, a world's first spawns in a folder made for them), built both ways,
+# compared, removed with its folders.
+added() {
+	local name=$1 file=$2 text=$3 top
+	top=$(dirname "$file")
+	while [ "$top" != . ] && [ ! -e "$TREE/$(dirname "$top")" ]; do top=$(dirname "$top"); done
+	[ -e "$TREE/$top" ] && top=$file
+	mkdir -p "$(dirname "$TREE/$file")"
+	printf '%s\n' "$text" > "$TREE/$file"
+	pair "$name"
+	rm -rf "${TREE:?}/${top:?}"
+}
+
 # case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
 case_() {
 	local name=$1 file=$2 expr=$3
@@ -129,6 +143,10 @@ case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 4
 case_ "a revision square's .jl2" "maps/$REV/m50_50.jl2" 's/^0 5 57: 301 10$/0 5 57: 301 10 1/'
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 case_ "everything put back" "" ""
+added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_incremental_check.rs2" \
+	'[proc,hw26_incremental_check]() mes("torirspack incremental check");'
+added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
+	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
 fi
 racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \
 	's/world event is on\./world event is ON./' 's/world event is ON\./world event is On./' compiled
