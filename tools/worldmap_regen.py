@@ -69,9 +69,22 @@ def tree_rev(content):
     raise Gap("%s/meta.ini states no rev_name" % content)
 
 
+# Loc names to ids (symbol_locs fills it): a square the editor saved names a
+# loc it placed by name (`0 8 35: thistle_haybales 10`), not by id.
+LOC_IDS = {}
+
+
+def loc_id(word, path):
+    if word.lstrip("-").isdigit():
+        return int(word)
+    if word not in LOC_IDS:
+        raise Gap("%s names loc %s, which no loc table names" % (path, word))
+    return LOC_IDS[word]
+
+
 def read_squares(path, locs):
     """{(level, x, y): fields} of a .jm2, or {(level, x, y): [(id, shape, rot)]}
-    of a .jl2 (in file order)."""
+    of a .jl2 (in file order; a loc named by its name is its id)."""
     out = collections.defaultdict(list) if locs else {}
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -81,7 +94,8 @@ def read_squares(path, locs):
             key = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
             words = m.group(4).split()
             if locs:
-                out[key].append((int(words[0]), int(words[1]), int(words[2]) if len(words) > 2 else 0))
+                out[key].append((loc_id(words[0], path), int(words[1]),
+                                 int(words[2]) if len(words) > 2 else 0))
             else:
                 out[key] = {w[0]: w[1:] for w in words}
     return out
@@ -159,6 +173,7 @@ def symbol_locs(content, rev, world):
                     if name in ids and value not in ("default", "-1", ""):
                         marked[ids[name]] = True
 
+    LOC_IDS.update(ids)
     scan(os.path.join(content, "configs", rev, "all.loc"), False)
     if world:
         for path in sorted(glob.glob(os.path.join(content, "configs", world, "*.loc"))):
