@@ -96,53 +96,43 @@ class Fixture(unittest.TestCase):
         rn.carry_out(plan, inventory=INVENTORY, out=io.StringIO())
 
 
+def name_cases():
+    """tools/revconfig_name_cases.txt: (name, want or None, folder or None),
+    the one table the editor server's rule is held to as well."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "revconfig_name_cases.txt")
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.rstrip("\r\n")
+            if not line or line.startswith("#"):
+                continue
+            fields = line.split("\t")
+            name = fields[0]
+            if "*" in name:
+                stem, count = name.split("*")
+                name = stem * int(count)
+            want = None if fields[1] == "-" else fields[1]
+            out.append((name, want, fields[2] if len(fields) > 2 else None))
+    return out
+
+
 class NameRule(Fixture):
     def test_table(self):
-        """Every refusal says why; a free name is accepted."""
-        put(self.c, "sprites/MyArt/x.png", "x")
-        table = [
-            ("scratch_a", None),
-            ("ab", None),
-            ("a" * 40, None),
-            ("", "a name is needed"),
-            ("a", "1 characters"),
-            ("a" * 41, "41 characters"),
-            ("1world", "starts with '1'"),
-            ("_world", "starts with '_'"),
-            ("World", "starts with 'W'"),
-            ("wor-ld", "holds '-'"),
-            ("worlD", "holds 'D'"),
-            ("osrs243", "labelled revision"),
-            ("osrs1", "labelled revision"),
-            ("osrs", None),
-            ("osrs_x", None),
-            ("con", "Windows device"),
-            ("nul", "Windows device"),
-            ("com1", "Windows device"),
-            ("lpt9", "Windows device"),
-            ("com10", None),
-            ("build", "already means"),
-            ("tables", "already means"),
-            ("replaces", "already means"),
-            ("edited", "already means"),
-            ("torirs", "configs/torirs/"),
-            ("myart", "sprites/MyArt/"),
-            ("thistle", None),     # a feature folder inside a world is no world's name
-        ]
-        for name, want in table:
+        """Every refusal says why; a free name is accepted (the shared table)."""
+        cases = name_cases()
+        self.assertGreater(len(cases), 25)
+        for name, want, folder in cases:
+            if folder:
+                if folder.startswith("repo:"):
+                    put(self.repo, folder[5:] + "/x.ini", "x")
+                else:
+                    put(self.c, folder + "/x.txt", "x")
             got = rn.check_name(name, self.c, self.repo)
             if want is None:
                 self.assertIsNone(got, name)
             else:
                 self.assertIsNotNone(got, name)
                 self.assertIn(want, got, name)
-        # Every place a world's folders sit, compared without case.
-        put(self.repo, "revconfig/Elsewhere/x.ini", "x")
-        self.assertIn("revconfig/Elsewhere/", rn.check_name("elsewhere", self.c, self.repo))
-        put(self.c, "worldmap/areas/zone_x/a.txt", "x")
-        self.assertIn("worldmap/areas/zone_x/", rn.check_name("zone_x", self.c, self.repo))
-        put(self.c, "server/scripts/qq/.revision", "")
-        self.assertIn("server/scripts/qq/", rn.check_name("qq", self.c, self.repo))
 
 
 class New(Fixture):

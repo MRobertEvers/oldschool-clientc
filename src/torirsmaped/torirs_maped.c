@@ -18,6 +18,7 @@
 #include "torirs_maped_live.h"
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_import.h"
+#include "torirs_maped_revconfig.h"
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
@@ -99,6 +100,14 @@ static void handle_accounts(
     const uint8_t* body,
     uint32_t length);
 static void acct_state_drop(struct ToriRSMapEd* maped);
+/* Revconfig management (torirs_maped_revconfig.c, compiled into this unit
+ * after the session's half): 1 when `type` was one of its requests. */
+static int handle_revconfig_manage(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
 /* REQ_REVCONFIG_LIST (torirs_maped_session_wire.c, compiled into this unit
  * last). */
 static void handle_revconfig_list(
@@ -175,6 +184,8 @@ maped_open(
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
     maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
+    /* New, New from, Open revconfig's states, Changes (torirs_maped_revconfig.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_REVCONFIG_MANAGE;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live dir (torirs_maped_live.h; a session sets it to
@@ -3059,6 +3070,10 @@ handle_frame(
         handle_revconfig_list(session, maped, length);
         return;
     }
+    /* New, New from, Open revconfig's states, Changes, Discard
+     * (torirs_maped_revconfig.c). */
+    if( v2 && handle_revconfig_manage(session, maped, type, body, length) )
+        return;
     if( v2 && type == TORIRSMAPED_REQ_LINKS )
     {
         handle_links(session, maped, body, length);
@@ -3224,6 +3239,12 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * which boots the session's game server through the live half above. */
 #include "torirs_maped_session.c"
 #include "torirs_maped_session_wire.c"
+
+/* Revconfig management (torirs_maped_revconfig.h): New, New from, Open
+ * revconfig's states, Changes. After the session's half, whose helpers it
+ * reads; its codec is linked by the client too (maped/revconfig.mk). */
+#include "torirs_maped_revconfig_codec.c"
+#include "torirs_maped_revconfig.c"
 
 /* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
  * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session
