@@ -18,6 +18,7 @@
 #include "torirsmaped/torirs_maped_links.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "editor/editor_openset.h"
+#include "torirsmaped/torirs_maped_files.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -807,6 +808,76 @@ test_uses_begin_take(
     close(server);
 }
 
+/** A folder listed and a file read through the server (FILE_LIST /
+ *  FILE_READ): pending at once, then the entries and the bytes. */
+static void
+test_files_ask(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct ToriRSMapEdBuf buf;
+    const struct EditorHost_FileList* list = NULL;
+    const struct EditorHost_FileData* data = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint8_t frame[512];
+    int server;
+    int got = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "files: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_FILES);
+    CHECK(Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list) == 0, "files: a listing is pending");
+    CHECK(Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data) == 0, "files: a read too");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_LIST, "files: FILE_LIST is 110 on the wire");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_READ, "files: FILE_READ is 111");
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 2);
+    ToriRSMapEd_PutString(&buf, "a.rs2");
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_PutString(&buf, "quests");
+    ToriRSMapEd_PutU32(&buf, 1);
+    ToriRSMapEd_PutU32(&buf, 0);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_FILE_LIST, ToriRSMapEd_BufPeek(&buf),
+                                 (uint32_t)ToriRSMapEd_BufAvailable(&buf)));
+    ToriRSMapEd_BufFree(&buf);
+    memset(&buf, 0, sizeof(buf));
+    ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
+    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/a.rs2");
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_PutU32(&buf, 0);
+    ToriRSMapEd_PutU32(&buf, 9);
+    ToriRSMapEd_BufWrite(&buf, (const uint8_t*)"[proc,a]\n", 9);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_FILE_READ, ToriRSMapEd_BufPeek(&buf),
+                                 (uint32_t)ToriRSMapEd_BufAvailable(&buf)));
+    ToriRSMapEd_BufFree(&buf);
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got && status == EDITOR_HOST_OK && list && list->count == 2 && strcmp(list->entries[1].name, "quests") == 0
+              && list->entries[1].is_dir == 1 && list->entries[0].size == 9,
+        "files: the listing's entries, folders marked");
+    got = 0;
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got && status == EDITOR_HOST_OK && data && data->length == 9 && data->total == 9
+              && strcmp(data->data, "[proc,a]\n") == 0,
+        "files: the file's bytes, NUL-terminated");
+    Editor_HostClose(&host);
+    close(server);
+}
+
 /** Pump until `ticket` leaves PENDING or about a second passes. */
 static enum EditorHost_RequestState
 pump_until(
@@ -1278,6 +1349,9 @@ main(void)
 
     /* ---- Where used, a slice at a time ---- */
     test_uses_begin_take(port, listener);
+
+    /* ---- the content tree through the server ---- */
+    test_files_ask(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);

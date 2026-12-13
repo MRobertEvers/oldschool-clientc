@@ -1441,6 +1441,60 @@ Editor_HostMapEdWait(
     struct EditorHost* host,
     uint32_t ticket);
 
+/* ---- the content tree through the server (torirs_maped_files.h) ----------
+ *
+ * For a window with no tree of its own: list a folder or read a file under the
+ * session's content root, read only. Asked like the catalog's long tail
+ * (Editor_HostMapEdAskRecord): 1 with the answer from the link's cache, 0
+ * while the first answer is on its way (ask again next frame). UNSUPPORTED
+ * at once from a server without TORIRSMAPED_CAP_FILES.
+ */
+struct EditorHost_FileEntry
+{
+    const char* name;
+    int is_dir;
+    uint32_t size;
+};
+
+struct EditorHost_FileList
+{
+    int count;
+    int truncated;
+    struct EditorHost_FileEntry* entries;
+    void* storage;
+};
+
+struct EditorHost_FileData
+{
+    uint32_t total;
+    uint32_t offset;
+    uint32_t length;
+    /** `length` bytes, NUL-terminated (the NUL not counted). */
+    char* data;
+};
+
+void
+Editor_HostFileListFree(struct EditorHost_FileList* list);
+
+void
+Editor_HostFileDataFree(struct EditorHost_FileData* data);
+
+int
+Editor_HostMapEdAskFileList(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileList** out_list);
+
+/** The first TORIRSMAPED_FILES_READ_MAX bytes of `rel` (the whole of every
+ *  script and config the panels read). */
+int
+Editor_HostMapEdAskFileRead(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data);
+
 /* ---- actions that found their document still on its way ------------------
  *
  * edp_ensure_doc notes each time an action asked for a document still on its
