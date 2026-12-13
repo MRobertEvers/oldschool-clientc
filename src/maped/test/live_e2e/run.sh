@@ -445,9 +445,9 @@ if part loc; then
     # The minimap's edits ride on the same Submit: a floor recoloured (the
     # world's copy of underlay_63, the grass around the bot) and a map icon
     # (general_store_icon, a shape-22 marker loc). Both reload live.
-    $ctl cfg-set "underlay:underlay_63@world:$world/underlay_63.underlay" colour 0x4060E0 > "$dir/edit_floor.log" 2>&1
+    $ctl cfg-set underlay:underlay_63 colour 0x4060E0 > "$dir/edit_floor.log" 2>&1
     check "underlay_63 recoloured as the world's own record" $(ok $?) "$(tail -1 "$dir/edit_floor.log")"
-    $ctl loc-add 50 50 2733 22 0 0 9 36 > "$dir/edit_icon.log" 2>&1
+    $ctl loc-add 50 50 2733 22 0 0 38 24 > "$dir/edit_icon.log" 2>&1
     check "a map icon (general_store_icon, shape 22) placed in m50_50" $(ok $?) "$(tail -1 "$dir/edit_icon.log")"
     gen_before=$(built); gen_next=$(next_gen)
     run loc
