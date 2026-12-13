@@ -1309,6 +1309,55 @@ ctl_handle_logout(
     ctl_send_status(srv, c);
 }
 
+/* CTL_RESTART: say it to every player, then stop as a SIGTERM stops the
+ * server (ToriRSServer_HostRequestShutdown): the host's next pass logs every
+ * connection out, which is the one path that saves a player, and the process
+ * exits. Not a reload and not a kill: the players' saves are what brings them
+ * back at the same tile when the editor boots the next server. */
+/* How this process stops itself: the host's shutdown request, set by
+ * torirs_server_main.c (a test that links the control link alone has none,
+ * and CTL_RESTART then only says so). */
+static void (*g_ctl_stop)(void);
+
+void
+ToriRSServer_ControlSetStop(void (*stop)(void))
+{
+    g_ctl_stop = stop;
+}
+
+static void
+ctl_handle_restart(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    char message[256];
+    char reply[160];
+    int told = 0;
+
+    ctl_read_str(r, message, sizeof(message));
+    if( r->bad )
+        return;
+    for( int p = 0; p < srv->player_count; p++ )
+    {
+        struct ToriRSServerPlayer* player = &srv->players[p];
+        if( !player->active )
+            continue;
+        if( message[0] )
+            ToriRSServer_SendMessage(player, message);
+        told++;
+    }
+    if( !g_ctl_stop )
+    {
+        ctl_send_line(c, "restart: this process cannot stop itself (no host); nothing was done");
+        return;
+    }
+    snprintf(reply, sizeof(reply), "restart: told %d player(s); saving them and stopping", told);
+    fprintf(stderr, "torirsserver: control link asked for a restart (%d player(s) online)\n", told);
+    ctl_send_line(c, reply);
+    g_ctl_stop();
+}
+
 /* CTL_SNAPSHOT: the logged-in player as a save, written now to
  * `<saves>/snapshots/<account>.ini` -- the checkpoint serialiser, so every
  * non-zero varp is in it -- for a reader that wants the live state (the
@@ -1441,6 +1490,8 @@ ctl_dispatch(
         ctl_handle_logout(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_SNAPSHOT )
         ctl_handle_snapshot(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_RESTART )
+        ctl_handle_restart(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_BYE )
         c->closing = 1;
     else

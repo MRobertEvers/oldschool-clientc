@@ -65,6 +65,13 @@ enum ToriRSServerCtlFrame
      *  non-zero varp); CTL_FACT_LINE "snapshot: <path>", then
      *  CTL_FACT_STATUS. The live state, for the account site's editor. */
     TORIRSSERVER_CTL_SNAPSHOT = 9,
+    /** `string message`: the controlled restart (torirsmaped's Restart world,
+     *  and a Submit whose outcome is restart needed). The message goes to every
+     *  player as a game message, then the server stops as a SIGTERM stops it:
+     *  every player is logged out, which saves them, and the process exits.
+     *  CTL_FACT_LINE "restart: ..." first. The editor then boots the lane on
+     *  the new build and its play client logs back in at its saved tile. */
+    TORIRSSERVER_CTL_RESTART = 10,
 
     TORIRSSERVER_CTL_FACT_HELLO = 129,
     TORIRSSERVER_CTL_FACT_STATUS = 130,
@@ -234,6 +241,11 @@ ToriRSServer_ControlListenPump(int listen_fd);
 
 void
 ToriRSServer_ControlListenClose(int listen_fd);
+
+/** How CTL_RESTART stops this process (torirs_server_main.c sets the host's
+ *  shutdown request). Unset, CTL_RESTART answers that it cannot. */
+void
+ToriRSServer_ControlSetStop(void (*stop)(void));
 
 /** Close every control connection (shutdown, tests). */
 void
