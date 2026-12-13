@@ -1788,7 +1788,11 @@ verb_minimap_paint(struct AgentCtx* ctx)
         return AGENT_VERB_DONE;
     if( w < 1 || h < 1 || w * h > 64 )
     {
-        Agent_ReplyError(ctx, "\"w\" x \"h\" is 1 to 64 tiles, not %d x %d", w, h);
+        /* The limit is on the area, not on a side: 64 x 1 and 8 x 8 both fit. */
+        if( w < 1 || h < 1 )
+            Agent_ReplyError(ctx, "\"w\" and \"h\" are at least 1 each, not %d x %d", w, h);
+        else
+            Agent_ReplyError(ctx, "\"w\" x \"h\" is at most 64 tiles in total (this is %d x %d = %d)", w, h, w * h);
         return AGENT_VERB_DONE;
     }
     for( int dz = 0; dz < h; dz++ )
