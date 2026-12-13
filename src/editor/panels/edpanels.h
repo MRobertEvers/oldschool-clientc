@@ -3096,7 +3096,16 @@ int
 Editor_Import_Take(
     struct EditorUi* ui,
     uint32_t serial,
-    struct Editor_ImportResult* out);
+    struct Editor_ImportResult* out);
+
+/** The Import chunk panel's rectangles for the world overlay while it is
+ *  open (Editor_Areas_Overlay appends them): the destination, named, and the
+ *  source when the offset moves it. Returns the count (0 or at most 2). */
+int
+Editor_Import_Overlay(
+    struct EditorUi* ui,
+    struct Editor_AreaOverlay* out,
+    int max);
 
 /** The hash of the last plan the panel holds (0 none). */
 uint32_t

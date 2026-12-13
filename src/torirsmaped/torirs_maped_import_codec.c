@@ -197,6 +197,12 @@ ToriRSMapEdImport_AnswerEncode(
         ToriRSMapEd_PutU32(out, (uint32_t)answer->squares[i][0]);
         ToriRSMapEd_PutU32(out, (uint32_t)answer->squares[i][1]);
     }
+    ToriRSMapEd_PutU32(out, (uint32_t)answer->world_count);
+    for( int i = 0; i < answer->world_count; i++ )
+    {
+        ToriRSMapEd_PutString(out, answer->worlds[i]);
+        ToriRSMapEd_PutU32(out, answer->world_frozen[i]);
+    }
 }
 
 int
@@ -257,6 +263,15 @@ ToriRSMapEdImport_AnswerDecode(
     {
         out->squares[i][0] = (int)ToriRSMapEd_GetU32(&reader);
         out->squares[i][1] = (int)ToriRSMapEd_GetU32(&reader);
+    }
+    count = ToriRSMapEd_GetU32(&reader);
+    if( count > TORIRSMAPED_IMPORT_WORLDS_MAX )
+        return 0;
+    out->world_count = (int)count;
+    for( uint32_t i = 0; i < count; i++ )
+    {
+        ToriRSMapEd_GetString(&reader, out->worlds[i], sizeof(out->worlds[i]));
+        out->world_frozen[i] = ToriRSMapEd_GetU32(&reader) ? 1 : 0;
     }
     return ToriRSMapEd_ReaderDone(&reader);
 }

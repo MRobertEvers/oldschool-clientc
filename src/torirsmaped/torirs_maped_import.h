@@ -103,7 +103,8 @@
  *                u32 n, n * (u32 kind, u32 allowed (bit per choice),
  *                            u32 choice, u32 count, string type,
  *                            string name, string text),
- *                u32 n, n * (i32 map_x, i32 map_z)  destination squares
+ *                u32 n, n * (i32 map_x, i32 map_z)  destination squares,
+ *                u32 n, n * (string world, u32 frozen)  OP_WORLDS's list
  *
  * An APPLY whose recomputed plan hashes differently from `plan_hash` is
  * answered REFUSED with "the plan changed": something was edited between the
@@ -131,6 +132,10 @@ enum ToriRSMapEdImportOp
 {
     TORIRSMAPED_IMPORT_OP_PLAN = 0,
     TORIRSMAPED_IMPORT_OP_APPLY = 1,
+    /** The worlds a source may be: every pack/<name>/ with its pack
+     *  revconfig, in the answer's `worlds` (the panel's dropdown: the client
+     *  may have no content tree of its own, the web's has none). */
+    TORIRSMAPED_IMPORT_OP_WORLDS = 2,
 };
 
 enum ToriRSMapEdImportFeature
@@ -190,6 +195,9 @@ enum
     TORIRSMAPED_IMPORT_WORLD_MAX = 48,
     TORIRSMAPED_IMPORT_TEXT_MAX = 200,
     TORIRSMAPED_IMPORT_SENTENCE_MAX = 400,
+    TORIRSMAPED_IMPORT_WORLDS_MAX = 32,
+    /** Server sections of one record a COPY carries at most. */
+    TORIRSMAPED_IMPORT_SERVER_LAYERS = 6,
 };
 
 struct ToriRSMapEdImportRecordChoice
@@ -252,6 +260,10 @@ struct ToriRSMapEdImportAnswer
     struct ToriRSMapEdImportProblem problems[TORIRSMAPED_IMPORT_PROBLEMS_MAX];
     int square_count;
     int squares[TORIRSMAPED_IMPORT_SQUARES_MAX][2];
+    /** OP_WORLDS: the worlds under pack/, and which are labelled revisions. */
+    int world_count;
+    char worlds[TORIRSMAPED_IMPORT_WORLDS_MAX][TORIRSMAPED_IMPORT_WORLD_MAX];
+    uint8_t world_frozen[TORIRSMAPED_IMPORT_WORLDS_MAX];
 };
 
 /* ---- the codec (torirs_maped_import_codec.c; the client links it) ---------- */
@@ -404,6 +416,12 @@ struct ToriRSMapEdImportRecord
     uint32_t target_hash;
     /** The source's blocks, joined (owned; NULL when none): what COPY writes. */
     char* source_text;
+    /** The source's SERVER sections, one per file under server/scripts that
+     *  states a block for it (`server_paths` relative to server/scripts,
+     *  `server_texts` owned): what a COPY writes as the target's own overlay. */
+    int server_count;
+    char server_paths[TORIRSMAPED_IMPORT_SERVER_LAYERS][200];
+    char* server_texts[TORIRSMAPED_IMPORT_SERVER_LAYERS];
     /** width= / length= of the source record (1 when unstated). */
     int width;
     int length;
@@ -413,6 +431,10 @@ struct ToriRSMapEdImportRecord
     uint32_t choice;
     int64_t copied_id;
 };
+
+/** Free a record's owned texts (source_text, server_texts). */
+void
+ToriRSMapEdImport_RecordFree(struct ToriRSMapEdImportRecord* record);
 
 /** Hash and collect the [name] blocks of `type` for every record in
  *  `records` (count of them) under `world`'s configs roots: the source half

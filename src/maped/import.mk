@@ -51,3 +51,27 @@ test-import-edits:
 	./$(OBJ_DIR)/import_edits_test $(abspath $(OBJ_DIR)/tmp/import_edits)
 
 test-editor: test-import-edits
+
+# `//` comment lines in a square's .jm2 and .jl2: read as cachepack reads them
+# (skipped anywhere) and written back where they stood, so open -> save is
+# byte-identical for a commented square; a real torirs_extras square (a
+# provenance header) when the tree has it. Headless; runs on Windows.
+.PHONY: test-editor-jm2-notes
+test-editor-jm2-notes:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_jm2_notes_test $(TORIMEM_SRCS) \
+		editor/editor_jm2.c editor/editor_doc.c editor/editor_spawn.c editor/editor_if.c \
+		editor/test/editor_jm2_notes_test.c $(MAPED_TEST_LDFLAGS)
+	./$(OBJ_DIR)/editor_jm2_notes_test $(EDITOR_CONTENT_DIR)
+
+test-editor: test-editor-jm2-notes
+
+# tools/check_world_files.py (run first by check-pack-revconfigs, needs no
+# cache): a world's own file whose pack line still names the revision's file
+# is a stale line -- a build that does not regenerate the pack reads the old
+# bytes -- and fails, named; the world's own line and a redirect pass.
+.PHONY: test-check-world-files
+test-check-world-files:
+	cd $(REPO_ROOT) && python3 tools/test_check_world_files.py
+
+test-editor: test-check-world-files

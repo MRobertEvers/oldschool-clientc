@@ -301,6 +301,8 @@ make_tree(const char* root)
     put(root, "configs/wb/loc.names", "2=table\n100=wb_fountain\n");
     put(root, "configs/wb/wb.npc", "[wb_guard]\nname=Guard\n");
     put(root, "configs/wb/npc.names", "100=wb_guard\n");
+    /* wb_guard's server section: a COPY brings it as wa's own overlay. */
+    put(root, "server/scripts/wb/guards/configs/guards.npc", "[wb_guard]\nhitpoints=42\nattack=7\n");
     put(root, "configs/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
     put(root, "configs/wb/underlay.names", "50=wb_sand\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
@@ -439,6 +441,14 @@ test_import(const char* root)
     before_names = slurp(root, "configs/wa/loc.names");
     before_spawn = slurp(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn");
 
+    /* OP_WORLDS: the server's own list, for a window with no tree. */
+    memset(&request, 0, sizeof(request));
+    request.op = TORIRSMAPED_IMPORT_OP_WORLDS;
+    check(import_request(&host, &request, answer) && answer->world_count == 3 && strcmp(answer->worlds[0], "osrs243") == 0
+              && answer->world_frozen[0] == 1 && strcmp(answer->worlds[1], "wa") == 0 && answer->world_frozen[1] == 0
+              && strcmp(answer->worlds[2], "wb") == 0,
+        "worlds: the server lists osrs243 (frozen), wa and wb");
+
     /* PLAN: nothing changes. */
     request_zone(&request);
     check(import_request(&host, &request, answer), "plan: answered");
@@ -497,9 +507,14 @@ test_import(const char* root)
     check(strstr(answer->sentence, "Undo reverts it") != NULL, "apply: the sentence says Undo reverts it");
     check(Editor_HostMapEdSaveAll(&host) > 0, "apply: Save All writes it");
     drain(&host);
-    /* The square's first save makes it wa's own: its files in maps/wa/ (the
-     * pack line keeps naming what pack_revconfig_init.py regenerates). */
+    /* The square's first save makes it wa's own: its files in maps/wa/, and
+     * its pack line names them in place of the revision's (a second line
+     * would be two files for one group; a kept one, the old square). */
     check(file_has(root, "maps/wa/m50_50.filepack", "m50_50.jm2"), "save: m50_50 is wa's own now (maps/wa/)");
+    check(file_has(root, "pack/wa/5_maps.pack", "12850 = m50_50 file(\"wa/m50_50\")")
+              && !file_has(root, "pack/wa/5_maps.pack", "file(\"osrs243/m50_50\")")
+              && file_has(root, "pack/wa/5_maps.pack", "12851 = m50_51 file(\"osrs243/m50_51\")"),
+        "save: pack/wa/5_maps.pack's m50_50 line names wa/m50_50 now, and only that line changed");
     /* A world's own loc is written by name in a .jl2 (its id is the build's). */
     check(file_has(root, "maps/wa/m50_50.jl2", "0 4 4: wb_fountain 10"), "save: the fountain stands at 4,4 (by name)");
     check(file_has(root, "maps/wa/m50_50.jl2", "0 6 6: 2 10 1"), "save: wa's table (id 2) stands at 6,6");
@@ -513,6 +528,11 @@ test_import(const char* root)
     check(file_has(root, "configs/wa/loc.names", "100=wb_fountain"), "save: pinned at the id wb gives it (100)");
     check(file_has(root, "configs/wa/wb_guard.npc", "[wb_guard]") && file_has(root, "configs/wa/npc.names", "100=wb_guard"),
         "save: wb_guard is wa's own record, pinned at 100");
+    check(file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "[wb_guard]")
+              && file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "hitpoints=42")
+              && file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "attack=7")
+              && !file_has(root, "configs/wa/wb_guard.npc", "hitpoints"),
+        "save: wb_guard's server section is wa's own overlay (server/scripts/wa/edited/wb_guard/configs/)");
     check(file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "wb_guard")
               && file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "goblin")
               && file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "coins"),
