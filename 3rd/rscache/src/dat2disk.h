@@ -609,6 +609,27 @@ RSCache_Dat2DiskDat2FileReadArchive(
     int length,
     struct RSCache_Dat2DiskArchive* archive);
 
+/** Reads `size` bytes of the dat2 at byte `offset` into `out`; answers how
+ *  many it read (fewer at the end of the file, -1 on an error). */
+typedef int (*RSCache_Dat2DiskSectorRead)(
+    void* user,
+    uint64_t offset,
+    uint8_t* out,
+    int size);
+
+/** RSCache_Dat2DiskDat2FileReadArchive with the sectors read through `read`
+ *  (the server pack reads them from a window of the file it holds: one read
+ *  per sector was a seek and a 4 KB refill each on Windows' stdio). */
+int
+RSCache_Dat2DiskDat2ReadArchiveVia(
+    RSCache_Dat2DiskSectorRead read,
+    void* user,
+    int idx_file_id,
+    int archive_id,
+    int sector,
+    int length,
+    struct RSCache_Dat2DiskArchive* archive);
+
 int
 RSCache_Dat2DiskDatFileReadArchive(
     FILE* dat_file,

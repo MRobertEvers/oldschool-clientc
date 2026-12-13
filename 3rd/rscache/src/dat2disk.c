@@ -136,11 +136,41 @@ write_sector_header(
     }
 }
 
+/** The FILE reader of RSCache_Dat2DiskDat2FileReadArchive: a seek and a read
+ *  per sector. */
+static int
+dat2disk_file_sector_read(
+    void* user,
+    uint64_t offset,
+    uint8_t* out,
+    int size)
+{
+    FILE* file = user;
+    if( dat2disk_seek_read(file, offset) != 0 )
+        return -1;
+    return (int)fread(out, 1, (size_t)size, file);
+}
+
 int
 RSCache_Dat2DiskDat2FileReadArchive(
     FILE* dat2_file,
     // This is a sanity check. I.e. if you run off the end of the index's dat2 file,
     // this will catch an error.
+    int idx_file_id,
+    int archive_id,
+    int sector,
+    int length,
+    struct RSCache_Dat2DiskArchive* archive)
+{
+    assert(dat2_file);
+    return RSCache_Dat2DiskDat2ReadArchiveVia(
+        dat2disk_file_sector_read, dat2_file, idx_file_id, archive_id, sector, length, archive);
+}
+
+int
+RSCache_Dat2DiskDat2ReadArchiveVia(
+    RSCache_Dat2DiskSectorRead read,
+    void* user,
     int idx_file_id,
     int archive_id,
     int sector,
@@ -179,10 +209,6 @@ RSCache_Dat2DiskDat2FileReadArchive(
             RSCACHE_LOG("Unexpected end of file\n");
             goto error;
         }
-
-        if( dat2disk_seek_read(
-                dat2_file, (uint64_t)(uint32_t)sector * (uint64_t)SECTOR_SIZE) != 0 )
-            goto error;
 
         data_block_size = length - read_bytes_count;
 
@@ -238,7 +264,8 @@ RSCache_Dat2DiskDat2FileReadArchive(
         if( data_block_size > SECTOR_SIZE - header_size )
             data_block_size = SECTOR_SIZE - header_size;
 
-        int bytes_read = fread(read_buffer, 1, header_size + data_block_size, dat2_file);
+        int bytes_read = read(user, (uint64_t)(uint32_t)sector * (uint64_t)SECTOR_SIZE, read_buffer,
+            header_size + data_block_size);
         if( bytes_read < header_size + data_block_size )
         {
             RSCACHE_LOG("short read when reading file data for %d/%d\n", archive_id, header.index_id);
