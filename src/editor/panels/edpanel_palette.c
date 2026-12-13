@@ -813,7 +813,8 @@ palette_custom_define(
     if( !custom->opened )
     {
         custom->opened = 1;
-        (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
+        /* Not waited for: the tick below returns until it has landed. */
+        (void)edp_ensure_doc_async(ui, EDITOR_DOC_CFG, key);
     }
     doc = palette_doc(ui, EDITOR_DOC_CFG, key);
     if( !doc || !doc->loaded )
@@ -873,7 +874,7 @@ palette_custom_follow(
         for( int kind = 0; kind < 2; kind++ )
         {
             snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
-            (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+            (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
         }
     }
     for( int kind = 0; kind < 2; kind++ )

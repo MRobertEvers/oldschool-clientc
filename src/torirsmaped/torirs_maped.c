@@ -2688,7 +2688,8 @@ catalog_saved(struct ToriRSMapEd* maped)
 /*
  * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
  * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
- * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- or a frame number). A
+ * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- a frame number, or * for
+ * every request). A
  * test hook: it proves the editor window keeps drawing while its server is
  * slow (editor_host.h, "requests that do not wait"). In an embedded server
  * the sleep is the window's own, as every embedded request's work is.
@@ -2725,7 +2726,10 @@ test_delay_ms(uint32_t type)
         if( !colon )
             return 0;
         name_length = (size_t)(colon - at);
-        if( at[0] >= '0' && at[0] <= '9' )
+        /* "*": every request (the window's never-waits check). */
+        if( at[0] == '*' && name_length == 1 )
+            named = type;
+        else if( at[0] >= '0' && at[0] <= '9' )
             named = (uint32_t)atoi(at);
         else
             for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )

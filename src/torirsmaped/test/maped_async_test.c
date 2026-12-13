@@ -16,6 +16,7 @@
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_links.h"
+#include "torirsmaped/torirs_maped_build.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -545,6 +546,129 @@ test_record_during_warm_build(
     close(server);
 }
 
+/**
+ * A save and what is issued behind it (design: the window never waits): an
+ * edit issued while a Save is in flight, and a Submit pressed then, reach the
+ * server AFTER the save -- the save covers what was issued before it, the
+ * edit lands after it, and the Submit (which saves and builds what is saved)
+ * starts only once the save is done -- and none of it waits.
+ */
+static void
+test_save_then_edit_and_submit(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct Editor_Cmd cmd;
+    uint8_t wire[256];
+    size_t at;
+    int server;
+    double t0;
+    uint32_t save;
+    uint32_t edit;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t extra = 0;
+
+    memset(&host, 0, sizeof(host));
+    memset(&cmd, 0, sizeof(cmd));
+    cmd.kind = EDITOR_CMD_TILE;
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "save: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG);
+    t0 = now_ms();
+    save = Editor_HostMapEdSaveAllBegin(&host);
+    edit = Editor_HostMapEdCmdBegin(&host, &cmd, 0);
+    CHECK(Editor_HostMapEdLiveSend(&host, TORIRSMAPED_REQ_SUBMIT, wire, 0) == 1, "save: Submit sent during the save");
+    CHECK(save != 0 && edit != 0 && now_ms() - t0 < 50.0, "save: save, edit and Submit issued without waiting");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SAVE_ALL, "save: the server reads the save first");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CMD, "save: then the edit issued during it");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_SUBMIT, "save: then the Submit, after both");
+    CHECK(Editor_HostMapEdStatusTake(&host, save, &status, &extra) == 0, "save: pending while the server saves");
+    at = status_frame(wire, TORIRSMAPED_REQ_SAVE_ALL, EDITOR_HOST_OK, 4);
+    at += status_frame(wire + at, TORIRSMAPED_REQ_CMD, EDITOR_HOST_OK, 0);
+    srv_write(server, wire, at);
+    CHECK(pump_until(&host, save) == EDITOR_HOST_REQUEST_DONE, "save: the save's answer");
+    CHECK(Editor_HostMapEdStatusTake(&host, save, &status, &extra) == 1 && status == EDITOR_HOST_OK && extra == 4,
+        "save: OK, 4 documents (what was issued before it)");
+    CHECK(pump_until(&host, edit) == EDITOR_HOST_REQUEST_DONE, "save: the edit's answer after it");
+    CHECK(Editor_HostMapEdStatusTake(&host, edit, &status, NULL) == 1 && status == EDITOR_HOST_OK, "save: edit OK");
+    Editor_HostClose(&host);
+    close(server);
+}
+
+/**
+ * The long tail's helper (Editor_HostMapEdAskRecord / AskQuery): the first
+ * ask answers "pending" at once and sends one request; asking again while it
+ * is on its way sends nothing; the answer completes the row; a fresh answer
+ * is served from the cache with no request.
+ */
+static void
+test_ask_pending_rows(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint32_t length;
+    int server;
+    double t0;
+    const struct EditorHost_CatalogRecord* record = NULL;
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    int got = 0;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "ask: connect begins");
+    server = srv_accept_hello(&host, listener,
+        TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_PROGRESS);
+    t0 = now_ms();
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "ask: the first ask is pending");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "ask: asked again while on its way: still pending");
+    CHECK(Editor_HostMapEdAskQuery(&host, TORIRSMAPED_CATALOG_LOC, "crate", 0, 0, 10, &status, &page) == 0,
+        "ask: a query, pending");
+    CHECK(now_ms() - t0 < 50.0, "ask: nothing waited");
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 2, "ask: one request per question, not per ask");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_RECORD, "ask: the server read the record question");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_QUERY, "ask: and the query");
+    length = record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+    {
+        uint8_t page_body[32];
+        ToriRSMapEd_WriteU32(page_body, EDITOR_HOST_OK);
+        ToriRSMapEd_WriteU32(page_body + 4, 0);
+        ToriRSMapEd_WriteU32(page_body + 8, 0);
+        ToriRSMapEd_WriteU32(page_body + 12, 10);
+        ToriRSMapEd_WriteU32(page_body + 16, 0);
+        ToriRSMapEd_WriteU32(page_body + 20, 0);
+        ToriRSMapEd_WriteU32(page_body + 24, 1);
+        ToriRSMapEd_WriteU32(page_body + 28, 1);
+        srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_PAGE, page_body, sizeof(page_body)));
+    }
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got == 1 && status == EDITOR_HOST_OK && record && record->source_count == 2,
+        "ask: the pending row completes with the whole record");
+    got = 0;
+    for( int i = 0; i < 200 && !got; i++ )
+    {
+        got = Editor_HostMapEdAskQuery(&host, TORIRSMAPED_CATALOG_LOC, "crate", 0, 0, 10, &status, &page);
+        if( !got )
+            sleep_ms(5);
+    }
+    CHECK(got == 1 && status == EDITOR_HOST_OK && page && page->page_size == 10, "ask: the query's row completes");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 1
+              && Editor_HostMapEdRequestsInFlight(&host) == 0,
+        "ask: a fresh answer comes from the cache, no request");
+    Editor_HostClose(&host);
+    close(server);
+}
+
 /** Pump until `ticket` leaves PENDING or about a second passes. */
 static enum EditorHost_RequestState
 pump_until(
@@ -1004,6 +1128,12 @@ main(void)
 
     /* ---- a record asked during the catalog's warm build ---- */
     test_record_during_warm_build(port, listener);
+
+    /* ---- a save, an edit and a Submit issued during it ---- */
+    test_save_then_edit_and_submit(port, listener);
+
+    /* ---- the long tail's pending rows ---- */
+    test_ask_pending_rows(port, listener);
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);
