@@ -141,6 +141,8 @@ enum
     TORIRSMAPED_REQ_LIVE_CHEAT = 57,
     TORIRSMAPED_REQ_LIVE_SUBSCRIBE = 58,
     TORIRSMAPED_REQ_LIVE_PLAY = 59,
+    /** Restart world: the controlled restart (below). u32 flags (0). */
+    TORIRSMAPED_REQ_LIVE_RESTART = 62,
 
     TORIRSMAPED_FACT_LIVE_STATUS = 175,
     TORIRSMAPED_FACT_LIVE_LINE = 176,
@@ -199,6 +201,10 @@ enum
     TORIRSMAPED_CTL_SUBSCRIBE = 5,
     TORIRSMAPED_CTL_BYE = 6,
     TORIRSMAPED_CTL_PLAYERS = 7,
+    /* 8 CTL_LOGOUT, 9 CTL_SNAPSHOT: the account site's (torirs_server_control.h). */
+    /** `string message`: say it to every player, save them all (the logout
+     *  every stop runs) and exit: the controlled restart's first step. */
+    TORIRSMAPED_CTL_RESTART = 10,
 
     TORIRSMAPED_CTL_FACT_HELLO = 129,
     TORIRSMAPED_CTL_FACT_STATUS = 130,

@@ -72,6 +72,12 @@ static void handle_run(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
     uint32_t length);
+static void handle_submit(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
 static void handle_live(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
@@ -3003,6 +3009,14 @@ handle_frame(
     if( v2 && type == TORIRSMAPED_REQ_RUN )
     {
         handle_run(session, maped, length);
+        return;
+    }
+    /* The Submit queue and Restart world (torirs_maped_submit.c). */
+    if( v2
+        && (type == TORIRSMAPED_REQ_SUBMIT || type == TORIRSMAPED_REQ_SUBMIT_CANCEL
+            || type == TORIRSMAPED_REQ_LIVE_RESTART) )
+    {
+        handle_submit(session, maped, type, body, length);
         return;
     }
     if( v2
