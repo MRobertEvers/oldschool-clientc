@@ -17,7 +17,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from protocol_test import Server, check, FAILURES, DEFAULT_BINARY  # noqa: E402
+from protocol_test import Server, check, FAILURES, DEFAULT_BINARY, file_uri  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -47,7 +47,7 @@ def main():
     print(f"indexing {content_root} ...")
     result = server.request("initialize", {
         "processId": os.getpid(),
-        "rootUri": "file://" + content_root,
+        "rootUri": file_uri(content_root),
         "capabilities": {},
     })
     check(bool(result.get("capabilities")), "initialize answered")
@@ -55,7 +55,7 @@ def main():
 
     with open(sample, encoding="utf-8") as handle:
         text = handle.read()
-    uri = "file://" + sample
+    uri = file_uri(sample)
     server.notify("textDocument/didOpen", {
         "textDocument": {"uri": uri, "languageId": "runescript", "version": 1, "text": text},
     })

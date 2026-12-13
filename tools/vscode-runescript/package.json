@@ -110,6 +110,11 @@
           "default": [],
           "description": "Extra directories to index, for a content tree kept outside the open folder. Absolute paths, or paths relative to the first workspace folder."
         },
+        "runescript.world": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "The world (revconfig) the language server indexes: the files `pack/<world>/scripts.sources` and its pack revconfig name, so definitions, references, completion and diagnostics answer as that world compiles. `auto` is the tree's own revision's world (`meta.ini` `rev_name`); `all` indexes every file in the tree, as before worlds. Any other value names a folder under `pack/`: click the world in the status bar to pick one. Changing it re-indexes without a restart."
+        },
         "runescript.trace.server": {
           "type": "string",
           "enum": [
@@ -155,6 +160,10 @@
       {
         "command": "runescript.showOutput",
         "title": "RuneScript: Show Language Server Output"
+      },
+      {
+        "command": "runescript.selectWorld",
+        "title": "RuneScript: Select World"
       },
       {
         "command": "torirs.pauseZone",

@@ -60,7 +60,8 @@ add_executable(runescript-lsp
     src/doc.c
     src/json.c
     src/util.c
-    src/platform.c)
+    src/platform.c
+    src/world.c)
 
 target_include_directories(runescript-lsp PRIVATE src)
 target_link_libraries(runescript-lsp PRIVATE
