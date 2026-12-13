@@ -1376,6 +1376,10 @@ app_map_editor_ui_services(
     out->world_eye = EditorCamPath_AppEye;
     out->world_eye_set = EditorCamPath_AppEyeSet;
     out->world_ground = EditorCamPath_AppGround;
+    /* The Minimap view (app/app_editor_minimap.c): the client's bake without
+     * a player, and the map icons' sprites. */
+    out->minimap_blocks = EditorMinimap_AppBlocks;
+    out->mapelement_icon = EditorMinimap_AppElementIcon;
 }
 
 static struct AppMapEditShadow*

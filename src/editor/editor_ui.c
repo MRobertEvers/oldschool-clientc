@@ -323,6 +323,9 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     {
         Editor_Catalog_Register(ui);
         Editor_Inspector_Register(ui);
+        /* The Minimap view: the client's minimap of the loaded window,
+         * following the World view; hidden until View > Minimap. */
+        Editor_Minimap_Register(ui);
         /* Named strips of catalog records (the PALETTES document); it picks
          * through the Catalog, so it comes with it. */
         Editor_CatalogPalette_Register(ui);
@@ -1620,7 +1623,9 @@ int
 Editor_UiModuleNeedsWorld(const char* module)
 {
     assert(module);
-    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0;
+    /* The Minimap view bakes the window's own world (a popped-out minimap
+     * reads the session's view state through the relay). */
+    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0 || strcmp(module, "minimap") == 0;
 }
 
 /** The first VLIST on chrome panel `panel` (the Catalog's rows), or -1. */

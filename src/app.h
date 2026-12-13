@@ -4310,6 +4310,36 @@ App_MapEditorCollisionAction(
 const struct AppCollOverlayStats*
 App_MapEditorCollisionStats(void);
 
+/* The Minimap view's bake (app/app_editor_minimap.c), for the agent API. */
+struct AppMinimapStats
+{
+    int valid;
+    int level;
+    int base_x;
+    int base_z;
+    int size;
+    int blocks;
+    /** Whole-window bakes, tiles redrawn alone, block pictures composed. */
+    uint32_t full_bakes;
+    uint32_t tile_redraws;
+    uint32_t composes;
+    /** The last full bake's time, and the last minimap_blocks call's. */
+    int bake_us;
+    int frame_us;
+    /** FNV-1a of the kept bake (before collision), filled when asked. */
+    uint32_t bake_hash;
+};
+
+const struct AppMinimapStats*
+App_MapEditorMinimapStats(struct App* app);
+
+/** FNV-1a of a fresh bake of `level` as the game's minimap makes it: what
+ *  the view's kept, partly redrawn map must equal. 0 without a world. */
+uint32_t
+App_MapEditorMinimapClientHash(
+    struct App* app,
+    int level);
+
 /** The chrome's quarter scale under the editor's View > Chrome scale: `q`
  *  itself on Auto, without an editor, or before its panel is live. */
 int

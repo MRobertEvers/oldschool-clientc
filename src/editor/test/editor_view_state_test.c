@@ -201,6 +201,68 @@ test_link(void)
     check(EditorViewState_Equal(&a.state, &b.state), "rejoining adopts the group's latest state");
 }
 
+/* The Minimap view leading (editor_minimap.h "WHO OWNS FOCUS"): a viewer
+ * window's minimap writes focus through its link; the main window adopts it
+ * through the relay, which is what moves its World camera; footprint and
+ * follow cross the same way, and the main window's own camera write after
+ * that is a change the viewer adopts in turn. */
+static void
+test_minimap_leads(void)
+{
+    struct EditorViewStateLink world;
+    struct EditorViewStateLink viewer;
+    struct EditorViewState next;
+    int32_t echo[EDITOR_VIEW_STATE_VALUES];
+
+    EditorViewStateLink_Init(&world, 11);
+    EditorViewStateLink_Init(&viewer, 12);
+    check(world.state.follow == 1, "follow is on by default");
+
+    /* The World view writes focus and footprint from its camera. */
+    next = world.state;
+    next.focus_x = 3222;
+    next.focus_z = 3218;
+    next.footprint_x0 = 400;
+    next.footprint_z0 = 399;
+    next.footprint_x1 = 405;
+    next.footprint_z1 = 404;
+    EditorViewStateLink_Set(&world, &next);
+    EditorViewStateLink_Tick(&world, (struct Editor*)&world, 10000);
+    memcpy(echo, g_set_values, sizeof(echo));
+    EditorViewStateLink_OnFact(&viewer, TORIRSMAPED_STATE_VIEW_STATE, echo, EDITOR_VIEW_STATE_VALUES);
+    check(viewer.state.footprint_x0 == 400 && viewer.state.footprint_z1 == 404 && viewer.state.focus_x == 3222,
+        "a viewer's minimap sees the World view's footprint and focus");
+
+    /* The viewer's minimap: Follow off, then a click leads. */
+    next = viewer.state;
+    next.follow = 0;
+    EditorViewStateLink_Set(&viewer, &next);
+    next = viewer.state;
+    next.focus_x = 3240;
+    next.focus_z = 3200;
+    check(EditorViewStateLink_Set(&viewer, &next), "the minimap's click is a change");
+    g_sets = 0;
+    check(EditorViewStateLink_Tick(&viewer, (struct Editor*)&viewer, 10000 + EDITOR_VIEW_STATE_FOCUS_MS)
+              && g_sets == 1,
+        "and goes out through the relay");
+    memcpy(echo, g_set_values, sizeof(echo));
+    check(EditorViewStateLink_OnFact(&world, TORIRSMAPED_STATE_VIEW_STATE, echo, EDITOR_VIEW_STATE_VALUES)
+              && world.state.focus_x == 3240 && world.state.focus_z == 3200 && world.state.follow == 0,
+        "the World's window adopts the led focus and Follow off");
+
+    /* The World moved its camera there and writes its own reading: one tile
+     * off is the World's to write, and the viewer adopts it. */
+    next = world.state;
+    next.focus_x = 3241;
+    next.footprint_x0 = 402;
+    EditorViewStateLink_Set(&world, &next);
+    EditorViewStateLink_Tick(&world, (struct Editor*)&world, 20000);
+    memcpy(echo, g_set_values, sizeof(echo));
+    EditorViewStateLink_OnFact(&viewer, TORIRSMAPED_STATE_VIEW_STATE, echo, EDITOR_VIEW_STATE_VALUES);
+    check(viewer.state.focus_x == 3241 && viewer.state.footprint_x0 == 402 && viewer.state.follow == 0,
+        "the camera's own write comes back to the minimap, Follow still off");
+}
+
 /* ---- rasters ------------------------------------------------------------- */
 
 enum
@@ -413,6 +475,7 @@ main(void)
     test_wire();
     test_masks();
     test_link();
+    test_minimap_leads();
     test_raster();
     test_inspect();
     printf("editor_view_state_test: %d checks, %d failed\n", g_checks, g_failed);

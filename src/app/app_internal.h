@@ -3192,6 +3192,37 @@ app_map_editor_view_frame(struct App* app);
 void
 app_overlay_build_editor_view_layers(struct App* app);
 
+/* The Minimap view's services (app_editor_minimap.c; editor_ui.h
+ * minimap_blocks and mapelement_icon). */
+struct EditorUiMinimapBlock;
+int
+EditorMinimap_AppBlocks(
+    void* user_data,
+    int level,
+    uint32_t layers,
+    struct EditorUiMinimapBlock* out,
+    int capacity,
+    int* out_base_x,
+    int* out_base_z,
+    int* out_size);
+int
+EditorMinimap_AppElementIcon(
+    void* user_data,
+    int element,
+    int* out_w,
+    int* out_h);
+
+/** EditorCollTileFn over the App's world (`user` the App): the collision
+ *  rasters' reader, the World's overlay's and the Minimap view's. */
+int
+app_coll_tile(
+    void* user,
+    int abs_x,
+    int abs_z,
+    int level,
+    int* out_flags,
+    int* out_settings);
+
 /** An edit changed square (map_x, map_z): its collision rasters go stale. */
 void
 app_map_editor_collision_mark_square(
@@ -3636,6 +3667,29 @@ app_minimap_level(
 
 void
 app_world_map_poll(struct App* app);
+
+/** The loaded window's minimap for `level`, without a player: the tile and
+ *  wall bake, then the mapscene icons. The game's minimap and the editor's
+ *  Minimap view both bake through this. TORIDRAW_MALLOC'd, the caller owns
+ *  it; the dirty list is left alone. */
+uint32_t*
+app_minimap_bake_level(
+    struct App* app,
+    int level,
+    int* out_w,
+    int* out_h);
+
+/** Redraw scene tile (sx, sz) of a map app_minimap_bake_level drew for
+ *  `level`, exactly as a full bake would. */
+void
+app_minimap_redraw_tile(
+    struct App* app,
+    uint32_t* argb,
+    int pw,
+    int ph,
+    int level,
+    int sx,
+    int sz);
 
 void
 app_world_load_begin(

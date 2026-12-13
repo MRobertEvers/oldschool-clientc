@@ -795,6 +795,19 @@ Editor_HotkeyRun(
             (void)Builder_RouteSetTool(ui, action == EDITOR_HK_NPC_ADD_WAYPOINT ? 1 : 2);
         return 1;
     }
+    /* The Minimap view: Follow (the view state's) and its tools. */
+    if( action == EDITOR_HK_MINIMAP_FOLLOW )
+    {
+        if( !Editor_Minimap_SetFollow(ui, -1) )
+            Editor_UiStatus(ui, "%s refused: this window has no editor session", info->name);
+        return 1;
+    }
+    if( action >= EDITOR_HK_MINIMAP_TOOL_LOOK && action <= EDITOR_HK_MINIMAP_TOOL_RECOLOUR )
+    {
+        if( !Editor_Minimap_SetTool(ui, (int)(action - EDITOR_HK_MINIMAP_TOOL_LOOK)) )
+            Editor_UiStatus(ui, "%s refused: this window has no Minimap view", info->name);
+        return 1;
+    }
     /* Links: the selection to its script, config entry or spawn row. */
     if( action >= EDITOR_HK_LINK_OPEN_TRIGGER && action <= EDITOR_HK_LINK_OPEN_QUEST )
     {
