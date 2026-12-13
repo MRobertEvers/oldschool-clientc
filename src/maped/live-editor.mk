@@ -150,8 +150,26 @@ MAPED_PAIR_PREVIOUS ?=
 MAPED_WORLD_SCRIPTS ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..)/scripts,)
 maped_pair_previous = $(if $(MAPED_PAIR_PREVIOUS),$(if $(and $(wildcard $(MAPED_PAIR_PREVIOUS)/client/pack.stamp),$(wildcard $(MAPED_PAIR_PREVIOUS)/server),$(wildcard $(MAPED_PAIR_PREVIOUS)/pack.state)),--previous-client $(abspath $(MAPED_PAIR_PREVIOUS))/client --previous-server $(abspath $(MAPED_PAIR_PREVIOUS))/server --previous-state $(abspath $(MAPED_PAIR_PREVIOUS))/pack.state,),)
 
+# The tools every session's build runs (sscompile, torirspack) are the
+# repository's, shared by every editor session at once: two builds that relink
+# one while the other runs it fail "Text file busy" (2026-12-13, two sessions'
+# first builds). So the tool step runs alone, under a lock directory (mkdir is
+# atomic on every platform the editor runs on), and the pair builds after it
+# run side by side: their sub-makes find the tools up to date and relink
+# nothing. A lock older than ten minutes was left by a build that died.
+MAPED_TOOLS_LOCK = $(REPO_ROOT)/build/tools.lock
+.PHONY: maped-world-tools
+maped-world-tools:
+	@mkdir -p $(REPO_ROOT)/build; \
+	n=0; until mkdir "$(MAPED_TOOLS_LOCK)" 2>/dev/null; do \
+		if [ -n "$$(find "$(MAPED_TOOLS_LOCK)" -maxdepth 0 -mmin +10 2>/dev/null)" ]; then rmdir "$(MAPED_TOOLS_LOCK)"; continue; fi; \
+		[ $$n = 0 ] && echo "maped-world-tools: another session is building the tools; waiting"; \
+		n=$$((n + 1)); sleep 1; \
+	done; \
+	$(MAKE) --no-print-directory sscompile torirspack; rc=$$?; rmdir "$(MAPED_TOOLS_LOCK)"; exit $$rc
+
 .PHONY: maped-world-pair
-maped-world-pair:
+maped-world-pair: maped-world-tools
 	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
 	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
 	@test ! -e "$(MAPED_PAIR_OUT)/server" -a ! -e "$(MAPED_PAIR_OUT)/client" || { echo "maped-world-pair: $(MAPED_PAIR_OUT) already holds a pair: every build writes a new folder" >&2; exit 2; }
