@@ -48,9 +48,9 @@ test-editor: test-editor-campath
 .PHONY: test-editor-campath-panel
 test-editor-campath-panel:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_campath_panel_test editor/test/editor_campath_panel_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_campath
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_campath_panel_test $(OBJ_DIR)/tmp/editor_campath

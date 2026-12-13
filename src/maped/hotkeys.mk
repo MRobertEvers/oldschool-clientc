@@ -36,9 +36,9 @@ test-editor: test-editor-hotkeys
 .PHONY: test-editor-chords
 test-editor-chords:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_chords_test editor/test/editor_chords_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_chords_test
 
 test-editor: test-editor-chords
@@ -54,9 +54,9 @@ test-editor: test-editor-chords
 .PHONY: test-editor-workspaces
 test-editor-workspaces:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_workspaces_test editor/test/editor_workspaces_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_workspaces_test
 
 test-editor: test-editor-workspaces

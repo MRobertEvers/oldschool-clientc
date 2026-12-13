@@ -1692,6 +1692,34 @@ OBJS = $(sort $(addprefix $(OBJ_DIR)/,$(notdir $(SRCS:.c=.o))) $(OBJC_OBJS) \
 MAIN_OBJS = $(addprefix $(OBJ_DIR)/,$(notdir $(MAIN_SRCS:.c=.o)))
 OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 
+# The map editor's panel tests (src/maped/*.mk) link the client's objects minus
+# main.o. Each used to name all ~830 of them on its own gcc line, so each link
+# was a whole-program LTO of the client: ~130 CPU-seconds and 9 s of wall per
+# test in WSL, for twenty tests. Instead the objects are LTO-linked ONCE into
+# one relocatable object (gcc -r, nolto-rel), optimised as before, and a test
+# links that with its own sources compiled without LTO (-fno-lto comes after
+# LDFLAGS' -flto): 3 s. The object list goes through a response file: it is
+# longer than a Windows command line with a long objdir name (Error 87).
+#
+# Not on Windows: MinGW's ld cannot relocatable-link LTO objects that define
+# a TORIRS_SHARED_GLOBAL (a COMDAT): "defined in discarded section
+# .gnu.linkonce.t.g_tori_telem_mask ... (symbol from plugin)". There a test
+# links the objects through the response file, with LTO, as before.
+MAPED_TEST_CLIENT_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+ifeq ($(OS),Windows_NT)
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.rsp
+MAPED_TEST_CLIENT_LINK = @$(MAPED_TEST_CLIENT) $(LDFLAGS)
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(file >$@.tmp,$(MAPED_TEST_CLIENT_OBJS))
+	mv -f $@.tmp $@
+else
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
+MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(file >$@.rsp,$(MAPED_TEST_CLIENT_OBJS))
+	$(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $@.tmp @$@.rsp && mv -f $@.tmp $@
+endif
+
 # World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
 # translation unit that #includes its .u.c units). Built via the `world-builder` target.
 WB_DIR = engine/world_builder

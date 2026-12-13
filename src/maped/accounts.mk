@@ -61,9 +61,9 @@ maped-live-e2e-accounts: torirsmaped torirsmapedctl
 .PHONY: test-editor-panels-accounts
 test-editor-panels-accounts:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_panels_accounts_test editor/test/editor_panels_accounts_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_panels_accounts
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_panels_accounts_test $(abspath $(OBJ_DIR)/tmp/editor_panels_accounts) $(REPO_ROOT)
