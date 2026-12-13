@@ -41,7 +41,8 @@ class Steps(unittest.TestCase):
         for name, body in (("quiet", "$count"), ("caller", "~old_proc($slot)"),
                            ("busy", "$width = 1;"), ("gone", "")):
             put(self.old, "scripts/osrs243/%s.cs2" % name, "[proc,%s]\n%s\n" % (name, body))
-        # The raw decompiles: 1 and 2 the same bytecode in both caches, 3 not.
+        # The raw decompiles: 1 and 2 unpack to the same value (the same raw
+        # decompile) in both caches, 3 not; first seen (step 5) keyed them so.
         put(self.raw_old, "pack/osrs243/12_clientscripts.pack", "1=quiet\n2=caller\n3=busy\n4=gone\n")
         put(self.raw_new, "pack/osrs244/12_clientscripts.pack", "1=quiet\n2=caller\n3=busy\n")
         for raw, busy in ((self.raw_old, "$int0 = 1;"), (self.raw_new, "$int0 = 2;")):

@@ -495,8 +495,10 @@ group or table that differs.
 
 ### First seen: one folder per kind, one subfolder per revision
 
-Assets are filed by what they are, then by the first Jagex cache their bytes
-appeared in. Only Jagex's caches count (today `osrs1` and `osrs243`, oldest
+Assets are filed by what they are, then by the first Jagex revision that had
+their value: **an asset is filed in the earliest revision whose unpack has the
+same value for that group id; later revisions' pack lines just name that
+file.** Only Jagex's caches count (today `osrs1` and `osrs243`, oldest
 first: `REVISIONS` in tools/content_assets.py). An asset lives in
 `<kind>/<rev>/`, where `<rev>` is the earliest of them that has it, and
 nothing of Jagex's sits at the top of `<kind>/`:
@@ -504,7 +506,7 @@ nothing of Jagex's sits at the top of `<kind>/`:
 ```
 <content>/models/osrs1/                the models OS1's cache has (243 names
                                        the ones it shares with OS1 here too)
-<content>/models/osrs243/              the models 243 added
+<content>/models/osrs243/              the models whose value 243 has first
 <content>/models/torirs/ torirs_extras/  what the tree authors (not Jagex's)
 <content>/configs/<rev>/               config records, one set of files per revision
                                        (configs/osrs243/all.npc, its .compack, ...)
@@ -531,22 +533,51 @@ dbindex/ animayas/`.
   243 (`pack/torirs/`, `pack/torirs_extras/`) carry the same file() fields
   (tools/pack_revconfig_init.py), except where a world names its own file.
   A line's name stays the record's symbol; file() is only where its bytes are.
-- **One copy.** Bytes OS1 and 243 both have are one file, in `<kind>/osrs1/`,
+- **One copy.** A value OS1 and 243 both have is one file, in `<kind>/osrs1/`,
   named by both revisions' packs. It is stored under the name the first
   revision to have it gave it (OS1's unpack names, `interface_223`); 243's
   line calls the same file by its own symbol (`223=peng_emote
-  file("osrs1/interface_223")`). Today 243 shares 5,504 groups with OS1:
-  3,772 synths, 825 sprite packs, 497 songs, 266 jingles, 136 patches, 5
-  fonts, 2 title images and one interface.
-- **"The same bytes" is the cache's bytes, not the unpacked text.** Two
-  groups are the same when their decompressed payloads in the two caches
-  are equal and their reference tables list the same file ids; an
-  XTEA-encrypted map square is compared decrypted (the keys are
-  `pack/<rev>/5_maps.xteas.json`). The unpacked text cannot decide it: 29
-  interfaces read the same in OS1's and 243's unpack but are different
-  bytes (243 changed a field the text does not show), and 23 scripts
-  decompile to the same text from different bytecode. So the dedupe reads
-  the earlier revisions' caches, never their folders' text.
+  file("osrs1/interface_223")`). Today 243 shares 5,565 groups with OS1:
+  3,772 synths, 834 sprite packs, 497 songs, 266 jingles, 136 patches, 30
+  interfaces, 23 clientscripts, 5 fonts and 2 title images.
+- **The value is the unpacked asset, not the cache's stored bytes.** A
+  group's value is the files the unpack writes for it (each by its suffix
+  after the group's stem and its content) together with the file ids the
+  cache's reference table gives the group. Two caches can store one value in
+  different bytes: 243 stores 29 interfaces (`48=bob_locator_amulet`,
+  `62=cave_goblin_markers`, ...), 9 sprite packs (`871=ii_impling_icons_4`,
+  ...) and 23 clientscripts (`25=closebutton`, ...) in its own encoding (a
+  newer interface field set, the clientscript trailer, the sprite palette
+  order) while unpacking to exactly OS1's files. They are OS1's files: the
+  encoding is the revision's, stated in `pack/<rev>/` (`*.groups`,
+  `8_sprites.encoding`), so packing the one file gives each revision's
+  client its own bytes, unchanged. An XTEA-encrypted map square needs
+  nothing special: the unpack decrypts it with `pack/<rev>/5_maps.xteas.json`.
+- **Which unpack is compared** is what makes the rule reproducible. The
+  revision being unpacked: what the run writes. An earlier revision with
+  `pack/<rev>/assets.manifest` (one unpacked on its own, OS1): its committed
+  files, which are its unpack, each held to the manifest (a hand edit there
+  stops the run rather than steering it). An earlier revision without one
+  (one that was the tree's own, its folders holding curated text): a fresh
+  unpack of its cache named by its committed pack folder, as a re-unpack
+  with `--names` writes it. So the answer depends on the caches, the
+  committed pack folders and the unpacker, never on text the tree wrote
+  over an unpack (a curated component name, a script's locals).
+- **For that group id; another id only with the same files.** The earlier
+  revision's group with the same id is asked first. A value an earlier
+  revision has only under another id is that file too, the earliest
+  revision's lowest such id (46 synths, 372 sprite packs, a song and a
+  jingle of 243's are OS1's at another id). The unpack is not normalised
+  for this: what it writes about a group is part of the value (a
+  clientscript's `// 25` first line, which its lossless stamp hashes; an
+  interface's comment), with one exception, the `//` note opening a sprite
+  pack's `pack.meta` (`// Sprite pack 359 -- 1 sprites.`), which its reader
+  skips. Identical member files under different ids (an animset's frames, a
+  sprite pack's BMPs beside other geometry) are different groups and stay
+  apart.
+- **No folding within a revision.** Two groups of one revision are never one
+  file, even with one value: Jagex ships duplicates under different ids, and
+  each keeps its own file.
 - **Category subfolders are part of the name.** `models/npc/`, `loc/`,
   `obj/`, `spot/`, `idk/` and the like are the group's name
   (`npc/goblin_head`), so they sit under the revision folder:
@@ -554,16 +585,15 @@ dbindex/ animayas/`.
   beside the filepack (`maps/osrs243/m50_50.filepack` names
   `m50_50.jm2`, `m50_50/2.bin` in `maps/osrs243/`).
 - **Unpacking a revision adds only what is new.** `tools/content_assets.py`
-  (its docstring has the detail) unpacks the cache, keys every group as
-  above, and looks each key up in the earlier revisions' caches
-  (`--earlier-cache REV=CACHE`, default `cache.<rev>`). A group an earlier
-  revision has is not written: its line names that revision's file, the
-  one its own pack line's file() gives. A new group is written to the
+  (its docstring has the detail) unpacks the cache, takes every group's
+  value as above, and looks it up in the earlier revisions (their caches:
+  `--earlier-cache REV=CACHE`, default `cache.<rev>`, for the file ids and
+  for the unpack of a revision with no manifest). A group whose value an
+  earlier revision has is not written: its line names that revision's file,
+  the one its own pack line's file() gives. A new group is written to the
   revision's own folder under the name the unpack gives it (or the name a
   `--names` seed gives it: the tree's curated names survive a re-unpack),
-  so nothing already there is renamed or replaced. Within a revision two
-  groups are never folded into one file, even with equal bytes: Jagex
-  ships duplicates under different ids, and each keeps its own file.
+  so nothing already there is renamed or replaced.
 - **The tree's own revision unpacks the same way.** `cache_upgrade.py`
   (step 5) runs `content_assets.py --own` for the new revision: only the
   asset folders and the asset packs' lines are written (the records,
@@ -572,22 +602,24 @@ dbindex/ animayas/`.
   the unpack would spell differently (curated component names, script
   locals) is kept. A newer cache of the same revision passes
   `--changed-from <older cache>`, which replaces exactly the groups whose
-  bytes changed. A new revision is unpacked as the next one in
-  `REVISIONS`, against the old as its earlier cache: what it shares stays
-  where it is, and only its new bytes get a folder.
+  bytes changed (there the cache's bytes are the question: an unchanged
+  group keeps the tree's curated file). A new revision is unpacked as the
+  next one in `REVISIONS`, against the old as its earlier revision: what
+  it shares stays where it is, and only its new values get a folder.
 - **The rule is checked by reproducing it.** Re-unpacking cache.osrs1
   alone (`--stems pack/osrs1`) gives `<kind>/osrs1/` back file for file;
   re-unpacking cache.osrs243 with osrs1 as the earlier revision
   (`--names pack/osrs243`) gives every `pack/osrs243/` asset line and
-  every binary file back exactly. What differs is text the tree authored
-  on top of the unpack: script headers, locals and var names, 8
-  interfaces' component names, two dbindex columns.
+  every binary file back exactly, and writes nothing (2026-12-13: "unchanged",
+  148,784 files). What differs is text the tree authored on top of the
+  unpack, which the own-mode run keeps: script headers, locals and var
+  names, 8 interfaces' component names, two dbindex columns.
   `tools/test_content_assets.py` (in `make -C src
   test-pack-revconfig-init`) holds the rule on a two-revision fake cache.
 - **A revision inserted later (a backfill).** 184, 222 to 224 and 239 are
   not filed yet. One is added to `REVISIONS` in cache order, unpacked, and
   every later revision is then unpacked again with its committed pack
-  folder as the `--names` seed: the bytes the inserted revision had first
+  folder as the `--names` seed: the values the inserted revision had first
   move to its folder, the later lines name them there, and the later
   folders' files no line names any more are listed for removal.
 - **A file never changes under a revision that names it.** A different
@@ -2776,7 +2808,7 @@ re-reads the new directory.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the
-   assets whose bytes no earlier revision's cache had (first seen). Nothing inherits: scripts, server tables,
+   assets whose value no earlier revision's unpack had (first seen). Nothing inherits: scripts, server tables,
    spawns and registers are packed only where a pack file names them, and
    an engine id the pack cannot resolve is a build error. The osrs243
    pack revconfig is rewritten to name its scripts explicitly, with the

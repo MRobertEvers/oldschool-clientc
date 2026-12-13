@@ -83,18 +83,26 @@ def xtea_encrypt(raw, key):
     return bytes(out)
 
 
-# Two revisions' caches (docs/PACK_REVCONFIG.md, "First seen"):
-#   sprites (8): osrs1 has 0 "red" and 1 "blue"; osrs243 has 0 "red" (osrs1's
-#     bytes), 5 and 6 "green" (new; the same bytes twice in one revision).
-#   synth (4): osrs1 has 0 "boom"; osrs243 has 3 "boom" (osrs1's bytes at
+# Two revisions' caches (docs/PACK_REVCONFIG.md, "First seen"). The key is
+# the VALUE, the files the unpack (FAKE_CACHEPACK) writes for a group, with
+# the group's file ids; the cache's bytes are not it.
+#   sprites (8): osrs1 has 0 "red", 1 "blue" and 2 "red" (a duplicate it
+#     keeps as its own file). osrs243 has 0 "red" (other bytes in the cache,
+#     the same unpacked file: osrs1's), 2 "red" (osrs1's 2, its own id, not
+#     the lower 0), 5 and 6 "green" (new; the same value twice in one
+#     revision), 7, whose "blue" sits beside a pack.meta osrs1's 1 has
+#     not (the same member file is not the same group), and 8, osrs1's 1 at
+#     another id: its pack.meta differs only in the `//` note naming the id.
+#   synth (4): osrs1 has 0 "boom"; osrs243 has 3 "boom" (osrs1's value at
 #     another id) and 4 "boom" with other file ids (not the same group).
-#   maps (5): osrs1's 0 is encrypted; osrs243's 0 has the same plain bytes.
+#   maps (5): osrs1's 0 is encrypted; osrs243's 0 unpacks to the same file.
 KEY = [1, 2, 3, 4]
 REVISION_GROUPS = {
-    "osrs1": {8: {0: (b"red", (0,)), 1: (b"blue", (0,))},
+    "osrs1": {8: {0: (b"red", (0,)), 1: (b"blue", (0,)), 2: (b"red", (0,))},
               4: {0: (b"boom", (0, 1))},
               5: {0: (b"terrain-and-locs", (0,))}},
-    "osrs243": {8: {0: (b"red", (0,)), 5: (b"green", (0,)), 6: (b"green", (0,))},
+    "osrs243": {8: {0: (b"red, stored anew", (0,)), 2: (b"red", (0,)), 5: (b"green", (0,)),
+                    6: (b"green", (0,)), 7: (b"blue", (0,)), 8: (b"blue", (0,))},
                 4: {3: (b"boom", (0, 1)), 4: (b"boom", (0, 2))},
                 5: {0: (b"terrain-and-locs", (0,))}},
 }
@@ -117,18 +125,26 @@ printf '0=m50_50\\n' > "$P/5_maps.pack"
 if [ "$REV" = osrs1 ]; then
   mkdir -p "$SRC/sprites/sprite_0" && printf 'red' > "$SRC/sprites/sprite_0/0.bmp"
   mkdir -p "$SRC/sprites/sprite_1" && printf 'blue' > "$SRC/sprites/sprite_1/0.bmp"
+  printf '// Sprite pack 1\\ncount=1\\n' > "$SRC/sprites/sprite_1/pack.meta"
+  mkdir -p "$SRC/sprites/sprite_2" && printf 'red' > "$SRC/sprites/sprite_2/0.bmp"
   printf 'boom' > "$SRC/synth/synth_0.synth"
-  printf '0=sprite_0\\n1=sprite_1\\n' > "$P/8_sprites.pack"
+  printf '0=sprite_0\\n1=sprite_1\\n2=sprite_2\\n' > "$P/8_sprites.pack"
   printf '0=synth_0\\n' > "$P/4_soundeffects.pack"
   printf '[{"archive": 5, "group": 0, "key": [1, 2, 3, 4]}]\\n' > "$P/5_maps.xteas.json"
 else
-  mkdir -p "$SRC/sprites/red_icon" "$SRC/sprites/flower_0" "$SRC/sprites/flower_1"
+  mkdir -p "$SRC/sprites/red_icon" "$SRC/sprites/red_icon_2" "$SRC/sprites/flower_0" \\
+    "$SRC/sprites/flower_1" "$SRC/sprites/blue_7"
   printf 'red' > "$SRC/sprites/red_icon/0.bmp"
+  printf 'red' > "$SRC/sprites/red_icon_2/0.bmp"
+  printf 'blue' > "$SRC/sprites/blue_7/0.bmp"
+  printf 'count=2\\n' > "$SRC/sprites/blue_7/pack.meta"
+  mkdir -p "$SRC/sprites/blue_8" && printf 'blue' > "$SRC/sprites/blue_8/0.bmp"
+  printf '// Sprite pack 8\\ncount=1\\n' > "$SRC/sprites/blue_8/pack.meta"
   printf 'green' > "$SRC/sprites/flower_0/0.bmp"
   printf 'green' > "$SRC/sprites/flower_1/0.bmp"
   printf 'boom' > "$SRC/synth/thunder.synth"
   printf 'boom' > "$SRC/synth/thunder_2.synth"
-  printf '0=red_icon\\n5=flower_0\\n6=flower_1\\n' > "$P/8_sprites.pack"
+  printf '0=red_icon\\n2=red_icon_2\\n5=flower_0\\n6=flower_1\\n7=blue_7\\n8=blue_8\\n' > "$P/8_sprites.pack"
   printf '3=thunder\\n4=thunder_2\\n' > "$P/4_soundeffects.pack"
 fi
 """
@@ -188,7 +204,7 @@ class ContentAssets(unittest.TestCase):
         # the top-level copy with the same bytes is not looked at.
         self.assertEqual(self.read("pack/osrs1/8_sprites.pack"),
                          '// files: sprites/\n0=sprite_0 file("osrs1/sprite_0")\n'
-                         '1=sprite_1 file("osrs1/sprite_1")\n')
+                         '1=sprite_1 file("osrs1/sprite_1")\n2=sprite_2 file("osrs1/sprite_2")\n')
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
@@ -203,16 +219,19 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.run_tool().returncode, 0)
         new = self.run_tool("osrs243")
         self.assertEqual(new.returncode, 0, new.stdout)
-        # Bytes osrs1's cache has are osrs1's file, named in place; bytes new
-        # in 243 are written once per group to <kind>/osrs243/; the same bytes
-        # at another id are still osrs1's; the same bytes with other file ids
-        # are another group.
+        # A value osrs1's unpack has is osrs1's file, named in place, whatever
+        # bytes 243's cache stores it as: its own id's file first, else the
+        # lowest id with that value; a value new in 243 is written once per
+        # group to <kind>/osrs243/; the same files with other file ids, or a
+        # shared member file beside one osrs1 has not, are another group.
         self.assertEqual(self.read("pack/osrs243/8_sprites.pack"),
-                         '0=red_icon file("osrs1/sprite_0")\n5=flower_0 file("osrs243/flower_0")\n'
-                         '6=flower_1 file("osrs243/flower_1")\n')
+                         '0=red_icon file("osrs1/sprite_0")\n2=red_icon_2 file("osrs1/sprite_2")\n'
+                         '5=flower_0 file("osrs243/flower_0")\n'
+                         '6=flower_1 file("osrs243/flower_1")\n7=blue_7 file("osrs243/blue_7")\n'
+                         '8=blue_8 file("osrs1/sprite_1")\n')
         self.assertEqual(self.read("pack/osrs243/4_soundeffects.pack"),
                          '3=thunder file("osrs1/synth_0")\n4=thunder_2 file("osrs243/thunder_2")\n')
-        # The encrypted square is known by its decrypted bytes.
+        # The encrypted square is known by its unpacked file, as any group.
         self.assertEqual(self.read("pack/osrs243/5_maps.pack"), '0=m50_50 file("osrs1/m50_50")\n')
         self.assertFalse(self.exists("sprites/osrs243/red_icon"))
         self.assertFalse(self.exists("maps/osrs243"))
@@ -222,6 +241,28 @@ class ContentAssets(unittest.TestCase):
         for rel in ("sprites/osrs243/.revision", "configs/osrs243", "pack/osrs243/assets.manifest",
                     "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth"):
             self.assertFalse(self.exists(rel), rel)
+
+    def test_earlier_files_are_its_unpack(self):
+        self.assertEqual(self.run_tool().returncode, 0)
+        with open(os.path.join(self.content, "sprites/osrs1/sprite_0/0.bmp"), "w") as f:
+            f.write("edited")
+        refused = self.run_tool("osrs243")
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("sprites/osrs1/sprite_0/0.bmp is not what osrs1's unpack wrote", refused.stdout)
+
+    def test_earlier_without_manifest_is_unpacked(self):
+        # An earlier revision with no manifest (one that was the tree's own)
+        # is compared by a fresh unpack named by its pack folder, not by its
+        # files' curated text.
+        self.assertEqual(self.run_tool().returncode, 0)
+        os.remove(os.path.join(self.content, "pack/osrs1/assets.manifest"))
+        with open(os.path.join(self.content, "sprites/osrs1/sprite_0/0.bmp"), "w") as f:
+            f.write("curated")
+        new = self.run_tool("osrs243")
+        self.assertEqual(new.returncode, 0, new.stdout)
+        self.assertTrue(self.read("pack/osrs243/8_sprites.pack").startswith(
+            '0=red_icon file("osrs1/sprite_0")\n'))
+        self.assertEqual([n for n in os.listdir(self.root) if ".earlier." in n], [])
 
     def test_reunpack_reproduces(self):
         self.assertEqual(self.run_tool().returncode, 0)

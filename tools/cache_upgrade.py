@@ -33,9 +33,10 @@ protects, measured on 239 -> 241 (2026-10-20):
  5. unpack         the new cache's records (cachepack unpack, no --assets)
                    onto the work copy, and its assets FIRST SEEN
                    (step_first_seen_assets, tools/content_assets.py): a group
-                   whose bytes an earlier revision's cache had stays that
-                   revision's file and the new revision's pack line names it
-                   (`file("osrs243/...")`); only new bytes are written, to
+                   whose value (the files its unpack writes) an earlier
+                   revision had stays that revision's file and the new
+                   revision's pack line names it (`file("osrs243/...")`);
+                   only new values are written, to
                    `<kind>/<new rev>/`. A new revision gets pack/<new rev>/ and
                    becomes meta.ini's rev_name; pack/<old rev>/ stays the old
                    world's. Nothing is written at the top of `<kind>/`.
@@ -226,7 +227,7 @@ def content_assets():
 
 def pack_files(pack_dir: Path, stem: str) -> dict[int, str]:
     """id -> file stem under the kind's folder, of `pack_dir/<stem>.pack`: the
-    line's `file("...")` (`osrs243/closebutton`), else its name (a raw unpack)."""
+    line's `file("...")` (`osrs243/tt_rewards_init`), else its name (a raw unpack)."""
     return content_assets().line_files(str(pack_dir / f"{stem}.pack"))
 
 
@@ -822,9 +823,12 @@ def step_first_seen_assets(x: Path, snap: Path, args, cp: Path, scratch: Path, l
     merged one (step 2), and becomes the tree's revision (meta.ini rev_name);
     pack/<old rev>/ is put back as it was, the old world's. The records are
     exported (no --assets). The assets are filed by tools/content_assets.py,
-    named by the new folder's lines: a group whose bytes an earlier revision's
-    cache had is that revision's file, named in place (`file("osrs243/...")`),
-    and only new bytes are written, to `<kind>/<new rev>/`. Nothing is written
+    named by the new folder's lines: a group whose value (the files its unpack
+    writes) an earlier revision had is that revision's file, named in place
+    (`file("osrs243/...")`), and only new values are written, to
+    `<kind>/<new rev>/`. The old revision keeps no manifest, so the tool
+    unpacks `--earlier-cache` again and compares with that, not with the
+    tree's curated text. Nothing is written
     at the top of `<kind>/` and no earlier revision's file is replaced. The new
     revision has to be in content_assets.REVISIONS, after the old one.
 
