@@ -1986,7 +1986,8 @@ verb_open_revconfig(struct AgentCtx* ctx)
     }
     out = Agent_ReplyBegin(ctx);
     AgentJsonW_KStr(out, "opening", name);
-    AgentJsonW_KStr(out, "note", "this session ends: the editor starts again on it; start the agent again on the "
+    AgentJsonW_KStr(out, "note", "this session ends: the editor starts again on it as a new process, which opens "
+                                 "the camera, squares and documents this one has open; start the agent again on the "
                                  "new window's port file");
     Agent_ReplyEnd(ctx);
     return AGENT_VERB_DONE;

@@ -636,10 +636,12 @@ labelled revision: its client side opens read-only).
 ### open_revconfig
 
 `name` (required), `discard` (default false). File > Open revconfig: this
-session ends (its game server and the play clients it started stop) and the
-editor starts again on `name`. With unsaved documents it is refused, naming
-how many, unless `discard=true` (the save guard's Don't save). The window is a
-new process: start the agent again on the new window's port file.
+session ends (its game server and the play clients it started stop, unless
+another window is in the session) and the editor starts again on `name`. With
+unsaved documents it is refused, naming how many, unless `discard=true` (the
+save guard's Don't save). The window is a new process on the same port file:
+start the agent again on it. It opens with the camera, squares and documents
+the old window had open (where `name` has them).
 
     -> {"id": 22, "verb": "open_revconfig", "name": "torirs_extras"}
     <- {"id": 22, "ok": true, "opening": "torirs_extras", "note": "this session ends: ..."}

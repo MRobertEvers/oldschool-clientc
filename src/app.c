@@ -635,24 +635,246 @@ app_editor_child_fall_back(struct App* app)
     g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
 }
 
-/** File > Open revconfig (EditorServerChild_RequestSwap): this session ends
- *  -- the window closes through its normal teardown, which stops the editor
- *  server and with it the game server and the play clients it started -- and
- *  the editor starts again on the chosen revconfig's client revconfig (its
- *  cache, profile and interface are read at boot, so a new process is the
- *  honest swap). Once a frame. */
+/* ---- File > Open revconfig: the swap ---------------------------------------
+ *
+ * The editor starts again as a new process on the other revconfig (its
+ * client revconfig names its cache, profile and interface, read at boot),
+ * and the new window opens what this one had open: the camera and the open
+ * squares and documents, where the new revconfig has them
+ * (app_editor_restore_*, through TORIRS_EDITOR_SWAP_RESTORE). The layout,
+ * hotkeys and preferences come back from the settings files.
+ *
+ * Not in place, even between revconfigs of one revision (torirs and
+ * torirs_extras), which boot the same cache: the editor's panels live in the
+ * window's dev-overlay chrome, which can add panels and widgets but not
+ * remove them, so a second set registered in one process overruns it
+ * (Editor_SquarePicker_Register, found by trying). */
+
+#define APP_EDITOR_RESTORE_DOCS 64
+/** How long a carried camera waits for its square to be in the scene. */
+#define APP_EDITOR_RESTORE_CAMERA_MS 60000
+
+static struct
+{
+    /** 1 from the swap until the new session has been given everything. */
+    int pending;
+    int have_camera;
+    struct EditorViewCamera camera;
+    int square_count;
+    struct EditorUiSquareRef squares[EDITOR_UI_OPEN_SET_MAX];
+    int doc_count;
+    struct
+    {
+        int kind;
+        char key[EDITOR_DOC_KEY_MAX];
+    } docs[APP_EDITOR_RESTORE_DOCS];
+    /* Applying: the squares and documents asked once, the camera until it
+     * lands or the wait is over. */
+    int asked;
+    int64_t camera_until_ms;
+} g_app_editor_restore;
+
+/** What the window has open now, for the session after the swap. */
+static void
+app_editor_restore_capture(struct App* app)
+{
+    struct Editor_Doc const* doc;
+    int level = 0;
+
+    assert(app);
+    memset(&g_app_editor_restore, 0, sizeof(g_app_editor_restore));
+    if( !app->map_editor )
+        return;
+    if( app->map_editor->editor_panel.ui && app->map_editor->editor_panel.ui->tools.edit_level >= 0 )
+        level = app->map_editor->editor_panel.ui->tools.edit_level;
+    g_app_editor_restore.have_camera = EditorView_AppWorldCamera(app, level, &g_app_editor_restore.camera);
+    doc = &app->map_editor->session->doc;
+    for( int i = 0; i < doc->square_count && g_app_editor_restore.square_count < EDITOR_UI_OPEN_SET_MAX; i++ )
+    {
+        struct EditorUiSquareRef* ref = &g_app_editor_restore.squares[g_app_editor_restore.square_count];
+        if( !doc->squares[i].loaded )
+            continue;
+        /* By its coordinates: a world's own folder ("maps/torirs") is not the
+         * other revconfig's, which finds its own square there. */
+        ref->map_x = doc->squares[i].map_x;
+        ref->map_z = doc->squares[i].map_z;
+        ref->storage[0] = '\0';
+        g_app_editor_restore.square_count++;
+    }
+    for( int i = 0; i < doc->text_count && g_app_editor_restore.doc_count < APP_EDITOR_RESTORE_DOCS; i++ )
+    {
+        struct Editor_TextDoc const* text = doc->texts[i];
+        /* The areas, palettes and scenes open with every session. */
+        if( !text->loaded || text->kind == EDITOR_DOC_AREAS || text->kind == EDITOR_DOC_PALETTES
+            || text->kind == EDITOR_DOC_SCENES )
+            continue;
+        g_app_editor_restore.docs[g_app_editor_restore.doc_count].kind = (int)text->kind;
+        snprintf(g_app_editor_restore.docs[g_app_editor_restore.doc_count].key, EDITOR_DOC_KEY_MAX, "%s", text->key);
+        g_app_editor_restore.doc_count++;
+    }
+    for( int i = 0; i < doc->spawn_count && g_app_editor_restore.doc_count < APP_EDITOR_RESTORE_DOCS; i++ )
+    {
+        if( !doc->spawns[i]->loaded )
+            continue;
+        g_app_editor_restore.docs[g_app_editor_restore.doc_count].kind = (int)EDITOR_DOC_SPAWN;
+        snprintf(g_app_editor_restore.docs[g_app_editor_restore.doc_count].key, EDITOR_DOC_KEY_MAX, "%s",
+            doc->spawns[i]->key);
+        g_app_editor_restore.doc_count++;
+    }
+    g_app_editor_restore.pending = 1;
+}
+
+/** The capture as a file the editor started again reads
+ *  (TORIRS_EDITOR_SWAP_RESTORE): one line per thing. 1 written. */
+static int
+app_editor_restore_write(const char* path)
+{
+    FILE* file = fopen(path, "wb");
+    int ok;
+
+    assert(path);
+    if( !file )
+        return 0;
+    if( g_app_editor_restore.have_camera )
+        fprintf(file, "camera %d %d %d %d %d %d\n", (int)g_app_editor_restore.camera.x,
+            (int)g_app_editor_restore.camera.z, (int)g_app_editor_restore.camera.level,
+            (int)g_app_editor_restore.camera.yaw, (int)g_app_editor_restore.camera.pitch,
+            (int)g_app_editor_restore.camera.zoom);
+    for( int i = 0; i < g_app_editor_restore.square_count; i++ )
+        fprintf(file, "square %d %d\n", g_app_editor_restore.squares[i].map_x, g_app_editor_restore.squares[i].map_z);
+    for( int i = 0; i < g_app_editor_restore.doc_count; i++ )
+        fprintf(file, "doc %d %s\n", g_app_editor_restore.docs[i].kind, g_app_editor_restore.docs[i].key);
+    ok = ferror(file) == 0;
+    ok = fclose(file) == 0 && ok;
+    return ok;
+}
+
+/** An editor started again by a swap: what the window before it had open.
+ *  Read once, at the first editor boot, and the file removed. */
+static void
+app_editor_restore_read_once(void)
+{
+    static int read;
+    const char* path = getenv("TORIRS_EDITOR_SWAP_RESTORE");
+    char line[EDITOR_DOC_KEY_MAX + 32];
+    FILE* file;
+
+    if( read )
+        return;
+    read = 1;
+    if( !path || !path[0] )
+        return;
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    memset(&g_app_editor_restore, 0, sizeof(g_app_editor_restore));
+    while( fgets(line, sizeof(line), file) )
+    {
+        int v[6];
+        int kind;
+        int used = 0;
+        line[strcspn(line, "\r\n")] = '\0';
+        if( sscanf(line, "camera %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6 && v[2] >= 0
+            && v[2] <= 3 )
+        {
+            g_app_editor_restore.have_camera = 1;
+            g_app_editor_restore.camera.x = v[0];
+            g_app_editor_restore.camera.z = v[1];
+            g_app_editor_restore.camera.level = v[2];
+            g_app_editor_restore.camera.yaw = v[3];
+            g_app_editor_restore.camera.pitch = v[4];
+            g_app_editor_restore.camera.zoom = v[5];
+        }
+        else if( sscanf(line, "square %d %d", &v[0], &v[1]) == 2
+                 && g_app_editor_restore.square_count < EDITOR_UI_OPEN_SET_MAX )
+        {
+            g_app_editor_restore.squares[g_app_editor_restore.square_count].map_x = v[0];
+            g_app_editor_restore.squares[g_app_editor_restore.square_count].map_z = v[1];
+            g_app_editor_restore.square_count++;
+        }
+        else if( sscanf(line, "doc %d %n", &kind, &used) == 1 && used > 0 && kind >= 0
+                 && kind < EDITOR_DOC_KIND_COUNT && g_app_editor_restore.doc_count < APP_EDITOR_RESTORE_DOCS )
+        {
+            g_app_editor_restore.docs[g_app_editor_restore.doc_count].kind = kind;
+            snprintf(g_app_editor_restore.docs[g_app_editor_restore.doc_count].key, EDITOR_DOC_KEY_MAX, "%s",
+                line + used);
+            g_app_editor_restore.doc_count++;
+        }
+    }
+    fclose(file);
+    remove(path);
+    g_app_editor_restore.pending = 1;
+}
+
+/** Once a frame while a swap's capture waits for the new session: the
+ *  squares and documents are asked for once (a document the new revconfig
+ *  does not have is refused by its server and stays closed), and the camera
+ *  is put back as soon as its square is in the scene -- or given up after a
+ *  minute, where the new revconfig has no such square. */
+static void
+app_editor_restore_poll(struct App* app)
+{
+    struct Editor_Panel* panel;
+    int64_t const now = LaunchSessions_MonotonicMs(NULL);
+
+    assert(app);
+    if( !g_app_editor_restore.pending || !app->map_editor )
+        return;
+    panel = &app->map_editor->editor_panel;
+    if( !panel->built || !panel->ui )
+        return;
+    if( !g_app_editor_restore.asked )
+    {
+        int opened = 0;
+        g_app_editor_restore.asked = 1;
+        g_app_editor_restore.camera_until_ms = now + APP_EDITOR_RESTORE_CAMERA_MS;
+        if( g_app_editor_restore.square_count > 0 && panel->ui->hooks.open_square_set )
+            panel->ui->hooks.open_square_set(panel->ui->hooks_user, g_app_editor_restore.squares,
+                g_app_editor_restore.square_count);
+        for( int i = 0; i < g_app_editor_restore.doc_count; i++ )
+            opened += Editor_OpenDocAsync(app->map_editor->session,
+                          (enum Editor_DocKind)g_app_editor_restore.docs[i].kind, g_app_editor_restore.docs[i].key)
+                      >= 0;
+        TORIRS_REPORT("app: the revconfig before this one had %d square(s) and %d document(s) open: opening them "
+                      "again where this one has them (%d asked)\n",
+            g_app_editor_restore.square_count, g_app_editor_restore.doc_count, opened);
+        return;
+    }
+    /* After the squares' own load has put its camera on the first one. */
+    if( panel->sq_set_count > 0 || panel->sq_goto_pending || WorldLoadState_Inflight(&app->world_load) )
+        return;
+    if( g_app_editor_restore.have_camera && !EditorView_AppWorldCameraSet(app, &g_app_editor_restore.camera) )
+    {
+        if( now < g_app_editor_restore.camera_until_ms )
+            return;
+        TORIRS_REPORT("app: the camera stays where this revconfig opened: tile %d,%d is not in its scene\n",
+            (int)g_app_editor_restore.camera.x / 128, (int)g_app_editor_restore.camera.z / 128);
+    }
+    g_app_editor_restore.pending = 0;
+}
+
+/** File > Open revconfig (EditorServerChild_RequestSwap), after the save
+ *  guard: this session ends -- the window closes through its normal
+ *  teardown, which leaves the editor server (it stops, and with it the game
+ *  server and the play clients it started, unless another window is in its
+ *  session) -- and the editor starts again on the chosen revconfig's client
+ *  revconfig, opening what this window had open. Once a frame. */
 void
 app_editor_swap_poll(struct App* app)
 {
     char world[64];
     char client_revconfig[1400];
+    char restore[1400];
+    const char* repo_root;
     FILE* probe;
 
     assert(app);
+    app_editor_restore_poll(app);
     if( !EditorServerChild_TakeSwap(world, sizeof(world)) )
         return;
-    snprintf(client_revconfig, sizeof(client_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
-        app->cfg.map_editor.repo_root ? app->cfg.map_editor.repo_root : ".", world, world);
+    repo_root = app->cfg.map_editor.repo_root ? app->cfg.map_editor.repo_root : ".";
+    snprintf(client_revconfig, sizeof(client_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini", repo_root, world,
+        world);
     probe = fopen(client_revconfig, "rb");
     if( !probe )
     {
@@ -661,13 +883,28 @@ app_editor_swap_poll(struct App* app)
         return;
     }
     fclose(probe);
+    app_editor_restore_capture(app);
     if( !EditorServerChild_RelaunchAtExit(client_revconfig) )
     {
+        g_app_editor_restore.pending = 0;
         TORIRS_ERR("app: cannot open revconfig %s: this editor cannot start itself again\n", world);
         return;
     }
-    TORIRS_REPORT("app: closing this revconfig's session; the editor starts again on revconfig %s (%s)\n", world,
-        client_revconfig);
+    /* The new process opens what this one had open (app_editor_restore_read_once). */
+    snprintf(restore, sizeof(restore), "%s/build/maped_server/swap_restore_%s_%lld.txt", repo_root, world,
+        (long long)LaunchSessions_MonotonicMs(NULL));
+    if( app_editor_restore_write(restore) )
+    {
+#if defined(_WIN32)
+        _putenv_s("TORIRS_EDITOR_SWAP_RESTORE", restore);
+#else
+        setenv("TORIRS_EDITOR_SWAP_RESTORE", restore, 1);
+#endif
+    }
+    g_app_editor_restore.pending = 0;
+    TORIRS_REPORT("app: closing this revconfig's session; the editor starts again on revconfig %s (%s) and opens "
+                  "what this window has open\n",
+        world, client_revconfig);
     EditorView_RequestExit();
 }
 
@@ -730,6 +967,8 @@ app_editor_child_poll(struct App* app)
         app_editor_boot_finish(app, &g_app_editor_child.host, g_app_editor_child.label);
         memset(&g_app_editor_child.host, 0, sizeof(g_app_editor_child.host));
         app_editor_child_reload_world(app);
+        /* Started again by a swap to another revision: what was open. */
+        app_editor_restore_read_once();
     }
 }
 

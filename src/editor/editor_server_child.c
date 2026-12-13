@@ -186,8 +186,19 @@ EditorServerChild_Start(
      * are its siblings). */
     child_mkdir("build");
     child_mkdir("build/maped_server");
-    snprintf(child->port_file, sizeof(child->port_file), "build/maped_server/editor_%d.port", (int)child_getpid());
-    snprintf(child->log_path, sizeof(child->log_path), "build/maped_server/editor_%d.log", (int)child_getpid());
+    /* A window's later servers (File > Open revconfig in place) get names of
+     * their own: the server it left may still be writing the first log. */
+    {
+        static int started;
+        char suffix[16] = "";
+        if( started > 0 )
+            snprintf(suffix, sizeof(suffix), "_%d", started);
+        started++;
+        snprintf(child->port_file, sizeof(child->port_file), "build/maped_server/editor_%d%s.port",
+            (int)child_getpid(), suffix);
+        snprintf(child->log_path, sizeof(child->log_path), "build/maped_server/editor_%d%s.log", (int)child_getpid(),
+            suffix);
+    }
     remove(child->port_file);
     {
         char refused[1100];
@@ -374,7 +385,8 @@ EditorServerChild_Leave(struct EditorServerChild* child)
             /* Still up: other windows joined it. It is theirs now; it ends
              * when the last of them closes (its own rule). */
             (void)LaunchSessions_DetachChild(child->pid);
-            TORIRS_REPORT("editor: the editor server (pid %d) stays up for the other window(s) in its session\n",
+            TORIRS_REPORT("editor: the editor server (pid %d) is left running: it stays for any other window in its "
+                          "session and ends itself when none is left\n",
                 child->pid);
             child->pid = 0;
             return;

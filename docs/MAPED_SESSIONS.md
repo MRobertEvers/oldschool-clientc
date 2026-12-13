@@ -140,7 +140,19 @@ a labelled revision such as osrs243 whose client side is read-only). Choosing
 another asks about unsaved documents (Save / Discard / Cancel), then the editor
 closes its session and starts again on the chosen revconfig's client revconfig
 (`--revconfig-cache revconfig/<name>/client_revconfig_<name>.ini`): the new
-process opens a new session and boots that revconfig's game server.
+process opens a new session and boots that revconfig's game server. The new
+window opens what the old one had open: the World camera (once its square is
+in the scene; a minute's wait, then it stays where the revconfig opened), the
+open squares and the open documents, where the new revconfig has them (a
+document it does not have is refused by its server and stays closed). They
+travel in `build/maped_server/swap_restore_<name>_<ms>.txt`, named to the new
+process by `TORIRS_EDITOR_SWAP_RESTORE` and removed once read. The layout,
+hotkeys and preferences come back from the settings files.
+
+The Open list says, per revconfig, whether it is open here, open in another
+session (Open joins that session), building its first pair (here or in
+another session; the list asks again every two seconds while it is shown),
+built (when) or not built.
 
 ## New, New from, Open (revconfig management)
 
@@ -258,12 +270,13 @@ says so.
 ## Not yet
 
 - **Swapping in place.** The design relaunches the editor only across
-  revisions and swaps in place otherwise (torirs <-> torirs_extras). Today
-  every swap starts a new editor process; the layout, hotkeys and preferences
-  come back from the settings files, but the World camera and the open
-  documents do not. In place needs the map-editor app to close and reopen its
-  session, panels and catalog inside one process
-  (app_map_editor_app_close/open were written for boot and exit only).
+  revisions and swaps in place otherwise (torirs <-> torirs_extras). Every
+  swap still starts a new editor process (it carries the camera and the open
+  squares and documents). Tried and backed out: the editor's panels are
+  registered in the window's dev-overlay chrome, which can add panels and
+  widgets but not remove them, so opening the editor a second time in one
+  process overruns it (Editor_SquarePicker_Register crashed). In place needs
+  the chrome to drop a panel and its widgets (or the editor its own chrome).
 - **Play clients carried across a swap**, restarted on the same accounts.
 - **Restart once after a game-server crash.**
 - **A play manifest filled from the revconfig.** The play client still boots
