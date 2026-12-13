@@ -71,6 +71,9 @@ test-polygon-fill fast
 # The painter's index ceilings: a 4x4 window past 32,767 elements hung the
 # editor once spawn previews registered (2026-12-13).
 test-painters-index-ceiling fast
+# Which renderer each lane starts, its fallbacks, and which kinds draw the
+# editor's world overlay (the collision layers on the ground).
+test-renderer-launch fast
 test-edit-world-shell fast
 test-editor-alloc fast
 test-editor-areas fast
