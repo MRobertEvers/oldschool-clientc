@@ -1794,6 +1794,11 @@ enum
     APP_COLL_FILL_TRANS = 178,
     APP_COLL_SETTINGS_TRANS = 196,
     APP_COLL_FADE_FROM_PCT = 55,
+    /** How far (height units; a tile is 128 wide) a corner may sit off the
+     *  plane of a merged fill or run: less than a pixel at any zoom the view
+     *  allows, and it spares gently rolling ground (river banks) a quad per
+     *  tile, whose shared edges the fill rasteriser blends twice. */
+    APP_COLL_PLANE_TOLERANCE = 6,
     /** A one-sided edge's offset toward the tile that blocks, fine units. */
     APP_COLL_INSET = 12,
     /** The chunk grid's reach round the focus, tiles. */
@@ -2281,13 +2286,13 @@ app_coll_fill_rgb(uint8_t cls)
         /* Greens and yellows only: blue is projectile's, red walk's, violet
          * sight's, so a settings tint never reads as a blocking layer. */
         if( v & RSCACHE_FLOFLAG_BLOCK )
-            r += 0xD8, g += 0xC8, b += 0x50, n++;
+            r += 0x98, g += 0xB0, b += 0x70, n++;
         if( v & RSCACHE_FLOFLAG_LINK_BELOW )
             r += 0x58, g += 0xC0, b += 0x58, n++;
         if( v & RSCACHE_FLOFLAG_REMOVE_ROOF )
             r += 0x40, g += 0xB0, b += 0x90, n++;
         if( v & RSCACHE_FLOFLAG_VIS_BELOW )
-            r += 0xA8, g += 0xB8, b += 0x70, n++;
+            r += 0x70, g += 0xA0, b += 0xA0, n++;
         if( n == 0 )
             return EditorColl_LayerColor(EDITOR_COLL_LAYER_TILE_FLAGS);
         return (uint32_t)((r / n) << 16 | (g / n) << 8 | (b / n));
@@ -2455,6 +2460,7 @@ app_coll_draw(
     in.drawn = s_coll_box.drawn;
     in.heights = s_coll_box.heights;
     in.layers = layers;
+    in.plane_tolerance = APP_COLL_PLANE_TOLERANCE;
     EditorCollDraw_Build(&in, &s_coll_draw);
 
     /* Line width by how big a tile is on screen at the camera: 2 px close
@@ -2607,8 +2613,74 @@ app_coll_draw(
     }
 }
 
-/** A line of legend or readout text, left-aligned at `x` (TEXT items are
- *  centred on x: the minimenu font's cells are about 7 px, measured). */
+/** The face the legend and the readout are drawn in: the editor chrome's
+ *  small UI face (Inter, the panels' own), else the minimenu's bitmap face
+ *  in a session whose chrome names no UI face. */
+static int
+app_view_font(
+    struct App* app,
+    struct ToriDraw_Font const** out_font)
+{
+    int ids[TORIRS_CHROME_FONT_SLOT_COUNT];
+    int id = -1;
+
+    if( app->tree )
+    {
+        UITreeSceneBridge_EnsureDebugFonts(&app->bridge, ids);
+        id = ids[TORIRS_CHROME_FONT_UI_SMALL] >= 0 ? ids[TORIRS_CHROME_FONT_UI_SMALL] : ids[TORIRS_CHROME_FONT_UI];
+    }
+    if( id < 0 )
+        id = app_minimenu_font_scene_id(app);
+    *out_font = id >= 0 ? ToriDraw_SceneFontGet(app->scene, id) : NULL;
+    return id;
+}
+
+/** `text`'s width in `font` (7 px a character when the face is not
+ *  resident yet). */
+static int
+app_view_text_width(
+    struct ToriDraw_Font const* font,
+    const char* text)
+{
+    int w = 0;
+
+    if( !font )
+        return (int)strlen(text) * 7;
+    for( const unsigned char* c = (const unsigned char*)text; *c; c++ )
+        w += font->draw_width[*c];
+    return w;
+}
+
+/** A line of legend or readout text, left-aligned at `x` (or right-aligned
+ *  to `x` when `right`), baseline `y`. TEXT items are centred on their x, so
+ *  the text is measured in the face it is drawn in. */
+static void
+app_view_text_at(
+    struct App* app,
+    int x,
+    int y,
+    uint32_t color,
+    const char* text,
+    int right)
+{
+    struct UITreeEntityOverlay item;
+    struct ToriDraw_Font const* font;
+    int const font_id = app_view_font(app, &font);
+    int w;
+
+    if( font_id < 0 )
+        return;
+    w = app_view_text_width(font, text);
+    memset(&item, 0, sizeof(item));
+    item.kind = UITREE_ENTITY_OVERLAY_TEXT;
+    item.font_id = font_id;
+    item.x = (right ? x - w : x) + w / 2;
+    item.y = y;
+    item.color = color;
+    snprintf(item.text, sizeof(item.text), "%s", text);
+    app_overlay_push(app, &item);
+}
+
 static void
 app_view_text(
     struct App* app,
@@ -2617,19 +2689,22 @@ app_view_text(
     uint32_t color,
     const char* text)
 {
-    struct UITreeEntityOverlay item;
-    int const font_id = app_minimenu_font_scene_id(app);
+    app_view_text_at(app, x, y, color, text, 0);
+}
 
-    if( font_id < 0 )
-        return;
-    memset(&item, 0, sizeof(item));
-    item.kind = UITREE_ENTITY_OVERLAY_TEXT;
-    item.font_id = font_id;
-    item.x = x + (int)strlen(text) * 7 / 2;
-    item.y = y;
-    item.color = color;
-    snprintf(item.text, sizeof(item.text), "%s", text);
-    app_overlay_push(app, &item);
+/** `n` with thousands separators ("12,345"). */
+static void
+app_view_count_text(
+    int n,
+    char* out,
+    size_t size)
+{
+    if( n >= 1000000 )
+        snprintf(out, size, "%d,%03d,%03d", n / 1000000, n / 1000 % 1000, n % 1000);
+    else if( n >= 1000 )
+        snprintf(out, size, "%d,%03d", n / 1000, n % 1000);
+    else
+        snprintf(out, size, "%d", n);
 }
 
 static void
@@ -2889,8 +2964,8 @@ app_view_legend(
             app_view_rect(app, vx + 13, y + 1, 12, 10, 0xFF000000u | rgb, 90);
         snprintf(line, sizeof(line), "%s", EditorColl_LayerName((enum EditorCollLayer)l));
         app_view_text(app, vx + 32, y + 10, 0xFFE0E0E0u, line);
-        snprintf(line, sizeof(line), "%d", counts[l]);
-        app_view_text(app, vx + 232 - (int)strlen(line) * 7, y + 10, 0xFFA0A0A0u, line);
+        app_view_count_text(counts[l], line, sizeof(line));
+        app_view_text_at(app, vx + 230, y + 10, 0xFFA8A8A8u, line, 1);
         y += row;
     }
     if( both )

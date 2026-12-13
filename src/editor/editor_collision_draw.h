@@ -114,6 +114,9 @@ struct EditorCollDrawIn
     const int32_t* heights;
     /** EDITOR_VIEW_STATE_LAYER_COLL_* bits that are on. */
     uint32_t layers;
+    /** How far a corner may sit off the plane (line) of a merged fill (run)
+     *  and still merge; 0 = exactly on it. */
+    int32_t plane_tolerance;
 };
 
 struct EditorCollDrawOut

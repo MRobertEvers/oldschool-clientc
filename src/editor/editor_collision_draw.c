@@ -114,24 +114,53 @@ cd_edge_class(
     return cls;
 }
 
-/** 1 when the tile's four corners lie on the plane through (x0, z0) with
- *  slopes (sx, sz). */
+/** 1 when every corner of the rectangle of tiles [x, x + rw) x [z, z + rh)
+ *  lies on the plane through its south-west, south-east and north-west
+ *  corners, within the tolerance. Exact integer arithmetic: the plane's
+ *  gradients are fractions. */
 static int
-cd_tile_on_plane(
+cd_rect_planar(
     const struct EditorCollDrawIn* in,
     int x,
     int z,
-    int x0,
-    int z0,
-    int32_t h0,
-    int32_t sx,
-    int32_t sz)
+    int rw,
+    int rh)
 {
-    for( int c = 0; c < 4; c++ )
+    int64_t const h0 = cd_height(in, x, z);
+    int64_t const dx = cd_height(in, x + rw, z) - h0;
+    int64_t const dz = cd_height(in, x, z + rh) - h0;
+    int64_t const den = (int64_t)rw * rh;
+    int64_t const tol = (int64_t)in->plane_tolerance * den;
+
+    for( int cx = x; cx <= x + rw; cx++ )
+        for( int cz = z; cz <= z + rh; cz++ )
+        {
+            int64_t const off = (cd_height(in, cx, cz) - h0) * den - (cx - x) * dx * rh - (cz - z) * dz * rw;
+            if( off > tol || off < -tol )
+                return 0;
+        }
+    return 1;
+}
+
+/** 1 when the corners of a run of `n` unit edges from corner (cx, cz), along
+ *  x or along z, lie on the straight line between its ends, within the
+ *  tolerance. */
+static int
+cd_run_straight(
+    const struct EditorCollDrawIn* in,
+    int along_x,
+    int cx,
+    int cz,
+    int n)
+{
+    int64_t const h0 = cd_height(in, cx, cz);
+    int64_t const dn = cd_height(in, along_x ? cx + n : cx, along_x ? cz : cz + n) - h0;
+    int64_t const tol = (int64_t)in->plane_tolerance * n;
+
+    for( int k = 1; k < n; k++ )
     {
-        int const cx = x + (c & 1);
-        int const cz = z + (c >> 1);
-        if( cd_height(in, cx, cz) != h0 + (cx - x0) * sx + (cz - z0) * sz )
+        int64_t const off = (cd_height(in, along_x ? cx + k : cx, along_x ? cz : cz + k) - h0) * n - k * dn;
+        if( off > tol || off < -tol )
             return 0;
     }
     return 1;
@@ -154,9 +183,6 @@ cd_fills(
         for( int x = 0; x < w; x++ )
         {
             uint8_t const c = out->tile_cls[x * h + z];
-            int32_t const h0 = cd_height(in, x, z);
-            int32_t const sx = cd_height(in, x + 1, z) - h0;
-            int32_t const sz = cd_height(in, x, z + 1) - h0;
             int rw = 1;
             int rh = 1;
             struct EditorCollDrawFillRect* r;
@@ -165,18 +191,17 @@ cd_fills(
                 continue;
             /* A twisted tile (its fourth corner off the plane of the other
              * three) is its own quad: nothing merges with it. */
-            if( cd_tile_on_plane(in, x, z, x, z, h0, sx, sz) )
+            if( cd_rect_planar(in, x, z, 1, 1) )
             {
                 while( x + rw < w && rw < EDITOR_COLL_DRAW_FILL_MERGE && out->tile_cls[(x + rw) * h + z] == c
-                       && !used[(x + rw) * h + z] && cd_tile_on_plane(in, x + rw, z, x, z, h0, sx, sz) )
+                       && !used[(x + rw) * h + z] && cd_rect_planar(in, x, z, rw + 1, 1) )
                     rw++;
                 for( ; z + rh < h && rh < EDITOR_COLL_DRAW_FILL_MERGE; rh++ )
                 {
                     int same = 1;
                     for( int i = 0; i < rw && same; i++ )
-                        same = out->tile_cls[(x + i) * h + z + rh] == c && !used[(x + i) * h + z + rh]
-                               && cd_tile_on_plane(in, x + i, z + rh, x, z, h0, sx, sz);
-                    if( !same )
+                        same = out->tile_cls[(x + i) * h + z + rh] == c && !used[(x + i) * h + z + rh];
+                    if( !same || !cd_rect_planar(in, x, z, rw, rh + 1) )
                         break;
                 }
             }
@@ -269,10 +294,10 @@ cd_edges(
     int const h = in->h;
     int const ps = EDITOR_COLL_CELL_PROJ_WALLS_SHIFT;
 
-    memset(out->hx_cls, 0, (size_t)(w * (h + 1)));
-    memset(out->hx_side, 0, (size_t)(w * (h + 1)));
-    memset(out->vz_cls, 0, (size_t)((w + 1) * h));
-    memset(out->vz_side, 0, (size_t)((w + 1) * h));
+    memset(out->hx_cls, 0, sizeof(out->hx_cls));
+    memset(out->hx_side, 0, sizeof(out->hx_side));
+    memset(out->vz_cls, 0, sizeof(out->vz_cls));
+    memset(out->vz_side, 0, sizeof(out->vz_side));
 
     /* Unit edges along x: corner row cz, between (x, cz - 1) below and
      * (x, cz) above. Each edge is decided once, from both tiles. */
@@ -319,17 +344,15 @@ cd_edges(
         {
             uint8_t const c = out->hx_cls[x * (h + 1) + cz];
             uint8_t const s = out->hx_side[x * (h + 1) + cz];
-            int32_t slope;
             int n = 1;
             if( !c )
             {
                 x++;
                 continue;
             }
-            slope = cd_height(in, x + 1, cz) - cd_height(in, x, cz);
             while( x + n < w && n < EDITOR_COLL_DRAW_FILL_MERGE && out->hx_cls[(x + n) * (h + 1) + cz] == c
                    && out->hx_side[(x + n) * (h + 1) + cz] == s && !cd_corner_crossed(in, out, x + n, cz, 1)
-                   && cd_height(in, x + n + 1, cz) - cd_height(in, x + n, cz) == slope )
+                   && cd_run_straight(in, 1, x, cz, n + 1) )
                 n++;
             cd_push_edge(out, x, cz, x + n, cz, c, (int8_t)(s - 1));
             x += n;
@@ -342,17 +365,15 @@ cd_edges(
         {
             uint8_t const c = out->vz_cls[cx * h + z];
             uint8_t const s = out->vz_side[cx * h + z];
-            int32_t slope;
             int n = 1;
             if( !c )
             {
                 z++;
                 continue;
             }
-            slope = cd_height(in, cx, z + 1) - cd_height(in, cx, z);
             while( z + n < h && n < EDITOR_COLL_DRAW_FILL_MERGE && out->vz_cls[cx * h + z + n] == c
                    && out->vz_side[cx * h + z + n] == s && !cd_corner_crossed(in, out, cx, z + n, 0)
-                   && cd_height(in, cx, z + n + 1) - cd_height(in, cx, z + n) == slope )
+                   && cd_run_straight(in, 0, cx, z, n + 1) )
                 n++;
             cd_push_edge(out, cx, z, cx, z + n, c, (int8_t)(s - 1));
             z += n;
@@ -384,7 +405,7 @@ cd_dots(
     int const h = in->h;
     int const ps = EDITOR_COLL_CELL_PROJ_WALLS_SHIFT;
 
-    memset(corner, 0, (size_t)((w + 1) * (h + 1)));
+    memset(corner, 0, sizeof(corner));
     for( int x = 0; x < w; x++ )
     {
         for( int z = 0; z < h; z++ )

@@ -96,6 +96,8 @@ wall(
     }
 }
 
+static int32_t g_tolerance;
+
 static void
 build(uint32_t layers)
 {
@@ -107,6 +109,7 @@ build(uint32_t layers)
     in.cells = g_cells;
     in.heights = g_heights;
     in.layers = layers;
+    in.plane_tolerance = g_tolerance;
     EditorCollDraw_Build(&in, &g_out);
 }
 
@@ -400,6 +403,23 @@ test_slopes(void)
     build(k_walk);
     geometry_ok("a wall over a ridge");
     check(g_out.edge_count == 2, "a run breaks where the ground bends");
+
+    /* Ground that rolls by a few units: exact merging gives a quad a tile,
+     * the tolerance one quad (and its seams none). */
+    reset();
+    for( int cx = 0; cx <= W; cx++ )
+        for( int cz = 0; cz <= H; cz++ )
+            g_heights[cx * (H + 1) + cz] = ((cx * 7 + cz * 3) % 3) * 2;
+    for( int x = 4; x < 10; x++ )
+        for( int z = 4; z < 10; z++ )
+            *cell(x, z) |= EDITOR_COLL_CELL_WALK_FLOOR;
+    build(k_walk);
+    check(g_out.fill_count > 1, "rolling ground, exact: split");
+    g_tolerance = 6;
+    build(k_walk);
+    geometry_ok("rolling ground within the tolerance");
+    check(g_out.fill_count == 1, "rolling ground within the tolerance: one fill");
+    g_tolerance = 0;
 }
 
 static void
