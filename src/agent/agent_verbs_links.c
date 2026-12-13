@@ -158,6 +158,10 @@ links_reply(
     }
     if( result->command[0] )
         AgentJsonW_KStr(out, "command", result->command);
+    /* An agent session starts nothing until it arms an editor: the command
+     * above is what it would have run (editor_host.h). */
+    if( result->command[0] && !req->dry_run )
+        AgentJsonW_KBool(out, "held", Editor_HostLocalLaunchHeld('e'));
     if( req->action == EDITOR_LINKS_ADD_TRIGGER )
     {
         AgentJsonW_KInt(out, "rule", result->rule);
@@ -489,6 +493,9 @@ verb_external_editor(struct AgentCtx* ctx)
             preset ? preset : "");
         return AGENT_VERB_DONE;
     }
+    /* The one way an agent session arms Open in editor (editor_host.h). */
+    if( preset || command )
+        Editor_HostLocalArmLaunches();
     if( test )
         (void)Editor_Links_TestEditor(eui, dry_run, ran, sizeof(ran));
     source = Editor_HostLocalOpenTemplateSource(tmpl, sizeof(tmpl));
@@ -497,6 +504,7 @@ verb_external_editor(struct AgentCtx* ctx)
     AgentJsonW_KStr(out, "template", tmpl);
     AgentJsonW_KStr(out, "preset", eui->prefs.editor_preset);
     AgentJsonW_KStr(out, "who", Editor_HostLocalEditorWho(0));
+    AgentJsonW_KBool(out, "held", Editor_HostLocalLaunchHeld('e'));
     if( test )
         AgentJsonW_KStr(out, "command", ran);
     Agent_ReplyEnd(ctx);

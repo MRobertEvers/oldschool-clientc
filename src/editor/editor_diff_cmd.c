@@ -5,6 +5,8 @@
  * waited on -- the tool is never this process's.
  */
 #include "editor_diff_cmd.h"
+#include "editor_host.h"
+#include "log/torirs_log.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -59,6 +61,14 @@ Editor_DiffInEditor(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    /* An agent session starts no diff tool unless TORIRS_EDITOR_DIFF_CMD
+     * names one (editor_host.h, Editor_HostLocalHoldLaunches). */
+    if( Editor_HostLocalLaunchHeld('d') )
+    {
+        TORIRS_ERR("editor: not started (an agent session: set TORIRS_EDITOR_DIFF_CMD to start a diff tool): %s\n",
+            command);
+        return EDITOR_HOST_OK;
+    }
     /* Through cmd.exe, as the user's own command line (a .cmd, a redirect),
      * with no console and not waited on. */
     snprintf(cmd_line, sizeof(cmd_line), "cmd.exe /d /c %s", command);
@@ -130,6 +140,14 @@ Editor_DiffInEditor(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    /* An agent session starts no diff tool unless TORIRS_EDITOR_DIFF_CMD
+     * names one (editor_host.h, Editor_HostLocalHoldLaunches). */
+    if( Editor_HostLocalLaunchHeld('d') )
+    {
+        TORIRS_ERR("editor: not started (an agent session: set TORIRS_EDITOR_DIFF_CMD to start a diff tool): %s\n",
+            command);
+        return EDITOR_HOST_OK;
+    }
     /* Backgrounded inside the shell, which exits at once: waiting on it is
      * waiting on nothing, and the tool is never this process's child. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);

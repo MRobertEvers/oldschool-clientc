@@ -1285,7 +1285,11 @@ triggers_open(
     }
     Editor_UiLog(ui, "editor: open in editor: %s", command);
     triggers_lane_note(ui, lane, sizeof(lane));
-    if( Editor_HostLocalEditorFound() )
+    if( Editor_HostLocalLaunchHeld('e') )
+        snprintf(text, sizeof(text),
+            "Not started: an agent session opens nothing until its external_editor verb sets a command (the command "
+            "is in the Console)");
+    else if( Editor_HostLocalEditorFound() )
         snprintf(text, sizeof(text), "Opened %s:%d in %s%s", rel_path, line,
             Editor_HostLocalEditorWho(folder_rel != NULL), lane);
     else
@@ -1357,7 +1361,10 @@ Editor_Triggers_Reveal(
     }
     Editor_UiLog(ui, "editor: show in %s: %s", EDITOR_REVEAL_APP, command);
     triggers_lane_note(ui, lane, sizeof(lane));
-    if( on_disk )
+    if( Editor_HostLocalLaunchHeld('r') )
+        snprintf(text, sizeof(text), "Not started: an agent session starts no file manager (the command is in the "
+                                     "Console)");
+    else if( on_disk )
         snprintf(text, sizeof(text), "Showing %s in %s%s", content_path, EDITOR_REVEAL_APP, lane);
     else
         snprintf(text, sizeof(text), "%s is not on disk yet: showing the nearest folder that is, in %s%s",
@@ -3980,7 +3987,11 @@ Editor_Links_TestEditor(
         snprintf(why, sizeof(why), "%s", self->content_root[0] ? "the editor did not start" : "no content folder");
     }
     if( ok )
-        Editor_UiStatus(ui, "Test %s: %s", dry_run ? "(dry run)" : "ran", out_command);
+        Editor_UiStatus(ui, "Test %s: %s",
+            dry_run                            ? "(dry run)"
+            : Editor_HostLocalLaunchHeld('e') ? "held (an agent session starts nothing until external_editor arms it)"
+                                               : "ran",
+            out_command);
     else
         Editor_UiStatus(ui, "Test refused: %s", why);
     return ok;

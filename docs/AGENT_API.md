@@ -930,6 +930,19 @@ content root, the root's meta.ini) at line 1 and answers the
 `{line}`, `{col}`, `{folder}`. Under WSL a template that starts a `.exe` is
 handed the path resolved through symlinks and converted by `wslpath -w`.
 
+**An agent session starts nothing until this verb arms it.** A client started
+with `--agent-port` (or `TORIRS_AGENT_PORT`), or with
+`TORIRS_MAPED_NO_EXTERNAL_EDITOR=1`, holds every launch: Open in editor (the
+link verbs, the Triggers panel, the hotkeys), the file manager and the diff
+tool build their command line, answer it as `command` with `held: true`, log
+`editor: not started (an agent session: ...): <command>`, and start nothing --
+a fresh settings folder defaults to VS Code, and a saved preference does not
+count. `external_editor preset=...` or `command=...` in THIS session is the only
+thing that arms Open in editor (the reply's `held` turns false); the file
+manager and the diff tool stay held unless `TORIRS_EDITOR_REVEAL_CMD` /
+`TORIRS_EDITOR_DIFF_CMD` is set. A person's interactive start is unchanged.
+Still set a logger as your first call: `external_editor command="<logger> {path}:{line}"`.
+
 ### minimap
 
 The Minimap view (View > Minimap; src/editor/editor_minimap.h) as data: the

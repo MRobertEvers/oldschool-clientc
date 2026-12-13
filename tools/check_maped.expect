@@ -59,6 +59,7 @@ test-editor-views-web fast
 
 test-editor-host-async fast
 test-editor-links fast
+test-editor-launch-hold fast
 test-revconfig-new fast
 
 # ---- chrome and editor units ----
