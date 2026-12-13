@@ -193,7 +193,28 @@ static const char k_source_v2[] = "[proc,dbg_inner](int $a)(int)\n" /* 1 */
                                   "\n"                               /* 17 */
                                   "[proc,dbg_args](int $n, string $s, coord $c, boolean $flag)(int)\n" /* 18 */
                                   "def_int $m = calc($n + 1);\n"     /* 19 */
-                                  "return($m);\n";                   /* 20 */
+                                  "return($m);\n"                    /* 20 */
+                                  /* package D's procs, unchanged by this edit */
+                                  "\n"
+                                  "[proc,hd_wait]()(int)\n"
+                                  "p_delay(0);\n"
+                                  "npc_delay(1);\n"
+                                  "return(1);\n"
+                                  "\n"
+                                  "[proc,hd_npc_wait]()(int)\n"
+                                  "npc_delay(1);\n"
+                                  "return(1);\n"
+                                  "\n"
+                                  "[proc,hd_loc_wait]()(coord)\n"
+                                  "world_delay(0);\n"
+                                  "return(loc_coord);\n"
+                                  "\n"
+                                  "[proc,hd_callee](int $a)(int)\n"
+                                  "return(calc($a + 1));\n"
+                                  "\n"
+                                  "[proc,hd_caller]()(int)\n"
+                                  "def_int $r = ~hd_callee(41);\n"
+                                  "return($r);\n";
 
 static struct ToriRSServer srv;
 /* The fixture's tree and the compiler, to compile it again after an edit. */
@@ -640,11 +661,13 @@ compile_fixture(
 }
 
 /* Compile the fixture again into the same out folder, with the hot-reload
- * edit applied: its ssc.state keeps every script id where it was. */
+ * edit applied (`edited`) or as it was: its ssc.state keeps every script id
+ * where it was. */
 static void
 recompile_fixture_b(
     const char* sscompile,
-    const char* out_dir)
+    const char* out_dir,
+    int edited)
 {
     char dir[300];
     char command[1400];
@@ -655,8 +678,13 @@ recompile_fixture_b(
     snprintf(dir, sizeof(dir), "%.*s", (int)(strlen(out_dir) - 4), out_dir);
     f = fopen(g_src_path, "wb");
     assert(f);
-    fwrite(k_source, 1, (size_t)(cut - k_source), f);
-    fputs(k_source_b_tail, f);
+    if( edited )
+    {
+        fwrite(k_source, 1, (size_t)(cut - k_source), f);
+        fputs(k_source_b_tail, f);
+    }
+    else
+        fputs(k_source, f);
     fclose(f);
     snprintf(command, sizeof(command),
              "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile_b.log 2>&1",
@@ -1763,7 +1791,7 @@ main(
             int new_thread;
             int line;
 
-            recompile_fixture_b(argv[1], out_dir);
+            recompile_fixture_b(argv[1], out_dir, 1);
             CHECK(ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)),
                   "the edited pack swaps in");
             if( why[0] )
@@ -1825,6 +1853,9 @@ main(
             ToriRSServer_ScriptsRetireSweep(&srv);
             CHECK(ToriRSServer_ScriptsRetiredCount(&srv) == retired_before, "and every one of them is freed");
         }
+        /* The fixture as the later stanzas know it: its text and its build. */
+        recompile_fixture_b(argv[1], out_dir, 0);
+        CHECK(ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)), "the fixture is put back");
         memset(npc, 0, sizeof(*npc));
         memset(runner, 0, sizeof(*runner));
     }
@@ -1883,6 +1914,25 @@ main(
         CHECK(held_count() == 0, "the admin's logout releases it");
         CHECK(srv.script_env->live_states == live_before, "and frees it");
         CHECK(!srv.debug_halt->any, "and nothing is halted");
+
+        /* A pause the game made outlives the last DAP client; one the
+         * client made goes with it. */
+        g_fd = connect_to(port);
+        g_in_len = 0;
+        backlog_clear();
+        CHECK(call("initialize", "{\"adapterID\":\"torirs\"}"), "a client attaches again");
+        CHECK(call("attach", "{}"), "attach");
+        game_request(admin, TORIRS_CONTROL_DEBUG_PAUSE_ZONE, 3101, 3102, 0);
+        CHECK(call("torirs/pauseZone", "{\"x\":3400,\"z\":3400,\"level\":0}"), "and pauses a zone itself");
+        sock_close(g_fd);
+        g_fd = -1;
+        for( int i = 0; i < 10 && ToriRSServer_DebugClientConnected(&srv); i++ )
+            ToriRSServer_DebugPump(&srv);
+        CHECK(!ToriRSServer_DebugClientConnected(&srv), "the last client is gone");
+        CHECK(ToriRSServer_DebugHaltIs(srv.debug_halt, 3100, 3100, 0), "the game's Debug-pause stays");
+        CHECK(!ToriRSServer_DebugHaltIs(srv.debug_halt, 3400, 3400, 0), "the client's own pause went with it");
+        game_request(admin, TORIRS_CONTROL_DEBUG_RESUME_AT, 3100, 3100, 0);
+        CHECK(!srv.debug_halt->any, "Debug-resume lets it go");
         game_request(admin, TORIRS_CONTROL_DEBUG_BREAK_NPC, npc_index, 0, 0); /* toggled off */
         memset(npc, 0, sizeof(*npc));
         memset(admin, 0, sizeof(*admin));
@@ -2048,6 +2098,10 @@ main(
         int changed = 0;
         char why[512] = "";
         char text[256];
+        uint32_t g0;
+        char gen_old[32];
+        char gen_said[64];
+        char gen_frame[64];
 
         ToriRSServer_DebugClose(&srv);
         rport = open_debugger(NULL);
@@ -2091,6 +2145,12 @@ main(
         CHECK(stopped_hit_id() == id_c2, "held at C's first breakpoint, on the running build");
         backlog_clear();
 
+        /* The pack's generation before this edit: earlier stanzas may have
+         * rebuilt the fixture already (package D's reload checks). */
+        g0 = srv.scripts->generation;
+        snprintf(gen_old, sizeof(gen_old), "generation %u", g0);
+        snprintf(gen_said, sizeof(gen_said), "scripts reloaded: generation %u -> %u", g0, g0 + 1);
+        snprintf(gen_frame, sizeof(gen_frame), "(generation %u, previous build)", g0);
         write_fixture(k_source_v2);
         CHECK(recompile_fixture(out_dir), "the edited fixture compiles into the same pack");
         CHECK(ToriRSServer_ScriptsReload(&srv, out_dir, &changed, why, sizeof(why)), "the server swaps it in");
@@ -2106,7 +2166,7 @@ main(
         CHECK(await("event", "invalidated"), "C is told the held stacks are invalid");
         CHECK(body_int("threadId") == t_old, "for the held thread");
         CHECK(await("event", "torirs/scriptsReloaded"), "C gets torirs/scriptsReloaded");
-        CHECK(body_int("fromGeneration") == 1 && body_int("toGeneration") == 2,
+        CHECK(body_int("fromGeneration") == (int64_t)g0 && body_int("toGeneration") == (int64_t)g0 + 1,
               "with both generations, from the pack");
         if( body_int("changedCount") != 1 )
             printf("  (scriptsReloaded: %s)\n", g_msg);
@@ -2120,7 +2180,7 @@ main(
             while( !said && await("event", "output") )
             {
                 body_str("output", text, sizeof(text));
-                said = strstr(text, "scripts reloaded: generation 1 -> 2") != NULL;
+                said = strstr(text, gen_said) != NULL;
             }
             CHECK(said, "and the Debug Console says so in words");
         }
@@ -2147,7 +2207,7 @@ main(
             ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "presentationHint"), hint,
                                      sizeof(hint));
             CHECK(frames_n == 2, "has both frames");
-            CHECK(strstr(nm, "(generation 1, previous build)") != NULL, "a frame on the old table says so");
+            CHECK(strstr(nm, gen_frame) != NULL, "a frame on the old table says so");
             CHECK(strcmp(hint, "subtle") == 0, "and is shown subtle");
             CHECK(ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, top, "line"), 0) == 2,
                   "its line is the old build's");
@@ -2164,7 +2224,7 @@ main(
 
                 if( ToriRSServer_DJsonInt(&g_doc, ToriRSServer_DJsonGet(&g_doc, th, "id"), 0) == t_old &&
                     ToriRSServer_DJsonString(&g_doc, ToriRSServer_DJsonGet(&g_doc, th, "name"), text, sizeof(text)) )
-                    named = strstr(text, "generation 1") != NULL;
+                    named = strstr(text, gen_old) != NULL;
             }
             CHECK(named, "the thread's name carries its generation");
         }

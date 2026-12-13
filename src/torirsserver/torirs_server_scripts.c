@@ -731,6 +731,9 @@ ToriRSServer_ScriptsRetireSweep(struct ToriRSServer* srv)
         }
         fprintf(stderr, "torirsserver: script reload: the previous table is free (no instance "
                         "left on it)\n");
+        /* The debugger's breakpoint set for that table goes with it, at the
+         * same moment and for the same reason. */
+        ToriRSServer_DebugTableFreed(srv, retired->provider->scripts);
         scripts_provider_destroy(retired->provider);
         retired->provider = NULL;
         retired->srv = NULL;
@@ -748,6 +751,23 @@ ToriRSServer_ScriptsRetiredCount(const struct ToriRSServer* srv)
         if( g_scripts_retired[i].srv == srv && g_scripts_retired[i].provider )
             count++;
     return count;
+}
+
+int
+ToriRSServer_ScriptsTablePins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Script* base)
+{
+    assert(srv);
+    assert(base);
+    if( srv->scripts && srv->scripts->scripts == base )
+        return provider_pins(srv, srv->scripts, INT_MAX);
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
+        if( g_scripts_retired[i].srv == srv && g_scripts_retired[i].provider &&
+            g_scripts_retired[i].provider->scripts == base )
+            return provider_pins(srv, g_scripts_retired[i].provider, INT_MAX);
+    /* Not a table this world holds: freed already, so nothing runs it. */
+    return 0;
 }
 
 int
@@ -772,12 +792,13 @@ ToriRSServer_ScriptsRetiredPins(
 
 /* The world is going: nothing can be parked on any generation any more. */
 static void
-scripts_retired_free_all(const struct ToriRSServer* srv)
+scripts_retired_free_all(struct ToriRSServer* srv)
 {
     for( int i = 0; i < g_scripts_retired_cap; i++ )
     {
         if( g_scripts_retired[i].srv != srv || !g_scripts_retired[i].provider )
             continue;
+        ToriRSServer_DebugTableFreed(srv, g_scripts_retired[i].provider->scripts);
         scripts_provider_destroy(g_scripts_retired[i].provider);
         g_scripts_retired[i].provider = NULL;
         g_scripts_retired[i].srv = NULL;

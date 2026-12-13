@@ -9392,6 +9392,15 @@ ToriRSServer_ScriptsRetiredPins(
     const struct ToriRSServer* srv,
     int index);
 
+/** How many states pin the script table whose scripts start at `base` (the
+ *  running one or a retired one): 0 when none does, or when this world holds
+ *  no such table any more. The one answer to "does this table still have
+ *  states", for the debugger's per-table breakpoint sets. */
+int
+ToriRSServer_ScriptsTablePins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Script* base);
+
 /**
  * Run a script by id on the active player. The walktrigger's firing path; see
  * the definition for why it is not a general script-call hook.

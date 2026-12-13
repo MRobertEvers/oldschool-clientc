@@ -185,6 +185,9 @@ struct DbgThread
     int area;
     int zones[DBG_THREAD_ZONES_MAX];
     int zone_count;
+    /* A pause made by the game's Debug- rows: it belongs to the game, and
+     * outlives the last DAP client (docs/SCRIPT_DEBUGGER.md §6). */
+    uint8_t from_game;
 };
 
 /**
@@ -1900,28 +1903,10 @@ in_table(
     return script && base && script >= base && script < base + count;
 }
 
-/* Does `state` run, or return into, code of the table base[0..count)? */
-static int
-state_runs_table(
-    const struct SSVM_State* state,
-    const struct SSVM_Script* base,
-    int32_t count)
-{
-    if( in_table(state->script, base, count) )
-        return 1;
-    for( int f = 0; f < state->fp && f < SSVM_MAX_FRAMES; f++ )
-        if( in_table(state->frames[f].script, base, count) )
-            return 1;
-    return 0;
-}
-
 /**
- * Whether any state still runs a table: the command running now, every
- * parked player, npc and world-queue script, and every held thread -- the
- * same places the server's retired-table sweep looks
- * (torirs_server_scripts.c, provider_held), so a set is kept exactly while
- * its table is. It stands in for an accessor for the retired tables, which
- * the script table's owner does not offer yet.
+ * Whether any state still runs, or started under, a table: the script table's
+ * owner answers (ToriRSServer_ScriptsTablePins), from the same seats its
+ * retire sweep reads, so a set is kept exactly while its table is.
  */
 static int
 table_has_states(
@@ -1929,23 +1914,8 @@ table_has_states(
     const struct SSVM_Script* base,
     int32_t count)
 {
-    struct ToriRSServer* srv = dbg->srv;
-
-    if( srv->script_command_state && state_runs_table(srv->script_command_state, base, count) )
-        return 1;
-    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
-        if( srv->players[i].active_script && state_runs_table(srv->players[i].active_script, base, count) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
-        if( srv->npcs[i].active_script && state_runs_table(srv->npcs[i].active_script, base, count) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX; i++ )
-        if( srv->world_queue[i].state && state_runs_table(srv->world_queue[i].state, base, count) )
-            return 1;
-    for( int i = 0; i < DBG_THREADS_MAX; i++ )
-        if( dbg->threads[i].kind == DBG_THREAD_SCRIPT && state_runs_table(dbg->threads[i].state, base, count) )
-            return 1;
-    return 0;
+    (void)count;
+    return base && ToriRSServer_ScriptsTablePins(dbg->srv, base) > 0;
 }
 
 /* Retired breakpoint sets no state can reach any more go. A table no state
@@ -1991,24 +1961,18 @@ state_on_old_table(
     const struct SSVM_State* state,
     uint32_t* out_generation)
 {
-    const struct SSVM_Breakpoints* now = &dbg->vm.breakpoints;
+    const struct SSVM_Breakpoints* set;
 
     *out_generation = 0;
-    for( int f = 0; f <= state->fp && f <= SSVM_MAX_FRAMES; f++ )
-    {
-        const struct SSVM_Script* script = f == state->fp || f == SSVM_MAX_FRAMES
-                                               ? state->script
-                                               : state->frames[f].script;
-        const struct SSVM_Breakpoints* set;
-
-        if( !script || !now->base || in_table(script, now->base, now->base_count) )
-            continue;
-        set = SSVM_DebugTableOf(&dbg->vm, script);
-        if( set )
-            *out_generation = set->generation;
-        return 1;
-    }
-    return 0;
+    /* A state runs, and calls into, the table it started under
+     * (SSVM_State.provider) and no other, so that table is the one to ask
+     * about -- the same one the retired-table pins count. */
+    if( !state->provider || state->provider == dbg->srv->scripts || !state->provider->scripts )
+        return 0;
+    set = SSVM_DebugTableOf(&dbg->vm, state->provider->scripts);
+    if( set && set != &dbg->vm.breakpoints )
+        *out_generation = set->generation;
+    return 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2345,7 +2309,9 @@ run_thread(
 }
 
 static void
-continue_all(struct ToriRSServerDebug* dbg)
+continue_all_but(
+    struct ToriRSServerDebug* dbg,
+    int keep_game_pauses)
 {
     /* Script threads first, oldest first, then the pauses. */
     for( ;; )
@@ -2376,8 +2342,26 @@ continue_all(struct ToriRSServerDebug* dbg)
         }
     }
     for( int i = 0; i < DBG_THREADS_MAX; i++ )
-        if( dbg->threads[i].kind >= DBG_THREAD_ZONE )
+        if( dbg->threads[i].kind >= DBG_THREAD_ZONE && !(keep_game_pauses && dbg->threads[i].from_game) )
             thread_free(dbg, i, "exited");
+}
+
+static void
+continue_all(struct ToriRSServerDebug* dbg)
+{
+    continue_all_but(dbg, 0);
+}
+
+/* Mark pause `id` (0: none was made) as the game's. */
+static void
+pause_from_game(
+    struct ToriRSServerDebug* dbg,
+    int id)
+{
+    int slot = id > 0 ? thread_slot_by_id(dbg, id) : -1;
+
+    if( slot >= 0 )
+        dbg->threads[slot].from_game = 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -4824,7 +4808,8 @@ client_leave(
     {
         fprintf(stderr, "torirsserver: debug client %d %s, the last one; letting every held script go\n",
                 c, why);
-        continue_all(dbg);
+        /* Its own pauses go with it; the game's Debug- pauses stay. */
+        continue_all_but(dbg, 1);
         return;
     }
     fprintf(stderr, "torirsserver: debug client %d %s; %d still attached, held scripts stay held\n", c,
@@ -5077,13 +5062,16 @@ game_apply(
             game_say(dbg, player, "Debug: they are gone.");
             return;
         }
-        pause_zone(dbg, n ? n->x : p->x, n ? n->z : p->z, (n ? n->level : p->level) & 3);
+        pause_from_game(dbg, pause_zone(dbg, n ? n->x : p->x, n ? n->z : p->z, (n ? n->level : p->level) & 3));
         game_say(dbg, player, "Debug: the zone at %d,%d is paused.", n ? n->x : p->x, n ? n->z : p->z);
         return;
     }
     if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_ZONE )
     {
-        if( pause_zone(dbg, req->a, req->b, level) )
+        int id = pause_zone(dbg, req->a, req->b, level);
+
+        pause_from_game(dbg, id);
+        if( id )
             game_say(dbg, player, "Debug: the zone at %d,%d is paused.", req->a, req->b);
         return;
     }
@@ -5104,13 +5092,19 @@ game_apply(
 
         if( handle <= 0 )
             game_say(dbg, player, "Debug: %d,%d is not in a map instance.", req->a, req->b);
-        else if( pause_instance(dbg, handle) )
-            game_say(dbg, player, "Debug: the instance at %d,%d is paused.", req->a, req->b);
+        else
+        {
+            int id = pause_instance(dbg, handle);
+
+            pause_from_game(dbg, id);
+            if( id )
+                game_say(dbg, player, "Debug: the instance at %d,%d is paused.", req->a, req->b);
+        }
         return;
     }
     if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_WORLD )
     {
-        pause_world(dbg);
+        pause_from_game(dbg, pause_world(dbg));
         game_say(dbg, player, "Debug: the world is paused.");
         return;
     }
@@ -5483,6 +5477,21 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
 
     for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
         client_flush(dbg, c);
+}
+
+void
+ToriRSServer_DebugTableFreed(
+    struct ToriRSServer* srv,
+    const struct SSVM_Script* base)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+
+    assert(base);
+    if( !dbg )
+        return;
+    for( int i = dbg->vm.retired_count - 1; i >= 0; i-- )
+        if( dbg->vm.retired[i].base == base )
+            SSVM_DebugDropTable(&dbg->vm, i);
 }
 
 void

@@ -177,6 +177,16 @@ ToriRSServer_DebugHeldState(
 void
 ToriRSServer_DebugScriptsChanged(struct ToriRSServer* srv);
 
+struct SSVM_Script;
+
+/** The server is freeing the retired script table that starts at `base` (its
+ *  retire sweep found no state on it): drop its breakpoint set. Safe with no
+ *  debugger open. */
+void
+ToriRSServer_DebugTableFreed(
+    struct ToriRSServer* srv,
+    const struct SSVM_Script* base);
+
 /* ---- in torirs_server_scripts.c, which owns run_or_park ---------------- */
 
 struct ToriRSServerPlayer;
