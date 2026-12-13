@@ -2065,12 +2065,42 @@ exec_group_notify(void* user, int def_id, int index, int64_t uid)
  * CACHE_INVALIDATE, the live reload's control frame (net/torirs_control.h): it
  * rebuilt these archives. What is resident and can be dropped without pulling
  * it from under live state is dropped (CacheProvider_InvalidateArchive):
- * interface packs (3), the loc, npc and obj records (2/6, 2/9, 2/10) and the
- * map squares (5), whose IO-layer copies go through the provider's archive
- * hook. Placed scenery needs nothing more: the server owes a REBUILD after a
+ * interface packs (3), the loc, npc and obj records (2/6, 2/9, 2/10), the
+ * floors (2/1, 2/4), the map elements (2/35) and the map squares (5), whose
+ * IO-layer copies go through the provider's archive hook. Placed scenery needs nothing more: the server owes a REBUILD after a
  * square or a loc-record reload, sent after this frame on the same connection,
  * and the rebuilt scene re-reads the squares and every placed loc's record.
  */
+/* Every archive of an index-2 CACHE_INVALIDATE is the map element group. */
+static int
+exec_invalidate_only_mapelements(
+    struct TorirsControlFrame const* frame,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+        if( torirs_control_invalidate_archive(frame, i) != RSCACHE_DAT2_CONFIG_KIND_AREA )
+            return 0;
+    return 1;
+}
+
+/* An index-2 CACHE_INVALIDATE names a group the world map bakes from: the
+ * floors or the map elements. */
+static int
+exec_invalidate_names_worldmap_kind(
+    struct TorirsControlFrame const* frame,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        int archive = torirs_control_invalidate_archive(frame, i);
+
+        if( archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY || archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY ||
+            archive == RSCACHE_DAT2_CONFIG_KIND_AREA )
+            return 1;
+    }
+    return 0;
+}
+
 static void
 exec_control_cache_invalidate(
     struct AppGameProtoCtx const* ctx,
@@ -2097,13 +2127,19 @@ exec_control_cache_invalidate(
         evicted += done == CACHE_PROVIDER_INVALIDATE_EVICTED;
         deferred += done == CACHE_PROVIDER_INVALIDATE_DEFERRED;
     }
-    /* The REBUILD the server owes after a square or loc-record reload names
-     * the zone the client already holds, and the same-zone early-out
+    /* The REBUILD the server owes after a square, loc-record or floor reload
+     * names the zone the client already holds, and the same-zone early-out
      * (task_gameproto_exec.c, deob method3310) would skip it: force it, so the
-     * scene is built again from the rebuilt squares and the re-decoded loc
-     * records. */
-    if( index == 5 || (index == 2 && evicted > 0) )
+     * scene is built again from the rebuilt squares, the re-decoded loc
+     * records and the rebuilt floors (the terrain and the minimap bake them).
+     * A map element alone needs no scene: its icons resolve when drawn. */
+    if( index == 5 || (index == 2 && evicted > 0 && !exec_invalidate_only_mapelements(frame, count)) )
         RS_RebuildRegion_Force(&ctx->app->rebuild_region);
+    /* The world map bakes floor colours and the icons its tiles carry into
+     * each region it has drawn: those bakes go, and the open map bakes the
+     * visible regions again from the rebuilt records. */
+    if( index == 2 && evicted > 0 && exec_invalidate_names_worldmap_kind(frame, count) )
+        App_WorldMapForgetBakes(ctx->app);
     if( ToriTelemetry_DebugEnv("TORIRS_CACHE_INVALIDATE_DEBUG") )
         TORIRS_REPORT("cache invalidate: index %d, %d archive(s): %d dropped, %d until the next "
                       "login\n",

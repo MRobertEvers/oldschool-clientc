@@ -281,6 +281,8 @@ whole, under its locks, and applies what changed all or nothing
    | loc | `ToriRSServer_ContentReloadLocs`: `ToriRSServer_LocInfoLoad` (names, footprints, categories, params, ops), the scene's raw client records and decoded CLOCK ring, the loc defs from the bands, their categories, the scene's op overlays | every player is owed a REBUILD (`ToriRSServer_WorldReloadOweRebuild`) so clients re-place scenery from the new records |
    | npc | `ToriRSServer_ContentReloadNpcs`: `ToriRSServer_NpcInfoLoad`, `[default]` in place, the npc defs into a new array | the old def array is retired; every `npc->def` (TORIRSSERVER_NPC_MAX slots, once per reload) is re-pointed by type, then the old array is freed |
    | obj | `ToriRSServer_ContentReloadObjs`: `ToriRSServer_ObjInfoFree` + `Load`, the bands' requirement rows | none: inventories, stacks and worn slots hold ids |
+   | underlay, overlay (floors) | nothing: the server reads no floor record | every player is owed a REBUILD: a client bakes floor colours, textures and blending into its terrain and minimap at scene build |
+   | mapelement (35) | nothing: the server keeps no map element table | none: a client resolves an icon's element when it draws it |
 
    Each of the three checks the whole kind against the open pack FIRST (every
    client record decodes with the client codec, every band decodes whole against
@@ -294,7 +296,8 @@ whole, under its locks, and applies what changed all or nothing
    Still restart-only (answer 0, reason in the restart row): param, enum, varp,
    inv, idk (read at boot with the content symbols), varbit (the bank's ranges
    and the varp layout are derived from it), dbrow/dbtable (loaded once with the
-   symbols), the name tables (128+), and every kind the server keeps no table of.
+   symbols), the name tables (128+), and every other kind the server keeps no
+   table of.
    A RESTART_NEEDED answer finishes the editor's RUN (status 1 with restart rows
    is done, not failed) and clears its pending rows.
 
@@ -308,8 +311,10 @@ whole, under its locks, and applies what changed all or nothing
    `exec_control` in `src/game/rs_gameproto_exec.c`), and the chain is:
 
    - `CacheProvider_InvalidateArchive` (`src/engine/cache_provider.c`) evicts
-     every resident loctype / npctype / objtype for 2/6, 2/9, 2/10 (retired,
-     not freed: a parked task or the CS2 host may hold the pointer) and the
+     every resident loctype / npctype / objtype for 2/6, 2/9, 2/10, every
+     floor for 2/1 and 2/4 (with dat2's decoded copy of the group) and every
+     map element for 2/35 (retired, not freed: a parked task, a scene build or
+     the CS2 host may hold the pointer) and the
      dat2 split-group LRU's copy (vtable `InvalidateArchive` →
      `Dat2GroupCache_Evict`);
    - its archive hook, registered in `src/main.c` after `App_Init`

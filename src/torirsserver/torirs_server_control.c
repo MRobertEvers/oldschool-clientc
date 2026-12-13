@@ -321,6 +321,9 @@ ToriRSServer_SendCacheInvalidate(
  * the boot loads them (ToriRSServer_ContentReload*). Entities hold type ids;
  * the one pointer the world keeps into these tables is `npc->def`, re-pointed
  * below before the old def array is freed.
+ * underlay, overlay (floors), mapelement: the server holds no table of them;
+ * the client's records are invalidated by the same reload, and a floor change
+ * owes every player a REBUILD (the terrain and the minimap bake the floors).
  *
  * Everything else answers 0 (restart), with why:
  *   param, enum, varp, inv, idk: ToriRSServer_ContentLoad reads them at boot
@@ -367,6 +370,27 @@ ToriRSServer_ReloadConfigKind(
     }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT )
         return ToriRSServer_ContentReloadObjs(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+    {
+        /* No table here: the server reads no floor record. A client bakes
+         * the floor colours, textures and blending into its terrain and its
+         * minimap when it builds the scene, so every player is owed a
+         * REBUILD, sent after the CACHE_INVALIDATE that drops its floors. */
+        int owed = ToriRSServer_WorldReloadOweRebuild(srv);
+
+        snprintf(why, why_size, "the server keeps no floor table; %d player(s) owed a REBUILD", owed);
+        return 1;
+    }
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA )
+    {
+        /* No table here either. A client resolves a map element's sprite,
+         * text and category when it draws the icon (minimap and world map),
+         * so the CACHE_INVALIDATE alone refreshes it: no REBUILD. */
+        snprintf(why, why_size, "the server keeps no map element table; clients re-read them on "
+                                "the invalidation");
+        return 1;
+    }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
     {
         int repointed = 0;
@@ -411,7 +435,10 @@ ToriRSServer_ReloadConfigKindLive(
         config_kind == RSCACHE_DAT2_CONFIG_KIND_STRUCT ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_LOCS ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT ||
-        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA )
         return 1;
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARBIT )
         snprintf(why, why_size, "the bank's ranges and the varp layout are derived from it at boot");

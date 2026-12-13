@@ -1225,6 +1225,56 @@ test_config_reload(
     free(result);
 }
 
+/*
+ * The kinds that reload live and those that need a restart, by kind: the
+ * floors (underlay 1, overlay 4) and the map elements (35) are taken with no
+ * server table (the server reads none); a floor change owes every player a
+ * REBUILD, because the client bakes floors into its terrain and minimap; a map
+ * element owes none. The boot-only kinds still answer 0 with their reason.
+ */
+static void
+test_kind_classification(struct ToriRSServer* srv)
+{
+    struct RSCache_ServerPack unread;
+    char why[TORIRSSERVER_RELOAD_LINE_MAX];
+    static const int live[] = { RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR,
+                                RSCACHE_DAT2_CONFIG_KIND_STRUCT,   RSCACHE_DAT2_CONFIG_KIND_LOCS,
+                                RSCACHE_DAT2_CONFIG_KIND_OBJECT,   RSCACHE_DAT2_CONFIG_KIND_NPC,
+                                RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, RSCACHE_DAT2_CONFIG_KIND_OVERLAY,
+                                RSCACHE_DAT2_CONFIG_KIND_AREA };
+    int all_live = 1;
+
+    for( size_t i = 0; i < sizeof(live) / sizeof(live[0]); i++ )
+        all_live &= ToriRSServer_ReloadConfigKindLive(live[i], why, sizeof(why)) == 1 && why[0] == '\0';
+    check(all_live, "kinds: seq, healthbar, struct, loc, obj, npc, underlay, overlay, mapelement are live");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_VARBIT, why, sizeof(why)) == 0 &&
+              strstr(why, "varp layout"),
+          "kinds: varbit is a restart, with its reason");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, why, sizeof(why)) == 0 &&
+              why[0] != '\0',
+          "kinds: varp is a restart, with its reason");
+
+    /* The floor and element kinds read nothing of the pack they are handed. */
+    memset(&unread, 0, sizeof(unread));
+    for( int p = 0; p < srv->player_count; p++ )
+        srv->players[p].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, why,
+                                        sizeof(why)) == 1 &&
+              strstr(why, "no floor table") && strstr(why, "owed a REBUILD"),
+          "kinds: an underlay change is taken, and says the players owed a REBUILD");
+    check(srv->players[0].rebuild_pending == 1, "kinds: the player is owed a REBUILD (its terrain bakes floors)");
+    srv->players[0].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_OVERLAY, why,
+                                        sizeof(why)) == 1 &&
+              srv->players[0].rebuild_pending == 1,
+          "kinds: an overlay change is taken and owes the REBUILD too");
+    srv->players[0].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_AREA, why,
+                                        sizeof(why)) == 1 &&
+              strstr(why, "no map element table") && srv->players[0].rebuild_pending == 0,
+          "kinds: a map element change is taken with no REBUILD (icons resolve when drawn)");
+}
+
 int
 main(
     int argc,
@@ -1285,6 +1335,7 @@ main(
     test_square_reload(srv, player);
     test_spawn_reload(srv, player, argv[4]);
     test_config_reload(srv, argv[1], argv[4]);
+    test_kind_classification(srv);
     test_control_link(srv, player);
 
     ToriRSServer_ControlCloseAll();

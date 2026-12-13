@@ -425,7 +425,9 @@ typedef int (*ToriRSServerServPackKindReload)(
 
 /**
  * The game server's answer (`context` is the ToriRSServer): seq, healthbar,
- * struct, loc, npc and obj are replaced; the rest answer 0 with the reason
+ * struct, loc, npc and obj are replaced; underlay, overlay and mapelement have
+ * no server table and are taken as they are (a floor change owes every player a
+ * REBUILD); the rest answer 0 with the reason
  * (torirs_server_control.c). Public for the tests, which hand it a pack of
  * their own.
  */
@@ -458,7 +460,8 @@ ToriRSServer_ServPackReloadGroups(
 
 /**
  * 1 when a reload replaces config kind `config_kind` live (seq, healthbar,
- * struct, loc, obj, npc: ToriRSServer_ReloadConfigKind); 0 with the reason a
+ * struct, loc, obj, npc, underlay, overlay, mapelement:
+ * ToriRSServer_ReloadConfigKind); 0 with the reason a
  * restart is needed for any other.
  */
 int
