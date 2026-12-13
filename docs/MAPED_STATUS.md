@@ -15,6 +15,32 @@ brush footprint, spawn ghosts, History panel, slider skin).
 The plan for the editor as a game editor, measured against the editors
 people know, is docs/MAPED_ROADMAP.md.
 
+## Removed: the 242 editor and File > Bake (2026-12-13)
+
+Two entry points edited the wrong thing and are gone:
+
+- **The osrs242 editor** (`manifests/manifest_osrs242_mapeditor.ini`,
+  `profiles/osrs242-mapeditor{,-tcp,-view,-web}.ini`). It rendered from
+  `cache.osrs242` while editing the osrs243 content with no world (its client
+  revconfig has no `[pack]`), and 242 is not a revision in `pack/`. Start
+  instead:
+
+      ./launch run torirs-mapeditor          # the torirs world: where content is made
+      ./launch run osrs243-mapeditor         # the labelled revision osrs243 (client edits refused)
+
+  Each has `-tcp`, `-view` and `-web` variants (`profiles/torirs-mapeditor*.ini`,
+  `profiles/osrs243-mapeditor*.ini`); the agent API starts
+  `manifests/manifest_torirs_mapeditor.ini`. `revconfig/osrs242/` and the
+  non-editor osrs242 manifests and profiles stay.
+- **File > Bake cache (slow)** (`file.bake`, the editor host's `bake`, the
+  wire's BAKE request 6 and facts 133 / 134, now reserved, and
+  `torirsmapedctl bake`). It ran `make -C src torirsserver-cache` on the UI
+  thread for minutes, ignored the lane and the world, and wrote
+  `cache.osrs243.baked`, which nothing in the editor reads. RUN (Ctrl+Return)
+  builds the lane's caches. The make target itself stays. A `file.bake = ...`
+  line in an old `editor_hotkeys.ini` is reported as an unknown action and
+  ignored.
+
 ## Straight roads, a cave den and a story that holds (2026-11-12)
 
 The tutorial's village rebuilt after a playtest: the roads were jagged, a house had lost floor
@@ -228,18 +254,20 @@ the web lane.
 
 **Desktop, one command:**
 
-    ./launch run osrs242-mapeditor
+    ./launch run torirs-mapeditor           # the torirs world: content is made here
+    ./launch run osrs243-mapeditor          # the labelled revision osrs243: client edits refused
 
 builds the client and the live lane's `torirsserver` and `js5_server` (the
 profile's `build=`), and opens the editor window with its embedded editor
-server on the **working lane**: `build/lanes/working/content`, a
-copy-on-write mirror of `OSRS-Content/osrs-content` made on the first run
-(the manifest's `[editor:boot] lane=working`; see "Editor lanes" below).
+server on the manifest's lane (**torirs** for the world, **working** for
+osrs243): `build/lanes/<lane>/content`, a copy-on-write mirror of
+`OSRS-Content/osrs-content` made on the first run (the manifest's
+`[editor:boot] lane=`; see "Editor lanes" below).
 Every save lands in the lane, never in the tree; **File > Publish...**
 (Ctrl+Shift+U) writes the lane's changes into the tree, another lane or a
 new one. **RUN** (Ctrl+Return, or the Live panel's RUN) saves every dirty
 document, builds the packs and the client cache into the lane's live dir
-(`build/lanes/working/live`; `build/live/default` for a `lane=main`
+(`build/lanes/<lane>/live`; `build/live/default` for a `lane=main`
 session), then reloads the lane's running server -- or, when the lane is down, launches its game server and js5_server
 on what it just built -- and starts the lane's play client (a second window,
 logged in as `maped43620`), or reloads the one it already started.
@@ -259,7 +287,7 @@ same rows. How long a RUN takes, measured 2026-11-02 (see "RUN speed"):
 
 **Web, one command:**
 
-    ./launch run osrs242-mapeditor-web      # then open http://localhost:8088/
+    ./launch run torirs-mapeditor-web       # then open http://localhost:8088/
 
 starts the torirsmaped daemon (the editor server: content tree, lock, BUILD,
 RUN, lane `build/live/default`), a js5_server for the page's cache and
@@ -288,7 +316,7 @@ panel, and its last line in the status ("exited (status 1) before it
 answered: torirsserver: no server pack at ...").
 
 **Where the logs are:** `build/live/default/logs/{server,js5,io,play}.log`
-(the lane's processes); `./launch logs osrs242-mapeditor-web [torirsmaped|
+(the lane's processes); `./launch logs torirs-mapeditor-web [torirsmaped|
 io_server|js5_server]` (the web run's services); the editor's Console panel
 and the Live panel's log (build lines, RUN outcomes, a dead server's log
 tail).
@@ -299,11 +327,11 @@ tail).
 it -- in the Console at boot, in the Inspector's first row, and in RUN's stop:
 
     read-only: /.../OSRS-Content/osrs-content is held by pid 43893
-    (torirs --manifest manifests/manifest_osrs242_mapeditor.ini, since 16:22)
+    (torirs --manifest manifests/manifest_torirs_mapeditor.ini, since 16:22)
     -- close it, or run this window against the daemon
 
 Close that process, or point this window at the daemon that holds the tree
-(`server=tcp`, `osrs242-mapeditor-tcp`). A lock whose pid no longer runs (a
+(`server=tcp`, `torirs-mapeditor-tcp`). A lock whose pid no longer runs (a
 crash, a kill -9) is moved aside and taken at the next start, with one
 console line ("held a stale lock (pid N ... no longer runs); removed it").
 
@@ -324,15 +352,16 @@ checkout, or the mirror `src/maped/test/live_e2e/mirror.py` makes).
 **Native, one window, embedded editor server** (the default):
 
     make -C src
-    src/torirs --manifest manifests/manifest_osrs242_mapeditor.ini
+    src/torirs --manifest manifests/manifest_torirs_mapeditor.ini
 
 or through the launcher, which builds the client and prepares the lane first:
 
-    ./launch run osrs242-mapeditor          # one window, embedded ToriRSMapEd
-    ./launch run osrs242-mapeditor-tcp      # the window attached to a shared daemon (started for you, port 43610)
-    ./launch run osrs242-mapeditor-view     # a viewer window of that session (start -tcp first)
+    ./launch run torirs-mapeditor           # one window, embedded ToriRSMapEd
+    ./launch run torirs-mapeditor-tcp       # the window attached to a shared daemon (started for you, port 43610)
+    ./launch run torirs-mapeditor-view      # a viewer window of that session (start -tcp first)
 
-(`profiles/osrs242-mapeditor*.ini`; `./launch list` names the osrs239 twins.
+(`profiles/torirs-mapeditor*.ini`; `profiles/osrs243-mapeditor*.ini` are the
+same four on the labelled revision osrs243, which refuses client edits.
 The preparation runs the content tree's contract checks and refuses a tree
 that fails them; `TORIRS_SKIP_CHECKS=1 ./launch run ...` boots on the tree as
 it stands.)
@@ -519,7 +548,8 @@ and its `x/y/w/h` (chrome pixels at scale 1) in the file.
 
     make -C src torirsmaped torirsmapedctl
     src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . \
-        [--view-binary src/torirs --view-manifest manifests/manifest_osrs242_mapeditor.ini] \
+        [--pack-revconfig pack_revconfig_torirs.ini] \
+        [--view-binary src/torirs --view-manifest manifests/manifest_torirs_mapeditor.ini] \
         [--live-dir <dir>]
 
 then boot the client with `server=tcp` in `[editor:boot]` (host/port default
@@ -572,19 +602,20 @@ read-only TEXT document of a type's field register.
 
 **Viewer window** (a second camera on the same session):
 
-    src/torirs --manifest manifests/manifest_osrs242_mapeditor.ini --editor-view \
+    src/torirs --manifest manifests/manifest_torirs_mapeditor.ini --editor-view \
         --maped tcp://127.0.0.1:43610 --maped-group <client id> --camera x,z,level,yaw,pitch,zoom
 
 or "Open in new view" in the picker (the daemon spawns it when started with
 `--view-binary/--view-manifest`, else the client's launch service does).
 
-**Web** (the Quick start's `./launch run osrs242-mapeditor-web`, by hand):
+**Web** (the Quick start's `./launch run torirs-mapeditor-web`, by hand):
 
     make -C src servers torirsmaped && make -C src web
-    src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . --live-dir build/live/default &
-    src/build/io_server --manifest manifests/manifest_osrs242_mapeditor.ini --root build-web \
-        --maped-port 43610 --page-query 'args=--manifest,manifests/manifest_osrs242_mapeditor.ini&js5_port=43595'
-    # plus a js5_server on cache.osrs241, port 43595; then open http://localhost:8088/
+    src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . --live-dir build/live/default \
+        --lane torirs --pack-revconfig pack_revconfig_torirs.ini &
+    src/build/io_server --manifest manifests/manifest_torirs_mapeditor.ini --root build-web \
+        --maped-port 43610 --page-query 'args=--manifest,manifests/manifest_torirs_mapeditor.ini&js5_port=43595'
+    # plus a js5_server on cache.osrs243, port 43595; then open http://localhost:8088/
 
 **The web editor's link to the daemon (2026-11-02).** A web boot of an
 editor manifest attaches to the native daemon whatever its `server=` says
@@ -612,7 +643,7 @@ A web client PLAYING on a live lane (a RUN goes live in it, row 16): serve the
 page with io_server (`--root` the web build, `--boot-root` a tree whose
 manifest's `[net:boot]` names the lane's game port and whose `dir=` resolves to
 a dat2 cache, e.g. the lane's), and open
-`/?args=--manifest,manifests/manifest_osrs242.ini,--connect,127.0.0.1:<game>,--user,<name>,--pass,<letters+digits>&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=<fresh name>`
+`/?args=--manifest,manifests/manifest_osrs243.ini,--connect,127.0.0.1:<game>,--user,<name>,--pass,<letters+digits>&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=<fresh name>`
 (add `&env=TORIRS_CACHE_INVALIDATE_DEBUG%3D1&env=TORIRS_LOC_CFG%3D<id>` to
 see the reload). The lane's server builds its world, and answers the daemon's
 control link, only after that first login.
@@ -750,7 +781,7 @@ only under `src/build_opt/tmp/live/` and reads OSRS-Content:
 2. `lane/` gets copies of the tree's three packs (`server/pack` ->
    `servpack/`, `server/scripts/build` -> `scripts/`,
    `server/scripts/build_summoning_curses` -> `scripts_lanes/`) and of
-   `cache.osrs241` (-> `cache/`).
+   `cache.<rev>`, the tree's meta.ini `rev_name` (-> `cache/`).
 3. torirsmaped serves the mirror with `--live-dir lane/`. The lane's game
    server is `server.sh`: `torirsserver --scriptrun bot.lua --tick-ms 200
    --control-port <game port>` on the lane's packs and cache, so the bot is the
@@ -1469,7 +1500,7 @@ repo root; headless at 1280x800 on soft3d):
       PLATFORM_OBJ_BASE=build_agent_perf PLATFORM_TARGET=build_agent_perf_opt_prof/torirs \
       build_agent_perf_opt_prof/torirs
     python3 src/maped/test/live_e2e/mirror.py OSRS-Content/osrs-content <scratch>/content
-    # manifest: manifests/manifest_osrs242_mapeditor.ini with absolute dir=,
+    # manifest: manifests/manifest_torirs_mapeditor.ini with absolute dir=,
     # content_dir=<scratch>/content, repo_root=<scratch>/repo, client_revconfig=,
     # and `window=1280x800` under [ui:boot]
     TORIRS_HIDPI=0 TORIRS_PREFS="" TORIRS_EDITOR_LAYOUT="" TORIRS_PLUGINS=0 SDL_VIDEODRIVER=dummy \
@@ -7021,7 +7052,7 @@ that exposed it):
     TORIRS_PLUGINS=0 TORIRS_HIDPI=0 TORIRS_EDITOR_LAYOUT= TORIRS_EDITOR_HOTKEYS= \
     TORIRS_CATALOG_STATS=1 TORIRS_MAX_FRAMES=1600 \
     TORIRS_EDITOR_CATALOG="loc:oak@200,every=150,pick=0@800,pick=1@950,pick=2@1100,edit=1250,next=1400" \
-      <client> --manifest manifests/manifest_osrs242_mapeditor.ini
+      <client> --manifest manifests/manifest_torirs_mapeditor.ini
 
 (`TORIRS_EDITOR_CATALOG=<kind>:<find>[@<frame>][,every=<frames>][,pick=<row>@<frame>...][,next=<frame>][,edit=<frame>]`
 opens the Catalog, types the find text a character at a time, clicks rows,

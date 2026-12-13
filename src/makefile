@@ -1755,11 +1755,12 @@ endif
 .PHONY: check-design-colours check-design-panel
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
 
-# torirsmaped and its ctl are POSIX only (arpa/inet.h, symlink, two-argument
-# mkdir); MinGW cannot build them, so the Windows lanes ship the client alone.
-# Android ships the client alone too: its `all` is the app's libtorirs.so, and
-# the editor daemon is no program a phone runs (nor does API 21 have
-# posix_spawn).
+# The Windows lanes' `all` is the client alone. torirsmaped and its ctl do
+# build with MinGW (`make -C src torirsmaped torirsmapedctl` gives
+# torirsmaped.exe and torirsmapedctl.exe on win64), and are made when asked
+# for by name, as the launcher's torirsmaped service asks. Android ships the
+# client alone too: its `all` is the app's libtorirs.so, and the editor
+# daemon is no program a phone runs (nor does API 21 have posix_spawn).
 ifneq ($(filter win32 win64 android,$(PLATFORM)),)
 all: $(OBJ_DIR) $(TARGET)
 else
