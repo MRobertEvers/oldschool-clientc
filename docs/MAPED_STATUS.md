@@ -7478,3 +7478,67 @@ Still slow, with where to start:
   rebuilds). It is not on test-editor (boots a whole server).
 - test-torirsserver-embed (21 failures) and test-torirsserver-servpack-boot
   fail identically on the phase-3 HEAD (content and scratch-path causes).
+
+## Checking a change (2026-12-13)
+
+One command per platform runs the editor and editor-server test table at
+once: `tools/check_maped.py`, behind three make targets. It builds what the
+tests share in one make call (the client's objects, the panel tests'
+prelinked client, the server's objects, sscompile, torirsmaped, cachepack),
+then runs every target of the tier as its own `make <target>`, all at the same
+time, each with its own TMPDIR and (if it asks) its own block of ports. It
+prints one row per target (verdict, rc, checks, failed, seconds) and exits
+non-zero on anything `tools/check_maped.expect` does not say. That file names
+each target's tier and, per platform, its known failure: the FAIL lines it
+must print, the ones it may print (flaky), and text a crash or a compile error
+leaves in the log. A known failure that changes shape, or starts to pass, is
+UNEXPECTED: update the file in the same change. Logs:
+`src/<objdir>/check_maped/t_<target>.log`, `results.tsv` beside them.
+
+| Command | What | WSL (32 cores, warm objects) | Windows (warm) |
+|---|---|---|---|
+| `make -C src check-maped-fast` | 73 targets, 44,953 checks: no cache, no world build, seconds each | 45 s | 193 s |
+| `make -C src check-maped` | 79 targets, 47,018 checks: + the cache and server-pack tests, the daemon, the config codec | 100-138 s | 384-543 s |
+| `make -C src check-maped-slow` | servcache-reload and the end-to-end runs (a world build each) | see below | not run |
+| `CHECK_MAPED_ARGS='--only test-catalog test-builder'` | any subset, same table | | |
+
+On Windows use `.\make.ps1 PLATFORM_OBJ_BASE=<short> LTO_CACHE_LINK= check-maped`
+(or Git Bash with the toolchain on PATH). Before this the table ran one target
+at a time: well over an hour per platform.
+
+What made the table fit:
+- Each test's make read 24 MB of `.d` files and ran objverify again: 8-10 s
+  per make on Windows before a test compiled anything. The driver's tests
+  run with `CHECK_MAPED_PREBUILT=1 OBJVERIFY_SKIP=1` after its one full build
+  (src/makefile): 0.9 s.
+- The twenty panel tests each LTO-linked all ~830 client objects (~130
+  CPU-seconds each). They now link one prelinked object (`MAPED_TEST_CLIENT`,
+  `gcc -r`, built once) with their own source compiled without LTO: 3 s. Not
+  on Windows: MinGW's ld cannot relocatable-link LTO objects that define a
+  COMDAT global (TORIRS_SHARED_GLOBAL); there the objects go through a
+  response file, as before.
+- Isolation: test-edit-world-shell linked the same binary path as
+  test-edit-world; torirsmaped (phony, relinked by both the daemon and views
+  tests) is linked in a directory of its own and renamed into place; the catalog finder and
+  instance-ops tests waited a fixed 3-4 frames for the catalog's warm thread
+  and now pump until it answers (up to 120 s).
+
+Slow targets, by hand:
+- `make -C src test-torirsserver-servcache-reload` (WSL): no arguments needed
+  where rsync exists (a private copy of the tree is synced under
+  `src/<objdir>/tmp/servcache_reload`). Steps that edit only what the server
+  reads rebuild the server cache alone (`torirspack server --base
+  cache.<rev>`), checked byte-for-byte against a whole build on every run;
+  `SERVCACHE_RELOAD_REBUILD=full` makes every step a whole build.
+  Measured: 1023 s with the sync and compile (938 s of steps), against 1170-1220 s
+  before, on a loaded machine. Four whole builds remain (the first, and the
+  three client steps: ~120 s each); it needs an incremental client build to
+  fit in minutes.
+- `make -C src maped-live-e2e` (WSL): 17 min, eight editor RUNs of ~120 s,
+  each a whole `torirspack build --exact` of the torirs pair.
+
+Times measured on 2026-12-13 on a machine other agents were loading (load
+average 10 to 90); the Windows full table is bound by test-live-reload and
+test-torirsserver-revconfig, each a boot of the real server content (~120-160 s
+alone on Windows, ~30 s in WSL), and the fast tier by the catalog and builder
+tests' reads of the content tree.
