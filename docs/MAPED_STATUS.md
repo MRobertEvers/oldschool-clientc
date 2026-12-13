@@ -7579,3 +7579,15 @@ sentences.
   restart, Restart world bringing a player back at its tile. maped-live-e2e:
   parts `queue` (three Submits at once) and `scripts`, and `restart` now runs
   the controlled restart with the bot logged in.
+- The game server prepares a server-cache reload OFF the tick thread
+  (torirs_server_servcache_reload.c; its header comment states the locking
+  rule): a worker takes the pair's locks, opens and checks the new folders,
+  diffs them, loads and checks the shadow script table and opens the client
+  cache; the tick copies the running reference tables when the job starts and
+  later does only the swaps, the CACHE_INVALIDATEs and the answer. The hand-off
+  is one flag (release/acquire); the tick never waits on a lock
+  (ToriRSServer_ReloadTickLockWaits() reads 0, and each answer says so with
+  the times). A CTL_RELOAD during a preparing one queues behind it. Measured on
+  maped-live-e2e (bot ticking every 200 ms): a script reload held the tick
+  1243 ms before, 100 ms after (longest tick 201 ms); a square reload 1250 ms
+  before, 28 ms after (longest tick 202 ms). Spawn staging stays on the tick.
