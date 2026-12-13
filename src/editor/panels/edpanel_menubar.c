@@ -69,6 +69,10 @@ static const enum Editor_HotkeyAction k_edit_actions[] = {
     EDITOR_HK_EDIT_PASTE,    EDITOR_HK_EDIT_FILL,   EDITOR_HK_EDIT_CLEAR,    EDITOR_HK_EDIT_MARK_AREA,
 };
 #define EDIT_COUNT ((int)(sizeof(k_edit_actions) / sizeof(k_edit_actions[0])))
+/* After the action rows, Import chunk... (edpanel_import.c): not a hotkey
+ * action, so it is the one row the table does not label. */
+#define EDIT_IMPORT_ROW EDIT_COUNT
+#define EDIT_ROWS (EDIT_COUNT + 1)
 
 /* After the panel rows: the layout's own. Reset groups sits before Reset
  * layout, so the last two rows stay Reset layout and Snap to grid. */
@@ -165,8 +169,10 @@ struct MenuBarPanel
     int file_count;
     /** ui->recent.serial the File rows were made from. */
     uint32_t recent_serial;
-    char edit_labels[EDIT_COUNT][TORIRS_CHROME_LABEL_MAX];
-    const char* edit_rows[EDIT_COUNT];
+    char edit_labels[EDIT_ROWS][TORIRS_CHROME_LABEL_MAX];
+    const char* edit_rows[EDIT_ROWS];
+    /** Editor_Import_Available the Import row was labelled from (-1 never). */
+    int import_shown;
     /** ui->hotkeys.serial every label and tip was made from. */
     uint32_t hint_serial;
     /** The Level row (menubar_level_show). */
@@ -501,8 +507,14 @@ menubar_hints(
             TORIRS_CHROME_LABEL_MAX);
         self->edit_rows[i] = self->edit_labels[i];
     }
+    /* The row says when the server cannot import (an older one), and a
+     * click then says why rather than opening a panel that cannot plan. */
+    self->import_shown = Editor_Import_Available(ui, NULL, 0);
+    snprintf(self->edit_labels[EDIT_IMPORT_ROW], TORIRS_CHROME_LABEL_MAX, "%s",
+        self->import_shown ? "Import chunk..." : "Import chunk... (server cannot)");
+    self->edit_rows[EDIT_IMPORT_ROW] = self->edit_labels[EDIT_IMPORT_ROW];
     ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_file, self->file_rows, self->file_count, -1);
-    ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_edit, self->edit_rows, EDIT_COUNT, -1);
+    ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_edit, self->edit_rows, EDIT_ROWS, -1);
     for( int i = 0; i < MENUBAR_LEVEL_BUTTONS; i++ )
     {
         char tip[TORIRS_CHROME_LABEL_MAX];
@@ -579,7 +591,7 @@ menubar_tick(
         menubar_hints(ui, self);
         menubar_build_view(ui, self);
     }
-    else if( self->recent_serial != ui->recent.serial )
+    else if( self->recent_serial != ui->recent.serial || self->import_shown != Editor_Import_Available(ui, NULL, 0) )
         menubar_hints(ui, self);
     if( self->view_built_for != ui->panel_count || self->view_built_snap != ui->snap
         || self->view_built_compact != Editor_UiCompact(ui) * 4 + ui->compact_mode + 1
@@ -674,6 +686,8 @@ menubar_activate(
         menubar_open_recent(ui, row == FILE_RECENT_HEADER ? 0 : row - FILE_RECENT_HEADER - 1);
     else if( widget == self->menu_edit && row < EDIT_COUNT )
         (void)Editor_HotkeyRun(ui, k_edit_actions[row]);
+    else if( widget == self->menu_edit && row == EDIT_IMPORT_ROW )
+        (void)Editor_Import_Show(ui);
     else if( widget == self->menu_view && row >= self->view_panel_count && row < self->view_pref_first )
     {
         (void)Editor_HotkeyRun(ui, k_view_state_actions[row - self->view_panel_count]);
