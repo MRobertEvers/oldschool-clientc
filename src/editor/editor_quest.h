@@ -8,13 +8,14 @@
  * wrote. Every part comes from a file the tree already keeps:
  *
  *   QUEUE.tsv           test/quests/QUEUE.tsv: test_id -> quest_dir (the
- *                       quest's directory under server/scripts/osrs243/quests/ and
- *                       its dbrow's name)
+ *                       quest's directory under server/scripts/<folder>/quests/
+ *                       -- the world's own first, else osrs243's -- and its
+ *                       dbrow's name)
  *   inventory           tools/quest_gate/quest_inventory.tsv: the display
  *                       name, the progress var (`%varp_cookquest`) and the
  *                       not_started / complete constants
  *   dbrow               the catalog's DBROW record named quest_dir
- *   var and constants   server/scripts/osrs243/quests/<dir>/configs/<dir>.constant
+ *   var and constants   server/scripts/<folder>/quests/<dir>/configs/<dir>.constant
  *                       (`^cook_started = 1`): the stage constants share the
  *                       not_started constant's prefix
  *   triggers            the catalog's TRIGGER rows under the quest's
@@ -25,7 +26,7 @@
  *                       not_started, walked up its `@label` / `~proc` callers
  *                       to the op trigger that runs it ("opnpc1 cook"); its
  *                       dialogue size from the npc builder's model when
- *                       edited/<npc>/<npc>.interaction exists, else the
+ *                       <folder>/edited/<npc>/<npc>.interaction exists, else the
  *                       dialogue calls it and its callees make
  *   stages              each constant between not_started and complete: the
  *                       block that tests it, and whether the test file names
@@ -264,14 +265,19 @@ Editor_QuestBoardFree(struct Editor_QuestBoard* board);
 /**
  * Read quest `id` (Editor_QuestIdValid) from `repo_root` (test/quests,
  * tools/quest_gate, build/) and `content_root` (server/scripts), asking
- * `catalog` (may be NULL) for the dbrow and the triggers. Replaces what the
- * board held. Returns the row count.
+ * `catalog` (may be NULL) for the dbrow and the triggers. The quest's folder
+ * and an npc builder's model are looked for under the server root `root` of
+ * the world being edited first (Editor_HostServerRoot; NULL when none is
+ * known), then the tree's other folders (osrs243/'s official quests), then
+ * the bare server/scripts a quest made before worlds was saved in. Replaces
+ * what the board held. Returns the row count.
  */
 int
 Editor_QuestRead(
     struct Editor_QuestBoard* board,
     const char* repo_root,
     const char* content_root,
+    const char* root,
     const char* id,
     const struct Editor_QuestCatalog* catalog);
 

@@ -1010,7 +1010,8 @@ Editor_SpawnDocKeyAt(
     int world_z);
 
 /** The TEXT key of a square's GENERATED spawn file
- *  (server/scripts/osrs243/areas/world/configs/m<x>_<z>.spawn), read only. */
+ *  (server/scripts/<rev>/areas/world/configs/m<x>_<z>.spawn, the tree's
+ *  revision: Editor_HostTreeRevision), read only. */
 void
 Editor_SpawnGeneratedKey(
     char out[EDITOR_DOC_KEY_MAX],

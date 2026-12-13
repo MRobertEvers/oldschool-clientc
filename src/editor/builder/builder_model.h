@@ -8,15 +8,17 @@
  * from it (builder_emit.h) and never parsed back.
  *
  * Where it lives. Everything the builder writes sits in a directory it owns,
- * under the content tree's server scripts:
+ * under the server folder of the world being edited (<root>,
+ * Editor_HostServerRoot: server/scripts/torirs/, the folder the world's
+ * scripts.sources compiles):
  *
- *   server/scripts/edited/<subject>/<subject>.interaction   this model (INI)
- *   server/scripts/edited/<subject>/scripts/<subject>.rs2   triggers, labels
- *   server/scripts/edited/<subject>/configs/<subject>.<loc|npc>
- *                                                           server fields
- *   server/scripts/edited/<subject>/configs/<subject>.dbrow maplink rows
+ *   <root>/edited/<subject>/<subject>.interaction   this model (INI)
+ *   <root>/edited/<subject>/scripts/<subject>.rs2   triggers, labels
+ *   <root>/edited/<subject>/configs/<subject>.<loc|npc>
+ *                                                   server fields
+ *   <root>/edited/<subject>/configs/<subject>.dbrow maplink rows
  *
- * All four are TEXT documents ("rs2:edited/<subject>/..."), edited through
+ * All four are TEXT documents ("rs2:<root>/edited/<subject>/..."), edited through
  * the authority as TEXT_SPLICE strokes (builder_text.h); the builder writes no
  * file itself. The server loader reads none of the .interaction files (it
  * reads only the extensions it knows), and sscompile only walks `.rs2`.
@@ -47,8 +49,9 @@
  *  63 bytes (80 varbits, 47 locs), so names hold what a CFG_FIELD value can. */
 #define BUILDER_NAME_MAX 128
 /** A SUBJECT is shorter: its name is spelled twice in its files' document
- *  keys ("rs2:edited/<s>/configs/<s>.interaction" must fit 127 bytes). */
-#define BUILDER_SUBJECT_MAX 48
+ *  keys, under a server root of up to 15 bytes
+ *  ("rs2:<root>/edited/<s>/configs/<s>.dbrow" must fit 127 bytes). */
+#define BUILDER_SUBJECT_MAX 43
 #define BUILDER_TEXT_MAX 512
 #define BUILDER_STEPS_MAX 48
 #define BUILDER_TRIGGERS_MAX 16
@@ -538,9 +541,12 @@ enum Builder_File
 };
 
 /**
- * The file's path under server/scripts ("edited/<s>/scripts/<s>.rs2"), and
- * its TEXT document key ("rs2:" + that path). Returns 0 when it does not
- * fit, which a valid name never hits.
+ * The file's path under the server root ("edited/<s>/scripts/<s>.rs2": the
+ * same in every world's folder, so a path that ends in it is the builder's
+ * own wherever it was saved), and its TEXT document key under the server
+ * root `root` ("rs2:<root>/" + that path; `root` from Editor_HostServerRoot,
+ * never ""). Returns 0 when it does not fit, which a valid name under a root
+ * of up to EDITOR_HOST_SERVER_ROOT_MAX bytes never hits.
  */
 int
 Builder_FilePath(
@@ -552,6 +558,7 @@ Builder_FilePath(
 
 int
 Builder_FileKey(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     enum Builder_File file,

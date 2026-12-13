@@ -296,7 +296,7 @@ test_board(void)
     int rows;
 
     Editor_QuestBoardInit(&board);
-    rows = Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    rows = Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(rows == 8, "board: dbrow, var, start, two stages, complete, journal, test (got %d rows)", rows);
     CHECK(board.queue_found && strcmp(board.quest_dir, "quest_cook") == 0, "board: QUEUE.tsv names the quest's dir");
     CHECK(strcmp(board.display, "Cook's Assistant") == 0 && strcmp(board.var, "varp_cookquest") == 0
@@ -371,27 +371,27 @@ test_board(void)
 
     /* The verdict goes stale when the ledger is newer than the gate's. */
     set_mtime(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv", 1700000200);
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_STALE, "verdict: a ledger newer than the gate's word is stale (%s)",
         Editor_QuestStateWord(board.verdict));
     write_at(g_repo, "build/maped_quest_board/cooks_assistant.gate", k_gate_red);
     set_mtime(g_repo, "build/maped_quest_board/cooks_assistant.gate", 1700000300);
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_RED && strcmp(board.gate_word, "RED") == 0, "verdict: gate.py's RED (%s)",
         Editor_QuestStateWord(board.verdict));
     remove_at(g_repo, "build/maped_quest_board/cooks_assistant.gate");
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_NOT_GATED, "verdict: a ledger with no gate run is not gated (%s)",
         Editor_QuestStateWord(board.verdict));
     remove_at(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv");
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_NOT_RUN && !board.ledger.present, "verdict: no ledger is not run (%s)",
         Editor_QuestStateWord(board.verdict));
 
     /* Without the npc builder's model the dialogue is counted from the
      * scripts: opnpc1's ~chatnpc and the labels it jumps to. */
     remove_at(g_content, "server/scripts/edited/cook/cook.interaction");
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     row = row_of(&board, EDITOR_QUEST_PART_START, 0);
     CHECK(row && strcmp(row->what, "start: opnpc1 cook (dialogue, 5 calls)") == 0
               && row->open == EDITOR_QUEST_OPEN_TRIGGERS,
@@ -399,7 +399,7 @@ test_board(void)
 
     /* No index: the dbrow cannot be asked and the journal file, outside
      * scripts/, is not found. */
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", NULL);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", NULL);
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_UNKNOWN, "no index: the dbrow is not indexed");
     row = row_of(&board, EDITOR_QUEST_PART_JOURNAL, 0);
@@ -408,12 +408,12 @@ test_board(void)
     CHECK(row && row->state == EDITOR_QUEST_OK, "no index: the scripts/ directory still gives the start");
 
     /* A quest with a QUEUE row and nothing else. */
-    Editor_QuestRead(&board, g_repo, g_content, "new_quest", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "new_quest", &catalog);
     CHECK(board.queue_found && board.verdict == EDITOR_QUEST_MISSING, "board: no test file is missing");
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_MISSING && strcmp(row->what, "dbrow quest_new") == 0,
         "board: a dbrow the catalog lacks is missing (%s)", row ? row->what : "-");
-    Editor_QuestRead(&board, g_repo, g_content, "nobody", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "nobody", &catalog);
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(!board.queue_found && row && strcmp(row->what, "dbrow: nobody has no QUEUE.tsv row") == 0,
         "board: an id QUEUE.tsv lacks says so (%s)", row ? row->what : "-");
@@ -477,7 +477,7 @@ test_refusals(void)
 
     snprintf(helper, sizeof(helper), "%s/quest-helper", g_repo);
     Editor_QuestBoardInit(&board);
-    Editor_QuestRead(&board, g_repo, g_content, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)) && strstr(why, "refuses to clobber"),
         "refusals: Scaffold refuses an existing test file (%s)", why);
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)) && strstr(why, "src/torirs_questtest"),
@@ -490,14 +490,14 @@ test_refusals(void)
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)) && strstr(why, "gate.py"),
         "refusals: no gate.py is refused (%s)", why);
 
-    Editor_QuestRead(&board, g_repo, g_content, "new_quest", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "new_quest", &catalog);
     CHECK(Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)), "refusals: new_quest may be scaffolded (%s)",
         why);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, "/nowhere/quest-helper", why, sizeof(why))
               && strstr(why, "Quest Helper"),
         "refusals: without the guides Scaffold is refused (%s)", why);
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)), "refusals: no test file, no gate");
-    Editor_QuestRead(&board, g_repo, g_content, "nobody", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, NULL, "nobody", &catalog);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)) && strstr(why, "QUEUE.tsv"),
         "refusals: no QUEUE row, no scaffold (%s)", why);
     CHECK(Editor_QuestIdValid("cooks_assistant") && !Editor_QuestIdValid("Cooks") && !Editor_QuestIdValid("a b")

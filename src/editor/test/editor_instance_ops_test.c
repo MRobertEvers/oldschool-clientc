@@ -643,7 +643,7 @@ test_create_undo_save(const char* root)
     CHECK(groups() == g0 + 1, "ONE undo group (%d -> %d)", g0, groups());
     CHECK(console_has("Created instance tutorial_cave: 2 squares at m1_100, 3 spawns"),
         "the console says what was made (%s)", Editor_UiConsoleLine(&g_ui, 4));
-    CHECK(console_has("Its script: server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2"),
+    CHECK(console_has("Its script: server/scripts/osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2"),
         "and where its script is");
     /* The status sentence waits for the World to open the template (it says
      * its own sentence first): a few frames. */
@@ -698,7 +698,7 @@ test_create_undo_save(const char* root)
     expected_length = Editor_WmaNewAreaText("tutorial_cave", "Tutorial cave", 1, 100, 1, 101, 0, 4, expected,
         sizeof(expected));
     CHECK(text && length == expected_length && memcmp(text, expected, length) == 0, "the .wma document holds the new area");
-    text = text_doc("rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
+    text = text_doc("rs2:osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
     CHECK(text && strstr(text, "[oploc1,cave_entrance]\np_telejump(0_1_100_32_32);\n") != NULL,
         "the trigger teleports to the middle of m1_100");
 
@@ -717,7 +717,7 @@ test_create_undo_save(const char* root)
 
     /* Nothing written until Save. */
     CHECK(!exists(root, "maps/m1_100.jm2") && !exists(root, "worldmap/areas/tutorial_cave.wma")
-              && !exists(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2")
+              && !exists(root, "server/scripts/osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2")
               && !exists(root, "server/scripts/osrs243/areas/edited/configs/m1_100.spawn"),
         "nothing is on disk before Save");
 
@@ -728,7 +728,7 @@ test_create_undo_save(const char* root)
     CHECK(spawn_rows(1, 100, rows, 8) == 0 && spawn_rows(1, 101, rows, 8) == 0, "their spawns are gone");
     text = text_doc("wma:tutorial_cave", &length);
     CHECK(text && length == 0, "the .wma is empty again");
-    text = text_doc("rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
+    text = text_doc("rs2:osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
     CHECK(text && length == 0, "the trigger is empty again");
     areas = Editor_Areas_File(&g_ui, NULL);
     CHECK(areas && Editor_AreasFindCollection(areas, "tutorial_cave") < 0
@@ -748,7 +748,7 @@ test_create_undo_save(const char* root)
     on_disk = read_text(root, "worldmap/areas/tutorial_cave.wma");
     CHECK(on_disk && strcmp(on_disk, expected) == 0, "worldmap/areas/tutorial_cave.wma is the area, byte for byte");
     free(on_disk);
-    on_disk = read_text(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2");
+    on_disk = read_text(root, "server/scripts/osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2");
     CHECK(on_disk && strstr(on_disk, "p_telejump(0_1_100_32_32);") != NULL, "the trigger is on disk");
     free(on_disk);
     on_disk = read_text(root, "server/scripts/osrs243/areas/edited/configs/m1_101.spawn");
@@ -811,7 +811,7 @@ test_trim(void)
     {
         size_t length;
         CHECK(!text_doc("wma:flat_copy", &length) || length == 0, "no .wma");
-        CHECK(!text_doc("rs2:edited/flat_copy/scripts/flat_copy.rs2", &length) || length == 0, "no trigger");
+        CHECK(!text_doc("rs2:osrs243/edited/flat_copy/scripts/flat_copy.rs2", &length) || length == 0, "no trigger");
     }
     Editor_Undo(&g_editor);
     CHECK(groups() == g0 && square_empty(2, 100), "Undo empties it");
@@ -863,7 +863,7 @@ test_runtime(void)
     CHECK(strstr(check_row(), expected) != NULL, "the check row says the whole of it (%s)", check_row());
     CHECK(Editor_Instance_Create(&g_ui), "Create (%s)", check_row());
     CHECK(groups() == g0 + 1, "one group");
-    text = text_doc("rs2:edited/boss_room/scripts/boss_room.rs2", &length);
+    text = text_doc("rs2:osrs243/edited/boss_room/scripts/boss_room.rs2", &length);
     snprintf(expected, sizeof(expected), "def_int $handle = ~map_instance_from_square_block(0_%d_%d_0_0, 1, 2);\n", dx,
         dz);
     CHECK(text && strstr(text, expected) != NULL

@@ -1430,6 +1430,7 @@ Builder_FindConflicts(
 enum Builder_SyncResult
 Builder_Regenerate(
     const struct Builder_Model* model,
+    const char* root,
     const struct Builder_Submit* submit,
     struct Builder_Issues* issues)
 {
@@ -1438,6 +1439,7 @@ Builder_Regenerate(
     size_t ini_length;
 
     assert(model);
+    assert(root);
     assert(submit);
     assert(issues);
 
@@ -1461,7 +1463,9 @@ Builder_Regenerate(
         char key[EDITOR_DOC_KEY_MAX];
         enum Builder_SyncResult result;
 
-        Builder_FileKey(model->subject, model->name, (enum Builder_File)f, key, sizeof(key));
+        int const fits = Builder_FileKey(root, model->subject, model->name, (enum Builder_File)f, key, sizeof(key));
+        assert(fits);
+        (void)fits;
         result = Builder_TextSync(submit, key, Builder_BufText(&texts[f]), texts[f].length, 1);
         if( result == BUILDER_SYNC_REFUSED )
         {
@@ -1479,12 +1483,14 @@ Builder_Regenerate(
 
 enum Builder_SyncResult
 Builder_Detach(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     const struct Builder_Submit* submit)
 {
     enum Builder_SyncResult worst = BUILDER_SYNC_UNCHANGED;
 
+    assert(root);
     assert(name);
     assert(submit);
     assert(Builder_NameValid(name));
@@ -1498,7 +1504,9 @@ Builder_Detach(
         struct Builder_Buf stripped;
         enum Builder_SyncResult result;
 
-        Builder_FileKey(subject, name, (enum Builder_File)f, key, sizeof(key));
+        int const fits = Builder_FileKey(root, subject, name, (enum Builder_File)f, key, sizeof(key));
+        assert(fits);
+        (void)fits;
         Builder_BufInit(&stripped);
         if( f != BUILDER_FILE_MODEL )
         {

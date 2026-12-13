@@ -193,6 +193,9 @@ struct builder_panel
 {
     enum Builder_Subject subject;
     struct Builder_Services services;
+    /** The server root the open subject's files are under
+     *  (Editor_HostServerRoot when it was opened: "torirs"). */
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     struct Builder_Model* model;
     int has_model;
@@ -1743,7 +1746,7 @@ bp_commit(
         bp_refresh(ui, self);
         return 0;
     }
-    result = Builder_Regenerate(self->model, &self->services.submit, &self->issues);
+    result = Builder_Regenerate(self->model, self->root, &self->services.submit, &self->issues);
     if( result == BUILDER_SYNC_REFUSED )
         bp_status(ui, self, "the authority refused the regeneration (someone else edited the files); re-open");
     else
@@ -1773,6 +1776,13 @@ bp_open(
     if( !Builder_NameValid(name) )
     {
         bp_status(ui, self, "a subject is a record name: [a-z0-9_]");
+        return 0;
+    }
+    /* Its files go in the folder of the world being edited, the one that
+     * world compiles: never the bare server/scripts. */
+    if( !Editor_HostServerRoot(NULL, self->root, sizeof(self->root)) )
+    {
+        bp_status(ui, self, "no world folder to write in (no world, no meta.ini)");
         return 0;
     }
     memset(&self->record, 0, sizeof(self->record));
@@ -1821,7 +1831,7 @@ bp_open(
     self->chips_open = 0;
     self->drag_mode = BP_DRAG_NONE;
     Builder_IssuesClear(&self->issues);
-    Builder_FileKey(self->subject, name, BUILDER_FILE_MODEL, key, sizeof(key));
+    Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_MODEL, key, sizeof(key));
     if( self->services.submit.current )
         text = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT, key, &length);
     if( text && length > 0 )
@@ -1847,7 +1857,7 @@ bp_open(
         Builder_ModelInit(self->model, self->subject, name);
         /* A script in the builder's directory without a model is a detached
          * one: hand-authored, and a regeneration would overwrite it. */
-        Builder_FileKey(self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
         if( self->services.submit.current )
             script = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT,
                                                    script_key, &script_length);
@@ -1950,7 +1960,7 @@ bp_check(
          * one's sscompile rows go). */
         enum Builder_SyncResult result;
         Builder_IssuesClear(&self->issues);
-        result = Builder_Regenerate(self->model, &self->services.submit, &self->issues);
+        result = Builder_Regenerate(self->model, self->root, &self->services.submit, &self->issues);
         if( result == BUILDER_SYNC_REFUSED )
         {
             bp_status(ui, self, "Check refused: the files changed under the builder; re-open");
@@ -2016,7 +2026,7 @@ bp_watch_check(
     {
         char prefix[EDITOR_DOC_KEY_MAX];
         size_t prefix_length;
-        snprintf(prefix, sizeof(prefix), "edited/%s/", self->model->name);
+        snprintf(prefix, sizeof(prefix), "%s/edited/%s/", self->root, self->model->name);
         prefix_length = strlen(prefix);
         for( int i = 0; i < self->check->diag_count; i++ )
         {
@@ -2064,7 +2074,7 @@ bp_save(
     {
         char key[EDITOR_DOC_KEY_MAX];
         int result;
-        Builder_FileKey(self->subject, self->model->name, (enum Builder_File)f, key, sizeof(key));
+        Builder_FileKey(self->root, self->subject, self->model->name, (enum Builder_File)f, key, sizeof(key));
         result = self->services.save(self->services.user_data, EDITOR_DOC_TEXT, key);
         if( result > 0 )
             saved++;
@@ -2086,7 +2096,7 @@ bp_detach(
         bp_status(ui, self, "nothing to detach");
         return 0;
     }
-    if( Builder_Detach(self->subject, self->model->name, &self->services.submit) == BUILDER_SYNC_REFUSED )
+    if( Builder_Detach(self->root, self->subject, self->model->name, &self->services.submit) == BUILDER_SYNC_REFUSED )
     {
         bp_status(ui, self, "the authority refused the detach; re-open");
         return 0;
@@ -4921,8 +4931,11 @@ bp_mv_refresh(
         else if( self->mv_target[0] )
         {
             size_t const length = strlen(self->mv_target);
-            snprintf(line, sizeof(line), "Movement is written to %s:",
-                     strstr(self->mv_target, "edited/") == self->mv_target ? "the editor's own file" : "its authored file");
+            /* The editor's own: "<root>/edited/..." (or, saved before
+             * worlds, the bare "edited/..."). */
+            const char* const slash = strchr(self->mv_target, '/');
+            int const own = strncmp(self->mv_target, "edited/", 7) == 0 || (slash && strncmp(slash + 1, "edited/", 7) == 0);
+            snprintf(line, sizeof(line), "Movement is written to %s:", own ? "the editor's own file" : "its authored file");
             if( length < sizeof(path) )
                 snprintf(path, sizeof(path), "%s", self->mv_target);
             else

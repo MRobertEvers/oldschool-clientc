@@ -1508,7 +1508,7 @@ test_authority(const char* tmp)
 
     fixture_npc(model, "port_roberts_bar_patron");
     Builder_IssuesClear(&issues);
-    check(Builder_Regenerate(model, &submit, &issues) == BUILDER_SYNC_APPLIED,
+    check(Builder_Regenerate(model, "osrs243", &submit, &issues) == BUILDER_SYNC_APPLIED,
           "a regeneration goes through the authority as TEXT_SPLICEs");
     {
         struct Builder_Buf script;
@@ -1525,7 +1525,26 @@ test_authority(const char* tmp)
         free(ini);
     }
 
-    Builder_FileKey(BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
+    Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
+    {
+        /* The files are under the server root of the world being edited: on
+         * torirs, torirs's own folder (the one it compiles); never the bare
+         * server/scripts/edited. The longest subject fits under the longest
+         * root, every file. */
+        char world_key[EDITOR_DOC_KEY_MAX];
+        char longest[BUILDER_SUBJECT_MAX];
+        int fits = 1;
+        check(Builder_FileKey("torirs", BUILDER_SUBJECT_NPC, "hans", BUILDER_FILE_SCRIPT, world_key, sizeof(world_key))
+                  && strcmp(world_key, "rs2:torirs/edited/hans/scripts/hans.rs2") == 0,
+              "a builder's script on a world is in the world's folder");
+        check(strncmp(key, "rs2:osrs243/edited/", 19) == 0, "...and on the tree, in its revision's folder");
+        memset(longest, 'a', sizeof(longest) - 1);
+        longest[sizeof(longest) - 1] = '\0';
+        for( int f = 0; f < BUILDER_FILE_COUNT; f++ )
+            fits &= Builder_FileKey("torirs_extra_xx", BUILDER_SUBJECT_NPC, longest, (enum Builder_File)f, world_key,
+                sizeof(world_key));
+        check(fits && Builder_NameValid(longest), "the longest subject's keys fit under a 15-byte root");
+    }
     text = mirror_text(&mirror, key, &length);
     Builder_BufInit(&expect);
     Builder_EmitScript(model, &expect, &issues);
@@ -1540,7 +1559,7 @@ test_authority(const char* tmp)
               "the authority holds the same text, unsaved");
         Editor_HostDocTextFree(&authority);
     }
-    Builder_FileKey(BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_MODEL, key, sizeof(key));
+    Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_MODEL, key, sizeof(key));
     text = mirror_text(&mirror, key, &length);
     {
         struct Builder_Model* back = model_new();
@@ -1552,23 +1571,23 @@ test_authority(const char* tmp)
     }
 
     /* Nothing is on disk before Save; Save writes all four files. */
-    snprintf(path, sizeof(path), "%s/server/scripts/edited/%s/scripts/%s.rs2", content, model->name,
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/edited/%s/scripts/%s.rs2", content, model->name,
              model->name);
     disk = slurp(path, &disk_size);
     check(disk == NULL, "nothing is written before a save");
     free(disk);
     for( int f = 0; f < BUILDER_FILE_COUNT; f++ )
     {
-        Builder_FileKey(BUILDER_SUBJECT_NPC, model->name, (enum Builder_File)f, key, sizeof(key));
+        Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, (enum Builder_File)f, key, sizeof(key));
         mirror_save(&mirror, EDITOR_DOC_TEXT, key);
     }
     disk = slurp(path, &disk_size);
-    Builder_FileKey(BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
+    Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
     text = mirror_text(&mirror, key, &length);
     check(disk && disk_size == length && memcmp(disk, text, length) == 0,
-          "Save writes the script under server/scripts/edited/<subject>/scripts/");
+          "Save writes the script under server/scripts/<rev>/edited/<subject>/scripts/ (the tree's revision)");
     free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/edited/%s/%s.interaction", content, model->name,
+    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/edited/%s/%s.interaction", content, model->name,
              model->name);
     disk = slurp(path, &disk_size);
     check(disk && disk_size > 0, "...and the model beside it");
@@ -1578,7 +1597,7 @@ test_authority(const char* tmp)
      * model and the script together. */
     before = mirror.applied;
     snprintf(Builder_ModelNode(model, "thanks")->text, BUILDER_TEXT_MAX, "%s", "Cheers.");
-    check(Builder_Regenerate(model, &submit, &issues) == BUILDER_SYNC_APPLIED, "an edit regenerates");
+    check(Builder_Regenerate(model, "osrs243", &submit, &issues) == BUILDER_SYNC_APPLIED, "an edit regenerates");
     check(mirror.applied - before == 2, "one changed line is one splice per file it touches (model, script)");
     text = mirror_text(&mirror, key, &length);
     check(text && strstr(text, "~chatplayer(\"Cheers.\");") != NULL, "the edit is in the script");
@@ -1597,12 +1616,12 @@ test_authority(const char* tmp)
     }
 
     /* Detach: the model empties, the headers go, the scripts stay. */
-    check(Builder_Detach(BUILDER_SUBJECT_NPC, model->name, &submit) == BUILDER_SYNC_APPLIED, "detach applies");
+    check(Builder_Detach("osrs243", BUILDER_SUBJECT_NPC, model->name, &submit) == BUILDER_SYNC_APPLIED, "detach applies");
     text = mirror_text(&mirror, key, &length);
     check(text && length > 0 && !Builder_HasHeader(text, length)
               && strstr(text, "[opnpc1,port_roberts_bar_patron]") != NULL,
           "the script keeps its code without the header");
-    Builder_FileKey(BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_MODEL, key, sizeof(key));
+    Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_MODEL, key, sizeof(key));
     mirror_text(&mirror, key, &length);
     check(length == 0, "the model document is empty");
     check(Editor_HostMapEdUndo(&host) > 0, "detach undoes");
@@ -1674,7 +1693,7 @@ test_authority(const char* tmp)
         check(widget >= 0 && panel->activate(&ui, panel->self, widget), "Add step is the panel's");
         Builder_PanelInspect(&ui, BUILDER_PANEL_LOC, &view);
         check(view.model->triggers[0].step_count == 1, "...and adds the step to the selected trigger");
-        Builder_FileKey(BUILDER_SUBJECT_LOC, "ed_test_crate", BUILDER_FILE_SCRIPT, key, sizeof(key));
+        Builder_FileKey("osrs243", BUILDER_SUBJECT_LOC, "ed_test_crate", BUILDER_FILE_SCRIPT, key, sizeof(key));
         text = mirror_text(&mirror, key, &length);
         check(text && strstr(text, "[oploc1,ed_test_crate]\nmes(\"\");") != NULL,
               "each panel edit regenerates the script through the authority");
@@ -2571,7 +2590,7 @@ test_graph_panel(const char* tmp)
         Builder_PanelInspect(&ui, BUILDER_PANEL_NPC, &view);
         check(strcmp(Builder_ModelNodeConst(view.model, "bye")->next, "thanks") == 0, "dropping it on a node links the port");
         check(strstr(g_status, "Linked bye port 1 to thanks") != NULL, "...and says so");
-        Builder_FileKey(BUILDER_SUBJECT_NPC, "graph_npc", BUILDER_FILE_SCRIPT, key, sizeof(key));
+        Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, "graph_npc", BUILDER_FILE_SCRIPT, key, sizeof(key));
         text = mirror_text(&mirror, key, &length);
         check(text && strstr(text, "~mesbox(\"The patron goes back to polishing a glass.\");") != NULL,
               "the link regenerates the script through the authority");
@@ -2634,7 +2653,7 @@ test_graph_panel(const char* tmp)
         Builder_PanelInspect(&ui, BUILDER_PANEL_NPC, &view);
         check(Builder_ModelNodeConst(view.model, "work")->x == wx && Builder_ModelNodeConst(view.model, "job")->x == jx + 40,
               "a plain drag moves the node alone");
-        Builder_FileKey(BUILDER_SUBJECT_NPC, "graph_npc", BUILDER_FILE_MODEL, key, sizeof(key));
+        Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, "graph_npc", BUILDER_FILE_MODEL, key, sizeof(key));
         text = mirror_text(&mirror, key, &length);
         {
             char want[32];
@@ -2907,7 +2926,7 @@ test_graph_panel(const char* tmp)
         check(Builder_PanelCheck(&ui, BUILDER_PANEL_NPC) == 0 && g_job_sends == 1 && strstr(view.status, "refused"),
               "a second Check while the first runs is refused");
         g_job_lines[0] = "check: staging server/scripts (copied 3, dropped 0, kept 40)";
-        g_job_lines[1] = "edited/graph_npc/scripts/graph_npc.rs2:12: unknown command `mes2`";
+        g_job_lines[1] = "osrs243/edited/graph_npc/scripts/graph_npc.rs2:12: unknown command `mes2`";
         g_job_lines[2] = "areas/lumbridge/scripts/hans.rs2:19: unknown command `mes3`";
         g_job_line_count = 3;
         panel->tick(&ui, panel->self);

@@ -1281,6 +1281,65 @@ local_spawn_save(
     return write_file_atomic(host, path, text, length);
 }
 
+/* ---- where what the editor makes for the server goes ---------------------- */
+
+/* The revision of the tree the last local host was opened on: what a window
+ * with no content tree of its own (a panel) reads the tree's revision from.
+ * Written on the opening thread before any walk starts. */
+static char g_local_tree_rev[EDITOR_HOST_SERVER_ROOT_MAX];
+
+int
+Editor_HostTreeRevision(
+    const char* content_dir,
+    char* out,
+    size_t out_size)
+{
+    char rev[128];
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    /* null-sentinel: NULL is the tree the last local host was opened on */
+    if( content_dir )
+    {
+        if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+            return 0;
+    }
+    else
+        snprintf(rev, sizeof(rev), "%s", g_local_tree_rev);
+    if( !rev[0] || strlen(rev) >= out_size )
+        return 0;
+    snprintf(out, out_size, "%s", rev);
+    return 1;
+}
+
+int
+Editor_HostServerRoot(
+    const char* content_dir,
+    char* out,
+    size_t out_size)
+{
+    const char* name = NULL;
+    char rev[128];
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( Editor_AllocActiveWorld() )
+        name = Editor_AllocActiveWorld();
+    else if( Editor_AllocPackRevconfig()[0] )
+        /* A labelled revision: its own folder, server/scripts/<name>, the one
+         * its scripts.sources lists. Also a world whose folder this process
+         * could not look for (no content tree): its name is its folder's. */
+        name = Editor_AllocPackRevconfigLabel();
+    else if( Editor_HostTreeRevision(content_dir, rev, sizeof(rev)) )
+        name = rev;
+    if( !name || !name[0] || strlen(name) >= EDITOR_HOST_SERVER_ROOT_MAX || strlen(name) >= out_size )
+        return 0;
+    snprintf(out, out_size, "%s", name);
+    return 1;
+}
+
 /* ---- documents by (kind, key) -------------------------------------------- */
 
 int
@@ -1320,15 +1379,20 @@ Editor_HostDocPath(
     case EDITOR_DOC_SPAWN:
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
-        /* A world's own spawns live in its own server folder: the tree's
-         * server/scripts is every revision's, and the spawn walkers skip a
-         * `.revision` folder (Editor_AllocActiveWorld). */
-        if( Editor_AllocActiveWorld() )
-            written = snprintf(out, out_size, "server/scripts/%s/areas/edited/configs/%s.spawn",
-                Editor_AllocActiveWorld(), key);
-        else
-            written = snprintf(out, out_size, "server/scripts/osrs243/areas/edited/configs/%s.spawn", key);
+    {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+        if( part != 0 || !Editor_DocKeyValid(kind, key) )
+            return 0;
+        /* The edited spawns of the world being edited live in its own server
+         * folder, the one its [sources] spawns names: a square edited on
+         * torirs is spawned by torirs (and by torirs_extras, which lists
+         * torirs's folder), never by osrs243. */
+        if( !Editor_HostServerRoot(content_dir, root, sizeof(root)) )
+            return 0;
+        written = snprintf(out, out_size, "server/scripts/%s/areas/edited/configs/%s.spawn", root, key);
         break;
+    }
     case EDITOR_DOC_CFG:
     {
         const char* colon = strchr(key, ':');
@@ -1503,11 +1567,42 @@ cfg_block_extent(
  * snapshot (struct scripted_spawns) of the tree as it stands, so a new file
  * needs no index. Suppression rows in those files are not listed: they hide a
  * spawn, they are not one.
+ *
+ * Only what the server of the world being edited spawns is read: the folders
+ * its pack revconfig's [sources] spawns names (server/scripts/osrs243, then a
+ * world's own), so a square edited on torirs is never previewed on osrs243.
+ * With no pack revconfig (the tree itself) the whole server/scripts is walked
+ * except a folder that is a revision's or a world's own (it holds a
+ * `.revision`), as the server's text loader walks it.
  */
+struct scripted_spawns_skip
+{
+    /** "<rev>/areas/world": the generated document (Editor_SpawnGeneratedKey). */
+    char generated[EDITOR_HOST_SERVER_ROOT_MAX + 16];
+    /** "<root>/areas/edited": the edited document (Editor_HostDocPath). */
+    char edited[EDITOR_HOST_SERVER_ROOT_MAX + 16];
+};
+
+/** 1 when `rel` (a folder under server/scripts) is an areas/edited folder or
+ *  inside one: another folder's edited spawns, which the server applies with
+ *  their suppressions. */
+static int
+spawns_rel_is_edited(const char* rel)
+{
+    static const char k_edited[] = "areas/edited";
+    size_t const length = sizeof(k_edited) - 1;
+
+    for( const char* at = rel; (at = strstr(at, k_edited)) != NULL; at += length )
+        if( (at == rel || at[-1] == '/') && (at[length] == '\0' || at[length] == '/') )
+            return 1;
+    return 0;
+}
+
 static void
 scripted_spawns_walk(
     const struct local_host* host,
     const char* rel,
+    const struct scripted_spawns_skip* skip,
     struct Editor_SpawnFile* out)
 {
     char dir_path[2200];
@@ -1530,27 +1625,24 @@ scripted_spawns_walk(
         if( snprintf(child, sizeof(child), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name) >= (int)sizeof(child) )
             continue;
         /* The generated file and the edited one are documents of their own.
-         * On a world the edited one is the world's (server/scripts/<world>/
-         * areas/edited), and the tree's shared edited file is read-only
-         * here: shown, its suppressions too, because the server spawns it. */
-        {
-            const char* world = Editor_AllocActiveWorld();
-            char world_edited[128];
-
-            world_edited[0] = '\0';
-            if( world )
-                snprintf(world_edited, sizeof(world_edited), "%s/areas/edited", world);
-            /* The tree's are its revision's: server/scripts/osrs243/areas/. */
-            if( strcmp(child, "osrs243/areas/world") == 0 || (!world && strcmp(child, "osrs243/areas/edited") == 0)
-                || (world && strcmp(child, world_edited) == 0) )
-                continue;
-        }
+         * Another folder's edited file (osrs243's, read on torirs, which
+         * lists that folder) is read-only here: shown, its suppressions too,
+         * because the server spawns it. */
+        if( strcmp(child, skip->generated) == 0 || strcmp(child, skip->edited) == 0 )
+            continue;
         snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
         if( stat(path, &st) != 0 )
             continue;
         if( S_ISDIR(st.st_mode) )
         {
-            scripted_spawns_walk(host, child, out);
+            char marker[2700];
+            struct stat marker_st;
+
+            /* A revision's or a world's own folder holds that one's spawns,
+             * read only by the worlds whose [sources] spawns names it. */
+            snprintf(marker, sizeof(marker), "%s/.revision", path);
+            if( stat(marker, &marker_st) != 0 )
+                scripted_spawns_walk(host, child, skip, out);
             continue;
         }
         if( name_length > 6 && strcmp(entry->d_name + name_length - 6, ".spawn") == 0 )
@@ -1563,10 +1655,9 @@ scripted_spawns_walk(
             Editor_SpawnInit(&file);
             if( Editor_SpawnParse(&file, blob.data, blob.size).ok )
             {
-                /* The shared edited file's suppressions hide generated
-                 * spawns on the server, so they are carried (a world only:
-                 * elsewhere that file is the edited document itself). */
-                int const shared_edited = strncmp(rel, "osrs243/areas/edited", 20) == 0;
+                /* Another folder's edited file: its suppressions hide
+                 * generated spawns on the server, so they are carried. */
+                int const shared_edited = spawns_rel_is_edited(rel);
 
                 for( int i = 0; i < file.line_count; i++ )
                 {
@@ -1584,14 +1675,97 @@ scripted_spawns_walk(
     closedir(dir);
 }
 
+/** The folders under server/scripts the active pack revconfig's [sources]
+ *  spawns names ("server/scripts/osrs243 server/scripts/torirs" -> "osrs243",
+ *  "torirs"), in order. -1 when no pack revconfig is named, its file cannot
+ *  be read or it has no spawns line: the tree is walked as before worlds. */
+static int
+spawns_roots(
+    const char* content_dir,
+    char (*out)[EDITOR_HOST_SERVER_ROOT_MAX],
+    int max)
+{
+    static const char k_prefix[] = "server/scripts/";
+    char const* name;
+    char path[1400];
+    char line[2048];
+    FILE* f;
+    int in_sources = 0;
+    int count = -1;
+
+    if( !Editor_AllocPackRevconfig()[0] )
+        return -1;
+    name = Editor_AllocPackRevconfigLabel();
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content_dir, name, name);
+    f = fopen(path, "rb");
+    if( !f )
+        return -1;
+    while( count < 0 && fgets(line, sizeof(line), f) )
+    {
+        char* s = line;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s == '[' )
+        {
+            in_sources = strncmp(s, "[sources]", 9) == 0;
+            continue;
+        }
+        if( !in_sources || strncmp(s, "spawns", 6) != 0 )
+            continue;
+        s += 6;
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        if( *s != '=' )
+            continue;
+        s++;
+        count = 0;
+        /* Space-separated directories, each relative to the content root. */
+        while( *s && count < max )
+        {
+            size_t length;
+
+            while( *s == ' ' || *s == '\t' || *s == '\r' || *s == '\n' )
+                s++;
+            length = strcspn(s, " \t\r\n");
+            if( length == 0 )
+                break;
+            if( length > sizeof(k_prefix) - 1 && strncmp(s, k_prefix, sizeof(k_prefix) - 1) == 0
+                && length - (sizeof(k_prefix) - 1) < sizeof(out[0]) )
+            {
+                snprintf(out[count++], sizeof(out[0]), "%.*s", (int)(length - (sizeof(k_prefix) - 1)),
+                    s + sizeof(k_prefix) - 1);
+            }
+            s += length;
+        }
+    }
+    fclose(f);
+    return count;
+}
+
 static void
 scripted_spawns_run(struct local_host* host)
 {
     struct timespec t0;
     struct timespec t1;
+    struct scripted_spawns_skip skip;
+    char rev[EDITOR_HOST_SERVER_ROOT_MAX];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+    char roots[8][EDITOR_HOST_SERVER_ROOT_MAX];
+    int root_count;
+
+    memset(&skip, 0, sizeof(skip));
+    if( Editor_HostTreeRevision(host->content_dir, rev, sizeof(rev)) )
+        snprintf(skip.generated, sizeof(skip.generated), "%s/areas/world", rev);
+    if( Editor_HostServerRoot(host->content_dir, root, sizeof(root)) )
+        snprintf(skip.edited, sizeof(skip.edited), "%s/areas/edited", root);
+    root_count = spawns_roots(host->content_dir, roots, (int)(sizeof(roots) / sizeof(roots[0])));
 
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    scripted_spawns_walk(host, "", &host->spawns.fresh);
+    if( root_count < 0 )
+        scripted_spawns_walk(host, "", &skip, &host->spawns.fresh);
+    for( int i = 0; i < root_count; i++ )
+        scripted_spawns_walk(host, roots[i], &skip, &host->spawns.fresh);
     clock_gettime(CLOCK_MONOTONIC, &t1);
     if( ToriTelemetry_DebugEnv("TORIRS_EDITOR_HOST_TRACE") )
         fprintf(stderr, "editor: scripted spawns walk of %s took %.1f ms (%d lines)\n", host->content_dir,
@@ -2057,6 +2231,12 @@ Editor_HostOpenLocal(
 
     host->vtable = &local_vtable;
     host->user_data = local;
+    /* The tree's revision, for Editor_HostServerRoot asked without a tree. */
+    {
+        char rev[EDITOR_HOST_SERVER_ROOT_MAX];
+        (void)Editor_HostTreeRevision(content_dir, rev, sizeof(rev));
+        snprintf(g_local_tree_rev, sizeof(g_local_tree_rev), "%s", rev);
+    }
     /* The scripted spawns' walk starts now, so the first square open (the
      * world's, seconds from now) finds its snapshot landed or nearly so. */
     scripted_spawns_start(local);

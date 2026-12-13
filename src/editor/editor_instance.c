@@ -537,15 +537,21 @@ Editor_InstanceCopyCommands(
     return count;
 }
 
-void
+int
 Editor_InstanceTriggerKey(
+    const char* root,
     const char* name,
     char out[EDITOR_DOC_KEY_MAX])
 {
+    int written;
+
+    assert(root);
+    assert(root[0]);
     assert(name);
     assert(out);
     assert(Editor_InstanceNameValid(name));
-    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:edited/%s/scripts/%s.rs2", name, name);
+    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s/edited/%s/scripts/%s.rs2", root, name, name);
+    return written > 0 && written < EDITOR_DOC_KEY_MAX;
 }
 
 /** snprintf's contract over several appends: `length` is what the whole
@@ -732,7 +738,7 @@ Editor_InstanceTriggerText(
     instance_template_text(plan, squares, sizeof(squares));
 
     instance_emit(&text,
-        "// server/scripts/edited/%s/scripts/%s.rs2: written by the ToriRSEd instance helper\n"
+        "// edited/%s/scripts/%s.rs2, in the world's server/scripts folder: written by the ToriRSEd instance helper\n"
         "// (File > New instance...) for the instance %s. It is yours to edit from here.\n"
         "//\n"
         "// WHERE THINGS ARE\n"

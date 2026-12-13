@@ -124,8 +124,19 @@ test_paths(void)
 {
     char out[EDITOR_SCRIPT_PATH_MAX];
 
-    CHECK(Editor_ScriptEditedPath("crate", out, sizeof(out)) && strcmp(out, "edited/crate/scripts/crate.rs2") == 0,
-        "path: the builders' edited script (%s)", out);
+    /* Under the folder of the world being edited: the bare server/scripts
+     * (edited/...) is compiled by no world. */
+    CHECK(Editor_ScriptEditedPath("torirs", "crate", out, sizeof(out))
+              && strcmp(out, "torirs/edited/crate/scripts/crate.rs2") == 0,
+        "path: on a world, the builders' edited script is the world's (%s)", out);
+    CHECK(strncmp(out, "torirs/", 7) == 0 && strncmp(out, "edited/", 7) != 0,
+        "path: a world's script starts with its folder, never the bare edited/ (%s)", out);
+    CHECK(Editor_ScriptEditedPath("osrs243", "crate", out, sizeof(out))
+              && strcmp(out, "osrs243/edited/crate/scripts/crate.rs2") == 0,
+        "path: on a labelled revision, the revision's folder (%s)", out);
+    CHECK(!Editor_ScriptEditedPath("torirs_extras", "a_very_long_record_name_that_fills_up_the_path_budget_x", out,
+              sizeof(out)),
+        "path: one that does not fit says so");
     CHECK(Editor_ScriptPathValid("areas/lumbridge/scripts/hans.rs2"), "path: hans.rs2 valid");
     CHECK(!Editor_ScriptPathValid("/abs/x.rs2") && !Editor_ScriptPathValid("../x.rs2")
               && !Editor_ScriptPathValid("a/../x.rs2") && !Editor_ScriptPathValid("x.cs2")
@@ -183,11 +194,11 @@ test_plan(void)
     char after[1024];
 
     /* A new file, a loc with no op3: the field and the trigger. */
-    st = Editor_ScriptPlanAddTrigger("loc", "crate", "oploc3", "default", " Search ", "", 0, &plan);
+    st = Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc3", "default", " Search ", "", 0, &plan);
     CHECK(st == EDITOR_SCRIPT_PLAN_OK, "plan: oploc3 on a new file (%s)", Editor_ScriptPlanStatusText(st));
-    CHECK(strcmp(plan.rel_path, "edited/crate/scripts/crate.rs2") == 0
-              && strcmp(plan.doc_key, "rs2:edited/crate/scripts/crate.rs2") == 0,
-        "plan: the subject's edited script (%s)", plan.doc_key);
+    CHECK(strcmp(plan.rel_path, "torirs/edited/crate/scripts/crate.rs2") == 0
+              && strcmp(plan.doc_key, "rs2:torirs/edited/crate/scripts/crate.rs2") == 0,
+        "plan: the subject's edited script, in the world's folder (%s)", plan.doc_key);
     CHECK(strcmp(plan.field, "op3") == 0 && strcmp(plan.field_value, "Search") == 0,
         "plan: op3=Search (trimmed) because the record states none (%s=%s)", plan.field, plan.field_value);
     CHECK(plan.offset == 0
@@ -200,7 +211,7 @@ test_plan(void)
 
     /* An existing file: appended after a blank line; the record has op2. */
     st = Editor_ScriptPlanAddTrigger(
-        "loc", "crate", "oploc2", "Open", "", k_existing, strlen(k_existing), &plan);
+        "torirs", "loc", "crate", "oploc2", "Open", "", k_existing, strlen(k_existing), &plan);
     snprintf(after, sizeof(after), "%s%s", k_existing, plan.insert);
     {
         struct Editor_ScriptTrigger t[4];
@@ -213,37 +224,37 @@ test_plan(void)
     }
 
     /* No final line break: the file's last line is ended first. */
-    st = Editor_ScriptPlanAddTrigger("loc", "crate", "oplocu", NULL, NULL, "// x", 4, &plan);
+    st = Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oplocu", NULL, NULL, "// x", 4, &plan);
     snprintf(after, sizeof(after), "// x%s", plan.insert);
     CHECK(st == EDITOR_SCRIPT_PLAN_OK && strncmp(plan.insert, "\n\n[oplocu,crate]\n~displaymessage(^dm_default);\n", 47) == 0
               && plan.field[0] == '\0' && plan.header_line == 3,
         "plan: use-on needs no menu entry; the line break first (%d)", plan.header_line);
 
     /* An obj's held op is the inventory field. */
-    st = Editor_ScriptPlanAddTrigger("obj", "knife", "opheld2", NULL, "Sharpen", "", 0, &plan);
+    st = Editor_ScriptPlanAddTrigger("torirs", "obj", "knife", "opheld2", NULL, "Sharpen", "", 0, &plan);
     CHECK(st == EDITOR_SCRIPT_PLAN_OK && strcmp(plan.field, "ifop2") == 0 && strcmp(plan.field_value, "Sharpen") == 0,
         "plan: opheld2 writes ifop2");
-    st = Editor_ScriptPlanAddTrigger("npc", "guard", "apnpc1", "Talk-to", NULL, "", 0, &plan);
+    st = Editor_ScriptPlanAddTrigger("torirs", "npc", "guard", "apnpc1", "Talk-to", NULL, "", 0, &plan);
     CHECK(st == EDITOR_SCRIPT_PLAN_OK && plan.field[0] == '\0', "plan: apnpc1 on an npc that has op1");
 
     /* The refusals. */
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "crate", "opnpc1", NULL, "x", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_KIND,
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "opnpc1", NULL, "x", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_KIND,
         "plan: an npc kind on a loc");
-    CHECK(Editor_ScriptPlanAddTrigger("seq", "crate", "oploc1", NULL, "x", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_KIND,
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "seq", "crate", "oploc1", NULL, "x", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_KIND,
         "plan: a type with no triggers");
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "Crate", "oploc1", NULL, "x", "", 0, &plan)
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "Crate", "oploc1", NULL, "x", "", 0, &plan)
               == EDITOR_SCRIPT_PLAN_BAD_SUBJECT,
         "plan: not a record name");
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "crate", "oploc1", NULL, "x", k_existing, strlen(k_existing), &plan)
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc1", NULL, "x", k_existing, strlen(k_existing), &plan)
               == EDITOR_SCRIPT_PLAN_DUPLICATE,
         "plan: the script already has [oploc1,crate]");
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "crate", "oploc4", NULL, "x", k_generated, strlen(k_generated), &plan)
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc4", NULL, "x", k_generated, strlen(k_generated), &plan)
               == EDITOR_SCRIPT_PLAN_GENERATED,
         "plan: a builder's output is not hand-edited");
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "crate", "oploc4", "default", "  ", "", 0, &plan)
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc4", "default", "  ", "", 0, &plan)
               == EDITOR_SCRIPT_PLAN_NO_LABEL,
         "plan: no op4 and no text for it");
-    CHECK(Editor_ScriptPlanAddTrigger("loc", "crate", "oploc4", NULL, "a\nb", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_TEXT,
+    CHECK(Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc4", NULL, "a\nb", "", 0, &plan) == EDITOR_SCRIPT_PLAN_BAD_TEXT,
         "plan: a line break in the menu text");
     for( int s = 0; s <= EDITOR_SCRIPT_PLAN_BAD_TEXT; s++ )
         CHECK(Editor_ScriptPlanStatusText((enum Editor_ScriptPlanStatus)s)[0] != '?', "plan: status %d has words", s);
@@ -425,7 +436,7 @@ test_compile(
         {
             struct Editor_ScriptAddPlan plan;
             enum Editor_ScriptPlanStatus st =
-                Editor_ScriptPlanAddTrigger(k_types[t], k_subjects[t], kinds[i], "Thing", NULL, text, length, &plan);
+                Editor_ScriptPlanAddTrigger("osrs243", k_types[t], k_subjects[t], kinds[i], "Thing", NULL, text, length, &plan);
             CHECK(st == EDITOR_SCRIPT_PLAN_OK, "compile: plan %s", kinds[i]);
             if( st != EDITOR_SCRIPT_PLAN_OK || length + plan.insert_length >= sizeof(text) )
                 break;
@@ -440,12 +451,12 @@ test_compile(
     Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, result);
     for( int t = 0; t < 3; t++ )
     {
-        snprintf(path, sizeof(path), "edited/%s/scripts/%s.rs2", k_subjects[t], k_subjects[t]);
+        snprintf(path, sizeof(path), "osrs243/edited/%s/scripts/%s.rs2", k_subjects[t], k_subjects[t]);
         CHECK(Builder_SscErrorsFor(result, path) == 0, "compile: every %s template compiles (%d errors in %s)",
             k_types[t], Builder_SscErrorsFor(result, path), path);
     }
     for( int i = 0; i < result->diag_count && i < 6; i++ )
-        if( strncmp(result->diags[i].file, "edited/", 7) == 0 )
+        if( strncmp(result->diags[i].file, "osrs243/edited/", 15) == 0 )
             printf("  %s:%d: %s\n", result->diags[i].file, result->diags[i].line, result->diags[i].message);
     printf("editor_script_test: compile %s in %.1f s (%s)\n",
         result->status == BUILDER_SSC_OK ? "ok" : result->status == BUILDER_SSC_FAILED ? "failed" : "not run",

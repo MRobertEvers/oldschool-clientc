@@ -29,7 +29,7 @@ struct Editor_NpcDoc
 {
     char name[EDITOR_CMD_NAME_MAX];
     /** The server overlays stating the record, paths under server/scripts;
-     *  the last may be the editor's own `edited/<name>/configs/<name>.npc`
+     *  the last may be the editor's own `<root>/edited/<name>/configs/<name>.npc`
      *  when no authored file states it (3.8 rule 3). */
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_count;

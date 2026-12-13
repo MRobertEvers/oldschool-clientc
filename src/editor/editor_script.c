@@ -190,16 +190,19 @@ name_valid(const char* name)
 
 int
 Editor_ScriptEditedPath(
+    const char* root,
     const char* subject,
     char* out,
     size_t out_size)
 {
     int written;
 
+    assert(root);
+    assert(root[0]);
     assert(subject);
     assert(out);
     assert(out_size > 0);
-    written = snprintf(out, out_size, "edited/%s/scripts/%s.rs2", subject, subject);
+    written = snprintf(out, out_size, "%s/edited/%s/scripts/%s.rs2", root, subject, subject);
     return written > 0 && (size_t)written < out_size && (size_t)written < EDITOR_SCRIPT_PATH_MAX;
 }
 
@@ -296,6 +299,7 @@ count_lines_before(
 
 enum Editor_ScriptPlanStatus
 Editor_ScriptPlanAddTrigger(
+    const char* root,
     const char* type,
     const char* subject,
     const char* kind,
@@ -312,6 +316,7 @@ Editor_ScriptPlanAddTrigger(
     struct Editor_ScriptTrigger triggers[64];
     int trigger_count;
 
+    assert(root);
     assert(type);
     assert(subject);
     assert(kind);
@@ -321,7 +326,7 @@ Editor_ScriptPlanAddTrigger(
 
     if( !Editor_ScriptKindValid(type, kind) )
         return EDITOR_SCRIPT_PLAN_BAD_KIND;
-    if( !name_valid(subject) || !Editor_ScriptEditedPath(subject, out->rel_path, sizeof(out->rel_path)) )
+    if( !name_valid(subject) || !Editor_ScriptEditedPath(root, subject, out->rel_path, sizeof(out->rel_path)) )
         return EDITOR_SCRIPT_PLAN_BAD_SUBJECT;
     snprintf(out->doc_key, sizeof(out->doc_key), "rs2:%s", out->rel_path);
     if( script_length >= sizeof(BUILDER_HEADER_PREFIX) - 1

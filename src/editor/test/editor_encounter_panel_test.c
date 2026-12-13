@@ -358,10 +358,10 @@ test_set(const char* root)
         text(g_w.input_fields[0]));
     ToriRSChrome_SetText(&g_chrome, g_w.input_fields[0], "40");
     activate(g_w.button_apply_fields);
-    CHECK(strstr(Editor_UiStatusText(&g_ui), "guard: 1 field set in server/scripts/edited/guard/configs/guard.npc")
+    CHECK(strstr(Editor_UiStatusText(&g_ui), "guard: 1 field set in server/scripts/t/edited/guard/configs/guard.npc")
               != NULL,
         "written to the npc's own file, saying where: %s", Editor_UiStatusText(&g_ui));
-    CHECK(strstr(doc_text(EDITOR_DOC_CFG, "npc:guard@edited/guard/configs/guard.npc"), "respawnrate=40") != NULL,
+    CHECK(strstr(doc_text(EDITOR_DOC_CFG, "npc:guard@t/edited/guard/configs/guard.npc"), "respawnrate=40") != NULL,
         "the editor's own overlay holds it");
     Editor_Undo(&g_editor);
     frame();
@@ -549,7 +549,7 @@ test_drops_combat_test(void)
 
     tab(2);
     CHECK(strcmp(text(g_w.row_combat), "a template writes its [ai_opplayer2] trigger into:") == 0
-              && strcmp(text(g_w.row_combat_file), "edited/goblin/scripts/goblin.rs2") == 0,
+              && strcmp(text(g_w.row_combat_file), "t/edited/goblin/scripts/goblin.rs2") == 0,
         "the combat row names the builder's file: %s / %s", text(g_w.row_combat), text(g_w.row_combat_file));
     CHECK(!g_chrome.widgets[g_w.button_open_builder].disabled, "no hand-written fight: the template is offered");
     ToriRSChrome_DropdownSetSelected(&g_chrome, g_w.dropdown_template, EDITOR_COMBAT_CASTER);
@@ -572,9 +572,9 @@ test_drops_combat_test(void)
         CHECK(trigger && strcmp(trigger->ai, "ai_opplayer2") == 0 && trigger->step_count == 1
                   && trigger->steps[0].kind == BUILDER_STEP_RAW && strcmp(trigger->steps[0].text, "~npc_meleeattack;") == 0,
             "with the melee template as its [ai_opplayer2] step");
-        CHECK(strstr(doc_text(EDITOR_DOC_TEXT, "rs2:edited/goblin/scripts/goblin.rs2"), "[ai_opplayer2,goblin]\n~npc_meleeattack;\n")
+        CHECK(strstr(doc_text(EDITOR_DOC_TEXT, "rs2:t/edited/goblin/scripts/goblin.rs2"), "[ai_opplayer2,goblin]\n~npc_meleeattack;\n")
                   != NULL,
-            "the builder's script states it:\n%s", doc_text(EDITOR_DOC_TEXT, "rs2:edited/goblin/scripts/goblin.rs2"));
+            "the builder's script states it:\n%s", doc_text(EDITOR_DOC_TEXT, "rs2:t/edited/goblin/scripts/goblin.rs2"));
         CHECK(g_chrome.panels[view.model ? Editor_UiFindPanel(&g_ui, BUILDER_PANEL_NPC)->chrome_panel : 0].visible,
             "and the NPC builder is open beside the panel");
     }
@@ -594,7 +594,7 @@ test_drops_combat_test(void)
                                              "server/scripts/osrs243/areas/test/scripts/guard_fight.rs2")
               != NULL,
         "a press anyway is refused, saying where: %s", Editor_UiStatusText(&g_ui));
-    CHECK(strlen(doc_text(EDITOR_DOC_TEXT, "rs2:edited/guard/scripts/guard.rs2")) == 0, "no builder script for the guard");
+    CHECK(strlen(doc_text(EDITOR_DOC_TEXT, "rs2:t/edited/guard/scripts/guard.rs2")) == 0, "no builder script for the guard");
 
     tab(4);
     CHECK(strcmp(g_chrome.widgets[g_w.button_run].chord, "Ctrl+Enter") == 0

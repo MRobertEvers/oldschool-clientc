@@ -171,11 +171,13 @@ Builder_FindConflicts(
  * The whole regeneration: emit the model, the script, the overlay and the
  * dbrow, and sync each TEXT document (Builder_TextSync) inside ONE stroke --
  * so undo takes back the model and everything derived from it together.
- * Returns the worst sync result.
+ * The documents are the subject's under the server root `root`
+ * (Builder_FileKey). Returns the worst sync result.
  */
 enum Builder_SyncResult
 Builder_Regenerate(
     const struct Builder_Model* model,
+    const char* root,
     const struct Builder_Submit* submit,
     struct Builder_Issues* issues);
 
@@ -185,6 +187,7 @@ Builder_Regenerate(
  */
 enum Builder_SyncResult
 Builder_Detach(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     const struct Builder_Submit* submit);

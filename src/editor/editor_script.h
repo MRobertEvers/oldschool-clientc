@@ -24,8 +24,10 @@
  *   add plan     "add trigger <kind> to <subject>": which field the record
  *                needs (when the menu entry is missing), which file the
  *                trigger goes into (the subject's edited script,
- *                server/scripts/edited/<s>/scripts/<s>.rs2, the builders'
- *                path), the text appended and the line its header lands on.
+ *                server/scripts/<root>/edited/<s>/scripts/<s>.rs2 in the
+ *                folder of the world being edited, Editor_HostServerRoot;
+ *                the builders' path), the text appended and the line its
+ *                header lands on.
  *   diagnostics  sscompile's located errors (builder_ssc.h) mapped onto the
  *                lines of one document.
  *
@@ -40,7 +42,7 @@
 #define EDITOR_SCRIPT_SUBJECT_MAX 128
 /** Every op / ap kind of the widest type (obj: 24). */
 #define EDITOR_SCRIPT_KINDS_MAX 32
-/** A relative script path ("edited/x/scripts/x.rs2"); the TEXT key is
+/** A relative script path ("torirs/edited/x/scripts/x.rs2"); the TEXT key is
  *  "rs2:" + it and must fit EDITOR_DOC_KEY_MAX (128). */
 #define EDITOR_SCRIPT_PATH_MAX 124
 #define EDITOR_SCRIPT_INSERT_MAX 512
@@ -97,10 +99,13 @@ Editor_ScriptKindOpField(
 int
 Editor_ScriptOpStated(const char* value);
 
-/** "edited/<subject>/scripts/<subject>.rs2" (Builder_FilePath's script). 0
- *  when it does not fit. */
+/** "<root>/edited/<subject>/scripts/<subject>.rs2" (Builder_FilePath's
+ *  script, under the server root `root`: the folder of the world being
+ *  edited, Editor_HostServerRoot's "torirs"; never "": the bare
+ *  server/scripts is compiled by no world). 0 when it does not fit. */
 int
 Editor_ScriptEditedPath(
+    const char* root,
     const char* subject,
     char* out,
     size_t out_size);
@@ -154,7 +159,7 @@ enum Editor_ScriptPlanStatus
 
 struct Editor_ScriptAddPlan
 {
-    /** "edited/<s>/scripts/<s>.rs2" and its TEXT key "rs2:" + that. */
+    /** "<root>/edited/<s>/scripts/<s>.rs2" and its TEXT key "rs2:" + that. */
     char rel_path[EDITOR_SCRIPT_PATH_MAX];
     char doc_key[EDITOR_SCRIPT_PATH_MAX + 8];
     /** The field to write ("op3", "ifop2"), "" when none is needed. */
@@ -169,7 +174,8 @@ struct Editor_ScriptAddPlan
 };
 
 /**
- * Plan "add trigger `kind` to `subject` (a `type` record)".
+ * Plan "add trigger `kind` to `subject` (a `type` record)", its script under
+ * the server root `root` (Editor_ScriptEditedPath).
  *   `op_value`   the record's resolved value of the kind's menu field (NULL
  *                when the record states it nowhere);
  *   `op_label`   the menu text to write when the entry is missing (may be
@@ -179,6 +185,7 @@ struct Editor_ScriptAddPlan
  */
 enum Editor_ScriptPlanStatus
 Editor_ScriptPlanAddTrigger(
+    const char* root,
     const char* type,
     const char* subject,
     const char* kind,

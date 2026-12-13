@@ -65,8 +65,8 @@ test-editor-panels:
 		$(OBJ_DIR)/tmp/editor_panels/worldmap \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld \
 		$(OBJ_DIR)/tmp/editor_panels/maps/emptyworld \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/world/configs \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/edited/configs
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/world/configs \
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/edited/configs
 	for sq in m50_50 m50_51 m51_50 m27_83 m51_196; do \
 		cp $(EDITOR_TREE_MAPS)/$$sq.jm2 $(EDITOR_TREE_MAPS)/$$sq.jl2 \
 			$(OBJ_DIR)/tmp/editor_panels/maps/ ; done
@@ -76,8 +76,9 @@ test-editor-panels:
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
 		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack $(OBJ_DIR)/tmp/editor_panels/configs/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
+	# The fixture's revision is t (meta.ini): its generated spawns are t's.
 	cp $(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs/m50_50.spawn \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/osrs243/areas/world/configs/
+		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/world/configs/
 	./$(OBJ_DIR)/editor_panels_test $(OBJ_DIR)/tmp/editor_panels
 
 EDITOR_TREE_TESTS += test-editor-panels

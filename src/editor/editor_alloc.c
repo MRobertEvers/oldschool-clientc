@@ -1271,7 +1271,7 @@ int
 Editor_AllocCopyOverlayPath(
     const char* ns,
     const char* new_name,
-    const char* world,
+    const char* root,
     char* out,
     size_t out_size)
 {
@@ -1279,13 +1279,14 @@ Editor_AllocCopyOverlayPath(
 
     assert(ns);
     assert(new_name);
+    assert(root);
+    assert(root[0]);
     assert(out);
-    /* A world's own record keeps its server half in the world's server
-     * folder, server/scripts/<world>/ (as configs/torirs/thistle.npc's do). */
-    if( world )
-        written = snprintf(out, out_size, "%s/edited/%s/configs/%s.%s", world, new_name, new_name, ns);
-    else
-        written = snprintf(out, out_size, "edited/%s/configs/%s.%s", new_name, new_name, ns);
+    /* The copy keeps its server half in the server folder of the world it is
+     * made in, server/scripts/<root>/ (as configs/torirs/thistle.npc's do):
+     * the folder that world compiles. Never the bare server/scripts, which
+     * no world compiles. */
+    written = snprintf(out, out_size, "%s/edited/%s/configs/%s.%s", root, new_name, new_name, ns);
     return written > 0 && (size_t)written < out_size;
 }
 

@@ -1554,7 +1554,7 @@ Editor_Triggers_ForSubject(
  * Add trigger `kind` to the subject shown: when the kind answers a menu
  * entry the record lacks, the field (op<N> / ifop<N> = `op_label`, through
  * the Record panel, written where it would write it) and the template
- * appended to server/scripts/edited/<s>/scripts/<s>.rs2 (opened empty when
+ * appended to server/scripts/<world>/edited/<s>/scripts/<s>.rs2 (opened empty when
  * it has no file), ONE undo step, one History row "Add [kind,s] (op3=X)".
  * A trigger the tree already declares is refused (Open in editor shows it).
  * Returns 1 when added.
@@ -1568,7 +1568,8 @@ Editor_Triggers_AddTrigger(
 /**
  * New quest (File > New quest..., action file.new_quest; the panel's New
  * quest button): a quest named `typed` -- NULL: what the panel's Quest name
- * field holds -- started as server/scripts/osrs243/quests/quest_<name> with its
+ * field holds -- started as server/scripts/<world>/quests/quest_<name> (the
+ * folder of the world being edited, Editor_HostServerRoot) with its
  * variable (configs/quest_<name>.varp), its stages (configs/quest_<name>
  * .constant) and a script that builds (scripts/quest_<name>.rs2:
  * editor_snippets.h Editor_QuestFileText). Written through the documents as
@@ -1614,7 +1615,7 @@ Editor_Triggers_OpenInEditor(
 
 /**
  * Show `content_path` -- relative to the content root: "configs/osrs243/all.npc",
- * "server/scripts/edited/x/scripts/x.rs2", a folder -- in the desktop's file
+ * "server/scripts/torirs/edited/x/scripts/x.rs2", a folder -- in the desktop's file
  * manager (Editor_HostLocalRevealInFileManager): a file selected in its
  * folder, a folder opened, and for a path that is not on disk yet its
  * nearest folder that is. Says which in the status bar and logs the command
@@ -2476,7 +2477,7 @@ Editor_Encounter_Widgets(
  *
  * One coin shop as the tree writes it: the .rs2 and the .inv
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h), under
- * server/scripts/osrs243/shop/edited/<key>/. Hidden until View > Shop builder. */
+ * server/scripts/<world>/shop/edited/<key>/. Hidden until View > Shop builder. */
 
 struct Editor_Shop;
 

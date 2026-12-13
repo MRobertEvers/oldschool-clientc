@@ -496,7 +496,12 @@ quest_open(
     catalog.user = ui;
     catalog.record = quest_catalog_on(ui) ? quest_catalog_record : NULL;
     catalog.triggers = quest_catalog_on(ui) ? quest_catalog_triggers : NULL;
-    (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, id, &catalog);
+    {
+        /* The world being edited first: its quests are in its own folder. */
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        int const rooted = Editor_HostServerRoot(self->content_root, root, sizeof(root));
+        (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, rooted ? root : NULL, id, &catalog);
+    }
     self->open = 1;
     self->rows_dirty = 1;
     self->shot_row = -1;

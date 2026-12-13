@@ -105,13 +105,6 @@ quest_mtime(const char* path)
     return (int64_t)info.st_mtime;
 }
 
-static int
-quest_exists(const char* path)
-{
-    struct stat info;
-    return stat(path, &info) == 0;
-}
-
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((format(printf, 3, 4)))
 #endif
@@ -126,6 +119,107 @@ quest_fmt(
     va_start(args, format);
     vsnprintf(out, size, format, args);
     va_end(args);
+}
+
+static int
+quest_exists(const char* path)
+{
+    struct stat st;
+    return stat(path, &st) == 0;
+}
+
+static int
+quest_is_dir(const char* path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
+}
+
+static int
+quest_name_order(
+    const void* a,
+    const void* b)
+{
+    return strcmp((const char*)a, (const char*)b);
+}
+
+/**
+ * Where `rel` (under a server root: "quests/quest_cook", "edited/hans/
+ * hans.interaction") is, relative to the content root: in the server root
+ * `root` of the world being edited first (NULL: none known), then in the
+ * other folders of server/scripts by name (the official quests are in the
+ * revision's, osrs243/, on every world built on it), then in the bare
+ * server/scripts, where the editor saved before worlds. 0 (out "") when
+ * none has it.
+ */
+static int
+quest_find_rel(
+    const char* content_root,
+    const char* root,
+    const char* rel,
+    char* out,
+    size_t out_size)
+{
+    char path[EDITOR_QUEST_PATH_MAX * 2];
+    char (*names)[64] = NULL;
+    int count = 0;
+    int found = 0;
+    DIR* dir;
+    struct dirent* entry;
+
+    out[0] = '\0';
+    if( root && root[0] )
+    {
+        quest_fmt(path, sizeof(path), "%s/server/scripts/%s/%s", content_root, root, rel);
+        if( quest_exists(path) )
+        {
+            quest_fmt(out, out_size, "server/scripts/%s/%s", root, rel);
+            return 1;
+        }
+    }
+    quest_fmt(path, sizeof(path), "%s/server/scripts", content_root);
+    dir = opendir(path);
+    if( dir )
+    {
+        int capacity = 0;
+        while( (entry = readdir(dir)) != NULL )
+        {
+            if( entry->d_name[0] == '.' || strlen(entry->d_name) >= sizeof(names[0]) )
+                continue;
+            quest_fmt(path, sizeof(path), "%s/server/scripts/%s", content_root, entry->d_name);
+            if( !quest_is_dir(path) )
+                continue;
+            if( count == capacity )
+            {
+                capacity = capacity ? capacity * 2 : 16;
+                names = ToriMem_Realloc(ToriMem_Editor(), names, (size_t)capacity * sizeof(*names));
+                assert(names);
+            }
+            quest_fmt(names[count++], sizeof(names[0]), "%s", entry->d_name);
+        }
+        closedir(dir);
+    }
+    if( count > 1 )
+        qsort(names, (size_t)count, sizeof(*names), quest_name_order);
+    for( int i = 0; i < count && !found; i++ )
+    {
+        quest_fmt(path, sizeof(path), "%s/server/scripts/%s/%s", content_root, names[i], rel);
+        if( quest_exists(path) )
+        {
+            quest_fmt(out, out_size, "server/scripts/%s/%s", names[i], rel);
+            found = 1;
+        }
+    }
+    ToriMem_Free(ToriMem_Editor(), names);
+    if( found )
+        return 1;
+    quest_fmt(path, sizeof(path), "%s/server/scripts/%s", content_root, rel);
+    if( quest_exists(path) )
+    {
+        quest_fmt(out, out_size, "server/scripts/%s", rel);
+        return 1;
+    }
+    return 0;
 }
 
 /** The next line of `text` from *at, without its newline (and '\r'). */
@@ -1005,6 +1099,7 @@ Editor_QuestRead(
     struct Editor_QuestBoard* board,
     const char* repo_root,
     const char* content_root,
+    const char* root,
     const char* id,
     const struct Editor_QuestCatalog* catalog)
 {
@@ -1071,10 +1166,13 @@ Editor_QuestRead(
         }
         ToriMem_Free(ToriMem_Editor(), text);
     }
+    quest_rel[0] = '\0';
     if( board->quest_dir[0] )
-        quest_fmt(quest_rel, sizeof(quest_rel), "server/scripts/osrs243/quests/%s", board->quest_dir);
-    else
-        quest_rel[0] = '\0';
+    {
+        char rel[EDITOR_QUEST_PATH_MAX];
+        quest_fmt(rel, sizeof(rel), "quests/%s", board->quest_dir);
+        (void)quest_find_rel(content_root, root, rel, quest_rel, sizeof(quest_rel));
+    }
 
     /* The constants. */
     if( quest_rel[0] )
@@ -1237,12 +1335,18 @@ Editor_QuestRead(
             {
                 /* The npc builder's model, when it wrote this npc. */
                 char model_path[EDITOR_QUEST_PATH_MAX * 2];
+                char model_rel[EDITOR_QUEST_PATH_MAX];
+                char found_rel[EDITOR_QUEST_PATH_MAX];
                 size_t length;
-                char* model;
+                char* model = NULL;
                 int nodes = 0;
-                quest_fmt(model_path, sizeof(model_path), "%s/server/scripts/edited/%s/%s.interaction", content_root,
-                    scan.blocks[op].subject, scan.blocks[op].subject);
-                model = quest_read(model_path, &length);
+                quest_fmt(model_rel, sizeof(model_rel), "edited/%s/%s.interaction", scan.blocks[op].subject,
+                    scan.blocks[op].subject);
+                if( quest_find_rel(content_root, root, model_rel, found_rel, sizeof(found_rel)) )
+                {
+                    quest_fmt(model_path, sizeof(model_path), "%s/%s", content_root, found_rel);
+                    model = quest_read(model_path, &length);
+                }
                 if( model )
                 {
                     size_t at = 0;

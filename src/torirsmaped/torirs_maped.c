@@ -2175,7 +2175,8 @@ save_as_catalog_kind(const char* type)
 
 /**
  * The server half of SAVE_AS (editor_alloc.h Editor_AllocCopyOverlayPlan):
- * the commands that give `new_name` an authored overlay of its own holding
+ * the commands that give `new_name` an authored overlay of its own, under
+ * the server root `root` (Editor_HostServerRoot), holding
  * what the source's server overlays resolve to. A loc, npc or obj only (a
  * floor has no server half). The overlays are the ones the catalog says
  * state the source; each block is read from the AUTHORITY's document, so an
@@ -2194,7 +2195,7 @@ save_as_overlay_plan(
     const char* type,
     const char* name,
     const char* new_name,
-    const char* world,
+    const char* root,
     struct Editor_Cmd** out_commands)
 {
     char (*overlays)[TORIRSMAPED_CATALOG_OVERLAY_MAX];
@@ -2251,14 +2252,15 @@ save_as_overlay_plan(
         char key[EDITOR_DOC_KEY_MAX];
         struct Editor_TextDoc* doc = NULL;
 
-        if( Editor_AllocCopyOverlayPath(type, new_name, world, path, sizeof(path))
+        path[0] = '\0';
+        if( Editor_AllocCopyOverlayPath(type, new_name, root, path, sizeof(path))
             && Editor_CfgOverlayKey(key, type, new_name, path) )
             doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
         if( !doc || doc->length > 0 )
         {
             TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its overlay server/scripts/%s %s, so the copy has "
                           "the cache block only\n", type, name, new_name, path,
-                doc ? "already holds a block of that name" : "cannot be opened (a name over 34 bytes?)");
+                doc ? "already holds a block of that name" : "cannot be opened (too long a name?)");
             ToriMem_Free(ToriMem_Editor(), overlays);
             return 0;
         }
@@ -2266,13 +2268,13 @@ save_as_overlay_plan(
     capacity = Editor_AllocCopyOverlayBound(layers, layer_count);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);
-    count = Editor_AllocCopyOverlayPlan(type, name, new_name, world, layers, layer_count, commands, capacity);
+    count = Editor_AllocCopyOverlayPlan(type, name, new_name, root, layers, layer_count, commands, capacity);
     ToriMem_Free(ToriMem_Editor(), overlays);
     if( count <= 0 )
     {
         if( count < 0 )
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its server overlay could not be planned (a name "
-                          "over 34 bytes?), so the copy has the cache block only\n", type, name, new_name);
+            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its server overlay could not be planned (too long a "
+                          "name?), so the copy has the cache block only\n", type, name, new_name);
         ToriMem_Free(ToriMem_Editor(), commands);
         return 0;
     }
@@ -2473,8 +2475,20 @@ handle_save_as(
     /* The server half (a loc / npc / obj): what the source's overlays say,
      * into the copy's own. Planned before anything applies, so the step is
      * whole or absent. */
-    overlay_count = save_as_overlay_plan(maped, type, name, result.name,
-        world_kind == EDITOR_ALLOC_WORLD_OWN ? world : NULL, &overlay_commands);
+    {
+        /* In the server folder of the world the copy is made in, the one it
+         * compiles (Editor_HostServerRoot), never the bare server/scripts. */
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
+            overlay_count = save_as_overlay_plan(maped, type, name, result.name, root, &overlay_commands);
+        else
+        {
+            TORIRS_REPORT("torirsmaped: SAVE_AS %s -> %s: no world folder is known (no pack revconfig, no meta.ini), "
+                          "so the copy has the cache block only\n", key, new_key);
+            overlay_count = 0;
+            overlay_commands = NULL;
+        }
+    }
     if( overlay_count < 0 )
     {
         /* Refused whole, not made without its server half (until

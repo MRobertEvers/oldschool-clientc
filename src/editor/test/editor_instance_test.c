@@ -313,8 +313,18 @@ test_trigger(void)
     Editor_InstancePlanInit(&plan, keys, 2);
     plan.dst_x0 = 16;
     plan.dst_z0 = 101;
-    Editor_InstanceTriggerKey("tutorial_cave", key);
-    CHECK(strcmp(key, "rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2") == 0, "the trigger's key (%s)", key);
+    CHECK(Editor_InstanceTriggerKey("torirs", "tutorial_cave", key)
+              && strcmp(key, "rs2:torirs/edited/tutorial_cave/scripts/tutorial_cave.rs2") == 0,
+        "the trigger's key, in the world's folder (%s)", key);
+    CHECK(Editor_InstanceTriggerKey("osrs243", "tutorial_cave", key)
+              && strcmp(key, "rs2:osrs243/edited/tutorial_cave/scripts/tutorial_cave.rs2") == 0,
+        "the trigger's key on a labelled revision, in its folder (%s)", key);
+    {
+        char longest[EDITOR_INSTANCE_NAME_MAX];
+        memset(longest, 'a', sizeof(longest) - 1);
+        longest[sizeof(longest) - 1] = '\0';
+        CHECK(!Editor_InstanceTriggerKey("torirs_extras", longest, key), "a key that does not fit says so");
+    }
 
     /* A teleport: everyone into the template itself. */
     memset(&script, 0, sizeof(script));
@@ -327,9 +337,9 @@ test_trigger(void)
     CHECK(n == strlen(text), "the text fits and its length is said");
     CHECK(strstr(text, "\n[oploc1,cave_entrance]\np_telejump(0_16_101_32_32);\n") != NULL,
         "teleport: [oploc1,cave_entrance] p_telejump(0_16_101_32_32)");
-    CHECK(strncmp(text, "// server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2: written by the ToriRSEd "
-                        "instance helper",
-              80)
+    CHECK(strncmp(text, "// edited/tutorial_cave/scripts/tutorial_cave.rs2, in the world's server/scripts folder: "
+                        "written by the ToriRSEd instance helper",
+              110)
               == 0,
         "the header names the file and its writer");
     CHECK(strstr(text, "Template   m16_101..m16_102 (1 x 2 squares), in instance space") != NULL

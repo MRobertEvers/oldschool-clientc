@@ -126,7 +126,9 @@ Editor_SnippetRender(
 /* ---- a new quest's files ------------------------------------------------------
  *
  * "New quest" (the Triggers panel) starts a quest as three files under
- * server/scripts/osrs243/quests/quest_<name>, modelled on quests/quest_cook:
+ * server/scripts/<root>/quests/quest_<name> -- the folder of the world being
+ * edited (Editor_HostServerRoot: torirs/, or a labelled revision's osrs243/),
+ * the one its scripts.sources compiles -- modelled on quests/quest_cook:
  *
  *   configs/quest_<name>.varp      the quest's variable, under the name the
  *                                  panel listed ([varp_torirs_<name>_quest],
@@ -162,23 +164,25 @@ Editor_QuestNameFrom(
     char* out,
     size_t out_size);
 
-/** "quests/quest_<name>": the quest's folder under server/scripts; in the
- *  world `world` (non-NULL, Editor_AllocWorld: "torirs") the world's own
- *  server folder, "<world>/quests/quest_<name>". */
+/** "<root>/quests/quest_<name>": the quest's folder under server/scripts, in
+ *  the server root `root` (Editor_HostServerRoot: "torirs", "osrs243"). NULL
+ *  is the bare server/scripts, "quests/quest_<name>": where a quest made
+ *  before worlds was saved, which no world compiles -- for finding one, never
+ *  for making one. */
 void
 Editor_QuestFolder(
     const char* name,
-    const char* world,
+    const char* root,
     char* out,
     size_t out_size);
 
 /** The quest's file of kind `file` (script, varp, constant), under
- *  server/scripts, in the world `world` as Editor_QuestFolder. Asserted to
- *  fit. */
+ *  server/scripts, in the server root `root` as Editor_QuestFolder. Asserted
+ *  to fit. */
 void
 Editor_QuestFilePath(
     const char* name,
-    const char* world,
+    const char* root,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size);

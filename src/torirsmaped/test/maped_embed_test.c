@@ -918,6 +918,14 @@ main(
     snprintf(jl2_path, sizeof(jl2_path), "%s/maps/m50_50.jl2", scratch);
     copy_file(argv[2], jm2_path);
     copy_file(argv[3], jl2_path);
+    {
+        /* The scratch names its revision, t, from the start: the edited
+         * spawns go in its folder, server/scripts/t/areas/edited
+         * (Editor_HostServerRoot). */
+        char meta[1100];
+        snprintf(meta, sizeof(meta), "%s/meta.ini", scratch);
+        write_text(meta, "[cache]\nrev_name = t\n");
+    }
 
     ma.doc = malloc(sizeof(*ma.doc));
     mb.doc = malloc(sizeof(*mb.doc));
@@ -1190,7 +1198,7 @@ main(
         snprintf(
             path,
             sizeof(path),
-            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
+            "%s/server/scripts/t/areas/edited/configs/m50_50.spawn",
             scratch);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, expect) == 0, "the edited spawn file on disk is exact");
@@ -1497,7 +1505,7 @@ main(
         snprintf(
             path,
             sizeof(path),
-            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
+            "%s/server/scripts/t/areas/edited/configs/m50_50.spawn",
             scratch);
         disk = slurp(path, &disk_size);
         check(disk != NULL, "the spawn file landed on disk");
@@ -1612,7 +1620,7 @@ main(
             char const* want = "[copy_npc]\nhitpoints=7\nhuntmode=none\nparam=attackrate,4\nwanderrange=20\n";
             memset(&text, 0, sizeof(text));
             check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@edited/copy_npc/configs/copy_npc.npc", &text)
+                      "npc:copy_npc@t/edited/copy_npc/configs/copy_npc.npc", &text)
                       == EDITOR_HOST_OK
                       && text.part_count == 1 && text.parts[0].size == strlen(want)
                       && memcmp(text.parts[0].data, want, text.parts[0].size) == 0,
@@ -1681,7 +1689,7 @@ main(
             struct EditorHost_CatalogRecord record;
             memset(&text, 0, sizeof(text));
             check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@edited/copy_npc/configs/copy_npc.npc", &text)
+                      "npc:copy_npc@t/edited/copy_npc/configs/copy_npc.npc", &text)
                       == EDITOR_HOST_OK
                       && (text.part_count == 0 || text.parts[0].size == 0),
                 "the same undo took the copy's overlay back");
