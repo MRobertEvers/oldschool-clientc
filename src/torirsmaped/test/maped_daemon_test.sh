@@ -76,11 +76,15 @@ SAMPLE_JL2="$5"
 # released could be taken before the daemon bound it.
 
 # start_daemon <log> <port-file> <daemon args...>: start one in the background
-# (its pid in DAEMON_STARTED); wait_serving below reads the port it bound.
+# (its pid in DAEMON_STARTED), with the NAME=value words of DAEMON_ENV in its
+# environment (through env: an assignment in front of a shell function is not
+# exported by every sh); wait_serving below reads the port it bound.
+DAEMON_ENV=""
 start_daemon() {
     _log="$1"; _pf="$2"; shift 2
     rm -f "$_pf"
-    "$DAEMON" 0 --port-file "$_pf" "$@" > "$_log" 2>&1 &
+    # shellcheck disable=SC2086 # DAEMON_ENV is a list of words
+    env $DAEMON_ENV "$DAEMON" 0 --port-file "$_pf" "$@" > "$_log" 2>&1 &
     DAEMON_STARTED=$!
 }
 
@@ -445,8 +449,8 @@ rm -rf "$ACCT_LIVE"
 mkdir -p "$ACCT_LIVE"
 printf '; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\nlevel = 0\n\n[varps]\n281 = 1000\n\n[inv]\n0 = 1277 1\n' \
     > "$SB/fixture.ini"
-TORIRSMAPED_LIVE_SERVER_BIN=/nonexistent/torirsserver TORIRSMAPED_LIVE_PLAY_BIN=/nonexistent/torirs \
-    start_daemon "$SB/daemon_acct.log" "$SCRATCH.b.port" --content-dir "$SB" --repo-root "$REPO_ROOT" \
+DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN=/nonexistent/torirsserver TORIRSMAPED_LIVE_PLAY_BIN=/nonexistent/torirs"
+start_daemon "$SB/daemon_acct.log" "$SCRATCH.b.port" --content-dir "$SB" --repo-root "$REPO_ROOT" \
     --live-dir "$ACCT_LIVE"
 ACCT_DAEMON_PID=$DAEMON_STARTED
 trap 'kill "$ACCT_DAEMON_PID" 2>/dev/null || true' EXIT INT TERM
@@ -529,7 +533,8 @@ for world in sess other; do
     echo "osrs243" > "$SC/configs/$world/.revision"
     printf '[pack]\n[sources]\nrev = osrs243\n' > "$SC/pack/$world/pack_revconfig_$world.ini"
 done
-TORIRSMAPED_LIVE_SERVER_BIN= start_daemon "$SESS_LOGS/sess_a.log" "$SESS_LOGS/a.port" --content-dir "$SC" \
+DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN="
+start_daemon "$SESS_LOGS/sess_a.log" "$SESS_LOGS/a.port" --content-dir "$SC" \
     --repo-root "$SESS_REPO" --revconfig sess
 SESS_A_PID=$DAEMON_STARTED
 cleanup_sess() {
@@ -562,7 +567,7 @@ contains "$SESS_LOGS/b.port.refused" "is held by pid $HOLDER" "and the session t
 contains "$SESS_LOGS/b.port.refused" "join=$SESS_PORT" "and names its editor server, for the window to join"
 check "$( [ ! -e "$SESS_LOGS/b.port" ] && echo 1 )" "a refused server never said a port a window could dial"
 # Another revconfig of the same tree, at the same time, on its own ports.
-TORIRSMAPED_LIVE_SERVER_BIN= start_daemon "$SESS_LOGS/sess_c.log" "$SESS_LOGS/c.port" --content-dir "$SC" \
+start_daemon "$SESS_LOGS/sess_c.log" "$SESS_LOGS/c.port" --content-dir "$SC" \
     --repo-root "$SESS_REPO" --revconfig other
 SESS_C_PID=$DAEMON_STARTED
 wait_serving "$SESS_LOGS/sess_c.log" "$SESS_C_PID" "$SESS_LOGS/c.port"
@@ -587,7 +592,7 @@ case "$(uname -s)" in
             "and releases its lock"
         ;;
 esac
-TORIRSMAPED_LIVE_SERVER_BIN= start_daemon "$SESS_LOGS/sess_d.log" "$SESS_LOGS/d.port" --content-dir "$SC" \
+start_daemon "$SESS_LOGS/sess_d.log" "$SESS_LOGS/d.port" --content-dir "$SC" \
     --repo-root "$SESS_REPO" --revconfig sess
 SESS_D_PID=$DAEMON_STARTED
 wait_serving "$SESS_LOGS/sess_d.log" "$SESS_D_PID" "$SESS_LOGS/d.port"
