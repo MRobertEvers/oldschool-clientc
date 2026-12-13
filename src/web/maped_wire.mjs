@@ -1,0 +1,335 @@
+/*
+ * maped_wire.mjs -- a page's own connection to the torirsmaped daemon, for
+ * the Script panel (script_panel.mjs).
+ *
+ * The panel is one more CLIENT of the editor server, as torirs_maped.h says a
+ * command panel is: it opens text documents, sends its edits as TEXT_SPLICE
+ * commands, and applies the server's FACT_CMD broadcasts -- its own echoes and
+ * every other window's edits alike. Dirty state, undo and saving stay the
+ * server's: the same documents SAVE_ALL and RUN read.
+ *
+ * Why its own connection and not the canvas's: the wasm client reaches the
+ * daemon through synchronous XHRs inside C calls (editor/editor_host_remote.c),
+ * and a frame between them is the only time the page runs. A panel that went
+ * through the wasm would need a C relay for every message and would wait on
+ * the canvas's frame rate; this one is plain JavaScript on the same /maped/
+ * proxy (src/ioserver/io_maped_proxy.c), with its own proxy session. Nothing
+ * here assumes it is the only session: every connection is its own proxy id.
+ *
+ * Transport: POST <base>/open?port=N answers a session id; POST
+ * <base>/io?s=ID&wait=0 writes the body to the daemon and answers whatever the
+ * daemon said since. One request is in flight at a time (that is what keeps
+ * the bytes in order), and the polls use wait=0: the proxy serves one request
+ * at a time on io_server's worker thread, and a held wait would stall the
+ * canvas's synchronous XHR behind it.
+ *
+ * Wire (torirs_maped.h, little-endian): [u32 type][u32 length][payload];
+ * strings are u32 length + bytes.
+ */
+
+export const REQ = {
+  HELLO: 1, CMD: 10, UNDO: 11, REDO: 12, STROKE: 13, SAVE_ALL: 14,
+  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8
+};
+export const FACT = {
+  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139
+};
+/** enum Editor_DocKind */
+export const DOC = { SQUARE: 0, SPAWN: 1, CFG: 2, IFACE: 3, TEXT: 4 };
+/** enum Editor_CmdKind */
+export const CMD_TEXT_SPLICE = 8;
+/** enum EditorHost_Status */
+export const STATUS = ['ok', 'absent', 'io error', 'locked', 'build failed', 'refused', 'unsupported', 'busy', 'frozen'];
+/** EDITOR_CMD_SPLICE_MAX: before and after together, in bytes. */
+export const SPLICE_MAX = 1024;
+const ROLE_CONTROLLER = 2;
+const PROTO_VERSION = 2;
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+/* ---- bytes ---------------------------------------------------------------- */
+
+export class Writer {
+  constructor() { this.parts = []; this.length = 0; }
+  u32(v) {
+    const b = new Uint8Array(4);
+    new DataView(b.buffer).setUint32(0, v >>> 0, true);
+    return this.bytes(b);
+  }
+  bytes(b) { this.parts.push(b); this.length += b.length; return this; }
+  string(s) { const b = typeof s === 'string' ? enc.encode(s) : s; this.u32(b.length); return this.bytes(b); }
+  done() {
+    const out = new Uint8Array(this.length);
+    let at = 0;
+    for (const p of this.parts) { out.set(p, at); at += p.length; }
+    return out;
+  }
+}
+
+export class Reader {
+  constructor(bytes) {
+    this.b = bytes;
+    this.v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    this.at = 0;
+    this.bad = false;
+  }
+  u32() {
+    if (this.at + 4 > this.b.length) { this.bad = true; return 0; }
+    const v = this.v.getUint32(this.at, true);
+    this.at += 4;
+    return v;
+  }
+  raw(n) {
+    if (this.at + n > this.b.length) { this.bad = true; return new Uint8Array(0); }
+    const out = this.b.subarray(this.at, this.at + n);
+    this.at += n;
+    return out;
+  }
+  string() { return dec.decode(this.raw(this.u32())); }
+}
+
+export function frame(type, payload) {
+  return new Writer().u32(type).u32(payload ? payload.length : 0).bytes(payload || new Uint8Array(0)).done();
+}
+
+/** Split a byte stream into whole frames; returns [frames, leftover]. */
+export function splitFrames(bytes) {
+  const frames = [];
+  let at = 0;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  while (at + 8 <= bytes.length) {
+    const type = view.getUint32(at, true);
+    const length = view.getUint32(at + 4, true);
+    if (at + 8 + length > bytes.length) { break; }
+    frames.push({ type, payload: bytes.subarray(at + 8, at + 8 + length) });
+    at += 8 + length;
+  }
+  return [frames, bytes.subarray(at)];
+}
+
+/** One TEXT_SPLICE in the v2 command encoding (ToriRSMapEd_CmdEncode). */
+export function encodeSplice(kind, key, offset, before, after) {
+  const b = typeof before === 'string' ? enc.encode(before) : before;
+  const a = typeof after === 'string' ? enc.encode(after) : after;
+  if (b.length + a.length > SPLICE_MAX) {
+    throw new Error(`maped_wire: a splice carries ${b.length + a.length} bytes, more than ${SPLICE_MAX}`);
+  }
+  const payload = new Writer().u32(offset).u32(b.length).u32(a.length).bytes(b).bytes(a).done();
+  return new Writer().u32(kind).string(key).u32(CMD_TEXT_SPLICE).u32(1).u32(1)
+    .u32(payload.length).bytes(payload).done();
+}
+
+/** A FACT_CMD body: { seq, direction, kind, key, cmdKind, splice? }. */
+export function decodeFactCmd(payload) {
+  const r = new Reader(payload);
+  const out = { seq: r.u32(), direction: r.u32(), kind: r.u32(), key: r.string(), cmdKind: r.u32() };
+  r.u32(); /* has_before */
+  r.u32(); /* has_after */
+  const body = r.raw(r.u32());
+  if (out.cmdKind === CMD_TEXT_SPLICE && !r.bad) {
+    const s = new Reader(body);
+    const offset = s.u32();
+    const bl = s.u32();
+    const al = s.u32();
+    const before = s.raw(bl);
+    const after = s.raw(al);
+    if (!s.bad) { out.splice = { offset, before, after }; }
+  }
+  out.bad = r.bad;
+  return out;
+}
+
+export function decodeDocText(payload) {
+  const r = new Reader(payload);
+  const out = { status: r.u32(), kind: r.u32(), key: r.string(), storage: r.string(), dirty: r.u32() };
+  const parts = r.u32();
+  out.parts = [];
+  for (let i = 0; i < parts && !r.bad; i++) {
+    const sizePlus = r.u32();
+    out.parts.push(sizePlus === 0 ? null : r.raw(sizePlus - 1));
+  }
+  out.bad = r.bad;
+  return out;
+}
+
+export function decodeSaved(payload) {
+  const r = new Reader(payload);
+  const count = r.u32();
+  const docs = [];
+  for (let i = 0; i < count && !r.bad; i++) { docs.push({ kind: r.u32(), key: r.string() }); }
+  return docs;
+}
+
+export function decodeStatus(payload) {
+  const r = new Reader(payload);
+  return { request: r.u32(), status: r.u32(), extra: r.u32() };
+}
+
+/* ---- the connection --------------------------------------------------------- */
+
+/**
+ * opts.base     the proxy's base URL ("./maped" on io_server's origin)
+ * opts.port     the daemon's port (the page's editor manifest names it)
+ * opts.onFrame  (type, payload) for every frame the daemon says
+ * opts.onClose  (why) once the daemon or the proxy went away
+ */
+export class MapedLink {
+  constructor(opts) {
+    this.base = opts.base.replace(/\/$/, '');
+    this.port = opts.port;
+    this.onFrame = opts.onFrame || (() => {});
+    this.onClose = opts.onClose || (() => {});
+    this.pollMs = opts.pollMs || 120;
+    this.fetch = opts.fetch || ((...a) => globalThis.fetch(...a));
+    this.out = [];
+    this.inbox = new Uint8Array(0);
+    this.session = null;
+    this.closed = false;
+    this.wake = null;
+  }
+
+  async open() {
+    const answer = await this.fetch(`${this.base}/open?port=${this.port}`, { method: 'POST', cache: 'no-store' });
+    const text = (await answer.text()).trim();
+    if (answer.status !== 200) { throw new Error(`the editor server proxy said ${answer.status}: ${text}`); }
+    this.session = text;
+    /* HELLO v2 as a CONTROLLER with a group of its own: the panel shares
+     * documents with every window, and no selection or tool state. */
+    this.send(REQ.HELLO, new Writer().u32(PROTO_VERSION).u32(ROLE_CONTROLLER).u32(0).done());
+    this.pump();
+  }
+
+  send(type, payload) {
+    if (this.closed) { return; }
+    this.out.push(frame(type, payload));
+    if (this.wake) { const w = this.wake; this.wake = null; w(); }
+  }
+
+  async pump() {
+    while (!this.closed) {
+      const body = this.out.length ? new Writer() : null;
+      if (body) { for (const f of this.out) { body.bytes(f); } this.out = []; }
+      let answer;
+      try {
+        answer = await this.fetch(`${this.base}/io?s=${encodeURIComponent(this.session)}&wait=0`, {
+          method: 'POST', cache: 'no-store', body: body ? body.done() : new Uint8Array(0)
+        });
+      } catch (err) {
+        this.close(`the editor server proxy did not answer (${err && err.message ? err.message : err})`);
+        return;
+      }
+      if (answer.status === 410) { this.close('the editor server closed the connection'); return; }
+      if (answer.status !== 200) { this.close(`the editor server proxy said ${answer.status}`); return; }
+      const got = new Uint8Array(await answer.arrayBuffer());
+      if (got.length) {
+        const joined = new Uint8Array(this.inbox.length + got.length);
+        joined.set(this.inbox, 0);
+        joined.set(got, this.inbox.length);
+        const [frames, rest] = splitFrames(joined);
+        this.inbox = rest.slice();
+        for (const f of frames) {
+          try { this.onFrame(f.type, f.payload); } catch (err) { console.error('[script] a fact handler threw', err); }
+        }
+      }
+      if (this.out.length) { continue; }
+      await new Promise((resolve) => {
+        this.wake = resolve;
+        setTimeout(() => { if (this.wake === resolve) { this.wake = null; resolve(); } }, this.pollMs);
+      });
+    }
+  }
+
+  close(why) {
+    if (this.closed) { return; }
+    this.closed = true;
+    if (this.session) {
+      /* Best effort: an idle proxy session is closed after 120 s anyway. */
+      this.fetch(`${this.base}/close?s=${encodeURIComponent(this.session)}`, { method: 'POST', keepalive: true })
+        .catch(() => {});
+    }
+    this.onClose(why || 'closed');
+  }
+}
+
+/* ---- text helpers ------------------------------------------------------------ */
+
+/** FNV-1a 64 as ToriRSMapEd_LinksFileHash spells it (its offset basis is
+ *  1469598103934665603, kept as written there so the hashes agree). */
+export function linksFileHash(bytes) {
+  let hash = 1469598103934665603n;
+  const mask = (1n << 64n) - 1n;
+  for (const b of bytes) {
+    hash ^= BigInt(b);
+    hash = (hash * 1099511628211n) & mask;
+  }
+  return hash.toString(16).padStart(16, '0');
+}
+
+/**
+ * Turn one replacement of [from, to) by `insert` in `text` (UTF-16 indices)
+ * into TEXT_SPLICEs on the UTF-8 bytes, each within SPLICE_MAX and cut at
+ * character boundaries: the deletion in pieces from the end, then the
+ * insertion in pieces from the start. Applied in order they make the same
+ * change. Returns [{ offset, before, after }] (byte offsets, Uint8Arrays).
+ */
+export function splicesFor(text, from, to, insert) {
+  const out = [];
+  const offset = enc.encode(text.slice(0, from)).length;
+  const removed = text.slice(from, to);
+  const half = SPLICE_MAX >> 1;
+  const pieces = (s, max) => {
+    const list = [];
+    let cur = '';
+    let curBytes = 0;
+    for (const ch of s) {
+      const n = enc.encode(ch).length;
+      if (curBytes + n > max && cur) { list.push(cur); cur = ''; curBytes = 0; }
+      cur += ch;
+      curBytes += n;
+    }
+    if (cur) { list.push(cur); }
+    return list;
+  };
+  const del = pieces(removed, half);
+  const ins = pieces(insert, half);
+  /* The common case in one splice: a keystroke, a short paste. */
+  if (del.length <= 1 && ins.length <= 1) {
+    const b = enc.encode(removed);
+    const a = enc.encode(insert);
+    if (b.length + a.length <= SPLICE_MAX) { return [{ offset, before: b, after: a }]; }
+  }
+  let delStart = offset + enc.encode(removed).length;
+  for (let i = del.length - 1; i >= 0; i--) {
+    const b = enc.encode(del[i]);
+    delStart -= b.length;
+    out.push({ offset: delStart, before: b, after: new Uint8Array(0) });
+  }
+  let at = offset;
+  for (const piece of ins) {
+    const a = enc.encode(piece);
+    out.push({ offset: at, before: new Uint8Array(0), after: a });
+    at += a.length;
+  }
+  return out;
+}
+
+/** UTF-8 byte offset -> UTF-16 index in `text`. */
+export function charIndexOfByte(text, byteOffset) {
+  let bytes = 0;
+  let i = 0;
+  while (i < text.length && bytes < byteOffset) {
+    const cp = text.codePointAt(i);
+    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    i += cp >= 0x10000 ? 2 : 1;
+  }
+  return i;
+}
+
+export function bytesEqual(a, b) {
+  if (a.length !== b.length) { return false; }
+  for (let i = 0; i < a.length; i++) { if (a[i] !== b[i]) { return false; } }
+  return true;
+}
+
+export const utf8 = { encode: (s) => enc.encode(s), decode: (b) => dec.decode(b) };
