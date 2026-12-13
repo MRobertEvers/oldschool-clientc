@@ -34,16 +34,22 @@
 #include "torirsmaped/torirs_maped_import.h"
 
 #include <assert.h>
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 /** Problem rows the panel shows; the rest are counted in a line below. */
 #define IMPORT_PROBLEM_ROWS 10
+/** Lines a problem's text, and the plan's sentence, wrap onto. */
+#define IMPORT_PROBLEM_LINES 3
+#define IMPORT_SUMMARY_LINES 5
+/** Bytes of one wrapped line: under the chrome's 63, words kept whole. */
+#define IMPORT_LINE_BYTES 56
 #define IMPORT_WORLDS_MAX 24
 /** A whole square may take a while to read and apply. */
 #define IMPORT_TIMEOUT_MS 180000
+
+static const char* const k_merge_rows[2] = { "replace what is there", "add, keep what is there" };
 
 static const char* const k_feature_labels[TORIRSMAPED_IMPORT_FEATURE_COUNT] = {
     "Terrain heights", "Floors (underlay, overlay)", "Tile settings", "Locs", "Npc spawns", "Obj spawns",
@@ -60,11 +66,15 @@ struct ImportPanel
     int check_levels[4];
     int input_offset;
     int check_features[TORIRSMAPED_IMPORT_FEATURE_COUNT];
-    /** ADD for locs, npcs, objs (index = feature bit index - 3). */
-    int check_add[3];
+    /** The merge rule of locs, npcs, objs, right under each one's checkbox
+     *  (index = feature bit index - 3): 0 replace, 1 add. */
+    int drop_merge[3];
     int button_plan;
-    int label_summary;
+    int label_summary[IMPORT_SUMMARY_LINES];
     int label_counts[TORIRSMAPED_IMPORT_FEATURE_COUNT];
+    /** Each problem: its text on up to three lines, and for a record, a
+     *  button with its choice (the click moves to the next one). */
+    int label_problems[IMPORT_PROBLEM_ROWS][IMPORT_PROBLEM_LINES];
     int button_problems[IMPORT_PROBLEM_ROWS];
     int label_more;
     int button_import;
@@ -76,6 +86,11 @@ struct ImportPanel
     const char* world_rows[IMPORT_WORLDS_MAX];
     int world_count;
     int worlds_listed;
+    /** OP_WORLDS in flight (0 none); the source to select when it lands (a
+     *  Fill before the list), and the tree's revision (selected first). */
+    uint32_t worlds_ticket;
+    char want_source[TORIRSMAPED_IMPORT_WORLD_MAX];
+    char tree_rev[TORIRSMAPED_IMPORT_WORLD_MAX];
 
     /** The record choices the user made (sent with every request). */
     struct ToriRSMapEdImportRecordChoice choices[TORIRSMAPED_IMPORT_CHOICES_MAX];
@@ -130,106 +145,79 @@ Editor_Import_Available(
 
 /* ---- the source worlds --------------------------------------------------------- */
 
-static int
-import_world_name_ok(const char* name)
-{
-    if( !name[0] || name[0] == '.' )
-        return 0;
-    for( const char* c = name; *c; c++ )
-        if( !((*c >= 'a' && *c <= 'z') || (*c >= '0' && *c <= '9') || *c == '_') )
-            return 0;
-    return 1;
-}
-
-static void
-import_world_add(
-    struct ImportPanel* self,
-    const char* name)
-{
-    if( !import_world_name_ok(name) || self->world_count >= IMPORT_WORLDS_MAX )
-        return;
-    for( int i = 0; i < self->world_count; i++ )
-        if( strcmp(self->worlds[i], name) == 0 )
-            return;
-    snprintf(self->worlds[self->world_count], sizeof(self->worlds[0]), "%s", name);
-    self->world_rows[self->world_count] = self->worlds[self->world_count];
-    self->world_count++;
-}
-
-/** The worlds the source dropdown offers: every pack/<name>/ with its pack
- *  revconfig under the server's content folder, when this window can see
- *  that folder (the server is on this machine), else the open world and its
- *  revision as the server named them. Frozen revisions are sources too. */
+/** The worlds the source dropdown offers: the SERVER's list (OP_WORLDS on a
+ *  ticket of its own: a window may have no content tree, the web's has
+ *  none), the tree's revision selected first. Frozen revisions are sources
+ *  too. Asked once, when the panel is first shown. */
 static void
 import_list_worlds(
     struct EditorUi* ui,
     struct ImportPanel* self)
 {
     struct EditorHost_World world;
-    int have_world;
+    struct ToriRSMapEdImportRequest request;
+    struct ToriRSMapEdBuf payload;
 
-    memset(&world, 0, sizeof(world));
-    have_world = ui->editor && Editor_HostIsMapEd(&ui->editor->host) && Editor_HostMapEdWorld(&ui->editor->host, &world);
-    if( !have_world )
+    if( self->worlds_listed || self->worlds_ticket != 0 || !ui->editor || !Editor_HostIsMapEd(&ui->editor->host)
+        || !(Editor_HostMapEdCapabilities(&ui->editor->host) & TORIRSMAPED_CAP_IMPORT) )
         return;
-    self->world_count = 0;
-    {
-        char dir_path[1100];
-        DIR* dir;
-        snprintf(dir_path, sizeof(dir_path), "%s/pack", world.content_root);
-        dir = opendir(dir_path);
-        if( dir )
-        {
-            struct dirent* entry;
-            while( (entry = readdir(dir)) != NULL )
-            {
-                char ini[1400];
-                FILE* f;
-                if( !import_world_name_ok(entry->d_name) )
-                    continue;
-                snprintf(ini, sizeof(ini), "%s/%s/pack_revconfig_%s.ini", dir_path, entry->d_name, entry->d_name);
-                f = fopen(ini, "rb");
-                if( !f )
-                    continue;
-                fclose(f);
-                import_world_add(self, entry->d_name);
-            }
-            closedir(dir);
-        }
-    }
-    if( self->world_count == 0 )
-    {
-        import_world_add(self, world.tree_rev);
-        import_world_add(self, world.label);
-    }
-    /* Sorted, so the list reads the same on every machine. */
-    for( int i = 1; i < self->world_count; i++ )
-        for( int j = i; j > 0 && strcmp(self->worlds[j - 1], self->worlds[j]) > 0; j-- )
-        {
-            char t[TORIRSMAPED_IMPORT_WORLD_MAX];
-            memcpy(t, self->worlds[j - 1], sizeof(t));
-            memcpy(self->worlds[j - 1], self->worlds[j], sizeof(t));
-            memcpy(self->worlds[j], t, sizeof(t));
-        }
-    for( int i = 0; i < self->world_count; i++ )
-        self->world_rows[i] = self->worlds[i];
-    if( self->world_count > 0 )
-    {
-        /* The revision first: the commonest source (its squares as Jagex
-         * shipped them). */
-        int selected = 0;
-        for( int i = 0; i < self->world_count; i++ )
-            if( strcmp(self->worlds[i], world.tree_rev) == 0 )
-                selected = i;
-        ToriRSChrome_DropdownSetOptions(ui->chrome, self->drop_source, self->world_rows, self->world_count, selected);
-        self->worlds_listed = 1;
-    }
+    memset(&world, 0, sizeof(world));
+    if( Editor_HostMapEdWorld(&ui->editor->host, &world) )
     {
         char line[TORIRS_CHROME_LABEL_MAX];
         snprintf(line, sizeof(line), "Into: %s%s", world.label[0] ? world.label : "the tree",
             world.kind == 2 ? " (frozen: import refused)" : "");
         ToriRSChrome_SetText(ui->chrome, self->label_into, line);
+        snprintf(self->tree_rev, sizeof(self->tree_rev), "%s", world.tree_rev);
     }
+    memset(&request, 0, sizeof(request));
+    request.op = TORIRSMAPED_IMPORT_OP_WORLDS;
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEdImport_RequestEncode(&payload, &request);
+    self->worlds_ticket = Editor_HostMapEdRequestBegin(&ui->editor->host, TORIRSMAPED_REQ_IMPORT,
+        ToriRSMapEd_BufPeek(&payload), (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+    ToriRSMapEd_BufFree(&payload);
+}
+
+/** The worlds' answer, when it is in: the dropdown filled. */
+static void
+import_worlds_poll(
+    struct EditorUi* ui,
+    struct ImportPanel* self)
+{
+    const uint8_t* body = NULL;
+    uint32_t length = 0;
+    enum EditorHost_RequestState state;
+    struct ToriRSMapEdImportAnswer* answer;
+    int selected = 0;
+
+    if( self->worlds_ticket == 0 )
+        return;
+    state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->worlds_ticket, &body, &length);
+    if( state == EDITOR_HOST_REQUEST_PENDING )
+        return;
+    answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*answer));
+    assert(answer);
+    if( ToriRSMapEdImport_AnswerDecode(state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length, answer) )
+    {
+        self->world_count = 0;
+        for( int i = 0; i < answer->world_count && self->world_count < IMPORT_WORLDS_MAX; i++ )
+        {
+            snprintf(self->worlds[self->world_count], sizeof(self->worlds[0]), "%s", answer->worlds[i]);
+            self->world_rows[self->world_count] = self->worlds[self->world_count];
+            if( strcmp(answer->worlds[i], self->want_source[0] ? self->want_source : self->tree_rev) == 0 )
+                selected = self->world_count;
+            self->world_count++;
+        }
+        if( self->world_count > 0 )
+            ToriRSChrome_DropdownSetOptions(ui->chrome, self->drop_source, self->world_rows, self->world_count, selected);
+        self->worlds_listed = 1;
+    }
+    else
+        Editor_UiLog(ui, "Import: the server did not list its worlds (%s)", answer->sentence);
+    Editor_HostMapEdRequestRelease(&ui->editor->host, self->worlds_ticket);
+    self->worlds_ticket = 0;
+    ToriMem_Free(ToriMem_Editor(), answer);
 }
 
 /* ---- the request from the fields ------------------------------------------------- */
@@ -307,7 +295,7 @@ import_request_from_fields(
         if( ToriRSChrome_Checked(ui->chrome, self->check_features[f]) )
             out->features |= 1u << f;
     for( int i = 0; i < 3; i++ )
-        if( ToriRSChrome_Checked(ui->chrome, self->check_add[i]) )
+        if( ToriRSChrome_DropdownSelected(ui->chrome, self->drop_merge[i]) == 1 )
             out->add |= 1u << (i + 3);
     /* Each problem's own default: copy what is missing, keep what differs. */
     out->record_default = TORIRSMAPED_IMPORT_COPY;
@@ -321,6 +309,55 @@ import_request_from_fields(
 
 /* ---- showing an answer ------------------------------------------------------------- */
 
+/**
+ * `text` word-wrapped onto `max` lines of at most line_bytes bytes
+ * each (the chrome cuts a label at 63, and says so): returns the lines used.
+ * Text past the last line ends it with "..."; the whole of it is in the
+ * console (import_show logs every answer).
+ */
+static int
+import_wrap(
+    const char* text,
+    char (*out)[TORIRS_CHROME_LABEL_MAX],
+    int max,
+    int line_bytes)
+{
+    int n = 0;
+    const char* at = text;
+
+    while( *at == ' ' )
+        at++;
+    while( *at && n < max )
+    {
+        size_t const left = strlen(at);
+        size_t take = left;
+        if( take > (size_t)line_bytes )
+        {
+            take = (size_t)line_bytes;
+            while( take > 0 && at[take] != ' ' )
+                take--;
+            if( take == 0 )
+                take = (size_t)line_bytes;
+        }
+        if( n == max - 1 && take < left )
+        {
+            /* The last line: as much as fits, then the ellipsis. */
+            size_t cut = (size_t)line_bytes - 3;
+            while( cut > 0 && at[cut] != ' ' )
+                cut--;
+            if( cut == 0 )
+                cut = (size_t)line_bytes - 3;
+            snprintf(out[n++], TORIRS_CHROME_LABEL_MAX, "%.*s...", (int)cut, at);
+            return n;
+        }
+        snprintf(out[n++], TORIRS_CHROME_LABEL_MAX, "%.*s", (int)take, at);
+        at += take;
+        while( *at == ' ' )
+            at++;
+    }
+    return n;
+}
+
 static void
 import_show(
     struct EditorUi* ui,
@@ -328,19 +365,46 @@ import_show(
     const struct ToriRSMapEdImportAnswer* a)
 {
     char line[TORIRS_CHROME_LABEL_MAX];
+    char lines[IMPORT_SUMMARY_LINES][TORIRS_CHROME_LABEL_MAX];
     int shown = 0;
+    int n;
+    int line_bytes;
 
-    /* The whole sentence is the status line's and import_plan's; the label
-     * says what it amounts to in the chrome's 63 bytes. */
-    if( a->status == EDITOR_HOST_OK && a->op == TORIRSMAPED_IMPORT_OP_APPLY && a->commands > 0 )
-        snprintf(line, sizeof(line), "Imported: %u edits, one step (Undo reverts it)", a->commands);
-    else if( a->status == EDITOR_HOST_OK && a->op == TORIRSMAPED_IMPORT_OP_PLAN )
-        snprintf(line, sizeof(line), "Plan: %u edits to m%d_%d%s; nothing changed yet", a->commands,
-            a->square_count > 0 ? a->squares[0][0] : 0, a->square_count > 0 ? a->squares[0][1] : 0,
-            a->square_count > 1 ? "+" : "");
-    else
-        snprintf(line, sizeof(line), "%.63s", a->sentence);
-    ToriRSChrome_SetText(ui->chrome, self->label_summary, line);
+    /* The whole answer to the console, the panel's lines wrapped from it
+     * (its first line, the sentence, is the status line's: logged there). */
+    {
+        char* text = ToriMem_Alloc(ToriMem_Editor(), 16384);
+        int first = 1;
+        assert(text);
+        ToriRSMapEdImport_AnswerText(a, text, 16384);
+        for( char* at = text; *at; first = 0 )
+        {
+            char* end = strchr(at, '\n');
+            if( end )
+                *end = '\0';
+            if( *at && !first )
+                Editor_UiLog(ui, "%s", at);
+            at = end ? end + 1 : at + strlen(at);
+        }
+        ToriMem_Free(ToriMem_Editor(), text);
+    }
+    /* A line as long as the panel is wide (each label wraps again past it,
+     * mid-sentence), within the chrome's 63 bytes. */
+    {
+        struct ToriRSChromeRect const body = ToriRSChrome_PanelBodyRect(ui->chrome, self->panel);
+        int const glyph = ToriRSChrome_Px(ui->chrome, 7);
+        line_bytes = body.w > 0 && glyph > 0 ? body.w / glyph - 3 : IMPORT_LINE_BYTES;
+        if( line_bytes < 24 )
+            line_bytes = 24;
+        if( line_bytes > IMPORT_LINE_BYTES )
+            line_bytes = IMPORT_LINE_BYTES;
+    }
+    n = import_wrap(a->sentence, lines, IMPORT_SUMMARY_LINES, line_bytes);
+    for( int i = 0; i < IMPORT_SUMMARY_LINES; i++ )
+    {
+        ToriRSChrome_SetText(ui->chrome, self->label_summary[i], i < n ? lines[i] : "");
+        ToriRSChrome_SetHidden(ui->chrome, self->label_summary[i], i >= n);
+    }
     for( int f = 0; f < TORIRSMAPED_IMPORT_FEATURE_COUNT; f++ )
     {
         const struct ToriRSMapEdImportCount* c = NULL;
@@ -361,24 +425,41 @@ import_show(
     for( int i = 0; i < a->problem_count && shown < IMPORT_PROBLEM_ROWS; i++ )
     {
         const struct ToriRSMapEdImportProblem* p = &a->problems[i];
-        char tip[TORIRS_CHROME_LABEL_MAX];
-        int const choosable = (p->allowed & (p->allowed - 1)) != 0;
+        char text[TORIRSMAPED_IMPORT_TEXT_MAX + 160];
+        char wrapped[IMPORT_PROBLEM_LINES][TORIRS_CHROME_LABEL_MAX];
+        int const choosable = (p->allowed & (p->allowed - 1)) != 0 && p->type[0] && p->name[0];
+        int used;
 
-        if( p->kind == TORIRSMAPED_IMPORT_P_RECORD_MISSING || p->kind == TORIRSMAPED_IMPORT_P_RECORD_DIFFERS )
-            snprintf(line, sizeof(line), "[%s] %s %s: %s", ToriRSMapEdImport_ChoiceName(p->choice), p->type, p->name,
-                p->kind == TORIRSMAPED_IMPORT_P_RECORD_MISSING ? "missing" : "differs");
-        else
-            snprintf(line, sizeof(line), "%s: %s", ToriRSMapEdImport_ProblemName(p->kind), p->text);
-        snprintf(tip, sizeof(tip), "%s", choosable ? "Click for the next choice (plans again)" : "Click: the whole line");
-        ToriRSChrome_SetText(ui->chrome, self->button_problems[shown], line);
-        ToriRSChrome_SetTooltip(ui->chrome, self->button_problems[shown], tip);
-        ToriRSChrome_SetHidden(ui->chrome, self->button_problems[shown], 0);
+        snprintf(text, sizeof(text), "%s%s%s%s%s: %s", ToriRSMapEdImport_ProblemName(p->kind), p->type[0] ? " " : "",
+            p->type, p->name[0] ? " " : "", p->name, p->text);
+        used = import_wrap(text, wrapped, IMPORT_PROBLEM_LINES, line_bytes);
+        for( int l = 0; l < IMPORT_PROBLEM_LINES; l++ )
+        {
+            ToriRSChrome_SetText(ui->chrome, self->label_problems[shown][l], l < used ? wrapped[l] : "");
+            ToriRSChrome_SetHidden(ui->chrome, self->label_problems[shown][l], l >= used);
+        }
+        if( choosable )
+        {
+            uint32_t next = p->choice;
+            do
+                next = (next + 1) % 3;
+            while( !(p->allowed & (1u << next)) );
+            snprintf(line, sizeof(line), "Choice: %s (click: %s)", ToriRSMapEdImport_ChoiceName(p->choice),
+                ToriRSMapEdImport_ChoiceName(next));
+            ToriRSChrome_SetText(ui->chrome, self->button_problems[shown], line);
+            ToriRSChrome_SetTooltip(ui->chrome, self->button_problems[shown], "The next choice; the panel plans again");
+        }
+        ToriRSChrome_SetHidden(ui->chrome, self->button_problems[shown], !choosable);
         shown++;
     }
     for( int i = shown; i < IMPORT_PROBLEM_ROWS; i++ )
+    {
+        for( int l = 0; l < IMPORT_PROBLEM_LINES; l++ )
+            ToriRSChrome_SetHidden(ui->chrome, self->label_problems[i][l], 1);
         ToriRSChrome_SetHidden(ui->chrome, self->button_problems[i], 1);
+    }
     if( a->problem_count > shown )
-        snprintf(line, sizeof(line), "%d more problem%s: import_plan lists all", a->problem_count - shown,
+        snprintf(line, sizeof(line), "%d more problem%s: in the console", a->problem_count - shown,
             a->problem_count - shown == 1 ? "" : "s");
     else
         line[0] = '\0';
@@ -641,6 +722,8 @@ Editor_Import_Fill(
         return 0;
     if( !self->worlds_listed )
         import_list_worlds(ui, self);
+    /* The list may still be on its way: it selects this when it lands. */
+    snprintf(self->want_source, sizeof(self->want_source), "%s", request->source);
     for( int i = 0; i < self->world_count; i++ )
         if( strcmp(self->worlds[i], request->source) == 0 )
             ToriRSChrome_DropdownSetSelected(ui->chrome, self->drop_source, i);
@@ -653,10 +736,84 @@ Editor_Import_Fill(
     for( int f = 0; f < TORIRSMAPED_IMPORT_FEATURE_COUNT; f++ )
         ToriRSChrome_SetChecked(ui->chrome, self->check_features[f], (request->features >> f) & 1u);
     for( int i = 0; i < 3; i++ )
-        ToriRSChrome_SetChecked(ui->chrome, self->check_add[i], (request->add >> (i + 3)) & 1u);
+        ToriRSChrome_DropdownSetSelected(ui->chrome, self->drop_merge[i], (int)((request->add >> (i + 3)) & 1u));
     self->choice_count = request->choice_count;
     memcpy(self->choices, request->choices, sizeof(self->choices[0]) * (size_t)request->choice_count);
     return Editor_Import_Show(ui);
+}
+
+int
+Editor_Import_Overlay(
+    struct EditorUi* ui,
+    struct Editor_AreaOverlay* out,
+    int max)
+{
+    struct ImportPanel* self;
+    int x0;
+    int z0;
+    int x1;
+    int z1;
+    int dx = 0;
+    int dz = 0;
+    int levels = 0;
+    int level = -1;
+    int sel;
+    int n = 0;
+
+    assert(ui);
+    assert(out || max == 0);
+    self = import_self(ui);
+    if( !self || max < 2 || !ui->chrome->panels[self->panel].visible )
+        return 0;
+    if( !import_parse_rect(ToriRSChrome_Text(ui->chrome, self->input_rect), &x0, &z0, &x1, &z1) )
+        return 0;
+    if( ToriRSChrome_Checked(ui->chrome, self->check_snap) )
+    {
+        x0 &= ~7;
+        z0 &= ~7;
+        x1 = (x1 + 7) & ~7;
+        z1 = (z1 + 7) & ~7;
+    }
+    (void)sscanf(ToriRSChrome_Text(ui->chrome, self->input_offset), "%d , %d", &dx, &dz);
+    for( int l = 0; l < 4; l++ )
+        if( ToriRSChrome_Checked(ui->chrome, self->check_levels[l]) )
+        {
+            levels++;
+            level = l;
+        }
+    /* One level ticked: drawn on it; several: on the edit level. */
+    if( levels != 1 )
+        level = -1;
+    sel = ToriRSChrome_DropdownSelected(ui->chrome, self->drop_source);
+    /* Where it lands, bright, named; where it comes from, dim, when that is
+     * another place (the open world's map is drawn there, not the source's). */
+    memset(&out[n], 0, sizeof(out[0]));
+    out[n].x0 = x0 + dx;
+    out[n].z0 = z0 + dz;
+    out[n].x1 = x1 - 1 + dx;
+    out[n].z1 = z1 - 1 + dz;
+    out[n].level = level;
+    out[n].rgb = 0xFFA020u;
+    out[n].selected = 1;
+    out[n].first = 1;
+    snprintf(out[n].label, sizeof(out[n].label), "Import from %s",
+        sel >= 0 && sel < self->world_count ? self->worlds[sel] : "?");
+    n++;
+    if( dx != 0 || dz != 0 )
+    {
+        memset(&out[n], 0, sizeof(out[0]));
+        out[n].x0 = x0;
+        out[n].z0 = z0;
+        out[n].x1 = x1 - 1;
+        out[n].z1 = z1 - 1;
+        out[n].level = level;
+        out[n].rgb = 0x6080C0u;
+        out[n].first = 1;
+        snprintf(out[n].label, sizeof(out[n].label), "Import source (its map is %s's)",
+            sel >= 0 && sel < self->world_count ? self->worlds[sel] : "?");
+        n++;
+    }
+    return n;
 }
 
 /** The Rectangle tool's latched rectangle (inclusive) into the field. */
@@ -748,6 +905,7 @@ import_tick(
         return;
     if( !self->worlds_listed )
         import_list_worlds(ui, self);
+    import_worlds_poll(ui, self);
     import_poll(ui, self);
 }
 
@@ -802,7 +960,7 @@ import_activate(
         if( widget == self->check_features[i] )
             return 1;
     for( int i = 0; i < 3; i++ )
-        if( widget == self->check_add[i] )
+        if( widget == self->drop_merge[i] )
             return 1;
     if( widget == self->check_snap || widget == self->drop_source || widget == self->input_rect
         || widget == self->input_offset )
@@ -830,6 +988,8 @@ import_destroy(
     struct ImportPanel* self = opaque;
     if( self->ticket && ui->editor )
         Editor_HostMapEdRequestRelease(&ui->editor->host, self->ticket);
+    if( self->worlds_ticket && ui->editor )
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->worlds_ticket);
     ToriMem_Free(ToriMem_Editor(), self->done);
     ToriMem_Free(ToriMem_Editor(), self);
 }
@@ -873,17 +1033,26 @@ Editor_Import_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->input_offset, "Tiles, whole zones: multiples of 8 (0,0 = same place)");
     ToriRSChrome_Separator(chrome, self->panel);
     for( int f = 0; f < TORIRSMAPED_IMPORT_FEATURE_COUNT; f++ )
+    {
         self->check_features[f] = ToriRSChrome_Checkbox(chrome, self->panel, k_feature_labels[f], 1);
-    self->check_add[0] = ToriRSChrome_Checkbox(chrome, self->panel, "Locs: ADD (keep what is there)", 0);
-    self->check_add[1] = ToriRSChrome_Checkbox(chrome, self->panel, "Npcs: ADD (keep what is there)", 0);
-    self->check_add[2] = ToriRSChrome_Checkbox(chrome, self->panel, "Objs: ADD (keep what is there)", 0);
-    for( int i = 0; i < 3; i++ )
-        ToriRSChrome_SetTooltip(chrome, self->check_add[i], "Unticked: REPLACE clears the destination's first");
+        /* A thing feature's merge rule sits right under it, not in a list
+         * of its own: terrain always replaces the tiles. */
+        if( (1u << f) & TORIRSMAPED_IMPORT_F_MERGEABLE )
+        {
+            int const i = f - 3;
+            self->drop_merge[i] = ToriRSChrome_Dropdown(chrome, self->panel, "   merge", k_merge_rows, 2, 0);
+            ToriRSChrome_SetTooltip(chrome, self->drop_merge[i], "Replace: clear the destination's first");
+        }
+    }
     self->button_plan = ToriRSChrome_Button(chrome, self->panel, "Plan (changes nothing)");
     ToriRSChrome_ButtonSetFill(chrome, self->button_plan, 1);
     ToriRSChrome_SetTooltip(chrome, self->button_plan, "What the import would add, replace and remove");
     ToriRSChrome_Separator(chrome, self->panel);
-    self->label_summary = ToriRSChrome_Label(chrome, self->panel, "No plan yet");
+    for( int i = 0; i < IMPORT_SUMMARY_LINES; i++ )
+    {
+        self->label_summary[i] = ToriRSChrome_Label(chrome, self->panel, i == 0 ? "No plan yet" : "");
+        ToriRSChrome_SetHidden(chrome, self->label_summary[i], i > 0);
+    }
     for( int f = 0; f < TORIRSMAPED_IMPORT_FEATURE_COUNT; f++ )
     {
         self->label_counts[f] = ToriRSChrome_Label(chrome, self->panel, "");
@@ -891,8 +1060,12 @@ Editor_Import_Register(struct EditorUi* ui)
     }
     for( int i = 0; i < IMPORT_PROBLEM_ROWS; i++ )
     {
+        for( int l = 0; l < IMPORT_PROBLEM_LINES; l++ )
+        {
+            self->label_problems[i][l] = ToriRSChrome_Label(chrome, self->panel, "");
+            ToriRSChrome_SetHidden(chrome, self->label_problems[i][l], 1);
+        }
         self->button_problems[i] = ToriRSChrome_Button(chrome, self->panel, "");
-        ToriRSChrome_ButtonSetFill(chrome, self->button_problems[i], 1);
         ToriRSChrome_SetHidden(chrome, self->button_problems[i], 1);
     }
     self->label_more = ToriRSChrome_Label(chrome, self->panel, "");

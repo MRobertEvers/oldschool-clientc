@@ -7622,3 +7622,32 @@ Tests: `test-maped-import` (the pure planner and the world reader, no tree)
 and `test-import-edits` (an embedded server over a scratch tree: plan, apply,
 save, re-read, Undo + Save byte for byte, Redo, a stale plan, a frozen
 target).
+
+Import, part 2 (2026-12-13):
+- The panel: each thing feature's merge rule (replace / add) sits under its
+  checkbox; the plan's sentence and every problem wrap to the panel's width
+  (the whole answer also goes to the console); a record problem has a
+  "Choice: copy (click: skip)" button. While the panel is open the World view
+  outlines the destination (orange, "Import from <world>") and, when the
+  offset moves it, the source rectangle (blue).
+- The source list is the server's (REQ_IMPORT OP_WORLDS), not a listing of
+  pack/ on the window's machine.
+- Copy brings a record's server sections too: every block of it under the
+  source's server/scripts roots, written as the target's own overlay
+  `server/scripts/<world>/edited/<name>/configs/<name>.<type>`, as Copy to
+  new does. Models are still not followed.
+- Not done: a plan still runs on the server's thread, so in embed mode a
+  plan over real content blocks the window for about 3 s.
+
+Squares (2026-12-13):
+- A `//` comment line anywhere in a .jm2 or .jl2 is read as cachepack reads
+  it (skipped) and written back where it stood, so torirs_extras' ported
+  squares open, and open -> save keeps their provenance headers
+  (test-editor-jm2-notes). A comment above a loc that is deleted moves to the
+  end of the file; one above a tile that is cleared stays above the next line.
+- A world's first save of a square points its pack line at the world's copy
+  (`file("torirs/m50_50")` replaces `file("osrs243/m50_50")`): RUN and Submit
+  regenerate the pack anyway, but a build from the committed pack (a hand
+  `torirspack build`, torirsserver-servcache-<world>) read the old square.
+  tools/check_world_files.py, run first by check-pack-revconfigs, fails a pack
+  that names another file where the world has its own.

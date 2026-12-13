@@ -1954,7 +1954,7 @@ ToriRSMapEdImport_Plan(
                 snprintf(p->text, sizeof(p->text), "%d %s spawn%s already in the destination: %s", existing,
                     ToriRSMapEdImport_TypeName(type), existing == 1 ? "" : "s",
                     add_rule ? "ADD keeps them (an exact duplicate is dropped)"
-                             : "REPLACE removes them (its own rows deleted, others hidden by a suppression row)");
+                             : "REPLACE removes them (own rows deleted, others suppressed)");
             }
         }
         free(kept);
