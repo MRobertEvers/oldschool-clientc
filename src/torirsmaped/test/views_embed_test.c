@@ -1565,9 +1565,9 @@ main(
         free(data);
     }
 
-    if( !RSCache_ProfileByName("osrs242", &profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &profile) )
     {
-        fprintf(stderr, "views_embed_test: no osrs242 cache profile\n");
+        fprintf(stderr, "views_embed_test: no %s cache profile\n", MAPED_TEST_REV);
         return 1;
     }
 

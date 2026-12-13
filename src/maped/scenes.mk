@@ -60,7 +60,7 @@ test-editor: test-editor-scenes
 test-editor-scenes-ops:
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_scenes_ops_test editor/test/editor_scenes_ops_test.c \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_scenes_ops_test editor/test/editor_scenes_ops_test.c \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_scenes
 	mkdir -p $(OBJ_DIR)/tmp

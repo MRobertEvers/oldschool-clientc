@@ -8148,6 +8148,11 @@ else
 MAPED_TEST_LDFLAGS := $(PLATFORM_STRIP_LDFLAGS)
 endif
 
+# The cache profile the editor's C tests open their fixture trees with
+# (RSCache_ProfileByName(MAPED_TEST_REV)): the tree's own revision, so a
+# revision bump is OSRS_REV and not a string in every test source.
+MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
+
 # Phony: `torirsmaped` is also the sources' directory, and with only the
 # objdir as a prerequisite make took that directory for the target and never
 # relinked, so test-torirsmaped-daemon ran whatever server was built last.

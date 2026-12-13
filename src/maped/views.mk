@@ -43,7 +43,7 @@ else
 test-editor-views: torirsmaped
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/views_embed_test \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/views_embed_test \
 		torirsmaped/test/views_embed_test.c \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/views

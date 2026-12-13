@@ -60,7 +60,7 @@ test-editor: test-editor-encounters
 test-editor-encounter-panel:
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_encounter_panel_test editor/test/editor_encounter_panel_test.c \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_encounter_panel_test editor/test/editor_encounter_panel_test.c \
 		torirsmaped/torirs_mapedctl_encounters.c $(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_encounter
 	mkdir -p $(OBJ_DIR)/tmp

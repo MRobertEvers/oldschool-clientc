@@ -49,7 +49,7 @@ test-editor: test-editor-campath
 test-editor-campath-panel:
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_campath_panel_test editor/test/editor_campath_panel_test.c \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_campath_panel_test editor/test/editor_campath_panel_test.c \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_campath
 	mkdir -p $(OBJ_DIR)/tmp

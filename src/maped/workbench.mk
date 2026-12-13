@@ -20,7 +20,7 @@ MAPED_CLIENT_SRCS += editor/editor_prefs.c editor/task_editor_prefs_io.c
 test-editor-workbench:
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_workbench_test editor/test/editor_workbench_test.c \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_workbench_test editor/test/editor_workbench_test.c \
 		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/workbench
 	mkdir -p $(OBJ_DIR)/tmp/workbench
