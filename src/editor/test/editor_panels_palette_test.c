@@ -258,10 +258,12 @@ static void
 test_panel(const char* root)
 {
     struct Editor_PalettesFile file;
-    struct Editor peer;
-    struct EditorHost peer_host;
-    struct ToriRSChrome pv_chrome;
-    struct EditorUi pv_ui;
+    /* Static, as g_editor is: an Editor is about 12 MB, more than a Linux
+     * main thread's 8 MB stack (this test segfaulted on entry there). */
+    static struct Editor peer;
+    static struct EditorHost peer_host;
+    static struct ToriRSChrome pv_chrome;
+    static struct EditorUi pv_ui;
     char before[8192];
     int panel;
     int graph;
