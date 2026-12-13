@@ -224,11 +224,15 @@ session_crash_service(
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     uint32_t const was = maped->session_prev_live;
+    /* The drop clears `launched`: whether the server was ours is what the
+     * last pass saw. */
+    int const was_launched = maped->session_prev_launched;
     char line[900];
 
     maped->session_prev_live = jobs->live_state;
+    maped->session_prev_launched = jobs->launched;
     if( maped->session_boot != SESSION_BOOT_DONE || was != TORIRSMAPED_LIVE_ATTACHED
-        || jobs->live_state != TORIRSMAPED_LIVE_FAILED || !jobs->launched || jobs->restart_phase
+        || jobs->live_state != TORIRSMAPED_LIVE_FAILED || !was_launched || jobs->restart_phase
         || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->building )
         return;
     if( maped->session_restarted_ms && now - maped->session_restarted_ms < 60 * 1000 )
@@ -248,6 +252,7 @@ session_crash_service(
     /* The launch's own line said what it started; what runs is attached the
      * same way a boot is. */
     maped->session_prev_live = jobs->live_state;
+    maped->session_prev_launched = jobs->launched;
 }
 
 void

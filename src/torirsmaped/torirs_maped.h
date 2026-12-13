@@ -763,6 +763,7 @@ struct ToriRSMapEd
     /** The game server's last live state seen, and when it was last brought
      *  back after it stopped on its own (ToriRSMapEd_SessionService). */
     uint32_t session_prev_live;
+    int session_prev_launched;
     long long session_restarted_ms;
     int session_server_pid;
     uint32_t session_generation;
