@@ -3326,7 +3326,13 @@ app_map_editor_view_middle_drag(
         if( !input->curr.mouse_button_down[TORIRSM_MIDDLE] || !ToriRSChrome_HasVisiblePanel(ui->chrome) )
             return;
         hit = ToriRSChrome_HitTest(ui->chrome, x, y);
-        if( hit < 0 || ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW )
+        /* A GRAPH well too: the chrome hands it the pan as a scroll
+         * (GRAPH_SCROLL, the content following the pointer), so a
+         * middle-drag pans the Minimap view, the square picker and the
+         * dialogue graph the way it pans the World. */
+        if( hit < 0
+            || (ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW
+                && ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_GRAPH) )
             return;
         app_mapeditor_state(app)->drag.view_mmb.active = 1;
         app_mapeditor_state(app)->drag.view_mmb.press_x = x;
@@ -3350,7 +3356,12 @@ app_map_editor_view_middle_drag(
     gesture.y = app_mapeditor_state(app)->drag.view_mmb.press_y;
     gesture.dx = x - app_mapeditor_state(app)->drag.view_mmb.last_x;
     gesture.dy = y - app_mapeditor_state(app)->drag.view_mmb.last_y;
-    gesture.fingers = 1;
+    /* A GRAPH well pans under two fingers (one is its own drag): the
+     * middle button is that pan. A MODELVIEW orbits under one. */
+    {
+        int const hit = ToriRSChrome_HitTest(ui->chrome, gesture.x, gesture.y);
+        gesture.fingers = hit >= 0 && ui->chrome->widgets[hit].kind == TORIRS_CHROME_W_GRAPH ? 2 : 1;
+    }
     gesture.scale_q16 = 65536;
     gesture.phase = TORIRS_CHROME_GESTURE_UPDATE;
     app_mapeditor_state(app)->drag.view_mmb.last_x = x;

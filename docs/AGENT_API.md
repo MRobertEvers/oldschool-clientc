@@ -950,9 +950,37 @@ The floor at `x`, `z` on the active level and what recolouring it reaches:
 an underlay's `colour=` or an overlay's `blendcolour=` in the world's copy of
 the record, the count of tiles in the loaded window that use it, "and every
 other tile of this world that uses it", and that floor records need a server
-restart. `dry_run` defaults to true; `dry_run=false` is refused: the write
-from the minimap is not built (the Palette's Recolour sets `colour=` of a
-floor the tree made).
+restart. `dry_run` defaults to true. `dry_run=false` WRITES it: `colour`
+(`#rrggbb`; default the panel's "minimap colour" field) as one CFG_FIELD on
+`underlay:<name>` / `overlay:<name>` (the name from pack/<type>.names, else
+the revision's index, else `<type>_<id>`), the Palette's record-edit path:
+the world's copy, configs/<world>/<name>.<type> on Save, one undo step.
+#000000 is refused for an underlay (the client reads it as none).
+
+### minimap_mapscene
+
+Scenery symbol: `mapscene=` of loc type `loc` (default: the selected loc's
+type) to `mapscene` (-1: `default`, none), in the world's copy of the loc
+record; the reply's message states the reach (the placements of that type in
+the loaded window and every other one in the world; loc records reload live
+on RUN). `dry_run` defaults to true.
+
+### minimap_new_icon
+
+New icon type: Copy to new of marker loc `from` (default: the one chosen in
+the icon chooser) as `name` (a-z 0-9 _), then `mapfunction=` `element`
+(default: the marker's own), which must be an existing mapelement: a new
+mapelement is refused (the server will not SAVE_AS one), with the reason.
+One undo step for the copy and the field.
+
+### minimap_icons
+
+The icon chooser: the loc types with `mapfunction=` (the catalog's: ten
+queries, `mapfunction=0*` .. `9*`), as `rows` of `{loc, mapelement, name}`
+(the first 32 matching `find`, a case-insensitive substring of the name,
+`#<loc>` or `e<mapelement>`), `total`, `matched`, `pending` (queries still
+out: ask again). `pick=<n>` chooses the n-th matching row as the marker Place
+icon places, arms Place icon, and answers it in `picked`.
 
 On a labelled revision every minimap edit is refused with the reason and the
 New from... hint.

@@ -43,10 +43,15 @@ enum
     EDITOR_MINIMAP_BLOCK_PX = EDITOR_MINIMAP_BLOCK * 4,
     /** Pictures at most: a 4x4-square window with a margin either side. */
     EDITOR_MINIMAP_BLOCKS_MAX = 36,
-    /** Well px a tile. */
-    EDITOR_MINIMAP_ZOOM_MIN = 1,
-    EDITOR_MINIMAP_ZOOM_MAX = 16,
-    EDITOR_MINIMAP_ZOOM_DEFAULT = 2,
+    /** Well px a tile. The bake is 4 px a tile (the client's own minimap
+     *  scale), so the zooms are whole multiples of it -- 1x, 2x .. 8x -- and
+     *  a picture is drawn nearest-neighbour at an integer scale: a 1-px wall
+     *  line stays a crisp line. Below 1x the scaling dropped every other
+     *  source pixel and the walls read as dotted lines. */
+    EDITOR_MINIMAP_PX_PER_TILE = 4,
+    EDITOR_MINIMAP_ZOOM_MIN = EDITOR_MINIMAP_PX_PER_TILE,
+    EDITOR_MINIMAP_ZOOM_MAX = 8 * EDITOR_MINIMAP_PX_PER_TILE,
+    EDITOR_MINIMAP_ZOOM_DEFAULT = EDITOR_MINIMAP_PX_PER_TILE,
     /** Tiles of margin Follow keeps between the footprint and the well's edge. */
     EDITOR_MINIMAP_FOLLOW_MARGIN = 2,
     /** Room for a reach sentence. */
@@ -111,13 +116,63 @@ EditorMinimap_Pan(
     int dx,
     int dy);
 
-/** Keep the centre inside the loaded window [base, base + size). */
+/** Keep the picture of the loaded window [base, base + size) filling the
+ *  well: along an axis where it is wider than the well the view stays inside
+ *  it (no black past its edge); where it is narrower it is centred. */
 void
 EditorMinimap_Clamp(
     struct EditorMinimapView* view,
     int base_x,
     int base_z,
     int size);
+
+/** The zoom `steps` whole scales (1x = EDITOR_MINIMAP_PX_PER_TILE px a
+ *  tile) from the current one, about well px (x, y), clamped. */
+void
+EditorMinimap_ZoomStep(
+    struct EditorMinimapView* view,
+    int x,
+    int y,
+    int steps);
+
+/** Fit: the largest whole scale at which the loaded window fits the well,
+ *  centred on it; when even 1x does not fit, 1x centred on the focus. */
+void
+EditorMinimap_Fit(
+    struct EditorMinimapView* view,
+    int base_x,
+    int base_z,
+    int size,
+    int focus_x,
+    int focus_z);
+
+/** A trackpad scroll's exact deltas (1/256 well px, the content following
+ *  the fingers) carried between events, so slow fingers still pan. */
+struct EditorMinimapScroll
+{
+    int rem_x;
+    int rem_y;
+    /** A pinch's ratio since the last whole step. */
+    double pinch;
+};
+
+/** Pan by a scroll's exact deltas (the chrome's GRAPH_SCROLL convention: +dx
+ *  scroll right = content left, +dy scroll up = content down); the part
+ *  pixel is kept for the next.
+ *  1 when the view moved. */
+int
+EditorMinimap_ScrollPan(
+    struct EditorMinimapView* view,
+    struct EditorMinimapScroll* scroll,
+    int dx_256,
+    int dy_256);
+
+/** A pinch of `ratio` (> 1 apart): the whole zoom steps it makes now (a
+ *  step per 1.25x, the chrome's ctrl+wheel notch), the rest carried. */
+int
+EditorMinimap_PinchSteps(
+    struct EditorMinimapScroll* scroll,
+    double ratio);
 
 /**
  * Follow: when the footprint (absolute CHUNKS, inclusive; x0 > x1 = none)
