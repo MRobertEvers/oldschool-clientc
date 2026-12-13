@@ -4,6 +4,7 @@
 #include "torirspack_server.h"
 
 #include "cachepack.h"
+#include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_incremental.h"
 
 #include "archive.h"
@@ -224,6 +225,14 @@ struct TorirsPack_Server
      * instead of gathering (NULL: gather). */
     const char* gathered_from;
     int gathered_reused;
+    /* TorirsPack_ServerReuseScripts: the previous server cache, and the inputs
+     * whose bytes it vouched for (a script blob vouched for keeps its
+     * previous compressed group). */
+    const struct TorirsPackInputs* reuse_inputs;
+    char reuse_dir[1200];
+    struct RSCache_Dat2Disk* reuse_disk;
+    int reuse_tried;
+    long scripts_reused;
     int extra_count;
     struct ts_extra
     {
@@ -375,6 +384,8 @@ TorirsPack_ServerFree(struct TorirsPack_Server* server)
     free(server->scripts_dir);
     free(server->scripts_dbg);
     free(server->blob);
+    if( server->reuse_disk )
+        RSCache_Dat2DiskFree(server->reuse_disk);
     free(server);
 }
 
@@ -1375,6 +1386,81 @@ src_open_group(
     return src_fail(err, group, "the server output has no source for group %s", group->name);
 }
 
+void
+TorirsPack_ServerReuseScripts(
+    struct TorirsPack_Server* server,
+    const struct TorirsPackInputs* inputs,
+    const char* previous_server)
+{
+    assert(server);
+    assert(inputs);
+    assert(previous_server);
+    server->reuse_inputs = inputs;
+    snprintf(server->reuse_dir, sizeof(server->reuse_dir), "%s", previous_server);
+}
+
+/*
+ * A script's group taken whole from the previous server cache: when the input
+ * manifest found its blob as the previous build recorded it (size and mtime,
+ * the boot check's rule), that build packed these bytes into this group, and
+ * its stored container is what packing them again writes. Other groups, and a
+ * blob not vouched for, are packed from their files (src_file).
+ */
+static int
+src_whole(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref,
+    const struct RSCache_PackGroupFormat* format,
+    struct RSCache_PackWhole* whole,
+    struct RSCache_PackRevError* err)
+{
+    struct TorirsPack_Server* server = ((struct ts_source*)ctx)->server;
+    const struct RSCache_PackRevGroup* group = ref->group;
+    struct RSCache_Dat2DiskArchive* raw;
+    char path[1300];
+    size_t length = 0;
+
+    (void)err;
+    if( !server->reuse_inputs || !server->scripts_index || ref->index != server->scripts_index ||
+        format->file_count != 1 )
+        return 1;
+    snprintf(path, sizeof(path), "%s/%s/%u", server->scripts_dir, TORIRSPACK_SCRIPTS_BLOBS,
+             group->id);
+    if( !TorirsPackInputs_Vouched(server->reuse_inputs, path) )
+        return 1;
+    if( !server->reuse_tried )
+    {
+        server->reuse_tried = 1;
+        server->reuse_disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(server->reuse_dir);
+    }
+    if( !server->reuse_disk )
+        return 1;
+    raw = RSCache_Dat2DiskArchiveNewLoadRaw(server->reuse_disk, (int)ref->index->id,
+                                            (int)group->id);
+    if( !raw )
+        return 1;
+    if( raw->data_size < 9 ||
+        !RSCache_ArchiveRawContainerLength((const uint8_t*)raw->data, (size_t)raw->data_size,
+                                           &length) ||
+        length != (size_t)raw->data_size )
+    {
+        RSCache_Dat2DiskArchiveFree(raw);
+        return 1;
+    }
+    free(server->blob);
+    server->blob = malloc((size_t)raw->data_size);
+    assert(server->blob);
+    memcpy(server->blob, raw->data, (size_t)raw->data_size);
+    whole->data = server->blob;
+    whole->size = (uint32_t)raw->data_size;
+    whole->payload_size = server->blob[0] == RSCACHE_ARCHIVE_COMPRESSION_NONE
+                              ? get32(server->blob + 1)
+                              : get32(server->blob + 5);
+    RSCache_Dat2DiskArchiveFree(raw);
+    server->scripts_reused++;
+    return 1;
+}
+
 static int
 src_file(
     void* ctx,
@@ -1607,11 +1693,15 @@ TorirsPack_ServerBuild(
     memset(&source, 0, sizeof(source));
     source.ctx = &state;
     source.open_group = src_open_group;
+    source.group = src_whole;
     source.file = src_file;
     memset(&options, 0, sizeof(options));
     options.ctx = server;
     options.index_format = src_index_format;
     ok = RSCache_PackBuild(server->config, server->config->outputs[server->output].name, &source,
                            out_dir, &options, out_master_crc, err);
+    if( ok && server->reuse_inputs )
+        printf("torirspack: %ld script group(s) taken from %s\n", server->scripts_reused,
+               server->reuse_dir);
     return ok;
 }

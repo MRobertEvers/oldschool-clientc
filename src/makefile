@@ -10963,11 +10963,21 @@ check-script-pack-inputs:
 # A world's pair, built from its COMMITTED pack revconfig with --exact (no base
 # cache) and stamp-checked. The live world's build compiles and checks the
 # tree's own scripts first, as it always has (torirsserver-scripts runs
-# check-content-staleness).
+# check-content-staleness). A build from the committed pack first holds the
+# pack to the world's own files (tools/check_world_files.py: a square the
+# editor saved whose line still names the revision's file would build the OLD
+# square); ~0.5 s warm on Windows, most of it python starting.
+WORLD_FILES_CHECK = cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) \
+	tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
 torirsserver-servcache-torirs: torirsserver-scripts
+# The world's scripts are compiled beside the pair (build/servcache/<world>/
+# scripts, sscompile's state kept there), not into the content tree: the
+# tree holds no build output (WORLD_SCRIPTS_OUT, torirspack --scripts-dir).
 torirsserver-servcache-%:
 	@echo "torirsserver-servcache-$*: the $* world's pair (pack/$*, its revision's wire, --exact, no base cache)$(if $(SERVCACHE_ABOUT_$*),: $(SERVCACHE_ABOUT_$*))"
-	@$(MAKE) --no-print-directory torirsserver-scripts-$*
+	@$(WORLD_FILES_CHECK) $*
+	@$(MAKE) --no-print-directory torirsserver-scripts-$* \
+		WORLD_SCRIPTS_OUT=$(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	@$(MAKE) --no-print-directory torirspack
 	@mkdir -p $(REPO_ROOT)/build/servcache/$*
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
@@ -10975,7 +10985,8 @@ torirsserver-servcache-%:
 		--exact \
 		--client-out $(REPO_ROOT)/build/servcache/$*/client \
 		--server-out $(REPO_ROOT)/build/servcache/$*/server \
-		--state $(REPO_ROOT)/build/servcache/$*/pack.state
+		--state $(REPO_ROOT)/build/servcache/$*/pack.state \
+		--scripts-dir $(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(REPO_ROOT)/build/servcache/$*/client \
 		$(REPO_ROOT)/build/servcache/$*/server
 
@@ -11005,7 +11016,7 @@ pack-revconfig-osrs1:
 # unpack: each is checked when its input is there and says so when it is not.
 # Every world under pack/ is checked; none is listed here.
 check-pack-revconfigs:
-	@cd $(REPO_ROOT) && python3 tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
+	@$(WORLD_FILES_CHECK)
 	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
 		worlds="$$($(WORLD_LIST))" || exit 1; \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check || exit 1; \
@@ -11048,6 +11059,7 @@ WORLD_SOURCES = $(WORLD_PACK)/scripts.sources
 WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
+	@$(WORLD_FILES_CHECK) $(WORLD)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
 		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \

@@ -9,8 +9,10 @@
  *   - a removed script's blob is removed, and a file that is not a numbered
  *     blob is left alone;
  *   - a blob the caller vouches for (written_before) is not read when the
- *     directory lists it at its length and older than trusted_before, and is
- *     read and rewritten when its length or its mtime says it moved;
+ *     directory lists it exactly as blobs.stat recorded it and it was old
+ *     then; it is read and rewritten when its length or its mtime moved
+ *     (backwards too), when it was racy when recorded (other bytes of the
+ *     same length under the very same mtime), and always under trust = 0;
  *   - every name, brackets, commas, `:`, `+` and `.` included, reads back from
  *     scripts.pack as written (the pack-file grammar: `<id> = <name>`, `;`
  *     comments, no whitespace, `=`, `@` or `;` in a name), and a name the
@@ -29,6 +31,11 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <utime.h>
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <fcntl.h>
+#endif
 
 static int g_checks;
 static int g_failures;
@@ -104,6 +111,103 @@ age(const char* rel)
     times.actime = 1000000000;
     times.modtime = 1000000000;
     utime(path, &times);
+}
+
+/* Back-date a file to `when` (seconds). */
+static void
+age_to(
+    const char* rel,
+    long when)
+{
+    char path[1024];
+    struct utimbuf times;
+
+    snprintf(path, sizeof(path), "%s/%s", g_dir, rel);
+    times.actime = when;
+    times.modtime = when;
+    utime(path, &times);
+}
+
+static void
+write_bytes(
+    const char* rel,
+    const void* bytes,
+    size_t length)
+{
+    char path[1024];
+    FILE* f;
+
+    snprintf(path, sizeof(path), "%s/%s", g_dir, rel);
+    f = fopen(path, "wb");
+    CHECK(f != NULL);
+    if( f )
+    {
+        fwrite(bytes, 1, length, f);
+        fclose(f);
+    }
+}
+
+/* A file's mtime at full resolution, to be put back exactly. */
+struct full_mtime
+{
+#ifdef _WIN32
+    FILETIME time;
+#else
+    struct timespec time;
+#endif
+};
+
+static void
+read_mtime(
+    const char* rel,
+    struct full_mtime* out)
+{
+    char path[1024];
+
+    snprintf(path, sizeof(path), "%s/%s", g_dir, rel);
+#ifdef _WIN32
+    {
+        WIN32_FILE_ATTRIBUTE_DATA data;
+
+        CHECK(GetFileAttributesExA(path, GetFileExInfoStandard, &data));
+        out->time = data.ftLastWriteTime;
+    }
+#else
+    {
+        struct stat info;
+
+        CHECK(stat(path, &info) == 0);
+        out->time = info.st_mtim;
+    }
+#endif
+}
+
+static void
+set_mtime(
+    const char* rel,
+    const struct full_mtime* when)
+{
+    char path[1024];
+
+    snprintf(path, sizeof(path), "%s/%s", g_dir, rel);
+#ifdef _WIN32
+    {
+        HANDLE file = CreateFileA(path, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                  NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+
+        CHECK(file != INVALID_HANDLE_VALUE);
+        CHECK(SetFileTime(file, NULL, NULL, &when->time));
+        CloseHandle(file);
+    }
+#else
+    {
+        struct timespec times[2];
+
+        times[0] = when->time;
+        times[1] = when->time;
+        CHECK(utimensat(AT_FDCWD, path, times, 0) == 0);
+    }
+#endif
 }
 
 /* scripts.pack's `<id> = <name>` lines, read back the way the pack-file
@@ -236,53 +340,70 @@ main(void)
     CHECK(pack_lines(ids, names, 8) == 2);
     CHECK(ids[0] == 0 && ids[1] == 4 && strcmp(names[1], "[if_button,tanner:tanning_a_1]") == 0);
 
-    /* vouched for: blobs 0 and 4 hold these bytes and are older than the
-     * previous build's state (trusted_before): neither is opened. The proof
-     * it was not read: blob 0's file is made to hold other bytes of the same
-     * length first, and stays so (the size-and-mtime trust, as for sources). */
+    /* vouched for: blobs 0 and 4 hold these bytes. Every write records
+     * blobs.stat after it (the writes above did too). */
     {
         static const uint8_t a_other[] = { '[', 'p', ']', 0, 9, 9, 9 };
-        FILE* f;
+        struct full_mtime recorded_0;
 
-        snprintf(path, sizeof(path), "%s/blobs/0", g_dir);
-        f = fopen(path, "wb");
-        CHECK(f != NULL);
-        if( f )
-        {
-            fwrite(a_other, 1, sizeof(a_other), f);
-            fclose(f);
-        }
         age("blobs/0");
         age("blobs/4");
         scripts[0].written_before = 1;
         scripts[1].written_before = 1;
-        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        CHECK(stats.written == 0 && stats.unchanged == 2);
+        CHECK(exists("blobs.stat"));
+
+        /* Listed exactly as recorded, and old when recorded: not opened. The
+         * proof it was not read: blob 0 is made to hold other bytes of the
+         * same length under the same mtime first, and stays so (the hole the
+         * racy rule leaves, which --verify-content closes: trust = 0). */
+        write_bytes("blobs/0", a_other, sizeof(a_other));
+        age("blobs/0");
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
         CHECK(stats.written == 0 && stats.unchanged == 2 && stats.trusted == 2);
         CHECK(file_is("blobs/0", a_other, sizeof(a_other)));
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 0, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 0);
+        CHECK(file_is("blobs/0", a, sizeof(a)));
 
-        /* not older than the state: read, found different, rewritten */
-        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000000, &stats));
-        CHECK(stats.written == 1 && stats.trusted == 0 && stats.unchanged == 1);
+        /* Racy: blob 0 was just written (its mtime is now), so blobs.stat
+         * recorded it within the margin. Other bytes of the same length under
+         * that very mtime (the editor's 7 -> 9 -> 7 within one second) are
+         * read and put right. */
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        read_mtime("blobs/0", &recorded_0);
+        write_bytes("blobs/0", a_other, sizeof(a_other));
+        set_mtime("blobs/0", &recorded_0);
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 1);
+        CHECK(file_is("blobs/0", a, sizeof(a)));
+
+        /* An mtime moved BACKWARDS (an older copy put back: cp -p, a
+         * checkout) is a change: compared for inequality, not "newer". */
+        age("blobs/0");
+        age("blobs/4");
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        write_bytes("blobs/0", a_other, sizeof(a_other));
+        age_to("blobs/0", 999999000);
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        CHECK(stats.written == 1 && stats.trusted == 1);
         CHECK(file_is("blobs/0", a, sizeof(a)));
 
         /* a length the listing does not match: read and rewritten */
-        f = fopen(path, "wb");
-        CHECK(f != NULL);
-        if( f )
-        {
-            fwrite(a, 1, sizeof(a) - 1, f);
-            fclose(f);
-        }
         age("blobs/0");
-        age("blobs/4");
-        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        write_bytes("blobs/0", a, sizeof(a) - 1);
+        age("blobs/0");
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
         CHECK(stats.written == 1 && stats.trusted == 1 && stats.unchanged == 1);
         CHECK(file_is("blobs/0", a, sizeof(a)));
 
         /* gone: written, whatever the caller vouched */
+        snprintf(path, sizeof(path), "%s/blobs/0", g_dir);
         remove(path);
-        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1000000001, &stats));
-        CHECK(stats.written == 1 && stats.trusted == 1);
+        CHECK(SSC_BlobsWrite(g_dir, scripts, 2, 9, 128, 1, &stats));
+        CHECK(stats.written == 1);
         CHECK(file_is("blobs/0", a, sizeof(a)));
         scripts[0].written_before = 0;
         scripts[1].written_before = 0;

@@ -31,18 +31,6 @@ enum
     PACKCHECK_SHOWN = 20,
 };
 
-/* The builders' mtime, to the nanosecond where the platform has it. */
-static int64_t
-mtime_ns(const struct stat* info)
-{
-#if defined(__APPLE__)
-    return (int64_t)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
-#elif defined(_WIN32)
-    return (int64_t)info->st_mtime * 1000000000;
-#else
-    return (int64_t)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
-#endif
-}
 
 static char*
 read_whole(const char* path, size_t* out_length)
@@ -265,7 +253,9 @@ check_entry(struct Check* check, const struct Entry* entry)
     }
     if( check->stat )
         check->stat->checked++;
-    if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
+    /* The builders' mtime, at full resolution (TorirsPackInputs_FileMtime). */
+    if( (long long)info.st_size == entry->size &&
+        TorirsPackInputs_FileMtime(path, &info) == entry->mtime )
         return;
     if( check->stat && (long long)info.st_size == entry->size )
     {

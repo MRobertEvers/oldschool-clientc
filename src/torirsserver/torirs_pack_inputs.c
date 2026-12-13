@@ -18,9 +18,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #if defined(_WIN32)
 #include <direct.h>
+#include <time.h>
+#include <windows.h>
 #define pack_inputs_getcwd _getcwd
 #else
 #include <unistd.h>
@@ -67,6 +70,14 @@ struct TorirsPackInputs
     int32_t* previous_slots;
     uint32_t previous_mask;
     struct TorirsPackInputsStat* previous_stat;
+    /* When this build began looking at its inputs (inputs.stat's `built`). */
+    long long built;
+    /* The paths (as added) whose hash the previous build vouched for. */
+    char** vouched;
+    int vouched_count;
+    int vouched_capacity;
+    int32_t* vouched_slots;
+    uint32_t vouched_mask;
 };
 
 static uint32_t
@@ -227,15 +238,69 @@ path_open(
 
 /* ---- one file ------------------------------------------------------------- */
 
+/*
+ * An mtime at full resolution, nanoseconds since 1970: st_mtim on POSIX, the
+ * FILETIME (100 ns) on Windows, where stat()'s st_mtime is whole seconds (and
+ * msvcrt's an hour off for a summer file read in winter). The same function
+ * in sscompile (ssc_build.c) and the server's boot check
+ * (torirs_server_packcheck.c): their mtimes meet in inputs.stat.
+ */
+#if defined(_WIN32)
 static long long
-mtime_ns(const struct stat* info)
+filetime_ns(const FILETIME* time)
+{
+    uint64_t ticks = ((uint64_t)time->dwHighDateTime << 32) | time->dwLowDateTime;
+
+    return ((long long)ticks - 116444736000000000LL) * 100;
+}
+#endif
+
+static long long file_mtime_ns(const char* path, const struct stat* info);
+
+long long
+TorirsPackInputs_FileMtime(
+    const char* path,
+    const struct stat* info)
+{
+    assert(path);
+    assert(info);
+    return file_mtime_ns(path, info);
+}
+
+static long long
+file_mtime_ns(
+    const char* path,
+    const struct stat* info)
 {
 #if defined(__APPLE__)
+    (void)path;
     return (long long)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
 #elif defined(_WIN32)
+    WIN32_FILE_ATTRIBUTE_DATA data;
+
+    if( GetFileAttributesExA(path, GetFileExInfoStandard, &data) )
+        return filetime_ns(&data.ftLastWriteTime);
     return (long long)info->st_mtime * 1000000000;
 #else
+    (void)path;
     return (long long)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
+#endif
+}
+
+/* Now, as file_mtime_ns states a time. */
+static long long
+now_ns(void)
+{
+#if defined(_WIN32)
+    FILETIME now;
+
+    GetSystemTimeAsFileTime(&now);
+    return filetime_ns(&now);
+#else
+    struct timespec now;
+
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (long long)now.tv_sec * 1000000000 + now.tv_nsec;
 #endif
 }
 
@@ -305,6 +370,8 @@ TorirsPackInputs_New(const char* content_dir)
 
     assert(content_dir);
     assert(inputs);
+    /* Before any input is looked at: the racy rule's moment (inputs.stat). */
+    inputs->built = now_ns();
     snprintf(inputs->content, sizeof(inputs->content), "%s", content_dir);
     path_canon(content_dir, inputs->content_canon, sizeof(inputs->content_canon));
     return inputs;
@@ -387,6 +454,10 @@ TorirsPackInputs_Free(struct TorirsPackInputs* inputs)
     for( int i = 0; i < inputs->previous_count; i++ )
         free(inputs->previous[i].path);
     free(inputs->previous);
+    for( int i = 0; i < inputs->vouched_count; i++ )
+        free(inputs->vouched[i]);
+    free(inputs->vouched);
+    free(inputs->vouched_slots);
     free(inputs->previous_slots);
     if( inputs->previous_stat )
     {
@@ -541,26 +612,142 @@ TorirsPackInputs_SetBlobs(
     path_spell(inputs, blobs_dir, inputs->blobs, sizeof(inputs->blobs));
 }
 
+static void
+vouched_index(struct TorirsPackInputs* inputs)
+{
+    uint32_t capacity = 1024;
+
+    while( capacity < (uint32_t)inputs->vouched_count * 2 + 16 )
+        capacity *= 2;
+    free(inputs->vouched_slots);
+    inputs->vouched_slots = malloc(capacity * sizeof(*inputs->vouched_slots));
+    assert(inputs->vouched_slots);
+    memset(inputs->vouched_slots, -1, capacity * sizeof(*inputs->vouched_slots));
+    inputs->vouched_mask = capacity - 1;
+    for( int i = 0; i < inputs->vouched_count; i++ )
+    {
+        uint32_t slot = path_hash(inputs->vouched[i]) & inputs->vouched_mask;
+
+        while( inputs->vouched_slots[slot] >= 0 )
+            slot = (slot + 1) & inputs->vouched_mask;
+        inputs->vouched_slots[slot] = i;
+    }
+}
+
+static void
+vouched_add(
+    struct TorirsPackInputs* inputs,
+    const char* path)
+{
+    if( inputs->vouched_count == inputs->vouched_capacity )
+    {
+        inputs->vouched_capacity = inputs->vouched_capacity ? inputs->vouched_capacity * 2 : 4096;
+        inputs->vouched = realloc(inputs->vouched,
+                                  (size_t)inputs->vouched_capacity * sizeof(*inputs->vouched));
+        assert(inputs->vouched);
+    }
+    inputs->vouched[inputs->vouched_count] = strdup(path);
+    assert(inputs->vouched[inputs->vouched_count]);
+    inputs->vouched_count++;
+    if( !inputs->vouched_slots || (uint32_t)inputs->vouched_count * 2 > inputs->vouched_mask + 1 )
+        vouched_index(inputs);
+    else
+    {
+        uint32_t slot = path_hash(path) & inputs->vouched_mask;
+
+        while( inputs->vouched_slots[slot] >= 0 )
+            slot = (slot + 1) & inputs->vouched_mask;
+        inputs->vouched_slots[slot] = inputs->vouched_count - 1;
+    }
+}
+
+int
+TorirsPackInputs_Vouched(
+    const struct TorirsPackInputs* inputs,
+    const char* path)
+{
+    char spelled[PATH_CAP];
+    uint32_t slot;
+
+    assert(inputs);
+    assert(path);
+    if( !inputs->vouched_slots )
+        return 0;
+    path_spell(inputs, path, spelled, sizeof(spelled));
+    slot = path_hash(spelled) & inputs->vouched_mask;
+    while( inputs->vouched_slots[slot] >= 0 )
+    {
+        if( strcmp(inputs->vouched[inputs->vouched_slots[slot]], spelled) == 0 )
+            return 1;
+        slot = (slot + 1) & inputs->vouched_mask;
+    }
+    return 0;
+}
+
+/*
+ * What a walk's directory listing said of the file it hands on, so the
+ * callback need not stat it: Windows' listing carries each file's size and
+ * write time (61,000 stat() calls were most of a following build's manifest
+ * on Windows). `path` is the very pointer handed to the callback.
+ */
+#if defined(_WIN32)
+static _Thread_local struct
+{
+    const char* path;
+    long long size;
+    long long mtime;
+} g_listed;
+
+#endif
+
+/* The size and mtime of `path`: the listing's (g_listed), else stat()'s. */
+static int
+input_stat(
+    const char* path,
+    long long* out_size,
+    long long* out_mtime)
+{
+    struct stat info;
+
+#if defined(_WIN32)
+    if( g_listed.path == path && g_listed.mtime >= 0 )
+    {
+        *out_size = g_listed.size;
+        *out_mtime = g_listed.mtime;
+        return 1;
+    }
+#endif
+    if( stat(path, &info) != 0 )
+        return 0;
+    *out_size = (long long)info.st_size;
+    *out_mtime = file_mtime_ns(path, &info);
+    return 1;
+}
+
 int
 TorirsPackInputs_AddFile(
     struct TorirsPackInputs* inputs,
     const char* path)
 {
     char spelled[PATH_CAP];
-    struct stat info;
+    long long stat_size = 0;
+    long long mtime = 0;
     uint64_t hash = 0;
     long long size = 0;
 
     assert(inputs);
     assert(path);
-    if( stat(path, &info) != 0 )
+    if( !input_stat(path, &stat_size, &mtime) )
         return 0;
     path_spell(inputs, path, spelled, sizeof(spelled));
-    if( previous_hash(inputs, spelled, (long long)info.st_size, mtime_ns(&info), &hash) )
-        size = (long long)info.st_size;
+    if( previous_hash(inputs, spelled, stat_size, mtime, &hash) )
+    {
+        size = stat_size;
+        vouched_add(inputs, spelled);
+    }
     else if( !file_hash(path, &hash, &size) )
         return 0;
-    entry_push(inputs, spelled, size, mtime_ns(&info), hash);
+    entry_push(inputs, spelled, size, mtime, hash);
     return 1;
 }
 
@@ -581,6 +768,115 @@ walk_add_file(
     walk->added += TorirsPackInputs_AddFile(walk->inputs, path);
 }
 
+int
+TorirsPackInputs_IsCacheInput(const char* path)
+{
+    const char* name;
+    size_t prefix = strlen(TORIRSSERVER_REVCONFIG_FILE_PREFIX);
+    size_t length;
+
+    assert(path);
+    name = strrchr(path, '/');
+    name = name ? name + 1 : path;
+    length = strlen(name);
+    return !(length > prefix + 4 && strncmp(name, TORIRSSERVER_REVCONFIG_FILE_PREFIX, prefix) == 0 &&
+             strcmp(name + length - 4, ".ini") == 0);
+}
+
+#if defined(_WIN32)
+/* `dir`'s entries from one listing (FindFirstFileEx, large fetch): each
+ * regular file to `file` with g_listed set, each directory to `subdir`
+ * (NULL: skipped). A reparse point is left to stat(), which follows it. */
+static void
+walk_listing(
+    const char* dir,
+    int cache_inputs_only,
+    void (*file)(
+        void* user,
+        const char* path),
+    void (*subdir)(
+        const char* dir,
+        void (*file)(
+            void* user,
+            const char* path),
+        void* user),
+    void* user)
+{
+    char pattern[PATH_CAP * 2 + 4];
+    char path[PATH_CAP * 2 + 260];
+    WIN32_FIND_DATAA found;
+    HANDLE handle;
+
+    snprintf(pattern, sizeof(pattern), "%s/*", dir);
+    handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
+                              FIND_FIRST_EX_LARGE_FETCH);
+    if( handle == INVALID_HANDLE_VALUE )
+        return;
+    do
+    {
+        int kind;
+
+        if( found.cFileName[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, found.cFileName);
+        if( found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT )
+        {
+            struct stat info;
+
+            if( stat(path, &info) != 0 )
+                continue;
+            kind = S_ISDIR(info.st_mode) ? 1 : S_ISREG(info.st_mode) ? 0 : -1;
+            g_listed.path = NULL;
+        }
+        else
+        {
+            kind = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 1 : 0;
+            g_listed.path = path;
+            g_listed.size = ((long long)found.nFileSizeHigh << 32) | found.nFileSizeLow;
+            g_listed.mtime = filetime_ns(&found.ftLastWriteTime);
+        }
+        if( kind == 1 )
+        {
+            g_listed.path = NULL;
+            if( subdir )
+                subdir(path, file, user);
+        }
+        else if( kind == 0 && (!cache_inputs_only || TorirsPackInputs_IsCacheInput(path)) )
+            file(user, path);
+        g_listed.path = NULL;
+    } while( FindNextFileA(handle, &found) );
+    FindClose(handle);
+}
+
+static void walk_dir(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user);
+
+static void
+walk_blobs(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    walk_listing(dir, 0, file, NULL, user);
+}
+
+static void
+walk_dir(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    walk_listing(dir, 1, file, walk_dir, user);
+}
+#else
 /* The blob directory's files, sorted, each as `<dir>/<name>`. */
 static void
 walk_blobs(
@@ -614,21 +910,6 @@ walk_blobs(
         file(user, path);
     }
     closedir(handle);
-}
-
-int
-TorirsPackInputs_IsCacheInput(const char* path)
-{
-    const char* name;
-    size_t prefix = strlen(TORIRSSERVER_REVCONFIG_FILE_PREFIX);
-    size_t length;
-
-    assert(path);
-    name = strrchr(path, '/');
-    name = name ? name + 1 : path;
-    length = strlen(name);
-    return !(length > prefix + 4 && strncmp(name, TORIRSSERVER_REVCONFIG_FILE_PREFIX, prefix) == 0 &&
-             strcmp(name + length - 4, ".ini") == 0);
 }
 
 /* Every regular file under `dir`, recursively (a `walk` directory). */
@@ -667,6 +948,7 @@ walk_dir(
     if( handle )
         closedir(handle);
 }
+#endif
 
 /* The walks both ends make: `file` gets a path it can open. `walk`, when not
  * empty, names the directories walked in place of the tree's server-pack
@@ -989,7 +1271,8 @@ TorirsPackInputs_StatText(
         text_capacity += strlen(lines[i].path) + 64;
     text = malloc(text_capacity);
     assert(text);
-    at += (size_t)snprintf(text + at, text_capacity - at, "%s\n", TORIRS_PACK_INPUTS_STAT_HEADER);
+    at += (size_t)snprintf(text + at, text_capacity - at, "%s\nbuilt %lld\n",
+                           TORIRS_PACK_INPUTS_STAT_HEADER, inputs->built);
     for( int i = 0; i < count; i++ )
     {
         at += (size_t)snprintf(text + at, text_capacity - at, "stat %lld %lld %s\n", lines[i].size,
@@ -1105,6 +1388,11 @@ TorirsPackInputsStat_Load(
             stat->present = 1;
             continue;
         }
+        if( strncmp(raw, "built ", 6) == 0 )
+        {
+            stat->built = atoll(raw + 6);
+            continue;
+        }
         if( strncmp(raw, "stat ", 5) != 0 ||
             sscanf(raw + 5, "%lld %lld %n", &entry.size, &entry.mtime, &at) != 2 || at <= 0 ||
             !raw[5 + at] )
@@ -1163,7 +1451,11 @@ TorirsPackInputsStat_Hint(
 
         if( strcmp(entry->path, path) == 0 )
         {
-            if( entry->size != size )
+            /* The racy rule: an mtime not 2 s older than the moment the build
+             * that recorded it began (or a file without one) vouches for
+             * nothing: the bytes are read. */
+            if( entry->size != size || entry->mtime < 0 ||
+                entry->mtime + TORIRS_PACK_INPUTS_RACY_NS >= stat->built )
                 return 0;
             *out_mtime = entry->mtime;
             return 1;
@@ -1409,7 +1701,7 @@ TorirsPackInputs_Check(
             continue;
         }
         hints->checked++;
-        if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
+        if( (long long)info.st_size == entry->size && file_mtime_ns(path, &info) == entry->mtime )
             continue;
         /* Touched, not changed: the same bytes the build read. */
         if( (long long)info.st_size == entry->size )

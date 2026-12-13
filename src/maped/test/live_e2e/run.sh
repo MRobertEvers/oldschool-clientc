@@ -129,6 +129,23 @@ run() {
     run_done=$(grep '^RUN done' "$dir/run_$1.log" | tail -1)
     say "RUN ($1) took ${run_s}s: $run_done"
 }
+# budget <name>: a RUN that follows the previous generation and changes no
+# record, square or name (a script body, a spawn row) takes every asset group
+# from that generation and is a build in seconds (docs/PACK_REVCONFIG.md, "A
+# build that follows another"). It fails when the build packed anything anew
+# (torirspack's "not reused" lines say why) and, past LIVE_E2E_SUBMIT_BUDGET
+# seconds (30, generous on an idle machine), says so: a loaded machine slows
+# a build that reused everything (an unspawn took 32 s at load 35), so time
+# fails only past three budgets.
+budget() {
+    limit=${LIVE_E2E_SUBMIT_BUDGET:-30}
+    why=$(grep -h 'not reused\|asset group(s) taken\|linked from' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')
+    grep -q "torirspack: [0-9]* asset group(s) taken from the previous build, 0 built" "$dir/run_$1.log"
+    check "RUN ($1) follows the previous generation and packs nothing anew" $(ok $?) "${run_s}s; $why"
+    [ "$run_s" -le "$limit" ] || say "RUN ($1) took ${run_s}s, past the ${limit}s budget (the machine's load: $(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null))"
+    check "RUN ($1) within three budgets (${limit}s x 3), whatever the load" \
+        $(ok $([ "$run_s" -le $((limit * 3)) ]; echo $?)) "${run_s}s"
+}
 pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
 # The world's pair generations (torirs_maped_live.h): the folders there now,
 # the newest built (generations.ini), and the lane's game server's pid.
@@ -310,6 +327,7 @@ if part script; then
     gen_before=$(built); gen_next=$(next_gen)
     run script
     check "RUN (script) finishes every step" $(ok $run_rc) "$run_done"
+    budget script
     switched script "$gen_next" "$gen_before"
     check "RUN (script)'s build followed generation $gen_before (torirspack --previous-*), its state in its own folder" \
         $(ok $(has "$dir/run_script.log" "--previous-client $dir/lane/pair/$gen_before/client" \
@@ -466,6 +484,7 @@ if part spawn; then
     gen_before=$(built); gen_next=$(next_gen)
     run spawn
     check "RUN (spawn) finishes every step" $(ok $run_rc) "$run_done"
+    budget spawn
     switched spawn "$gen_next" "$gen_before"
     check "RUN (spawn) changed the spawns" $(ok $(echo "$run_done" | grep -q 'spawns_changed [1-9]'; echo $?)) ""
     wait_state "elder=1" 60
@@ -478,6 +497,7 @@ if part spawn; then
     gen_before=$(built); gen_next=$(next_gen)
     run unspawn
     check "RUN (unspawn) finishes every step" $(ok $run_rc) "$run_done"
+    budget unspawn
     switched unspawn "$gen_next" "$gen_before"
     wait_state "elder=0" 60
     check "the bot sees the elder go" $(ok $?) "$(bot_state)"

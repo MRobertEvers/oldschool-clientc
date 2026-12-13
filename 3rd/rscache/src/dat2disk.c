@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 #include "rscache_log.h"
 #define SECTOR_SIZE 520
@@ -393,10 +394,19 @@ RSCache_Dat2DiskDat2FileAppendArchive(
  * RSCache_Dat2DiskWriteFlush first, or the handle will point at a file that is
  * no longer the one on disk (and on Windows the delete will simply fail).
  */
+/*
+ * Each handle's stream position as this code left it (-1: unknown). Every
+ * write ends in fflush, so the file's length is fstat's; a write that lands
+ * where the stream already is needs no seek (a seek on a stream open for
+ * update is a syscall and drops its buffer: fseek(SEEK_END), ftell and a seek
+ * back were several syscalls per archive, ~a third of a pack's wall time
+ * re-writing a 254 MB client).
+ */
 static struct
 {
     char directory[1024];
     FILE* file;
+    long long pos;
 } g_dat2_write;
 
 static struct
@@ -404,7 +414,43 @@ static struct
     char directory[1024];
     int table_id;
     FILE* file;
+    long long pos;
 } g_idx_write;
+
+/* The length of a stream's file, everything written flushed; -1 when fstat
+ * fails. */
+static long long
+dat2disk_stream_size(FILE* file)
+{
+#ifdef _WIN32
+    struct _stat64 info;
+
+    if( _fstat64(_fileno(file), &info) != 0 )
+        return -1;
+#else
+    struct stat info;
+
+    if( fstat(fileno(file), &info) != 0 )
+        return -1;
+#endif
+    return (long long)info.st_size;
+}
+
+/* The stream at `offset`, seeking only when it is not there already. */
+static int
+dat2disk_write_at(
+    FILE* file,
+    long long* pos,
+    long long offset)
+{
+    if( *pos == offset )
+        return 0;
+    *pos = -1;
+    if( dat2disk_seek_read(file, (uint64_t)offset) != 0 )
+        return -1;
+    *pos = offset;
+    return 0;
+}
 
 void
 RSCache_Dat2DiskWriteFlush(void)
@@ -452,6 +498,7 @@ dat2disk_dat2_handle(const char* directory)
 
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
     g_dat2_write.file = dat2disk_open_rw(path);
+    g_dat2_write.pos = -1;
     if( !g_dat2_write.file )
         return NULL;
     snprintf(g_dat2_write.directory, sizeof(g_dat2_write.directory), "%s", directory);
@@ -475,6 +522,7 @@ dat2disk_idx_handle(const char* directory, int table_id)
 
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", directory, table_id);
     g_idx_write.file = dat2disk_open_rw(path);
+    g_idx_write.pos = -1;
     if( !g_idx_write.file )
         return NULL;
     snprintf(g_idx_write.directory, sizeof(g_idx_write.directory), "%s", directory);
@@ -499,42 +547,117 @@ RSCache_Dat2DiskWriteArchive(
     if( !dat2_file )
         return -1;
 
-    /* Reserve sector 0 on a fresh file. The index reader treats sector 0 as
-     * "absent", so an archive placed there would be invisible. */
-    fseek(dat2_file, 0, SEEK_END);
-    if( ftell(dat2_file) == 0 )
+    /* The archive goes at the end, sector-aligned; sector 0 is reserved on a
+     * fresh file (the index reader treats it as "absent", so an archive placed
+     * there would be invisible). */
+    long long end = dat2disk_stream_size(dat2_file);
+    if( end < 0 || dat2disk_write_at(dat2_file, &g_dat2_write.pos, end) != 0 )
     {
-        uint8_t reserved[SECTOR_SIZE] = { 0 };
-        if( fwrite(reserved, 1, sizeof(reserved), dat2_file) != sizeof(reserved) )
+        RSCache_Dat2DiskWriteFlush();
+        return -1;
+    }
+    {
+        uint8_t zeros[SECTOR_SIZE] = { 0 };
+        size_t padding = end == 0 ? SECTOR_SIZE
+                                  : (size_t)((SECTOR_SIZE - end % SECTOR_SIZE) % SECTOR_SIZE);
+
+        if( padding && fwrite(zeros, 1, padding, dat2_file) != padding )
         {
             RSCache_Dat2DiskWriteFlush();
             return -1;
         }
+        end += (long long)padding;
     }
+    int sector = (int)(end / SECTOR_SIZE);
+    {
+        uint8_t sector_data[SECTOR_SIZE];
+        int header_size = header_size_for_archive(archive_id);
+        int payload_size = SECTOR_SIZE - header_size;
+        int bytes_written = 0;
+        struct RSCache_Dat2DiskSectorHeader header = { 0 };
 
-    int sector = RSCache_Dat2DiskDat2FileAppendArchive(
-        dat2_file, table_id, archive_id, (uint8_t*)data, data_size);
+        header.archive_id = archive_id;
+        header.index_id = table_id;
+        header.part_no = 0;
+        header.next_sector_no = sector + 1;
+        while( bytes_written < data_size )
+        {
+            int bytes_to_write = data_size - bytes_written;
+
+            if( bytes_to_write > payload_size )
+                bytes_to_write = payload_size;
+            memset(sector_data, 0, SECTOR_SIZE);
+            write_sector_header(&header, sector_data, header_size);
+            memcpy(sector_data + header_size, data + bytes_written, (size_t)bytes_to_write);
+            if( fwrite(sector_data, 1, SECTOR_SIZE, dat2_file) != SECTOR_SIZE )
+            {
+                RSCache_Dat2DiskWriteFlush();
+                return -1;
+            }
+            end += SECTOR_SIZE;
+            bytes_written += bytes_to_write;
+            header.part_no++;
+            header.next_sector_no++;
+        }
+    }
     /* Flush rather than close: the bytes have to be visible to a reader opening
      * this path separately, but the handle is worth keeping. */
-    fflush(dat2_file);
-
-    if( sector <= 0 )
+    if( fflush(dat2_file) != 0 )
+    {
+        RSCache_Dat2DiskWriteFlush();
         return -1;
+    }
+    g_dat2_write.pos = end;
 
     FILE* index_file = dat2disk_idx_handle(directory, table_id);
     if( !index_file )
         return -1;
 
-    struct RSCache_Dat2DiskIndexRecord record = {
-        .idx_file_id = table_id,
-        .archive_idx = archive_id,
-        .sector = sector,
-        .length = data_size,
-    };
+    /* The record at archive_id * 6, the gap before it zeros. */
+    {
+        uint8_t entry[INDEX_ENTRY_SIZE] = { 0 };
+        long long offset = (long long)archive_id * INDEX_ENTRY_SIZE;
+        long long size = dat2disk_stream_size(index_file);
 
-    int result = RSCache_Dat2DiskIndexFileWriteRecord(index_file, archive_id, &record);
-    fflush(index_file);
-    return result == 0 ? 0 : -1;
+        if( size < 0 )
+            return -1;
+        if( size < offset )
+        {
+            uint8_t zeros[4096] = { 0 };
+
+            if( dat2disk_write_at(index_file, &g_idx_write.pos, size) != 0 )
+                return -1;
+            while( size < offset )
+            {
+                size_t n = offset - size > (long long)sizeof(zeros) ? sizeof(zeros)
+                                                                   : (size_t)(offset - size);
+
+                if( fwrite(zeros, 1, n, index_file) != n )
+                {
+                    g_idx_write.pos = -1;
+                    return -1;
+                }
+                size += (long long)n;
+            }
+            g_idx_write.pos = size;
+        }
+        entry[0] = (uint8_t)(data_size >> 16);
+        entry[1] = (uint8_t)(data_size >> 8);
+        entry[2] = (uint8_t)data_size;
+        entry[3] = (uint8_t)(sector >> 16);
+        entry[4] = (uint8_t)(sector >> 8);
+        entry[5] = (uint8_t)sector;
+        if( dat2disk_write_at(index_file, &g_idx_write.pos, offset) != 0 )
+            return -1;
+        if( fwrite(entry, 1, INDEX_ENTRY_SIZE, index_file) != INDEX_ENTRY_SIZE ||
+            fflush(index_file) != 0 )
+        {
+            g_idx_write.pos = -1;
+            return -1;
+        }
+        g_idx_write.pos = offset + INDEX_ENTRY_SIZE;
+    }
+    return 0;
 }
 
 int

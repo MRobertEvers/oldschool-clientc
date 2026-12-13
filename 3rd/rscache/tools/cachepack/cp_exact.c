@@ -189,6 +189,12 @@ struct cp_rawout
 {
     FILE* dat;
     FILE* idx[256];
+    /* Each idx file's length and stream position: this writer made the file
+     * and is its only writer, so a group after the last one is a plain write
+     * (a seek on a stream open for update is a syscall and drops its buffer;
+     * 121,669 groups made two each). */
+    uint64_t idx_end[256];
+    uint64_t idx_pos[256];
     uint64_t sectors;
     char dir[1200];
 };
@@ -286,10 +292,12 @@ rawout_put(
         (uint8_t)(first >> 16), (uint8_t)(first >> 8), (uint8_t)first,
     };
     uint64_t at = (uint64_t)group * 6u;
-    uint64_t end = size64(w->idx[table]);
+    uint64_t end = w->idx_end[table];
     if( end < at )
     {
         uint8_t zeros[4096] = { 0 };
+        if( w->idx_pos[table] != end && seek64(w->idx[table], end) != 0 )
+            return 0;
         while( end < at )
         {
             uint64_t n = at - end > sizeof(zeros) ? sizeof(zeros) : at - end;
@@ -297,9 +305,16 @@ rawout_put(
                 return 0;
             end += n;
         }
+        w->idx_end[table] = end;
+        w->idx_pos[table] = end;
     }
-    if( seek64(w->idx[table], at) != 0 || fwrite(entry, 1, 6, w->idx[table]) != 6 )
+    if( w->idx_pos[table] != at && seek64(w->idx[table], at) != 0 )
         return 0;
+    if( fwrite(entry, 1, 6, w->idx[table]) != 6 )
+        return 0;
+    w->idx_pos[table] = at + 6;
+    if( w->idx_end[table] < at + 6 )
+        w->idx_end[table] = at + 6;
     return 1;
 }
 
@@ -1563,6 +1578,17 @@ cp_exact_passthrough(
 }
 
 uint8_t*
+cp_exact_container_payload(
+    const uint8_t* container,
+    uint32_t size,
+    uint32_t* out_size)
+{
+    assert(container);
+    assert(out_size);
+    return container_payload(container, size, NULL, out_size);
+}
+
+uint8_t*
 cp_exact_previous_container(
     struct CP_Ctx* ctx,
     int table,
@@ -1760,6 +1786,15 @@ cp_exact_finish(
                             (through->keyed && memcmp(through->key, group_key(t, maps_table, id),
                                                       sizeof(through->key)) != 0)) )
                 through = NULL;
+            /* And they are what was recorded: a stage that marked a group and
+             * then packed it afresh leaves other bytes here. */
+            if( through )
+            {
+                uint32_t body = container_end(bytes, size);
+
+                if( !body || (uint32_t)RSCache_Crc32Buffer(bytes, body) != through->final_crc )
+                    through = NULL;
+            }
             if( through )
             {
                 if( ctx->exact_memo_out[0] )

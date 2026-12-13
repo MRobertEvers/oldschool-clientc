@@ -2641,14 +2641,82 @@ records). What is reused, each only where its inputs are provably the same:
 - **The server's gathered records** (`torirspack_server.c`): when the session
   and everything the gathering read are the same, its bodies, bands and
   defaults are read back from `<old>/pack.state.gathered`.
+- **The configs index** (`rv_reuse_configs`), whole, when nothing it read and
+  nothing before it moved (a map square's edit): every group's container from
+  `<old>/client` with the file ids that build recorded, and the table version's
+  passes (a unit of their own). Its records still go into the exact build's
+  stand-in cache, committed before the entries are synced, as a fresh pack
+  puts them: the scripts compile against what it holds. The client-keys check
+  passed on the same reads. A reuse that cannot read a container back falls
+  to packing before it has changed anything; one that fails after fails the
+  build.
 - **The input manifest** (`torirs_pack_inputs.h`): an input `<old>/server`'s
   inputs.stat vouches for (same size and mtime) and its manifest lists takes
-  the manifest's hash unread, the boot check's own rule.
+  the manifest's hash unread, the boot check's own rule. On Windows the walks
+  take each file's size and write time from the directory listing
+  (FindFirstFileEx, large fetch), not a stat per file; the time is converted
+  as msvcrt's stat converts it (through local time at today's offset and back
+  at the file date's, an hour off for a summer file read in winter), so the
+  manifest's mtimes stay the boot check's (0 of 367,930 files differ).
+- **The server's script groups** (`torirspack_server.c` src_whole): a script
+  whose blob the input manifest vouched for keeps its compressed group from
+  `<old>/server` (a one-file group has no trailer: its stored bytes are the
+  container a fresh pack writes).
+
+**Why a unit was not reused** is printed, one line each: `torirspack: the
+session not reused (every index is packed): <path>: <what moved>` (size,
+mtime, gone, new, a directory's names, bytes under the same stamp), likewise
+for an index, the server's gathering and the client folder; with
+`TORIRSPACK_REUSE_WHY=1` also for every group, and why the configs index was
+packed. Two things that made an editor Submit rebuild everything
+(2026-12-13, the live end to end): its content tree is a mirror of one
+symlink per file, and a walk asked stat() for each link's kind, which a
+following build notes as a read of that file (every .rs2 became a session
+read: rscache_dirkind.h now follows a link with fstatat()); and the first
+spawn in a square creates a `.spawn` file in a folder whose listing the
+session reads (a directory's signature leaves out `.rs2` and `.spawn` names:
+no reused unit reads those by listing).
+
+**What "unchanged" means: size, full-resolution mtime, and the racy rule.**
+Every shortcut above, and sscompile's (its sources and inputs in its state,
+its blobs in `blobs.stat`), takes a file as unchanged by its size and mtime,
+under one rule, git's answer to its racy-clean problem:
+
+- The mtime is full resolution: nanoseconds on POSIX (st_mtim), the FILETIME's
+  100 ns on Windows (GetFileAttributesEx / FindFirstFileEx), never msvcrt's
+  whole-second st_mtime. sscompile's manifest, the server pack's inputs.stat
+  and the server's boot check (torirs_server_packcheck.c) state the same
+  number (TorirsPackInputs_FileMtime).
+- Every comparison is for inequality, never "newer than": a `git checkout`
+  of an older version, `cp -p` or an unzip moves an mtime backwards.
+- A file whose mtime is not 2 s older than the moment its build began (the
+  margin: whole-second file systems, 2 s on FAT/exFAT) is **racy**: saved in
+  the same tick the build read it, it could change again without moving
+  either. It is never trusted by stat alone: torirspack hashes its bytes when
+  it reads it (`CP_Read.racy`, `.content` in `<state>.reads`) and compares
+  the hash next time; inputs.stat records the build's start (`built <ns>`)
+  and vouches for no racy line; sscompile writes a racy mtime as -1 (git's
+  "smudge"), so the next build reads the bytes; `blobs.stat` records when it
+  listed the blobs, and a blob listed within the margin is read. The cost is
+  a handful of files: those saved in the two seconds before a build.
+- Not defended against: other bytes of the same size under an identical
+  full-resolution mtime outside that window (a tool that sets the mtime on
+  purpose). `torirspack build --verify-content` and `sscompile
+  --verify-content` trust no size and mtime at all (torirspack: nothing of
+  the previous pair but its ids and the exact memo, which is keyed by content
+  hashes); `make -C src test-torirspack-incremental` runs one, and builds
+  each edit kind twice under an mtime ahead of the clock, the second time
+  to other bytes of the same length under the same mtime.
+
+inputs.stat holds the build's own start time, so two builds of the same tree
+write different inputs.stat files; the incremental check compares the pair
+without it (it is a hint, not content).
 
 Not reused yet: the config records when one changed (an edit to a record
-rebuilds index 2 and every index after it, and gathers again), and the server
-output's writing (its scripts, spawns and records are re-encoded every time,
-~3 s on Linux).
+rebuilds index 2 and every index after it, and gathers again; per type it
+would need each type's reads apart, and an earlier type's in-memory names
+counted as a read), and the server's records and spawns (re-encoded every
+time).
 
 ## Live reload from the server cache
 

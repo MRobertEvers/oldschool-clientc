@@ -168,7 +168,7 @@ usage(void)
             "       torirspack build  <pack_revconfig> --client-out DIR --server-out DIR\n"
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "                         [--previous-client DIR --previous-state FILE]\n"
-            "                         [--previous-server DIR]\n"
+            "                         [--previous-server DIR] [--verify-content]\n"
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
@@ -515,6 +515,8 @@ struct BuildRecord
     uint32_t engine_ids_file;
     uint32_t input_ids[2];
     const uint8_t* input_data[2];
+    /* The input manifest's builder, kept for what it vouched for. */
+    struct TorirsPackInputs* inputs;
     uint32_t input_sizes[2];
     int input_count;
 };
@@ -527,6 +529,7 @@ build_record_free(struct BuildRecord* record)
     free(record->scripts_manifest);
     free(record->stat_text);
     free(record->engine_ids);
+    TorirsPackInputs_Free(record->inputs);
     memset(record, 0, sizeof(*record));
 }
 
@@ -595,7 +598,8 @@ build_inputs(
     const char* script_manifest,
     size_t script_size,
     char** out_stat,
-    size_t* out_stat_size)
+    size_t* out_stat_size,
+    struct TorirsPackInputs** out_inputs)
 {
     const struct TorirsPack_Sources* sources = &s->carried.sources;
     struct TorirsPackInputs* inputs = TorirsPackInputs_New(sources->content);
@@ -682,7 +686,12 @@ build_inputs(
     text = TorirsPackInputs_Text(inputs, out_size);
     *out_stat = text ? TorirsPackInputs_StatText(inputs, script_manifest, script_size, out_stat_size)
                      : NULL;
-    TorirsPackInputs_Free(inputs);
+    /* Kept for the server output: the inputs the previous build vouched for
+     * are the script blobs whose compressed groups it can reuse. */
+    if( ok && text && out_inputs )
+        *out_inputs = inputs;
+    else
+        TorirsPackInputs_Free(inputs);
     if( !ok || !text )
     {
         free(text);
@@ -811,7 +820,7 @@ write_server_record(
     }
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
-                                    &record->stat_text, &record->stat_size);
+                                    &record->stat_text, &record->stat_size, &record->inputs);
     if( !record->manifest )
         return 0;
     /* The cache keeps what the boot check reads of sscompile's manifest and
@@ -953,6 +962,8 @@ write_server(
     }
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
+    if( ok && s->previous_server && record.inputs )
+        TorirsPack_ServerReuseScripts(server, record.inputs, s->previous_server);
     if( ok )
     {
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
@@ -1114,6 +1125,7 @@ main(
     const char* client_dir = NULL;
     const char* base = NULL;
     int exact = 0;
+    int verify_content = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
     const char* previous_client = NULL;
@@ -1205,6 +1217,8 @@ main(
             previous_server = argv[++i];
         else if( strcmp(argv[i], "--exact") == 0 )
             exact = 1;
+        else if( strcmp(argv[i], "--verify-content") == 0 )
+            verify_content = 1;
         else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
             g_scripts_dir = argv[++i];
         else
@@ -1258,8 +1272,19 @@ main(
     char previous_units[1200] = "";
 
     memset(&prevbuild, 0, sizeof(prevbuild));
+    /* --verify-content: nothing of the previous pair is trusted by size and
+     * mtime (its reads, its server output's input manifest, its gathering):
+     * every input is read, as a build from nothing reads it. The previous
+     * state still carries the ids, and the exact finish's memo is keyed by
+     * content hashes, so the pair is the one the following build writes. */
+    if( verify_content && previous_state )
+        printf("torirspack: --verify-content: every input is read; the previous pair is "
+               "trusted for nothing\n");
+    if( verify_content )
+        previous_server = NULL;
     if( tracking )
     {
+        cp_track_begin_time();
         const char* ignored[6] = { client_out, server_out, state_path, previous_client,
                                    previous_server, previous_state };
 
@@ -1274,7 +1299,7 @@ main(
         if( previous_server )
             cp_track_protect(previous_server);
         snprintf(units_path, sizeof(units_path), "%s.reads", state_path);
-        if( previous_state )
+        if( previous_state && !verify_content )
             snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
         cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
         tracking = prevbuild.tracking;
@@ -1304,6 +1329,18 @@ main(
          * in effect (the state this build will write), not the file it read.
          * A first build reads none and a second reads what the first wrote,
          * and both have the same ids. */
+        /* The compiled scripts (the layout's [sources] scripts, or
+         * --scripts-dir) feed the server output only, which reuses a script
+         * group by the input manifest's hash of its blob: no unit's reuse
+         * hangs on them. A new script (scripts.pack one line longer) rebuilt
+         * the whole pair (2026-12-13, maped-live-e2e-extras). */
+        if( session.loaded && (g_scripts_dir || session.carried.sources.scripts[0]) )
+        {
+            const char* scripts = g_scripts_dir ? g_scripts_dir : session.carried.sources.scripts;
+
+            cp_track_ignore(scripts);
+            cp_prevbuild_forget_under(&prevbuild, scripts);
+        }
         if( session.loaded )
         {
             size_t length = 0;

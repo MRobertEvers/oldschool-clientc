@@ -1,11 +1,14 @@
 #include "cp_prevbuild.h"
 
+#include "rscache_dirkind.h"
+
 #include <assert.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -47,8 +50,128 @@ name_order(
     return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
+/* A name no unit a following build reuses reads by listing: an .rs2 (a script
+ * source: sscompile compiles it, and torirspack reads the compiled blobs, each
+ * by its own read) or a .spawn (read fresh by every build's spawn pass). Left
+ * out of a directory's signature, a spawn file the editor creates beside the
+ * records of a world's folder no longer moves the session (2026-12-13: the
+ * first spawn in a square rebuilt the whole pair). */
+static int
+dir_name_ignored(const char* name)
+{
+    size_t length = strlen(name);
+
+    return (length > 4 && strcmp(name + length - 4, ".rs2") == 0) ||
+           (length > 6 && strcmp(name + length - 6, ".spawn") == 0);
+}
+
+/* 1 when `dir` holds, at any depth, a file whose name is not ignored
+ * (dir_name_ignored); remembered per path for the life of the build. A folder
+ * the editor makes to hold a world's first spawns (areas/edited/configs/) has
+ * none, and its name leaves its parent's signature alone. */
+static struct
+{
+    char** paths;
+    int* answers;
+    int32_t* slots;
+    uint32_t mask;
+    int count;
+    int capacity;
+} g_relevant;
+
+static void
+relevant_index(void)
+{
+    uint32_t capacity = g_relevant.slots ? (g_relevant.mask + 1) * 2 : 1024;
+
+    free(g_relevant.slots);
+    g_relevant.slots = malloc(capacity * sizeof(*g_relevant.slots));
+    assert(g_relevant.slots);
+    memset(g_relevant.slots, -1, capacity * sizeof(*g_relevant.slots));
+    g_relevant.mask = capacity - 1;
+    for( int i = 0; i < g_relevant.count; i++ )
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, g_relevant.paths[i],
+                                        strlen(g_relevant.paths[i])) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+            slot = (slot + 1) & g_relevant.mask;
+        g_relevant.slots[slot] = i;
+    }
+}
+
+static int
+dir_relevant(const char* dir)
+{
+    DIR* handle;
+    struct dirent* entry;
+    int relevant = 0;
+
+    if( g_relevant.slots )
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, dir, strlen(dir)) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+        {
+            if( strcmp(g_relevant.paths[g_relevant.slots[slot]], dir) == 0 )
+                return g_relevant.answers[g_relevant.slots[slot]];
+            slot = (slot + 1) & g_relevant.mask;
+        }
+    }
+    handle = opendir(dir);
+    while( handle && !relevant && (entry = readdir(handle)) != NULL )
+    {
+        char path[2400];
+        int kind;
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
+            dir_name_ignored(entry->d_name) )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        kind = RSCache_DirEntryKind(handle, entry);
+        if( kind < 0 )
+        {
+            struct stat info;
+
+            kind = stat(path, &info) == 0 && S_ISDIR(info.st_mode) ? 1 : 0;
+        }
+        relevant = kind == 1 ? dir_relevant(path) : 1;
+    }
+    if( handle )
+        closedir(handle);
+    if( g_relevant.count == g_relevant.capacity )
+    {
+        g_relevant.capacity = g_relevant.capacity ? g_relevant.capacity * 2 : 256;
+        g_relevant.paths =
+            realloc(g_relevant.paths, (size_t)g_relevant.capacity * sizeof(*g_relevant.paths));
+        g_relevant.answers =
+            realloc(g_relevant.answers, (size_t)g_relevant.capacity * sizeof(*g_relevant.answers));
+        assert(g_relevant.paths);
+        assert(g_relevant.answers);
+    }
+    g_relevant.paths[g_relevant.count] = strdup(dir);
+    assert(g_relevant.paths[g_relevant.count]);
+    g_relevant.answers[g_relevant.count++] = relevant;
+    if( !g_relevant.slots || (uint32_t)g_relevant.count * 2 > g_relevant.mask + 1 )
+        relevant_index();
+    else
+    {
+        uint32_t slot = (uint32_t)fnv64(1469598103934665603ull, dir, strlen(dir)) &
+                        g_relevant.mask;
+
+        while( g_relevant.slots[slot] >= 0 )
+            slot = (slot + 1) & g_relevant.mask;
+        g_relevant.slots[slot] = g_relevant.count - 1;
+    }
+    return relevant;
+}
+
 /* A directory's names, sorted, folded into one hash; its entry count in
- * `*out_count`. 0 when it does not list. "." and ".." are not names. */
+ * `*out_count`. 0 when it does not list. "." and ".." are not names, nor is a
+ * name dir_name_ignored says no reused unit reads by listing, nor a folder
+ * that holds nothing else (dir_relevant). */
 static int
 dir_signature(
     const char* path,
@@ -66,8 +189,23 @@ dir_signature(
         return 0;
     while( (entry = readdir(handle)) != NULL )
     {
-        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 ||
+            dir_name_ignored(entry->d_name) )
             continue;
+        {
+            char child[2400];
+            int kind = RSCache_DirEntryKind(handle, entry);
+
+            snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+            if( kind < 0 )
+            {
+                struct stat info;
+
+                kind = stat(child, &info) == 0 && S_ISDIR(info.st_mode) ? 1 : 0;
+            }
+            if( kind == 1 && !dir_relevant(child) )
+                continue;
+        }
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
@@ -315,14 +453,80 @@ static int g_depth;
 static int g_probe;
 static int g_probe_noted;
 
+/*
+ * The racy rule (git's racy-clean problem). A read is trusted by its size and
+ * mtime only when the mtime is safely older than the moment this build began:
+ * a file written in the same timestamp tick as it was read (a save and a
+ * Submit within one second on a file system that keeps whole seconds, an
+ * editor's "change 7 to 9 and back") can change again later without moving
+ * either. Such a read is "racy": its bytes are hashed when it is noted and
+ * compared again by the next build. The margin is 2 s, the coarsest common
+ * granularity (FAT/exFAT; some network and WSL mounts keep whole seconds).
+ * Every comparison is for inequality, never "newer than": a `git checkout` of
+ * an older version, `cp -p` or an unzip moves an mtime backwards. What is not
+ * defended against: different bytes of the same size with an identical
+ * full-resolution mtime outside that window (torirspack --verify-content).
+ */
+static uint64_t g_start;
+
+#ifdef _WIN32
+#define RACY_MARGIN 20000000ull /* FILETIME, 100 ns */
+static uint64_t
+stamp_now(void)
+{
+    FILETIME now;
+
+    GetSystemTimeAsFileTime(&now);
+    return ((uint64_t)now.dwHighDateTime << 32) | now.dwLowDateTime;
+}
+#else
+#define RACY_MARGIN 2000000000ull /* ns */
+static uint64_t
+stamp_now(void)
+{
+    struct timespec now;
+
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec;
+}
+#endif
+
+void
+cp_track_begin_time(void)
+{
+    g_start = stamp_now();
+}
+
+/* The hash of a file's bytes; 0 when it does not read. */
+static uint64_t
+content_hash(const char* path)
+{
+    uint8_t buffer[65536];
+    uint64_t hash = 1469598103934665603ull;
+    size_t got;
+    FILE* f = fopen(path, "rb");
+
+    if( !f )
+        return 0;
+    while( (got = fread(buffer, 1, sizeof(buffer), f)) > 0 )
+        hash = fnv64(hash, buffer, got);
+    fclose(f);
+    return hash;
+}
+
+/* `hash`: when the read is racy, hash its bytes (a read being noted; a read
+ * being checked hashes only once its size and mtime matched). */
 static void
 describe(
     struct CP_Read* read,
     int kind,
-    const char* path)
+    const char* path,
+    int hash)
 {
     g_busy++;
     read->kind = kind;
+    read->racy = 0;
+    read->content = 0;
     if( kind == CP_READ_DIR )
         read->found = dir_signature(path, &read->size, &read->stamp);
     else
@@ -331,6 +535,14 @@ describe(
     {
         read->size = 0;
         read->stamp = 0;
+    }
+    if( !g_start )
+        g_start = stamp_now();
+    if( kind == CP_READ_FILE && read->found == 1 && read->stamp + RACY_MARGIN >= g_start )
+    {
+        read->racy = 1;
+        if( hash )
+            read->content = content_hash(path);
     }
     g_busy--;
 }
@@ -592,7 +804,7 @@ cp_track_note(
         return;
     memset(&read, 0, sizeof(read));
     read.path = (char*)path;
-    describe(&read, kind, path);
+    describe(&read, kind, path, 1);
     cp_read_set_add(set, &read);
 }
 
@@ -633,34 +845,86 @@ cp_track_works(void)
     return g_probe_noted;
 }
 
-int
-cp_read_same(const struct CP_Read* read)
+/* NULL when the read is the same now; else what moved, for the explain lines. */
+static const char*
+read_moved(const struct CP_Read* read)
 {
     struct CP_Read now;
 
-    assert(read);
     memset(&now, 0, sizeof(now));
-    describe(&now, read->kind, read->path);
-    return now.found == read->found && now.size == read->size && now.stamp == read->stamp;
+    describe(&now, read->kind, read->path, 0);
+    if( now.found != read->found )
+        return !now.found ? "gone" : !read->found ? "new" : "a file now, or a directory";
+    if( read->kind == CP_READ_DIR && (now.size != read->size || now.stamp != read->stamp) )
+        return "its names changed";
+    if( now.size != read->size )
+        return "size changed";
+    if( now.stamp != read->stamp )
+        return "mtime changed";
+    /* Racy when it was read: the bytes say, not the stamp. */
+    if( read->racy )
+    {
+        uint64_t content;
+
+        g_busy++;
+        content = content_hash(read->path);
+        g_busy--;
+        if( content != read->content )
+            return "bytes changed under the same size and mtime (racy when read)";
+    }
+    return NULL;
+}
+
+int
+cp_read_same(const struct CP_Read* read)
+{
+    assert(read);
+    return read_moved(read) == NULL;
+}
+
+/*
+ * Why a unit is not reused, one line each on stdout: the session, an index, the
+ * gathering and the client folder always (a handful per build: what a Submit
+ * that was slow rebuilt, and why); each group's only under
+ * TORIRSPACK_REUSE_WHY=1 (thousands).
+ */
+static int
+read_set_same_explained(
+    const struct CP_ReadSet* set,
+    const char* what)
+{
+    static int why = -1;
+
+    if( why < 0 )
+        why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
+    for( int i = 0; i < set->count; i++ )
+    {
+        const char* moved = set->reads[i].path[0] == '@' ? NULL : read_moved(&set->reads[i]);
+
+        if( moved )
+        {
+            if( what )
+                printf("torirspack: %s not reused: %s: %s\n", what, set->reads[i].path, moved);
+            else if( why )
+                printf("torirspack: a group not reused: %s: %s\n", set->reads[i].path, moved);
+            return 0;
+        }
+    }
+    return 1;
 }
 
 int
 cp_read_set_same(const struct CP_ReadSet* set)
 {
     assert(set);
-    for( int i = 0; i < set->count; i++ )
-    {
-        if( !cp_read_same(&set->reads[i]) )
-            return 0;
-    }
-    return 1;
+    return read_set_same_explained(set, NULL);
 }
 
 /* ------------------------------------------------------------------------ */
 /* The units                                                                 */
 /* ------------------------------------------------------------------------ */
 
-#define UNITS_MAGIC "TRPUNIT1"
+#define UNITS_MAGIC "TRPUNIT2"
 
 static uint32_t
 unit_key(
@@ -802,11 +1066,13 @@ cp_units_write(
         for( int r = 0; ok && r < u->reads.count; r++ )
         {
             const struct CP_Read* read = &u->reads.reads[r];
-            int32_t small[3] = { read->kind, read->found, (int32_t)strlen(read->path) };
+            int32_t small[4] = { read->kind, read->found, (int32_t)strlen(read->path),
+                                 read->racy };
 
             ok = fwrite(small, sizeof(small), 1, f) == 1 &&
                  fwrite(&read->size, sizeof(read->size), 1, f) == 1 &&
                  fwrite(&read->stamp, sizeof(read->stamp), 1, f) == 1 &&
+                 fwrite(&read->content, sizeof(read->content), 1, f) == 1 &&
                  fwrite(read->path, 1, (size_t)small[2], f) == (size_t)small[2];
         }
     }
@@ -858,7 +1124,7 @@ cp_units_read(
         }
         for( int32_t r = 0; ok && r < head[4]; r++ )
         {
-            int32_t small[3];
+            int32_t small[4];
             struct CP_Read read;
             char name[4096];
 
@@ -867,12 +1133,14 @@ cp_units_read(
                  small[2] < (int32_t)sizeof(name) &&
                  fread(&read.size, sizeof(read.size), 1, f) == 1 &&
                  fread(&read.stamp, sizeof(read.stamp), 1, f) == 1 &&
+                 fread(&read.content, sizeof(read.content), 1, f) == 1 &&
                  fread(name, 1, (size_t)small[2], f) == (size_t)small[2];
             if( !ok )
                 break;
             name[small[2]] = '\0';
             read.kind = small[0];
             read.found = small[1];
+            read.racy = small[3] != 0;
             read.path = name;
             cp_read_set_add(&u->reads, &read);
         }
@@ -913,6 +1181,27 @@ cp_prevbuild_start(
                "built\n",
                previous_path);
     cp_track_open(&pb->session);
+}
+
+void
+cp_prevbuild_forget_under(
+    struct CP_PrevBuild* pb,
+    const char* dir)
+{
+    struct CP_ReadSet kept;
+
+    assert(pb);
+    assert(dir);
+    if( !pb->tracking )
+        return;
+    memset(&kept, 0, sizeof(kept));
+    for( int i = 0; i < pb->session.count; i++ )
+    {
+        if( !under_prefix(pb->session.reads[i].path, dir) )
+            cp_read_set_add(&kept, &pb->session.reads[i]);
+    }
+    cp_read_set_free(&pb->session);
+    pb->session = kept;
 }
 
 void
@@ -957,10 +1246,22 @@ unit_same(
                         now->reads[k].found == read->found && now->reads[k].size == read->size &&
                         now->reads[k].stamp == read->stamp;
             if( !found )
+            {
+                printf("torirspack: the session not reused: %s changed\n", read->path);
                 return 0;
+            }
         }
-        else if( !cp_read_same(read) )
-            return 0;
+        else
+        {
+            const char* moved = read_moved(read);
+
+            if( moved )
+            {
+                printf("torirspack: the session not reused (every index is packed): %s: %s\n",
+                       read->path, moved);
+                return 0;
+            }
+        }
     }
     return 1;
 }
@@ -997,10 +1298,20 @@ cp_prevbuild_index_begin(
     /* An index that read the stand-in cache (the configs the earlier indexes
      * put there: the scripts compile against them) depends on every earlier
      * index; any other only on the session and its own reads. */
-    pb->index_same = previous &&
-                     (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
-                                                                          : pb->session_same) &&
-                     cp_read_set_same(&previous->reads);
+    {
+        char what[64];
+
+        snprintf(what, sizeof(what), "index %d", (int)table);
+        pb->index_same = previous &&
+                         (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
+                                                                              : pb->session_same) &&
+                         read_set_same_explained(&previous->reads, what);
+        if( previous && pb->session_same && !pb->earlier_same && !pb->index_same &&
+            set_has(&previous->reads, CP_READ_FILE, "@stand-in") )
+            printf("torirspack: index %d not reused: it reads the configs an earlier index that "
+                   "moved put in the stand-in cache\n",
+                   (int)table);
+    }
     g_stand_in_read = 0;
     cp_track_open(&pb->index);
 }
@@ -1035,6 +1346,22 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb)
     }
     /* What a later index that reads the stand-in may depend on moved. */
     pb->earlier_same = pb->earlier_same && pb->index_same;
+}
+
+int
+cp_prevbuild_index_reusable(const struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    return pb->tracking && pb->index_same;
+}
+
+const struct CP_Unit*
+cp_prevbuild_previous_group(
+    const struct CP_PrevBuild* pb,
+    int32_t group)
+{
+    assert(pb);
+    return cp_units_find(&pb->previous, CP_UNIT_GROUP, pb->index_table, group);
 }
 
 const struct CP_Unit*
@@ -1138,7 +1465,9 @@ cp_prevbuild_unit_same(
     if( !pb->tracking || !pb->session_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
-    return previous && cp_read_set_same(&previous->reads);
+    return previous && read_set_same_explained(&previous->reads, table == -2
+                                                                     ? "the server's gathering"
+                                                                     : "a server unit");
 }
 
 void
@@ -1181,7 +1510,7 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 
         /* The client's units: the server's (table < 0) are not its reads. */
         if( u->kind != CP_UNIT_SESSION && !(u->kind == CP_UNIT_INDEX && u->table < 0) &&
-            !cp_read_set_same(&u->reads) )
+            !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
             return 0;
     }
     return pb->previous.count > 0;

@@ -56,16 +56,78 @@ now_seconds(void)
 #endif
 }
 
+/*
+ * A file's mtime at full resolution, ns since 1970: st_mtim on POSIX, the
+ * FILETIME (100 ns) on Windows, where stat()'s st_mtime is whole seconds. The
+ * same rule as TorirsPackInputs_FileMtime: the manifest's mtimes meet the
+ * server pack's in inputs.stat.
+ */
+#ifdef _WIN32
 static int64_t
-stat_mtime_ns(const struct stat* info)
+filetime_ns(const FILETIME* time)
+{
+    uint64_t ticks = ((uint64_t)time->dwHighDateTime << 32) | time->dwLowDateTime;
+
+    return ((int64_t)ticks - 116444736000000000LL) * 100;
+}
+#endif
+
+static int64_t
+stat_mtime_ns(
+    const char* path,
+    const struct stat* info)
 {
 #if defined(__APPLE__)
+    (void)path;
     return (int64_t)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
 #elif defined(_WIN32)
+    WIN32_FILE_ATTRIBUTE_DATA data;
+
+    if( GetFileAttributesExA(path, GetFileExInfoStandard, &data) )
+        return filetime_ns(&data.ftLastWriteTime);
     return (int64_t)info->st_mtime * 1000000000;
 #else
+    (void)path;
     return (int64_t)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
 #endif
+}
+
+/* Now, as stat_mtime_ns states a time. */
+static int64_t
+wall_ns(void)
+{
+#ifdef _WIN32
+    FILETIME now;
+
+    GetSystemTimeAsFileTime(&now);
+    return filetime_ns(&now);
+#else
+    struct timespec now;
+
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (int64_t)now.tv_sec * 1000000000 + now.tv_nsec;
+#endif
+}
+
+/*
+ * The racy rule (git's racy-clean problem): a size and mtime are proof of
+ * the same bytes only when the mtime is safely older than the moment they
+ * were recorded. A file saved within one timestamp tick of the build reading
+ * it (whole seconds on some file systems, 2 s on FAT/exFAT: the margin) can
+ * change again without moving either -- an editor's "7 to 9, Submit, 9 to 7,
+ * Submit". Such an mtime is written as -1 (git's "smudge"), which no file has,
+ * so the next build reads the bytes. Every mtime is compared for inequality,
+ * never "newer than". Not defended: different bytes of the same size with an
+ * identical full-resolution mtime outside the window (--verify-content).
+ */
+#define SSC_RACY_NS 2000000000LL
+
+static int64_t
+racy_smudged(
+    int64_t mtime,
+    int64_t recorded)
+{
+    return mtime + SSC_RACY_NS >= recorded ? -1 : mtime;
 }
 
 /** Replace `to` with `from` in one step, so a reader never sees half a file. */
@@ -684,12 +746,15 @@ struct Build
     char content_normal[4096];
     struct State previous;
     /* What the previous build wrote as blobs/<id>: the hash of each id's
-     * bytes (previous_blob_known[id] set), and when its state was written,
-     * after them (SSC_BlobsWrite's trusted_before; 0 when there is none). */
+     * bytes (previous_blob_known[id] set), and whether its blobs.stat may be
+     * asked (SSC_BlobsWrite's `trust`; not under --verify-content). */
     uint64_t* previous_blob_hash;
     uint8_t* previous_blob_known;
     int previous_blob_count;
-    long long previous_state_time;
+    int previous_blobs_trusted;
+    /* When this build began, before it looked at any file: the racy rule's
+     * moment (racy_smudged). */
+    int64_t start_ns;
 
     /* The current tree. */
     struct Unit* units;
@@ -1217,7 +1282,7 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
 
         buf_u8(&buf, (uint8_t)input->is_dir);
         buf_u64(&buf, (uint64_t)input->size);
-        buf_u64(&buf, (uint64_t)input->mtime);
+        buf_u64(&buf, (uint64_t)racy_smudged(input->mtime, build->start_ns));
         buf_u64(&buf, input->hash);
         buf_str(&buf, input->path);
         buf_str(&buf, input->rel);
@@ -1231,7 +1296,7 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
         buf_str(&buf, unit->path);
         buf_str(&buf, unit->rel);
         buf_u64(&buf, (uint64_t)unit->size);
-        buf_u64(&buf, (uint64_t)unit->mtime);
+        buf_u64(&buf, (uint64_t)racy_smudged(unit->mtime, build->start_ns));
         buf_u64(&buf, unit->hash);
         buf_u32(&buf, unit->rev);
         buf_u32(&buf, (uint32_t)unit->decl_count);
@@ -1381,7 +1446,7 @@ walk_sources(
         }
         list->files[list->count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
         list->files[list->count].size = (int64_t)info.st_size;
-        list->files[list->count].mtime = stat_mtime_ns(&info);
+        list->files[list->count].mtime = stat_mtime_ns(path, &info);
         list->count++;
     }
     closedir(handle);
@@ -1527,7 +1592,7 @@ observe_input(void* context, const char* path, int is_dir)
     if( stat(path, &info) != 0 )
         return;
     input->size = is_dir ? 0 : (int64_t)info.st_size;
-    input->mtime = stat_mtime_ns(&info);
+    input->mtime = stat_mtime_ns(path, &info);
     if( is_dir )
     {
         input->hash = dir_listing_hash(build, path);
@@ -1539,7 +1604,8 @@ observe_input(void* context, const char* path, int is_dir)
     {
         const struct Input* old = &build->previous.inputs[found];
 
-        if( old->size == input->size && old->mtime == input->mtime && !old->is_dir )
+        if( !build->options->verify_content && old->size == input->size &&
+            old->mtime == input->mtime && !old->is_dir )
         {
             input->hash = old->hash;
             return;
@@ -1575,7 +1641,8 @@ inputs_changed(struct Build* build, const char** changed, int max)
         {
             moved = dir_listing_hash(build, input->path) != input->hash;
         }
-        else if( (int64_t)info.st_size == input->size && stat_mtime_ns(&info) == input->mtime )
+        else if( !build->options->verify_content && (int64_t)info.st_size == input->size &&
+                 stat_mtime_ns(input->path, &info) == input->mtime )
         {
             moved = 0;
         }
@@ -1882,32 +1949,10 @@ blob_name_id(const char* name, int32_t* out_id)
     return 1;
 }
 
-/* A file's mtime in seconds, as blob_listing reads it, or -1 when it is not
- * there. Windows: the find data, the same source as the listing's. */
-static long long
-listing_mtime(const char* path)
-{
-#ifdef _WIN32
-    struct _finddata64i32_t found;
-    intptr_t handle = _findfirst64i32(path, &found);
-
-    if( handle == -1 )
-        return -1;
-    _findclose(handle);
-    return (long long)found.time_write;
-#else
-    struct stat info;
-
-    if( stat(path, &info) != 0 )
-        return -1;
-    return (long long)info.st_mtime;
-#endif
-}
-
-/* Each numbered blob's length and mtime (seconds) below `entry_count`, from
- * one listing of `dir`; -1 for an id the directory does not list. MinGW's
- * readdir keeps the entry's find data (size, time) in the DIR, so Windows
- * opens no file and stats none; elsewhere a stat() of each, which is cheap. */
+/* Each numbered blob's length and mtime (full resolution, stat_mtime_ns)
+ * below `entry_count`, from one listing of `dir`; -1 for an id the directory
+ * does not list. Windows: FindFirstFileEx's find data (one pass, no file
+ * opened); elsewhere a stat() of each, which is cheap. */
 static void
 blob_listing(
     const char* dir,
@@ -1915,42 +1960,156 @@ blob_listing(
     long long* sizes,
     long long* times)
 {
-    DIR* handle;
-    struct dirent* entry;
+    for( int32_t i = 0; i < entry_count; i++ )
+    {
+        sizes[i] = -1;
+        times[i] = -1;
+    }
+#ifdef _WIN32
+    {
+        char pattern[1200];
+        WIN32_FIND_DATAA found;
+        HANDLE handle;
+
+        snprintf(pattern, sizeof(pattern), "%s/*", dir);
+        handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
+                                  FIND_FIRST_EX_LARGE_FETCH);
+        if( handle == INVALID_HANDLE_VALUE )
+            return;
+        do
+        {
+            int32_t id;
+
+            if( !blob_name_id(found.cFileName, &id) || id >= entry_count ||
+                (found.dwFileAttributes &
+                 (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) )
+                continue;
+            sizes[id] = ((long long)found.nFileSizeHigh << 32) | found.nFileSizeLow;
+            times[id] = (long long)filetime_ns(&found.ftLastWriteTime);
+        } while( FindNextFileA(handle, &found) );
+        FindClose(handle);
+    }
+#else
+    {
+        DIR* handle = opendir(dir);
+        struct dirent* entry;
+
+        if( !handle )
+            return;
+        while( (entry = readdir(handle)) != NULL )
+        {
+            char path[1200];
+            struct stat info;
+            int32_t id;
+
+            if( !blob_name_id(entry->d_name, &id) || id >= entry_count )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+            if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
+                continue;
+            sizes[id] = (long long)info.st_size;
+            times[id] = (long long)stat_mtime_ns(path, &info);
+        }
+        closedir(handle);
+    }
+#endif
+}
+
+/*
+ * blobs.stat, beside the blobs: what the directory listed of each blob after
+ * the build that wrote it (`id size mtime_ns`), and when (`recorded`). A blob
+ * is taken as unchanged unread only when its listing now is exactly that line
+ * (inequality either way is a change: an older copy put back moves an mtime
+ * backwards) and its mtime was safely older than `recorded` (the racy rule,
+ * SSC_RACY_NS: a blob written in the tick it was listed in is read).
+ */
+#define SSC_BLOB_STAT "blobs.stat"
+#define SSC_BLOB_STAT_HEADER "ssc-blob-stat 1"
+
+/* The recorded lines into sizes/times (-1: none); the recorded time, or -1
+ * when the file is absent or not one. */
+static long long
+blob_stat_read(
+    const char* out,
+    int32_t entry_count,
+    long long* sizes,
+    long long* times)
+{
+    char path[1200];
+    char line[256];
+    long long recorded = -1;
+    FILE* in;
 
     for( int32_t i = 0; i < entry_count; i++ )
     {
         sizes[i] = -1;
         times[i] = -1;
     }
-    handle = opendir(dir);
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
+    snprintf(path, sizeof(path), "%s/%s", out, SSC_BLOB_STAT);
+    in = fopen(path, "rb");
+    if( !in )
+        return -1;
+    if( !fgets(line, sizeof(line), in) ||
+        strncmp(line, SSC_BLOB_STAT_HEADER " ", strlen(SSC_BLOB_STAT_HEADER) + 1) != 0 )
     {
-        int32_t id;
-
-        if( !blob_name_id(entry->d_name, &id) || id >= entry_count )
-            continue;
-#ifdef _WIN32
-        if( handle->dd_dta.attrib & _A_SUBDIR )
-            continue;
-        sizes[id] = (long long)handle->dd_dta.size;
-        times[id] = (long long)handle->dd_dta.time_write;
-#else
-        {
-            char path[1200];
-            struct stat info;
-
-            snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-            if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
-                continue;
-            sizes[id] = (long long)info.st_size;
-            times[id] = (long long)info.st_mtime;
-        }
-#endif
+        fclose(in);
+        return -1;
     }
-    closedir(handle);
+    recorded = atoll(line + strlen(SSC_BLOB_STAT_HEADER) + 1);
+    while( fgets(line, sizeof(line), in) )
+    {
+        long long id;
+        long long size;
+        long long mtime;
+
+        if( sscanf(line, "%lld %lld %lld", &id, &size, &mtime) == 3 && id >= 0 &&
+            id < entry_count )
+        {
+            sizes[id] = size;
+            times[id] = mtime;
+        }
+    }
+    fclose(in);
+    return recorded;
+}
+
+/* blobs.stat for `scripts` as `dir` lists them now. */
+static int
+blob_stat_write(
+    const char* out,
+    const char* dir,
+    const struct SSC_BlobScript* scripts,
+    int count,
+    int32_t entry_count)
+{
+    char path[1200];
+    long long recorded = (long long)wall_ns();
+    long long* sizes = (long long*)ToriMem_Alloc(ToriMem_Compiler(),
+                                                 ((size_t)entry_count + 1) * sizeof(*sizes));
+    long long* times = (long long*)ToriMem_Alloc(ToriMem_Compiler(),
+                                                 ((size_t)entry_count + 1) * sizeof(*times));
+    struct Buf text;
+    int ok;
+
+    assert(sizes);
+    assert(times);
+    /* `recorded` before the listing: a blob that moves after it is racy. */
+    blob_listing(dir, entry_count, sizes, times);
+    memset(&text, 0, sizeof(text));
+    buf_printf(&text, "%s %lld\n", SSC_BLOB_STAT_HEADER, recorded);
+    for( int i = 0; i < count; i++ )
+    {
+        int32_t id = scripts[i].id;
+
+        if( sizes[id] >= 0 )
+            buf_printf(&text, "%d %lld %lld\n", id, sizes[id], times[id]);
+    }
+    snprintf(path, sizeof(path), "%s/%s", out, SSC_BLOB_STAT);
+    ok = write_file_atomic(path, text.data, text.length);
+    ToriMem_Free(ToriMem_Compiler(), text.data);
+    ToriMem_Free(ToriMem_Compiler(), sizes);
+    ToriMem_Free(ToriMem_Compiler(), times);
+    return ok;
 }
 
 static int
@@ -1969,7 +2128,7 @@ SSC_BlobsWrite(
     int count,
     int32_t entry_count,
     int32_t compiler_version,
-    long long trusted_before,
+    int trust,
     struct SSC_BlobStats* stats)
 {
     char dir[1100];
@@ -1981,6 +2140,9 @@ SSC_BlobsWrite(
     struct dirent* entry;
     long long* listed_sizes = NULL;
     long long* listed_times = NULL;
+    long long* stated_sizes = NULL;
+    long long* stated_times = NULL;
+    long long recorded = -1;
     int ok = 1;
     int r;
 
@@ -2015,7 +2177,7 @@ SSC_BlobsWrite(
         fprintf(stderr, "sscompile: cannot make %s\n", dir);
         return 0;
     }
-    if( trusted_before > 0 )
+    if( trust )
     {
         for( int i = 0; i < count && !listed_sizes; i++ )
         {
@@ -2025,8 +2187,15 @@ SSC_BlobsWrite(
                     ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*listed_sizes));
                 listed_times = (long long*)ToriMem_Alloc(
                     ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*listed_times));
+                stated_sizes = (long long*)ToriMem_Alloc(
+                    ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*stated_sizes));
+                stated_times = (long long*)ToriMem_Alloc(
+                    ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*stated_times));
                 assert(listed_sizes);
                 assert(listed_times);
+                assert(stated_sizes);
+                assert(stated_times);
+                recorded = blob_stat_read(out, entry_count, stated_sizes, stated_times);
                 blob_listing(dir, entry_count, listed_sizes, listed_times);
             }
         }
@@ -2035,9 +2204,12 @@ SSC_BlobsWrite(
     {
         int32_t id = scripts[i].id;
 
-        if( listed_sizes && scripts[i].written_before &&
-            listed_sizes[id] == (long long)scripts[i].length && listed_times[id] >= 0 &&
-            listed_times[id] < trusted_before )
+        /* blobs.stat's line, exactly, and not racy when it was recorded. */
+        if( listed_sizes && recorded >= 0 && scripts[i].written_before &&
+            listed_sizes[id] == (long long)scripts[i].length &&
+            listed_sizes[id] == stated_sizes[id] && listed_times[id] >= 0 &&
+            listed_times[id] == stated_times[id] &&
+            stated_times[id] + SSC_RACY_NS < recorded )
         {
             stats->unchanged++;
             stats->trusted++;
@@ -2057,6 +2229,8 @@ SSC_BlobsWrite(
     }
     ToriMem_Free(ToriMem_Compiler(), listed_sizes);
     ToriMem_Free(ToriMem_Compiler(), listed_times);
+    ToriMem_Free(ToriMem_Compiler(), stated_sizes);
+    ToriMem_Free(ToriMem_Compiler(), stated_times);
     if( !ok )
         return 0;
 
@@ -2123,6 +2297,11 @@ SSC_BlobsWrite(
     if( ok && write_if_changed(path, info, sizeof(info)) < 0 )
     {
         fprintf(stderr, "sscompile: cannot write %s\n", path);
+        ok = 0;
+    }
+    if( ok && !blob_stat_write(out, dir, scripts, count, entry_count) )
+    {
+        fprintf(stderr, "sscompile: cannot write %s/%s\n", out, SSC_BLOB_STAT);
         ok = 0;
     }
     return ok;
@@ -2343,6 +2522,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     memset(build, 0, sizeof(*build));
     memset(&blob_stats, 0, sizeof(blob_stats));
     build->options = options;
+    build->start_ns = wall_ns();
     build->current_unit = -1;
     normal_path(options->content_root, build->content_normal, sizeof(build->content_normal));
     map_init(&build->unit_by_path);
@@ -2389,9 +2569,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 }
             }
         }
-        build->previous_state_time = listing_mtime(state_path);
-        if( build->previous_state_time < 0 )
-            build->previous_state_time = 0;
+        build->previous_blobs_trusted = !options->verify_content;
     }
     if( options->renumber )
     {
@@ -2461,7 +2639,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
         strong.files[strong.count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
         assert(strong.files[strong.count].path);
         strong.files[strong.count].size = (int64_t)info.st_size;
-        strong.files[strong.count].mtime = stat_mtime_ns(&info);
+        strong.files[strong.count].mtime = stat_mtime_ns(path, &info);
         strong.count++;
     }
     for( int i = 0; options->source_file_count == 0 && i < options->root_count; i++ )
@@ -2517,7 +2695,8 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 struct Unit* old = &build->previous.units[found];
 
                 unit->previous_size = old->size;
-                if( old->size == unit->size && old->mtime == unit->mtime )
+                if( !options->verify_content && old->size == unit->size &&
+                    old->mtime == unit->mtime )
                 {
                     unit->hash = old->hash;
                     unit->status = UNIT_UNCHANGED;
@@ -3013,14 +3192,16 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
             if( input->is_dir )
                 continue;
             buf_printf(&manifest, "input %lld %lld %016llx %s\n", (long long)input->size,
-                       (long long)input->mtime, (unsigned long long)input->hash, input->rel);
+                       (long long)racy_smudged(input->mtime, build->start_ns),
+                       (unsigned long long)input->hash, input->rel);
         }
         for( int u = 0; u < build->unit_count; u++ )
         {
             const struct Unit* unit = &build->units[u];
 
             buf_printf(&manifest, "unit %lld %lld %016llx %u %s\n", (long long)unit->size,
-                       (long long)unit->mtime, (unsigned long long)unit->hash, unit->rev, unit->rel);
+                       (long long)racy_smudged(unit->mtime, build->start_ns),
+                       (unsigned long long)unit->hash, unit->rev, unit->rel);
         }
         for( int id = 0; id < build->id_count; id++ )
         {
@@ -3086,7 +3267,7 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 blob_count++;
             }
             if( !SSC_BlobsWrite(options->out, blobs, blob_count, build->id_count,
-                                SSVM_COMPILER_VERSION, build->previous_state_time,
+                                SSVM_COMPILER_VERSION, build->previous_blobs_trusted,
                                 &blob_stats) )
                 status = 2;
             ToriMem_Free(ToriMem_Compiler(), blobs);

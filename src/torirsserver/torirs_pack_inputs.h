@@ -76,7 +76,13 @@
  * hashed, and the boot line says how many.
  *
  *   torirs-server-cache-stat 1
+ *   built <ns>                         when the build began looking at inputs
  *   stat <size> <mtime_ns> <path>      sorted by path, each path once
+ *
+ * mtime_ns is full resolution (TorirsPackInputs_FileMtime). A line whose
+ * mtime is not TORIRS_PACK_INPUTS_RACY_NS older than `built` (racy: saved in
+ * the tick the build read it), or -1 (sscompile's smudge), vouches for
+ * nothing; nor does any line of a file without `built`.
  */
 #define TORIRS_PACK_INPUTS_STAT_HEADER "torirs-server-cache-stat 1"
 #define TORIRS_PACK_INPUTS_STAT_FILE "inputs.stat"
@@ -169,6 +175,14 @@ TorirsPackInputs_SetPrevious(
     size_t length,
     const char* previous_cache_dir);
 
+/** 1 when `path` (any spelling of a path AddFile was given) took the previous
+ *  build's hash: its size and mtime are what that build recorded
+ *  (TorirsPackInputs_SetPrevious), so that build read the same bytes. */
+int
+TorirsPackInputs_Vouched(
+    const struct TorirsPackInputs* inputs,
+    const char* path);
+
 /** One file the build reads, by any path that reaches it: hashed now (or
  *  vouched for by the previous build, above). 1, or 0 when it cannot be read
  *  (nothing is listed). */
@@ -229,12 +243,32 @@ TorirsPackInputs_ScriptManifestStored(
 struct TorirsPackInputsStatEntry;
 
 /** inputs.stat as read, and what the check did with it. */
+/* The racy rule's margin (git's racy-clean problem): a hint whose mtime is not
+ * this much older than its build's `built` is not trusted, since a file can
+ * change again within one timestamp tick (whole seconds on some file systems;
+ * 2 s on FAT/exFAT). Every mtime is compared for inequality, never "newer
+ * than": a checkout of an older version moves it backwards. */
+#define TORIRS_PACK_INPUTS_RACY_NS 2000000000LL
+
+struct stat;
+
+/** `path`'s mtime at full resolution, ns since 1970 (`info`, its stat(),
+ *  on POSIX; the FILETIME on Windows, where st_mtime is whole seconds): the
+ *  mtime every manifest and inputs.stat states. */
+long long
+TorirsPackInputs_FileMtime(
+    const char* path,
+    const struct stat* info);
+
 struct TorirsPackInputsStat
 {
     /* 1 when the file was there and read; 0 when absent or not a stat file
      * (`why` says which). */
     int present;
     char why[160];
+    /* `built <ns>`: when the build that wrote it began looking at its inputs;
+     * 0 when the file states none (every hint is then racy). */
+    long long built;
     struct TorirsPackInputsStatEntry* entries;
     int count;
     int32_t* slots;
