@@ -204,7 +204,7 @@ verb, the argument names it takes (space separated), and one line about it.
 | Argument | Meaning |
 | --- | --- |
 | `frames` | Reply after this many frames (1..100000). |
-| `until` | `"idle"` or `"ready"`. Give this or `frames`, not both. |
+| `until` | `"idle"`, `"settled"` or `"ready"`. Give this or `frames`, not both. |
 | `timeout_ms` | With `until`: give up after this long (default 10000). |
 
 `ready`: the client has booted and, in an editor boot, its panels are up.
@@ -212,7 +212,27 @@ verb, the argument names it takes (space separated), and one line about it.
 `idle`: for three frames in a row the client is booted, has no loads in
 flight, the world is not loading, no RUN, build or Check of the scripts is in
 flight, the catalog index has been read, and no chrome panel is
-waiting on its layout.
+waiting on its layout; and in an editor, nothing the window asked its editor
+server for is unanswered: no edit, Undo or Redo, no new square or Copy to new
+(still on its way or its document still opening), no document loading, no
+Save all, and no action waiting for a document or a catalog record (an action
+that finds one on its way runs again when it is in). Background lookups (a
+panel's rows) do not count.
+
+`settled`: the editor link alone, for three frames in a row: what an action
+started is done (as `idle` says above for the editor), while a build, a RUN or
+the catalog index may go on. The session's first pair build runs for minutes
+after an editor starts; a script that only needs its last action finished
+waits for `settled`.
+
+`ui_click` and `ui_set` answer when the click or the typed text has been
+delivered, not when the action it started has finished: a Copy to new, a
+field set, a Save answer later, on another frame. Follow them with
+`wait until=idle` (or `settled`) before reading what they did:
+
+    -> {"id": 7, "verb": "ui_click", "panel": "Catalog", "label": "Copy to new"}
+    -> {"id": 8, "verb": "wait", "until": "idle", "timeout_ms": 30000}
+    <- {"id": 8, "ok": true, "frames": 92, "ms": 1544, "frame": 4410}
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 120000}
     <- {"id": 2, "ok": true, "frames": 318, "ms": 6371, "frame": 1204}

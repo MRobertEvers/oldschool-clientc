@@ -6416,6 +6416,9 @@ test-web-gl-survive:
 # the web build, node with Playwright (PLAYWRIGHT_DIR) and the session's tools;
 # SKIPPED without them. Port: WEBSESSION_E2E_PORT. Builds a world: slow.
 WEBSESSION_E2E_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),48000)
+# The service's --test-latency-ms: the editor link's messages delayed this much
+# each way (the zero-synchronous-reads check is run at 200).
+WEBSESSION_E2E_LATENCY ?= 0
 .PHONY: test-websession-browser
 test-websession-browser:
 	@if ! command -v node >/dev/null 2>&1; then echo "test-websession-browser: SKIPPED: no node on PATH"; exit 0; fi; \
@@ -6426,6 +6429,7 @@ test-websession-browser:
 	$(MAKE) torirsmaped js5-server torirsserver sscompile torirspack >/dev/null || exit 1; \
 	out=$(abspath $(OBJ_DIR))/websession_e2e; rm -rf $$out; mkdir -p $$out; tok=e2e$$$$; \
 	( cd .. && python3 tools/websession/websession.py --port $(WEBSESSION_E2E_PORT) --token $$tok \
+	  --test-latency-ms $(WEBSESSION_E2E_LATENCY) \
 	  --bin-dir src/$(OBJ_DIR) > $$out/service.log 2>&1 & echo $$! > $$out/service.pid ); sleep 2; \
 	WEBSESSION_URL=http://localhost:$(WEBSESSION_E2E_PORT)/ WEBSESSION_TOKEN=$$tok \
 	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2} \
@@ -9922,6 +9926,21 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 test-agent-game-verbs: all torirsserver torirsserver-scripts torirsserver-servpack
 	cd $(REPO_ROOT) && python3 tools/agent/test_game_verbs.py --exe src/$(TARGET) \
 		--server src/$(OBJ_DIR)/torirsserver
+
+# Agent verbs against a slow editor server (tools/agent/test_verb_waits.py):
+# each verb's effect lands exactly once (History rows, unsaved counts, the
+# files a Save writes, byte for byte), Make copy and Add trigger as the first
+# verb after start, and wait until=settled. The real client, headless (SDL's
+# dummy video driver), on its own content tree (a git worktree of
+# OSRS-Content), every editor-server request delayed VERB_WAITS_DELAY_MS.
+# Slow: the checkout and a few minutes of verbs.
+VERB_WAITS_DELAY_MS ?= 1500
+VERB_WAITS_LOOPS ?= 3
+.PHONY: test-verb-waits
+test-verb-waits: all torirsmaped
+	cd $(REPO_ROOT) && TORIRS_MAPED_BINARY=$(abspath $(OBJ_DIR))/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		python3 tools/agent/test_verb_waits.py --exe src/$(TARGET) --delay-ms $(VERB_WAITS_DELAY_MS) \
+		--loops $(VERB_WAITS_LOOPS)
 
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
