@@ -1030,6 +1030,8 @@ triggers_rebuild(
          * every TRIGGERS_WARM_POLL_MS. */
         if( self->warming && now - self->warming_polled_ms < TRIGGERS_WARM_POLL_MS )
             return;
+        int const was_warming = self->warming;
+
         self->warming_polled_ms = now;
         self->warming = triggers_catalog_warming(ui, &done, &of);
         if( self->warming )
@@ -1039,12 +1041,16 @@ triggers_rebuild(
             self->row_count = 0;
             ToriRSChrome_VListSetCount(ui->chrome, self->list_rows, 0);
             if( of > 0 )
-                snprintf(text, sizeof(text), "reading the catalog (%u of %u KiB): rows follow", done, of);
+                snprintf(text, sizeof(text), "reading the catalog (%u%%): the rows follow when it is done",
+                    (unsigned)((uint64_t)done * 100u / of));
             else
                 snprintf(text, sizeof(text), "reading the catalog: the rows follow when it is done");
             triggers_status(ui, self, text);
             return;
         }
+        /* The rows are here: the waiting line goes with the wait. */
+        if( was_warming )
+            triggers_status(ui, self, "");
     }
     if( self->type_unresolved )
     {
