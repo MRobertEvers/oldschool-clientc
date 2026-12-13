@@ -261,6 +261,72 @@ write_port_file(
     return rename(temporary, path) == 0;
 }
 
+/** A session's tools are the ones beside this server: the game server and
+ *  js5_server in its own folder (a dev build's <obj>_opt/, a package's bin),
+ *  and builds in that object folder (PLATFORM_OBJ_BASE), unless the
+ *  environment names others (TORIRSMAPED_LIVE_*). Without this a session
+ *  looked in build_win64_opt/ whatever the editor was built as. */
+static void
+session_tools_beside_self(void)
+{
+    char own[PATH_MAX];
+    char path[PATH_MAX + 64];
+    char* slash;
+    ssize_t length = -1;
+
+#ifdef _WIN32
+    length = (ssize_t)GetModuleFileNameA(NULL, own, sizeof(own));
+    for( char* c = own; length > 0 && *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+#elif defined(__linux__)
+    length = readlink("/proc/self/exe", own, sizeof(own) - 1);
+#endif
+    if( length <= 0 || length >= (ssize_t)sizeof(own) )
+        return;
+    own[length] = '\0';
+    slash = strrchr(own, '/');
+    if( !slash )
+        return;
+    *slash = '\0';
+    {
+        static const char* const tools[][2] = {
+            { "TORIRSMAPED_LIVE_SERVER_BIN", "torirsserver" },
+            { "TORIRSMAPED_LIVE_JS5_BIN", "js5_server" },
+        };
+        for( size_t i = 0; i < sizeof(tools) / sizeof(tools[0]); i++ )
+        {
+            FILE* probe;
+            if( getenv(tools[i][0]) )
+                continue;
+#ifdef _WIN32
+            snprintf(path, sizeof(path), "%s/%s.exe", own, tools[i][1]);
+#else
+            snprintf(path, sizeof(path), "%s/%s", own, tools[i][1]);
+#endif
+            probe = fopen(path, "rb");
+            if( !probe )
+                continue;
+            fclose(probe);
+            setenv(tools[i][0], path, 1);
+        }
+    }
+    {
+        const char* folder = strrchr(own, '/');
+        size_t n;
+        folder = folder ? folder + 1 : own;
+        n = strlen(folder);
+        if( !getenv("TORIRSMAPED_LIVE_OBJ_BASE") && n > 4 && strcmp(folder + n - 4, "_opt") == 0 && n - 4 < 60 )
+        {
+            char base[64];
+            snprintf(base, sizeof(base), "%.*s", (int)(n - 4), folder);
+            setenv("TORIRSMAPED_LIVE_OBJ_BASE", base, 1);
+        }
+    }
+}
+
 /** A session that cannot open says why where the editor that started it
  *  looks: <port-file>.refused, so it shows the sentence instead of serving
  *  the tree itself (editor_server_child.h). */
@@ -502,6 +568,7 @@ main(
             return 3;
         }
         setenv("TORIRSMAPED_LIVE_DIR", session.dir, 1);
+        session_tools_beside_self();
         snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_GAME]);
         setenv("TORIRSMAPED_LIVE_GAME_PORT", number, 1);
         snprintf(number, sizeof(number), "%d", session.ports[TORIRSMAPED_SESSION_PORT_JS5]);
