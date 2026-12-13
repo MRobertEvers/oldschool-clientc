@@ -323,6 +323,12 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     {
         Editor_Catalog_Register(ui);
         Editor_Inspector_Register(ui);
+        /* The Minimap view: the client's minimap of the loaded window,
+         * following the World view; hidden until View > Minimap. */
+        Editor_Minimap_Register(ui);
+        /* The Tile panel: the collision inspector of the tile under the
+         * pointer or selected; hidden until View > Tile. */
+        Editor_Tile_Register(ui);
         /* Named strips of catalog records (the PALETTES document); it picks
          * through the Catalog, so it comes with it. */
         Editor_CatalogPalette_Register(ui);
@@ -1606,6 +1612,11 @@ Editor_UiApplyPrefs(
     ui->prefs.text_large = prefs->text_large ? 1 : 0;
     ui->prefs.text_smooth = prefs->text_smooth ? 1 : 0;
     ui->prefs.spawn_view = prefs->spawn_view;
+    snprintf(ui->prefs.editor_preset, sizeof(ui->prefs.editor_preset), "%s", prefs->editor_preset);
+    snprintf(ui->prefs.editor_command, sizeof(ui->prefs.editor_command), "%s", prefs->editor_command);
+    /* Open in editor runs the chosen template from now on (Triggers >
+     * External editor); TORIRS_EDITOR_OPEN_CMD still wins. */
+    Editor_HostLocalSetOpenTemplate(prefs->editor_command);
     ui_text_size_follow(ui);
 }
 
@@ -1615,7 +1626,9 @@ int
 Editor_UiModuleNeedsWorld(const char* module)
 {
     assert(module);
-    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0;
+    /* The Minimap view bakes the window's own world (a popped-out minimap
+     * reads the session's view state through the relay). */
+    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0 || strcmp(module, "minimap") == 0;
 }
 
 /** The first VLIST on chrome panel `panel` (the Catalog's rows), or -1. */
@@ -4686,6 +4699,8 @@ Editor_UiTick(struct EditorUi* ui)
 
     assert(ui);
 
+    /* A Save all's answer lands even while the window is hidden. */
+    edp_save_all_tick(ui);
     if( !ui->visible )
         return;
     /* The grid follows the chrome's scale (8 px at 1x, 16 at 2x). */

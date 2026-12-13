@@ -1,0 +1,151 @@
+# The map editor / editor server test table: tools/check_maped.py
+# (`make -C src check-maped`, `check-maped-fast`, `check-maped-slow`).
+#
+#   <target> <tier> [ports] [make arguments]
+#       tier  fast  needs no cache and no world build (the tree is read), and
+#                   takes seconds alone: the tier to run after every edit
+#             full  needs the dat2 cache or the tree's server pack, or takes
+#                   30 s or more alone (test-torirsmaped-daemon: a
+#                   multi-process harness; test-editor-cfg: round-trips every
+#                   config file in the tree)
+#             slow  builds a world (end to end): run on its own, rarely
+#       ports the driver hands it a block of 10 ports (TORIRSMAPED_TEST_PORT,
+#             TORIRSMAPED_VIEWS_TEST_PORT, LIVE_E2E_*_PORT, CHECK_MAPED_PORT_BASE)
+#   then, indented, what each platform (all | linux | windows) should see:
+#       pass              the default
+#       skip              rc 0 and the log says SKIPPED
+#       absent            not run on that platform
+#       fail <pattern>    a FAIL line that must appear (fnmatch: * and ?)
+#       flaky <pattern>   a FAIL line that may appear (alone: pass or these)
+#       log <text>        text the log must contain (a crash, a compile error)
+#   A known failure that changes shape, or passes, is UNEXPECTED: fix the test
+#   or this file in the same change. `check_maped.py --print-expect` prints the
+#   lines for what a run saw.
+#
+# Not rows of their own: test-lanes, test-lanes-host and test-accounts are
+# prerequisites of test-torirsmaped-daemon (lanes.mk, accounts.mk) and run
+# inside that row; test-editor-records-all and test-editor-shop-quest are
+# aggregates of rows below, and test-editor (with test-editor-skip-tree,
+# -skip-cache) is the old aggregate of them all.
+#
+# Left out on purpose: the client, engine and game-server tests of
+# src/makefile (hundreds; not the editor's), and test-pack-revconfig-init (the
+# world-build tooling's python tests: tools/test_content_assets.py fails 12 of
+# 15 on Windows, a portability gap in that tool, not in the editor).
+
+# ---- the script compiler and the game server's debugger ----
+test-ssc fast
+test-ss-vm fast
+test-torirsserver-debug fast
+test-torirsserver-dap fast
+test-torirsserver-revconfig full
+
+# ---- the editor server, its catalog, lanes and daemon ----
+test-builder fast
+test-catalog fast
+test-catalog-finder fast
+test-catalog-perf fast
+test-torirsmaped-daemon full ports
+  # windows: the daemon test itself runs (134 checks); the row reads SKIPPED from its
+  # prerequisite test-accounts, which is still POSIX-only (posix_spawnp, kill, sockets)
+  windows skip
+test-torirsmaped-embed fast
+test-maped-script-check fast
+  windows skip
+test-agent-json fast
+test-editor-views fast ports
+  windows skip
+test-editor-views-web fast
+
+test-editor-host-async fast
+test-editor-links fast
+test-revconfig-new fast
+
+# ---- chrome and editor units ----
+test-chrome-panel-attach fast
+test-chrome-skin-tiers fast
+test-chrome-widgets fast
+test-convex-hull fast
+test-polygon-fill fast
+test-edit-world-shell fast
+test-editor-alloc fast
+test-editor-areas fast
+test-editor-building fast
+test-editor-campath fast
+test-editor-campath-panel fast
+test-editor-catalog-finder fast
+test-editor-cfg full
+test-editor-chords fast
+test-editor-cmd fast
+test-editor-dropdown fast
+test-editor-encounter-panel fast
+test-editor-encounters fast
+test-editor-floornames fast
+test-editor-groups fast
+test-editor-hotkeys fast
+test-editor-if fast
+test-editor-instance fast
+test-editor-instance-ops fast
+test-editor-jm2 fast
+test-editor-npc fast
+test-editor-palette fast
+test-editor-pointer fast
+test-editor-panels fast
+test-editor-panels-accounts fast
+test-editor-panels-palette fast
+test-editor-path fast
+test-editor-picker fast
+test-editor-placement fast
+test-editor-quest fast
+test-editor-recdef fast
+test-editor-records fast
+test-editor-records-panels fast
+test-editor-region fast
+test-editor-region-ops fast
+test-editor-save fast
+test-editor-scenes fast
+test-editor-scenes-ops fast
+test-editor-script fast
+test-editor-shop fast
+test-editor-shop-quest-panels fast
+test-editor-snippets fast
+test-editor-stamps fast
+test-editor-stamps-ops fast
+test-editor-vars fast
+test-editor-workbench fast
+test-editor-workspaces fast
+test-editor-world-gesture fast
+test-editor-worldmap fast
+test-spawn-codec fast
+test-spawn-suppress fast
+test-cp-incremental fast
+check-pt-switch fast
+check-tree-walks fast
+
+test-editor-view-state fast
+test-editor-minimap fast
+test-minimap-edits fast
+test-editor-ghost fast
+test-loc-editor-selection fast
+test-map-editor-app fast
+test-web-script-panel fast
+
+# ---- live editing (lane, panel, world choice) ----
+test-live-editor fast
+  windows skip
+test-live-panel fast
+  windows skip
+test-maped-world fast
+
+# ---- the cache, the server pack ----
+test-edit-world full
+test-editor-derive full
+test-live-reload full
+
+# ---- end to end: a world build each ----
+test-torirsserver-servcache-reload slow
+maped-live-e2e slow ports
+maped-live-e2e-extras slow ports
+maped-live-e2e-revision slow ports
+maped-live-e2e-play slow ports
+maped-live-e2e-accounts slow ports

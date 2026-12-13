@@ -63,6 +63,25 @@ cp_exact_finish(
     const char* out_dir);
 
 /**
+ * The previous build's container of (table, id) when its memo
+ * (CP_Ctx.exact_memo_in) states the group and the bytes in its cache
+ * (CP_Ctx.exact_previous) are the ones it recorded; malloc'd, or NULL.
+ */
+uint8_t*
+cp_exact_previous_container(
+    struct CP_Ctx* ctx,
+    int table,
+    int id,
+    uint32_t* out_size);
+
+/** (table, id) is stored as the previous build's container: the finish takes
+ *  it as re-stated when its statement is the one it was made under. */
+void
+cp_exact_passthrough(
+    int table,
+    int id);
+
+/**
  * `cachepack exact`: compare two caches group by group and table by table.
  * Prints per index identical/differing/missing/extra, every reference table,
  * the master CRCs; returns the number of differences (0 = exact).

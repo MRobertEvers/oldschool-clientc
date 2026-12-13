@@ -15,14 +15,28 @@
  *   2. else the player's saved pick (device option 36), where the lane's
  *      window can be MADE for it (Android -- every other lane starts the
  *      lane default and moves to the pick live, MainRenderer_FollowRequest);
- *   3. else the lane's default: the GPU painter on Android -- OpenGL ES 3
- *      where the device reports ES 3.0, OpenGL ES 2 otherwise -- and Soft3D
- *      on every other lane.
+ *   3. else the lane's default. Owner, 2026-12-13: "the most modern depth
+ *      buffer renderer appropriate for the platform" --
+ *        browser          WebGL 2 z-buffer   (--webgl2-zbuffer)
+ *        macOS, Linux     OpenGL 3 z-buffer  (--opengl3-zbuffer)
+ *        Windows 10/11    Direct3D 9 z-buffer (--d3d9-zbuffer): the lane has
+ *                         no GL; D3D9 is its only GPU API
+ *        Windows XP       Soft3D, unchanged: its D3D9 is the fixed-function
+ *                         pipeline on old hardware, and its profiles pin
+ *                         --soft3d
+ *        Android          the GPU painter (owner, 2026-12-03) -- OpenGL ES 3
+ *                         where the device reports ES 3.0, OpenGL ES 2
+ *                         otherwise; not moved to a depth kind unverified
+ *      and Soft3D for a headless run (SDL's dummy or offscreen driver, or a
+ *      run that asks for the software present's photograph): nothing is
+ *      presented there, and the headless tests and goldens are Soft3D's.
  * The default is not a pick: nothing here writes the store, and "Default" in
  * Client Settings (value 0) keeps meaning "whatever this rule says".
  *
  * A start that fails walks ToriRS_RendererLaunchFallback: ES 3 -> ES 2 ->
- * Soft3D. Nothing here starts, reads or prints anything.
+ * Soft3D, WebGL 2 -> WebGL 1 -> Soft3D (depth to depth), every other GPU
+ * kind -> Soft3D (the default before 2026-12-13).
+ * Nothing here starts, reads or prints anything.
  */
 
 #include "render/torirs_renderer_kind.h"
@@ -32,13 +46,18 @@
 /** The lanes whose defaults differ. */
 enum ToriRS_RendererLane
 {
-    /** macOS / Linux SDL2 and the Windows lanes: Soft3D, the saved pick live. */
+    /** macOS / Linux SDL2: OpenGL 3 z-buffer, the saved pick live. */
     TORIRS_RENDERER_LANE_DESKTOP = 0,
-    /** The browser: Soft3D, the saved pick live; the page passes a flag when
-     *  its device check chose one (src/web/torirs_host.js rendererMemory). */
+    /** The browser: WebGL 2 z-buffer, the saved pick live; the page passes a
+     *  flag when its device check chose one (src/web/torirs_host.js
+     *  rendererMemory). */
     TORIRS_RENDERER_LANE_WEB,
     /** Android: the GPU painter. */
     TORIRS_RENDERER_LANE_ANDROID,
+    /** Windows 10/11 (PLATFORM=win64): Direct3D 9 z-buffer, the saved pick live. */
+    TORIRS_RENDERER_LANE_WINDOWS,
+    /** Windows XP (PLATFORM=win32): Soft3D, the saved pick live. */
+    TORIRS_RENDERER_LANE_WINDOWS_XP,
 };
 
 /** What the launch knows before its window exists. */
@@ -58,6 +77,10 @@ struct ToriRS_RendererLaunchAsk
     /** The device reports OpenGL ES 3.0 or later before any context exists
      *  (Android: ro.opengles.version). Read only on the Android lane. */
     bool gles3_offered;
+    /** Nothing is presented to a person: SDL's dummy or offscreen video
+     *  driver, or TORIRS_PRESENT_BMP (the software present's photograph).
+     *  The default is then Soft3D on every lane but Android. */
+    bool headless;
 };
 
 /** Where the launch's kind came from. */
@@ -86,8 +109,8 @@ ToriRS_RendererLaunchPick(
 
 /**
  * The next renderer to try when `failed` would not start: an OpenGL ES 3 kind
- * goes to OpenGL ES 2 (the depth one to the depth one) when `built` has it,
- * every other GPU kind to Soft3D. Soft3D has no fallback: asking for one is a
+ * goes to OpenGL ES 2 and a WebGL 2 kind to WebGL 1 (the depth one to the
+ * depth one) when `built` has it, every other GPU kind to Soft3D. Soft3D has no fallback: asking for one is a
  * contract violation (it starts on any machine).
  */
 enum ToriRS_RendererKind
@@ -96,5 +119,10 @@ ToriRS_RendererLaunchFallback(enum ToriRS_RendererKind failed, unsigned built);
 /** Is `kind` one of the Soft3D kinds? */
 bool
 ToriRS_RendererKindIsSoftware(enum ToriRS_RendererKind kind);
+
+/** The command-line flag that asks for `kind` ("--d3d9-zbuffer"): the name a
+ *  log line gives a renderer, because it is also how to ask for it again. */
+char const*
+ToriRS_RendererKindFlag(enum ToriRS_RendererKind kind);
 
 #endif

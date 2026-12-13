@@ -71,7 +71,7 @@ test-editor: test-editor-records
 .PHONY: test-maped-script-check
 ifeq ($(OS),Windows_NT)
 test-maped-script-check:
-	@echo "test-maped-script-check: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-maped-script-check: SKIPPED on Windows: the Check tool runs a #!/bin/sh stand-in sscompile (fake_sscompile), and Windows cannot execute a script as a program; run it on Linux or macOS"
 else
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)
@@ -101,9 +101,9 @@ test-editor: test-maped-script-check
 .PHONY: test-editor-records-panels
 test-editor-records-panels:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_records_panels_test editor/test/editor_records_panels_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_records
 	mkdir -p $(OBJ_DIR)/tmp/editor_records
 	./$(OBJ_DIR)/editor_records_panels_test $(abspath $(OBJ_DIR)/tmp/editor_records)

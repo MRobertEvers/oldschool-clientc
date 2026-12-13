@@ -370,6 +370,54 @@ EditorView_SetLevelCap(
     view->level_solo = level_cap >= 0 && solo ? 1 : 0;
 }
 
+void
+EditorView_WriteViewState(struct EditorView* view)
+{
+    struct EditorViewStateLink* link;
+    struct EditorViewState next;
+
+    assert(view);
+    link = &view->editor->view_state;
+    if( !link->initialised )
+        return;
+    next = link->state;
+    /* The seven toolbar rows are the state's low seven bits, one for one. */
+    next.layers = (next.layers & ~(uint32_t)((1u << EDITOR_VIEW_LAYER_COUNT) - 1))
+                  | (view->layers & ((1u << EDITOR_VIEW_LAYER_COUNT) - 1));
+    if( view->level_cap < 0 )
+    {
+        if( next.level_mode != EDITOR_VIEW_LEVEL_AS_IN_GAME )
+            next.level_mode = EDITOR_VIEW_LEVEL_ALL;
+    }
+    else
+    {
+        next.active_level = view->level_cap;
+        next.level_mode = view->level_solo ? EDITOR_VIEW_LEVEL_ACTIVE_ONLY : EDITOR_VIEW_LEVEL_ACTIVE_AND_BELOW;
+    }
+    (void)EditorViewStateLink_Set(link, &next);
+    view->view_state_serial = link->serial;
+}
+
+int
+EditorView_SyncFromViewState(struct EditorView* view)
+{
+    struct EditorViewStateLink const* link;
+    struct EditorViewState const* st;
+
+    assert(view);
+    link = &view->editor->view_state;
+    if( !link->initialised || link->serial == view->view_state_serial )
+        return 0;
+    view->view_state_serial = link->serial;
+    st = &link->state;
+    view->layers = st->layers & ((1u << EDITOR_VIEW_LAYER_COUNT) - 1);
+    if( st->level_mode == EDITOR_VIEW_LEVEL_ALL || st->level_mode == EDITOR_VIEW_LEVEL_AS_IN_GAME )
+        EditorView_SetLevelCap(view, -1, 0);
+    else
+        EditorView_SetLevelCap(view, st->active_level, st->level_mode == EDITOR_VIEW_LEVEL_ACTIVE_ONLY);
+    return 1;
+}
+
 int
 EditorView_LayerShown(
     const struct EditorView* view,
@@ -561,6 +609,9 @@ EditorView_ToolbarBuild(
     for( int i = 0; i < EDITOR_VIEW_LAYER_COUNT; i++ )
         bar->layer_items[i] = ToriRSChrome_Checkbox(
             ui, bar->menu_layers, k_layer_labels[i], (view->layers >> i) & 1u);
+    ToriRSChrome_Separator(ui, bar->menu_layers);
+    bar->item_grouped = ToriRSChrome_Checkbox(ui, bar->menu_layers, "Share with the session", 1);
+    ToriRSChrome_SetTooltip(ui, bar->item_grouped, "Off: this window keeps its own levels and layers");
 
     bar->menu_camera = ToriRSChrome_PanelAdd(ui, TORIRS_CHROME_PANEL_MENU, 88, 48, 0, "Camera");
     for( int i = 0; i < EDITOR_VIEW_PRESET_COUNT; i++ )
@@ -606,6 +657,8 @@ EditorView_ToolbarRefresh(
     }
     for( int i = 0; i < EDITOR_VIEW_LAYER_COUNT; i++ )
         ToriRSChrome_SetChecked(ui, bar->layer_items[i], (view->layers >> i) & 1u);
+    if( view->editor->view_state.initialised )
+        ToriRSChrome_SetChecked(ui, bar->item_grouped, view->editor->view_state.grouped);
     ToriRSChrome_SetChecked(ui, bar->item_broadcast, view->broadcast);
     /* Only connections that are broadcasting can be followed. */
     for( int i = 0; i < EDITOR_VIEW_PEER_MAX; i++ )
@@ -665,6 +718,7 @@ EditorView_ToolbarActivate(
         if( widget == bar->level_items[i] )
         {
             EditorView_SetLevelCap(view, i - 1, ToriRSChrome_Checked(ui, bar->item_solo));
+            EditorView_WriteViewState(view);
             EditorView_ToolbarRefresh(view, ui);
             return EDITOR_VIEW_ACTION_HANDLED;
         }
@@ -672,6 +726,7 @@ EditorView_ToolbarActivate(
     if( widget == bar->item_solo )
     {
         EditorView_SetLevelCap(view, view->level_cap, ToriRSChrome_Checked(ui, bar->item_solo));
+        EditorView_WriteViewState(view);
         EditorView_ToolbarRefresh(view, ui);
         return EDITOR_VIEW_ACTION_HANDLED;
     }
@@ -681,8 +736,17 @@ EditorView_ToolbarActivate(
         {
             EditorView_SetLayer(
                 view, (enum EditorViewLayer)(1u << i), ToriRSChrome_Checked(ui, widget));
+            EditorView_WriteViewState(view);
             return EDITOR_VIEW_ACTION_HANDLED;
         }
+    }
+    if( widget == bar->item_grouped && view->editor->view_state.initialised )
+    {
+        /* Leaving keeps what this window shows; rejoining takes the group's. */
+        EditorViewStateLink_SetGrouped(&view->editor->view_state, ToriRSChrome_Checked(ui, widget));
+        if( EditorView_SyncFromViewState(view) )
+            EditorView_ToolbarRefresh(view, ui);
+        return EDITOR_VIEW_ACTION_HANDLED;
     }
     for( int i = 0; i < EDITOR_VIEW_PRESET_COUNT; i++ )
     {

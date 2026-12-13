@@ -230,11 +230,11 @@ Editor_HostDocPath(
 
 /* ---- where what the editor makes for the server goes ---------------------- */
 
-/** Bytes of a server root, the terminator included ("torirs_extras" is 14).
- *  The document keys of what goes under it are budgeted for it: a builder
- *  subject, a shop key and an instance name are short enough that
- *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits EDITOR_DOC_KEY_MAX. */
-#define EDITOR_HOST_SERVER_ROOT_MAX 16
+/** Bytes of a server root, the terminator included: a world's name of up to
+ *  EDITOR_WORLD_NAME_LEN_MAX characters. EDITOR_DOC_KEY_MAX grows with it, so
+ *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits for a builder
+ *  subject, a shop key or an instance name of its full length. */
+#define EDITOR_HOST_SERVER_ROOT_MAX (EDITOR_WORLD_NAME_LEN_MAX + 1)
 
 /**
  * The folder under server/scripts that what the editor makes for the server
@@ -321,6 +321,39 @@ Editor_HostLocalOpenFolderInEditor(
     const char* folder,
     const char* path,
     int line,
+    char* out_cmdline,
+    size_t out_size);
+
+/**
+ * The user's chosen template (Triggers > External editor, saved in
+ * editor_prefs.ini): used when TORIRS_EDITOR_OPEN_CMD is not set, in place of
+ * the built-in default. NULL or "" forgets it. Copied.
+ */
+void
+Editor_HostLocalSetOpenTemplate(const char* tmpl);
+
+/** Where the template Open in editor runs comes from now: 'e' the
+ *  environment (TORIRS_EDITOR_OPEN_CMD), 'p' the preference, 'd' the
+ *  built-in default; the template itself in `out` (may be NULL). */
+char
+Editor_HostLocalOpenTemplateSource(
+    char* out,
+    size_t out_size);
+
+/**
+ * Editor_HostLocalOpenFolderInEditor at a column (`{col}`, 1-based), and
+ * with `dry_run` the command line only, started by nobody: what the agent
+ * API's dry runs and the Test button report. Under WSL a template that starts
+ * a Windows program (a `.exe`) is handed `path` (and `folder`) resolved
+ * through symlinks and converted by `wslpath -w` (editor_open_cmd.h).
+ */
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
     char* out_cmdline,
     size_t out_size);
 
@@ -549,6 +582,34 @@ Editor_HostMapEdReadOnlyReason(const struct EditorHost* host);
 /** The Client (session group) this connection was granted or joined. */
 uint32_t
 Editor_HostMapEdClientId(const struct EditorHost* host);
+
+/** The world a server serves, as it said in FACT_WORLD (torirs_maped.h).
+ *  `kind` takes editor_alloc.h's enum Editor_AllocWorldKind values (TREE,
+ *  OWN, FROZEN, UNMADE). */
+struct EditorHost_World
+{
+    int kind;
+    /** The served world's own folder name ("torirs"); "" for the tree and
+     *  for a labelled revision without a folder (osrs243). */
+    char world[64];
+    /** The pack revconfig's name ("torirs", "osrs243"); "" for the tree. */
+    char label[64];
+    /** The tree's revision (its meta.ini): "osrs243". */
+    char tree_rev[64];
+    /** The server's content folder as the server sees it: a path on the
+     *  server's machine, never opened here. */
+    char content_root[1024];
+    /** The sentence the server printed at start. */
+    char line[1400];
+};
+
+/** 1 with `out` filled when the server said which world it serves (a server
+ *  with TORIRSMAPED_CAP_WORLD answers it before the connection is ready); 0
+ *  for an older server, which says nothing of its world. */
+int
+Editor_HostMapEdWorld(
+    const struct EditorHost* host,
+    struct EditorHost_World* out);
 
 /**
  * Open a square in the AUTHORITATIVE document and receive its current text —
@@ -1118,5 +1179,191 @@ int
 Editor_HostMapEdDrainFacts(
     struct EditorHost* host,
     const struct EditorHostMapEdFacts* sink);
+
+/* ---- requests that do not wait ------------------------------------------
+ *
+ * The window never waits on its editor server (design: "Processes and
+ * channels", every request asynchronous). A request begun here is sent at
+ * once and answers a TICKET; its answer is filled in later by the per-frame
+ * pump -- Editor_HostMapEdDrainFacts, or Editor_HostMapEdPump where no sink
+ * is wanted -- and the caller POLLS its ticket from its own frame code.
+ *
+ * Polling, not callbacks: the pump runs no caller code, so nothing can
+ * re-enter it while it walks the bytes it read, and every poller is at a
+ * point where it may ask again. Beginning a request only queues bytes, so it
+ * is legal anywhere, a fact handler included; WAITING (the synchronous calls
+ * above) is not legal inside the drain and aborts there.
+ *
+ * The wire is unchanged: the server answers one connection's requests in the
+ * order it read them, one frame each, so the oldest request still waiting
+ * owns the next answer. A request that times out keeps its place until its
+ * late answer arrives and is thrown away. When the link fails, every request
+ * in flight completes FAILED at once. Releasing a ticket whose answer has not
+ * come lets it go (the answer is discarded); polling or releasing a ticket
+ * that was released, or never begun, asserts.
+ *
+ * The synchronous calls above are a shim over the same queue: each wait that
+ * holds the window longer than TORIRS_MAPED_BLOCK_WARN_MS (default 50; 0 off)
+ * prints "editor: maped <REQUEST> blocked the window for N ms" to the log.
+ */
+
+enum EditorHost_RequestState
+{
+    EDITOR_HOST_REQUEST_PENDING = 0,
+    /** The answer is in: Editor_HostMapEdRequestPoll hands out its body. */
+    EDITOR_HOST_REQUEST_DONE,
+    /** The link failed before the answer came. */
+    EDITOR_HOST_REQUEST_FAILED,
+    /** No answer within the request's timeout. */
+    EDITOR_HOST_REQUEST_TIMED_OUT,
+};
+
+/** Also hand each "blocked the window" line to `report` (the editor's Output
+ *  console); NULL stops. Process-wide: one editor window per process. */
+void
+Editor_HostMapEdSetBlockReport(
+    void (*report)(void* ctx, const char* line),
+    void* ctx);
+
+/** The protocol name of a request type ("SAVE_ALL"), for log lines. */
+const char*
+Editor_HostMapEdRequestName(uint32_t request);
+
+/**
+ * Send `request` (a TORIRSMAPED_REQ_* that has an answer frame) and return
+ * its ticket, or 0 when the link refused the bytes (a dead link). `timeout_ms`
+ * <= 0 is the default minute.
+ */
+uint32_t
+Editor_HostMapEdRequestBegin(
+    struct EditorHost* host,
+    uint32_t request,
+    const uint8_t* payload,
+    uint32_t length,
+    int timeout_ms);
+
+/** Where `ticket` stands. DONE hands out the answer frame's body (valid until
+ *  the ticket is released); the other states hand out NULL. Never waits. */
+enum EditorHost_RequestState
+Editor_HostMapEdRequestPoll(
+    struct EditorHost* host,
+    uint32_t ticket,
+    const uint8_t** out_body,
+    uint32_t* out_length);
+
+/** Let `ticket` go, answered or not. */
+void
+Editor_HostMapEdRequestRelease(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/** Read what the wire holds, without waiting, and complete the requests it
+ *  answers; broadcasts are kept for the next Editor_HostMapEdDrainFacts.
+ *  Returns how many requests completed. */
+int
+Editor_HostMapEdPump(struct EditorHost* host);
+
+/** Requests begun and not yet answered, failed or timed out. */
+int
+Editor_HostMapEdRequestsInFlight(const struct EditorHost* host);
+
+/**
+ * Take a FACT_STATUS answer (SAVE, SAVE_ALL, CMD, ...): 0 while it is
+ * pending; 1 when it is done, with `*out_status` (IO_ERROR for a failed link
+ * or a timeout) and `*out_extra` (optional: the status frame's count, the
+ * number of documents a save wrote) -- the ticket is then released. Ticket 0
+ * (a request the link refused) takes at once as IO_ERROR.
+ */
+int
+Editor_HostMapEdStatusTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    uint32_t* out_extra);
+
+/** SAVE_ALL / SAVE, begun: take with Editor_HostMapEdStatusTake. The count
+ *  is what Editor_HostMapEdSaveAll / Editor_HostMapEdSave return. */
+uint32_t
+Editor_HostMapEdSaveAllBegin(struct EditorHost* host);
+
+uint32_t
+Editor_HostMapEdSaveBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** DOC_OPEN, begun; Take answers as Editor_HostMapEdDocOpen does, 0 while
+ *  pending. */
+uint32_t
+Editor_HostMapEdDocOpenBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
+int
+Editor_HostMapEdDocOpenTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_DocText* out_text);
+
+/** CATALOG_QUERY, begun (the server must have TORIRSMAPED_CAP_CATALOG);
+ *  Take answers as Editor_HostMapEdCatalogQuery does, 0 while pending. */
+uint32_t
+Editor_HostMapEdCatalogQueryBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size);
+
+int
+Editor_HostMapEdCatalogQueryTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogPage* out_page);
+
+/** STROKE without waiting for its answer (which only ever says OK): the
+ *  editor's stroke brackets. 0 when the link refused it. */
+int
+Editor_HostMapEdStrokeSend(
+    struct EditorHost* host,
+    int begin);
+
+/** CATALOG_SQUARES, begun (the server must have TORIRSMAPED_CAP_CATALOG);
+ *  Take answers as Editor_HostMapEdCatalogSquaresFlags does, 0 while
+ *  pending. */
+uint32_t
+Editor_HostMapEdCatalogSquaresBegin(
+    struct EditorHost* host,
+    uint32_t flags);
+
+int
+Editor_HostMapEdCatalogSquaresTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogSquares* out_atlas);
+
+/**
+ * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the
+ * socket is connected and HELLO sent, and the host is usable for nothing but
+ * Editor_HostMapEdConnectPoll until that answers 1. 0 when nothing listens on
+ * the port. Not on the web (its link is the io_server proxy).
+ */
+int
+Editor_HostOpenMapEdTcpBegin(
+    struct EditorHost* host,
+    int port,
+    int role,
+    uint32_t join_group);
+
+/** 1 once HELLO is answered (the host is then an ordinary MapEd host), 0
+ *  while it is not, -1 when the server refused, went away or never answered
+ *  (close the host). Never waits. */
+int
+Editor_HostMapEdConnectPoll(struct EditorHost* host);
 
 #endif

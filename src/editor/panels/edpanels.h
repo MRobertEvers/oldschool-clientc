@@ -1470,6 +1470,153 @@ struct Builder_SscResult;
 void
 Editor_Triggers_Register(struct EditorUi* ui);
 
+/* ---- links: jump to definition (the Triggers panel; torirs_maped_links.h) ----
+ *
+ * From the selection (or a named entity, or a tile) to its handler, config
+ * entry or spawn row in the user's editor, What is here at a tile, Add
+ * trigger where the world's rules put it, and Make this world's copy of an
+ * official script. The hotkeys (Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S,
+ * Ctrl+Alt+T, Ctrl+Shift+Q), the panel's buttons and the agent API's link
+ * verbs all come through Editor_Links_Start.
+ *
+ * The lookups read the content tree, so the EDITOR SERVER runs them
+ * (REQ_LINKS, torirs_maped_links.h "over the wire"): Start sends the
+ * question and returns; the Triggers panel's tick takes the answer when it
+ * comes (its Links list says "asking the server..." meanwhile) and does the
+ * rest -- the opening, the writing. A request made from the selection is
+ * dropped when the selection changed before its answer came.
+ */
+#include "torirsmaped/torirs_maped_links.h"
+
+enum Editor_LinksAction
+{
+    /** The handler rows, nothing opened (the agent's `links`). */
+    EDITOR_LINKS_LIST = 0,
+    EDITOR_LINKS_OPEN_TRIGGER,
+    EDITOR_LINKS_ADD_TRIGGER,
+    EDITOR_LINKS_OPEN_CONFIG,
+    EDITOR_LINKS_OPEN_SPAWN,
+    EDITOR_LINKS_WHAT_IS_HERE,
+    EDITOR_LINKS_OPEN_QUEST,
+    EDITOR_LINKS_MAKE_COPY,
+};
+
+struct Editor_LinksRequest
+{
+    enum Editor_LinksAction action;
+    /** "npc", "loc", "obj", "com"; the record name; its category ("" none). */
+    char type[8];
+    char name[TORIRSMAPED_LINKS_NAME_MAX];
+    char category[TORIRSMAPED_LINKS_NAME_MAX];
+    /** A tile (What is here; the spawn row on it first). */
+    int x;
+    int z;
+    int level;
+    int has_tile;
+    /** Add trigger's trigger ("" the type's first op), feature and quest;
+     *  Make copy's official file ("" the effective official handler's). */
+    const char* trigger;
+    const char* feature;
+    const char* quest;
+    const char* file;
+    /** Report what would happen and the command line; start and write
+     *  nothing. */
+    int dry_run;
+    /** Make copy: also restate the arrow in the world that lists this
+     *  world's folder. */
+    int restate;
+    /** Open this row of several (-1: one opens, several are a picker). */
+    int row;
+};
+
+struct Editor_LinksResult
+{
+    int ok;
+    char status[768];
+    char world[64];
+    /** The rows found: the panel's, valid until the next run. */
+    int count;
+    const struct ToriRSMapEdLink* rows;
+    /** The command line that was (or with dry_run would be) started. */
+    char command[2048];
+    char target[TORIRSMAPED_LINKS_PATH_MAX];
+    int target_line;
+    int rule;
+    struct ToriRSMapEdAddPlan plan;
+    struct ToriRSMapEdCopyPlan copy;
+    /** Editor_Links_Start: 1 while the server is still to answer (take the
+     *  result with Editor_Links_Take and `serial`). */
+    int pending;
+    uint32_t serial;
+};
+
+/** The selection as a request: the Record panel's record, else the selected
+ *  loc, else the Spawns panel's npc / obj, else the catalog's pick; its tile
+ *  (a loc's, the selected tile, else the hovered one). 0 with `why` when
+ *  nothing is selected. */
+int
+Editor_Links_FromSelection(
+    struct EditorUi* ui,
+    struct Editor_LinksRequest* req,
+    char* why,
+    size_t why_size);
+
+/** The record's category (the catalog's merged record), "" when none. */
+void
+Editor_Links_Category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size);
+
+/** Do `req`: ask the editor server, and finish when it answers. 1 when it is
+ *  done already (a refusal, Open quest) with `out` filled -- `out->ok` says
+ *  whether it did (or with dry_run would) do what was asked, `out->status`
+ *  what in one sentence; 0 when it is asked (`out->pending`, `out->serial`,
+ *  the status "asking the server..."). `from_selection`: the request was
+ *  made from the selection, and its answer is dropped when the selection
+ *  changed meanwhile. One request at a time: a new one drops the last. */
+int
+Editor_Links_Start(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req,
+    int from_selection,
+    struct Editor_LinksResult* out);
+
+/** The result of Start's request `serial`: 0 while it is asked; 1 with `out`
+ *  filled when it finished; -1 when it was dropped (the selection changed,
+ *  a newer request took its place), with the reason in `out->status`. */
+int
+Editor_Links_Take(
+    struct EditorUi* ui,
+    uint32_t serial,
+    struct Editor_LinksResult* out);
+
+/** A link hotkey on the selection; the status bar says what it did. */
+int
+Editor_Links_Hotkey(
+    struct EditorUi* ui,
+    enum Editor_LinksAction action);
+
+/** Choose the external editor: preset `preset` (Editor_OpenPresets' id;
+ *  "custom" or NULL with `command`), saved in editor_prefs.ini. 0 for an
+ *  unknown preset or a command that does not fit. */
+int
+Editor_Links_SetEditor(
+    struct EditorUi* ui,
+    const char* preset,
+    const char* command);
+
+/** Test: the content tree's README.md at line 1 in the external editor;
+ *  the command line in `out_command`. */
+int
+Editor_Links_TestEditor(
+    struct EditorUi* ui,
+    int dry_run,
+    char* out_command,
+    size_t out_size);
+
 /** Where the files are: the content root (Open in editor's absolute paths,
  *  Refresh's disk reads) and, for Check, sscompile and a work dir outside
  *  the tree (NULL: whatever TORIRS_BUILDER_* set up at registration stays).
@@ -2663,5 +2810,228 @@ int
 Editor_CamPath_Widgets(
     struct EditorUi* ui,
     struct Editor_CamPathWidgets* out);
+
+/* ---- the Minimap view (edpanel_minimap.c, editor/editor_minimap.h) ------- */
+
+/** The client's minimap of the loaded window, following the World view,
+ *  with its edits. App-bound (minimap_blocks). "minimap" */
+void
+Editor_Minimap_Register(struct EditorUi* ui);
+
+#define EDITOR_MINIMAP_INFO_ICONS 64
+#define EDITOR_MINIMAP_INFO_SQUARES 16
+
+/** The panel as data, for the agent's `minimap`. */
+struct Editor_MinimapInfo
+{
+    int open;
+    int tool;
+    int zoom;
+    double center_x;
+    double center_z;
+    int well_w;
+    int well_h;
+    /** The tiles the well shows, inclusive. */
+    int visible_x0;
+    int visible_z0;
+    int visible_x1;
+    int visible_z1;
+    int base_x;
+    int base_z;
+    int size;
+    int block_count;
+    int icon_count;
+    int icons_missing;
+    /** x, z, level, loc, mapelement of the first icons. */
+    int icons[EDITOR_MINIMAP_INFO_ICONS][5];
+    int icon_loc;
+    int edited_count;
+    int edited[EDITOR_MINIMAP_INFO_SQUARES][2];
+    int labelled;
+    int draw_us;
+    char reach[240];
+};
+
+/** 0 when this window has no Minimap view. */
+int
+Editor_Minimap_Describe(
+    struct EditorUi* ui,
+    struct Editor_MinimapInfo* out);
+
+/** What a press at absolute (x, z) does with the armed tool (Look leads the
+ *  World camera there). `dry_run` states the edit without applying it. The
+ *  return is the edit's count, 0 for nothing done, -1 refused; `message`
+ *  says which. */
+int
+Editor_Minimap_ClickTile(
+    struct EditorUi* ui,
+    int x,
+    int z,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Paint the Palette's floor picks on `count` absolute tiles (x, z pairs) at
+ *  the active level, one undo step. */
+int
+Editor_Minimap_Paint(
+    struct EditorUi* ui,
+    const int* tiles_xz,
+    int count,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Place marker loc `loc_id` (-1: the chosen one) as a map icon at (x, z). */
+int
+Editor_Minimap_PlaceIcon(
+    struct EditorUi* ui,
+    int loc_id,
+    int x,
+    int z,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** The floor at (x, z) and what recolouring it reaches (the count of tiles
+ *  in the loaded window); not `dry_run`: write the minimap colour `rgb`
+ *  (0xRRGGBB; -1 the panel's "minimap colour" field) as the underlay's
+ *  colour= or the overlay's blendcolour= in the world's copy of the record,
+ *  one undo step. The tile count, or -1 refused. */
+int
+Editor_Minimap_Recolour(
+    struct EditorUi* ui,
+    int x,
+    int z,
+    int rgb,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** Scenery symbol: mapscene= of loc type `loc_id` (-1: the selected loc's)
+ *  to `mapscene` (-1: none, "default"), the world's copy of the loc record,
+ *  one undo step. The placements in the loaded window, or -1 refused. */
+int
+Editor_Minimap_SetMapscene(
+    struct EditorUi* ui,
+    int loc_id,
+    int mapscene,
+    int dry_run,
+    char* message,
+    size_t message_size);
+
+/** New icon type: Copy to new of marker loc `from_loc` (-1: the chosen one)
+ *  as `new_name`, its mapfunction= `element` (-1: the marker's own), which
+ *  must be an existing mapelement (a new one cannot be made). 1 made, -1
+ *  refused. */
+int
+Editor_Minimap_NewIconType(
+    struct EditorUi* ui,
+    int from_loc,
+    const char* new_name,
+    int element,
+    char* message,
+    size_t message_size);
+
+#define EDITOR_MINIMAP_CHOICE_ROWS 32
+
+/** The icon chooser as data (the agent's `minimap_icons`). */
+struct Editor_MinimapChoice
+{
+    /** Marker loc types the catalog answered; queries still out. */
+    int total;
+    int pending;
+    /** Those matching the find text, and the first rows of them. */
+    int matched;
+    int row_count;
+    struct
+    {
+        int loc_id;
+        int element;
+        char name[48];
+    } rows[EDITOR_MINIMAP_CHOICE_ROWS];
+    /** The loc picked (and armed for Place icon), -1 none. */
+    int picked;
+};
+
+/** The icon chooser: `find` (NULL keeps it) filters it; `index` >= 0 picks
+ *  that matching row as the marker Place icon places and arms the tool. */
+int
+Editor_Minimap_ChooseIcon(
+    struct EditorUi* ui,
+    const char* find,
+    int index,
+    struct Editor_MinimapChoice* out);
+
+/** Arm a tool (enum EditorMinimapTool); 0 without the panel. */
+/** Press a toolbar button by name: follow, fit, centre, zoom_out, zoom_in,
+ *  overlays (the drawn strip's own buttons, for the agent). 0 for no such
+ *  button or no panel. */
+int
+Editor_Minimap_Toolbar(
+    struct EditorUi* ui,
+    const char* button);
+
+int
+Editor_Minimap_SetTool(
+    struct EditorUi* ui,
+    int tool);
+
+/** Follow on (1), off (0) or toggled (-1), through the view state. */
+int
+Editor_Minimap_SetFollow(
+    struct EditorUi* ui,
+    int follow);
+
+/** Zoom (> 0) and/or centre on an absolute tile. */
+int
+Editor_Minimap_SetView(
+    struct EditorUi* ui,
+    int zoom,
+    int has_center,
+    int center_x,
+    int center_z);
+
+/** HOOK for world map regeneration (a later package): square (map_x,
+ *  map_z)'s world map was rebuilt, so its "not on world map" mark clears. */
+void
+Editor_Minimap_WorldMapRegenerated(
+    struct EditorUi* ui,
+    int map_x,
+    int map_z);
+
+/* ---- the Tile panel (edpanel_tile.c) -------------------------------------- */
+
+/** "Why is this tile blocked" for the selected tile, else the one under the
+ *  World view's pointer: levels, flags, contributing locs and the actions on
+ *  them. App-bound (tile_inspect, tile_action). "tile" */
+void
+Editor_Tile_Register(struct EditorUi* ui);
+
+/** The Tile panel's buttons, in Editor_Tile_Act's numbering (the first three
+ *  are the App's inspector actions). */
+enum
+{
+    EDITOR_TILE_ACT_TOGGLE_BLOCK = 0,
+    EDITOR_TILE_ACT_SELECT_LOC = 1,
+    EDITOR_TILE_ACT_OPEN_RECORD = 2,
+    EDITOR_TILE_ACT_OPEN_CONFIG = 3,
+};
+
+/** Run one button on the tile the panel shows (the loc picked by
+ *  Editor_Tile_Pick for the loc buttons). 1 done; `message` says what
+ *  happened either way. */
+int
+Editor_Tile_Act(
+    struct EditorUi* ui,
+    int action,
+    char* message,
+    size_t message_size);
+
+/** Pick contributor `index` of the shown tile for the loc buttons. */
+int
+Editor_Tile_Pick(
+    struct EditorUi* ui,
+    int index);
 
 #endif

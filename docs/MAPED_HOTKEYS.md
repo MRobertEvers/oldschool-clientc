@@ -347,6 +347,28 @@ the Preview orbits under a drag and zooms on a pinch. While the last input
 was a finger the status bar's hint strip says the gestures instead of the
 mouse words: "[tap] tile", "[2 fingers] pan", "[pinch] zoom", "[hold] menu".
 
+**One pointer convention for every view** (2026-12-13; editor/editor_pointer.h).
+The middle button moves the view it was pressed on and keeps it until the
+release, wherever the pointer goes, with the move cursor showing; it never
+clicks, selects or places. The wheel zooms, a notch away from you closer, on
+every view that zooms (the World, the Preview, the Minimap, the square
+picker, the NPC Movement map: the 2D wells zoomed OUT on a notch away until
+this date). Ctrl+wheel and a pinch zoom too.
+
+| View | Middle-drag | Shift+middle-drag | Wheel / pinch | Two-finger scroll | Double middle-click |
+|---|---|---|---|---|---|
+| Preview (a 3D model) | orbit: across = turn, up/down = tilt, stopping short of straight down or up | slide the model across the well | zoom toward the model | orbit | frame the model again (Reset view) |
+| Minimap, Squares picker (2D maps) | pan | -- | zoom about the pointer | pan | -- |
+| World (default scheme) | orbit | -- | dolly | fly | -- |
+
+A two-finger scroll orbits or pans only when the platform says a trackpad sent
+it: on Windows SDL calls a scroll in fractions of a notch a trackpad, on the
+web a pixel scroll that is not whole 120ths, on a Mac AppKit's precise deltas.
+A mouse wheel that sends whole notches always zooms. A precision touchpad's
+pinch reaches Windows and the browser as Ctrl+wheel, a Mac's as magnify; both
+zoom. The left button over the Preview still focuses it for WASD (orbit) and
+E / F (zoom).
+
 ### Picker
 | Action | Chord | Ctx |
 |---|---|---|
@@ -405,15 +427,104 @@ own keys, not the table's).
 | Workspace: Playtest (RUN, live, accounts) | Ctrl+4 | G |
 | Command palette (actions, panels, squares, records, accounts) | Ctrl+K, Alt+Space (Option+Space on a Mac) | G |
 | Go to tile... (the palette prefilled with coordinates) | Ctrl+Shift+G | G |
-| World layer Locs on/off (reserved) | Alt+L | G |
-| World layer NPCs on/off (reserved) | Alt+N | G |
-| World layer Objs on/off (reserved) | Alt+O | G |
-| World layer Collision on/off (reserved) | Alt+C | G |
+| World layer Locs on/off (every view of the session) | Alt+L | G |
+| World layer NPCs on/off (every view of the session) | Alt+N | G |
+| World layer Objs on/off (every view of the session) | Alt+O | G |
+| Collision layers, legend and why-blocked readout on/off | Alt+C | G |
 | The ground tile grid and the open squares' borders: automatic, on, off | Alt+G | G |
 
-The five layer toggles are the World HUD's (design section 4), which this
-tree does not have yet: the chords are claimed so nothing else takes them,
-and pressing one says so in the status bar.
+The layer toggles write the shared view state (src/editor/editor_view_state.h):
+every view of the session shows or hides the same layers (a viewer window can
+leave the group: View layers > Share view with the session). Alt+C shows the
+collision layers picked below, their legend and the "why is this tile blocked"
+readout for the selected tile, else the tile under the pointer.
+
+View layers (unbound by default; bind them in the Hotkeys panel):
+
+| Action | Chord | Context |
+| --- | --- | --- |
+| World layer Terrain on/off (still pickable when hidden) | | G |
+| 8x8-tile chunk (zone) lines round the focus on/off | | G |
+| Collision layer: walls that block walking | | G |
+| Collision layer: solid locs that block walking | | G |
+| Collision layer: blocked floor (Block, floor decor) | | G |
+| Collision layer: walls that block projectiles | | G |
+| Collision layer: locs that block projectiles | | G |
+| Collision layer: line of sight (the projectile bits) | | G |
+| Collision layer: map Block, link below, no roof, vis below | | G |
+| Draw every level | | G |
+| Draw the active level alone | | G |
+| Draw the active level and those under it | | G |
+| The game's roof rule from the focus tile | | G |
+| Draw roofs | | G |
+| Hide everything above the active level | | G |
+| Hide roofs as the game does from the focus tile | | G |
+| This window's levels and layers follow the session's (on/off) | | G |
+| The inspected tile's Block setting on/off (an undoable edit) | | G |
+| Select the first loc that blocks the inspected tile | | G |
+| Open the first blocking loc's record in the Record panel | | G |
+
+Minimap (unbound by default): the Minimap view (View > Minimap; design doc
+"The minimap view", src/editor/editor_minimap.h). Follow is the shared view
+state's, so every window's minimap follows or leads together.
+
+| Action | Chord | Context |
+| --- | --- | --- |
+| The Minimap view: the client's minimap following the World view | | G |
+| The minimap scrolls with the World camera (on), or looks elsewhere (off) | | G |
+| A minimap click or drag moves the World camera's focus | | G |
+| A minimap click or drag paints the Palette's floor picks | | G |
+| A minimap click places the chosen map icon's marker loc | | G |
+| A minimap click reads a floor and what recolouring it reaches | | G |
+
+Minimap pointer: what the pointer does over the Minimap view's map (the
+well). One convention, the World view's: the middle button and two fingers
+move the map, the wheel and a pinch scale it, the left button keeps its
+tool's meaning. The map is drawn at whole scales of the client's own 4 px a
+tile (1x .. 8x), nearest-neighbour, so a 1-px wall line stays one line.
+
+| Input | Does |
+| --- | --- |
+| Left click / drag | The armed tool: Look moves the World camera's focus there (with Follow off a Look drag pans); Paint floor paints; Place icon places; Recolour floor reads the floor |
+| Middle-button drag | Pans (always). Panning turns Follow off; the status row says "panned: Follow off" until Follow is ticked again or Centre is pressed |
+| Mouse wheel | Zooms one whole scale about the pointer (the tile under it stays put) |
+| Ctrl+wheel, touchpad pinch | Zooms about the pointer, a scale per 1.25x of pinch (a Windows precision touchpad's pinch arrives as Ctrl+wheel) |
+| Touchpad two-finger scroll | Pans, both axes, by the exact deltas (a part pixel carried to the next event); turns Follow off like a middle drag |
+| Toolbar: Follow | Follow the World view on / off |
+| Toolbar: Fit | The largest whole scale that holds the loaded window, centred (1x on the focus when even 1x is larger than the panel) |
+| Toolbar: Centre | Back to the World camera's focus, Follow on |
+| Toolbar: - / + | One whole scale out / in about the centre (the scale between them) |
+| Toolbar: Overlays | Opens the overlay rows (footprint, collision, chunk grid, square borders, badges) |
+| Toolbar: Look / Paint / Icon / Recolour | The tool; its own fields show under the map only while it is armed |
+
+A wheel is told from a touchpad by its deltas (src/platform: WM_MOUSEWHEEL
+in whole notches of 120 is a wheel, fractions are a touchpad; SDL's precise
+deltas the same), and the chrome delivers them as GRAPH_WHEEL and
+GRAPH_SCROLL. A touchpad that sends whole notches is read as a wheel: its
+two-finger scroll then zooms. Right-click is the context menu's, not a
+pan. The cursor does not change while panning (the chrome has no per-well
+cursor).
+
+Tile (unbound by default): the Tile inspector panel (View > Tile inspector;
+design doc "Changing collision", src/editor/panels/edpanel_tile.c): the
+selected tile, else the one under the World view's pointer, with its levels,
+collision word, map flags, unexplained bits and contributing locs, and Toggle
+block flag, Select this loc, Open this loc's record and Open config.
+
+| Action | Chord | Context |
+| --- | --- | --- |
+| The Tile panel: why the tile under the pointer is blocked, and its locs | | G |
+
+The View menu lists, after the panels, every "View layers" row above that
+has no chord of its own (the level and roof modes, each layer and collision
+layer) and Minimap's Follow, each with its chord and "on" when it is. The
+World view's right-click menu carries the link actions for the selection:
+on the SELECTED loc (click it first), on a tile, and on a previewed npc or
+obj spawn -- Open trigger, Add trigger, Open config (not a tile), Open spawn
+row (npc / obj), What is here (tile) and Debug this (needs the debugger
+link: it says so and sends nothing). Each row selects its subject, then runs
+the Links action its chord above runs.
+
 
 **Workspaces** (design section 3): four named layouts, switched with Ctrl+1 to
 Ctrl+4, the chips at the right end of the menu bar, or the command palette.
@@ -511,6 +622,27 @@ shared with the other windows of the Client; a window popped out reads the
 same file when it opens. On the web, F11 and F12 may be taken by the
 browser; rebind them there.
 
+### Links
+| Action | Chord | Ctx |
+|---|---|---|
+| Open the selection's trigger in your editor (several: a picker) | Ctrl+Alt+E | G |
+| Add a trigger for the selection where the world's rules put it | Ctrl+Shift+E | G |
+| Open the selection's config entry in your editor | Alt+D | G |
+| Open the .spawn row that places the selection | Alt+S | G |
+| List what is bound to the tile, its chunk and its square | Ctrl+Alt+T | G |
+| Open the active quest's script in your editor | Ctrl+Shift+Q | G |
+
+From the selection (the Record panel's record, a selected loc, the Spawns
+panel's npc or obj, the catalog's pick; a tile for What is here) to its
+script in your own editor (Triggers > External editor picks which). Only the
+files the open world compiles are searched (its `pack/<world>/scripts.sources`),
+and handlers are ranked as the engine resolves them: `[trigger,name]`, then
+`[trigger,_category]`, then `[trigger,_]`. Several rows fill the Triggers
+panel's Links list, effective first; Enter on a row opens it. Add trigger
+says where it will write before it writes. What is here cannot find
+coordinates computed at run time (movecoord, inzone boxes). The same actions
+are the Triggers panel's buttons and the agent API's link verbs.
+
 ## The Hotkeys panel (F1)
 
 A list of every action: its name, its group and context (dimmed), chord 1 and
@@ -557,7 +689,11 @@ tables (the Hotkeys panel calls them by the name after the id):
 - **Graph**: `graph.auto_layout` Auto-layout the graph, `graph.new_node` New node
 - **Camera path**: `campath.add_keyframe` Add keyframe, `campath.update_keyframe` Update keyframe, `campath.goto_keyframe` Go to keyframe, `campath.preview` Preview / Stop, `campath.copy_script` Copy script, `campath.delete_keyframe` Delete keyframe, `campath.move_up` Move keyframe up, `campath.move_down` Move keyframe down, `campath.send_to_play` Send to play client
 - **NPC editor**: `npc.add_waypoint` Add waypoint (tool on / off), `npc.move_waypoint` Move waypoint (tool on / off), `npc.play_route` Play route / Stop, `npc.fix_legs` Fix stuck legs
-- **View**: `view.hotkeys` Hotkeys panel, `view.terrain` Terrain, `view.palette` Palette, `view.squares` Squares, `view.locs` Locs, `view.spawns` Spawns, `view.spawn_preview` Show spawns in the world (toggle), `view.inspector` Inspector, `view.catalog` Catalog, `view.preview` Preview, `view.gallery` Gallery, `view.catalog_palette` Catalog palette, `view.console` Console (Output), `view.history` History, `view.areas` Areas, `view.world` World, `view.toolrail` Tools (rail), `view.rect` Rectangle panel, `view.building` Building panel, `view.stamps` Stamps panel, `view.squaremap` Square map, `view.record` Record, `view.locbuilder` Loc builder, `view.npcbuilder` NPC editor, `view.shelleditor` Shell editor, `view.live` Live, `view.accounts` Accounts, `view.triggers` Triggers, `view.scenes` Scenes, `view.encounter` Encounters, `view.campath` Camera path, `view.shop` Shop builder, `view.quest` Quest board, `view.problems` Problems, `view.hide_panels` Hide / show panels, `view.reset_layout` Reset layout, `view.snap` Snap to grid, `view.compact` Compact panels, `view.snap_hold` Snap while dragging (hold), `view.popout` Pop out panel, `view.close_panel` Close panel, `view.scale_auto` Chrome scale Auto, `view.scale_100` Chrome scale 100 %, `view.scale_125` Chrome scale 125 %, `view.scale_150` Chrome scale 150 %, `view.scale_175` Chrome scale 175 %, `view.scale_200` Chrome scale 200 %, `view.scale_250` Chrome scale 250 %, `view.scale_300` Chrome scale 300 %, `view.text_normal` Text size Normal, `view.text_large` Text size Large, `view.text_bitmap` Text rendering bitmap, `view.text_smooth` Text rendering smooth, `view.workspace_build` Workspace Build, `view.workspace_terrain` Workspace Terrain, `view.workspace_script` Workspace Script, `view.workspace_playtest` Workspace Playtest, `view.command_palette` Command palette, `view.goto_tile` Go to tile..., `view.layer_locs` Layer Locs (reserved), `view.layer_npcs` Layer NPCs (reserved), `view.layer_objs` Layer Objs (reserved), `view.layer_collision` Layer Collision (reserved), `view.layer_grid` Tile grid (auto / on / off)
+- **Links**: `link.open_trigger` Open trigger, `link.add_trigger` Add trigger, `link.open_config` Open config, `link.open_spawn` Open spawn row, `link.what_is_here` What is here, `link.open_quest` Open quest
+- **View**: `view.hotkeys` Hotkeys panel, `view.terrain` Terrain, `view.palette` Palette, `view.squares` Squares, `view.locs` Locs, `view.spawns` Spawns, `view.spawn_preview` Show spawns in the world (toggle), `view.inspector` Inspector, `view.catalog` Catalog, `view.preview` Preview, `view.gallery` Gallery, `view.catalog_palette` Catalog palette, `view.console` Console (Output), `view.history` History, `view.areas` Areas, `view.world` World, `view.toolrail` Tools (rail), `view.rect` Rectangle panel, `view.building` Building panel, `view.stamps` Stamps panel, `view.squaremap` Square map, `view.record` Record, `view.locbuilder` Loc builder, `view.npcbuilder` NPC editor, `view.shelleditor` Shell editor, `view.live` Live, `view.accounts` Accounts, `view.triggers` Triggers, `view.scenes` Scenes, `view.encounter` Encounters, `view.campath` Camera path, `view.shop` Shop builder, `view.quest` Quest board, `view.problems` Problems, `view.hide_panels` Hide / show panels, `view.reset_layout` Reset layout, `view.snap` Snap to grid, `view.compact` Compact panels, `view.snap_hold` Snap while dragging (hold), `view.popout` Pop out panel, `view.close_panel` Close panel, `view.scale_auto` Chrome scale Auto, `view.scale_100` Chrome scale 100 %, `view.scale_125` Chrome scale 125 %, `view.scale_150` Chrome scale 150 %, `view.scale_175` Chrome scale 175 %, `view.scale_200` Chrome scale 200 %, `view.scale_250` Chrome scale 250 %, `view.scale_300` Chrome scale 300 %, `view.text_normal` Text size Normal, `view.text_large` Text size Large, `view.text_bitmap` Text rendering bitmap, `view.text_smooth` Text rendering smooth, `view.workspace_build` Workspace Build, `view.workspace_terrain` Workspace Terrain, `view.workspace_script` Workspace Script, `view.workspace_playtest` Workspace Playtest, `view.command_palette` Command palette, `view.goto_tile` Go to tile..., `view.layer_locs` Layer Locs, `view.layer_npcs` Layer NPCs, `view.layer_objs` Layer Objs, `view.layer_collision` Layer Collision, `view.layer_grid` Tile grid (auto / on / off)
+- **View layers**: `view.layer_terrain` Layer Terrain, `view.layer_chunk_grid` Layer Chunk grid, `view.coll_walk_walls` Walk: walls, `view.coll_walk_locs` Walk: locs, `view.coll_walk_floor` Walk: floor, `view.coll_proj_walls` Projectile: walls, `view.coll_proj_locs` Projectile: locs, `view.coll_sight` View (sight), `view.coll_tile_flags` Tile flags, `view.level_all` Levels: all, `view.level_active_only` Levels: active only, `view.level_active_below` Levels: active and below, `view.level_as_in_game` Levels: as in game, `view.roof_shown` Roofs: shown, `view.roof_hidden_above` Roofs: hidden above, `view.roof_as_in_game` Roofs: as in game, `view.share_state` Share view with the session, `collision.toggle_block` Toggle Block flag, `collision.select_loc` Select blocking loc, `collision.open_record` Open blocking loc's record
+- **Minimap**: `minimap.panel` Minimap, `minimap.follow` Follow the World view, `minimap.look` Minimap: Look, `minimap.paint` Minimap: Paint floor, `minimap.icon` Minimap: Place icon, `minimap.recolour` Minimap: Recolour floor
+- **Tile**: `tile.panel` Tile inspector
 
 Example:
 

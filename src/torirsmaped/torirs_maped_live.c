@@ -1214,11 +1214,17 @@ live_fact(
          * and the one it ran before (stopped with the old server) may go. */
         if( jobs->launched && jobs->pair_launching > 0 )
         {
+            char line[128];
             jobs->pair_running = jobs->pair_launching;
             jobs->pair_launching = 0;
             snprintf(jobs->message, sizeof(jobs->message), "attached to %s, running generation %u", jobs->address,
                 (unsigned)jobs->pair_running);
             jobs_pair_sweep(jobs);
+            /* In the Live log in every build (TORIRS_LOG is compiled out of
+             * a release one). */
+            snprintf(line, sizeof(line), "world pair: the lane's server runs generation %u",
+                (unsigned)jobs->pair_running);
+            live_line(maped, line, (uint32_t)strlen(line));
         }
         TORIRS_LOG("torirsmaped: live link attached to %s (%s, %u players)\n",
             jobs->address, name, players);
@@ -1309,8 +1315,20 @@ live_fact(
             jobs->pair_reloading = 0;
             if( named > 0 && status == 0 )
             {
+                char line[128];
                 jobs->pair_running = named;
                 jobs_pair_sweep(jobs);
+                snprintf(line, sizeof(line), "world pair: the game server switched to generation %u",
+                    (unsigned)named);
+                live_line(maped, line, (uint32_t)strlen(line));
+            }
+            else if( named > 0 )
+            {
+                char line[160];
+                snprintf(line, sizeof(line),
+                    "world pair: the game server kept its generation; generation %u is built, for Restart lane",
+                    (unsigned)named);
+                live_line(maped, line, (uint32_t)strlen(line));
             }
         }
         /* 0 OK; 1 RESTART_NEEDED (torirs_server_control.h); 2 FAILED. A 1 that

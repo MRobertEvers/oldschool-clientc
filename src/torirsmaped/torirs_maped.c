@@ -103,6 +103,16 @@ static void lanes_service(struct ToriRSMapEd* maped);
 static void lanes_scan_free(struct ToriRSMapEd* maped);
 static void lanes_make_drop(struct ToriRSMapEd* maped);
 static int lanes_plain_write_guard(void* ctx, const char* rel, char* why, size_t why_size);
+/* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
+ * this unit last). */
+static void handle_world(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped);
+static void handle_links(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 
 /* ------------------------------------------------------------------ */
 /* Server lifecycle                                                    */
@@ -162,6 +172,9 @@ ToriRSMapEd_Open(
     maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
+    /* The world it serves, and the editor links over its tree
+     * (torirs_maped_links_wire.c): a client never reads the tree itself. */
+    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live lane (torirs_maped_live.h). No repo root: no
@@ -195,6 +208,9 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         acct_state_drop(maped);
         lanes_scan_free(maped);
         lanes_make_drop(maped);
+        ToriRSMapEd_TriggerIndexFree(&maped->links_index);
+        ToriRSMapEd_CompileSetFree(&maped->links_set);
+        maped->links_loaded = 0;
         maped->open = 0;
     }
 }
@@ -2611,6 +2627,8 @@ catalog_saved(struct ToriRSMapEd* maped)
     assert(catalog);
     if( maped->saved_path_count == 0 )
         return;
+    /* A saved script or scripts.sources changes what the links find. */
+    maped->links_stale = 1;
     if( ToriRSMapEdCatalog_Built(catalog) )
     {
         uint32_t const maps = ToriRSMapEdCatalog_MapsRevision(catalog);
@@ -2650,6 +2668,76 @@ note_lane_writes(
         maped->lane_writes_all++;
 }
 
+/*
+ * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
+ * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
+ * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- or a frame number). A
+ * test hook: it proves the editor window keeps drawing while its server is
+ * slow (editor_host.h, "requests that do not wait"). In an embedded server
+ * the sleep is the window's own, as every embedded request's work is.
+ */
+static int
+test_delay_ms(uint32_t type)
+{
+    static const struct
+    {
+        const char* name;
+        uint32_t type;
+    } names[] = {
+        { "SAVE_ALL", TORIRSMAPED_REQ_SAVE_ALL },
+        { "SAVE", TORIRSMAPED_REQ_SAVE },
+        { "CATALOG_QUERY", TORIRSMAPED_REQ_CATALOG_QUERY },
+        { "CATALOG_RECORD", TORIRSMAPED_REQ_CATALOG_RECORD },
+        { "DOC_OPEN", TORIRSMAPED_REQ_DOC_OPEN },
+        { "SQUARE_OPEN", TORIRSMAPED_REQ_SQUARE_OPEN },
+        { "CMD", TORIRSMAPED_REQ_CMD },
+        { "UNDO", TORIRSMAPED_REQ_UNDO },
+    };
+    const char* spec = getenv("TORIRSMAPED_TEST_DELAY");
+    const char* at;
+
+    if( !spec || !spec[0] )
+        return 0;
+    for( at = spec; *at; )
+    {
+        const char* colon = strchr(at, ':');
+        const char* comma;
+        size_t name_length;
+        uint32_t named = 0;
+
+        if( !colon )
+            return 0;
+        name_length = (size_t)(colon - at);
+        if( at[0] >= '0' && at[0] <= '9' )
+            named = (uint32_t)atoi(at);
+        else
+            for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
+                if( strlen(names[i].name) == name_length && strncmp(names[i].name, at, name_length) == 0 )
+                    named = names[i].type;
+        if( named == type )
+            return atoi(colon + 1);
+        comma = strchr(colon, ',');
+        if( !comma )
+            return 0;
+        at = comma + 1;
+    }
+    return 0;
+}
+
+static void
+test_delay(uint32_t type)
+{
+    int const ms = test_delay_ms(type);
+    struct timespec ts;
+
+    if( ms <= 0 )
+        return;
+    fprintf(stderr, "torirsmaped: TORIRSMAPED_TEST_DELAY: request %u answered %d ms late\n", type, ms);
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (long)(ms % 1000) * 1000000L;
+    nanosleep(&ts, NULL);
+}
+
 static void
 handle_frame(
     struct ToriRSMapEdSession* session,
@@ -2663,6 +2751,7 @@ handle_frame(
     assert(session);
     assert(maped);
     assert(maped->open);
+    test_delay(type);
 
     note_lane_writes(maped, type);
     switch( type )
@@ -2940,6 +3029,16 @@ handle_frame(
         handle_lanes(session, maped, type, body, length);
         return;
     }
+    if( v2 && type == TORIRSMAPED_REQ_WORLD )
+    {
+        handle_world(session, maped);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_LINKS )
+    {
+        handle_links(session, maped, body, length);
+        return;
+    }
 
     TORIRS_ERR("torirsmaped: unknown frame type %u — closing\n", type);
     session->alive = 0;
@@ -3095,3 +3194,9 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * handlers, which use this unit's session helpers and save path. */
 #include "torirs_maped_lanes.c"
 #include "torirs_maped_lanes_wire.c"
+
+/* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
+ * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session
+ * helpers. The client reaches them only over the wire. */
+#include "torirs_maped_links.c"
+#include "torirs_maped_links_wire.c"

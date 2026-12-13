@@ -140,7 +140,7 @@ cw_test_graph(void)
 
     /* Two wells share the pool; rebuilding one keeps the other intact. */
     {
-        int other = ToriRSChrome_Graph(&g_cw_ui, panel, NULL, 60);
+        int other = ToriRSChrome_Graph(&g_cw_ui, panel, "", 60);
         ToriRSChrome_GraphBegin(&g_cw_ui, other);
         ToriRSChrome_GraphRect(&g_cw_ui, other, 0, 0, 10, 10, 0xff0000u, 1, 99);
         ToriRSChrome_GraphEnd(&g_cw_ui, other);
@@ -171,7 +171,7 @@ cw_test_graph(void)
         cw_reset();
         page = ToriRSChrome_PanelAdd(&g_cw_ui, TORIRS_CHROME_PANEL_WINDOW, 10, 10, 300, "Palette");
         (void)ToriRSChrome_Label(&g_cw_ui, page, "Underlay");
-        well = ToriRSChrome_Graph(&g_cw_ui, page, NULL, 200);
+        well = ToriRSChrome_Graph(&g_cw_ui, page, "", 200);
         for( int i = 0; i < 30; i++ )
             (void)ToriRSChrome_Label(&g_cw_ui, page, "a row under the well");
         ToriRSChrome_PanelSetFixedHeight(&g_cw_ui, page, 260);

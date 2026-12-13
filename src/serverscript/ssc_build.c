@@ -683,6 +683,13 @@ struct Build
     const struct SSC_BuildOptions* options;
     char content_normal[4096];
     struct State previous;
+    /* What the previous build wrote as blobs/<id>: the hash of each id's
+     * bytes (previous_blob_known[id] set), and when its state was written,
+     * after them (SSC_BlobsWrite's trusted_before; 0 when there is none). */
+    uint64_t* previous_blob_hash;
+    uint8_t* previous_blob_known;
+    int previous_blob_count;
+    long long previous_state_time;
 
     /* The current tree. */
     struct Unit* units;
@@ -1820,19 +1827,130 @@ make_directory(const char* path)
 }
 
 /* Write `path` unless it already holds exactly these bytes. 1 written, 0 the
- * same, -1 it cannot be written. */
+ * same, -1 it cannot be written.
+ *
+ * A file that does not read (not there yet: every blob of a first build into
+ * a directory) is written under its own name, not a temporary one renamed:
+ * no reader holds a name no build has written, and a write cut short leaves
+ * bytes the next build compares and rewrites. On Windows each new file is
+ * scanned by the virus scanner, and the temporary name and the rename were a
+ * third of a first build's 57,000 blobs (1.7 ms a blob against 1.2 ms written
+ * in place, measured 2026-12-13). */
 static int
 write_if_changed(const char* path, const void* data, size_t length)
 {
     size_t have_length = 0;
     char* have = read_whole(path, &have_length);
     int same = have && have_length == length && (length == 0 || memcmp(have, data, length) == 0);
+    FILE* file;
+    int ok;
 
     if( have )
         ToriMem_Free(ToriMem_Compiler(), have);
     if( same )
         return 0;
-    return write_file_atomic(path, data, length) ? 1 : -1;
+    if( have )
+        return write_file_atomic(path, data, length) ? 1 : -1;
+    file = fopen(path, "wb");
+    if( !file )
+        return -1;
+    ok = fwrite(data, 1, length, file) == length;
+    if( fclose(file) != 0 )
+        ok = 0;
+    return ok ? 1 : -1;
+}
+
+/* A numbered blob's id from its file name: decimal, no leading zero, at most
+ * 0x7FFFFFFF. 1, or 0 for any other name (not this writer's). */
+static int
+blob_name_id(const char* name, int32_t* out_id)
+{
+    long long value = 0;
+    size_t length = strlen(name);
+
+    if( length == 0 || length > 10 || (length > 1 && name[0] == '0') )
+        return 0;
+    for( size_t k = 0; k < length; k++ )
+    {
+        if( name[k] < '0' || name[k] > '9' )
+            return 0;
+        value = value * 10 + (name[k] - '0');
+    }
+    if( value > 0x7FFFFFFF )
+        return 0;
+    *out_id = (int32_t)value;
+    return 1;
+}
+
+/* A file's mtime in seconds, as blob_listing reads it, or -1 when it is not
+ * there. Windows: the find data, the same source as the listing's. */
+static long long
+listing_mtime(const char* path)
+{
+#ifdef _WIN32
+    struct _finddata64i32_t found;
+    intptr_t handle = _findfirst64i32(path, &found);
+
+    if( handle == -1 )
+        return -1;
+    _findclose(handle);
+    return (long long)found.time_write;
+#else
+    struct stat info;
+
+    if( stat(path, &info) != 0 )
+        return -1;
+    return (long long)info.st_mtime;
+#endif
+}
+
+/* Each numbered blob's length and mtime (seconds) below `entry_count`, from
+ * one listing of `dir`; -1 for an id the directory does not list. MinGW's
+ * readdir keeps the entry's find data (size, time) in the DIR, so Windows
+ * opens no file and stats none; elsewhere a stat() of each, which is cheap. */
+static void
+blob_listing(
+    const char* dir,
+    int32_t entry_count,
+    long long* sizes,
+    long long* times)
+{
+    DIR* handle;
+    struct dirent* entry;
+
+    for( int32_t i = 0; i < entry_count; i++ )
+    {
+        sizes[i] = -1;
+        times[i] = -1;
+    }
+    handle = opendir(dir);
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        int32_t id;
+
+        if( !blob_name_id(entry->d_name, &id) || id >= entry_count )
+            continue;
+#ifdef _WIN32
+        if( handle->dd_dta.attrib & _A_SUBDIR )
+            continue;
+        sizes[id] = (long long)handle->dd_dta.size;
+        times[id] = (long long)handle->dd_dta.time_write;
+#else
+        {
+            char path[1200];
+            struct stat info;
+
+            snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+            if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
+                continue;
+            sizes[id] = (long long)info.st_size;
+            times[id] = (long long)info.st_mtime;
+        }
+#endif
+    }
+    closedir(handle);
 }
 
 static int
@@ -1851,6 +1969,7 @@ SSC_BlobsWrite(
     int count,
     int32_t entry_count,
     int32_t compiler_version,
+    long long trusted_before,
     struct SSC_BlobStats* stats)
 {
     char dir[1100];
@@ -1860,6 +1979,8 @@ SSC_BlobsWrite(
     int32_t* ids;
     DIR* handle;
     struct dirent* entry;
+    long long* listed_sizes = NULL;
+    long long* listed_times = NULL;
     int ok = 1;
     int r;
 
@@ -1894,9 +2015,35 @@ SSC_BlobsWrite(
         fprintf(stderr, "sscompile: cannot make %s\n", dir);
         return 0;
     }
+    if( trusted_before > 0 )
+    {
+        for( int i = 0; i < count && !listed_sizes; i++ )
+        {
+            if( scripts[i].written_before )
+            {
+                listed_sizes = (long long*)ToriMem_Alloc(
+                    ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*listed_sizes));
+                listed_times = (long long*)ToriMem_Alloc(
+                    ToriMem_Compiler(), ((size_t)entry_count + 1) * sizeof(*listed_times));
+                assert(listed_sizes);
+                assert(listed_times);
+                blob_listing(dir, entry_count, listed_sizes, listed_times);
+            }
+        }
+    }
     for( int i = 0; i < count && ok; i++ )
     {
-        snprintf(path, sizeof(path), "%s/%d", dir, scripts[i].id);
+        int32_t id = scripts[i].id;
+
+        if( listed_sizes && scripts[i].written_before &&
+            listed_sizes[id] == (long long)scripts[i].length && listed_times[id] >= 0 &&
+            listed_times[id] < trusted_before )
+        {
+            stats->unchanged++;
+            stats->trusted++;
+            continue;
+        }
+        snprintf(path, sizeof(path), "%s/%d", dir, id);
         r = write_if_changed(path, scripts[i].bytes, scripts[i].length);
         if( r < 0 )
         {
@@ -1908,6 +2055,8 @@ SSC_BlobsWrite(
         else
             stats->unchanged++;
     }
+    ToriMem_Free(ToriMem_Compiler(), listed_sizes);
+    ToriMem_Free(ToriMem_Compiler(), listed_times);
     if( !ok )
         return 0;
 
@@ -1927,21 +2076,10 @@ SSC_BlobsWrite(
     while( (entry = readdir(handle)) != NULL )
     {
         const char* name = entry->d_name;
-        long long value = 0;
         int32_t id;
-        size_t length = strlen(name);
-        int numeric = length > 0 && length <= 10;
 
-        for( size_t k = 0; numeric && k < length; k++ )
-        {
-            if( name[k] < '0' || name[k] > '9' )
-                numeric = 0;
-            else
-                value = value * 10 + (name[k] - '0');
-        }
-        if( !numeric || value > 0x7FFFFFFF || (length > 1 && name[0] == '0') )
+        if( !blob_name_id(name, &id) )
             continue;
-        id = (int32_t)value;
         if( count > 0 && bsearch(&id, ids, (size_t)count, sizeof(*ids), blob_id_order) )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, name);
@@ -2224,6 +2362,37 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
     t_mark = now_seconds();
     state_note = state_read(&build->previous, state_path, options->config_key);
     t_state = now_seconds() - t_mark;
+    /* Before any unit is reused or replaced: each id's bytes as the previous
+     * build left them in blobs/ (its units' scripts are what it wrote). */
+    if( build->previous.loaded && build->previous.id_count > 0 )
+    {
+        build->previous_blob_count = build->previous.id_count;
+        build->previous_blob_hash = (uint64_t*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)build->previous_blob_count, sizeof(uint64_t));
+        build->previous_blob_known = (uint8_t*)ToriMem_Calloc(
+            ToriMem_Compiler(), (size_t)build->previous_blob_count, sizeof(uint8_t));
+        assert(build->previous_blob_hash);
+        assert(build->previous_blob_known);
+        for( int u = 0; u < build->previous.unit_count; u++ )
+        {
+            const struct Unit* unit = &build->previous.units[u];
+
+            for( int k = 0; k < unit->script_count; k++ )
+            {
+                const struct UnitScript* script = &unit->scripts[k];
+
+                if( script->length && script->id >= 0 &&
+                    script->id < build->previous_blob_count )
+                {
+                    build->previous_blob_hash[script->id] = script->hash;
+                    build->previous_blob_known[script->id] = 1;
+                }
+            }
+        }
+        build->previous_state_time = listing_mtime(state_path);
+        if( build->previous_state_time < 0 )
+            build->previous_state_time = 0;
+    }
     if( options->renumber )
     {
         state_free(&build->previous);
@@ -2911,10 +3080,14 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
                 blobs[blob_count].name = build->id_names[id];
                 blobs[blob_count].bytes = script->blob;
                 blobs[blob_count].length = script->length;
+                blobs[blob_count].written_before =
+                    id < build->previous_blob_count && build->previous_blob_known[id] &&
+                    build->previous_blob_hash[id] == script->hash;
                 blob_count++;
             }
             if( !SSC_BlobsWrite(options->out, blobs, blob_count, build->id_count,
-                                SSVM_COMPILER_VERSION, &blob_stats) )
+                                SSVM_COMPILER_VERSION, build->previous_state_time,
+                                &blob_stats) )
                 status = 2;
             ToriMem_Free(ToriMem_Compiler(), blobs);
         }
@@ -2997,5 +3170,7 @@ done:
     ToriMem_Free(ToriMem_Compiler(), build->entry_kinds);
     map_free(&build->entry_kind_by_path);
     state_free(&build->previous);
+    ToriMem_Free(ToriMem_Compiler(), build->previous_blob_hash);
+    ToriMem_Free(ToriMem_Compiler(), build->previous_blob_known);
     return status;
 }

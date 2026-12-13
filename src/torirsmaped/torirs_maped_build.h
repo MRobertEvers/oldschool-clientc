@@ -336,6 +336,9 @@ struct ToriRSMapEdBuildJob
      *  generation it writes, `<live>/pair/<generation>/{client,server}`
      *  (torirs_maped_live.h); 0 for every other build. */
     uint32_t pair_generation;
+    /** The last good generation the build follows (torirspack build
+     *  --previous-*: it reads that pair and never changes it); 0 none. */
+    uint32_t pair_previous;
 };
 
 /** Where a running build reports. */

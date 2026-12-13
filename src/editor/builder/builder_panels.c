@@ -6131,9 +6131,10 @@ bp_mv_event(
         int ux;
         int uz;
         bp_mv_tile_at(self, event->x, event->y, &ux, &uz);
-        if( event->value < 0 && px < BP_MV_PX_MAX )
+        /* A notch up (positive) comes closer, as the World camera does. */
+        if( event->value > 0 && px < BP_MV_PX_MAX )
             self->mv_px = px * 2;
-        else if( event->value > 0 && px > BP_MV_PX_MIN )
+        else if( event->value < 0 && px > BP_MV_PX_MIN )
             self->mv_px = px / 2;
         else
             return 1;

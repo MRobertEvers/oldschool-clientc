@@ -37,8 +37,11 @@
 enum
 {
     /** Room for one frame's world primitives. Sized for polygon RUNS, not for
-     *  one entry per entity -- see the note above. */
-    OVERLAY_STAGE_WORLD_MAX = 2048,
+     *  one entry per entity -- see the note above. 8192 because the map
+     *  editor's collision layers push one translucent quad per blocked patch
+     *  of ground and one line per wall run over the whole draw distance
+     *  (about 3,000 items over Lumbridge with every layer on). */
+    OVERLAY_STAGE_WORLD_MAX = 8192,
     /** Room for one frame's canvas primitives. */
     OVERLAY_STAGE_CANVAS_MAX = 512,
 };

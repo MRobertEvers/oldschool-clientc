@@ -4252,6 +4252,113 @@ App_MapEditorOpen(struct App const* app);
 int
 App_MapEditorUnsavedCount(struct App const* app);
 
+/* The shared view state and the collision layers, for the agent API
+ * (app/app_mapeditor_overlay.c; editor/editor_view_state.h,
+ * editor/editor_collision_view.h). */
+struct EditorViewStateLink;
+struct EditorCollInspect;
+
+/** What the last frame's collision overlay drew. */
+struct AppCollOverlayStats
+{
+    int items;
+    int fills;
+    int strokes;
+    int rasters;
+    int truncated;
+    /** Items not pushed because they fall outside the World view's rect. */
+    int culled;
+    /** Pillar dots pushed. */
+    int dots;
+    /** Tiles from the camera past which the stage ran out and nothing more
+     *  was drawn (a ring, nearest kept), -1 when everything fit. */
+    int simplified_beyond;
+    int frame_us;
+    uint32_t builds;
+    /** The tile the inspector readout described, -1 none. */
+    int inspect_x;
+    int inspect_z;
+    int inspect_level;
+};
+
+/** This window's view-state link, NULL without an editor. */
+struct EditorViewStateLink*
+App_MapEditorViewLink(struct App const* app);
+
+/** The client's roof rule from the view's focus tile (0..3), and the level
+ *  mask the view state draws now. */
+int
+App_MapEditorViewRoofTop(struct App* app);
+unsigned
+App_MapEditorViewMask(struct App* app);
+
+/** "Why is this tile blocked" for absolute (x, z) on `level`; 0 not loaded. */
+int
+App_MapEditorCollisionInspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** An inspector action (APP_COLLISION_ACTION_*: 0 toggle Block, 1 select
+ *  loc `index`, 2 open its record); 1 when done, `message` says what. */
+int
+App_MapEditorCollisionAction(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
+const struct AppCollOverlayStats*
+App_MapEditorCollisionStats(void);
+
+/* The Minimap view's bake (app/app_editor_minimap.c), for the agent API. */
+struct AppMinimapStats
+{
+    int valid;
+    int level;
+    int base_x;
+    int base_z;
+    int size;
+    int blocks;
+    /** Whole-window bakes, tiles redrawn alone, block pictures composed. */
+    uint32_t full_bakes;
+    uint32_t tile_redraws;
+    uint32_t composes;
+    /** The last full bake's time, and the last minimap_blocks call's. */
+    int bake_us;
+    int frame_us;
+    /** FNV-1a of the kept bake (before collision), filled when asked. */
+    uint32_t bake_hash;
+};
+
+const struct AppMinimapStats*
+App_MapEditorMinimapStats(struct App* app);
+
+/** FNV-1a of a fresh bake of `level` as the game's minimap makes it: what
+ *  the view's kept, partly redrawn map must equal. 0 without a world. */
+uint32_t
+App_MapEditorMinimapClientHash(
+    struct App* app,
+    int level);
+
+/** A fresh client bake of `level` (the game's minimap, 4 px a tile, north
+ *  up, the whole loaded window) written 1:1 to the PNG `path`: the reference
+ *  the Minimap view's picture is compared against. 1 written; 0 without a
+ *  world or when the file cannot be written. */
+int
+App_MapEditorMinimapReferencePng(
+    struct App* app,
+    int level,
+    const char* path,
+    int* out_w,
+    int* out_h);
+
 /** The chrome's quarter scale under the editor's View > Chrome scale: `q`
  *  itself on Auto, without an editor, or before its panel is live. */
 int

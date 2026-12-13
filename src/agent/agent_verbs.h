@@ -90,6 +90,8 @@ struct AgentVerb
 extern const struct AgentVerb g_agent_verbs_core[];
 extern const struct AgentVerb g_agent_verbs_editor[];
 extern const struct AgentVerb g_agent_verbs_game[];
+/** The link verbs (agent_verbs_links.c): editor links and jump to definition. */
+extern const struct AgentVerb g_agent_verbs_links[];
 
 /** The verb named `name` in any table, or NULL. */
 const struct AgentVerb*
@@ -289,6 +291,13 @@ enum AgentActKind
     AGENT_ACT_FRAME,
     /** op->check(ctx, op, value). */
     AGENT_ACT_CALL,
+    /** A trackpad's two-finger scroll: (`x`, `y`) exact surface px in the
+     *  platform's convention (+y scroll up, +x scroll right), flagged as a
+     *  trackpad, with no integer notch beside it. */
+    AGENT_ACT_SCROLL,
+    /** A measured pinch (a Mac's magnify) at (`x`, `y`): `value` / 65536 the
+     *  ratio since the last (> 1 apart). */
+    AGENT_ACT_PINCH,
 };
 
 struct AgentAct
@@ -391,6 +400,19 @@ void
 Agent_ScriptWheel(
     struct AgentOp* op,
     int notches);
+
+void
+Agent_ScriptScroll(
+    struct AgentOp* op,
+    int dx,
+    int dy);
+
+void
+Agent_ScriptPinch(
+    struct AgentOp* op,
+    int x,
+    int y,
+    int ratio_q16);
 
 void
 Agent_ScriptKeyDown(

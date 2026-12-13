@@ -16,6 +16,18 @@
 # cachepack's server pack, sscompile, nothing for spawn text; the server
 # cache: sscompile, then `torirspack build` into the directories the world
 # runs from), sends both a RELOAD, and compares the two worlds' dumps.
+#
+# A step that edits only what the server reads (an npc's server field, a
+# script, a `.spawn` row) rebuilds the server cache alone by default
+# (`torirspack server --client <the world's client cache> --base
+# $SERVCACHE_RELOAD_BASE`): a whole `torirspack build --exact` re-states every
+# client group as well, ~120 s of the step for a client output that comes out
+# the same. The no-op step checks that claim on every run: its server-only
+# rebuild must write, byte for byte, the server cache the first full build
+# wrote. SERVCACHE_RELOAD_REBUILD=full (or no SERVCACHE_RELOAD_BASE) makes every
+# step a whole build, as a developer's RUN does. The client steps (stamp,
+# client master, world) are whole builds either way. Today's server pack is
+# packed beside each build, not after it.
 set -u
 BIN=$1 SSC=$2 TP=$3 CP=$4 TREE=$5 RC=$6 SCR=$7 OTHER_RC=${8:-}
 mkdir -p "$SCR"
@@ -26,6 +38,8 @@ SCRIPTS=$(sed -n 's/^scripts *= *//p' "$RC" | head -1)
 case $SCRIPTS in /*) ;; *) SCRIPTS=$RCDIR/$SCRIPTS ;; esac
 mkdir -p "$SCRIPTS"; SCRIPTS=$(cd "$SCRIPTS" && pwd)
 CLI=$SCR/cli SRV=$SCR/srv OLDPACK=$SCR/oldpack
+REBUILD=${SERVCACHE_RELOAD_REBUILD:-server} BASE=${SERVCACHE_RELOAD_BASE:-}
+[ -n "$BASE" ] || REBUILD=full
 CHECKS=0 FAILS=0
 check(){ CHECKS=$((CHECKS+1)); if [ "$1" = 0 ]; then echo "servcache-reload: ok   $2"; else FAILS=$((FAILS+1)); echo "servcache-reload: FAIL $2"; fi; }
 
@@ -48,10 +62,22 @@ t0=$(date +%s)
 compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
 oldpack(){ "$CP" pack --src "$TREE" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
 build(){ "$TP" build "${1:-$RC}" --exact --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
+# The rebuild after a server-only edit (see the top).
+srvbuild(){
+  if [ "$REBUILD" = full ]; then build; return; fi
+  "$TP" server "$RC" --client "$CLI" --base "$BASE" --out "$SRV" > "$SCR/torirspack.log" 2>&1
+}
+# Today's server pack and the server cache, packed at once; the step checks the
+# server cache's rc, as before (today's pack is checked by the worlds' dumps).
+oldpack_and(){ oldpack & local op=$!; "$@"; local rc=$?; wait $op; return $rc; }
 
 compile; check $? "sscompile"
-oldpack; check $? "today's server pack"
-build; check $? "torirspack build"
+oldpack & OLDPACK_PID=$!
+build; BUILD_RC=$?
+wait $OLDPACK_PID; check $? "today's server pack"
+check $BUILD_RC "torirspack build"
+# What a whole build wrote, for the no-op step's comparison.
+rm -rf "$SCR/srv_full"; cp -a "$SRV" "$SCR/srv_full"
 echo "servcache-reload: inputs built in $(( $(date +%s) - t0 )) s"
 
 declare -A PID FD
@@ -113,7 +139,13 @@ dumps boot
 
 # 0. Nothing changed: each world's inputs rebuilt as they are, RELOADed with
 #    every row today's editor would send; both worlds hold what they held.
-compile; oldpack; build; check $? "no-op: rebuilt"
+compile; oldpack_and srvbuild; check $? "no-op: rebuilt ($REBUILD)"
+if [ "$REBUILD" != full ]; then
+  # inputs.stat is left out: it records the inputs' sizes and mtimes, and the
+  # step's sscompile has rewritten some of them since the whole build.
+  diff -rq -x .pack.lock -x inputs.stat "$SCR/srv_full" "$SRV" > "$SCR/srv_full.diff" 2>&1
+  check $? "no-op: the server-only rebuild wrote the server cache the whole build wrote ($(wc -l < "$SCR/srv_full.diff") files differ)"
+fi
 reload_both noop script "$SCRIPTS" group 255 9 spawn $SPAWNREL
 dumps noop
 cmp -s "$SCR/boot.old.dump" "$SCR/noop.old.dump"; check $? "no-op: today's world unchanged"
@@ -124,35 +156,35 @@ check $? "no-op: the server-cache reload says nothing changed"
 
 # 1. A server field of an npc: [man] hitpoints 7 -> 9.
 sed -i '/^\[man\]$/,/^hitpoints=/ s/^hitpoints=7$/hitpoints=9/' "$TREE/$NPC"
-oldpack; build; check $? "npc field: rebuilt"
+oldpack_and srvbuild; check $? "npc field: rebuilt"
 reload_both npcfield group 255 9
 dumps npcfield
 grep -q " man hp 9 " "$SCR/npcfield.new.dump"; check $? "npc field: man has 9 hitpoints"
 
 # 2. A script body.
 sed -i 's/Bob turns your axe over in his hands and gives it back\./Bob turns your axe over in his hands and gives it back, reloaded./' "$TREE/$SCRIPT"
-compile; check $? "script: compiled"; build; check $? "script: rebuilt"
+compile; check $? "script: compiled"; srvbuild; check $? "script: rebuilt"
 reload_both script script "$SCRIPTS"
 dumps script
 [ "$(diff "$SCR/npcfield.new.dump" "$SCR/script.new.dump" | grep -c '^> script ')" -ge 1 ]; check $? "script: a script's code changed in the dump"
 
 # 3. A `.spawn` row added.
 sed -i '0,/^==== NPC ====$/ s/^==== NPC ====$/==== NPC ====\nman                                           3222  3220 0/' "$TREE/$SPAWN"
-build; check $? "spawn add: rebuilt"
+srvbuild; check $? "spawn add: rebuilt"
 reload_both spawnadd spawn $SPAWNREL
 dumps spawnadd
 grep -q "^spawn npc [0-9]* [0-9]* 3222 3220 0 " "$SCR/spawnadd.new.dump"; check $? "spawn add: the row is in the roster"
 
 # 4. A `.spawn` row removed (one that was there at boot).
 sed -i '/^wilfred  *3228  *3245 0$/d' "$TREE/$SPAWN"
-build; check $? "spawn remove: rebuilt"
+srvbuild; check $? "spawn remove: rebuilt"
 reload_both spawnremove spawn $SPAWNREL
 dumps spawnremove
 ! grep -q " 3228 3245 0 " "$SCR/spawnremove.new.dump"; check $? "spawn remove: wilfred's row is gone"
 
 # 5. A suppression row (of a generated-lane row).
 sed -i '0,/^==== NPC ====$/ s/^==== NPC ====$/==== NPC ====\n-giantspider1                                 3200  3238 0/' "$TREE/$SPAWN"
-build; check $? "suppression: rebuilt"
+srvbuild; check $? "suppression: rebuilt"
 reload_both suppress spawn $SPAWNREL
 dumps suppress
 ! grep -q "^spawn npc [0-9]* [0-9]* 3200 3238 0 " "$SCR/suppress.new.dump"; check $? "suppression: the generated row is gone"

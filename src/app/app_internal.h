@@ -3124,6 +3124,16 @@ app_map_editor_app_close(struct App* app);
 void
 app_map_editor_side_app_register(struct App* app);
 
+/** An editor boot whose server starts as its own process (app.c, editor/
+ *  editor_server_child.h): once a frame until the server answers, then the
+ *  rest of the boot. Never waits. */
+void
+app_editor_child_poll(struct App* app);
+
+/** 1 while the editor server process is starting (the editor not open yet). */
+int
+app_editor_child_starting(void);
+
 /** The map editor's record; asserts there is one. For the editor code still
  *  in shared units (app_overlay.c, app_camera.c), past a query that said
  *  yes. */
@@ -3150,6 +3160,151 @@ app_map_editor_vis_level_mask(struct App const* app);
  *  mask after the Vis row; 0 without an editor, or for every level. */
 unsigned
 app_map_editor_view_level_mask(struct App const* app);
+
+/* ---- the shared view state and the collision layers (app_mapeditor_overlay.c;
+ * editor/editor_view_state.h, editor/editor_collision_view.h) ------------- */
+
+struct EditorViewStateLink;
+struct EditorCollInspect;
+struct PaintersBuffer;
+
+/** This window's view-state link (its session's), NULL without an editor. */
+struct EditorViewStateLink*
+app_map_editor_view_link(struct App const* app);
+
+/** The client's roof rule (app_world_paint.c app_world_roof_check) with the
+ *  view's focus tile standing in for the player and this window's camera:
+ *  the top plane drawn, 0..3. 3 without an editor or a world. */
+int
+app_map_editor_view_roof_top(struct App* app);
+
+/** The painter level mask the view state draws (0 = no editor: leave the
+ *  game's own). Replaces the Vis row's and a viewer's cap, which now write
+ *  the state. */
+unsigned
+app_map_editor_view_state_mask(struct App* app);
+
+/** Drop what the view state's layers hide from the frame's paint (locs,
+ *  npcs, objs as commands; terrain to pick-only, so picking still works). */
+void
+app_map_editor_view_filter_paint(
+    struct App* app,
+    struct PaintersBuffer* buffer);
+
+/** Per frame (editor boots): the World view writes focus, footprint and the
+ *  active level; the Vis row and the tile grid stay in step; the link
+ *  publishes; stale collision rasters are marked. */
+void
+app_map_editor_view_frame(struct App* app);
+
+/** The view layers over the world: collision rasters, the chunk grid, the
+ *  legend and the inspector's readout. Every editor window, panels or not. */
+void
+app_overlay_build_editor_view_layers(struct App* app);
+
+/* The Minimap view's services (app_editor_minimap.c; editor_ui.h
+ * minimap_blocks and mapelement_icon). */
+struct EditorUiMinimapBlock;
+int
+EditorMinimap_AppBlocks(
+    void* user_data,
+    int level,
+    uint32_t layers,
+    struct EditorUiMinimapBlock* out,
+    int capacity,
+    int* out_base_x,
+    int* out_base_z,
+    int* out_size);
+int
+EditorMinimap_AppElementIcon(
+    void* user_data,
+    int element,
+    int* out_w,
+    int* out_h);
+
+/* The Tile panel's services (app_mapeditor_overlay.c; editor_ui.h
+ * tile_inspect, tile_inspect_at and tile_action), `user_data` the App. */
+struct EditorCollInspect;
+int
+app_tile_inspect_service(
+    void* user_data,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    struct EditorCollInspect* out);
+int
+app_tile_inspect_at_service(
+    void* user_data,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+int
+app_tile_action_service(
+    void* user_data,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
+/** EditorCollTileFn over the App's world (`user` the App): the collision
+ *  rasters' reader, the World's overlay's and the Minimap view's. */
+int
+app_coll_tile(
+    void* user,
+    int abs_x,
+    int abs_z,
+    int level,
+    int* out_flags,
+    int* out_settings);
+
+/** An edit changed square (map_x, map_z): its collision rasters go stale. */
+void
+app_map_editor_collision_mark_square(
+    int map_x,
+    int map_z);
+
+/** "Why is this tile blocked": absolute (x, z) on `level`. 0 when the tile
+ *  is not loaded. */
+int
+app_map_editor_collision_inspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** What the last frame's collision overlay drew (struct in app.h). */
+const struct AppCollOverlayStats*
+app_map_editor_collision_stats(void);
+
+/** The inspector's actions (the hotkeys' and the agent's `collision`). */
+enum
+{
+    /** The tile's Block setting on the cache level drawn on `level`: one
+     *  undoable tile edit through the command path. */
+    APP_COLLISION_ACTION_TOGGLE_BLOCK = 0,
+    /** Select contributing loc `index`. */
+    APP_COLLISION_ACTION_SELECT_LOC,
+    /** Open contributing loc `index`'s record in the Record panel. */
+    APP_COLLISION_ACTION_OPEN_RECORD,
+};
+
+/** Run an inspector action on absolute (x, z) on `level`; 1 when done, with
+ *  what happened (or why not) in `message`. */
+int
+app_map_editor_collision_action(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
 
 /** The loc editor's move or rotate, recorded into the map editor document
  *  (Editor_PanelRecordLocEdit); 0 when there is no editor or the document
@@ -3550,6 +3705,29 @@ app_minimap_level(
 
 void
 app_world_map_poll(struct App* app);
+
+/** The loaded window's minimap for `level`, without a player: the tile and
+ *  wall bake, then the mapscene icons. The game's minimap and the editor's
+ *  Minimap view both bake through this. TORIDRAW_MALLOC'd, the caller owns
+ *  it; the dirty list is left alone. */
+uint32_t*
+app_minimap_bake_level(
+    struct App* app,
+    int level,
+    int* out_w,
+    int* out_h);
+
+/** Redraw scene tile (sx, sz) of a map app_minimap_bake_level drew for
+ *  `level`, exactly as a full bake would. */
+void
+app_minimap_redraw_tile(
+    struct App* app,
+    uint32_t* argb,
+    int pw,
+    int ph,
+    int level,
+    int sx,
+    int sz);
 
 void
 app_world_load_begin(

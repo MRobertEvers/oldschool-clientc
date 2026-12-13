@@ -122,10 +122,11 @@ ToriRSServer_DebugGameRequest(
     int len);
 
 /**
- * Listen for one DAP client on 127.0.0.1:`port` and attach to the script VM.
- * The scripts must be loaded (srv->script_env). With a `token` (NULL or ""
- * for none) a client must give it in `attach` before anything else is
- * answered, and a wrong one is answered and disconnected. Returns 1 on
+ * Listen for DAP clients on 127.0.0.1:`port` (up to four at once, each with
+ * its own breakpoints) and attach to the script VM. The scripts must be
+ * loaded (srv->script_env). With a `token` (NULL or "" for none) each client
+ * must give it in `attach` before anything else is answered, and a wrong one
+ * is answered and disconnected. Returns 1 on
  * success; 0 when the port cannot be bound (the server runs on,
  * undebuggable, and says why).
  */
@@ -144,14 +145,14 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv);
 void
 ToriRSServer_DebugPump(struct ToriRSServer* srv);
 
-/** 1 while a DAP client is connected: the host shortens its wait so a step
+/** 1 while any DAP client is connected: the host shortens its wait so a step
  *  answers in milliseconds rather than at the next tick. */
 int
 ToriRSServer_DebugClientConnected(const struct ToriRSServer* srv);
 
 /**
  * The VM halted `state` (SSVM_DEBUG_HALTED). Make it a thread, hold the zones
- * its entities stand in, and tell the client. Returns 1 when held; 0 when the
+ * its entities stand in, and tell every client. Returns 1 when held; 0 when the
  * thread table is full, in which case the caller lets it run on unhaltable.
  */
 int
@@ -168,10 +169,23 @@ ToriRSServer_DebugHeldState(
     const struct ToriRSServer* srv,
     int index);
 
-/** The script table changed (a live reload): re-arm every breakpoint against
- *  the new scripts. */
+/** The script table changed (a live reload; the previous table is still
+ *  alive, retired): keep the previous table's breakpoints for the frames
+ *  still running it, bind every client's breakpoints against the new
+ *  scripts, and tell the clients (`breakpoint`, `invalidated`,
+ *  `torirs/scriptsReloaded`; docs/SCRIPT_DEBUGGER.md section 3.1). */
 void
 ToriRSServer_DebugScriptsChanged(struct ToriRSServer* srv);
+
+struct SSVM_Script;
+
+/** The server is freeing the retired script table that starts at `base` (its
+ *  retire sweep found no state on it): drop its breakpoint set. Safe with no
+ *  debugger open. */
+void
+ToriRSServer_DebugTableFreed(
+    struct ToriRSServer* srv,
+    const struct SSVM_Script* base);
 
 /* ---- in torirs_server_scripts.c, which owns run_or_park ---------------- */
 
@@ -247,5 +261,69 @@ ToriRSServer_ScriptsDebugStart(
     const struct ToriRSServerDebugStart* start,
     char* why,
     size_t why_size);
+
+/* ---- what a held state still names (torirs_server_scripts.c) ---------- */
+
+struct ToriRSServerSceneLoc;
+
+/**
+ * The npc slot a state names as `which` (SSVM_PRIMARY: `host_tag`;
+ * SSVM_SECONDARY: its pointer), or -1 when none -- or when the state is
+ * suspended and that slot now holds a different life of an npc than the one
+ * it held (slot reused, or an npc respawned in place). The slot may be
+ * inactive; the caller asks that. For thread names, holds and variables.
+ */
+int
+ToriRSServer_ScriptStateNpcSlot(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/** The logged-in player a state names as `which`, or NULL: none, logged
+ *  out, or (suspended) the pid now belongs to another login. */
+struct ToriRSServerPlayer*
+ToriRSServer_ScriptStatePlayer(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/** The live loc a state names as `which`, or NULL. A suspended state's loc
+ *  is looked up by tile, level, shape and type, never by a scene slot, so a
+ *  square rebuilt under it answers the same loc or none. */
+struct ToriRSServerSceneLoc*
+ToriRSServer_ScriptStateLoc(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which);
+
+/**
+ * Why a held thread can no longer run, or NULL: "subject removed: npc #12
+ * (type 3105) was removed" when the entity it works on was freed under the
+ * halt. Such a thread keeps its stack and variables; a step must be refused,
+ * and Continue ends it with that reason (SSVM_DebugState.subject_removed).
+ */
+const char*
+ToriRSServer_ScriptsSubjectRemoved(const struct SSVM_State* state);
+
+/* ---- in torirs_server_debug.c: cleanup that needs no DAP client --------- */
+
+/** `state`, a held thread, lost its subject: say so in the Debug Console and
+ *  have every client refresh its threads. The caller marked the state. */
+void
+ToriRSServer_DebugSubjectRemoved(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state);
+
+/**
+ * `player` is logging out (ToriRSServer_WorldRemovePlayer): release every
+ * thread held for that login -- its owner, or its primary player -- whether
+ * or not a DAP client is attached. An in-game Debug-break holds threads with
+ * no VS Code at all, and the next login on the same pid must not inherit one.
+ * The caller tests `srv->debug`.
+ */
+void
+ToriRSServer_DebugPlayerGone(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player);
 
 #endif

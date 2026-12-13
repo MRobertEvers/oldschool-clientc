@@ -656,15 +656,20 @@ ToriRSMapEd_BuildCommand(
     if( Editor_AllocPackRevconfig()[0] )
         build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
     /* A world's RUN builds its pair into a folder of its own, the job's
-     * generation (maped-world-pair; torirs_maped_live.c boots and reloads
-     * it); the build state beside the generations, shared by all of them. */
+     * generation, its build state inside it (maped-world-pair;
+     * torirs_maped_live.c boots and reloads it), following the last good
+     * generation when there is one. */
     if( Editor_AllocActiveWorld() )
     {
         char generation[16];
         assert(job->pair_generation > 0);
         snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
         build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", lane->live_dir, generation);
-        build_arg(out, "MAPED_PAIR_STATE=%s/pair/pack.state%s", lane->live_dir, "");
+        if( job->pair_previous > 0 )
+        {
+            snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
+            build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", lane->live_dir, generation);
+        }
     }
     if( packs )
     {
@@ -2505,6 +2510,14 @@ jobs_build_prepare(
  * before generations -- is deleted once nothing holds it; a folder Windows
  * says is in use is tried again later, and never fails a RUN.
  *
+ * A published pair folder is never modified, only deleted: a build that
+ * follows another may hard-link the previous generation's unchanged files
+ * into its own folder (torirspack --previous-*), so the delete is a plain
+ * unlink of the folder's own entries (jobs_empty_dir: never a truncate or a
+ * rewrite in place, never a link followed out of the folder), which leaves
+ * a file another generation shares intact. The game server holding nothing
+ * of a deleted generation (maped-live-e2e, /proc/<pid>/fd) still holds.
+ *
  * NOT SAFE: two editor servers on one live dir give out the same numbers. */
 
 #define JOBS_PAIR_FILE "pair/generations.ini"
@@ -2722,6 +2735,9 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
         else
             jobs->pair_garbage++;
     }
+    /* The state every generation shared before each kept its own. */
+    snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->lane.live_dir);
+    (void)unlink(path);
 #else
     (void)jobs;
 #endif
@@ -2746,10 +2762,9 @@ jobs_pair_service(struct ToriRSMapEdJobs* jobs)
 }
 
 /** A pair build starts: its generation, given out and written down before
- *  the build writes a byte (a restarted editor server never reuses it).
- *  NOTE for incremental pair builds (package P): the previous generation's
- *  folder, which such a build could copy unchanged groups from, is
- *  jobs->pair_built's (jobs_pair_path) at this point. */
+ *  the build writes a byte (a restarted editor server never reuses it). It
+ *  follows jobs->pair_built's folder (MAPED_PAIR_PREVIOUS), which the sweep
+ *  keeps while the build runs. */
 static uint32_t
 jobs_pair_begin(struct ToriRSMapEdJobs* jobs)
 {
@@ -2832,7 +2847,10 @@ jobs_build_start(
         if( status == EDITOR_HOST_OK && jobs->have_lane && jobs_pair_world()
             && (what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE
                 || what == TORIRSMAPED_BUILD_RUN) )
+        {
             job.pair_generation = jobs_pair_begin(jobs);
+            job.pair_previous = jobs->pair_built;
+        }
         if( status == EDITOR_HOST_OK )
             status = jobs->runner.start(jobs->runner.ctx, &job);
         if( status != EDITOR_HOST_OK )
@@ -3016,6 +3034,20 @@ jobs_build_finished(
     }
     if( status != EDITOR_HOST_OK )
         jobs_build_report_failure(maped, what);
+    /* The generation's outcome, in the Live log in every build. */
+    if( generation > 0 )
+    {
+        char line[160];
+        if( status == EDITOR_HOST_OK )
+            snprintf(line, sizeof(line), "world pair: generation %u built", (unsigned)generation);
+        else if( jobs->pair_built > 0 )
+            snprintf(line, sizeof(line), "world pair: generation %u failed and is removed; kept generation %u, the last "
+                                         "good build", (unsigned)generation, (unsigned)jobs->pair_built);
+        else
+            snprintf(line, sizeof(line), "world pair: generation %u failed and is removed; no generation has built yet",
+                (unsigned)generation);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
     if( !for_run )
         return;
 

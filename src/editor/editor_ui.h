@@ -424,6 +424,7 @@ struct EditorUiHooks
  */
 struct ToriRS_Location;
 struct EditorViewCamera;
+struct EditorCollInspect;
 struct Editor_CamEye;
 
 /** The area id worldmap_area answers for "*": every area at once, on the
@@ -447,6 +448,17 @@ struct EditorUiMapIcon
     int h;
     int text_size;
     char label[EDITOR_UI_MAP_LABEL_MAX];
+};
+
+/** One picture of the Minimap view (EditorUiAppServices minimap_blocks):
+ *  the 64 x 64 tiles from ABSOLUTE (tile_x0, tile_z0) north-east, row r of
+ *  the picture tile z0 + 63 - r / 4. `version` bumps when its pixels do. */
+struct EditorUiMinimapBlock
+{
+    int tile_x0;
+    int tile_z0;
+    int scene_id;
+    uint32_t version;
 };
 
 struct EditorUiAppServices
@@ -515,6 +527,9 @@ struct EditorUiAppServices
     /** Zoom it by a pinch's ratio, 65536 = 1 (> 1 closer). NULL member:
      *  nothing happens. */
     void (*preview_zoom)(void* user_data, int ratio_q16);
+    /** Slide the model across the well by (dx, dy) well px (Shift+middle-
+     *  drag). NULL member: nothing happens. */
+    void (*preview_pan)(void* user_data, int dx, int dy);
     /** 1 while the world is busy: a load in flight, or a square open still
      *  pending. NULL member: never busy. */
     int (*world_busy)(void* user_data);
@@ -650,6 +665,44 @@ struct EditorUiAppServices
      *  open, 0 blocked, -1 when either tile is outside the loaded scene.
      *  NULL member: -1. The NPC editor walks a patrol's legs with it. */
     int (*can_step)(void* user_data, int x, int z, int dx, int dz, int level, int size);
+
+    /* The Minimap view (editor/panels/edpanel_minimap.c over
+     * app/app_editor_minimap.c): the client's own minimap bake of the loaded
+     * window, without a player. */
+    /** The window's minimap at `level`, one EDITOR_MINIMAP_BLOCK_PX square
+     *  picture per 64-tile block, with the collision layers of `layers`
+     *  (EDITOR_VIEW_STATE_LAYER_*; COLLISION the master) drawn into it:
+     *  rebaked when the window or level changed, the dirty tiles redrawn
+     *  after an edit. Up to `capacity` blocks into `out`; 0 when the window
+     *  has no world. `*out_base_x/z` the window's SW tile, `*out_size` its
+     *  side. NULL member: the panel says there is no map. */
+    int (*minimap_blocks)(
+        void* user_data,
+        int level,
+        uint32_t layers,
+        struct EditorUiMinimapBlock* out,
+        int capacity,
+        int* out_base_x,
+        int* out_base_z,
+        int* out_size);
+    /** Map element `element`'s icon (a loc type's mapfunction=) as a scene
+     *  sprite: its id and size; 0 while it loads (asked for), -1 when it has
+     *  none. NULL member: icons draw as a dot. */
+    int (*mapelement_icon)(void* user_data, int element, int* out_w, int* out_h);
+
+    /* The Tile panel (editor/panels/edpanel_tile.c over the collision
+     * inspector in app/app_mapeditor_overlay.c). */
+    /** "Why is this tile blocked" for the selected tile, else the one under
+     *  the World view's pointer, on the active level: 1 with `*out` and the
+     *  tile in *out_x/z/level; 0 when there is no such tile. NULL member:
+     *  the panel says there is no world. */
+    int (*tile_inspect)(void* user_data, int* out_x, int* out_z, int* out_level, struct EditorCollInspect* out);
+    /** The same for a given tile. */
+    int (*tile_inspect_at)(void* user_data, int x, int z, int level, struct EditorCollInspect* out);
+    /** An inspector action (0 toggle Block, 1 select contributor `index`, 2
+     *  open its record) on (x, z, level); 1 done, with a sentence. */
+    int (*tile_action)(void* user_data, int action, int x, int z, int level, int index, char* message,
+        size_t message_size);
 };
 
 /* ---- panels ---------------------------------------------------------------- */
@@ -958,6 +1011,14 @@ struct EditorUi
 
     /** The pending action the save guard is asking about. */
     struct EditorUiGuard guard;
+    /** A Save all in flight (edp_save_all): what the save found before it
+     *  was sent, and what runs when its answer lands (edp_save_all_tick). */
+    struct
+    {
+        int running;
+        int tables_stale;
+        void (*done)(struct EditorUi* ui, int saved);
+    } save;
     /** The lane, for every module (the Lanes module fills it). */
     struct EditorUiLane lane;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */
@@ -1371,7 +1432,7 @@ int
 Editor_UiDockBack(struct EditorUi* ui);
 
 /** Whether a window popped out to show module `module` alone holds a world:
- *  "world" and "preview" draw one; every other panel loads none
+ *  "world", "preview" and "minimap" draw one; every other panel loads none
  *  (app_editor_view.c skips the world load around its camera). */
 int
 Editor_UiModuleNeedsWorld(const char* module);

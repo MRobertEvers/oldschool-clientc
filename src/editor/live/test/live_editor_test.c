@@ -740,9 +740,10 @@ world_pair_checks(
             "world launch: no revision, nothing started, the RUN says why");
         if( !strstr(w.model.run_message, "no [pack] revision") )
             fprintf(stderr, "  run: %s\n", w.model.run_message);
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/1 MAPED_PAIR_STATE=%s/pair/pack.state", live, live);
-        check(mock->command_count == 1 && strstr(mock->commands[0], path) && !strstr(mock->commands[0], "MAPED_LIVE_"),
-            "world: the first build writes generation 1, its state beside the generations");
+        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/1 ", live);
+        check(mock->command_count == 1 && strstr(mock->commands[0], path) && !strstr(mock->commands[0], "MAPED_LIVE_")
+                  && !strstr(mock->commands[0], "MAPED_PAIR_PREVIOUS"),
+            "world: the first build writes generation 1, from nothing (no generation before it)");
         if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
             fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
         snprintf(path, sizeof(path), "%s/pair/server", live);
@@ -792,9 +793,11 @@ world_pair_checks(
         "world: RUN with the lane down builds and launches it");
     if( at < 0 || status != EDITOR_HOST_OK )
         fprintf(stderr, "  run: %s\n", w.model.run_message);
-    snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/2 ", live);
+    snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/2 MAPED_PAIR_PREVIOUS=%s/pair/1 ", live, live);
     check(mock->command_count == 1 && strstr(mock->commands[0], path),
-        "world: RUN's build is the world's pair, into a new generation (2)");
+        "world: RUN's build is the world's pair, into a new generation (2) following the last good one (1)");
+    if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
+        fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
     check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched, "world: the launched lane attached");
     make_generation(live, 2);
     peer_last("\"start\"", line, sizeof(line));
@@ -1078,9 +1081,9 @@ world_pair_checks(
         Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PACKS);
         send_live(&again, TORIRSMAPED_REQ_BUILD, &payload);
         check(wait_fact(&again, TORIRSMAPED_FACT_BUILD_DONE, 3000) >= 0, "world again: BUILD packs done");
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/6 ", live);
+        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/6 MAPED_PAIR_PREVIOUS=%s/pair/4 ", live, live);
         check(mock->command_count == 1 && strstr(mock->commands[0], path),
-            "world again: a restarted editor server's next build is generation 6 (5 failed)");
+            "world again: a restarted editor server's next build is generation 6 (5 failed), following 4");
         if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
             fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
         g_conn_count--;

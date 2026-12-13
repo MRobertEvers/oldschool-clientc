@@ -12,9 +12,19 @@
 # The viewer window's toolbar, per-view state and camera publish/follow, in
 # the client.
 MAPED_CLIENT_SRCS += editor/editor_view.c
+# The shared view state (one key, one writer path; editor.c's sessions each
+# hold a link) and the collision layers' rasters and tile inspector, both
+# App-free so test-editor-view-state drives them alone.
+MAPED_CLIENT_SRCS += editor/editor_view_state.c editor/editor_collision_view.c
+# What the World view draws of the collision layers (fills, edges, dots in
+# tile-corner coordinates), App-free for the same reason.
+MAPED_CLIENT_SRCS += editor/editor_collision_draw.c
 # Its App glue (EditorView_App*): a unit of the App layer, so the core above
 # names no App (tools/appc_map.py check).
 MAPED_CLIENT_SRCS += app/app_editor_view.c
+# The Tile panel: the collision inspector as a dockable panel, over the
+# App's inspector (editor_ui.h tile_inspect / tile_action).
+MAPED_CLIENT_SRCS += editor/panels/edpanel_tile.c
 # The daemon binds SPAWN_VIEW to the launch service's `view` verb. The client
 # already links launch_sessions.c (src/makefile SRCS).
 MAPED_SERVER_SRCS += platform/launch_sessions.c
@@ -38,14 +48,14 @@ MAPED_CLIENT_SRCS += torirsmaped/torirs_maped_net.c
 .PHONY: test-editor-views
 ifeq ($(OS),Windows_NT)
 test-editor-views:
-	@echo "test-editor-views: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-editor-views: SKIPPED on Windows: its daemon half fork()s the daemon and makes the launch service run a #!/bin/sh stand-in for the client (program=/bin/sh), which Windows cannot execute; run it on Linux or macOS"
 else
 test-editor-views: torirsmaped
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/views_embed_test \
 		torirsmaped/test/views_embed_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/views
 	mkdir -p $(OBJ_DIR)/tmp/views
 	./$(OBJ_DIR)/views_embed_test $(EDITOR_CONTENT_DIR) $(abspath $(OBJ_DIR)/tmp/views) \
@@ -62,3 +72,24 @@ test-editor-views-web:
 	node web/test/editor_view_test.js
 
 test-editor: test-editor-views-web
+
+# The shared view state and the collision layers, headless: the view-state
+# field, the level and roof masks, the link's one writer and its throttle
+# (a stub relay), a raster against direct collision_map queries over walls,
+# locs, floor and projectile blockers stamped with collision_map.c, and the
+# tile inspector on a wall, a tree and a bridge column; then the drawing
+# geometry (one line per edge, runs meet only at corners, one fill per
+# tile, fills and runs only on one plane). No content, no
+# cache: runs on Windows. Asserts on whatever OPT says.
+.PHONY: test-editor-view-state
+test-editor-view-state:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_view_state_test $(TORIMEM_SRCS) \
+		editor/test/editor_view_state_test.c editor/editor_view_state.c editor/editor_collision_view.c \
+		world/map/collision_map.c features/features.c -lm
+	./$(OBJ_DIR)/editor_view_state_test
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_collision_draw_test \
+		editor/test/editor_collision_draw_test.c editor/editor_collision_draw.c -lm
+	./$(OBJ_DIR)/editor_collision_draw_test
+
+EDITOR_TREE_TESTS += test-editor-view-state

@@ -16,10 +16,13 @@
 #include "json.h"
 #include "platform.h"
 #include "util.h"
+#include "world.h"
 
 #include <tree_sitter/api.h>
 
 #include "cs2/cs2_types.h"
+/* Which triggers the engine looks up by specific, category and global subject. */
+#include "serverscript/ss_trigger_subject.gen.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -49,6 +52,45 @@ static struct RS_DocStore g_docs;
 static struct Settings g_settings = { 0, 1, 1, 200000 };
 static int g_shutdown_requested;
 static int g_initialized;
+
+/*
+ * What the index covers.
+ *
+ * With a world, exactly the files that world builds (world.h), so a name
+ * resolves the way that world's compile resolves it. Without one, every
+ * root's whole tree, as before worlds existed: the mode a folder that is not
+ * a content tree gets, and the one `"world": "all"` asks for.
+ */
+struct Workspace
+{
+    /** The world asked for: "" (auto), "all", or a name. */
+    char requested[128];
+    /** The content tree (the folder holding meta.ini), or "". */
+    char content_root[2048];
+    /** The roots a whole-tree index walks: workspace folders, contentRoots. */
+    char** roots;
+    int root_count;
+
+    int has_world;
+    struct RS_World world;
+
+    double index_ms;
+    /** Of which, reading the world's lists and walking its folders. */
+    double resolve_ms;
+    /** When the control files were last checked for a change on disk. */
+    double checked_at_ms;
+};
+
+static struct Workspace g_workspace;
+/** The client watches files for us when asked (client/registerCapability). */
+static int g_watch_registration;
+/** No client on the other end (`--index`): log to stderr only. */
+static int g_offline;
+
+#define RS_LSP_VERSION "0.2.0"
+/** `--world` and `--content-root`: a session's fixed settings. */
+static const char* g_cli_world;
+static const char* g_cli_content_root;
 
 /* ------------------------------------------------------------------ */
 /* Semantic token legend                                               */
@@ -818,6 +860,115 @@ append_symbol_markdown(struct Buf* out, const struct RS_Symbol* symbol)
         Buf_Printf(out, "\n\n%s", symbol->doc);
 }
 
+/** Is this site the same place as one already answered? */
+static int
+symbol_same_site(const struct RS_Symbol* a, const struct RS_Symbol* b)
+{
+    return a->file && b->file && a->line == b->line && a->character == b->character &&
+           strcmp(a->file, b->file) == 0;
+}
+
+/**
+ * Drop a second symbol at a site already listed: the bracketed spelling of a
+ * header and its subject can land on one line, and an answer naming the same
+ * place twice reads as two declarations.
+ */
+static int
+dedupe_sites(const struct RS_Symbol** symbols, int count)
+{
+    int read;
+    int write = 0;
+
+    for( read = 0; read < count; read++ )
+    {
+        int seen = 0;
+        int j;
+
+        for( j = 0; j < write && !seen; j++ )
+            seen = symbol_same_site(symbols[j], symbols[read]) &&
+                   symbols[j]->kind == symbols[read]->kind;
+        if( !seen )
+            symbols[write++] = symbols[read];
+    }
+    return write;
+}
+
+/**
+ * Which of the engine's three lookups a header answers.
+ *
+ * The engine resolves `[opnpc1,x]` for an npc most specific first: the npc's
+ * own handler, then its category's (`[opnpc1,_category]`), then the global
+ * one (`[opnpc1,_]`) — ssvm_provider.h, SSVM_ProviderGetByTrigger. Thousands
+ * of locs answer only through a category, so a header's tier says which of
+ * the world's handlers actually runs. Name-addressed triggers (proc, queue,
+ * a coord subject) are found by name and have no tier.
+ */
+static void
+append_trigger_tier(struct Buf* markdown, const struct RS_Doc* doc, TSNode node)
+{
+    TSNode header = node_ancestor(node, "script_header");
+    TSNode trigger_node;
+    TSNode subject_node;
+    char* trigger;
+    char* subject;
+    const struct RS_Symbol* trigger_symbol;
+    const struct SS_TriggerSubject* mode = NULL;
+
+    if( ts_node_is_null(header) )
+        return;
+    trigger_node = ts_node_child_by_field_name(header, "trigger", 7);
+    subject_node = ts_node_child_by_field_name(header, "subject", 7);
+    if( ts_node_is_null(trigger_node) || ts_node_is_null(subject_node) )
+        return;
+
+    trigger = node_text(doc, trigger_node);
+    subject = node_text(doc, subject_node);
+    trigger_symbol = RS_IndexFindKind(&g_index, trigger, RS_KIND_TRIGGER);
+    if( trigger_symbol && trigger_symbol->id >= 0 &&
+        trigger_symbol->id < (int)(sizeof(g_ss_trigger_subjects) / sizeof(g_ss_trigger_subjects[0])) )
+        mode = &g_ss_trigger_subjects[trigger_symbol->id];
+
+    if( mode && mode->mode == SS_SUBJECT_TYPE && mode->type != SS_SUBJTYPE_MAPZONE &&
+        mode->type != SS_SUBJTYPE_COORD )
+    {
+        char global_name[256];
+        const struct RS_Symbol* global;
+
+        Buf_AppendStr(markdown, "\n\n---\n\n");
+        if( strcmp(subject, "_") == 0 )
+            Buf_Printf(markdown,
+                       "**lookup tier: global** — runs for a subject with no handler of its own "
+                       "and none for its category; the last of the engine's three lookups");
+        else if( subject[0] == '_' )
+            Buf_Printf(markdown,
+                       "**lookup tier: category** `%s` — runs for a subject of that category "
+                       "with no handler of its own, ahead of `[%s,_]`",
+                       subject + 1, trigger);
+        else
+            Buf_Printf(markdown,
+                       "**lookup tier: specific** — the engine looks this one up first, ahead "
+                       "of `[%s,_<category>]` and `[%s,_]`",
+                       trigger, trigger);
+
+        /* The global handler this header shadows, when the indexed world has one. */
+        snprintf(global_name, sizeof(global_name), "[%s,_]", trigger);
+        global = strcmp(subject, "_") != 0
+                     ? RS_IndexFindKind(&g_index, global_name, RS_KIND_TRIGGER_SCRIPT)
+                     : NULL;
+        if( global && global->file )
+            Buf_Printf(markdown, "  \nshadows `%s` · `%s:%u`", global_name,
+                       Str_Basename(global->file), global->line + 1);
+    }
+    else if( mode && mode->mode != SS_SUBJECT_UNDEFINED )
+    {
+        Buf_Printf(markdown, "\n\n---\n\n**lookup: by name** — `[%s,...]` is reached by name, "
+                             "not by the engine's specific/category/global lookup",
+                   trigger);
+    }
+    free(trigger);
+    free(subject);
+}
+
 static void
 handle_hover(const struct JsonValue* id, const struct JsonValue* params)
 {
@@ -871,7 +1022,7 @@ handle_hover(const struct JsonValue* id, const struct JsonValue* params)
     }
     else
     {
-        count = ref_symbols(&ref, symbols, 16);
+        count = dedupe_sites(symbols, ref_symbols(&ref, symbols, 16));
         for( i = 0; i < count; i++ )
         {
             if( i )
@@ -880,6 +1031,8 @@ handle_hover(const struct JsonValue* id, const struct JsonValue* params)
         }
         if( !count )
             Buf_Printf(&markdown, "`%s`  \n_no declaration in the indexed workspace_", ref.name);
+        if( doc->syntax == RS_SYNTAX_SCRIPT )
+            append_trigger_tier(&markdown, doc, node);
     }
 
     begin_response(&out, id);
@@ -951,7 +1104,7 @@ handle_definition(const struct JsonValue* id, const struct JsonValue* params)
     }
     else
     {
-        count = ref_symbols(&ref, symbols, 64);
+        count = dedupe_sites(symbols, ref_symbols(&ref, symbols, 64));
         for( i = 0; i < count; i++ )
         {
             if( !symbols[i]->file )
@@ -1639,6 +1792,56 @@ append_diagnostic(
     (*written)++;
 }
 
+/** True when a world is in force and this document is not one of its files. */
+static int
+doc_outside_world(const struct RS_Doc* doc)
+{
+    return g_workspace.has_world && doc->path && !RS_WorldContains(&g_workspace.world, doc->path);
+}
+
+/**
+ * The one thing said about a file the world does not compile: that, and the
+ * copy it compiles instead when there is one. Its names are not checked —
+ * they would be checked against a world the file never meets, which is the
+ * wrong answer either way.
+ */
+static void
+append_outside_world_diagnostic(struct Buf* out, const struct RS_Doc* doc)
+{
+    const struct RS_World* world = &g_workspace.world;
+    const char* copy = RS_WorldReplacementFor(world, doc->path);
+    uint32_t end = doc->line_count > 1 ? doc->line_starts[1] - 1 : (uint32_t)doc->length;
+    struct Buf message = { 0 };
+
+    if( end > 0 && end <= doc->length && doc->text[end - 1] == '\r' )
+        end--;
+    Buf_Printf(&message, "not compiled by world %s", world->name);
+    if( copy )
+        Buf_Printf(&message, "; world %s compiles %s instead", world->name,
+                   RS_WorldRelative(world, copy));
+    Buf_Printf(out, "{\"range\":{\"start\":{\"line\":0,\"character\":0},"
+                    "\"end\":{\"line\":0,\"character\":%u}},\"severity\":3,"
+                    "\"source\":\"runescript\",\"code\":\"outside-world\",\"message\":",
+               doc->line_count ? RS_DocUtf16Column(doc, 0, end) : 0);
+    Buf_AppendJsonString(out, message.data);
+    if( copy )
+    {
+        char* uri = Uri_FromPath(copy);
+
+        Buf_AppendStr(out, ",\"relatedInformation\":[{\"location\":{\"uri\":");
+        Buf_AppendJsonString(out, uri);
+        Buf_AppendStr(out, ",\"range\":{\"start\":{\"line\":0,\"character\":0},"
+                           "\"end\":{\"line\":0,\"character\":0}}},\"message\":");
+        Buf_Reset(&message);
+        Buf_Printf(&message, "the copy world %s compiles", world->name);
+        Buf_AppendJsonString(out, message.data);
+        Buf_AppendStr(out, "}]");
+        free(uri);
+    }
+    Buf_AppendChar(out, '}');
+    Buf_Free(&message);
+}
+
 static void
 publish_diagnostics(const struct RS_Doc* doc)
 {
@@ -1653,6 +1856,14 @@ publish_diagnostics(const struct RS_Doc* doc)
     Buf_AppendStr(&out, "{\"uri\":");
     Buf_AppendJsonString(&out, doc->uri);
     Buf_Printf(&out, ",\"version\":%d,\"diagnostics\":[", doc->version);
+
+    if( doc_outside_world(doc) )
+    {
+        append_outside_world_diagnostic(&out, doc);
+        Buf_AppendStr(&out, "]}}");
+        send_buf(&out);
+        return;
+    }
 
     if( !doc->tree )
     {
@@ -1902,6 +2113,10 @@ handle_workspace_symbol(const struct JsonValue* id, const struct JsonValue* para
          * sites a name has are what go-to-definition is for. */
         if( symbol->origin != RS_ORIGIN_RECORD && symbol->origin != RS_ORIGIN_SCRIPT &&
             symbol->origin != RS_ORIGIN_CONSTANT )
+            continue;
+        /* A header is declared once, as `[opnpc1,tanner]`; its subject spelling
+         * is a use of the npc, not a second declaration of the script. */
+        if( symbol_is_use_site(symbol) )
             continue;
 
         if( written )
@@ -2382,16 +2597,43 @@ finished:
 /* ------------------------------------------------------------------ */
 
 static void
+log_both(const char* message)
+{
+    /* `--index` has no client: its stdout is the report. */
+    if( !g_offline )
+        notify_log(message);
+    log_message("%s", message);
+}
+
+/**
+ * Apply `runescript.*` settings. Returns 1 when the world asked for changed,
+ * which the caller answers by re-indexing.
+ */
+static int
 apply_settings(const struct JsonValue* settings)
 {
     const struct JsonValue* section = Json_Get(settings, "runescript");
     const struct JsonValue* diagnostics;
+    const char* world;
+    int world_changed = 0;
 
     if( !section )
         section = settings;
+
+    /* "auto" and "" both mean the tree's own revision's world. */
+    world = Json_String(Json_Get(section, "world"), NULL);
+    if( world )
+    {
+        char requested[sizeof(g_workspace.requested)];
+
+        snprintf(requested, sizeof(requested), "%s", strcmp(world, "auto") == 0 ? "" : world);
+        world_changed = strcmp(requested, g_workspace.requested) != 0;
+        snprintf(g_workspace.requested, sizeof(g_workspace.requested), "%s", requested);
+    }
+
     diagnostics = Json_Get(section, "diagnostics");
     if( !diagnostics )
-        return;
+        return world_changed;
 
     g_settings.diagnose_unknown_names =
         Json_Bool(Json_Get(diagnostics, "unknownNames"), g_settings.diagnose_unknown_names);
@@ -2399,6 +2641,211 @@ apply_settings(const struct JsonValue* settings)
         Json_Bool(Json_Get(diagnostics, "unknownSymbols"), g_settings.diagnose_unknown_sigils);
     g_settings.diagnose_unknown_locals =
         Json_Bool(Json_Get(diagnostics, "unknownLocals"), g_settings.diagnose_unknown_locals);
+    return world_changed;
+}
+
+static void
+workspace_add_root(const char* path)
+{
+    int i;
+
+    for( i = 0; i < g_workspace.root_count; i++ )
+    {
+        if( strcmp(g_workspace.roots[i], path) == 0 )
+            return;
+    }
+    g_workspace.roots = (char**)realloc(
+        g_workspace.roots, (size_t)(g_workspace.root_count + 1) * sizeof(*g_workspace.roots));
+    assert(g_workspace.roots);
+    g_workspace.roots[g_workspace.root_count++] = Str_Dup(path);
+}
+
+/** Take `folder`'s content tree as the workspace's, unless one is already set. */
+static void
+workspace_find_content_root(const char* folder)
+{
+    if( g_workspace.content_root[0] )
+        return;
+    RS_WorldFindContentRoot(folder, g_workspace.content_root, sizeof(g_workspace.content_root));
+}
+
+/** The world asked for: a setting beats `--world`; "" means the tree's own. */
+static const char*
+requested_world(void)
+{
+    if( g_workspace.requested[0] )
+        return g_workspace.requested;
+    if( g_cli_world )
+        return g_cli_world;
+    return "";
+}
+
+static int
+requested_whole_tree(const char* requested)
+{
+    return strcmp(requested, "all") == 0 || strcmp(requested, "*") == 0;
+}
+
+/**
+ * (Re)build the index for the settings in force.
+ *
+ * Re-indexing is a full rebuild: a world's set measured at about a second and
+ * a half on the real tree (README, "Worlds"), which is cheaper to keep right
+ * than an incremental diff of two compile sets.
+ */
+static void
+build_index(void)
+{
+    const char* requested = requested_world();
+    char* world_name = NULL;
+    double started = Plat_NowMs();
+    char message[5120];
+    int i;
+
+    RS_IndexFree(&g_index);
+    RS_IndexInit(&g_index);
+    if( g_workspace.has_world )
+    {
+        RS_WorldFree(&g_workspace.world);
+        g_workspace.has_world = 0;
+    }
+    RS_IndexAddBuiltins(&g_index);
+
+    if( !requested_whole_tree(requested) )
+    {
+        if( !g_workspace.content_root[0] )
+        {
+            if( requested[0] )
+            {
+                snprintf(message, sizeof(message),
+                         "runescript-lsp: world %s asked for, but no content tree (a folder with "
+                         "meta.ini) was found: indexing every root whole",
+                         requested);
+                log_both(message);
+            }
+        }
+        else
+        {
+            world_name = requested[0] ? Str_Dup(requested)
+                                      : RS_WorldTreeRevision(g_workspace.content_root);
+            if( world_name && !RS_WorldExists(g_workspace.content_root, world_name) )
+            {
+                snprintf(message, sizeof(message),
+                         "runescript-lsp: %s/pack/%s/scripts.sources does not exist, so there is "
+                         "no world %s: indexing every root whole",
+                         g_workspace.content_root, world_name, world_name);
+                log_both(message);
+                free(world_name);
+                world_name = NULL;
+            }
+        }
+    }
+
+    if( world_name )
+    {
+        RS_WorldLoad(&g_workspace.world, g_workspace.content_root, world_name);
+        g_workspace.has_world = 1;
+        g_workspace.resolve_ms = Plat_NowMs() - started;
+        for( i = 0; i < g_workspace.world.file_count; i++ )
+            RS_IndexAddFile(&g_index, g_workspace.world.files[i]);
+        free(world_name);
+    }
+    else
+    {
+        for( i = 0; i < g_workspace.root_count; i++ )
+            RS_IndexAddRoot(&g_index, g_workspace.roots[i]);
+    }
+    g_workspace.index_ms = Plat_NowMs() - started;
+    g_workspace.checked_at_ms = Plat_NowMs();
+
+    if( g_workspace.has_world )
+        snprintf(message, sizeof(message),
+                 "runescript-lsp: world %s (%s) of %s: indexed %d names from %d files (%d scripts, "
+                 "%d records, %d name tables; %d replaced official scripts) in %.0f ms (%.0f ms of it "
+                 "resolving the world's files)",
+                 g_workspace.world.name, requested[0] ? "asked for" : "the tree's revision",
+                 g_workspace.content_root, g_index.count, g_index.file_count,
+                 g_workspace.world.script_count, g_workspace.world.record_count,
+                 g_workspace.world.table_count, g_workspace.world.arrow_count,
+                 g_workspace.index_ms, g_workspace.resolve_ms);
+    else
+        snprintf(message, sizeof(message),
+                 "runescript-lsp: whole tree, no world: indexed %d names from %d files under %d "
+                 "root(s) in %.0f ms",
+                 g_index.count, g_index.file_count, g_workspace.root_count, g_workspace.index_ms);
+    log_both(message);
+}
+
+/** The mode in force, as JSON: `initialize`'s experimental field and `runescript/world`. */
+static void
+append_world_info(struct Buf* out)
+{
+    const char* requested = requested_world();
+    char** worlds = NULL;
+    int world_count = 0;
+    char* revision = NULL;
+    int i;
+
+    if( g_workspace.content_root[0] )
+    {
+        world_count = RS_WorldList(g_workspace.content_root, &worlds);
+        revision = RS_WorldTreeRevision(g_workspace.content_root);
+    }
+
+    Buf_AppendStr(out, "{\"mode\":");
+    Buf_AppendJsonString(out, g_workspace.has_world ? "world" : "tree");
+    Buf_AppendStr(out, ",\"world\":");
+    if( g_workspace.has_world )
+        Buf_AppendJsonString(out, g_workspace.world.name);
+    else
+        Buf_AppendStr(out, "null");
+    Buf_AppendStr(out, ",\"requested\":");
+    Buf_AppendJsonString(out, requested[0] ? requested : "auto");
+    Buf_AppendStr(out, ",\"contentRoot\":");
+    if( g_workspace.content_root[0] )
+        Buf_AppendJsonString(out, g_workspace.content_root);
+    else
+        Buf_AppendStr(out, "null");
+    Buf_AppendStr(out, ",\"revision\":");
+    if( revision )
+        Buf_AppendJsonString(out, revision);
+    else
+        Buf_AppendStr(out, "null");
+    Buf_AppendStr(out, ",\"worlds\":[");
+    for( i = 0; i < world_count; i++ )
+    {
+        if( i )
+            Buf_AppendChar(out, ',');
+        Buf_AppendJsonString(out, worlds[i]);
+        free(worlds[i]);
+    }
+    free(worlds);
+    free(revision);
+    Buf_Printf(out, "],\"files\":%d,\"names\":%d,\"indexMs\":%.0f}", g_index.file_count,
+               g_index.count, g_workspace.index_ms);
+}
+
+static void
+notify_world(void)
+{
+    struct Buf out = { 0 };
+
+    begin_notification(&out, "runescript/world");
+    append_world_info(&out);
+    Buf_AppendChar(&out, '}');
+    send_buf(&out);
+}
+
+/** A new compile set: rebuild, say so, and re-check every open document. */
+static void
+reindex(void)
+{
+    int i;
+
+    build_index();
+    notify_world();
+    for( i = 0; i < g_docs.count; i++ )
+        publish_diagnostics(&g_docs.docs[i]);
 }
 
 static void
@@ -2408,12 +2855,25 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
     const struct JsonValue* folders = Json_Get(params, "workspaceFolders");
     const char* root_uri = Json_String(Json_Get(params, "rootUri"), NULL);
     const struct JsonValue* options = Json_Path(params, "initializationOptions", NULL);
+    const char* content_root = Json_String(Json_Get(options, "contentRoot"), NULL);
     size_t i;
     int added = 0;
 
     apply_settings(options);
 
-    RS_IndexAddBuiltins(&g_index);
+    /* The content tree: named outright (`--content-root`, then the
+     * `contentRoot` option), or found at or under a workspace folder, or
+     * under one of `contentRoots`. */
+    if( g_cli_content_root )
+    {
+        workspace_find_content_root(g_cli_content_root);
+        workspace_add_root(g_cli_content_root);
+    }
+    if( content_root )
+    {
+        workspace_find_content_root(content_root);
+        workspace_add_root(content_root);
+    }
 
     if( folders && folders->kind == JSON_ARRAY )
     {
@@ -2426,7 +2886,8 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
 
             if( path )
             {
-                RS_IndexAddRoot(&g_index, path);
+                workspace_add_root(path);
+                workspace_find_content_root(path);
                 added++;
                 free(path);
             }
@@ -2438,7 +2899,8 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
 
         if( path )
         {
-            RS_IndexAddRoot(&g_index, path);
+            workspace_add_root(path);
+            workspace_find_content_root(path);
             free(path);
         }
     }
@@ -2454,10 +2916,23 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
                 const char* path = Json_String(roots->items[i], NULL);
 
                 if( path )
-                    RS_IndexAddRoot(&g_index, path);
+                {
+                    workspace_add_root(path);
+                    workspace_find_content_root(path);
+                }
             }
         }
     }
+
+    /* A client that can watch files is asked to watch the world's lists, so
+     * an edit to scripts.sources re-indexes without a restart. One that
+     * cannot is covered by the stamp check in dispatch(). */
+    g_watch_registration = Json_Bool(
+        Json_Path(params, "capabilities", "workspace", "didChangeWatchedFiles",
+                  "dynamicRegistration", NULL),
+        0);
+
+    build_index();
 
     begin_response(&out, id);
     Buf_AppendStr(&out, "{\"capabilities\":{");
@@ -2486,17 +2961,117 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
             Buf_AppendChar(&out, ',');
         Buf_AppendJsonString(&out, k_token_modifiers[i]);
     }
-    Buf_AppendStr(&out, "]},\"full\":true,\"range\":false}");
-    Buf_AppendStr(&out, "},\"serverInfo\":{\"name\":\"runescript-lsp\",\"version\":\"0.1.0\"}}}");
-    send_buf(&out);
-
+    Buf_AppendStr(&out, "]},\"full\":true,\"range\":false},");
+    Buf_AppendStr(&out, "\"experimental\":{\"runescriptWorld\":");
+    append_world_info(&out);
+    Buf_AppendStr(&out, "}},\"serverInfo\":{\"name\":\"runescript-lsp\",\"version\":");
     {
-        char message[256];
+        char version[256];
 
-        snprintf(message, sizeof(message), "runescript-lsp: indexed %d names from %d files",
-                 g_index.count, g_index.file_count);
-        notify_log(message);
-        log_message("%s", message);
+        if( g_workspace.has_world )
+            snprintf(version, sizeof(version), "%s (world %s)", RS_LSP_VERSION,
+                     g_workspace.world.name);
+        else
+            snprintf(version, sizeof(version), "%s (whole tree)", RS_LSP_VERSION);
+        Buf_AppendJsonString(&out, version);
+    }
+    Buf_AppendStr(&out, "}}}");
+    send_buf(&out);
+}
+
+/** Ask the client to watch the files a world's compile set is read from. */
+static void
+register_watchers(void)
+{
+    struct Buf out = { 0 };
+
+    Buf_AppendStr(&out,
+                  "{\"jsonrpc\":\"2.0\",\"id\":\"runescript-watch\",\"method\":"
+                  "\"client/registerCapability\",\"params\":{\"registrations\":[{\"id\":"
+                  "\"runescript-world-files\",\"method\":\"workspace/didChangeWatchedFiles\","
+                  "\"registerOptions\":{\"watchers\":["
+                  "{\"globPattern\":\"**/pack/*/scripts.sources\"},"
+                  "{\"globPattern\":\"**/pack/*/*.ini\"},"
+                  "{\"globPattern\":\"**/pack/*/*.pack\"},"
+                  "{\"globPattern\":\"**/pack/*/tables/*\"},"
+                  "{\"globPattern\":\"**/*.rs2\",\"kind\":5},"
+                  "{\"globPattern\":\"**/*.constant\",\"kind\":5}]}}]}}");
+    send_buf(&out);
+}
+
+/**
+ * Files changed on disk. A change to a world's lists (scripts.sources, the
+ * pack revconfig, a group file or a table) changes which files the world
+ * compiles, so the index is rebuilt. A script created or deleted may enter or
+ * leave a folder line's walk, which is the same thing. A changed member is
+ * re-read on its own.
+ */
+static void
+handle_watched_files(const struct JsonValue* params)
+{
+    const struct JsonValue* changes = Json_Get(params, "changes");
+    int rebuild = 0;
+    int reloaded = 0;
+    int i;
+
+    if( !changes || changes->kind != JSON_ARRAY || !g_workspace.has_world )
+        return;
+    for( i = 0; i < changes->count; i++ )
+    {
+        const char* uri = Json_String(Json_Get(changes->items[i], "uri"), NULL);
+        int type = (int)Json_Number(Json_Get(changes->items[i], "type"), 2);
+        char* path = uri ? Uri_ToPath(uri) : NULL;
+        const char* extension;
+
+        if( !path )
+            continue;
+        extension = Str_Extension(path);
+        if( RS_WorldIsControlFile(&g_workspace.world, path) )
+            rebuild = 1;
+        else if( type != 2 && RS_WorldRelative(&g_workspace.world, path) != path &&
+                 (strcmp(extension, "rs2") == 0 || strcmp(extension, "constant") == 0 ||
+                  strcmp(extension, "cs2") == 0 || RS_IsConfigExtension(extension)) )
+            rebuild = 1;
+        else if( RS_WorldContains(&g_workspace.world, path) )
+        {
+            RS_IndexReloadFile(&g_index, path);
+            reloaded = 1;
+        }
+        free(path);
+    }
+    if( rebuild )
+    {
+        log_message("runescript-lsp: the world's files changed on disk: re-indexing");
+        reindex();
+    }
+    else if( reloaded )
+    {
+        for( i = 0; i < g_docs.count; i++ )
+            publish_diagnostics(&g_docs.docs[i]);
+    }
+}
+
+/**
+ * The stamp check: for a client that watches nothing (the browser bridge, a
+ * bare stdio client), compare the world's list files' stamps at most every
+ * two seconds, on whatever message arrives next.
+ */
+static void
+check_world_on_disk(void)
+{
+    double now;
+
+    if( !g_workspace.has_world )
+        return;
+    now = Plat_NowMs();
+    if( now - g_workspace.checked_at_ms < 2000.0 )
+        return;
+    g_workspace.checked_at_ms = now;
+    if( RS_WorldControlChanged(&g_workspace.world) )
+    {
+        log_message("runescript-lsp: world %s's lists changed on disk: re-indexing",
+                    g_workspace.world.name);
+        reindex();
     }
 }
 
@@ -2550,8 +3125,17 @@ handle_did_save(const struct JsonValue* params)
         return;
 
     /* A saved file may have declared or renamed something, and every other
-     * open document's resolution depends on it. */
-    RS_IndexReloadFile(&g_index, path);
+     * open document's resolution depends on it. Under a world, only a file
+     * the world compiles may put names in the index; a saved list file
+     * changes what it compiles. */
+    if( g_workspace.has_world && RS_WorldIsControlFile(&g_workspace.world, path) )
+    {
+        free(path);
+        reindex();
+        return;
+    }
+    if( !g_workspace.has_world || RS_WorldContains(&g_workspace.world, path) )
+        RS_IndexReloadFile(&g_index, path);
     free(path);
 
     {
@@ -2584,6 +3168,9 @@ dispatch(const struct JsonValue* message)
     if( strcmp(method, "initialized") == 0 )
     {
         g_initialized = 1;
+        if( g_watch_registration )
+            register_watchers();
+        notify_world();
         return;
     }
     if( strcmp(method, "shutdown") == 0 )
@@ -2596,6 +3183,11 @@ dispatch(const struct JsonValue* message)
     {
         exit(g_shutdown_requested ? 0 : 1);
     }
+
+    /* After initialize: a request may be the first thing to arrive since the
+     * world's lists changed on disk. */
+    if( g_initialized )
+        check_world_on_disk();
 
     if( strcmp(method, "textDocument/didOpen") == 0 )
     {
@@ -2622,9 +3214,27 @@ dispatch(const struct JsonValue* message)
     }
     if( strcmp(method, "workspace/didChangeConfiguration") == 0 )
     {
-        apply_settings(Json_Get(params, "settings"));
+        /* A different world is a different index; the diagnostic switches
+         * need only a re-check of what is open. */
+        if( apply_settings(Json_Get(params, "settings")) )
+        {
+            reindex();
+        }
+        else
+        {
+            int i;
+
+            for( i = 0; i < g_docs.count; i++ )
+                publish_diagnostics(&g_docs.docs[i]);
+        }
         return;
     }
+    if( strcmp(method, "workspace/didChangeWatchedFiles") == 0 )
+    {
+        handle_watched_files(params);
+        return;
+    }
+
 
     if( strcmp(method, "textDocument/hover") == 0 )
     {
@@ -2686,10 +3296,25 @@ dispatch(const struct JsonValue* message)
         send_null_result(id);
 }
 
+static void
+usage(void)
+{
+    fprintf(stderr,
+            "usage: runescript-lsp [--content-root DIR] [--world NAME|auto|all]\n"
+            "       runescript-lsp --index ROOT [--world NAME|auto|all]\n"
+            "       runescript-lsp --version\n"
+            "\n"
+            "Speaks LSP on stdin/stdout. --content-root names the content tree (the folder\n"
+            "holding meta.ini, or a folder above it); --world names the world whose files\n"
+            "the index covers (pack/<world>/scripts.sources). Without --world the tree's\n"
+            "own revision's world is used; `all` indexes every root whole.\n");
+}
+
 int
 main(int argc, char** argv)
 {
     int i;
+    const char* index_root = NULL;
 
     /* Before anything is read or written: on Windows the C runtime would
      * otherwise translate the LF bytes inside a message body, and the message
@@ -2699,31 +3324,60 @@ main(int argc, char** argv)
     RS_IndexInit(&g_index);
     RS_DocStoreInit(&g_docs);
 
-    /* `runescript-lsp --index <root>` reports what it found and exits, which
-     * is how the index is tested without an editor in the loop. */
     for( i = 1; i < argc; i++ )
     {
         if( strcmp(argv[i], "--index") == 0 && i + 1 < argc )
+            index_root = argv[++i];
+        else if( strcmp(argv[i], "--world") == 0 && i + 1 < argc )
         {
-            int j;
+            i++;
+            g_cli_world = strcmp(argv[i], "auto") == 0 ? NULL : argv[i];
+        }
+        else if( strcmp(argv[i], "--content-root") == 0 && i + 1 < argc )
+            g_cli_content_root = argv[++i];
+        else if( strcmp(argv[i], "--version") == 0 )
+        {
+            printf("runescript-lsp %s\n", RS_LSP_VERSION);
+            return 0;
+        }
+        else if( strcmp(argv[i], "--help") == 0 )
+        {
+            usage();
+            return 0;
+        }
+        else if( strcmp(argv[i], "--stdio") != 0 )
+        {
+            /* Clients add transport flags of their own (`--stdio` is the
+             * usual one); an unknown word is reported, not fatal. */
+            log_message("runescript-lsp: ignoring argument %s", argv[i]);
+        }
+    }
 
-            RS_IndexAddBuiltins(&g_index);
-            RS_IndexAddRoot(&g_index, argv[++i]);
-            printf("%d symbols from %d files\n", g_index.count, g_index.file_count);
-            for( j = 0; j < g_index.count && j < 20; j++ )
-                printf("  %-32s %-12s %-12s %s\n", g_index.symbols[j].name,
-                       RS_KindName(g_index.symbols[j].kind),
-                       RS_OriginName(g_index.symbols[j].origin),
-                       g_index.symbols[j].file ? Str_Basename(g_index.symbols[j].file) : "");
-            RS_IndexFree(&g_index);
-            RS_DocStoreFree(&g_docs);
-            return 0;
-        }
-        if( strcmp(argv[i], "--version") == 0 )
-        {
-            printf("runescript-lsp 0.1.0\n");
-            return 0;
-        }
+    /* `runescript-lsp --index <root>` reports what it found and exits, which
+     * is how the index is tested, and timed, without an editor in the loop. */
+    if( index_root )
+    {
+        int j;
+
+        g_offline = 1;
+        if( g_cli_content_root )
+            workspace_find_content_root(g_cli_content_root);
+        workspace_add_root(index_root);
+        workspace_find_content_root(index_root);
+        build_index();
+        printf("%d symbols from %d files in %.0f ms (%s%s)\n", g_index.count, g_index.file_count,
+               g_workspace.index_ms, g_workspace.has_world ? "world " : "whole tree",
+               g_workspace.has_world ? g_workspace.world.name : "");
+        for( j = 0; j < g_index.count && j < 20; j++ )
+            printf("  %-32s %-12s %-12s %s\n", g_index.symbols[j].name,
+                   RS_KindName(g_index.symbols[j].kind),
+                   RS_OriginName(g_index.symbols[j].origin),
+                   g_index.symbols[j].file ? Str_Basename(g_index.symbols[j].file) : "");
+        RS_IndexFree(&g_index);
+        if( g_workspace.has_world )
+            RS_WorldFree(&g_workspace.world);
+        RS_DocStoreFree(&g_docs);
+        return 0;
     }
 
     for( ;; )
@@ -2749,6 +3403,8 @@ main(int argc, char** argv)
     }
 
     RS_IndexFree(&g_index);
+    if( g_workspace.has_world )
+        RS_WorldFree(&g_workspace.world);
     RS_DocStoreFree(&g_docs);
     return 0;
 }

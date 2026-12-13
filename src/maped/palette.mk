@@ -47,9 +47,9 @@ test-editor: test-editor-palette
 .PHONY: test-editor-panels-palette
 test-editor-panels-palette:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_panels_palette_test editor/test/editor_panels_palette_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_panels_palette
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_panels_palette_test $(OBJ_DIR)/tmp/editor_panels_palette

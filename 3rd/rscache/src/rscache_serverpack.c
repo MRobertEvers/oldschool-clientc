@@ -4,6 +4,7 @@
 #include "archive.h"
 #include "checksum.h"
 #include "dat2disk.h"
+#include "rscache_dirkind.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -546,14 +547,9 @@ fingerprint_walk(
             continue;
         snprintf(child, sizeof(child), "%s/%s", rel, entry->d_name);
         snprintf(path, sizeof(path), "%s/%s", srcdir, child);
-        /* d_type first: a stat() per entry was most of this walk once
-         * server/scripts held ~50,000 selftest screenshots. */
-#ifdef DT_DIR
-        if( entry->d_type == DT_DIR )
-            is_dir = 1;
-        else if( entry->d_type == DT_REG )
-            is_dir = 0;
-#endif
+        /* The listing's own type first: a stat() per entry was most of this
+         * walk once server/scripts held ~50,000 selftest screenshots. */
+        is_dir = RSCache_DirEntryKind(handle, entry);
         if( is_dir < 0 )
         {
             is_dir = RSCache_EntryKindsIsDir(kinds, path);
@@ -610,12 +606,16 @@ fingerprint_walk_pack_folders(
         char path[2048];
         char marker[2100];
         struct stat st;
+        int is_dir;
 
         if( entry->d_name[0] == '.' )
             continue;
         snprintf(child, sizeof(child), "pack/%s", entry->d_name);
         snprintf(path, sizeof(path), "%s/%s", srcdir, child);
-        if( RSCache_EntryKindsIsDir(kinds, path) != 1 )
+        is_dir = RSCache_DirEntryKind(handle, entry);
+        if( is_dir < 0 )
+            is_dir = RSCache_EntryKindsIsDir(kinds, path);
+        if( is_dir != 1 )
             continue;
         snprintf(marker, sizeof(marker), "%s/.revision", path);
         if( stat(marker, &st) == 0 )

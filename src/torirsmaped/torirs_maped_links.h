@@ -1,0 +1,487 @@
+#ifndef SRC_TORIRSMAPED_TORIRS_MAPED_LINKS_H
+#define SRC_TORIRSMAPED_TORIRS_MAPED_LINKS_H
+
+/*
+ * Editor links and jump to definition (design "Editor links and jump to
+ * definition"): from a selected npc, loc, obj, interface component or tile to
+ * the script trigger that runs for it, its config entry, its spawn row, and
+ * the place a new trigger for it goes -- found through what the open world
+ * COMPILES, never by guessing a path.
+ *
+ * Pure: it reads the content tree under `content_dir` and writes nothing.
+ * The editor (the Triggers panel, the hotkeys, the agent API) calls it in
+ * process and does the opening and the writing itself.
+ *
+ * THE ONE PLACE THAT KNOWS WHAT A WORLD COMPILES is ToriRSMapEd_CompileSetLoad.
+ * Today it reads pack/<world>/scripts.sources (folder lines walked as
+ * sscompile walks them, file lines, `<official> -> <copy>` arrows) and the
+ * `[sources] configs =` / `spawns =` roots of pack/<world>/pack_revconfig_<world>.ini.
+ * When packs list every file (design "Every file, always"), only that
+ * function changes: every lookup below asks the set, not the folders.
+ */
+
+#include <stddef.h>
+#include <stdint.h>
+
+/** Bytes of one content-relative path the links keep. */
+#define TORIRSMAPED_LINKS_PATH_MAX 256
+#define TORIRSMAPED_LINKS_NAME_MAX 96
+#define TORIRSMAPED_LINKS_ROOTS_MAX 16
+
+/** One `<official> -> <copy>` line of scripts.sources. */
+struct ToriRSMapEdArrow
+{
+    char official[TORIRSMAPED_LINKS_PATH_MAX];
+    char copy[TORIRSMAPED_LINKS_PATH_MAX];
+    /** The official file's hash recorded on the comment line above the
+     *  arrow when Make this world's copy wrote it ("" when none was). */
+    char hash[24];
+};
+
+/** What one world compiles. */
+struct ToriRSMapEdCompileSet
+{
+    /** The world (the pack folder's name) and the revision it is built on
+     *  (`[sources] rev`). `labelled` when the world IS a labelled revision
+     *  (osrs243, osrs1): its own folder is the revision's. */
+    char world[64];
+    char rev[64];
+    int labelled;
+    /** Content-relative .rs2 paths, sorted, each once. */
+    char** files;
+    int file_count;
+    /** Content-relative .spawn paths under the spawn roots, sorted. */
+    char** spawns;
+    int spawn_count;
+    struct ToriRSMapEdArrow* arrows;
+    int arrow_count;
+    /** `[sources] configs` and `spawns`, content-relative, in their order. */
+    char config_roots[TORIRSMAPED_LINKS_ROOTS_MAX][TORIRSMAPED_LINKS_PATH_MAX];
+    int config_root_count;
+    char spawn_roots[TORIRSMAPED_LINKS_ROOTS_MAX][TORIRSMAPED_LINKS_PATH_MAX];
+    int spawn_root_count;
+};
+
+/**
+ * Which files world `world` compiles: pack/<world>/scripts.sources resolved
+ * against `content_dir` --
+ *
+ *   `server/scripts/x/`          every .rs2 under it, as sscompile --sources
+ *                                walks a directory line: names starting '.'
+ *                                skipped, a folder below holding `.revision`
+ *                                not entered (the root itself is);
+ *   `server/scripts/x/y.rs2`     that file;
+ *   `<official> -> <copy>`       the official file out, the copy in;
+ *   `//`, `;`, `#` lines         comments (a `// official-hash` comment just
+ *                                above an arrow is kept as that arrow's hash);
+ *
+ * and the record and spawn roots of its pack revconfig. 1 on success; 0 with
+ * `why` (no such world, no scripts.sources). `out` is ToriRSMapEd_CompileSetFree'd
+ * by the caller either way.
+ */
+int
+ToriRSMapEd_CompileSetLoad(
+    const char* content_dir,
+    const char* world,
+    struct ToriRSMapEdCompileSet* out,
+    char* why,
+    size_t why_size);
+
+/** NULL-tolerant. */
+void
+ToriRSMapEd_CompileSetFree(struct ToriRSMapEdCompileSet* set);
+
+/** 1 when the world compiles content-relative script `rel` (an .rs2), or
+ *  spawns from `rel` (a .spawn). */
+int
+ToriRSMapEd_CompileSetHas(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* rel);
+
+/** The arrow whose official side is `official_rel`, or NULL. */
+const struct ToriRSMapEdArrow*
+ToriRSMapEd_CompileSetArrowFor(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* official_rel);
+
+/** 1 when `rel` lies under one of the world's record roots. */
+int
+ToriRSMapEd_CompileSetRecordRoot(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* rel);
+
+/* ---- the trigger index ------------------------------------------------------ */
+
+struct ToriRSMapEdTriggerHeader
+{
+    char trigger[32];
+    char subject[TORIRSMAPED_LINKS_NAME_MAX];
+    /** Index into the set's `files`. */
+    int file;
+    int line;
+};
+
+/** Every `[trigger,subject]` header of every file a compile set names. */
+struct ToriRSMapEdTriggerIndex
+{
+    struct ToriRSMapEdTriggerHeader* headers;
+    int count;
+    int capacity;
+};
+
+/** Read every file of `set` and list its headers (a line starting `[`, as
+ *  the compiler reads one). Returns the header count. */
+int
+ToriRSMapEd_TriggerIndexBuild(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    struct ToriRSMapEdTriggerIndex* out);
+
+void
+ToriRSMapEd_TriggerIndexFree(struct ToriRSMapEdTriggerIndex* index);
+
+/* ---- one result row ---------------------------------------------------------- */
+
+/** How a handler is reached (SSVM_ProviderGetByTrigger's order). */
+enum ToriRSMapEdLinkTier
+{
+    TORIRSMAPED_LINK_SPECIFIC = 0,
+    TORIRSMAPED_LINK_CATEGORY,
+    TORIRSMAPED_LINK_GLOBAL,
+    /** Not a handler: a coordinate literal, a spawn row, a config block. */
+    TORIRSMAPED_LINK_MENTION,
+};
+
+/** Whose file a row is in, seen from the world. */
+enum ToriRSMapEdLinkOrigin
+{
+    /** server/scripts/<world>/ (not under replaces/), configs/<world>/. */
+    TORIRSMAPED_LINK_OWN = 0,
+    /** server/scripts/<world>/replaces/: this world's copy of an official file. */
+    TORIRSMAPED_LINK_OWN_COPY,
+    /** The revision's folder: official, compiled by every world on it that
+     *  does not replace it. */
+    TORIRSMAPED_LINK_OFFICIAL,
+    /** Another world's folder this world's list names (torirs's, in
+     *  torirs_extras). */
+    TORIRSMAPED_LINK_INHERITED,
+};
+
+struct ToriRSMapEdLink
+{
+    /** "[opnpc1,tanner]", or what the row is ("spawn npc hans 3222 3218 0"). */
+    char header[160];
+    char trigger[32];
+    char subject[TORIRSMAPED_LINKS_NAME_MAX];
+    /** Content-relative path and 1-based line. */
+    char rel[TORIRSMAPED_LINKS_PATH_MAX];
+    int line;
+    enum ToriRSMapEdLinkTier tier;
+    enum ToriRSMapEdLinkOrigin origin;
+    /** 1 for the handler the engine runs for its trigger; 0 shadowed. */
+    int effective;
+    /** For a config row: 1 own record, 2 own server section, 3 another
+     *  authored section the world builds, 4 the cache record, 5 generated.
+     *  0 for other rows. */
+    int config_rank;
+    /** A word or two for the picker: "official", "this world's copy". */
+    char note[96];
+};
+
+const char*
+ToriRSMapEd_LinkTierName(enum ToriRSMapEdLinkTier tier);
+
+const char*
+ToriRSMapEd_LinkOriginName(enum ToriRSMapEdLinkOrigin origin);
+
+/** The origin of content-relative `rel` for `set`'s world. */
+enum ToriRSMapEdLinkOrigin
+ToriRSMapEd_LinkOrigin(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* rel);
+
+/** 1 when `trigger` takes a subject of `type` ("npc", "loc", "obj", "com"):
+ *  opnpc1-5, apnpc*, opnpcu, opnpct, ai_* for an npc; oploc*, aploc* for a
+ *  loc; opobj*, apobj*, opheld*, opheldu for an obj; if_*, inv_button* for
+ *  an interface component. */
+int
+ToriRSMapEd_LinkTriggerTakes(
+    const char* type,
+    const char* trigger);
+
+/**
+ * The handlers for entity `name` of `type` with category `category` (NULL or
+ * "" when it has none), ranked as the engine resolves each trigger: the
+ * specific `[t,name]`, then `[t,_category]`, then `[t,_]` (opheldu asks no
+ * global: its ladder is both items' types, then both categories). Within one
+ * trigger the first hit is effective and the rest shadowed; the rows come
+ * effective first, by trigger, then the shadowed ones. Only files `set`
+ * compiles are searched. Returns the row count (at most `max`).
+ */
+int
+ToriRSMapEd_LinksForEntity(
+    const struct ToriRSMapEdCompileSet* set,
+    const struct ToriRSMapEdTriggerIndex* index,
+    const char* type,
+    const char* name,
+    const char* category,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/**
+ * Open config's candidates for record `name` of `type` ("npc", "loc", ...),
+ * best first: the world's own record (a .<type> file in configs/<world>/),
+ * its own server section (one anywhere under server/scripts/<world>/), another authored
+ * section under the world's record roots, the cache record
+ * (configs/<rev>/all.<type>: shared by every world on the revision), then the
+ * generated layers (*.generated.*). Each at its `[name]` line. Returns the
+ * row count.
+ */
+int
+ToriRSMapEd_LinksConfig(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* type,
+    const char* name,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/** The spawn rows that place `name` (an npc or obj; `type` "npc" / "obj")
+ *  in the world's spawn files; with `x` >= 0 the row on that tile first. */
+int
+ToriRSMapEd_LinksSpawns(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* type,
+    const char* name,
+    int x,
+    int z,
+    int level,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/**
+ * What is here: for tile (`x`, `z`, `level`) the `[zone,...]` and
+ * `[zoneexit,...]` triggers of its 8x8 chunk, the `[mapzone,...]` and
+ * `[mapzoneexit,...]` of its square, every coordinate literal in the world's
+ * scripts and record files that names the tile, its chunk or its square, and
+ * the spawn rows on it. Coordinates computed at run time (movecoord, inzone
+ * boxes) are not found: no text names them.
+ */
+int
+ToriRSMapEd_LinksTile(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const struct ToriRSMapEdTriggerIndex* index,
+    int x,
+    int z,
+    int level,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/* ---- where a new trigger goes ------------------------------------------------ */
+
+struct ToriRSMapEdAddPlan
+{
+    /** The rule that decided (1..5), 0 when refused. */
+    int rule;
+    /** Content-relative file the header goes into. */
+    char rel[TORIRSMAPED_LINKS_PATH_MAX];
+    /** The header that would be written: "[opnpc1,tanner]". */
+    char header[160];
+    /** One sentence: why there, and what it means ("overrides the category
+     *  _door_closed for this loc in this world"; "compiled by every world on
+     *  osrs243"). */
+    char note[320];
+    /** Rule 4: the official file that already declares the handler. Make
+     *  this world's copy of it instead. */
+    char copy_of[TORIRSMAPED_LINKS_PATH_MAX];
+    int copy_line;
+};
+
+/**
+ * Where Add trigger writes `[trigger,name]` for entity `name` of `type`
+ * (category `category`, may be NULL). First match wins:
+ *
+ *   1. the entity has triggers in a file the world owns: that file;
+ *   2. it is the world's own record: its feature's scripts/ folder, the
+ *      feature from the record's file (configs/torirs/thistle.npc ->
+ *      server/scripts/torirs/thistle/), an existing script there that holds
+ *      triggers of a sibling record first;
+ *   3. an official entity with no `[trigger,name]` in the compile set:
+ *      server/scripts/<world>/<feature>/scripts/<feature>.rs2, `feature` as
+ *      given, else the world's first feature folder;
+ *   4. an official entity that has one in an official file: refused, with
+ *      `copy_of` (two declarations do not compile);
+ *   5. no entity (`name` NULL or "") and a quest `quest`:
+ *      server/scripts/<world>/quests/quest_<q>/scripts/quest_<q>.rs2.
+ *
+ * On a labelled revision the world's folder IS the revision's, and the note
+ * says every world built on it compiles the file. Returns the rule.
+ */
+int
+ToriRSMapEd_LinksPlanAdd(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const struct ToriRSMapEdTriggerIndex* index,
+    const char* type,
+    const char* name,
+    const char* category,
+    const char* trigger,
+    const char* feature,
+    const char* quest,
+    struct ToriRSMapEdAddPlan* out);
+
+/* ---- Make this world's copy ---------------------------------------------- */
+
+enum ToriRSMapEdCopyStatus
+{
+    TORIRSMAPED_COPY_OK = 0,
+    /** Already copied: `copy` names the copy, which the caller opens. */
+    TORIRSMAPED_COPY_ALREADY,
+    TORIRSMAPED_COPY_REFUSED,
+};
+
+struct ToriRSMapEdCopyPlan
+{
+    enum ToriRSMapEdCopyStatus status;
+    char official[TORIRSMAPED_LINKS_PATH_MAX];
+    /** server/scripts/<world>/replaces/<path below the revision folder>. */
+    char copy[TORIRSMAPED_LINKS_PATH_MAX];
+    /** What to append to pack/<world>/scripts.sources: the hash comment and
+     *  the arrow, each ending in '\n'. */
+    char sources_text[3 * TORIRSMAPED_LINKS_PATH_MAX];
+    char hash[24];
+    /** "torirs_extras" when another world lists this world's folder and
+     *  must restate the arrow ("" otherwise). */
+    char restate_in[64];
+    char why[320];
+};
+
+/**
+ * Plan Make this world's copy of official script `official_rel`: refused for
+ * anything but an .rs2 the world compiles from the revision's folder (a
+ * .spawn too is refused: the packer reads spawn roots by folder and does not
+ * read arrow lines, so a copy would spawn twice). Writes nothing.
+ */
+enum ToriRSMapEdCopyStatus
+ToriRSMapEd_LinksPlanCopy(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* official_rel,
+    struct ToriRSMapEdCopyPlan* out);
+
+/** FNV-1a 64 of `content_dir`/`rel`'s bytes as 16 hex digits into `out`
+ *  (17 bytes); 0 when the file cannot be read. */
+int
+ToriRSMapEd_LinksFileHash(
+    const char* content_dir,
+    const char* rel,
+    char out[17]);
+
+/** 1 when an arrow's official file has changed since its copy was made (its
+ *  recorded hash differs from the file's); 0 when it matches or none was
+ *  recorded. */
+int
+ToriRSMapEd_LinksOfficialChanged(
+    const char* content_dir,
+    const struct ToriRSMapEdArrow* arrow);
+
+/* ---- over the wire (REQ_LINKS / FACT_LINKS, torirs_maped_links_wire.c) -------
+ *
+ * The lookups above read the content tree, so they run where the tree is: in
+ * the editor server. The client (the Triggers panel's Links, the link hotkeys,
+ * the agent's link verbs) asks with REQ_LINKS and gets the rows back:
+ *
+ *   REQ_LINKS   u32 op, string type, string name, string category,
+ *               string trigger, string feature, string quest, string file,
+ *               i32 x, i32 z, i32 level, u32 has_tile
+ *   FACT_LINKS  u32 status, string world, string why, u32 count,
+ *               count * (string header, string trigger, string subject,
+ *                        string rel, i32 line, u32 tier, u32 origin,
+ *                        u32 effective, i32 config_rank, string note)
+ *               PLAN_ADD:  i32 rule, string rel, string header, string note,
+ *                          string copy_of, i32 copy_line
+ *               PLAN_COPY: u32 copy status, string official, string copy,
+ *                          string sources_text, string hash,
+ *                          string restate_in, string why, i32 line,
+ *                          bytes official_text (the official file, for the
+ *                          copy's document)
+ *
+ * `status` is EDITOR_HOST_OK, or REFUSED with `why` (no such world, no
+ * scripts.sources). The server keeps the compile set and trigger index of its
+ * world and reads them again after a save.
+ */
+
+#define TORIRSMAPED_LINKS_ROWS_MAX 96
+
+enum ToriRSMapEdLinksOp
+{
+    /** The entity's handlers (ToriRSMapEd_LinksForEntity). */
+    TORIRSMAPED_LINKS_OP_ENTITY = 1,
+    TORIRSMAPED_LINKS_OP_CONFIG = 2,
+    TORIRSMAPED_LINKS_OP_SPAWNS = 3,
+    TORIRSMAPED_LINKS_OP_TILE = 4,
+    /** The entity's handlers, then where Add trigger writes. */
+    TORIRSMAPED_LINKS_OP_PLAN_ADD = 5,
+    /** The entity's handlers, then Make this world's copy of `file` (or of
+     *  the effective official handler's file). */
+    TORIRSMAPED_LINKS_OP_PLAN_COPY = 6,
+};
+
+struct ToriRSMapEdLinksQuery
+{
+    uint32_t op;
+    char type[8];
+    char name[TORIRSMAPED_LINKS_NAME_MAX];
+    char category[TORIRSMAPED_LINKS_NAME_MAX];
+    char trigger[32];
+    char feature[TORIRSMAPED_LINKS_NAME_MAX];
+    char quest[TORIRSMAPED_LINKS_NAME_MAX];
+    char file[TORIRSMAPED_LINKS_PATH_MAX];
+    int x;
+    int z;
+    int level;
+    int has_tile;
+};
+
+struct ToriRSMapEdLinksAnswer
+{
+    /** enum EditorHost_Status. */
+    int status;
+    char world[64];
+    char why[512];
+    int count;
+    struct ToriRSMapEdLink rows[TORIRSMAPED_LINKS_ROWS_MAX];
+    int rule;
+    struct ToriRSMapEdAddPlan plan;
+    struct ToriRSMapEdCopyPlan copy;
+    /** PLAN_COPY: the official handler's line, and the official file's bytes
+     *  (ToriMem_Editor, NUL-terminated; NULL when it could not be read). */
+    int copy_line;
+    char* official_text;
+    uint32_t official_length;
+};
+
+struct ToriRSMapEdBuf;
+
+/** REQ_LINKS's payload. */
+void
+ToriRSMapEd_LinksQueryEncode(
+    struct ToriRSMapEdBuf* out,
+    const struct ToriRSMapEdLinksQuery* query);
+
+/** FACT_LINKS into `out` for a query of `op`; 0 when it is malformed. Free
+ *  with ToriRSMapEd_LinksAnswerFree either way. */
+int
+ToriRSMapEd_LinksAnswerDecode(
+    uint32_t op,
+    const uint8_t* body,
+    uint32_t length,
+    struct ToriRSMapEdLinksAnswer* out);
+
+/** NULL-tolerant: the official text. */
+void
+ToriRSMapEd_LinksAnswerFree(struct ToriRSMapEdLinksAnswer* answer);
+
+#endif

@@ -9364,6 +9364,43 @@ ToriRSServer_ScriptsReleaseState(
     struct ToriRSServer* srv,
     struct SSVM_State* state);
 
+/** End a suspended state from outside it: every seat that holds it (a
+ *  player's, an npc's, the world queue) lets go, then it is released. Not for
+ *  a state that is running now. */
+void
+ToriRSServer_ScriptsDiscardState(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state);
+
+/**
+ * Npc `slot` has just been freed (ToriRSServer_WorldNpcFree): its own parked
+ * script is released with it, and a script the debugger holds on it is
+ * marked "subject removed" (ToriRSServer_ScriptsSubjectRemoved). Any other
+ * state that names the npc finds nothing there when it next runs.
+ */
+void
+ToriRSServer_ScriptsNpcFreed(
+    struct ToriRSServer* srv,
+    int slot);
+
+/** How many states pin the retired script table `index` (0 ..
+ *  ToriRSServer_ScriptsRetiredCount - 1): parked, queued or held states
+ *  that started under it or still run its code. For the Live panel and the
+ *  Debug Console; scans every seat, so ask on demand, not per tick. */
+int
+ToriRSServer_ScriptsRetiredPins(
+    const struct ToriRSServer* srv,
+    int index);
+
+/** How many states pin the script table whose scripts start at `base` (the
+ *  running one or a retired one): 0 when none does, or when this world holds
+ *  no such table any more. The one answer to "does this table still have
+ *  states", for the debugger's per-table breakpoint sets. */
+int
+ToriRSServer_ScriptsTablePins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Script* base);
+
 /**
  * Run a script by id on the active player. The walktrigger's firing path; see
  * the definition for why it is not a general script-call hook.

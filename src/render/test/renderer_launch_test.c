@@ -4,9 +4,10 @@
  *
  * Each wrong answer is a launch that draws with the wrong renderer: a fresh
  * Android install on Soft3D (the default not applied), a flagged run moved by
- * a saved pick (the owner's 2026-09-16 rule broken), a desktop launch that
- * changed default, or a phone with no ES 3 that ends on Soft3D when ES 2
- * would have started.
+ * a saved pick (the owner's 2026-09-16 rule broken), a desktop, Windows or
+ * browser launch not on its lane's depth renderer (owner, 2026-12-13), a
+ * headless run that asks for a GPU context it cannot present, or a phone with
+ * no ES 3 that ends on Soft3D when ES 2 would have started.
  *
  * Run: make -C src test-renderer-launch
  */
@@ -14,6 +15,7 @@
 #include "render/renderer_launch.h"
 
 #include <stdio.h>
+#include <string.h>
 
 static int g_failures = 0;
 
@@ -52,6 +54,7 @@ android(int flag_kind, int saved_pick, int gles3)
     /* Android makes its window for any present (PlatformWindow_PresentOnRestart). */
     ask.launchable = ANDROID_BUILT;
     ask.gles3_offered = gles3 != 0;
+    ask.headless = false;
     return ask;
 }
 
@@ -120,32 +123,102 @@ test_flag_always_wins(void)
     TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES2, "--gles2 on an ES3 device");
 }
 
+/* What PLATFORM=win64 and PLATFORM=win32 build: Soft3D and D3D9's four. */
+static unsigned const WINDOWS_BUILT = BIT(SOFTWARE) | BIT(SOFTWARE_DEPTH) | BIT(SOFTWARE_RSZBUF) | BIT(D3D9) |
+                                      BIT(D3D9_DEPTH) | BIT(D3D9_OS235SAILING) | BIT(D3D9_OS241TFA);
+
+static struct ToriRS_RendererLaunchAsk
+lane_ask(enum ToriRS_RendererLane lane, unsigned built)
+{
+    struct ToriRS_RendererLaunchAsk ask;
+
+    ask.lane = lane;
+    ask.flag_kind = -1;
+    ask.saved_pick = 0;
+    ask.built = built;
+    /* Moves between presents live: no saved pick is a launch kind. */
+    ask.launchable = 0;
+    ask.gles3_offered = true;
+    ask.headless = false;
+    return ask;
+}
+
 static void
-test_other_lanes_keep_soft3d(void)
+test_other_lanes_default_to_their_depth_renderer(void)
 {
     struct ToriRS_RendererLaunchAsk ask;
     enum ToriRS_RendererLaunchFrom from = TORIRS_RENDERER_LAUNCH_FROM_FLAG;
 
-    ask.lane = TORIRS_RENDERER_LANE_DESKTOP;
-    ask.flag_kind = -1;
-    ask.saved_pick = 0;
-    ask.built = DESKTOP_BUILT;
-    /* Moves between presents live: no saved pick is a launch kind. */
-    ask.launchable = 0;
-    ask.gles3_offered = true;
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE, "desktop: Soft3D");
+    ask = lane_ask(TORIRS_RENDERER_LANE_DESKTOP, DESKTOP_BUILT);
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
+        "desktop: OpenGL 3 z-buffer");
     TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_DEFAULT, "desktop: the default");
-    ask.saved_pick = TORIRS_RENDERER_KIND_OPENGL3 + 1;
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE,
-        "desktop: a saved GL pick is switched to live, not launched");
-    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_SOFTWARE, "desktop Default: Soft3D");
+    ask.saved_pick = TORIRS_RENDERER_KIND_SOFTWARE + 1;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
+        "desktop: a saved Soft3D pick is switched to live, not launched");
+    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
+        "desktop Default: OpenGL 3 z-buffer");
 
-    ask.lane = TORIRS_RENDERER_LANE_WEB;
-    ask.saved_pick = 0;
-    ask.built = WEB_BUILT;
-    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "web: Soft3D");
+    ask = lane_ask(TORIRS_RENDERER_LANE_WEB, WEB_BUILT);
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_WEBGL2_DEPTH, "web: WebGL 2 z-buffer");
     ask.flag_kind = TORIRS_RENDERER_KIND_WEBGL2;
     TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_WEBGL2, "web: the page's flag");
+    ask.flag_kind = TORIRS_RENDERER_KIND_SOFTWARE;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE,
+        "web: the page's --soft3d after a failure");
+
+    ask = lane_ask(TORIRS_RENDERER_LANE_WINDOWS, WINDOWS_BUILT);
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_D3D9_DEPTH,
+        "Windows 10/11: Direct3D 9 z-buffer");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_DEFAULT, "Windows: the default");
+    ask.flag_kind = TORIRS_RENDERER_KIND_SOFTWARE;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, &from) == TORIRS_RENDERER_KIND_SOFTWARE, "Windows: --soft3d wins");
+    TEST_ASSERT(from == TORIRS_RENDERER_LAUNCH_FROM_FLAG, "as the flag");
+
+    ask = lane_ask(TORIRS_RENDERER_LANE_WINDOWS_XP, WINDOWS_BUILT);
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "Windows XP: Soft3D");
+
+    /* A lane whose build lacks its depth renderer keeps Soft3D. */
+    ask = lane_ask(TORIRS_RENDERER_LANE_DESKTOP, BIT(SOFTWARE) | BIT(OPENGL3));
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE,
+        "desktop without the depth kind: Soft3D");
+}
+
+static void
+test_headless_runs_keep_soft3d(void)
+{
+    struct ToriRS_RendererLaunchAsk ask;
+
+    ask = lane_ask(TORIRS_RENDERER_LANE_DESKTOP, DESKTOP_BUILT);
+    ask.headless = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "headless desktop: Soft3D");
+    TEST_ASSERT(ToriRS_RendererLaunchDefault(&ask) == TORIRS_RENDERER_KIND_SOFTWARE, "and Default says so");
+    ask = lane_ask(TORIRS_RENDERER_LANE_WINDOWS, WINDOWS_BUILT);
+    ask.headless = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_SOFTWARE, "headless Windows: Soft3D");
+    ask.flag_kind = TORIRS_RENDERER_KIND_D3D9_DEPTH;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_D3D9_DEPTH,
+        "headless with a flag: the flag");
+    /* Android has no headless driver: its default does not move. */
+    ask = android(-1, 0, 1);
+    ask.headless = true;
+    TEST_ASSERT(ToriRS_RendererLaunchPick(&ask, NULL) == TORIRS_RENDERER_KIND_GLES3, "Android: the ES3 painter");
+}
+
+static void
+test_every_kind_has_its_flag(void)
+{
+    TEST_ASSERT(strcmp(ToriRS_RendererKindFlag(TORIRS_RENDERER_KIND_SOFTWARE), "--soft3d") == 0, "--soft3d");
+    TEST_ASSERT(strcmp(ToriRS_RendererKindFlag(TORIRS_RENDERER_KIND_D3D9_DEPTH), "--d3d9-zbuffer") == 0,
+        "--d3d9-zbuffer");
+    TEST_ASSERT(strcmp(ToriRS_RendererKindFlag(TORIRS_RENDERER_KIND_OPENGL3_DEPTH), "--opengl3-zbuffer") == 0,
+        "--opengl3-zbuffer");
+    TEST_ASSERT(strcmp(ToriRS_RendererKindFlag(TORIRS_RENDERER_KIND_WEBGL2_DEPTH), "--webgl2-zbuffer") == 0,
+        "--webgl2-zbuffer");
+    /* The table asserts on a missing one; this walks every kind through it. */
+    for( int kind = 0; kind < TORIRS_RENDERER_KIND_COUNT; kind++ )
+        TEST_ASSERT(strncmp(ToriRS_RendererKindFlag((enum ToriRS_RendererKind)kind), "--", 2) == 0,
+            "every kind names a flag");
 }
 
 static void
@@ -171,8 +244,28 @@ test_fallback_chain_es3_es2_soft3d(void)
     TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_OPENGL3, DESKTOP_BUILT) ==
                     TORIRS_RENDERER_KIND_SOFTWARE,
         "desktop GL -> Soft3D, as before");
-    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2, WEB_BUILT) == TORIRS_RENDERER_KIND_SOFTWARE,
-        "WebGL2 -> Soft3D, as before");
+    /* A browser that refuses WebGL 2 often still gives WebGL 1. */
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2, WEB_BUILT) == TORIRS_RENDERER_KIND_WEBGL1,
+        "WebGL2 -> WebGL1");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_DEPTH, WEB_BUILT) ==
+                    TORIRS_RENDERER_KIND_WEBGL1_DEPTH,
+        "WebGL2 z-buffer -> WebGL1 z-buffer");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_OS241TFA, WEB_BUILT) ==
+                    TORIRS_RENDERER_KIND_WEBGL1,
+        "WebGL2 Post-TFA -> the WebGL1 painter");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL1_DEPTH, WEB_BUILT) ==
+                    TORIRS_RENDERER_KIND_SOFTWARE,
+        "WebGL1 z-buffer -> Soft3D");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_WEBGL2_DEPTH, BIT(SOFTWARE) | BIT(WEBGL2_DEPTH)) ==
+                    TORIRS_RENDERER_KIND_SOFTWARE,
+        "WebGL2 z-buffer with no WebGL1 built -> Soft3D");
+    /* Each other lane's default falls back to the default before it. */
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_OPENGL3_DEPTH, DESKTOP_BUILT) ==
+                    TORIRS_RENDERER_KIND_SOFTWARE,
+        "OpenGL 3 z-buffer -> Soft3D");
+    TEST_ASSERT(ToriRS_RendererLaunchFallback(TORIRS_RENDERER_KIND_D3D9_DEPTH, WINDOWS_BUILT) ==
+                    TORIRS_RENDERER_KIND_SOFTWARE,
+        "Direct3D 9 z-buffer -> Soft3D");
 }
 
 int
@@ -181,7 +274,9 @@ main(void)
     test_android_default_is_the_gpu_painter();
     test_android_saved_pick_wins_over_the_default();
     test_flag_always_wins();
-    test_other_lanes_keep_soft3d();
+    test_other_lanes_default_to_their_depth_renderer();
+    test_headless_runs_keep_soft3d();
+    test_every_kind_has_its_flag();
     test_fallback_chain_es3_es2_soft3d();
     if( g_failures )
     {

@@ -91,6 +91,14 @@ gmtime_r(const time_t* t, struct tm* out)
 {
     return gmtime_s(out, t) == 0 ? out : NULL;
 }
+/* And localtime_r, the same way (website_site.c's dates): without it the
+ * website server, and so `make web`'s `servers` prerequisite, does not
+ * compile on Windows. */
+static __inline struct tm*
+localtime_r(const time_t* t, struct tm* out)
+{
+    return localtime_s(out, t) == 0 ? out : NULL;
+}
 #endif
 
 /* POSIX mkdir(path, mode). The CRT's takes the path alone; the mode has no

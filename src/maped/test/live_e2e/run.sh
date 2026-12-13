@@ -290,6 +290,9 @@ if part script; then
     run script
     check "RUN (script) finishes every step" $(ok $run_rc) "$run_done"
     switched script "$gen_next" "$gen_before"
+    check "RUN (script)'s build followed generation $gen_before (torirspack --previous-*), its state in its own folder" \
+        $(ok $(has "$dir/run_script.log" "--previous-client $dir/lane/pair/$gen_before/client" \
+            && has "$dir/run_script.log" "--state $dir/lane/pair/$gen_next/pack.state"; echo $?)) ""
     check "RUN (script) swapped scripts in the running server" \
         $(ok $(echo "$run_done" | grep -q 'scripts_swapped [1-9]'; echo $?)) ""
     check "the server said the swap" $(ok $(has "$dir/run_script.log" "scripts: .*swapped\|script(s) .*swapped\|scripts:.*changed"; echo $?)) \

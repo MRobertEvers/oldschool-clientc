@@ -887,18 +887,29 @@ scan_config_file(
         {
             const char* left_end = p;
             int all_digits = 1;
+            /* A world's generated packs write `774 = toa_partydetails ...`,
+             * with blanks round the `=`. Read as a field, every such line was
+             * a new property key, the key list grew by one per line and was
+             * searched in full each time: pack/torirs/7_models.pack alone
+             * took 5 s, and none of its names reached the index. */
+            int blanks = 0;
 
             while( left_end < end && *left_end != '=' )
             {
-                if( !isdigit((unsigned char)*left_end) )
+                if( *left_end == ' ' || *left_end == '\t' )
+                    blanks++;
+                else if( !isdigit((unsigned char)*left_end) || blanks )
                     all_digits = 0;
                 left_end++;
             }
 
-            if( left_end < end && left_end > p && all_digits )
+            if( left_end < end && left_end - p > blanks && all_digits )
             {
                 const char* name_start = left_end + 1;
                 const char* name_end = end;
+
+                while( name_start < end && (*name_start == ' ' || *name_start == '\t') )
+                    name_start++;
                 char* name;
                 struct RS_Symbol* symbol;
                 enum RS_Kind kind = record_kind;
@@ -937,12 +948,19 @@ scan_config_file(
                     {
                         /* A component is reachable by name and by id: the
                          * decompiled client corpus writes `interface_774:48`,
-                         * and a hand-written script writes `bankmain:items`. */
+                         * and a hand-written script writes `bankmain:items`.
+                         * Each alias may grow the symbol array, so the
+                         * symbol is found again by index after the first
+                         * (reading it through the old pointer crashed the
+                         * index on interfaces/osrs1/interface_553.compack). */
                         char by_id[SS_RECORD_NAME_MAX * 2];
+                        ptrdiff_t at = symbol - index->symbols;
 
                         add_qualified_alias(index, qualifier, symbol, kind);
+                        symbol = &index->symbols[at];
                         snprintf(by_id, sizeof(by_id), "%s:%d", qualifier, symbol->id);
                         add_alias_at(index, by_id, kind, symbol, NULL);
+                        symbol = &index->symbols[at];
                     }
 
                     /* `pack/<rev>/3_interfaces.pack` says `774=toa_partydetails`,
@@ -1200,6 +1218,9 @@ scan_script_file(struct RS_Index* index, const char* path, int is_client)
         {
             char bracketed[512];
             struct RS_Symbol* alias;
+            /* Copied before the add: it may grow the symbol array and move
+             * `symbol` (a crash when the move landed on a world's index). */
+            char* detail_copy = symbol && symbol->detail ? Str_Dup(symbol->detail) : NULL;
 
             snprintf(bracketed, sizeof(bracketed), "[%s,%s]", trigger, subject);
             alias = symbol_add(index, bracketed, kind);
@@ -1213,8 +1234,10 @@ scan_script_file(struct RS_Index* index, const char* path, int is_client)
                 point = ts_node_end_point(header);
                 alias->end_line = point.row;
                 alias->end_character = point.column;
-                alias->detail = symbol ? (symbol->detail ? Str_Dup(symbol->detail) : NULL) : NULL;
+                alias->detail = detail_copy;
+                detail_copy = NULL;
             }
+            free(detail_copy);
         }
 
         free(trigger);
@@ -1450,6 +1473,39 @@ RS_IndexAddRoot(struct RS_Index* index, const char* root)
 }
 
 void
+RS_IndexAddFile(struct RS_Index* index, const char* path)
+{
+    assert(index);
+    assert(path);
+    index_file(index, path);
+    index->sorted = 0;
+}
+
+/**
+ * The same file, however its separators are spelled: a walk on Windows writes
+ * `\\` where the path a client sends (Uri_ToPath) has `/`, and spells the
+ * drive letter in whatever case it was given.
+ */
+static int
+path_same(const char* a, const char* b)
+{
+    for( ;; a++, b++ )
+    {
+        char x = *a == '\\' ? '/' : *a;
+        char y = *b == '\\' ? '/' : *b;
+
+#if defined(_WIN32)
+        x = (char)tolower((unsigned char)x);
+        y = (char)tolower((unsigned char)y);
+#endif
+        if( x != y )
+            return 0;
+        if( !x )
+            return 1;
+    }
+}
+
+void
 RS_IndexReloadFile(struct RS_Index* index, const char* path)
 {
     int read = 0;
@@ -1462,7 +1518,7 @@ RS_IndexReloadFile(struct RS_Index* index, const char* path)
      * so the order index is invalidated wholesale rather than patched. */
     for( read = 0; read < index->count; read++ )
     {
-        if( index->symbols[read].file && strcmp(index->symbols[read].file, path) == 0 )
+        if( index->symbols[read].file && path_same(index->symbols[read].file, path) )
         {
             symbol_free(&index->symbols[read]);
             continue;
@@ -1473,6 +1529,19 @@ RS_IndexReloadFile(struct RS_Index* index, const char* path)
     }
     index->count = write;
     index->sorted = 0;
+
+    /* And its entry in the file list, which index_file adds back: left in,
+     * every save would make the reference scan read the file once more. */
+    for( read = 0, write = 0; read < index->file_count; read++ )
+    {
+        if( path_same(index->files[read], path) )
+        {
+            free(index->files[read]);
+            continue;
+        }
+        index->files[write++] = index->files[read];
+    }
+    index->file_count = write;
 
     index_file(index, path);
 }

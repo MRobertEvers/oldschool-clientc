@@ -101,6 +101,16 @@ struct SSC_BuildOptions
  * A blob is rewritten only when its bytes changed; a numbered blob of a script
  * that no longer exists is removed. The pack file and the info are rewritten
  * only when their text changes.
+ *
+ * Whether the bytes changed is asked of the file, unless the caller vouches
+ * for it: a script whose `written_before` is set (the previous build wrote a
+ * blob with this script's hash under this id: its state says so) is not read
+ * when the directory lists its file at this length with an mtime before
+ * `trusted_before` (that build's state file's: written after its blobs). That
+ * is the size-and-mtime test sscompile already makes of its sources, and it
+ * keeps an edit of one script from opening all 57,000 blobs to compare them:
+ * a fraction of a second on Linux, and minutes on Windows whenever the virus
+ * scanner's verdicts have aged out (3.8 ms a blob, measured 2026-12-13).
  */
 #define SSC_BLOB_DIR "blobs"
 #define SSC_BLOB_PACK "scripts.pack"
@@ -112,18 +122,23 @@ struct SSC_BlobScript
     const char* name;
     const uint8_t* bytes;
     uint32_t length;
+    /* 1: the previous build wrote exactly these bytes as blobs/<id> (above). */
+    int written_before;
 };
 
 struct SSC_BlobStats
 {
     int written;
-    int unchanged;
+    int unchanged; /* trusted ones included */
+    int trusted;   /* unchanged without being read (written_before, listed) */
     int removed;
 };
 
 /** Write the blobs above into `out` for `scripts` (`count` of them, ascending
- *  by id, each with bytes). 1, or 0 having printed why (a file that cannot be
- *  written, a name the pack file cannot spell, ids out of order). */
+ *  by id, each with bytes). `trusted_before`: seconds since the epoch, the
+ *  previous build's state file's mtime, or 0 to read every blob. 1, or 0
+ *  having printed why (a file that cannot be written, a name the pack file
+ *  cannot spell, ids out of order). */
 int
 SSC_BlobsWrite(
     const char* out,
@@ -131,6 +146,7 @@ SSC_BlobsWrite(
     int count,
     int32_t entry_count,
     int32_t compiler_version,
+    long long trusted_before,
     struct SSC_BlobStats* stats);
 
 /** 1 when a script name can be a pack-file name as it is. */

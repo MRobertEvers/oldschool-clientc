@@ -410,6 +410,52 @@ enum Editor_HotkeyAction
     EDITOR_HK_NPC_PLAY_ROUTE,
     /* Builder_RouteFixLegs: waypoints round every stuck leg. */
     EDITOR_HK_NPC_FIX_LEGS,
+    /* Links (edpanels.h Editor_Links_Hotkey, design "Editor links and jump
+     * to definition"): from the selection to its script in the user's own
+     * editor, in this order. */
+    EDITOR_HK_LINK_OPEN_TRIGGER,
+    EDITOR_HK_LINK_ADD_TRIGGER,
+    EDITOR_HK_LINK_OPEN_CONFIG,
+    EDITOR_HK_LINK_OPEN_SPAWN,
+    EDITOR_HK_LINK_WHAT_IS_HERE,
+    EDITOR_HK_LINK_OPEN_QUEST,
+    /* The shared view state (editor_view_state.h): the layers the Layers
+     * menu has no chord for, each collision layer, the level and roof
+     * modes, and leaving / rejoining the group; in this order (the
+     * EDITOR_HK_VIEW_COLL_* run follows EditorCollLayer's). Unbound. */
+    EDITOR_HK_VIEW_LAYER_TERRAIN,
+    EDITOR_HK_VIEW_LAYER_CHUNK_GRID,
+    EDITOR_HK_VIEW_COLL_WALK_WALLS,
+    EDITOR_HK_VIEW_COLL_WALK_LOCS,
+    EDITOR_HK_VIEW_COLL_WALK_FLOOR,
+    EDITOR_HK_VIEW_COLL_PROJ_WALLS,
+    EDITOR_HK_VIEW_COLL_PROJ_LOCS,
+    EDITOR_HK_VIEW_COLL_SIGHT,
+    EDITOR_HK_VIEW_COLL_TILE_FLAGS,
+    EDITOR_HK_VIEW_LEVEL_ALL,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_ONLY,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_BELOW,
+    EDITOR_HK_VIEW_LEVEL_AS_IN_GAME,
+    EDITOR_HK_VIEW_ROOF_SHOWN,
+    EDITOR_HK_VIEW_ROOF_HIDDEN_ABOVE,
+    EDITOR_HK_VIEW_ROOF_AS_IN_GAME,
+    EDITOR_HK_VIEW_SHARE_STATE,
+    /* The collision inspector's actions on the tile it describes (the
+     * selected tile, else the one under the pointer): App-bound. */
+    EDITOR_HK_COLLISION_TOGGLE_BLOCK,
+    EDITOR_HK_COLLISION_SELECT_LOC,
+    EDITOR_HK_COLLISION_OPEN_RECORD,
+    /* The Minimap view (editor_minimap.h): the panel, Follow and its four
+     * tools, in EditorMinimapTool's order. Unbound. */
+    EDITOR_HK_MINIMAP_PANEL,
+    EDITOR_HK_MINIMAP_FOLLOW,
+    EDITOR_HK_MINIMAP_TOOL_LOOK,
+    EDITOR_HK_MINIMAP_TOOL_PAINT,
+    EDITOR_HK_MINIMAP_TOOL_ICON,
+    EDITOR_HK_MINIMAP_TOOL_RECOLOUR,
+    /* The Tile panel (panels/edpanel_tile.c): the collision inspector as a
+     * dockable panel. Unbound. */
+    EDITOR_HK_TILE_PANEL,
     EDITOR_HK_COUNT
 };
 

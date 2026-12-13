@@ -120,7 +120,9 @@
 #include "edpanel_shapes.h"
 #include "edpanels.h"
 #include "editor/editor.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor_minimap.h"
 #include "editor/editor_floorcolor.h"
 #include "editor/editor_floornames.h"
 #include "editor/editor_path.h"
@@ -223,6 +225,11 @@ struct PaletteCustom
 
 static const char* const k_floor_types[2] = { "underlay", "overlay" };
 
+static int
+palette_parse_hex(
+    const char* text,
+    uint32_t* out);
+
 struct PalettePanel
 {
     int panel;
@@ -297,6 +304,10 @@ struct PalettePanel
     int input_new_name;
     int button_new[2];
     int button_recolour[2];
+    /** The picked overlay's minimap colour (blendcolour=; an underlay's
+     *  minimap colour is its colour=), and its Set. */
+    int input_minimap;
+    int button_minimap;
     /** The records the tree made, per kind, in the ledger's order. */
     struct PaletteCustom custom[2][PALETTE_CUSTOM_MAX];
     int custom_count[2];
@@ -2363,7 +2374,16 @@ palette_new_record(
     if( kind )
     {
         count += palette_field_command(ui, doc_key, "texture", "default", &commands[count]);
-        count += palette_field_command(ui, doc_key, "blendcolour", "default", &commands[count]);
+        /* Its minimap colour (blendcolour=) is the colour too, unless the
+         * "minimap colour" field says another: "default" would let the
+         * copied record's own show on the minimap. */
+        {
+            uint32_t minimap = self->pick_rgb & 0xffffff;
+            char blend[16];
+            (void)palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &minimap);
+            snprintf(blend, sizeof(blend), "0x%06X", (unsigned)(minimap & 0xffffff));
+            count += palette_field_command(ui, doc_key, "blendcolour", blend, &commands[count]);
+        }
     }
     if( count > 0 && edp_apply(ui, commands, count, kind ? "new overlay" : "new underlay") <= 0 )
         Editor_UiLog(ui, "editor: %s %s was made but its colour was not set; Recolour sets it", type, name);
@@ -2430,6 +2450,51 @@ palette_recolour(
     Editor_UiStatus(ui, "%s %d %s is #%06x now (unsaved; Save writes it)", type, id, custom->name,
         (unsigned)(self->pick_rgb & 0xffffff));
     palette_rebuild(ui, self);
+}
+
+/** The minimap colour of the picked overlay (blendcolour=), or of the picked
+ *  underlay (colour=), from the "minimap colour" field: the world's copy of
+ *  the record (any record, the cache's own included), one undo step. */
+static void
+palette_set_minimap(
+    struct EditorUi* ui,
+    struct PalettePanel* self)
+{
+    int const kind = ui->tools.overlay_id > 0 && !ui->tools.overlay_none ? 1 : 0;
+    int const id = kind ? ui->tools.overlay_id : ui->tools.underlay_id;
+    const char* const type = k_floor_types[kind];
+    const char* label = Editor_AllocPackRevconfigLabel();
+    char name[EDITOR_CMD_NAME_MAX];
+    char value[16];
+    char said[192];
+    uint32_t rgb = 0;
+
+    if( label && label[0] && Editor_AllocIsLabelledRevision(label) )
+    {
+        char text[240];
+        EditorMinimap_LabelledText(label, text, sizeof(text));
+        Editor_UiStatus(ui, "%.200s", text);
+        return;
+    }
+    if( id <= 0 )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: pick an underlay or an overlay first");
+        return;
+    }
+    if( !palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &rgb) )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: type #rrggbb in the minimap colour field");
+        return;
+    }
+    if( !kind && (rgb & 0xffffff) == 0 )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: the client draws #000000 as no underlay; #010101 is black");
+        return;
+    }
+    edp_floor_record_name(ui, type, id, name, sizeof(name));
+    snprintf(value, sizeof(value), "0x%06X", (unsigned)(rgb & 0xffffff));
+    (void)edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
+    Editor_UiStatus(ui, "Minimap colour of %s: %s; every tile using it; restart to apply", name, said);
 }
 
 /** "#rrggbb" or "rrggbb" into `out`. */
@@ -2512,8 +2577,13 @@ palette_activate(
             return 1;
         }
     }
+    if( widget == self->button_minimap )
+    {
+        palette_set_minimap(ui, self);
+        return 1;
+    }
     /* Enter in the name: the name is read when a button is pressed. */
-    if( widget == self->input_new_name )
+    if( widget == self->input_new_name || widget == self->input_minimap )
         return 1;
     if( widget == self->input_underlay || widget == self->input_overlay )
     {
@@ -2976,6 +3046,13 @@ Editor_Palette_Register(struct EditorUi* ui)
         ToriRSChrome_ButtonSetFill(chrome, self->button_new[kind], 1);
         ToriRSChrome_ButtonSetFill(chrome, self->button_recolour[kind], 1);
     }
+    /* The minimap colour: an overlay's blendcolour= (design "Gaps this needs
+     * closed"), an underlay's colour=. */
+    self->input_minimap = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_minimap, "#rrggbb: overlay blendcolour=, underlay colour=");
+    self->button_minimap = ToriRSChrome_Button(chrome, self->panel, "Set minimap colour of the picked floor");
+    ToriRSChrome_SetTooltip(chrome, self->button_minimap, "The world's copy of the record; every tile using it");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_minimap, 1);
     palette_pick_set_hsl(ui, self, 64, 96, 96);
 
     ToriRSChrome_PanelSetScrollable(chrome, self->panel, 1);

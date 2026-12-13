@@ -8,8 +8,9 @@
  * real tree has, in the editor's state, the id RSCache_NameIdsLoad gives it,
  * and the mark and the server-only base agree. Then a server-only name and a
  * client name are coined, one after the other; after each the root's table
- * with the new line in it is written to a scratch tree (beside a link to the
- * real tree's configs/) and loaded again by RSCache_NameIdsLoad:
+ * with the new line in it is written to a scratch tree (beside copies of what
+ * the loader reads of the real tree's configs/) and loaded again by
+ * RSCache_NameIdsLoad:
  * the coined name must have the id the editor handed out, and every other
  * name the id the editor now gives it.
  *
@@ -36,6 +37,7 @@
 #include "torirsserver/torirs_server.h"
 
 #include <assert.h>
+#include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -249,9 +251,87 @@ agree(
     }
 }
 
-/** A scratch tree whose configs/ is the real tree's (a link),
- *  which names the real tree's revision, and whose pack/<rev>/<ns>.names is
- *  `text`. */
+/** Copy `from` to `to` when `from` exists (its folders made). */
+static void
+copy_if_present(
+    const char* from,
+    const char* to)
+{
+    size_t size;
+    FILE* f = fopen(from, "rb");
+    char* data;
+
+    /* Byte for byte, not through slurp: the copy is what the loader reads. */
+    if( !f )
+        return;
+    fseek(f, 0, SEEK_END);
+    size = (size_t)ftell(f);
+    rewind(f);
+    data = malloc(size + 1);
+    assert(data);
+    if( size > 0 && fread(data, 1, size, f) != size )
+    {
+        fprintf(stderr, "cannot read %s\n", from);
+        exit(2);
+    }
+    fclose(f);
+    write_bytes(to, data, size);
+    free(data);
+}
+
+/**
+ * What RSCache_NameIdsLoad reads of `content_dir`'s configs/ for `ns`, copied
+ * under `scratch`/configs/: the tree's member index (configs/<rev>/
+ * all.<ns>.compack) and every world folder's `.revision` and <ns>.names.
+ * Copies, not a link to the real configs/: a symbolic link needs a privilege
+ * a Windows account does not have by default, and these few files are all
+ * the loader opens there (rscache_nameids.c).
+ */
+static void
+scratch_configs(
+    const char* scratch,
+    const char* content_dir,
+    const char* rev,
+    const char* ns)
+{
+    char from[4096];
+    char to[4096];
+    char configs[4096];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(from, sizeof(from), "%s/configs/%s/all.%s.compack", content_dir, rev, ns);
+    snprintf(to, sizeof(to), "%s/configs/%s/all.%s.compack", scratch, rev, ns);
+    copy_if_present(from, to);
+    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
+    dir = opendir(configs);
+    if( !dir )
+    {
+        fprintf(stderr, "cannot list %s\n", configs);
+        exit(2);
+    }
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char marker[4096];
+        struct stat st;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(marker, sizeof(marker), "%s/%s/.revision", configs, entry->d_name);
+        if( stat(marker, &st) != 0 )
+            continue;
+        snprintf(to, sizeof(to), "%s/configs/%s/.revision", scratch, entry->d_name);
+        copy_if_present(marker, to);
+        snprintf(from, sizeof(from), "%s/%s/%s.names", configs, entry->d_name, ns);
+        snprintf(to, sizeof(to), "%s/configs/%s/%s.names", scratch, entry->d_name, ns);
+        copy_if_present(from, to);
+    }
+    closedir(dir);
+}
+
+/** A scratch tree which names the real tree's revision, whose configs/ holds
+ *  what the loader reads of the real tree's (scratch_configs), and whose
+ *  pack/<rev>/<ns>.names is `text`. */
 static void
 scratch_tree(
     const char* scratch,
@@ -261,8 +341,6 @@ scratch_tree(
     size_t length)
 {
     char path[4096];
-    char target[4096];
-    struct stat st;
 
     {
         char rev[64];
@@ -275,14 +353,8 @@ scratch_tree(
         snprintf(meta, sizeof(meta), "[cache]\nrev_name = %s\n", rev);
         write_text(scratch, "meta.ini", meta);
         snprintf(path, sizeof(path), "%s/pack/%s/%s.names", scratch, rev, ns);
-    }
-    write_bytes(path, text, length);
-    snprintf(path, sizeof(path), "%s/configs", scratch);
-    snprintf(target, sizeof(target), "%s/configs", content_dir);
-    if( lstat(path, &st) != 0 && stat(target, &st) == 0 && symlink(target, path) != 0 )
-    {
-        fprintf(stderr, "symlink %s: %s\n", path, strerror(errno));
-        exit(2);
+        write_bytes(path, text, length);
+        scratch_configs(scratch, content_dir, rev, ns);
     }
 }
 
@@ -1198,6 +1270,122 @@ test_world(const char* scratch_dir)
     Editor_AllocSetActiveWorld(NULL);
 }
 
+/** A world's name (Editor_AllocWorldNameCheck) against the table
+ *  tools/test_revconfig_new.py checks check_name with: the same verdict and
+ *  the same reason. The tool's "taken" rows (torirs, myart) are about making a
+ *  NEW world beside existing folders, which the editor never does: here they
+ *  are names like any other. */
+static void
+test_world_name(const char* scratch_dir)
+{
+    static const struct
+    {
+        const char* name;
+        const char* want; /* NULL: valid; else a part of the reason */
+    } k_table[] = {
+        { "scratch_a", NULL },
+        { "ab", NULL },
+        { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", NULL },
+        { "", "a name is needed" },
+        { "a", "1 characters" },
+        { "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "41 characters" },
+        { "1world", "starts with '1'" },
+        { "_world", "starts with '_'" },
+        { "World", "starts with 'W'" },
+        { "wor-ld", "holds '-'" },
+        { "worlD", "holds 'D'" },
+        { "osrs243", "labelled revision" },
+        { "osrs1", "labelled revision" },
+        { "osrs", NULL },
+        { "osrs_x", NULL },
+        { "con", "Windows device" },
+        { "nul", "Windows device" },
+        { "com1", "Windows device" },
+        { "lpt9", "Windows device" },
+        { "com10", NULL },
+        { "build", "already means" },
+        { "tables", "already means" },
+        { "replaces", "already means" },
+        { "edited", "already means" },
+        { "torirs", NULL },
+        { "myart", NULL },
+        { "thistle", NULL },
+    };
+    char why[200];
+    char what[400];
+    char root[4096];
+    char name40[EDITOR_WORLD_NAME_LEN_MAX + 1];
+    char name41[EDITOR_WORLD_NAME_LEN_MAX + 2];
+    char rel[600];
+    char line[1400];
+    char path[EDITOR_DOC_KEY_MAX];
+    char want[EDITOR_DOC_KEY_MAX + 64];
+    char copy_name[35];
+
+    check(EDITOR_WORLD_NAME_LEN_MAX == 40 && EDITOR_WORLD_NAME_LEN_MIN == 2,
+        "a world's name is 2 to 40 characters, as tools/revconfig_new.py NAME_MIN, NAME_MAX");
+    for( size_t i = 0; i < sizeof(k_table) / sizeof(k_table[0]); i++ )
+    {
+        int const ok = Editor_AllocWorldNameCheck(k_table[i].name, why, sizeof(why));
+        snprintf(what, sizeof(what), "world name '%s': %s (want %s)", k_table[i].name, ok ? "valid" : why,
+            k_table[i].want ? k_table[i].want : "valid");
+        check(k_table[i].want ? !ok && strstr(why, k_table[i].want) != NULL : ok && why[0] == '\0', what);
+    }
+
+    /* A world of the longest name, made as the tool makes one: its pack
+     * revconfig and its folders' markers. The editor serves it under its
+     * whole name, and what it makes there is keyed whole. */
+    memset(name40, 'w', sizeof(name40) - 1);
+    name40[sizeof(name40) - 1] = '\0';
+    memcpy(name40, "long_", 5);
+    memset(name41, 'w', sizeof(name41) - 1);
+    name41[sizeof(name41) - 1] = '\0';
+    memcpy(name41, "long_", 5);
+    snprintf(root, sizeof(root), "%s/world40", scratch_dir);
+    fixture_tree(root);
+    snprintf(rel, sizeof(rel), "configs/%s/.revision", name40);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "server/scripts/%s/.revision", name40);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name40, name40);
+    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+    snprintf(rel, sizeof(rel), "configs/%s/.revision", name41);
+    write_text(root, rel, "x\n");
+    snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", name41, name41);
+    write_text(root, rel, "[sources]\nconfigs = configs/t\n");
+
+    snprintf(rel, sizeof(rel), "pack_revconfig_%s.ini", name40);
+    world_case(root, rel, EDITOR_ALLOC_WORLD_OWN, name40, name40);
+    Editor_AllocSetPackRevconfig(rel);
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN && strstr(line, name40),
+        "a 40-character world is served, by its whole name");
+    memset(copy_name, 'c', sizeof(copy_name) - 1);
+    copy_name[sizeof(copy_name) - 1] = '\0';
+    snprintf(want, sizeof(want), "%s/edited/%s/configs/%s.npc", name40, copy_name, copy_name);
+    check(Editor_AllocCopyOverlayPath("npc", copy_name, name40, path, sizeof(path)) && strcmp(path, want) == 0,
+        "Copy to new under a 40-character world: the overlay's path, whole");
+    snprintf(want, sizeof(want), "npc:%s@%s", copy_name, path);
+    check(strlen(want) < EDITOR_DOC_KEY_MAX,
+        "...and its document key fits for a 34-byte name, as it did before worlds");
+
+    /* One past it: refused by the tool's rule, with the tool's reason, never
+     * served under a name cut to fit. */
+    snprintf(rel, sizeof(rel), "pack_revconfig_%s.ini", name41);
+    world_case(root, rel, EDITOR_ALLOC_WORLD_UNMADE, "", name41);
+    Editor_AllocSetPackRevconfig(rel);
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "cannot be served") && strstr(line, "41 characters: a name is 2 to 40")
+              && strstr(line, name41),
+        "a 41-character world is refused, and the line names the limit");
+    Editor_AllocSetPackRevconfig("pack_revconfig_World.ini");
+    check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_UNMADE
+              && strstr(line, "starts with 'W'"),
+        "a name the tool would not make is refused with its reason");
+
+    Editor_AllocSetPackRevconfig(NULL);
+    Editor_AllocSetActiveWorld(NULL);
+}
+
 int
 main(
     int argc,
@@ -1209,6 +1397,7 @@ main(
         return 2;
     }
     test_world(argv[2]);
+    test_world_name(argv[2]);
     test_rules(argv[2]);
     test_plan(argv[2]);
     test_copy_overlay();

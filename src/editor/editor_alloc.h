@@ -490,6 +490,15 @@ enum Editor_AllocWorldKind
 enum Editor_AllocWorldKind
 Editor_AllocSetActiveWorld(const char* content_dir);
 
+/** The active world as an editor SERVER said it (FACT_WORLD,
+ *  editor_host.h Editor_HostMapEdWorld): a window that edits through a
+ *  server in another process, or on another machine, takes the server's
+ *  word and reads no tree of its own. `world` "" for none. */
+void
+Editor_AllocAdoptWorld(
+    enum Editor_AllocWorldKind kind,
+    const char* world);
+
 /** The world whose folders the editor reads and writes, as
  *  Editor_AllocSetActiveWorld found it: the pack revconfig's name when
  *  configs/<name>/.revision marks a folder of its own ("torirs",
@@ -513,10 +522,24 @@ Editor_AllocWorldKindName(enum Editor_AllocWorldKind kind);
 int
 Editor_AllocIsLabelledRevision(const char* name);
 
+/** 1 when `name` may be a world's: tools/revconfig_new.py check_name's rule
+ *  (EDITOR_WORLD_NAME_LEN_MIN to _MAX of a-z, 0-9 and _, starting with a
+ *  letter; not osrs<number>, a Windows device name or a folder name the tree
+ *  already uses), less its "taken" test, which is for a NEW name: a world
+ *  being served is its own folder. 0 with the tool's reason in `why`
+ *  ("41 characters: a name is 2 to 40"). */
+int
+Editor_AllocWorldNameCheck(
+    const char* name,
+    char* why,
+    size_t why_size);
+
 /** The active world of `content_dir`: its kind, `label` the pack revconfig's
  *  name ("torirs_extras", "osrs243"; "" for the tree), and `world` the folder
  *  name the editor writes to (Editor_AllocActiveWorld's rule: OWN, and FROZEN
- *  with a folder; "" otherwise). */
+ *  with a folder; "" otherwise). `world_size` holds any world's name (over
+ *  EDITOR_WORLD_NAME_LEN_MAX). A name Editor_AllocWorldNameCheck refuses is
+ *  UNMADE: served under no name rather than under a cut one. */
 enum Editor_AllocWorldKind
 Editor_AllocWorld(
     const char* content_dir,

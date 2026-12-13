@@ -5090,6 +5090,10 @@ ToriRSServer_WorldNpcFree(
     /* No overflow branch: the queue is sized to TORIRSSERVER_NPC_MAX and at most
      * one command per currently-active npc can ever be pending between
      * reaps, so `npc_free_queue_count` can never reach it. */
+
+    /* What was running on it ends with it: its parked script, and a thread
+     * the debugger holds on it (marked "subject removed"). */
+    ToriRSServer_ScriptsNpcFreed(srv, slot);
 }
 
 /*
@@ -17151,6 +17155,11 @@ ToriRSServer_WorldRemovePlayer(
     /* A logout script may itself touch encounter state; the disconnected slot
      * still leaves unlocked regardless. */
     player->action_locked = 0;
+    /* Scripts the debugger holds for this login go now, whether or not a DAP
+     * client is attached: an in-game Debug-break holds threads with no VS
+     * Code at all, and the next login on this pid must not inherit one. */
+    if( srv->debug )
+        ToriRSServer_DebugPlayerGone(srv, player);
 
     /* A vessel owns its pinned deck and all riders. Handle that lifecycle
      * before generic instance teardown and before the reusable pid is freed. */

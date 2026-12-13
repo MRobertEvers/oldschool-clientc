@@ -7,6 +7,7 @@
 #include "edpanel_catalog_model.h"
 
 #include "edpanel_ops.h"
+#include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 
 #include "log/torirs_log.h"
@@ -141,10 +142,31 @@ drop_cache(struct Editor_CatalogModel* model)
 }
 
 void
+Editor_CatalogModelCancel(
+    struct Editor_CatalogModel* model,
+    struct EditorHost* host)
+{
+    assert(model);
+    assert(host);
+    if( !model->ask_ticket )
+        return;
+    Editor_HostMapEdRequestRelease(host, model->ask_ticket);
+    model->ask_ticket = 0;
+}
+
+int
+Editor_CatalogModelAsking(const struct Editor_CatalogModel* model)
+{
+    assert(model);
+    return model->ask_ticket != 0;
+}
+
+void
 Editor_CatalogModelFree(struct Editor_CatalogModel* model)
 {
     if( !model )
         return;
+    assert(!model->ask_ticket);
     if( model->held )
         Editor_HostCatalogPageFree(&model->result);
     memset(&model->result, 0, sizeof(model->result));
@@ -428,34 +450,75 @@ model_missing_page(const struct Editor_CatalogModel* model)
     return -1;
 }
 
-/** One CATALOG_QUERY round trip for page `page_index` of the wanted question. */
+/** The answer to the query in flight, once it is in: 1 when it landed (or
+ *  was dropped because the question changed meanwhile), 0 while pending. */
+static int
+model_land(
+    struct Editor_CatalogModel* model,
+    struct EditorHost* host)
+{
+    struct EditorHost_CatalogPage page;
+    enum EditorHost_Status status;
+    uint32_t const page_index = model->ask_page;
+
+    if( !model->ask_ticket )
+        return 0;
+    if( !Editor_HostMapEdCatalogQueryTake(host, model->ask_ticket, &status, &page) )
+        return 0;
+    model->ask_ticket = 0;
+    model->last_query_ms = Editor_CatalogModelNowMs() - model->ask_t0;
+    model->queries++;
+    if( page_index != model->page )
+        model->prefetches++;
+    if( Editor_CatalogModelStats() )
+        TORIRS_REPORT("catalog: query kind=%u find='%s' page=%u total=%u rows=%d %.2f ms%s\n", model->ask_kind,
+            model->ask_filter, page_index, page.total, page.row_count, model->last_query_ms,
+            page_index != model->page ? " (prefetch)" : "");
+    if( model->ask_kind != model->kind || model->ask_page_size != model->page_size
+        || strcmp(model->ask_filter, model->filter) != 0 )
+    {
+        /* The user changed the question while it was asked: what is held
+         * stays on screen until the new question's answer replaces it. */
+        Editor_HostCatalogPageFree(&page);
+        model->reasking = 0;
+        return 1;
+    }
+    model_take(model, page_index, &page, status);
+    return 1;
+}
+
+/** Ask page `page_index` of the wanted question. Never waits: an embedded
+ *  server answers inside the pump below; one in its own process answers on
+ *  a later frame, and the held rows stay on screen meanwhile. */
 static int
 model_ask(
     struct Editor_CatalogModel* model,
     struct EditorHost* host,
     uint32_t page_index)
 {
-    struct EditorHost_CatalogPage page;
-    enum EditorHost_Status status;
-
-    memset(&page, 0, sizeof(page));
+    assert(!model->ask_ticket);
+    if( !(Editor_HostMapEdCapabilities(host) & TORIRSMAPED_CAP_CATALOG) )
     {
-        double const t0 = Editor_CatalogModelNowMs();
-        /* PROGRESS: while the server's warm build runs the answer comes
-         * from its partial index instead of waiting for the build (the host
-         * drops the flag for a server that does not read it). */
-        status = Editor_HostMapEdCatalogQuery(
+        /* Nothing to ask: the answer is UNSUPPORTED, at once. */
+        struct EditorHost_CatalogPage page;
+        enum EditorHost_Status const status = Editor_HostMapEdCatalogQuery(
             host, model->kind, model->filter, TORIRSMAPED_CATALOG_PROGRESS, page_index, model->page_size, &page);
-        model->last_query_ms = Editor_CatalogModelNowMs() - t0;
+        model->queries++;
+        model_take(model, page_index, &page, status);
+        return 1;
     }
-    model->queries++;
-    if( page_index != model->page )
-        model->prefetches++;
-    if( Editor_CatalogModelStats() )
-        TORIRS_REPORT("catalog: query kind=%u find='%s' page=%u total=%u rows=%d %.2f ms%s\n", model->kind,
-            model->filter, page_index, page.total, page.row_count, model->last_query_ms,
-            page_index != model->page ? " (prefetch)" : "");
-    model_take(model, page_index, &page, status);
+    model->ask_t0 = Editor_CatalogModelNowMs();
+    model->ask_page = page_index;
+    model->ask_kind = model->kind;
+    model->ask_page_size = model->page_size;
+    snprintf(model->ask_filter, sizeof(model->ask_filter), "%s", model->filter);
+    /* PROGRESS: while the server's warm build runs the answer comes from its
+     * partial index instead of waiting for the build (the host drops the flag
+     * for a server that does not read it). */
+    model->ask_ticket = Editor_HostMapEdCatalogQueryBegin(
+        host, model->kind, model->filter, TORIRSMAPED_CATALOG_PROGRESS, page_index, model->page_size);
+    (void)Editor_HostMapEdPump(host);
+    (void)model_land(model, host);
     return 1;
 }
 
@@ -485,6 +548,10 @@ Editor_CatalogModelRefresh(
     /* A local list (favourites, recent, in square) asks nothing. */
     if( model->source != EDITOR_CATALOG_SOURCE_INDEX )
         return 0;
+    /* One question in flight at a time: until it lands nothing else is
+     * asked, and the panel draws what it holds. */
+    if( model->ask_ticket )
+        return model_land(model, host);
     if( model_question_held(model) && model->held_page != model->page && model_swap_in(model, model->page) )
         /* The window moved onto a page the cache holds: no round trip. */
         return 1;

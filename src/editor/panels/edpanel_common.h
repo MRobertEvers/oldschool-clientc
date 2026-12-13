@@ -104,6 +104,24 @@ edp_note_tables_stale(struct EditorUi* ui);
 void
 edp_note_frozen_unsaved(struct EditorUi* ui);
 
+/**
+ * Save all without stalling the window (Editor_SaveAllBegin): the Save
+ * button's and the hotkey's path. The Console says "saving" at once and the
+ * outcome when the server answers -- inside this call for an embedded
+ * server, on a later frame (edp_save_all_tick) for one in its own process.
+ * `done` (may be NULL) runs after the common outcome lines with the count
+ * Editor_SaveAll would have returned. A second Save all while one runs is
+ * refused with a Console line.
+ */
+void
+edp_save_all(
+    struct EditorUi* ui,
+    void (*done)(struct EditorUi* ui, int saved));
+
+/** Once per frame (Editor_UiTick): land a Save all's answer. */
+void
+edp_save_all_tick(struct EditorUi* ui);
+
 /** Open document (kind, key) in the mirror unless it already is. 0 when the
  *  session cannot (no editor, or the authority refused). */
 int
@@ -111,6 +129,47 @@ edp_ensure_doc(
     struct EditorUi* ui,
     enum Editor_DocKind kind,
     const char* key);
+
+/* ---- one field of a record (edpanel_common.c) --------------------------------
+ *
+ * The record-edit path the Palette's Recolour takes: the record's CFG
+ * document ("<type>:<name>"; on a world, a cache record's key is the world's
+ * copy of it, configs/<world>/<name>.<type>, read from the revision's block
+ * until it exists), one CFG_FIELD command, one undo step. */
+
+/** Field `key` of record `type`:`name` to `value`: 1 applied, 0 it reads so
+ *  already, -1 refused (`message` says why either way). */
+int
+edp_record_field_set(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    const char* value,
+    char* message,
+    size_t message_size);
+
+/** Field `key` of the record as this mirror holds it (opened if needed): 1
+ *  with `out`, 0 when the block does not state it. */
+int
+edp_record_field_get(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size);
+
+/** The record name of floor `jm2_id` (a .jm2 id: config id + 1) of `type`
+ *  ("underlay" / "overlay"): the world's name ledger (pack:<type>.names),
+ *  then the revision's index (compack:<type>), else "<type>_<id>". */
+void
+edp_floor_record_name(
+    struct EditorUi* ui,
+    const char* type,
+    int jm2_id,
+    char* out,
+    size_t out_size);
 
 /** Commands scratch shared by the modules: one tool action at a time. */
 struct Editor_Cmd*

@@ -130,15 +130,20 @@ maped-pack-revconfig:
 # of its own (configs/<world>/.revision), else empty.
 #
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
-# <live>/pair/<generation>): client/ and server/ inside it, nothing outside
-# it but the build state (MAPED_PAIR_STATE, default pack.state beside the
-# folder, shared by every generation so a build is no colder for it) and the
-# world's scripts (server/scripts/build_<world> in the lane's tree). A cache
-# cannot be replaced under a running server on Windows; the editor switches
-# the server to the new folder and deletes the old (torirs_maped_live.h). A
-# failed build removes its folder. The folder must not hold a cache yet.
+# <live>/pair/<generation>): client/, server/ and its build state pack.state
+# inside it, nothing outside it but the world's scripts
+# (server/scripts/build_<world> in the lane's tree). A cache cannot be
+# replaced under a running server on Windows; the editor switches the server
+# to the new folder and deletes the old (torirs_maped_live.h). A failed build
+# removes its folder. The folder must not hold a cache yet.
+# MAPED_PAIR_PREVIOUS (the editor gives the last good generation's folder):
+# the build follows it (torirspack build --previous-*, docs/PACK_REVCONFIG.md
+# "A build that follows another"), reading it and never changing it; the new
+# pair is the same bytes a build from nothing writes. Without one (or when it
+# holds no complete pair) it is that build from nothing.
 MAPED_PAIR_OUT ?=
-MAPED_PAIR_STATE ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/..)/pack.state,)
+MAPED_PAIR_PREVIOUS ?=
+maped_pair_previous = $(if $(MAPED_PAIR_PREVIOUS),$(if $(and $(wildcard $(MAPED_PAIR_PREVIOUS)/client/pack.stamp),$(wildcard $(MAPED_PAIR_PREVIOUS)/server),$(wildcard $(MAPED_PAIR_PREVIOUS)/pack.state)),--previous-client $(abspath $(MAPED_PAIR_PREVIOUS))/client --previous-server $(abspath $(MAPED_PAIR_PREVIOUS))/server --previous-state $(abspath $(MAPED_PAIR_PREVIOUS))/pack.state,),)
 
 .PHONY: maped-world-pair
 maped-world-pair:
@@ -157,7 +162,7 @@ maped-world-pair:
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
 		--client-out $(abspath $(MAPED_PAIR_OUT))/client --server-out $(abspath $(MAPED_PAIR_OUT))/server \
-		--state $(abspath $(MAPED_PAIR_STATE)) || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
+		--state $(abspath $(MAPED_PAIR_OUT))/pack.state $(maped_pair_previous) || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_PAIR_OUT))/client \
 		$(abspath $(MAPED_PAIR_OUT))/server || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
 

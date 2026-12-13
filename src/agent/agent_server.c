@@ -205,6 +205,7 @@ static const struct AgentVerb* const g_agent_verb_tables[] = {
     g_agent_verbs_core,
     g_agent_verbs_editor,
     g_agent_verbs_game,
+    g_agent_verbs_links,
 };
 
 const struct AgentVerb*
@@ -884,6 +885,33 @@ Agent_ScriptWheel(
 }
 
 void
+Agent_ScriptScroll(
+    struct AgentOp* op,
+    int dx,
+    int dy)
+{
+    struct AgentAct* act = agent_script_add(op, AGENT_ACT_SCROLL);
+    assert(dx >= -32768 && dx <= 32767);
+    assert(dy >= -32768 && dy <= 32767);
+    act->x = (int16_t)dx;
+    act->y = (int16_t)dy;
+}
+
+void
+Agent_ScriptPinch(
+    struct AgentOp* op,
+    int x,
+    int y,
+    int ratio_q16)
+{
+    struct AgentAct* act = agent_script_add(op, AGENT_ACT_PINCH);
+    assert(ratio_q16 > 0);
+    act->x = (int16_t)x;
+    act->y = (int16_t)y;
+    act->value = ratio_q16;
+}
+
+void
 Agent_ScriptKeyDown(
     struct AgentOp* op,
     int key,
@@ -1058,6 +1086,14 @@ agent_script_run(
             agent_pushed(ctx, CmdBus_PushMouseWheel(ctx->bus, (int16_t)act->value));
             agent_pushed(ctx, CmdBus_PushScroll(ctx->bus, 0.0, (double)act->value * 48.0, 48, 0, 0));
         }
+        else if( act->kind == AGENT_ACT_SCROLL )
+        {
+            /* What SDL hands a precision touchpad's fractions as: exact
+             * deltas at 48 px a notch, flagged as a trackpad. */
+            agent_pushed(ctx, CmdBus_PushScroll(ctx->bus, (double)act->x, (double)act->y, 48, 1, 0));
+        }
+        else if( act->kind == AGENT_ACT_PINCH )
+            agent_pushed(ctx, CmdBus_PushPinch(ctx->bus, (double)act->value / 65536.0, act->x, act->y, 0));
         else if( act->kind == AGENT_ACT_KEY_DOWN )
         {
             int const was = agent_conn_key_down(conn, key);

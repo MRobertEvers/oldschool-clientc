@@ -40,6 +40,7 @@
 #include "ui/uitree_minimenu.h"
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -619,6 +620,86 @@ verb_wheel(struct AgentCtx* ctx)
         Agent_ScriptWheel(op, notches > 0 ? 1 : -1);
     }
     Agent_ScriptModsUp(ctx, op, mods);
+    return AGENT_VERB_PENDING;
+}
+
+static enum AgentVerbResult
+verb_scroll(struct AgentCtx* ctx)
+{
+    struct AgentOp* op;
+    unsigned mods = 0;
+    int x = 0;
+    int y = 0;
+    int dx = 0;
+    int dy = 0;
+    int steps = 4;
+
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "y", &y) )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "dx", &dx) < 0 || Agent_ArgInt(ctx, "dy", &dy) < 0 || Agent_ArgInt(ctx, "steps", &steps) < 0
+        || Agent_ArgMods(ctx, &mods) < 0 )
+        return AGENT_VERB_DONE;
+    if( (dx == 0 && dy == 0) || dx < -4000 || dx > 4000 || dy < -4000 || dy > 4000 )
+    {
+        Agent_ReplyError(ctx, "\"dx\", \"dy\" are -4000..4000 px and not both 0, not %d, %d", dx, dy);
+        return AGENT_VERB_DONE;
+    }
+    if( steps < 1 || steps > 600 )
+    {
+        Agent_ReplyError(ctx, "\"steps\" is 1..600 (one scroll event a frame), not %d", steps);
+        return AGENT_VERB_DONE;
+    }
+    if( !Agent_NeedOnSurface(ctx, x, y) )
+        return AGENT_VERB_DONE;
+
+    op = Agent_ScriptArm(ctx, NULL, pointer_finish);
+    Agent_ScriptModsDown(ctx, op, mods);
+    Agent_ScriptMove(op, x, y);
+    for( int step = 1; step <= steps; step++ )
+    {
+        Agent_ScriptFrames(op, 1);
+        Agent_ScriptScroll(op, dx * step / steps - dx * (step - 1) / steps, dy * step / steps - dy * (step - 1) / steps);
+    }
+    Agent_ScriptModsUp(ctx, op, mods);
+    return AGENT_VERB_PENDING;
+}
+
+static enum AgentVerbResult
+verb_pinch(struct AgentCtx* ctx)
+{
+    struct AgentOp* op;
+    int x = 0;
+    int y = 0;
+    int percent = 0;
+    int steps = 4;
+    double per_step;
+
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "y", &y) || !Agent_NeedInt(ctx, "percent", &percent) )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "steps", &steps) < 0 )
+        return AGENT_VERB_DONE;
+    if( percent < 10 || percent > 1000 || percent == 100 )
+    {
+        Agent_ReplyError(ctx, "\"percent\" is 10..1000 and not 100 (the whole pinch: 200 spreads the fingers to twice "
+                              "apart, 50 closes them to half), not %d", percent);
+        return AGENT_VERB_DONE;
+    }
+    if( steps < 1 || steps > 600 )
+    {
+        Agent_ReplyError(ctx, "\"steps\" is 1..600 (one pinch event a frame), not %d", steps);
+        return AGENT_VERB_DONE;
+    }
+    if( !Agent_NeedOnSurface(ctx, x, y) )
+        return AGENT_VERB_DONE;
+
+    per_step = pow((double)percent / 100.0, 1.0 / (double)steps);
+    op = Agent_ScriptArm(ctx, NULL, pointer_finish);
+    Agent_ScriptMove(op, x, y);
+    for( int step = 0; step < steps; step++ )
+    {
+        Agent_ScriptFrames(op, 1);
+        Agent_ScriptPinch(op, x, y, (int)(per_step * 65536.0 + 0.5));
+    }
     return AGENT_VERB_PENDING;
 }
 
@@ -3462,6 +3543,12 @@ const struct AgentVerb g_agent_verbs_core[] = {
         "Press at from:[x,y], move to to:[x,y] over `steps` frames (default 12), release." },
     { "wheel", "x y notches mods", AGENT_VERB_INPUT, verb_wheel,
         "Turn the wheel over (x, y): positive notches scroll up, one a frame." },
+    { "scroll", "x y dx dy steps mods", AGENT_VERB_INPUT, verb_scroll,
+        "A trackpad's two-finger scroll over (x, y): exact px (+dy scroll up, +dx right) flagged as a trackpad, "
+        "spread over `steps` frames (default 4); mods held (ctrl: a Windows touchpad's pinch)." },
+    { "pinch", "x y percent steps", AGENT_VERB_INPUT, verb_pinch,
+        "A measured pinch at (x, y) (a Mac's magnify): `percent` the whole ratio (200 apart, 50 together) over "
+        "`steps` frames (default 4)." },
     { "key", "chord action hold", AGENT_VERB_INPUT, verb_key,
         "A key chord (\"ctrl+s\", \"f8\", \"escape\"): action tap (default, down for `hold` frames) | down | up." },
     { "type", "text", AGENT_VERB_INPUT, verb_type,

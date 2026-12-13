@@ -70,7 +70,8 @@ SAMPLE_JL2="$5"
 if [ -n "${TORIRSMAPED_TEST_PORT:-}" ]; then
     PORTS="$TORIRSMAPED_TEST_PORT $((TORIRSMAPED_TEST_PORT + 1)) $((TORIRSMAPED_TEST_PORT + 2))"
 else
-    PORTS="$(python3 -c 'import socket
+    # python3, or on Windows python.
+    PORTS="$("$(command -v python3 || command -v python)" -c 'import socket
 s = [socket.socket() for _ in range(3)]
 for x in s: x.bind(("127.0.0.1", 0))
 print(" ".join(str(x.getsockname()[1]) for x in s))')"
@@ -177,16 +178,33 @@ contains "$SCRATCH/status_a.log" "1 square(s) in the tree" "the daemon serves it
 # Explicit pids, never job specs: this runs under a non-interactive shell
 # with no job control, where `wait %1` is an error and `wait` alone would
 # block on the daemon, which never exits.
-"$CTL" --port "$PORT" --client 1 watch 4 > "$SCRATCH/watch_c1.log" 2>&1 &
+# The watchers stay until Client 1's watcher has printed both facts (or 60 s
+# pass), not for a fixed 4 s: on a loaded machine, or on Windows where each
+# process starts slowly, the two publishing processes took longer than that
+# and the watcher had left before the tool change came. `select` and `tool`
+# return once the server has applied the publish (torirsmapedctl
+# publish_state), so the broadcast is already on its way when they do.
+"$CTL" --port "$PORT" --client 1 watch 60 > "$SCRATCH/watch_c1.log" 2>&1 &
 WATCH_C1=$!
-"$CTL" --port "$PORT" --client 2 watch 4 > "$SCRATCH/watch_c2.log" 2>&1 &
+"$CTL" --port "$PORT" --client 2 watch 60 > "$SCRATCH/watch_c2.log" 2>&1 &
 WATCH_C2=$!
 wait_watching "$SCRATCH/watch_c1.log"
 wait_watching "$SCRATCH/watch_c2.log"
 "$CTL" --port "$PORT" --client 1 select 3200 3200 0 > "$SCRATCH/select.log" 2>&1
 "$CTL" --port "$PORT" --client 1 tool 2 > "$SCRATCH/tool.log" 2>&1
-wait "$WATCH_C1" || true
-wait "$WATCH_C2" || true
+_i=0
+while [ "$_i" -lt 600 ]; do
+    grep -q "sel  terrain at 3200,3200 level 0" "$SCRATCH/watch_c1.log" 2>/dev/null \
+        && grep -q "tool 2" "$SCRATCH/watch_c1.log" 2>/dev/null && break
+    sleep 0.1
+    _i=$((_i + 1))
+done
+# Client 2's watcher was sent the same broadcasts' worth of time to print a
+# misrouted one: a second more, then both go.
+sleep 1
+kill "$WATCH_C1" "$WATCH_C2" 2>/dev/null || true
+wait "$WATCH_C1" 2>/dev/null || true
+wait "$WATCH_C2" 2>/dev/null || true
 
 contains "$SCRATCH/watch_c1.log" "sel  terrain at 3200,3200 level 0" \
     "a Client's own connections receive its selection, across processes"
@@ -493,8 +511,10 @@ rm -rf "$LANE_LOGS"
 mkdir -p "$LANE_LOGS"
 rm -rf "$LANE_REPO"
 mkdir -p "$LANE_REPO"
-SCRATCH_ABS="$(cd "$SCRATCH" && pwd)"
-LANE_REPO_ABS="$(cd "$LANE_REPO" && pwd)"
+# The daemon prints native paths: on Windows (Git Bash) that is `pwd -W`'s
+# C:/... spelling, not /tmp/...; elsewhere `pwd -W` is refused and pwd is it.
+SCRATCH_ABS="$(cd "$SCRATCH" && { pwd -W 2>/dev/null || pwd; })"
+LANE_REPO_ABS="$(cd "$LANE_REPO" && { pwd -W 2>/dev/null || pwd; })"
 "$DAEMON" "$LANE_PORT" --content-dir "$SCRATCH" --repo-root "$LANE_REPO" --lane work \
     > "$SCRATCH/daemon_lane.log" 2>&1 &
 LANE_DAEMON_PID=$!
@@ -505,9 +525,14 @@ LCTL() { "$CTL" --port "$LANE_PORT" "$@"; }
 SQUARE_JM2="$(basename "$SAMPLE_JM2")"
 SQ_X="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\1/')"
 SQ_Z="$(echo "$SQUARE_JM2" | sed -E 's/^m([0-9]+)_([0-9]+)\.jm2$/\2/')"
+# A lane's unedited square is the tree's own file: a symbolic link to it, or
+# on Windows a hard link (a symbolic link needs a privilege there). Either is
+# "the same file" to test -ef; a copy or a saved edit is not.
+LANE_SQUARE="$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2"
+BASE_SQUARE="$SCRATCH/maps/$SQUARE_JM2"
 contains "$SCRATCH/daemon_lane.log" "lane 'work': $LANE_REPO_ABS/build/lanes/work/content, mirrors $SCRATCH_ABS" \
     "the daemon serves the lane's mirror"
-check "$( [ -L "$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2" ] && echo 1 )" "the mirror links the square"
+check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the mirror links the square"
 "$CTL" --port "$PORT" lane > "$LANE_LOGS/lane_main.log" 2>&1 || true
 contains "$LANE_LOGS/lane_main.log" "lane main (the main tree)" "a daemon without a lane is the main lane"
 LCTL lane > "$LANE_LOGS/lane_work.log" 2>&1 || true
@@ -521,7 +546,7 @@ contains "$LANE_LOGS/changes0.log" "0 modified, 0 added, 0 deleted" "a fresh lan
 BASE_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
 LCTL tile-height "$SQ_X" "$SQ_Z" 0 22 23 120 > "$LANE_LOGS/lane_edit.log" 2>&1 || true
 LCTL save > "$LANE_LOGS/lane_save.log" 2>&1 || true
-check "$( [ -f "$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2" ] && [ ! -L "$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2" ] && echo 1 )" \
+check "$( [ -f "$LANE_SQUARE" ] && ! [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" \
     "a save makes the square a real file in the lane"
 check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$BASE_SUM" ] && echo 1 )" "the tree's square is untouched"
 LCTL changes > "$LANE_LOGS/changes1.log" 2>&1 || true
@@ -531,7 +556,7 @@ LCTL publish-new review > "$LANE_LOGS/pub_new.log" 2>&1 || true
 # publish-new is a promote (71359c9eb): it says what exists where now.
 contains "$LANE_LOGS/pub_new.log" "publish done: lane review made with 1 file(s); this lane (work) is unchanged" \
     "publish-new makes the lane and writes into it"
-check "$( [ -f "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && [ ! -L "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && echo 1 )" \
+check "$( [ -f "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" ] && ! [ "$LANE_REPO/build/lanes/review/content/maps/$SQUARE_JM2" -ef "$BASE_SQUARE" ] && echo 1 )" \
     "the new lane holds the square as a real file"
 check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$BASE_SUM" ] && echo 1 )" "publishing to a lane leaves the tree alone"
 LCTL lanes > "$LANE_LOGS/lanes2.log" 2>&1 || true
@@ -544,7 +569,7 @@ LCTL publish main force > "$LANE_LOGS/pub_main.log" 2>&1 || true
 contains "$LANE_LOGS/pub_main.log" "publish done: published 1 file(s) to main (the main tree); this lane is clean again" \
     "publish main force writes into the tree and resets the lane"
 check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" != "$BASE_SUM" ] && echo 1 )" "the tree's square changed"
-check "$( [ -L "$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2" ] && echo 1 )" "the lane's square is a link again"
+check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the lane's square is a link again"
 LCTL changes > "$LANE_LOGS/changes2.log" 2>&1 || true
 contains "$LANE_LOGS/changes2.log" "0 modified, 0 added, 0 deleted" "and the lane has no changes"
 NEW_SUM="$(cksum < "$SCRATCH/maps/$SQUARE_JM2")"
@@ -553,7 +578,7 @@ LCTL save > "$LANE_LOGS/lane_save2.log" 2>&1 || true
 LCTL discard > "$LANE_LOGS/discard.log" 2>&1 || true
 contains "$LANE_LOGS/discard.log" "discard done: discarded 1 change(s)" "discard puts the change back"
 contains "$LANE_LOGS/discard.log" "every window reopens its square" "and tells every window to reopen"
-check "$( [ -L "$LANE_REPO/build/lanes/work/content/maps/$SQUARE_JM2" ] && echo 1 )" "the square is a link after the discard"
+check "$( [ "$LANE_SQUARE" -ef "$BASE_SQUARE" ] && echo 1 )" "the square is a link after the discard"
 check "$( [ "$(cksum < "$SCRATCH/maps/$SQUARE_JM2")" = "$NEW_SUM" ] && echo 1 )" "the tree kept what was published"
 "$CTL" --port "$PORT" changes > "$LANE_LOGS/changes_main.log" 2>&1 || true
 contains "$LANE_LOGS/changes_main.log" "0 modified, 0 added, 0 deleted" "the main lane never has changes"

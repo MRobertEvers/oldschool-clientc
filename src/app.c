@@ -22,6 +22,8 @@
 #include "torirsmaped/torirs_maped_build.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_lanerecs.h"
+#include "editor/editor_server_child.h"
+#include "editor/editor_ui.h"
 #include "engine/cs2_opcode_dialect.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
@@ -447,6 +449,280 @@ app_lowmem_resolve(
     out->no_music = !row->music;
     out->mono = !row->stereo;
     out->login_flag = (uint8_t)row->login_flag;
+}
+
+/* ---- the editor server as a child process (editor/editor_server_child.h) ---
+ *
+ * An editor boot whose server starts as a child returns from App_Init without
+ * an editor: the window draws the world while the child opens its tree, and
+ * app_editor_child_poll, once a frame, finishes the boot when the child
+ * answers HELLO. Nothing here waits. */
+
+enum app_editor_child_state
+{
+    APP_EDITOR_CHILD_NONE = 0,
+    APP_EDITOR_CHILD_STARTING,
+    APP_EDITOR_CHILD_CONNECTING,
+    APP_EDITOR_CHILD_SERVING,
+};
+
+static struct
+{
+    enum app_editor_child_state state;
+    struct EditorServerChild child;
+    struct EditorHost host;
+    char label[600];
+    int64_t started_ms;
+} g_app_editor_child;
+
+/** A synchronous editor-server request that held the window (editor_host.h
+ *  Editor_HostMapEdSetBlockReport): said in the Output console. */
+static void
+app_editor_block_report(
+    void* ctx,
+    const char* line)
+{
+    struct App* app = ctx;
+    if( app->map_editor && app->map_editor->editor_panel.ui )
+        Editor_UiLog(app->map_editor->editor_panel.ui, "%s", line);
+}
+
+/** An editor server in another process (a TCP daemon, the child, the web
+ *  page's proxy) says which world it serves (FACT_WORLD); the window takes
+ *  its word and reads no content tree of its own -- on the web it has none,
+ *  and a daemon on another machine has its own. 0, with the editor to stay
+ *  off, when this client's pack revconfig builds a different world than the
+ *  server serves, or the server serves a world not made. */
+static int
+app_editor_world_from_server(
+    struct EditorHost* host,
+    const char* editor_label)
+{
+    struct EditorHost_World said;
+    const char* mine = Editor_AllocPackRevconfig()[0] ? Editor_AllocPackRevconfigLabel() : "";
+
+    assert(host);
+    if( !Editor_HostMapEdWorld(host, &said) )
+    {
+        /* An older torirsmaped says nothing of its world: assume none rather
+         * than guess from a tree this window may not have. */
+        TORIRS_ERR("app: the editor server at %s does not say which world it serves (an older torirsmaped); this "
+                   "window assumes the tree's own files\n",
+            editor_label);
+        Editor_AllocAdoptWorld(EDITOR_ALLOC_WORLD_TREE, "");
+        return 1;
+    }
+    if( said.kind == EDITOR_ALLOC_WORLD_UNMADE )
+    {
+        TORIRS_ERR("app: the editor server at %s refuses its world: %s -- the map editor is disabled this session\n",
+            editor_label, said.line);
+        return 0;
+    }
+    if( mine[0] && strcmp(mine, said.label) != 0 )
+    {
+        TORIRS_ERR("app: this editor's client revconfig builds world %s, but the editor server at %s serves %s -- "
+                   "refusing to attach (start the server with --pack-revconfig pack_revconfig_%s.ini, or open the "
+                   "editor on %s's manifest); the map editor is disabled this session\n",
+            mine, editor_label, said.label[0] ? said.label : "no world (the tree's own files)", mine,
+            said.label[0] ? said.label : "the tree");
+        return 0;
+    }
+    if( !mine[0] && said.label[0] )
+    {
+        char pack[128];
+        snprintf(pack, sizeof(pack), "pack_revconfig_%s.ini", said.label);
+        Editor_AllocSetPackRevconfig(pack);
+    }
+    Editor_AllocAdoptWorld((enum Editor_AllocWorldKind)said.kind, said.world);
+    /* Said always (not developer narration): which world a window edits is
+     * what its user needs to know first. */
+    TORIRS_REPORT("app: map editor: the server says %s (tree %s at %s)\n", said.line,
+        said.tree_rev[0] ? said.tree_rev : "?", said.content_root);
+    return 1;
+}
+
+/** The rest of an editor boot, once its host answers: the session, its
+ *  panel and the view (formerly the tail of App_Init's phase 5b). */
+static void
+app_editor_boot_finish(
+    struct App* app,
+    struct EditorHost* editor_host,
+    const char* editor_label)
+{
+    Editor_HostMapEdSetBlockReport(app_editor_block_report, app);
+    app_map_editor_app_open(app);
+    Editor_OpenHost(
+        app->map_editor->session, editor_host, editor_label, CacheProvider_Profile(app->provider));
+    /* A loc / npc / obj the lane made is not in this cache: the loaders
+     * ask the session for it (editor/editor_lanerecs.h), from the first
+     * world load on. */
+    Editor_LaneRecords_Attach(app->map_editor->session, app->provider);
+    /* The Client id is printed because it is the handle another PROCESS
+     * needs to join this session: `torirsmapedctl --client <id>`. */
+    TORIRS_LOG(
+        "app: map editor over %s (%s, client %u)\n",
+        editor_label,
+        app->map_editor->session->writable ? "writable" : "read-only, another server holds it",
+        Editor_HostMapEdClientId(&app->map_editor->session->host));
+    /* Open on boot: this manifest asked for an editor, so the panel is the
+     * point of the session rather than a debug aid to go find. */
+    Editor_PanelInit(&app->map_editor->editor_panel, &app->dev_overlay->ui, app);
+    /* The selection relay, both halves: the panel publishes its latch
+     * through the session, and the Client's state facts land back on the
+     * panel — which is how a controller connection follows this viewer's
+     * clicks, and how this panel will follow a detached viewer's. */
+    app->map_editor->editor_panel.editor = app->map_editor->session;
+    Editor_SetStateCallback(app->map_editor->session, app_editor_on_state, app);
+    Editor_PanelSetVisible(
+        &app->map_editor->editor_panel,
+        &app->dev_overlay->ui,
+        app->cfg.map_editor.panel == BOOTMANIFEST_EDITOR_PANEL_INPROCESS);
+    /* A viewer boot builds its view here (app/app_editor_view.c). */
+    EditorView_AppBoot(app);
+
+    /*
+     * panel=tab: the panel lives in a second browser tab instead of in
+     * this window, so the in-process rows stay hidden and the page is
+     * asked to open it. The world view keeps the whole canvas.
+     *
+     * Only the *open* happens here. Whether that tab ever attaches is the
+     * channel's business (torirs_channel.js), and the renderer never waits
+     * on it -- a blocked popup or a closed tab leaves an editor that still
+     * edits, just without its chrome, which is why nothing below this is
+     * conditional on the tab appearing.
+     */
+    if( app->cfg.map_editor.panel == BOOTMANIFEST_EDITOR_PANEL_TAB )
+    {
+#if defined(TORIRS_PLATFORM_WEB)
+        web_editor_open_panel_tab();
+#else
+        /* Unreachable: bootmanifest refuses panel=tab on a native build.
+         * Kept as a loud stop rather than a silent skip, so a future
+         * platform that reaches here has to decide what it means. */
+        assert(0 && "panel=tab reached a build with no tabs to open");
+#endif
+    }
+}
+
+/** A session that opened after the first world load (its server started as
+ *  a child) seeds its squares from a load it sees: load the map again, as the
+ *  reload hotkey does. */
+static void
+app_editor_child_reload_world(struct App* app)
+{
+    if( app->map_editor && App_WorldNodeIndex(app) >= 0 && !EditorView_AppHoldsNoWorld(app) )
+        app_world_load_begin(app, NULL, 0);
+}
+
+/** The child did not come up: serve embedded, as a boot without a child
+ *  binary does, so the session still edits. */
+static void
+app_editor_child_fall_back(struct App* app)
+{
+    struct EditorHost editor_host = { NULL, NULL };
+    char world_line[1400];
+
+    EditorServerChild_Stop(&g_app_editor_child.child);
+    g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
+    TORIRS_ERR("app: the editor server did not start as its own process; it runs inside the editor this session\n");
+    /* Embedded, the tree is this process's: the world is found in it, as the
+     * daemon finds its own at start. */
+    if( Editor_AllocWorldDescribe(app->cfg.map_editor.content_dir, world_line, sizeof(world_line))
+        == EDITOR_ALLOC_WORLD_UNMADE )
+    {
+        TORIRS_ERR("app: %s -- the map editor is disabled this session\n", world_line);
+        return;
+    }
+    Editor_AllocSetActiveWorld(app->cfg.map_editor.content_dir);
+    ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
+    if( !Editor_HostOpenMapEdEmbedLane(&editor_host, app->cfg.map_editor.content_dir, app->cfg.map_editor.repo_root,
+            app->cfg.map_editor.lane) )
+    {
+        TORIRS_ERR("app: cannot open the embedded ToriRSMapEd either -- the map editor is disabled this session\n");
+        return;
+    }
+    snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label), "%s (embedded ToriRSMapEd%s%s)",
+        app->cfg.map_editor.content_dir, app->cfg.map_editor.lane ? ", lane " : "",
+        app->cfg.map_editor.lane ? app->cfg.map_editor.lane : "");
+    app_editor_boot_finish(app, &editor_host, g_app_editor_child.label);
+    app_editor_child_reload_world(app);
+}
+
+void
+app_editor_child_poll(struct App* app)
+{
+    assert(app);
+#if !defined(__EMSCRIPTEN__)
+    /* The web build starts no child (EditorServerChild_Wanted answers 0
+     * there) and has no TcpBegin: its link is the page's io_server proxy. */
+    if( g_app_editor_child.state == APP_EDITOR_CHILD_STARTING )
+    {
+        int const port = EditorServerChild_Port(&g_app_editor_child.child);
+        if( port < 0 )
+        {
+            app_editor_child_fall_back(app);
+            return;
+        }
+        if( port == 0 )
+            return;
+        if( !Editor_HostOpenMapEdTcpBegin(&g_app_editor_child.host, port, TORIRSMAPED_ROLE_GENERIC, 0) )
+        {
+            TORIRS_ERR("app: the editor server said port %d but does not accept\n", port);
+            app_editor_child_fall_back(app);
+            return;
+        }
+        g_app_editor_child.state = APP_EDITOR_CHILD_CONNECTING;
+        TORIRS_REPORT("app: starting editor server: listening on 127.0.0.1:%d, opening its tree\n", port);
+    }
+#endif
+    if( g_app_editor_child.state == APP_EDITOR_CHILD_CONNECTING )
+    {
+        int const ready = Editor_HostMapEdConnectPoll(&g_app_editor_child.host);
+        if( ready == 0 )
+            return;
+        if( ready < 0 )
+        {
+            Editor_HostClose(&g_app_editor_child.host);
+            app_editor_child_fall_back(app);
+            return;
+        }
+        g_app_editor_child.state = APP_EDITOR_CHILD_SERVING;
+        snprintf(g_app_editor_child.label, sizeof(g_app_editor_child.label),
+            "%s (ToriRSMapEd pid %d, 127.0.0.1:%d%s%s)", app->cfg.map_editor.content_dir,
+            g_app_editor_child.child.pid, g_app_editor_child.child.port, app->cfg.map_editor.lane ? ", lane " : "",
+            app->cfg.map_editor.lane ? app->cfg.map_editor.lane : "");
+        if( !app_editor_world_from_server(&g_app_editor_child.host, g_app_editor_child.label) )
+        {
+            /* Not a failure to start: serving it embedded would serve the
+             * same refusal. The editor stays off. */
+            Editor_HostClose(&g_app_editor_child.host);
+            EditorServerChild_Stop(&g_app_editor_child.child);
+            g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
+            return;
+        }
+        TORIRS_REPORT("app: editor server ready after %d ms\n",
+            (int)(LaunchSessions_MonotonicMs(NULL) - g_app_editor_child.started_ms));
+        app_editor_boot_finish(app, &g_app_editor_child.host, g_app_editor_child.label);
+        memset(&g_app_editor_child.host, 0, sizeof(g_app_editor_child.host));
+        app_editor_child_reload_world(app);
+    }
+}
+
+int
+app_editor_child_starting(void)
+{
+    return g_app_editor_child.state == APP_EDITOR_CHILD_STARTING
+           || g_app_editor_child.state == APP_EDITOR_CHILD_CONNECTING;
+}
+
+/** After the session closed (App_Shutdown): end the child. */
+static void
+app_editor_child_stop(void)
+{
+    if( g_app_editor_child.state == APP_EDITOR_CHILD_CONNECTING )
+        Editor_HostClose(&g_app_editor_child.host);
+    EditorServerChild_Stop(&g_app_editor_child.child);
+    g_app_editor_child.state = APP_EDITOR_CHILD_NONE;
 }
 
 void
@@ -1563,24 +1839,14 @@ App_Init(
          * (torirs, torirs_extras) records go to its own folder. */
         Editor_AllocSetPackRevconfig(app->revconfig_profile.pack_revconfig);
         char editor_label[600];
+        char editor_child_binary[1024];
         int editor_ok;
 
-        if( cfg->map_editor.content_dir && cfg->map_editor.content_dir[0] )
-        {
-            char world_line[1400];
-
-            /* A world not made yet is refused here, not edited into the tree
-             * or another world's folders. */
-            if( Editor_AllocWorldDescribe(cfg->map_editor.content_dir, world_line, sizeof(world_line))
-                == EDITOR_ALLOC_WORLD_UNMADE )
-            {
-                TORIRS_ERR("app: %s -- the map editor is disabled this session\n", world_line);
-                goto editor_skipped;
-            }
-            TORIRS_LOG("app: map editor %s\n", world_line);
-        }
-        Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
-
+        /* Which world is served is the SERVER's to say (FACT_WORLD,
+         * app_editor_world_from_server) whenever it is another process: a
+         * TCP daemon, the child below, the web page's proxy. Only an
+         * embedded server shares this process's tree, and only then is the
+         * world found in it here. */
         if( cfg->map_editor.server == BOOTMANIFEST_EDITOR_SERVER_TCP )
         {
             char const* maped_host = cfg->map_editor.server_host && cfg->map_editor.server_host[0]
@@ -1601,9 +1867,45 @@ App_Init(
                 cfg->map_editor.server_port,
                 TORIRSMAPED_ROLE_VIEWER,
                 (uint32_t)cfg->map_editor.client_id);
+            if( editor_ok && !app_editor_world_from_server(&editor_host, editor_label) )
+            {
+                Editor_HostClose(&editor_host);
+                goto editor_skipped;
+            }
+        }
+        else if( EditorServerChild_Wanted(editor_child_binary, sizeof(editor_child_binary)) )
+        {
+            /* The server as its own process (editor/editor_server_child.h):
+             * started here, finished by app_editor_child_poll on the frame
+             * it answers. The window does not wait for it. */
+            if( !EditorServerChild_Start(&g_app_editor_child.child, editor_child_binary,
+                    cfg->map_editor.content_dir, cfg->map_editor.repo_root, app->revconfig_profile.pack_revconfig,
+                    cfg->map_editor.lane) )
+            {
+                app_editor_child_fall_back(app);
+                goto editor_skipped;
+            }
+            g_app_editor_child.state = APP_EDITOR_CHILD_STARTING;
+            g_app_editor_child.started_ms = LaunchSessions_MonotonicMs(NULL);
+            TORIRS_REPORT("app: starting editor server (pid %d); the editor opens when it answers\n",
+                g_app_editor_child.child.pid);
+            goto editor_skipped;
         }
         else
         {
+            char world_line[1400];
+
+            /* Embedded: the tree is this process's. A world not made yet is
+             * refused here, not edited into the tree or another world's
+             * folders. */
+            if( Editor_AllocWorldDescribe(cfg->map_editor.content_dir, world_line, sizeof(world_line))
+                == EDITOR_ALLOC_WORLD_UNMADE )
+            {
+                TORIRS_ERR("app: %s -- the map editor is disabled this session\n", world_line);
+                goto editor_skipped;
+            }
+            TORIRS_LOG("app: map editor %s\n", world_line);
+            Editor_AllocSetActiveWorld(cfg->map_editor.content_dir);
             snprintf(editor_label, sizeof(editor_label), "%s (embedded ToriRSMapEd%s%s)",
                 cfg->map_editor.content_dir, cfg->map_editor.lane ? ", lane " : "",
                 cfg->map_editor.lane ? cfg->map_editor.lane : "");
@@ -1628,58 +1930,7 @@ App_Init(
             goto editor_skipped;
         }
 
-        app_map_editor_app_open(app);
-        Editor_OpenHost(
-            app->map_editor->session, &editor_host, editor_label, CacheProvider_Profile(app->provider));
-        /* A loc / npc / obj the lane made is not in this cache: the loaders
-         * ask the session for it (editor/editor_lanerecs.h), from the first
-         * world load on. */
-        Editor_LaneRecords_Attach(app->map_editor->session, app->provider);
-        /* The Client id is printed because it is the handle another PROCESS
-         * needs to join this session: `torirsmapedctl --client <id>`. */
-        TORIRS_LOG(
-            "app: map editor over %s (%s, client %u)\n",
-            editor_label,
-            app->map_editor->session->writable ? "writable" : "read-only, another server holds it",
-            Editor_HostMapEdClientId(&app->map_editor->session->host));
-        /* Open on boot: this manifest asked for an editor, so the panel is the
-         * point of the session rather than a debug aid to go find. */
-        Editor_PanelInit(&app->map_editor->editor_panel, &app->dev_overlay->ui, app);
-        /* The selection relay, both halves: the panel publishes its latch
-         * through the session, and the Client's state facts land back on the
-         * panel — which is how a controller connection follows this viewer's
-         * clicks, and how this panel will follow a detached viewer's. */
-        app->map_editor->editor_panel.editor = app->map_editor->session;
-        Editor_SetStateCallback(app->map_editor->session, app_editor_on_state, app);
-        Editor_PanelSetVisible(
-            &app->map_editor->editor_panel,
-            &app->dev_overlay->ui,
-            cfg->map_editor.panel == BOOTMANIFEST_EDITOR_PANEL_INPROCESS);
-        /* A viewer boot builds its view here (app/app_editor_view.c). */
-        EditorView_AppBoot(app);
-
-        /*
-         * panel=tab: the panel lives in a second browser tab instead of in
-         * this window, so the in-process rows stay hidden and the page is
-         * asked to open it. The world view keeps the whole canvas.
-         *
-         * Only the *open* happens here. Whether that tab ever attaches is the
-         * channel's business (torirs_channel.js), and the renderer never waits
-         * on it -- a blocked popup or a closed tab leaves an editor that still
-         * edits, just without its chrome, which is why nothing below this is
-         * conditional on the tab appearing.
-         */
-        if( cfg->map_editor.panel == BOOTMANIFEST_EDITOR_PANEL_TAB )
-        {
-#if defined(TORIRS_PLATFORM_WEB)
-            web_editor_open_panel_tab();
-#else
-            /* Unreachable: bootmanifest refuses panel=tab on a native build.
-             * Kept as a loud stop rather than a silent skip, so a future
-             * platform that reaches here has to decide what it means. */
-            assert(0 && "panel=tab reached a build with no tabs to open");
-#endif
-        }
+        app_editor_boot_finish(app, &editor_host, editor_label);
     editor_skipped:;
     }
 
@@ -1893,10 +2144,14 @@ App_Shutdown(struct App* app)
          * would put edits on disk that were abandoned on purpose. */
         if( Editor_DocHasUnsaved(&session->doc) )
             TORIRS_LOG("app: map editor closing with unsaved edits\n");
+        Editor_HostMapEdSetBlockReport(NULL, NULL);
         app_map_editor_shutdown(app);
         Editor_Close(session);
         app_map_editor_app_close(app);
     }
+    /* The editor server's process, when the editor started one: after the
+     * session said BYE. */
+    app_editor_child_stop();
     if( app->net )
     {
         ToriRS_Network_Free(app->net);

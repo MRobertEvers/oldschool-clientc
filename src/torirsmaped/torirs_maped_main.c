@@ -3,7 +3,15 @@
  *
  *   src/build/torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>]
  *                         [--view-binary <torirs> --view-manifest <editor.ini>]
- *                         [--live-dir <dir>]
+ *                         [--live-dir <dir>] [--port-file <path>]
+ *                         [--parent-pid <pid>]
+ *
+ * --port-file: port 0 binds a free port; the port bound is written to <path>
+ * (whole, by a rename) once the socket listens, which is how an editor that
+ * started this server as its child finds it without waiting on it.
+ * --parent-pid: leave (cleanly: ToriRSMapEd_Close stops a lane's servers)
+ * when that process is gone -- the editor's child dies with the editor even
+ * when the editor crashed. On Windows the editor's job object also ends it.
  *
  * Defaults: port 43610 (TORIRSMAPED_DEFAULT_PORT), content dir
  * $TORIRSMAPED_CONTENT_DIR or OSRS-Content/osrs-content, repo root
@@ -49,6 +57,9 @@
 
 #include <errno.h>
 #include <limits.h>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -192,6 +203,53 @@ daemon_on_stop(int signal_number)
     g_daemon_stop = 1;
 }
 
+/** --parent-pid's process (0 = none). */
+static int g_parent_pid;
+
+/** 1 while --parent-pid's process still runs. */
+static int
+parent_alive(void)
+{
+    if( g_parent_pid <= 0 )
+        return 1;
+#ifdef _WIN32
+    {
+        HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)g_parent_pid);
+        DWORD waited;
+        if( !process )
+            return 0;
+        waited = WaitForSingleObject(process, 0);
+        CloseHandle(process);
+        return waited == WAIT_TIMEOUT;
+    }
+#else
+    /* Reparented (to init or a subreaper) once the parent is gone. */
+    return getppid() == (pid_t)g_parent_pid;
+#endif
+}
+
+/** --port-file: the bound port, written whole (a rename) so a reader that
+ *  polls for the file never sees half of it. */
+static int
+write_port_file(
+    const char* path,
+    int port)
+{
+    char temporary[PATH_MAX];
+    FILE* out;
+
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    out = fopen(temporary, "wb");
+    if( !out )
+        return 0;
+    fprintf(out, "%d\n", port);
+    fclose(out);
+#ifdef _WIN32
+    remove(path);
+#endif
+    return rename(temporary, path) == 0;
+}
+
 static void
 serve_forever(
     struct ToriRSMapEd* maped,
@@ -199,6 +257,12 @@ serve_forever(
 {
     while( !g_daemon_stop )
     {
+        if( !parent_alive() )
+        {
+            fprintf(stderr, "torirsmaped: the editor that started this server (pid %d) is gone; stopping\n",
+                g_parent_pid);
+            return;
+        }
         /* A build, a RUN or a connecting live link is advanced by the
          * service pass below: wake often while one is in flight. */
         if( ToriRSMapEd_ListenerPoll(listener, ToriRSMapEd_Busy(maped) ? 20 : 500) < 0 )
@@ -227,6 +291,7 @@ main(
     const char* view_manifest = getenv("TORIRSMAPED_VIEW_MANIFEST");
     const char* live_dir = NULL;
     const char* lane_name = getenv("TORIRSMAPED_LANE");
+    const char* port_file = NULL;
     int port = TORIRSMAPED_DEFAULT_PORT;
     struct ToriRSMapEdListener* listener;
     static struct ToriRSMapEd maped;
@@ -254,6 +319,10 @@ main(
             Editor_AllocSetPackRevconfig(argv[++i]);
         else if( strcmp(argv[i], "--lane") == 0 && i + 1 < argc )
             lane_name = argv[++i];
+        else if( strcmp(argv[i], "--port-file") == 0 && i + 1 < argc )
+            port_file = argv[++i];
+        else if( strcmp(argv[i], "--parent-pid") == 0 && i + 1 < argc )
+            g_parent_pid = atoi(argv[++i]);
         else if( argv[i][0] >= '0' && argv[i][0] <= '9' )
             port = atoi(argv[i]);
         else
@@ -262,7 +331,8 @@ main(
                 stderr,
                 "usage: torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>] "
                 "[--view-binary <torirs> --view-manifest <editor.ini>] [--live-dir <dir>] "
-                "[--lane <name>] [--pack-revconfig <pack_revconfig_<world>.ini>]\n");
+                "[--lane <name>] [--pack-revconfig <pack_revconfig_<world>.ini>] [--port-file <path>] "
+                "[--parent-pid <pid>]\n");
             return 1;
         }
     }
@@ -297,6 +367,13 @@ main(
     listener = ToriRSMapEd_ListenerOpen(&maped, port, "torirsmaped");
     if( !listener )
         return 1;
+    /* Port 0 asked the kernel for one: everything below says the real one. */
+    port = ToriRSMapEd_ListenerPort(listener);
+    if( port_file && !write_port_file(port_file, port) )
+    {
+        fprintf(stderr, "torirsmaped: --port-file %s: %s\n", port_file, strerror(errno));
+        return 1;
+    }
 
     /* --live-dir beats $TORIRSMAPED_LIVE_DIR (which Open reads): BUILD, RUN
      * and the live link, everything a build writes under that dir. */

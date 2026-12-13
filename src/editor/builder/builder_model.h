@@ -49,9 +49,10 @@
  *  63 bytes (80 varbits, 47 locs), so names hold what a CFG_FIELD value can. */
 #define BUILDER_NAME_MAX 128
 /** A SUBJECT is shorter: its name is spelled twice in its files' document
- *  keys, under a server root of up to 15 bytes
- *  ("rs2:<root>/edited/<s>/configs/<s>.dbrow" must fit 127 bytes). */
-#define BUILDER_SUBJECT_MAX 43
+ *  keys ("rs2:<root>/edited/<s>/configs/<s>.interaction" fits
+ *  EDITOR_DOC_KEY_MAX, which grows with the world's name: the root never
+ *  costs the subject). */
+#define BUILDER_SUBJECT_MAX 48
 #define BUILDER_TEXT_MAX 512
 #define BUILDER_STEPS_MAX 48
 #define BUILDER_TRIGGERS_MAX 16

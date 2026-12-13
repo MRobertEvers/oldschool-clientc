@@ -367,7 +367,7 @@ chrome_up(void)
     ToriRSChrome_Init(&g_chrome);
     ToriRSChrome_SetSurface(&g_chrome, 4096, 3072);
     panel = ToriRSChrome_PanelAdd(&g_chrome, TORIRS_CHROME_PANEL_WINDOW, 0, 0, 1200, "Squares");
-    g_graph = ToriRSChrome_Graph(&g_chrome, panel, NULL, 800);
+    g_graph = ToriRSChrome_Graph(&g_chrome, panel, "", 800);
 }
 
 /** Items of `kind` the last draw listed; with `color`, of that colour only

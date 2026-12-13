@@ -59,9 +59,9 @@ test-editor: test-editor-scenes
 .PHONY: test-editor-scenes-ops
 test-editor-scenes-ops:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_scenes_ops_test editor/test/editor_scenes_ops_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_scenes
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_scenes_ops_test $(abspath $(OBJ_DIR)/tmp/editor_scenes)
