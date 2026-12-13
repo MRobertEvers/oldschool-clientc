@@ -134,8 +134,18 @@ ToriRSServer_ServCacheScriptsLoadFrom(
     struct SSVM_Provider* provider,
     struct SSVM_Error* err)
 {
+    int ok;
+    int at;
+
     assert(cache);
     assert(cache->disk);
     assert(provider);
-    return scripts_load(cache->disk, cache->dir, provider, err);
+    ok = scripts_load(cache->disk, cache->dir, provider, err);
+    /* The stored copy of sscompile's manifest: each source file's hash, for
+     * the debugger's "does this file match the build" (it keeps no
+     * generation; the debugger numbers the tables itself then). */
+    at = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
+    if( ok && at >= 0 )
+        SSVM_ProviderLoadManifest(provider, (const char*)cache->inputs.data[at], cache->inputs.sizes[at]);
+    return ok;
 }
