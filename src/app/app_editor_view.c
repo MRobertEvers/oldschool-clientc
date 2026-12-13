@@ -959,7 +959,7 @@ torirs_editor_state(void)
         struct Editor* editor = g_app->map_editor->session;
         struct EditorUi* ui = g_app->map_editor->editor_panel.ui;
         busy = Editor_BusyWith(editor);
-        if( !busy && ui && (ui->edits_wait.deferred_key[0] || ui->edits_wait.deferred_record) )
+        if( !busy && ui && (ui->edits_wait.deferred_key[0] || ui->edits_wait.deferred_ask) )
             busy = "an action waits for its document or record";
         for( int i = 0; i < editor->doc.square_count; i++ )
             squares += editor->doc.squares[i].loaded;

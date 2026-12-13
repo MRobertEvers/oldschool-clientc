@@ -310,8 +310,8 @@ session_triggers(
     {
         enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        status = Editor_HostMapEdCatalogQueryCached(&editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
-                                                    page_index, 0, &page);
+        /* Opening a subject is an action: it runs again when the page is in. */
+        status = edp_ask_query(user_data, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page);
         /* -1 while a page is on its way: not "no catalog". */
         if( status == EDITOR_HOST_BUSY )
             return -1;

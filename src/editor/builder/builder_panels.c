@@ -1923,10 +1923,10 @@ bp_open(
         ToriMem_Free(ToriMem_Editor(), self->existing);
         self->existing = NULL;
         /* < 0: the catalog's list was still on its way (it is not waited
-         * for); the subject opens with this warning, and opening it again
-         * finds the list in. */
+         * for); the subject opens with this warning, and the open that asked
+         * runs again when the list is in (edp_ask_query). */
         Builder_IssueAdd(&self->issues, BUILDER_ISSUE_WARNING, "subject",
-                         listed < 0 ? "catalog busy: triggers not checked yet; open the subject again"
+                         listed < 0 ? "catalog busy: triggers are being checked; the subject reopens when they are in"
                                     : "no catalog: duplicate triggers are not checked until Check");
     }
 

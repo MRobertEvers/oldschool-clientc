@@ -216,12 +216,9 @@ quest_catalog_triggers(
         struct EditorHost_CatalogPage page;
         enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
-            page_index, 0, &page);
-        /* Still on its way (not waited for): the rows so far, and an agent
-         * verb that read the board asks again once it is in. */
-        if( status == EDITOR_HOST_BUSY )
-            Editor_HostMapEdNoteActionWaited();
+        /* Still on its way (not waited for): the rows so far; an action
+         * that read the board runs again once it is in. */
+        status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page);
         if( status != EDITOR_HOST_OK )
             return count;
         for( int i = 0; i < page.row_count && count < max; i++ )

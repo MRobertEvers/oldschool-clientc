@@ -304,7 +304,7 @@ agent_link_busy(struct AgentCtx* ctx)
         if( waiting )
             return waiting;
     }
-    if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_record )
+    if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_ask )
         return "an action waits for its document or record";
     return NULL;
 }

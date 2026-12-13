@@ -195,7 +195,7 @@ actions_loc_absent(
          * either way ("loc N" while the record is on its way). */
         struct EditorHost_CatalogRecord record;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record)
+        if( edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record)
                 == EDITOR_HOST_OK
             && record.name && record.name[0] )
             snprintf(name, sizeof(name), "%.28s (loc %d)", record.name, loc_id);

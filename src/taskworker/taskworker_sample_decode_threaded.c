@@ -377,6 +377,7 @@ TaskWorker_Threaded_SampleDecode_Create(
     self->half.task.vtable = &TaskWorker_Threaded_SampleDecode_VTable;
     strcpy(self->half.task.name, "TW_Threaded_SampleDecode");
     self->profile = start.profile;
+    RSCache_ProfileFromWire(&self->profile);
     self->source = start.source;
     self->sample_id = start.sample_id;
     self->setup_id = start.setup_id;

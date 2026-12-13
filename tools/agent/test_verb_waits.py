@@ -134,6 +134,89 @@ class Run:
         return reply, e
 
 
+def panel_widgets(run, title):
+    """The widgets of the panel titled `title` (opened first, through its
+    View action), or None when this window has no such panel."""
+    ui = run.call("ui", panel=title)
+    for panel in ui.get("panels", []):
+        if panel.get("title") == title and panel.get("visible", True):
+            return panel.get("widgets", [])
+    for action in run.call("actions", text=title.lower()).get("actions", []):
+        if action.get("action", "").startswith("view."):
+            run.call("action", action=action["action"])
+            run.idle()
+            break
+    ui = run.call("ui", panel=title)
+    for panel in ui.get("panels", []):
+        if panel.get("title") == title:
+            return panel.get("widgets", [])
+    return None
+
+
+def widget(widgets, label, kind=None):
+    for w in widgets or []:
+        if w.get("label") == label and (kind is None or w.get("kind") == kind):
+            return w
+    return None
+
+
+def run_panel_actions(run):
+    """The actions whose catalog lookup answered BUSY and returned without
+    acting before (2026-12-13): each must act once, on the first click, with
+    the server slow -- never "click again"."""
+    # Shop: Open a shop by its key (the label query), then Check (the
+    # owner's record and its op trigger query).
+    shop = panel_widgets(run, "Shop builder")
+    if run.check(shop is not None, "the Shop panel is there"):
+        key = "the_lighthouse_store"
+        run.call("ui_set", panel="Shop builder", label="Shop", text=key, enter=False)
+        run.call("ui_click", panel="Shop builder", label="Open")
+        run.idle()
+        owner = widget(panel_widgets(run, "Shop builder"), "Owner npc")
+        run.check(owner is not None and owner.get("text"), "Shop Open %s on the first click: its owner is read" % key,
+                  json.dumps(owner)[:160])
+        lines0 = len(run.call("log", limit=4000).get("lines", []))
+        run.call("ui_click", panel="Shop builder", label="Check")
+        run.idle()
+        lines = run.call("log", limit=4000).get("lines", [])[lines0:]
+        problems = widget(panel_widgets(run, "Shop builder"), "Problems")
+        status = [w for w in panel_widgets(run, "Shop builder") or [] if w.get("kind") == "label" and w.get("text")]
+        run.check(problems is not None and (problems.get("row_count", 0) > 0 or any("check" in (w.get("text") or "").lower()
+                                                                                    for w in status)),
+                  "Shop Check on the first click: it ran (problems or a verdict)",
+                  json.dumps([w.get("text") for w in status])[:200] + " " + json.dumps(lines[-3:])[:200])
+    # Accounts: Put here + Return (the obj query).
+    acct = panel_widgets(run, "Accounts")
+    if run.check(acct is not None, "the Accounts panel is there"):
+        run.call("ui_set", panel="Accounts", label="Put here", text="coins", enter=True)
+        run.idle()
+        acct = panel_widgets(run, "Accounts")
+        lists = [w for w in acct or [] if w.get("kind") == "vlist" and w.get("row_count", 0) > 0
+                 and any("coin" in (r.get("text") or "").lower() for r in w.get("rows", []))]
+        said = [l for l in run.call("log", limit=200).get("lines", []) if "accounts" in l.lower()]
+        run.check(bool(lists) or bool(said), "Accounts Put here 'coins' + Return on the first press: listed, or a "
+                  "sentence why not", json.dumps([w.get("label") for w in acct or []][:12])[:200] + json.dumps(said[-2:])[:200])
+    # Spawns: a spawn's name typed as a display name (the name query).
+    spawns = panel_widgets(run, "Spawns")
+    if run.check(spawns is not None, "the Spawns panel is there"):
+        listing = [w for w in spawns if w.get("kind") == "vlist" and w.get("row_count", 0) > 0 and w.get("rows")]
+        if not listing:
+            print("  skip Spawns name resolve: no spawn row listed near the camera")
+        else:
+            rows0, unsaved0, _ = run.state()
+            run.call("ui_click", widget=listing[0]["id"], row=listing[0]["rows"][0]["row"])
+            run.idle()
+            run.call("ui_set", panel="Spawns", label="Spawn name", text="Hans", enter=False)
+            run.call("ui_click", panel="Spawns", label="Apply edit")
+            run.idle()
+            rows1, unsaved1, _ = run.state()
+            lines = run.call("log", limit=200).get("lines", [])
+            said = [l for l in lines if "'Hans'" in l]
+            run.check(rows1 == (rows0 or 0) + 1 or any("named 'Hans'" in l for l in said),
+                      "Spawns Apply edit with a display name on the first click: one edit (or a sentence why not)",
+                      "rows %r -> %r; %s" % (rows0, rows1, json.dumps(said[-2:])[:200]))
+
+
 def file_bytes(path):
     with open(path, "rb") as f:
         return f.read()
@@ -272,6 +355,10 @@ def main():
         # With the Palette's floor picks already the tile's, it changes
         # nothing and says so ("0 of 1 tile changed"): no row then.
         reply, _ = run.step("minimap_paint 3210,3206", "minimap_paint", None, None, x=3210, z=3206)
+
+        # 6b. The panel actions that used to drop a click while their catalog
+        #     answer was on its way.
+        run_panel_actions(run)
 
         # 7. Undo: one row back, once.
         run.step("undo (action edit.undo)", "action", 0, None, action="edit.undo")

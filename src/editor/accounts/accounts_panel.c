@@ -1144,7 +1144,7 @@ acct_obj_name(
         struct EditorHost_CatalogPage page;
         enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, text,
+        status = edp_ask_query(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_OBJ, text,
             TORIRSMAPED_CATALOG_EXACT, 0, 1, &page);
         /* Still on its way: the slot keeps its place and asks again next
          * frame (the cache's name meanwhile), instead of keeping a miss. */
@@ -1329,7 +1329,7 @@ acct_find_run(
         enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
         status =
-            Editor_HostMapEdCatalogQueryCached(&ui->editor->host, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page);
+            edp_ask_query(ui, EDP_ASK_DISPLAY, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page);
         /* Still on its way: not this text's answer, so the tick asks again
          * next frame (find_text is never "" here). */
         if( status == EDITOR_HOST_BUSY )
@@ -1380,7 +1380,7 @@ acct_var_detail(
         enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
         memset(&record, 0, sizeof(record));
         if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
-            status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_VARBIT, self->var_id,
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_VARBIT, self->var_id,
                 "", &record);
         /* Still on its way: the tick draws the line again until it is in. */
         self->var_asking = status == EDITOR_HOST_BUSY;
@@ -1523,8 +1523,9 @@ acct_put_run(
         return 1;
     }
     memset(&page, 0, sizeof(page));
-    status = Editor_HostMapEdCatalogQueryCached(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX,
-        &page);
+    /* Typing asks it to draw the list; Return acts on it (and runs again
+     * when the answer is in). */
+    status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX, &page);
     if( status == EDITOR_HOST_BUSY )
     {
         self->put_asked[0] = '\0';
@@ -2395,13 +2396,10 @@ acct_activate(
         if( strcmp(filter, self->put_asked) != 0 )
         {
             self->put_dirty = 1;
-            /* On its way: no row is put and nothing is said; Return again
-             * once the rows show (an agent verb is asked again by itself). */
+            /* On its way: no row is put yet; this Return runs again when
+             * the rows are in (edp_ask_query remembered it). */
             if( !acct_put_run(ui, self, filter) )
-            {
-                Editor_HostMapEdNoteActionWaited();
                 return 1;
-            }
         }
         if( self->put_count == 0 )
             Editor_UiLog(ui, "accounts: no obj matches '%s'", self->put_text);

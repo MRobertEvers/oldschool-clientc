@@ -620,7 +620,7 @@ locs_flags_subject(
     if( loc_id < 0 || !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return;
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record);
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record);
     /* Still on its way: not this subject's answer yet, so the next frame
      * asks again. */
     if( status == EDITOR_HOST_BUSY )

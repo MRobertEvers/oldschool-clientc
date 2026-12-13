@@ -1109,6 +1109,7 @@ app_world_rebuild_start(struct App* app)
     assert(job->chunk_count <= TASKWORKER_WORLD_REBUILD_MAX_CHUNKS);
     st = TaskWorker_Threaded_BlockNew(size);
     st->profile = *CacheProvider_Profile(app->provider);
+    RSCache_ProfileToWire(&st->profile); /* the worker may be another module (a web worker) */
     st->kind = job->have_zones ? WORLD_BUILD_INSTANCE : job->zone_x >= 0 ? WORLD_BUILD_CENTERZONE : WORLD_BUILD_CHUNKLIST;
     st->zone_x = job->zone_x;
     st->zone_z = job->zone_z;
