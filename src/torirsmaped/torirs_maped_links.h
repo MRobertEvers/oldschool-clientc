@@ -387,4 +387,101 @@ ToriRSMapEd_LinksOfficialChanged(
     const char* content_dir,
     const struct ToriRSMapEdArrow* arrow);
 
+/* ---- over the wire (REQ_LINKS / FACT_LINKS, torirs_maped_links_wire.c) -------
+ *
+ * The lookups above read the content tree, so they run where the tree is: in
+ * the editor server. The client (the Triggers panel's Links, the link hotkeys,
+ * the agent's link verbs) asks with REQ_LINKS and gets the rows back:
+ *
+ *   REQ_LINKS   u32 op, string type, string name, string category,
+ *               string trigger, string feature, string quest, string file,
+ *               i32 x, i32 z, i32 level, u32 has_tile
+ *   FACT_LINKS  u32 status, string world, string why, u32 count,
+ *               count * (string header, string trigger, string subject,
+ *                        string rel, i32 line, u32 tier, u32 origin,
+ *                        u32 effective, i32 config_rank, string note)
+ *               PLAN_ADD:  i32 rule, string rel, string header, string note,
+ *                          string copy_of, i32 copy_line
+ *               PLAN_COPY: u32 copy status, string official, string copy,
+ *                          string sources_text, string hash,
+ *                          string restate_in, string why, i32 line,
+ *                          bytes official_text (the official file, for the
+ *                          copy's document)
+ *
+ * `status` is EDITOR_HOST_OK, or REFUSED with `why` (no such world, no
+ * scripts.sources). The server keeps the compile set and trigger index of its
+ * world and reads them again after a save.
+ */
+
+#define TORIRSMAPED_LINKS_ROWS_MAX 96
+
+enum ToriRSMapEdLinksOp
+{
+    /** The entity's handlers (ToriRSMapEd_LinksForEntity). */
+    TORIRSMAPED_LINKS_OP_ENTITY = 1,
+    TORIRSMAPED_LINKS_OP_CONFIG = 2,
+    TORIRSMAPED_LINKS_OP_SPAWNS = 3,
+    TORIRSMAPED_LINKS_OP_TILE = 4,
+    /** The entity's handlers, then where Add trigger writes. */
+    TORIRSMAPED_LINKS_OP_PLAN_ADD = 5,
+    /** The entity's handlers, then Make this world's copy of `file` (or of
+     *  the effective official handler's file). */
+    TORIRSMAPED_LINKS_OP_PLAN_COPY = 6,
+};
+
+struct ToriRSMapEdLinksQuery
+{
+    uint32_t op;
+    char type[8];
+    char name[TORIRSMAPED_LINKS_NAME_MAX];
+    char category[TORIRSMAPED_LINKS_NAME_MAX];
+    char trigger[32];
+    char feature[TORIRSMAPED_LINKS_NAME_MAX];
+    char quest[TORIRSMAPED_LINKS_NAME_MAX];
+    char file[TORIRSMAPED_LINKS_PATH_MAX];
+    int x;
+    int z;
+    int level;
+    int has_tile;
+};
+
+struct ToriRSMapEdLinksAnswer
+{
+    /** enum EditorHost_Status. */
+    int status;
+    char world[64];
+    char why[512];
+    int count;
+    struct ToriRSMapEdLink rows[TORIRSMAPED_LINKS_ROWS_MAX];
+    int rule;
+    struct ToriRSMapEdAddPlan plan;
+    struct ToriRSMapEdCopyPlan copy;
+    /** PLAN_COPY: the official handler's line, and the official file's bytes
+     *  (ToriMem_Editor, NUL-terminated; NULL when it could not be read). */
+    int copy_line;
+    char* official_text;
+    uint32_t official_length;
+};
+
+struct ToriRSMapEdBuf;
+
+/** REQ_LINKS's payload. */
+void
+ToriRSMapEd_LinksQueryEncode(
+    struct ToriRSMapEdBuf* out,
+    const struct ToriRSMapEdLinksQuery* query);
+
+/** FACT_LINKS into `out` for a query of `op`; 0 when it is malformed. Free
+ *  with ToriRSMapEd_LinksAnswerFree either way. */
+int
+ToriRSMapEd_LinksAnswerDecode(
+    uint32_t op,
+    const uint8_t* body,
+    uint32_t length,
+    struct ToriRSMapEdLinksAnswer* out);
+
+/** NULL-tolerant: the official text. */
+void
+ToriRSMapEd_LinksAnswerFree(struct ToriRSMapEdLinksAnswer* answer);
+
 #endif

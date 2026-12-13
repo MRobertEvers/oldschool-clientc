@@ -87,7 +87,6 @@ edp_apply(
 void
 edp_note_frozen_unsaved(struct EditorUi* ui)
 {
-    char world[64];
     char label[64];
     int unsaved = 0;
 
@@ -108,9 +107,11 @@ edp_note_frozen_unsaved(struct EditorUi* ui)
                 || (text->kind == EDITOR_DOC_CFG && (!strchr(text->key, '@') || strstr(text->key, "@world:")))) )
             unsaved++;
     }
-    if( unsaved == 0
-        || Editor_AllocWorld(ui->lane.content, world, sizeof(world), label, sizeof(label)) != EDITOR_ALLOC_WORLD_FROZEN )
+    /* The world as the editor server said it (Editor_AllocAdoptWorld), or as
+     * an embedded server found it: no tree is read here. */
+    if( unsaved == 0 || Editor_AllocActiveWorldKind() != EDITOR_ALLOC_WORLD_FROZEN )
         return;
+    snprintf(label, sizeof(label), "%s", Editor_AllocPackRevconfigLabel());
     /* Whole inside EDITOR_UI_CONSOLE_LINE_MAX. */
     Editor_UiLog(ui,
         "editor: %d not saved: %.20s matches its cache (squares, interfaces, client fields); edit them in the "

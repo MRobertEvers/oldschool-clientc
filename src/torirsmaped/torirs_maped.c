@@ -103,6 +103,16 @@ static void lanes_service(struct ToriRSMapEd* maped);
 static void lanes_scan_free(struct ToriRSMapEd* maped);
 static void lanes_make_drop(struct ToriRSMapEd* maped);
 static int lanes_plain_write_guard(void* ctx, const char* rel, char* why, size_t why_size);
+/* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
+ * this unit last). */
+static void handle_world(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped);
+static void handle_links(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 
 /* ------------------------------------------------------------------ */
 /* Server lifecycle                                                    */
@@ -162,6 +172,9 @@ ToriRSMapEd_Open(
     maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
+    /* The world it serves, and the editor links over its tree
+     * (torirs_maped_links_wire.c): a client never reads the tree itself. */
+    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS;
 
     /* Builds and the live link: empty until a host binds them, or the
      * environment names a live lane (torirs_maped_live.h). No repo root: no
@@ -195,6 +208,9 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         acct_state_drop(maped);
         lanes_scan_free(maped);
         lanes_make_drop(maped);
+        ToriRSMapEd_TriggerIndexFree(&maped->links_index);
+        ToriRSMapEd_CompileSetFree(&maped->links_set);
+        maped->links_loaded = 0;
         maped->open = 0;
     }
 }
@@ -2611,6 +2627,8 @@ catalog_saved(struct ToriRSMapEd* maped)
     assert(catalog);
     if( maped->saved_path_count == 0 )
         return;
+    /* A saved script or scripts.sources changes what the links find. */
+    maped->links_stale = 1;
     if( ToriRSMapEdCatalog_Built(catalog) )
     {
         uint32_t const maps = ToriRSMapEdCatalog_MapsRevision(catalog);
@@ -3011,6 +3029,16 @@ handle_frame(
         handle_lanes(session, maped, type, body, length);
         return;
     }
+    if( v2 && type == TORIRSMAPED_REQ_WORLD )
+    {
+        handle_world(session, maped);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_LINKS )
+    {
+        handle_links(session, maped, body, length);
+        return;
+    }
 
     TORIRS_ERR("torirsmaped: unknown frame type %u — closing\n", type);
     session->alive = 0;
@@ -3166,3 +3194,9 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * handlers, which use this unit's session helpers and save path. */
 #include "torirs_maped_lanes.c"
 #include "torirs_maped_lanes_wire.c"
+
+/* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
+ * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session
+ * helpers. The client reaches them only over the wire. */
+#include "torirs_maped_links.c"
+#include "torirs_maped_links_wire.c"
