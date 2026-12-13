@@ -2396,13 +2396,10 @@ acct_activate(
         if( strcmp(filter, self->put_asked) != 0 )
         {
             self->put_dirty = 1;
-            /* On its way: no row is put and nothing is said; Return again
-             * once the rows show (an agent verb is asked again by itself). */
+            /* On its way: no row is put yet; this Return runs again when
+             * the rows are in (edp_ask_query remembered it). */
             if( !acct_put_run(ui, self, filter) )
-            {
-                Editor_HostMapEdNoteActionWaited();
                 return 1;
-            }
         }
         if( self->put_count == 0 )
             Editor_UiLog(ui, "accounts: no obj matches '%s'", self->put_text);

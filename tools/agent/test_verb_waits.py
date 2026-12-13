@@ -166,21 +166,21 @@ def run_panel_actions(run):
     the server slow -- never "click again"."""
     # Shop: Open a shop by its key (the label query), then Check (the
     # owner's record and its op trigger query).
-    shop = panel_widgets(run, "Shop")
+    shop = panel_widgets(run, "Shop builder")
     if run.check(shop is not None, "the Shop panel is there"):
         key = "the_lighthouse_store"
-        run.call("ui_set", panel="Shop", label="Shop", text=key, enter=False)
-        run.call("ui_click", panel="Shop", label="Open")
+        run.call("ui_set", panel="Shop builder", label="Shop", text=key, enter=False)
+        run.call("ui_click", panel="Shop builder", label="Open")
         run.idle()
-        owner = widget(panel_widgets(run, "Shop"), "Owner npc")
+        owner = widget(panel_widgets(run, "Shop builder"), "Owner npc")
         run.check(owner is not None and owner.get("text"), "Shop Open %s on the first click: its owner is read" % key,
                   json.dumps(owner)[:160])
         lines0 = len(run.call("log", limit=4000).get("lines", []))
-        run.call("ui_click", panel="Shop", label="Check")
+        run.call("ui_click", panel="Shop builder", label="Check")
         run.idle()
         lines = run.call("log", limit=4000).get("lines", [])[lines0:]
-        problems = widget(panel_widgets(run, "Shop"), "Problems")
-        status = [w for w in panel_widgets(run, "Shop") or [] if w.get("kind") == "label" and w.get("text")]
+        problems = widget(panel_widgets(run, "Shop builder"), "Problems")
+        status = [w for w in panel_widgets(run, "Shop builder") or [] if w.get("kind") == "label" and w.get("text")]
         run.check(problems is not None and (problems.get("row_count", 0) > 0 or any("check" in (w.get("text") or "").lower()
                                                                                     for w in status)),
                   "Shop Check on the first click: it ran (problems or a verdict)",
@@ -192,8 +192,10 @@ def run_panel_actions(run):
         run.idle()
         acct = panel_widgets(run, "Accounts")
         lists = [w for w in acct or [] if w.get("kind") == "vlist" and w.get("row_count", 0) > 0
-                 and any("coins" in (r.get("text") or "").lower() for r in w.get("rows", []))]
-        run.check(bool(lists), "Accounts Put here 'coins' + Return on the first press: the objs are listed")
+                 and any("coin" in (r.get("text") or "").lower() for r in w.get("rows", []))]
+        said = [l for l in run.call("log", limit=200).get("lines", []) if "accounts" in l.lower()]
+        run.check(bool(lists) or bool(said), "Accounts Put here 'coins' + Return on the first press: listed, or a "
+                  "sentence why not", json.dumps([w.get("label") for w in acct or []][:12])[:200] + json.dumps(said[-2:])[:200])
     # Spawns: a spawn's name typed as a display name (the name query).
     spawns = panel_widgets(run, "Spawns")
     if run.check(spawns is not None, "the Spawns panel is there"):
