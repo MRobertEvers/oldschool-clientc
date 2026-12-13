@@ -1,57 +1,81 @@
 #!/bin/sh
-# The live lane, end to end (docs/MAPED_STATUS.md "the launched live lane").
+# An editor on a WORLD saves, RUNs and sees its changes in the running game
+# server, end to end (docs/MAPED_STATUS.md "the launched live lane").
 #
-#   src/maped/test/live_e2e/run.sh            (make -C src maped-live-e2e)
+#   src/maped/test/live_e2e/run.sh     (make -C src maped-live-e2e: torirs;
+#                                       maped-live-e2e-extras: torirs_extras)
 #
-# Everything is written under src/<obj>/tmp/live/; OSRS-Content is only read.
+# Everything is written under src/<obj>/tmp/live_<world>/ (removed when every
+# check passes, unless LIVE_E2E_KEEP=1); OSRS-Content is only read.
 #
 #   content/  a writable mirror of OSRS-Content/osrs-content (mirror.py): the
-#             editor server saves into it and the pack build reads it
-#   lane/     the live dir: scripts/, servpack/ (copies of the
-#             tree's two packs), cache/ (a copy of cache.<rev>, the tree's
-#             meta.ini rev_name), the
-#             scriptrun's logs
+#             editor server saves into it and the world's build reads it
+#   lane/     the live dir: pair/ and cache/ (the world's pair, built by RUN
+#             through maped-world-pair), logs/, the bot's scriptrun.log and
+#             wire.log
 #
-# 1. torirsmaped serves the mirror with --live-dir lane/, its launch settings
-#    from TORIRSMAPED_LIVE_* (the game server is server.sh: a scriptrun bot on
-#    the lane's packs, control link on the game port; js5_server is real).
-# 2. torirsmapedctl live-attach launch: the bot logs in and reads Hans's line.
-# 3. (a) text-replace Hans's first line through the authority, RUN: the bot,
-#    still in the same session, reads the new line on a later Talk-to.
-# 4. (b) tile-height on m50_50 (the bot stands in it), RUN: the bot's wire log
-#    shows exactly one REBUILD after the reload.
-# 5. (c) `cfg-set loc:blueflower op3 Search` and an [oploc3,blueflower] script,
-#    RUN: the editor diffs the server pack's manifest and names the loc group
-#    (255, 70) in the reload; the server replaces its loc records; the bot,
-#    never relogged, presses the new op3 and reads the script's message.
-# 6. (d) the same for an npc: `op4=Wave` on Hans and [opnpc4,hans].
-# 7. live-detach stops the launched processes; the tree is checked untouched.
+# The editor server is started as a person's torirs editor starts it:
+# --pack-revconfig pack_revconfig_<world>.ini, so it serves the world (saves
+# under configs/<world>/, maps/<world>/, server/scripts/<world>/) and RUN builds
+# and boots the world's pair. Its lane's game server is server.sh: first the
+# scriptrun bot (bot_world.lua), logged in at Lumbridge and watching; for
+# Restart lane the real torirsserver, which nobody logs into.
 #
-# The lane has no play client (TORIRSMAPED_LIVE_PLAY_BIN=): the scriptrun bot
-# is its player, and a scriptrun server refuses a real client. run_play.sh
-# (make -C src maped-live-e2e-play) is the lane with a real server and the
-# real play client.
+# Parts (LIVE_E2E_PARTS, all by default; the extras target runs
+# "script spawn"):
+#   run      RUN with the lane down builds the world's pair and launches the
+#            lane on it (<live>/pair/server, the world's server revconfig)
+#   check    Check (BUILD check) compiles the world's scripts.sources: an
+#            unsaved error in the world's own script is a job line
+#   script   a body edit of the world's own [debugproc] through the authority;
+#            RUN hot-swaps it and the cheat answers with the new line
+#   loc      a loc placed in m50_50 (the bot's square): RUN reloads the square
+#            and the bot gets one REBUILD; maps/<world>/m50_50 and
+#            the world's 5_maps.pack line point at the world's copy
+#   spawn    a spawn added to the world's edited spawns appears beside the bot;
+#            removed, it goes
+#   copy     Copy to new of an npc lands in the world's folders; spawned, the
+#            copy is live (npc records reload live)
+#   restart  an enum record changed (boot-only: RESTART_NEEDED) beside a spawn: the RUN
+#            applies nothing and keeps the pending set; Restart lane (Detach,
+#            Launch, as the Live panel sends) boots the REAL server on the new
+#            pair, which answers the control link with nobody logged in and so
+#            clears the pending set; a RUN then reloads it, still nobody on
+#   always   the lane stops with LIVE_DETACH; nothing outside the world's
+#            folders and the generated outputs changed in the mirror; the
+#            content checkout is untouched
+#
+# Ports: LIVE_E2E_MAPED_PORT / _GAME_PORT / _JS5_PORT (43629-43631). The lane
+# servers run with TORIRSSERVER_DEV=1, so the real server hosts no account
+# server on 127.0.0.1:8091 and no hiscores link.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../../../.." && pwd)
 obj=${LIVE_E2E_OBJ:-build_opt}
-dir="$repo/src/$obj/tmp/live"
+# The RUN's make builds its tools (sscompile, torirspack) into this objdir
+# base, not the default one another session may be using.
+objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
+world=${LIVE_E2E_WORLD:-torirs}
+parts=${LIVE_E2E_PARTS:-run check script loc spawn copy restart}
+dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
-# The tree's own name tables: pack/<rev>/ (meta.ini [cache] rev_name).
-content_rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
-[ -n "$content_rev" ] || { echo "$content_src/meta.ini names no [cache] rev_name" >&2; exit 2; }
 maped_port=${LIVE_E2E_MAPED_PORT:-43629}
 game_port=${LIVE_E2E_GAME_PORT:-43630}
 js5_port=${LIVE_E2E_JS5_PORT:-43631}
 ctl="$repo/src/$obj/torirsmapedctl --port $maped_port"
 fails=0
+passes=0
+started_all=$(date +%s)
 
-say() { printf 'live-e2e: %s\n' "$*"; }
+say() { printf 'live-e2e[%s]: %s\n' "$world" "$*"; }
 check() {
     # check <name> <0|1 pass> <detail>
-    if [ "$2" = 1 ]; then printf 'live-e2e: %-58s ok   %s\n' "$1" "$3"
-    else printf 'live-e2e: %-58s FAILED   %s\n' "$1" "$3"; fails=$((fails + 1)); fi
+    if [ "$2" = 1 ]; then printf 'live-e2e[%s]: %-62s ok   %s\n' "$world" "$1" "$3"; passes=$((passes + 1))
+    else printf 'live-e2e[%s]: %-62s FAILED   %s\n' "$world" "$1" "$3"; fails=$((fails + 1)); fi
 }
+ok() { [ "$1" = 0 ] && echo 1 || echo 0; }
+has() { grep -q -- "$2" "$1" 2>/dev/null; }
+part() { case " $parts " in *" $1 "*) return 0;; esac; return 1; }
 wait_for() {
     # wait_for <file> <pattern> <seconds>
     n=0
@@ -61,155 +85,313 @@ wait_for() {
     done
     return 1
 }
+# The bot's last state row: "elder=0 copy=0".
+bot_state() { grep "live_e2e.state" "$dir/lane/scriptrun.log" 2>/dev/null | tail -1 | sed -n 's/.*\(elder=[01] copy=[01]\).*/\1/p'; }
+wait_state() {
+    # wait_state <pattern> <seconds>: the bot's newest row matches
+    n=0
+    while [ "$n" -lt "$2" ]; do
+        bot_state | grep -q -- "$1" && return 0
+        sleep 1; n=$((n + 1))
+    done
+    return 1
+}
+# RUN, timed; its log is $dir/run_<name>.log.
+run() {
+    t0=$(date +%s)
+    $ctl run 3600 > "$dir/run_$1.log" 2>&1
+    run_rc=$?
+    run_s=$(( $(date +%s) - t0 ))
+    run_done=$(grep '^RUN done' "$dir/run_$1.log" | tail -1)
+    say "RUN ($1) took ${run_s}s: $run_done"
+}
+pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
+cheat() {
+    # cheat <name> <line>: the cheat's lines, as the server sent its player
+    $ctl live-cheat "$bot" "$2" > "$dir/cheat_$1.log" 2>&1
+}
+
+# What each world edits: its own [debugproc] (torirs's Thistlewick cheat; on
+# torirs_extras a debugproc added to its own Ancient Curses cheat file).
+case "$world" in
+torirs)
+    script_rel="torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2"
+    script_find='mes("Thistlewick: not started.");'
+    script_new='mes("Thistlewick: not started (editor).");'
+    script_broken='mes2("Thistlewick: not started.");'
+    cheat_line="::thistlewick"
+    said_before="Thistlewick: not started."
+    said_after="Thistlewick: not started (editor)."
+    ;;
+torirs_extras)
+    script_rel="torirs_extras/curses/scripts/cheat_curses.rs2"
+    script_find='[debugproc,curses]'
+    script_new=$(printf '[debugproc,e2e_extras]\nmes("e2e extras (editor).");\n\n[debugproc,curses]')
+    script_broken=$(printf '[debugproc,e2e_extras]\nmes2("e2e extras");\n\n[debugproc,curses]')
+    cheat_line="::e2e_extras"
+    said_before="cheat: unknown command"
+    said_after="e2e extras (editor)."
+    ;;
+*)
+    say "no edits are written for world $world (torirs, torirs_extras)"; exit 2;;
+esac
 
 for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
     [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin (make -C src torirsmaped torirsmapedctl torirsserver js5-server sscompile)"; exit 2; }
 done
+# What a world needs before an editor can RUN on it at all: said as the
+# blocker, not run into.
+for need in "configs/$world/.revision" "pack/$world/pack_revconfig_$world.ini" \
+    "pack/$world/server_revconfig_$world.ini" "pack/$world/scripts.sources"; do
+    [ -e "$content_src/$need" ] || { say "BLOCKED: world $world has no $need"; exit 2; }
+done
+[ -e "$repo/revconfig/$world/client_revconfig_$world.ini" ] \
+    || { say "BLOCKED: world $world has no revconfig/$world/client_revconfig_$world.ini"; exit 2; }
 
-before_hans=$(cksum < "$content_src/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2")
-before_map=$(cksum < "$content_src/maps/m50_50.jm2")
-before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
-before_loc=$(cksum < "$content_src/configs/osrs243/all.loc")
-before_npc=$(cksum < "$content_src/configs/osrs243/all.npc")
-
+content_status_before=$(git -C "$content_src" status --porcelain 2>/dev/null | cksum)
 rm -rf "$dir"
 mkdir -p "$dir/lane"
-python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
-cp -R "$content_src/server/pack" "$dir/lane/servpack"
-cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
-cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
-say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
+python3 "$here/mirror.py" "$content_src" "$dir/content" > "$dir/mirror.log" || { cat "$dir/mirror.log"; exit 2; }
+# The mirror's links, to find what a run removed (a save renames over a link,
+# so a changed or new file is a real file outside pack/).
+( cd "$dir/content" && find . -type l | sort ) > "$dir/links_before.txt"
+echo bot > "$dir/lane/server_mode"
 
+# The daemon's environment is the lane's: TORIRSSERVER_DEV for its servers,
+# MAKEFLAGS (not the make that started this script's: its jobserver is not
+# the daemon's) for RUN's make.
+env MAKEFLAGS="PLATFORM_OBJ_BASE=$objbase" TORIRSSERVER_DEV=1 \
 LIVE_E2E_REPO="$repo" LIVE_E2E_DIR="$dir/lane" LIVE_E2E_OBJ="$obj" \
-TORIRSMAPED_LIVE_SERVER_BIN="$here/server.sh" TORIRSMAPED_LIVE_PLAY_BIN= \
+LIVE_E2E_BOT="$here/bot_world.lua" LIVE_E2E_SERVER_BIN="$repo/src/$obj/torirsserver" \
+TORIRSMAPED_LIVE_SERVER_BIN="$here/server.sh" TORIRSMAPED_LIVE_PLAY_BIN= TORIRSMAPED_LIVE_IO_BIN= \
 TORIRSMAPED_LIVE_JS5_BIN="$repo/src/$obj/js5_server" \
 TORIRSMAPED_LIVE_GAME_PORT="$game_port" TORIRSMAPED_LIVE_JS5_PORT="$js5_port" \
     "$repo/src/$obj/torirsmaped" "$maped_port" --content-dir "$dir/content" --repo-root "$repo" \
-    --live-dir "$dir/lane" > "$dir/maped.log" 2>&1 &
+    --live-dir "$dir/lane" --pack-revconfig "pack_revconfig_$world.ini" > "$dir/maped.log" 2>&1 &
 maped_pid=$!
 # The daemon's SIGTERM closes it, and its Close stops the launched lane.
 trap 'kill $maped_pid 2>/dev/null' EXIT INT TERM
+finish() {
+    kill $maped_pid 2>/dev/null
+    wait $maped_pid 2>/dev/null
+    say "$passes passed, $fails failed ($(( $(date +%s) - started_all ))s)"
+    if [ "$fails" = 0 ] && [ "${LIVE_E2E_KEEP:-0}" != 1 ]; then rm -rf "$dir"; fi
+    [ "$fails" = 0 ]
+    exit $?
+}
 stop_early() {
     say "stopping after: $1"
-    tail -40 "$2"
+    tail -30 "$2"
     $ctl live-detach > /dev/null 2>&1
-    kill $maped_pid 2>/dev/null
-    say "$((fails)) failed"
-    exit 1
+    finish
 }
-wait_for "$dir/maped.log" "serving" 60 || { say "torirsmaped did not come up"; cat "$dir/maped.log"; exit 1; }
+wait_for "$dir/maped.log" "serving $dir/content" 60 || { say "torirsmaped did not come up"; cat "$dir/maped.log"; exit 1; }
+check "the editor serves world $world, own and writable" \
+    $(ok $(grep -q "serving world $world (OWN, writable): saves go to configs/$world/, maps/$world/ and server/scripts/$world/" "$dir/maped.log"; echo $?)) \
+    "$(grep 'serving world' "$dir/maped.log")"
 
-$ctl live-attach launch > "$dir/attach.log" 2>&1
-check "LIVE_ATTACH launch attaches to the lane's server" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/attach.log")"
+# ---- run: the lane down; RUN builds the world's pair and launches it ----
+run first
+[ $run_rc = 0 ] || stop_early "the first RUN" "$dir/run_first.log"
+check "RUN with the lane down launches it on the world's new pair" \
+    $(ok $(echo "$run_done" | grep -q "status 0, step 5, 'the lane was not up: launched it"; echo $?)) "$run_done"
+check "RUN's build was the world's pair (maped-world-pair)" \
+    $(ok $(has "$dir/run_first.log" "torirspack: $dir/lane/cache and $dir/lane/pair/server are one build"; echo $?)) \
+    "$(grep 'are one build' "$dir/run_first.log" | head -1)"
+wait_for "$dir/lane/scriptrun.log" "live_e2e.state" 300
+check "the lane's server booted from <live>/pair/server" \
+    $(ok $(has "$dir/lane/scriptrun.log" "booting from the server cache $dir/lane/pair/server"; echo $?)) ""
+check "on the world's server revconfig" \
+    $(ok $(has "$dir/lane/scriptrun.log" "server revconfig $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
 pgrep -f "js5_server --cache $dir/lane/cache" > /dev/null
-check "the launch started js5_server on the lane's cache" $([ $? = 0 ] && echo 1 || echo 0) ""
+check "js5_server serves the pair's client cache" $(ok $?) ""
+bot=$(sed -n 's/^scriptrun: \([^ ]*\) is pid.*/\1/p' "$dir/lane/scriptrun.log" | head -1)
+check "the bot is logged in and watching" $(ok $(bot_state | grep -q "elder=0 copy=0"; echo $?)) \
+    "$bot: $(bot_state)"
+n=0
+until $ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched)"; do
+    n=$((n + 1)); [ $n -gt 60 ] && break; sleep 1
+done
+check "the editor is attached to the launched lane" $(ok $([ $n -le 60 ]; echo $?)) \
+    "$($ctl live-status 2>/dev/null | grep '^live: state' | tail -1)"
 
-wait_for "$dir/lane/scriptrun.log" "live_e2e.first" 180
-first=$(grep "live_e2e.first" "$dir/lane/scriptrun.log" | head -1)
-check "the bot read Hans's line before the edit" $(echo "$first" | grep -q "PASS" && echo 1 || echo 0) "$first"
+# ---- check: Check compiles the world's own scripts ----
+if part check; then
+    $ctl text-replace "rs2:$script_rel" "$script_find" "$script_broken" > "$dir/edit_broken.log" 2>&1
+    check "an error typed into the world's own script (unsaved)" $(ok $?) "$(tail -1 "$dir/edit_broken.log")"
+    $ctl build check 600 > "$dir/check_broken.log" 2>&1
+    check "Check names the world's script list" \
+        $(ok $(has "$dir/check_broken.log" "check: world $world: compiling exactly"; echo $?)) \
+        "$(grep 'check: world' "$dir/check_broken.log" | head -1)"
+    check "Check reports the error in the world's own script" \
+        $(ok $(grep -q "\] $script_rel:[0-9]*: " "$dir/check_broken.log"; echo $?)) \
+        "$(grep "$script_rel:" "$dir/check_broken.log" | head -1)"
+    $ctl undo > /dev/null 2>&1
+    $ctl build check 600 > "$dir/check_fixed.log" 2>&1
+    check "the same Check after an undo is clean" $(ok $(has "$dir/check_fixed.log" "\] check: ok, "; echo $?)) \
+        "$(grep '\] check: ' "$dir/check_fixed.log" | tail -1)"
+fi
 
-# (a) a dialogue line, through the authority, then RUN.
-$ctl text-replace "rs2:areas/lumbridge/scripts/hans.rs2" \
-    'Hello. What are you doing here?' 'Hello. What are you doing here, editor?' > "$dir/edit_a.log" 2>&1
-check "TEXT_SPLICE on hans.rs2 is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_a.log")"
-$ctl run 3600 > "$dir/run_a.log" 2>&1
-rc=$?
-check "RUN (a) finishes every step" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_a.log")"
-check "RUN (a) swapped the script pack" \
-    $(grep '^RUN done' "$dir/run_a.log" | grep -q 'scripts_swapped [1-9]' && echo 1 || echo 0) ""
-[ $rc = 0 ] || stop_early "RUN (a)" "$dir/run_a.log"
-wait_for "$dir/lane/scriptrun.log" "live_e2e.second" 180
-second=$(grep "live_e2e.second" "$dir/lane/scriptrun.log" | head -1)
-check "the running bot reads the new line on a later Talk-to" \
-    $(echo "$second" | grep -q "PASS" && echo 1 || echo 0) "$second"
-relogs=$(grep -c "LOGIN\|logged in" "$dir/lane/scriptrun.log" 2>/dev/null)
-say "scriptrun login lines: $relogs"
+# ---- script: a body edit, hot-swapped ----
+if part script; then
+    cheat before "$cheat_line"
+    check "before the edit the cheat says what the scripts say" \
+        $(ok $(has "$dir/cheat_before.log" "$said_before"; echo $?)) "$(grep '\[live\]' "$dir/cheat_before.log" | head -2 | tr '\n' ' ')"
+    $ctl text-replace "rs2:$script_rel" "$script_find" "$script_new" > "$dir/edit_script.log" 2>&1
+    check "TEXT_SPLICE on the world's own script is accepted" $(ok $?) "$(tail -1 "$dir/edit_script.log")"
+    run script
+    check "RUN (script) finishes every step" $(ok $run_rc) "$run_done"
+    check "RUN (script) swapped scripts in the running server" \
+        $(ok $(echo "$run_done" | grep -q 'scripts_swapped [1-9]'; echo $?)) ""
+    check "the server said the swap" $(ok $(has "$dir/run_script.log" "scripts: .*swapped\|script(s) .*swapped\|scripts:.*changed"; echo $?)) \
+        "$(grep -i 'script' "$dir/run_script.log" | grep '\[live\]' | head -2 | tr '\n' ' ')"
+    cheat after "$cheat_line"
+    check "the same cheat, same session, says the new line" \
+        $(ok $(has "$dir/cheat_after.log" "$said_after"; echo $?)) "$(grep '\[live\]' "$dir/cheat_after.log" | head -2 | tr '\n' ' ')"
+    check "the edit is saved in the world's own folder" \
+        $(ok $(grep -qF "$(echo "$script_new" | head -1)" "$dir/content/server/scripts/$script_rel"; echo $?)) \
+        "server/scripts/$script_rel"
+fi
 
-# (b) a tile height in the square the bot stands in, then RUN.
-rebuilds_before=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log")
-$ctl tile-height 50 50 0 22 18 60 > "$dir/edit_b.log" 2>&1
-check "TILE on m50_50 is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_b.log")"
-$ctl run 3600 > "$dir/run_b.log" 2>&1
-rc=$?
-check "RUN (b) finishes every step" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_b.log")"
-check "RUN (b) reloaded the square" \
-    $(grep '^RUN done' "$dir/run_b.log" | grep -q 'squares_reloaded 1' && echo 1 || echo 0) ""
-[ $rc = 0 ] || stop_early "RUN (b)" "$dir/run_b.log"
-sleep 3
-rebuilds_after=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log")
-check "the covering bot got exactly one REBUILD" \
-    $([ $((rebuilds_after - rebuilds_before)) = 1 ] && echo 1 || echo 0) \
-    "$rebuilds_before -> $rebuilds_after"
-grep -q "ctl	CACHE_INVALIDATE" "$dir/lane/wire.log"
-check "the bot was sent the CACHE_INVALIDATE control frame for the rebuilt archives" $([ $? = 0 ] && echo 1 || echo 0) ""
+# ---- loc: a square edit ----
+if part loc; then
+    rebuilds_before=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
+    $ctl loc-add 50 50 65476 10 0 0 8 35 > "$dir/edit_loc.log" 2>&1
+    check "a thistle_haybales placed in m50_50 is accepted" $(ok $?) "$(tail -1 "$dir/edit_loc.log")"
+    run loc
+    check "RUN (loc) finishes every step" $(ok $run_rc) "$run_done"
+    check "RUN (loc) reloaded the square" $(ok $(echo "$run_done" | grep -q 'squares_reloaded 1'; echo $?)) ""
+    check "the server re-read the square and owed its covering player a REBUILD" \
+        $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
+        "$(grep 'owed a REBUILD' "$dir/lane/scriptrun.log" | tail -1)"
+    rebuilds_after=$(grep -c "pkt	REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
+    check "the covering bot got one REBUILD" $(ok $([ $((rebuilds_after - rebuilds_before)) = 1 ]; echo $?)) \
+        "$rebuilds_before -> $rebuilds_after"
+    check "and CACHE_INVALIDATE for the rewritten archives" $(ok $(has "$dir/lane/wire.log" "ctl	CACHE_INVALIDATE"; echo $?)) ""
+    check "the square is saved as the world's own (maps/$world/m50_50.jm2)" \
+        $(ok $([ -f "$dir/content/maps/$world/m50_50.jm2" ] && [ ! -L "$dir/content/maps/$world/m50_50.jm2" ]; echo $?)) ""
+    check "the world's 5_maps.pack line names its copy" \
+        $(ok $(grep -q "= m50_50 file(\"$world/m50_50\")" "$dir/content/pack/$world/5_maps.pack"; echo $?)) \
+        "$(grep ' m50_50 ' "$dir/content/pack/$world/5_maps.pack")"
+fi
 
-login_lines() { grep -c "logged in\|LOGIN" "$dir/lane/scriptrun.log" 2>/dev/null; }
-logins_before_c=$(login_lines)
+# ---- spawn: added, live; removed, gone ----
+if part spawn; then
+    $ctl spawn-add npc thistle_elder 3209 3233 0 > "$dir/edit_spawn.log" 2>&1
+    check "a thistle_elder added beside the bot is accepted" $(ok $?) "$(tail -1 "$dir/edit_spawn.log")"
+    run spawn
+    check "RUN (spawn) finishes every step" $(ok $run_rc) "$run_done"
+    check "RUN (spawn) changed the spawns" $(ok $(echo "$run_done" | grep -q 'spawns_changed [1-9]'; echo $?)) ""
+    wait_state "elder=1" 60
+    check "the bot sees the elder appear, live" $(ok $?) "$(bot_state)"
+    spawn_file="$dir/content/server/scripts/$world/areas/edited/configs/m50_50.spawn"
+    check "the row is in the world's edited spawns" $(ok $(grep -q "^thistle_elder *3209 *3233 *0" "$spawn_file"; echo $?)) \
+        "server/scripts/$world/areas/edited/configs/m50_50.spawn"
+    $ctl spawn-remove npc thistle_elder 3209 3233 0 > "$dir/edit_unspawn.log" 2>&1
+    check "removing it is accepted" $(ok $?) "$(tail -1 "$dir/edit_unspawn.log")"
+    run unspawn
+    check "RUN (unspawn) finishes every step" $(ok $run_rc) "$run_done"
+    wait_state "elder=0" 60
+    check "the bot sees the elder go" $(ok $?) "$(bot_state)"
+fi
 
-# (c) a loc op: the record gains op3, a script answers it, RUN.
-$ctl cfg-set loc:blueflower op3 Search > "$dir/edit_c.log" 2>&1
-check "CFG_FIELD op3=Search on loc blueflower is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_c.log")"
-$ctl text-replace "rs2:areas/lumbridge/scripts/hans.rs2" '[opnpc3,hans]' \
-    "$(printf '[oploc3,blueflower]\nmes("editor op3");\n\n[opnpc3,hans]')" > "$dir/edit_c2.log" 2>&1
-check "TEXT_SPLICE adds [oploc3,blueflower]" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_c2.log")"
-started=$(date +%s)
-$ctl run 3600 > "$dir/run_c.log" 2>&1
-rc=$?
-run_c_s=$(( $(date +%s) - started ))
-say "RUN (c) took ${run_c_s}s"
-check "RUN (c) finishes every step" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_c.log")"
-grep -q "servpack: [0-9]* archive(s) changed in [1-9]" "$dir/run_c.log"
-check "RUN (c)'s packs build named the changed server-pack groups" $([ $? = 0 ] && echo 1 || echo 0) \
-    "$(grep 'servpack:' "$dir/run_c.log" | tail -1)"
-grep -q "config: loc [1-9][0-9]* of [1-9][0-9]* group(s) replaced" "$dir/lane/scriptrun.log"
-check "the server replaced its loc records live" $([ $? = 0 ] && echo 1 || echo 0) \
-    "$(grep 'config: loc' "$dir/lane/scriptrun.log" | tail -1)"
-[ $rc = 0 ] || stop_early "RUN (c)" "$dir/run_c.log"
-wait_for "$dir/lane/scriptrun.log" "live_e2e.loc_op" 300
-loc_row=$(grep "live_e2e.loc_op" "$dir/lane/scriptrun.log" | head -1)
-check "the running bot presses the new loc op3 and reads its script" \
-    $(echo "$loc_row" | grep -q "PASS" && echo 1 || echo 0) "$loc_row"
+# ---- copy: Copy to new, an npc (a kind the server reloads live) ----
+if part copy; then
+    $ctl cfg-copy npc thistle_elder thistle_elder_e2e > "$dir/edit_copy.log" 2>&1
+    check "Copy to new of npc thistle_elder is accepted" $(ok $?) "$(tail -1 "$dir/edit_copy.log")"
+    $ctl spawn-add npc thistle_elder_e2e 3210 3234 0 > "$dir/edit_copy_spawn.log" 2>&1
+    check "the copy is spawned beside the bot" $(ok $?) "$(tail -1 "$dir/edit_copy_spawn.log")"
+    run copy
+    check "RUN (copy) finishes every step: npc records reload live" $(ok $run_rc) "$run_done"
+    wait_state "copy=1" 60
+    check "the bot sees the copy" $(ok $?) "$(bot_state)"
+    copy_cfg=$(cd "$dir/content" && grep -rl '^\[thistle_elder_e2e\]' configs server/scripts 2>/dev/null | tr '\n' ' ')
+    check "the copy's record is in the world's folders" \
+        $(ok $(echo "$copy_cfg" | grep -q "configs/$world/\|server/scripts/$world/" && ! echo "$copy_cfg" | grep -q "osrs243"; echo $?)) \
+        "$copy_cfg"
+    check "its name is in the world's name table" \
+        $(ok $(grep -q "thistle_elder_e2e" "$dir/content/configs/$world/npc.names"; echo $?)) ""
+fi
 
-# (d) an npc op: Hans gains op4, a script answers it, RUN.
-$ctl cfg-set npc:hans op4 Wave > "$dir/edit_d.log" 2>&1
-check "CFG_FIELD op4=Wave on npc hans is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_d.log")"
-$ctl text-replace "rs2:areas/lumbridge/scripts/hans.rs2" '[opnpc3,hans]' \
-    "$(printf '[opnpc4,hans]\nmes("editor op4");\n\n[opnpc3,hans]')" > "$dir/edit_d2.log" 2>&1
-check "TEXT_SPLICE adds [opnpc4,hans]" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_d2.log")"
-started=$(date +%s)
-$ctl run 3600 > "$dir/run_d.log" 2>&1
-rc=$?
-run_d_s=$(( $(date +%s) - started ))
-say "RUN (d) took ${run_d_s}s"
-check "RUN (d) finishes every step" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_d.log")"
-grep -q "config: npc [1-9][0-9]* of [1-9][0-9]* group(s) replaced" "$dir/lane/scriptrun.log"
-check "the server replaced its npc records live" $([ $? = 0 ] && echo 1 || echo 0) \
-    "$(grep 'config: npc' "$dir/lane/scriptrun.log" | tail -1)"
-[ $rc = 0 ] || stop_early "RUN (d)" "$dir/run_d.log"
-wait_for "$dir/lane/scriptrun.log" "live_e2e.npc_op" 300
-npc_row=$(grep "live_e2e.npc_op" "$dir/lane/scriptrun.log" | head -1)
-check "the running bot presses the new npc op4 and reads its script" \
-    $(echo "$npc_row" | grep -q "PASS" && echo 1 || echo 0) "$npc_row"
-check "no login between RUN (c) and the npc op" \
-    $([ "$(login_lines)" = "$logins_before_c" ] && echo 1 || echo 0) "$logins_before_c -> $(login_lines)"
+# ---- restart: a boot-only change; nothing applied; Restart lane ----
+if part restart; then
+    $ctl cfg-set enum:enum_3504 default "Unlimited (editor)" > "$dir/edit_enum.log" 2>&1
+    check "a field of the world's own enum_3504 is set" $(ok $?) "$(tail -1 "$dir/edit_enum.log")"
+    $ctl spawn-add npc thistle_elder 3211 3235 0 > "$dir/edit_spawn2.log" 2>&1
+    check "and a spawn beside it" $(ok $?) "$(tail -1 "$dir/edit_spawn2.log")"
+    run restart
+    check "RUN (restart) ends not applied, at the restart step" \
+        $(ok $(echo "$run_done" | grep -q "step 8, 'nothing applied: the game server must restart"; echo $?)) "$run_done"
+    check "it names the changed kind (enum) and why" $(ok $(grep -A3 '^RUN done' "$dir/run_restart.log" | grep -q 'restart needed: config kind [0-9]* changed: read at boot'; echo $?)) \
+        "$(grep 'restart needed' "$dir/run_restart.log" | head -1)"
+    check "and Restart lane" $(ok $(echo "$run_done" | grep -q "Restart lane boots it on that build"; echo $?)) ""
+    owed=$(pending)
+    check "the pending set is kept" $(ok $(echo "$owed" | grep -q " [1-9][0-9]* spawn file"; echo $?)) "pending $owed"
+    sleep 3
+    check "the running world did not take the spawn" $(ok $(bot_state | grep -q "elder=0"; echo $?)) "$(bot_state)"
+    # Restart lane: the Live panel sends Detach, then Launch (live_panel.c
+    # Editor_Live_RestartLane). This launch is the REAL torirsserver, and no
+    # play client: nobody ever logs in.
+    echo real > "$dir/lane/server_mode"
+    $ctl live-detach > "$dir/restart_detach.log" 2>&1
+    check "Restart lane: Detach stops the lane" $(ok $?) "$(tail -1 "$dir/restart_detach.log")"
+    t0=$(date +%s)
+    $ctl live-attach launch > "$dir/restart_launch.log" 2>&1
+    rc=$?
+    say "Restart lane's launch answered in $(( $(date +%s) - t0 ))s"
+    check "Restart lane: the real server answers the control link before any login" \
+        $(ok $([ $rc = 0 ] && grep -q "^live: state 2 (launched) .* players 0 " "$dir/restart_launch.log"; echo $?)) \
+        "$(grep '^live: state' "$dir/restart_launch.log" | tail -1)"
+    check "it booted from the new pair on the world's server revconfig" \
+        $(ok $(has "$dir/lane/logs/server.log" "booting from the server cache $dir/lane/pair/server" \
+            && has "$dir/lane/logs/server.log" "wire osrs243 from $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
+    check "and nobody logged in" $(ok $(! grep -q " logged in (pid" "$dir/lane/logs/server.log"; echo $?)) ""
+    sleep 2
+    check "the editor applied what the RUN owed" \
+        $(ok $(has "$dir/restart_launch.log" "the lane's server booted on the RUN's new build"; echo $?)) \
+        "$(grep "booted on the RUN" "$dir/restart_launch.log" | head -1)"
+    owed=$(pending)
+    check "the pending set is clear" $(ok $(echo "$owed" | grep -q "^0 square(s) 0 spawn file(s) 0 archive(s)"; echo $?)) "pending $owed"
+    # A RUN against the restarted server, still before any login: a reload
+    # of the pair (the spawn back out) must be answered, not wait on a world
+    # nobody has built.
+    $ctl spawn-remove npc thistle_elder 3211 3235 0 > /dev/null 2>&1
+    run nobody
+    check "a RUN reloads the restarted server with nobody logged in" $(ok $run_rc) "$run_done"
+    kill -0 "$(pgrep -f "torirsserver $game_port --rev" | head -1)" 2>/dev/null
+    check "and the server is still up" $(ok $?) ""
+fi
 
+# ---- always: detach, the writes, the content checkout ----
 $ctl live-detach > "$dir/detach.log" 2>&1
-check "LIVE_DETACH stops the launched lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
+check "LIVE_DETACH stops the launched lane" $(ok $?) "$(tail -1 "$dir/detach.log")"
+sleep 1
+pgrep -f "js5_server --cache $dir/lane/cache" > /dev/null
+check "js5_server stopped with the lane" $(ok $([ $? != 0 ]; echo $?)) ""
+pgrep -f "$here/server.sh\|torirsserver $game_port \|--control-port $game_port" > /dev/null
+check "the game server stopped with the lane" $(ok $([ $? != 0 ]; echo $?)) ""
 
-check "OSRS-Content hans.rs2 untouched" \
-    $([ "$(cksum < "$content_src/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2")" = "$before_hans" ] && echo 1 || echo 0) ""
-check "OSRS-Content m50_50.jm2 untouched" \
-    $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
-check "OSRS-Content pack/$content_rev/*.names untouched" \
-    $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
-check "OSRS-Content configs/osrs243/all.loc untouched" \
-    $([ "$(cksum < "$content_src/configs/osrs243/all.loc")" = "$before_loc" ] && echo 1 || echo 0) ""
-check "OSRS-Content configs/osrs243/all.npc untouched" \
-    $([ "$(cksum < "$content_src/configs/osrs243/all.npc")" = "$before_npc" ] && echo 1 || echo 0) ""
-grep -q "^op3=Search" "$dir/content/configs/osrs243/all.loc"
-check "the mirror holds the saved loc record" $([ $? = 0 ] && echo 1 || echo 0) ""
-grep -q "editor?" "$dir/content/server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2"
-check "the mirror holds the saved script" $([ $? = 0 ] && echo 1 || echo 0) ""
+# Every path the run changed in the mirror: a real file outside pack/ (saved
+# over its link, or new), a pack/ file that differs from the tree's, a link
+# that is gone. Each must be the world's or a generated output.
+(
+    cd "$dir/content" || exit 1
+    find . -type f ! -path './pack/*' | sed 's#^\./##'
+    find ./pack -type f | sed 's#^\./##' | while read -r f; do
+        cmp -s "$f" "$content_src/$f" || echo "$f"
+    done
+    find . -type l | sort | comm -23 "$dir/links_before.txt" - | sed 's#^\./##; s#$# (removed)#'
+) | sort > "$dir/changed.txt"
+bad=$(grep -v -e "^configs/$world/" -e "^maps/$world/" -e "^server/scripts/$world/" -e "^pack/$world/" \
+    -e "^server/scripts/build_$world/" -e "^\.editor-session\.lock$" "$dir/changed.txt")
+say "changed in the mirror: $(wc -l < "$dir/changed.txt") path(s)"
+check "every changed path is the world's own or its generated output" $(ok $([ -z "$bad" ]; echo $?)) \
+    "$(echo "$bad" | head -5 | tr '\n' ' ')"
+check "nothing written under server/scripts/osrs243/ or configs/osrs243/" \
+    $(ok $(! grep -q -e "^server/scripts/osrs243/" -e "^configs/osrs243/" "$dir/changed.txt"; echo $?)) ""
+check "nothing written under the unprefixed server/scripts/edited|quests|shop" \
+    $(ok $(! grep -q -e "^server/scripts/edited/" -e "^server/scripts/quests/" -e "^server/scripts/shop/" "$dir/changed.txt"; echo $?)) ""
+check "the content checkout is untouched" \
+    $(ok $([ "$(git -C "$content_src" status --porcelain 2>/dev/null | cksum)" = "$content_status_before" ]; echo $?)) ""
 
-say "$fails failed"
-[ "$fails" = 0 ]
+finish

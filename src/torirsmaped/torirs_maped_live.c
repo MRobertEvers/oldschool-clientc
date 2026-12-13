@@ -870,9 +870,7 @@ jobs_live_launch(
     /* It boots on the lane's last build: a world's RUN that could not reload
      * that build is applied when this server answers (its HELLO). */
     jobs->restart_launch = jobs->restart_owed;
-    snprintf(jobs->message, sizeof(jobs->message),
-        "launched; connecting to %s (a torirsserver answers its control link after its first login)",
-        jobs->address);
+    snprintf(jobs->message, sizeof(jobs->message), "launched; connecting to %s", jobs->address);
     jobs_live_broadcast_status(maped);
     live_service(maped);
     return EDITOR_HOST_OK;
@@ -1137,8 +1135,9 @@ live_fact(
             jobs->address, name, players);
         if( jobs->sub_active )
             live_send_subscribe(maped);
-        /* A torirsserver answers only once its world is built, from the
-         * build it booted on: a restart a world's RUN asked for is done. */
+        /* A torirsserver answers from the build it booted on, before anyone
+         * logs in (its host pumps the control link while no world is built,
+         * torirs_server_host.c): a restart a world's RUN asked for is done. */
         if( jobs->restart_launch && jobs->restart_owed && jobs->launched )
             jobs_restart_owed_booted(maped);
         live_send_status_request(maped);

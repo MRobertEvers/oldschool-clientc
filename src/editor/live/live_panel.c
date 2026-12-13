@@ -1006,9 +1006,10 @@ Editor_Live_RestartLane(struct EditorUi* ui)
      * has stopped the lane's servers and its play client (the link's close
      * waits for them) before it reads the Launch, and Play waits for the
      * lane's ports. For what a reload cannot swap into a running server (a
-     * new var). Without the Play the link sat at "connecting" until somebody
-     * found the Play button: a torirsserver answers its control link only
-     * after a login (2026-11-11). */
+     * new var). The Play restarts the play client a restart took down: the
+     * link itself attaches without it (a torirsserver answers its control
+     * link before anyone logs in; the "after a login" of 2026-11-11 no
+     * longer holds, maped-live-e2e). */
     playing = self->model.play_state == TORIRSMAPED_PLAY_ONLINE || self->model.play_state == TORIRSMAPED_PLAY_STARTING
               || self->model.play_state == TORIRSMAPED_PLAY_LOGGED_OUT;
     memset(&payload, 0, sizeof(payload));

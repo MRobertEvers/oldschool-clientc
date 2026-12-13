@@ -1064,6 +1064,99 @@ cmd_spawn_edit(
     return 0;
 }
 
+/** loc-add: one placement added to a square (the Place tool's command), at a
+ *  local tile of square <map_x>,<map_z>. */
+static int
+cmd_loc_add(
+    struct EditorHost* host,
+    char const* const* args)
+{
+    struct EditorHost_DocText text;
+    struct Editor_Cmd command;
+    char key[EDITOR_DOC_KEY_MAX];
+    enum EditorHost_Status status;
+    int const map_x = atoi(args[0]);
+    int const map_z = atoi(args[1]);
+
+    Editor_SquareKey(key, map_x, map_z);
+    memset(&text, 0, sizeof(text));
+    if( Editor_HostMapEdDocOpen(host, EDITOR_DOC_SQUARE, key, &text) != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: cannot open %s\n", key);
+        return 1;
+    }
+    Editor_HostDocTextFree(&text);
+    Editor_CmdInitSquare(&command, EDITOR_CMD_LOC, map_x, map_z);
+    command.has_after = 1;
+    command.u.loc.after.loc_id = atoi(args[2]);
+    command.u.loc.after.shape = atoi(args[3]);
+    command.u.loc.after.rotation = atoi(args[4]);
+    command.u.loc.after.level = atoi(args[5]);
+    command.u.loc.after.x = atoi(args[6]);
+    command.u.loc.after.z = atoi(args[7]);
+    if( command.u.loc.after.loc_id < 0 || command.u.loc.after.shape < 0 || command.u.loc.after.shape > 22
+        || command.u.loc.after.rotation < 0 || command.u.loc.after.rotation > 3 || command.u.loc.after.level < 0
+        || command.u.loc.after.level > 3 || command.u.loc.after.x < 0 || command.u.loc.after.x > 63
+        || command.u.loc.after.z < 0 || command.u.loc.after.z > 63 )
+    {
+        fprintf(stderr, "torirsmapedctl: loc-add wants an id >= 0, shape 0..22, rotation 0..3, level 0..3 "
+                        "and a local tile 0..63\n");
+        return 1;
+    }
+    status = Editor_HostMapEdCmd(host, &command);
+    if( status != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: the loc add was refused (status %d)\n", (int)status);
+        return 1;
+    }
+    printf("added loc %d shape %d rotation %d at %d %d %d in %s\n", command.u.loc.after.loc_id,
+        command.u.loc.after.shape, command.u.loc.after.rotation, command.u.loc.after.level, command.u.loc.after.x,
+        command.u.loc.after.z, key);
+    return 0;
+}
+
+/**
+ * spawn-add / spawn-remove: one row added to, or taken out of, the square's
+ * edited spawns -- what the Spawns panel's Place and Delete make. Rows of the
+ * generated files are changed with spawn-edit gen:, never here.
+ */
+static int
+cmd_spawn_add(
+    struct EditorHost* host,
+    int adding,
+    char const* const* args,
+    int arg_count)
+{
+    struct ctl_spawn_row row;
+    struct Editor_Cmd command;
+    struct EditorHost_DocText text;
+    char key[EDITOR_DOC_KEY_MAX];
+    enum EditorHost_Status status;
+    int at = 0;
+
+    if( !ctl_parse_spawn_row(args, arg_count, &at, &row) )
+        return 1;
+    ctl_spawn_key(&row, key);
+    memset(&text, 0, sizeof(text));
+    if( Editor_HostMapEdDocOpen(host, EDITOR_DOC_SPAWN, key, &text) != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: cannot open the spawn document %s\n", key);
+        return 1;
+    }
+    Editor_HostDocTextFree(&text);
+    ctl_spawn_add_delete(&command, &row, adding);
+    status = Editor_HostMapEdCmd(host, &command);
+    if( status != EDITOR_HOST_OK )
+    {
+        fprintf(stderr, "torirsmapedctl: the spawn %s was refused (status %d)\n", adding ? "add" : "removal",
+            (int)status);
+        return 1;
+    }
+    printf("%s %s%s %s %d %d %d in %s\n", adding ? "added" : "removed", row.suppress ? "-" : "",
+        row.is_obj ? "obj" : "npc", row.name, row.x, row.z, row.level, key);
+    return 0;
+}
+
 /** cfg-set: one CFG_FIELD on a record block (all.<type> or an overlay). */
 /* ---- the named areas and square collections (editor_areas.h) ------------- */
 
@@ -1818,7 +1911,8 @@ static const struct EditorHostMapEdFacts k_quiet_sink = { 0 };
 /** The outcome a live wait is for. */
 struct live_wait
 {
-    /** FACT_LIVE_STATUS: wait for ATTACHED/FAILED (attach), DETACHED (detach). */
+    /** FACT_LIVE_STATUS: wait for ATTACHED/FAILED (attach), DETACHED (detach),
+     *  3 any (live-status: the one every connection is welcomed with). */
     int want_status;
     /** FACT_BUILD_DONE (build) or FACT_RUN_DONE (run). */
     uint32_t want_fact;
@@ -1826,6 +1920,9 @@ struct live_wait
     int ok;
     /** FACT_LIVE_PLAY: 1 wait for ONLINE (EXITED fails), 2 for NONE. */
     int want_play;
+    /** live-cheat: wait for the server's verdict line ("cheat: ran", ...),
+     *  which follows the lines the cheat sent its player. */
+    int want_cheat;
 };
 
 /** enum ToriRSMapEdPlayState's name (this tool links no server code). */
@@ -1939,7 +2036,23 @@ live_print(
         ToriRSMapEd_GetString(&reader, text, sizeof(text));
         printf("live: state %u%s %s '%s' players %u tick %u script '%s' %s\n", state,
             launched ? " (launched)" : "", address, name, players, tick, stamp, text);
-        if( wait->want_status == 1 && (state == TORIRSMAPED_LIVE_ATTACHED || state == TORIRSMAPED_LIVE_FAILED) )
+        {
+            /* What is still owed a reload: a world's RUN that applied nothing
+             * keeps it until the server boots on that build. */
+            uint32_t run_step = ToriRSMapEd_GetU32(&reader);
+            uint32_t squares = ToriRSMapEd_GetU32(&reader);
+            uint32_t spawns = ToriRSMapEd_GetU32(&reader);
+            uint32_t archives = ToriRSMapEd_GetU32(&reader);
+            if( !reader.bad )
+                printf("live: run step %u, pending %u square(s) %u spawn file(s) %u archive(s)\n", run_step, squares,
+                    spawns, archives);
+        }
+        if( wait->want_status == 3 )
+        {
+            wait->done = 1;
+            wait->ok = 1;
+        }
+        else if( wait->want_status == 1 && (state == TORIRSMAPED_LIVE_ATTACHED || state == TORIRSMAPED_LIVE_FAILED) )
         {
             wait->done = 1;
             wait->ok = state == TORIRSMAPED_LIVE_ATTACHED;
@@ -1954,6 +2067,11 @@ live_print(
     {
         ToriRSMapEd_GetString(&reader, text, sizeof(text));
         printf("  [live] %s\n", text);
+        if( wait->want_cheat && (strncmp(text, "cheat: ", 7) == 0 || strncmp(text, "no player named ", 16) == 0) )
+        {
+            wait->done = 1;
+            wait->ok = strcmp(text, "cheat: ran") == 0;
+        }
     }
     else if( type == TORIRSMAPED_FACT_LIVE_PLAY )
     {
@@ -2515,6 +2633,8 @@ main(
             "  tile-height <mx> <mz> <level> <lx> <lz> <height>\n"
             "  spawn-edit [gen:]<kind> <name> <x> <z> <level> [count] to <kind> <name> <x> <z> <level> [count]\n"
             "  spawn-move [gen:]<kind> <name> <x> <z> <level> [count] to <x> <z> [level]\n"
+            "  spawn-add <kind> <name> <x> <z> <level> [count] | spawn-remove <same row>\n"
+            "  loc-add <mx> <mz> <loc id> <shape> <rotation> <level> <lx> <lz>\n"
             "    (kind npc|obj|-npc|-obj; name a pack symbol or #<id>; absolute tiles)\n"
             "  cfg-set <type>:<name>[@<overlay under server/scripts>] <key[#n][@line]> <value|->\n"
             "  areas | area-remove <name> | collection-remove <name>\n"
@@ -2529,12 +2649,12 @@ main(
             "  promote <name> | publish-check <target> | lane-create <name> | lane-switch <name> | lane-delete <name>\n"
             "  encounters | encounter-remove <name> | encounter-set <name> [colour <n|->] [note <text|->]\n"
             "    [rename <new>] [clear] [spawn|unspawn <npc|obj>:<name> <x> <z> <level> [count]]...\n"
-            "  live-attach launch|<host:port> [ticket] | live-detach | live-cheat <player> <line>\n"
+            "  live-attach launch|<host:port> [ticket] | live-detach | live-status | live-cheat <player> <line>\n"
             "  accounts | account-view <name> | account-new <name> <password> [fixture]\n"
             "  account-dup <name> <new> <password> | account-delete <name> | account-use <name>\n"
             "  account-set <name> <section.key> <value...> | account-place <name> <x> <z> <level> | quests\n"
             "  play [seconds] | play-restart [seconds] | play-stop\n"
-            "  build packs|client [seconds] | run [seconds]\n");
+            "  build packs|client|check [seconds] | run [seconds]\n");
         return 1;
     }
 
@@ -2631,6 +2751,10 @@ main(
             atoi(args[3]), atoi(args[4]), atoi(args[5]));
     else if( strcmp(command, "spawn-edit") == 0 || strcmp(command, "spawn-move") == 0 )
         result = cmd_spawn_edit(&host, strcmp(command, "spawn-move") == 0, args, arg_count);
+    else if( strcmp(command, "spawn-add") == 0 || strcmp(command, "spawn-remove") == 0 )
+        result = cmd_spawn_add(&host, strcmp(command, "spawn-add") == 0, args, arg_count);
+    else if( strcmp(command, "loc-add") == 0 && arg_count >= 8 )
+        result = cmd_loc_add(&host, args);
     else if( strcmp(command, "cfg-set") == 0 && arg_count >= 3 )
         result = cmd_cfg_set(&host, args[0], args[1], args[2]);
     else if( strcmp(command, "palettes") == 0 )
@@ -2664,7 +2788,7 @@ main(
     else if( strcmp(command, "live-attach") == 0 && arg_count >= 1 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 1, 0, 0, 0, 0 };
+        struct live_wait wait = { 1, 0, 0, 0, 0, 0 };
         int launch = strcmp(args[0], "launch") == 0;
         ToriRSMapEd_PutU32(&payload, launch ? 1u : 0u);
         ToriRSMapEd_PutString(&payload, launch ? "" : args[0]);
@@ -2674,7 +2798,7 @@ main(
     else if( strcmp(command, "live-detach") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 2, 0, 0, 0, 0 };
+        struct live_wait wait = { 2, 0, 0, 0, 0, 0 };
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_DETACH, &payload, &wait, 30);
     }
     else if( strcmp(command, "accounts") == 0 )
@@ -2837,8 +2961,10 @@ main(
     else if( strcmp(command, "live-cheat") == 0 && arg_count >= 2 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        /* Answered by lines, then a status. */
-        struct live_wait wait = { 1, 0, 0, 0, 0 };
+        /* Answered by lines, the verdict line, then a status. The status
+         * every connection is welcomed with comes first, so it is the
+         * verdict that ends the wait, or the cheat's lines went unread. */
+        struct live_wait wait = { 0, 0, 0, 0, 0, 1 };
         ToriRSMapEd_PutString(&payload, args[0]);
         ToriRSMapEd_PutString(&payload, args[1]);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_CHEAT, &payload, &wait, 30);
@@ -2846,23 +2972,46 @@ main(
     else if( strcmp(command, "build") == 0 && arg_count >= 1 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, TORIRSMAPED_FACT_BUILD_DONE, 0, 0, 0 };
-        ToriRSMapEd_PutU32(&payload, strcmp(args[0], "client") == 0 ? TORIRSMAPED_BUILD_CLIENT_CACHE
+        struct live_wait wait = { 0, TORIRSMAPED_FACT_BUILD_DONE, 0, 0, 0, 0 };
+        ToriRSMapEd_PutU32(&payload, strcmp(args[0], "client") == 0  ? TORIRSMAPED_BUILD_CLIENT_CACHE
+                                     : strcmp(args[0], "check") == 0 ? TORIRSMAPED_BUILD_CHECK
                                                                      : TORIRSMAPED_BUILD_PACKS);
         result = live_request(&host, TORIRSMAPED_REQ_BUILD, &payload, &wait,
             arg_count >= 2 ? atoi(args[1]) : 1800);
     }
+    else if( strcmp(command, "live-status") == 0 )
+    {
+        /* No request: the live status this connection is welcomed with
+         * (ToriRSMapEd_LiveWelcome), and the play line beside it. */
+        struct live_wait wait = { 3, 0, 0, 0, 0, 0 };
+        time_t const started = time(NULL);
+        while( !g_stop && !wait.done && difftime(time(NULL), started) < 10 )
+        {
+            uint32_t fact_type;
+            uint8_t* body;
+            uint32_t length;
+            Editor_HostMapEdDrainFacts(&host, &k_quiet_sink);
+            while( Editor_HostMapEdLiveTake(&host, &fact_type, &body, &length) )
+            {
+                live_print(fact_type, body, length, &wait);
+                ToriMem_Free(ToriMem_Editor(), body);
+            }
+            if( !wait.done )
+                ctl_sleep_ms(20);
+        }
+        result = wait.done ? 0 : 1;
+    }
     else if( strcmp(command, "run") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, TORIRSMAPED_FACT_RUN_DONE, 0, 0, 0 };
+        struct live_wait wait = { 0, TORIRSMAPED_FACT_RUN_DONE, 0, 0, 0, 0 };
         result = live_request(&host, TORIRSMAPED_REQ_RUN, &payload, &wait,
             arg_count >= 1 ? atoi(args[0]) : 1800);
     }
     else if( strcmp(command, "play") == 0 || strcmp(command, "play-restart") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, 0, 0, 0, 1 };
+        struct live_wait wait = { 0, 0, 0, 0, 1, 0 };
         ToriRSMapEd_PutU32(&payload,
             strcmp(command, "play") == 0 ? TORIRSMAPED_PLAY_START : TORIRSMAPED_PLAY_RESTART);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_PLAY, &payload, &wait,
@@ -2871,7 +3020,7 @@ main(
     else if( strcmp(command, "play-stop") == 0 )
     {
         struct ToriRSMapEdBuf payload = { 0 };
-        struct live_wait wait = { 0, 0, 0, 0, 2 };
+        struct live_wait wait = { 0, 0, 0, 0, 2, 0 };
         ToriRSMapEd_PutU32(&payload, TORIRSMAPED_PLAY_STOP);
         result = live_request(&host, TORIRSMAPED_REQ_LIVE_PLAY, &payload, &wait, 30);
     }

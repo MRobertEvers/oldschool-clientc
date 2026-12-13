@@ -639,6 +639,21 @@ world_pair_checks(
     snprintf(lane.play_manifest, sizeof(lane.play_manifest), "%s/play_src/manifest_test.ini", scratch);
     snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s/play_src/fixture.ini", scratch);
     ToriRSMapEd_LanePlayAccount(&lane, user, sizeof(user), pass, sizeof(pass));
+    {
+        /* Check on a world compiles the world's scripts.sources: its make
+         * line names the world, as RUN's does (records.mk MAPED_WORLD). */
+        struct ToriRSMapEdBuildJob job;
+        struct ToriRSMapEdBuildCommand command;
+        char line[4096];
+        memset(&job, 0, sizeof(job));
+        job.what = TORIRSMAPED_BUILD_CHECK;
+        check(ToriRSMapEd_BuildCommand(&lane, &job, &command), "world: Check has a command");
+        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
+        check(strstr(line, " maped-script-check ") && strstr(line, " MAPED_PACK_REVCONFIG=tw "),
+            "world: Check's make line names the world");
+        if( !strstr(line, " MAPED_PACK_REVCONFIG=tw ") )
+            fprintf(stderr, "  got %s\n", line);
+    }
 
     maped = calloc(1, sizeof(*maped));
     assert(maped);

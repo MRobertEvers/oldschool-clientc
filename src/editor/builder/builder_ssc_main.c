@@ -5,6 +5,7 @@
  * compile never runs on an editor's UI thread:
  *
  *   maped_script_check <sscompile> <content-root> <work-dir>
+ *                      [--world <name> --pack <dir>...]
  *
  * Stages <content-root>/server/scripts under <work-dir>/scripts (the
  * builders' stage, builder_ssc.h: never in the content tree), writes every
@@ -13,6 +14,11 @@
  * it, runs sscompile, and prints the job's lines (builder_ssc.h "AS A BUILD
  * JOB"). Exits 0 when the scripts compile, 1 when they do not, 2 when the
  * compiler could not run.
+ *
+ * --world: the editor serves a world (src/maped/live-editor.mk MAPED_WORLD),
+ * and Check compiles what that world compiles -- its pack/<world>/
+ * scripts.sources against the --pack name tables -- not the tree's walk,
+ * which never enters a world's own `.revision` folder (Builder_SscSetWorld).
  */
 
 #if defined(__linux__) && !defined(_GNU_SOURCE)
@@ -119,10 +125,24 @@ main(
     char puts_dir[CHECK_PATH_MAX];
     char line[1024];
     int puts_count;
+    const char* world = NULL;
+    const char* packs[BUILDER_SSC_PACKS_MAX];
+    int pack_count = 0;
+    int usage = argc < 4;
 
-    if( argc != 4 )
+    for( int i = 4; i < argc && !usage; i++ )
     {
-        fprintf(stderr, "usage: %s <sscompile> <content-root> <work-dir>\n", argv[0]);
+        if( strcmp(argv[i], "--world") == 0 && i + 1 < argc )
+            world = argv[++i];
+        else if( strcmp(argv[i], "--pack") == 0 && i + 1 < argc && pack_count < BUILDER_SSC_PACKS_MAX )
+            packs[pack_count++] = argv[++i];
+        else
+            usage = 1;
+    }
+    if( usage || (world && pack_count == 0) )
+    {
+        fprintf(stderr, "usage: %s <sscompile> <content-root> <work-dir> [--world <name> --pack <dir>...]\n",
+            argv[0]);
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -138,6 +158,16 @@ main(
         printf("check: sscompile could not run (the work dir %s is inside the content tree, or a path is too long)\n",
             argv[3]);
         return 2;
+    }
+    if( world )
+    {
+        if( !Builder_SscSetWorld(ssc, world, packs, pack_count) )
+        {
+            printf("check: world %s has no %s/pack/%s/scripts.sources: nothing it compiles is known\n", world,
+                argv[2], world);
+            return 2;
+        }
+        printf("check: world %s: compiling exactly %s\n", world, ssc->sources);
     }
     printf("check: staging %s/server/scripts under %s\n", argv[2], ssc->stage);
     if( !Builder_SscStage(ssc) )

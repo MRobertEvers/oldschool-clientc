@@ -16,8 +16,8 @@
 # 2. tile-height spike A, `run` with the lane DOWN: the RUN saves, builds both
 #    packs and the client cache, finds no server, launches the lane on what it
 #    just built and starts the play client; `play` waits until the server lists
-#    the account. The main torirsserver builds its world (and first answers the
-#    control link) at that login, so the link attaches then.
+#    the account. The main torirsserver builds its world at that login (the
+#    control link answers before it).
 # 3. tile-height spike B, `run`: attached, the server reloads the square, the
 #    still-logged-in client takes CACHE_INVALIDATE and the REBUILD -- "reloaded
 #    in the running client", and the server's login count stays at 1.
@@ -60,7 +60,7 @@ for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
 done
 [ -x "$play_bin" ] || { say "missing the play client $play_bin (LIVE_E2E_PLAY_BIN)"; exit 2; }
 
-before_map=$(cksum < "$content_src/maps/m50_50.jm2")
+before_map=$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")
 before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 
 rm -rf "$dir"
@@ -179,7 +179,7 @@ pgrep -f "js5_server --cache $dir/lane/cache" > /dev/null
 check "js5_server stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) ""
 
 check "OSRS-Content m50_50.jm2 untouched" \
-    $([ "$(cksum < "$content_src/maps/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
+    $([ "$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""
 check "OSRS-Content pack/$content_rev/*.names untouched" \
     $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 

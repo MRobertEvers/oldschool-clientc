@@ -615,6 +615,55 @@ drop_stale(
 }
 
 int
+Builder_SscSetWorld(
+    struct Builder_Ssc* ssc,
+    const char* world,
+    const char* const* packs,
+    int pack_count)
+{
+    char sources[PATH_MAX];
+    char root[PATH_MAX];
+    char stage[PATH_MAX];
+    char out[PATH_MAX];
+    struct stat info;
+
+    assert(ssc);
+    assert(world);
+    assert(world[0]);
+    assert(packs);
+    assert(pack_count > 0);
+    assert(pack_count <= BUILDER_SSC_PACKS_MAX);
+    assert(!ssc->staged);
+    assert(ssc->work_dir[0]);
+
+    /* A world's name is a folder name; anything else would put the stage
+     * outside the work dir. */
+    if( strchr(world, '/') || strchr(world, '\\') || world[0] == '.' || strlen(world) >= sizeof(ssc->world) )
+        return 0;
+    if( snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", ssc->content_root, world)
+            >= (int)sizeof(sources)
+        || snprintf(root, sizeof(root), "%s/world_%s", ssc->work_dir, world) >= (int)sizeof(root)
+        || snprintf(stage, sizeof(stage), "%s/server/scripts", root) >= (int)sizeof(stage)
+        || snprintf(out, sizeof(out), "%s/out", root) >= (int)sizeof(out) )
+        return 0;
+    if( stat(sources, &info) != 0 || !S_ISREG(info.st_mode) )
+        return 0;
+    for( int i = 0; i < pack_count; i++ )
+    {
+        assert(packs[i]);
+        if( !copy_path(ssc->packs[i], sizeof(ssc->packs[i]), packs[i]) )
+            return 0;
+    }
+    if( !copy_path(ssc->sources, sizeof(ssc->sources), sources)
+        || !copy_path(ssc->world_root, sizeof(ssc->world_root), root)
+        || !copy_path(ssc->stage, sizeof(ssc->stage), stage) || !copy_path(ssc->out, sizeof(ssc->out), out) )
+        return 0;
+    snprintf(ssc->world, sizeof(ssc->world), "%s", world);
+    ssc->pack_count = pack_count;
+    return 1;
+}
+
+int
 Builder_SscStage(struct Builder_Ssc* ssc)
 {
     struct stage_walk walk;
@@ -692,7 +741,7 @@ Builder_SscRun(
 {
     char pack[PATH_MAX];
     char configs[PATH_MAX];
-    char* argv[16];
+    char* argv[16 + 2 * BUILDER_SSC_PACKS_MAX];
     int argc = 0;
     int pid = 0;
     int group = 0;
@@ -718,39 +767,65 @@ Builder_SscRun(
     if( !ssc->staged && !Builder_SscStage(ssc) )
         return result->status;
     snprintf(result->log_path, sizeof(result->log_path), "%s/sscompile.log", ssc->work_dir);
-    /* The tree's own name tables are in its revision's folder, pack/<rev>/
-     * (meta.ini's rev_name); there is no pack/ root. */
-    if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack)) )
+    if( ssc->world[0] )
     {
-        snprintf(result->summary, sizeof(result->summary),
-                 "%s/meta.ini names no [cache] rev_name: no pack/<rev>/ to compile against", ssc->content_root);
-        return result->status;
+        /* A world: exactly its list, read under the world root (whose
+         * server/scripts is the stage), its name tables as the caller gave
+         * them, and the interfaces of the real tree (the world root has
+         * none). */
+        argv[argc++] = ssc->sscompile;
+        argv[argc++] = "--sources";
+        argv[argc++] = ssc->sources;
+        argv[argc++] = "--out";
+        argv[argc++] = ssc->out;
+        argv[argc++] = "--content-root";
+        argv[argc++] = ssc->world_root;
+        argv[argc++] = "--component-root";
+        argv[argc++] = ssc->content_root;
+        for( int i = 0; i < ssc->pack_count; i++ )
+        {
+            argv[argc++] = "--pack";
+            argv[argc++] = ssc->packs[i];
+        }
+        if( mode == BUILDER_SSC_DRY_RUN )
+            argv[argc++] = "--dry-run";
+        argv[argc] = NULL;
     }
-    /* Its records are its revision's too, configs/<rev>/. */
-    if( !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
+    else
     {
-        snprintf(result->summary, sizeof(result->summary),
-                 "%s/meta.ini names no [cache] rev_name: no configs/<rev>/ to compile against", ssc->content_root);
-        return result->status;
+        /* The tree's own name tables are in its revision's folder, pack/<rev>/
+         * (meta.ini's rev_name); there is no pack/ root. */
+        if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack)) )
+        {
+            snprintf(result->summary, sizeof(result->summary),
+                     "%s/meta.ini names no [cache] rev_name: no pack/<rev>/ to compile against", ssc->content_root);
+            return result->status;
+        }
+        /* Its records are its revision's too, configs/<rev>/. */
+        if( !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
+        {
+            snprintf(result->summary, sizeof(result->summary),
+                     "%s/meta.ini names no [cache] rev_name: no configs/<rev>/ to compile against", ssc->content_root);
+            return result->status;
+        }
+
+        /* --pack twice is exactly the two defaults sscompile derives from
+         * --src, which here would point inside the work directory. */
+        argv[argc++] = ssc->sscompile;
+        argv[argc++] = "--src";
+        argv[argc++] = ssc->stage;
+        argv[argc++] = "--out";
+        argv[argc++] = ssc->out;
+        argv[argc++] = "--content-root";
+        argv[argc++] = ssc->content_root;
+        argv[argc++] = "--pack";
+        argv[argc++] = pack;
+        argv[argc++] = "--pack";
+        argv[argc++] = configs;
+        if( mode == BUILDER_SSC_DRY_RUN )
+            argv[argc++] = "--dry-run";
+        argv[argc] = NULL;
     }
-
-    /* --pack twice is exactly the two defaults sscompile derives from
-     * --src, which here would point inside the work directory. */
-    argv[argc++] = ssc->sscompile;
-    argv[argc++] = "--src";
-    argv[argc++] = ssc->stage;
-    argv[argc++] = "--out";
-    argv[argc++] = ssc->out;
-    argv[argc++] = "--content-root";
-    argv[argc++] = ssc->content_root;
-    argv[argc++] = "--pack";
-    argv[argc++] = pack;
-    argv[argc++] = "--pack";
-    argv[argc++] = configs;
-    if( mode == BUILDER_SSC_DRY_RUN )
-        argv[argc++] = "--dry-run";
-    argv[argc] = NULL;
-
     start = now_seconds();
     if( g_ssc_spawner->spawn(g_ssc_spawner->context, argv, environ, result->log_path, 0, &pid, &group) != 0 )
         return result->status;
@@ -796,6 +871,20 @@ Builder_SscInit(
     assert(content_root);
     assert(work_dir);
     memset(ssc, 0, sizeof(*ssc));
+    return 0;
+}
+
+int
+Builder_SscSetWorld(
+    struct Builder_Ssc* ssc,
+    const char* world,
+    const char* const* packs,
+    int pack_count)
+{
+    assert(ssc);
+    assert(world);
+    assert(packs);
+    (void)pack_count;
     return 0;
 }
 

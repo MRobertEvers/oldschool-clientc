@@ -489,6 +489,47 @@ ToriRSServer_RevconfigLayoutCheck(
     return 0;
 }
 
+int
+ToriRSServer_RevconfigLayoutCheckNow(
+    uint64_t layout_hash,
+    const char* server_cache_dir,
+    const char* refusal)
+{
+    struct RSCache_PackRevLoadOptions options;
+    struct RSCache_PackRevConfig layout;
+    struct RSCache_PackRevError perr;
+
+    assert(server_cache_dir);
+    assert(refusal);
+    if( !g_revconfig_loaded )
+        return 1;
+    /* The file as it is now: the editor's RUN regenerates it before it
+     * builds (a world's own copy of a square, a record made by Copy to new,
+     * is a new pack line), so the hash the boot read is not the build's. */
+    memset(&options, 0, sizeof(options));
+    memset(&layout, 0, sizeof(layout));
+    memset(&perr, 0, sizeof(perr));
+    if( RSCache_PackRevLoad(g_revconfig.pack_revconfig, &options, &layout, &perr) != RSCACHE_PACKREV_OK )
+    {
+        fprintf(stderr, "torirsserver: %s: the pack revconfig %s the server revconfig %s names does not load "
+                        "now: %s\n",
+                refusal, g_revconfig.pack_revconfig, g_revconfig.path, perr.message);
+        RSCache_PackRevFree(&layout);
+        return 0;
+    }
+    if( layout.hash != g_revconfig.layout_hash )
+    {
+        fprintf(stderr,
+                "torirsserver: the pack revconfig %s changed since it was read (layout_hash %016llx -> "
+                "%016llx): the rebuilt cache is held to it as it is now\n",
+                g_revconfig.pack_revconfig, (unsigned long long)g_revconfig.layout_hash,
+                (unsigned long long)layout.hash);
+        g_revconfig.layout_hash = layout.hash;
+    }
+    RSCache_PackRevFree(&layout);
+    return ToriRSServer_RevconfigLayoutCheck(layout_hash, server_cache_dir, refusal);
+}
+
 void
 ToriRSServer_RevconfigInstall(const struct ToriRSServerRevconfig* rc)
 {

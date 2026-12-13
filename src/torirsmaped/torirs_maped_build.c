@@ -595,6 +595,10 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "maped-script-check%s%s", "", "");
         build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
         build_arg(out, "MAPED_CHECK_DIR=%s/check%s", lane->live_dir, "");
+        /* On a world, Check compiles what the world compiles (its
+         * scripts.sources), as RUN's build does. */
+        if( Editor_AllocPackRevconfig()[0] )
+            build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
         return 1;
     }

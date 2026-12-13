@@ -4,18 +4,36 @@
 # OBJ_DIR and friends, rule lines may not.
 
 # ---------------------------------------------------------------------------
-# The launched live lane, end to end (src/maped/test/live_e2e/run.sh): the
-# editor server on a writable MIRROR of the content tree, LIVE_ATTACH launch of
-# a lane whose game server is a scriptrun bot (control link on the game port)
-# beside a real js5_server, then (a) a dialogue line edited through the
-# authority + RUN, read by the still-logged-in bot on its next Talk-to, and
-# (b) a tile height edited + RUN, one REBUILD to the covering bot. Writes only
-# under $(OBJ_DIR)/tmp/live (about 1 GB: the mirror's copied packs and cache);
-# OSRS-Content is read. Minutes, not seconds (the first RUN compiles both
-# script packs of the mirror in full), so it is NOT on test-editor.
-.PHONY: maped-live-e2e
-maped-live-e2e: torirsmaped torirsmapedctl torirsserver js5-server sscompile
-	LIVE_E2E_OBJ=$(OBJ_DIR) sh maped/test/live_e2e/run.sh
+# An editor on a WORLD saves, RUNs and sees its changes in the running game
+# server (src/maped/test/live_e2e/run.sh): the editor server on a writable
+# MIRROR of the content tree with --pack-revconfig pack_revconfig_<world>.ini,
+# RUN building the world's pair (maped-world-pair) and launching the lane on
+# it, a scriptrun bot logged in at Lumbridge (control link on the game port)
+# beside a real js5_server. Check compiles the world's scripts.sources; a
+# [debugproc] body edit is hot-swapped and its cheat says the new line; a loc
+# placed in the bot's square re-read with one REBUILD to the bot; a spawn added
+# and removed, an npc made by Copy to new and spawned, seen live by the
+# never-relogged bot; an enum edit
+# applies nothing until Restart lane boots the REAL torirsserver on the new
+# pair, which answers the control link with nobody logged in, and the pending
+# set clears; every path the run changed is the world's. Writes only under
+# $(OBJ_DIR)/tmp/live_<world> (removed when it passes; LIVE_E2E_KEEP=1 keeps
+# it), about 2 GB while it runs. Minutes (each RUN rebuilds the pair), so it
+# is NOT on test-editor. Ports: LIVE_E2E_MAPED_PORT, _GAME_PORT, _JS5_PORT.
+.PHONY: maped-live-e2e maped-live-e2e-extras maped-live-e2e-revision
+maped-live-e2e: torirsmaped torirsmapedctl torirsserver js5-server sscompile torirspack
+	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_OBJ_BASE=$(PLATFORM_OBJ_BASE) LIVE_E2E_WORLD=torirs sh maped/test/live_e2e/run.sh
+
+# The same on torirs_extras: the pair builds and boots, a script and a spawn
+# saved to torirs_extras/ are live.
+maped-live-e2e-extras: torirsmaped torirsmapedctl torirsserver js5-server sscompile torirspack
+	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_OBJ_BASE=$(PLATFORM_OBJ_BASE) LIVE_E2E_WORLD=torirs_extras \
+		LIVE_E2E_PARTS="run script spawn" sh maped/test/live_e2e/run.sh
+
+# The tree's labelled revision (osrs243): client-side saves refused,
+# server-only saves under server/scripts/osrs243/ (run_revision.sh). Seconds.
+maped-live-e2e-revision: torirsmaped torirsmapedctl sscompile
+	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_OBJ_BASE=$(PLATFORM_OBJ_BASE) sh maped/test/live_e2e/run_revision.sh
 
 # ---------------------------------------------------------------------------
 # The same lane with a REAL torirsserver and the REAL play client

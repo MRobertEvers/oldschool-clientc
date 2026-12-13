@@ -388,10 +388,10 @@ ToriRSMapEd_LiveWelcome(
  *   - still logging in             -> left alone; it boots on the new content
  * and when the lane is not up at the reload: a lane that can launch is
  * launched (on the packs and cache the RUN just built, so no reload is owed)
- * and the play client started; its login builds the main torirsserver's world,
- * which is when the server first answers the control link and the link
- * attaches. A lane that cannot launch keeps the old failure, plus "Launch the
- * lane first".
+ * and the play client started. The server answers the control link as soon
+ * as it listens, before anyone logs in (maped-live-e2e's Restart lane checks
+ * it), so the link attaches then. A lane that cannot launch keeps the old
+ * failure, plus "Launch the lane first".
  *
  * A browser window (LIVE_PLAY browser) plays in a tab of its own: the editor
  * server then never spawns a native client, and RUN's play step answers with
