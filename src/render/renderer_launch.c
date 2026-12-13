@@ -140,5 +140,14 @@ ToriRS_RendererLaunchFallback(enum ToriRS_RendererKind failed, unsigned built)
          failed == TORIRS_RENDERER_KIND_GLES3_OS241TFA) &&
         renderer_launch_has(built, TORIRS_RENDERER_KIND_GLES2) )
         return TORIRS_RENDERER_KIND_GLES2;
+    /* The browser the same way: a page refused WebGL 2 (an old GPU, a
+     * blocklisted driver, --disable-webgl2) is often given WebGL 1, and the
+     * WebGL 1 renderer still beats Soft3D there. */
+    if( failed == TORIRS_RENDERER_KIND_WEBGL2_DEPTH && renderer_launch_has(built, TORIRS_RENDERER_KIND_WEBGL1_DEPTH) )
+        return TORIRS_RENDERER_KIND_WEBGL1_DEPTH;
+    if( (failed == TORIRS_RENDERER_KIND_WEBGL2 || failed == TORIRS_RENDERER_KIND_WEBGL2_OS235SAILING ||
+         failed == TORIRS_RENDERER_KIND_WEBGL2_OS241TFA) &&
+        renderer_launch_has(built, TORIRS_RENDERER_KIND_WEBGL1) )
+        return TORIRS_RENDERER_KIND_WEBGL1;
     return TORIRS_RENDERER_KIND_SOFTWARE;
 }

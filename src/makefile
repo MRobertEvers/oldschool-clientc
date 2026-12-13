@@ -1788,8 +1788,11 @@ endif
 # torirsmaped.exe and torirsmapedctl.exe on win64), and are made when asked
 # for by name, as the launcher's torirsmaped service asks. Android ships the
 # client alone too: its `all` is the app's libtorirs.so, and the editor
-# daemon is no program a phone runs (nor does API 21 have posix_spawn).
-ifneq ($(filter win32 win64 android,$(PLATFORM)),)
+# daemon is no program a phone runs (nor does API 21 have posix_spawn). Nor
+# does a browser: the web lane's `all` is the client module (and its worker,
+# below); a wasm torirsmaped is never served, and on Windows its link failed
+# outright (`wasm-ld: unable to find library -lws2_32`), which failed `make web`.
+ifneq ($(filter win32 win64 android web,$(PLATFORM)),)
 all: $(OBJ_DIR) $(TARGET)
 else
 all: $(OBJ_DIR) $(TARGET) torirsmaped torirsmapedctl

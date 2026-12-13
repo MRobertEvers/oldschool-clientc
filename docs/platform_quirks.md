@@ -59,8 +59,9 @@ the client.
   `arg=` (`--soft3d` restores the old default), or a pick in Client Settings.
 - **Fallback:** a depth renderer that cannot start (no GL window, no context,
   WebGL 2 refused, a driver failure) falls back to Soft3D, the previous
-  default, and the client says so on one line:
-  `renderer: --d3d9-zbuffer would not start; falling back to --soft3d`.
+  default -- in a browser first to WebGL 1 z-buffer, then Soft3D -- and the
+  client says so on one line per step:
+  `renderer: --webgl2-zbuffer would not start; falling back to --webgl1-zbuffer`.
   Every launch also prints `renderer: 6 (--d3d9-zbuffer) first, from the lane
   default ...` and `renderer: 6 (--d3d9-zbuffer) at launch ...`.
 

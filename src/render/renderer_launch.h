@@ -34,7 +34,8 @@
  * Client Settings (value 0) keeps meaning "whatever this rule says".
  *
  * A start that fails walks ToriRS_RendererLaunchFallback: ES 3 -> ES 2 ->
- * Soft3D, every other GPU kind -> Soft3D (the default before 2026-12-13).
+ * Soft3D, WebGL 2 -> WebGL 1 -> Soft3D (depth to depth), every other GPU
+ * kind -> Soft3D (the default before 2026-12-13).
  * Nothing here starts, reads or prints anything.
  */
 
@@ -108,8 +109,8 @@ ToriRS_RendererLaunchPick(
 
 /**
  * The next renderer to try when `failed` would not start: an OpenGL ES 3 kind
- * goes to OpenGL ES 2 (the depth one to the depth one) when `built` has it,
- * every other GPU kind to Soft3D. Soft3D has no fallback: asking for one is a
+ * goes to OpenGL ES 2 and a WebGL 2 kind to WebGL 1 (the depth one to the
+ * depth one) when `built` has it, every other GPU kind to Soft3D. Soft3D has no fallback: asking for one is a
  * contract violation (it starts on any machine).
  */
 enum ToriRS_RendererKind
