@@ -1509,6 +1509,22 @@ Editor_HostMapEdNoteActionWaited(void);
 unsigned
 Editor_HostMapEdActionWaits(void);
 
+/** Requests sent so far that change something on the server (an edit, a
+ *  save, a create, a build, an account change: everything but reads, opens,
+ *  closes and shared-state fields). A verb that sent one before it found its
+ *  document in flight is not asked again: it would do that part twice. */
+unsigned
+Editor_HostMapEdChangesSent(void);
+
+/** Set by the agent server around a verb: the verb is asked again by the
+ *  agent server when its document arrives, so the window's own re-run of an
+ *  action (edp_edits_tick) must not also take it -- it would run twice. */
+void
+Editor_HostMapEdAgentVerbRunning(int running);
+
+int
+Editor_HostMapEdAgentVerbIsRunning(void);
+
 /* ---- catalog lookups a panel asks again ----------------------------------
  *
  * The long tail of catalog lookups (a record's name for a row, a param's

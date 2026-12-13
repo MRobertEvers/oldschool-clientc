@@ -337,7 +337,8 @@ edp_ensure_doc(
      * works when asked again once the document is in. */
     {
         int const opened = Editor_OpenDocAsync(ui->editor, kind, key);
-        if( opened == 0 && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
+        if( opened == 0 && !Editor_HostMapEdAgentVerbIsRunning()
+            && (ui->edits_wait.activating_widget_plus1 || ui->edits_wait.running_action_plus1) )
         {
             /* The action that asked is remembered (one: a newer one replaces
              * it) and RUNS again when the document arrives (edp_edits_tick);

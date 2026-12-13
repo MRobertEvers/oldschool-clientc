@@ -251,7 +251,6 @@ agent_index_reading(
     struct EditorUi* eui,
     struct AgentOp* op)
 {
-    struct EditorHost_CatalogPage page;
 
     if( !eui->editor || !eui->editor->host_open || !(eui->editor->capabilities & TORIRSMAPED_CAP_CATALOG_PROGRESS) )
         return 0;
@@ -259,19 +258,26 @@ agent_index_reading(
         return op->ints[WAIT_INT_INDEX_READING];
     op->ints[WAIT_INT_INDEX_FRAME] = (int)ctx->frame;
     op->ints[WAIT_INT_INDEX_READING] = 0;
-    memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&eui->editor->host, TORIRSMAPED_CATALOG_LOC, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
-            1, &page)
-            == EDITOR_HOST_OK
-        && (page.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
     {
-        op->ints[WAIT_INT_INDEX_READING] = 1;
-        snprintf(op->text, sizeof(op->text),
-            "the catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
-            "place a new square (it takes a minute or two after the editor starts)",
-            page.progress_total > 0 ? (unsigned)((uint64_t)page.progress_done * 100u / page.progress_total) : 0u);
+        /* Asked without waiting: not answered yet reads as still reading. */
+        const struct EditorHost_CatalogPage* asked = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        if( !Editor_HostMapEdAskQuery(&eui->editor->host, TORIRSMAPED_CATALOG_LOC, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
+                1, &status, &asked) )
+        {
+            op->ints[WAIT_INT_INDEX_READING] = 1;
+            snprintf(op->text, sizeof(op->text), "the catalog's state is still being asked of the editor server");
+        }
+        else if( status == EDITOR_HOST_OK && (asked->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+        {
+            op->ints[WAIT_INT_INDEX_READING] = 1;
+            snprintf(op->text, sizeof(op->text),
+                "the catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
+                "place a new square (it takes a minute or two after the editor starts)",
+                asked->progress_total > 0 ? (unsigned)((uint64_t)asked->progress_done * 100u / asked->progress_total)
+                                          : 0u);
+        }
     }
-    Editor_HostCatalogPageFree(&page);
     return op->ints[WAIT_INT_INDEX_READING];
 }
 

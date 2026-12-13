@@ -280,6 +280,13 @@ Editor_OpenDocAsync(
 int
 Editor_OpensPending(const struct Editor* editor);
 
+/** 1 while square (map_x, map_z)'s document is on its way (any storage). */
+int
+Editor_SquarePending(
+    const struct Editor* editor,
+    int map_x,
+    int map_z);
+
 /** The opens of the current batch (since nothing was pending): how many are
  *  in, of how many, and the first key still on its way (NULL when none). */
 const char*
