@@ -305,6 +305,7 @@ open_doc_into(
 #include <errno.h>
 #include <sys/stat.h>
 #include "torirsmaped/torirs_maped_import.h"
+#include "torirsmaped/torirs_maped_revconfig.h"
 
 /* What a core with no host bindings serves (ToriRSMapEd_Create): the catalog
  * and its answers, strokes joined by DOC_CREATE. BUILD,
@@ -313,7 +314,8 @@ open_doc_into(
     (TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS    \
      | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
      | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_WORLD          \
-     | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_IMPORT)
+     | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_IMPORT                \
+     | TORIRSMAPED_CAP_REVCONFIG_MANAGE)
 
 static void
 mkdir_p_or_die(char const* path)
