@@ -3019,9 +3019,6 @@ jobs_build_send_done(
         ToriRSMapEd_PutU32(&payload, 0);
         ToriRSMapEd_PutU32(&payload, 0);
     }
-    /* What the job wrote (a scaffolded test, a RUN's save) may be in this
-     * server's tree: the lane counts' cache walks again on its next ask. */
-    maped->lane_writes_own++;
     jobs_broadcast(maped, TORIRSMAPED_FACT_BUILD_DONE, &payload);
     ToriRSMapEd_BufFree(&payload);
 }
@@ -3579,7 +3576,6 @@ jobs_run_finish(
         ToriRSMapEd_RunStepName(step),
         message && message[0] ? ": " : "",
         message ? message : "");
-    maped->lane_writes_own++;
     jobs_broadcast(maped, TORIRSMAPED_FACT_RUN_DONE, &payload);
     ToriRSMapEd_BufFree(&payload);
     jobs_live_broadcast_status(maped);
@@ -3710,30 +3706,7 @@ jobs_run_start(
         return;
     }
     jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_BUILD);
-    /* A lane's mirror is a snapshot whose links follow the base and whose
-     * pack/ copies do not: one commit to the base and the build sees half of
-     * it (a script calling a proc in a file the mirror never had, a server
-     * field on an npc its stale pack/<rev>/npc.names does not list). */
-    {
-        struct ToriRSMapEdLaneCounts counts;
-        char why[1024];
-        if( !ToriRSMapEdLanes_Follow(&maped->lane, &counts, why, sizeof(why)) )
-        {
-            snprintf(message, sizeof(message), "lane '%s' cannot follow its base: %s; nothing was built or launched",
-                maped->lane.name, why);
-            jobs_run_finish(maped, EDITOR_HOST_IO_ERROR, TORIRSMAPED_RUN_STEP_BUILD, message, NULL, NULL, 0);
-            return;
-        }
-        if( counts.written + counts.removed > 0 )
-        {
-            snprintf(message, sizeof(message), "lane '%s' followed its base: %d file(s) linked or refreshed, %d dropped",
-                maped->lane.name, counts.written, counts.removed);
-            live_line(maped, message, (uint32_t)strlen(message));
-            maped->lane_writes_own++;
-        }
-    }
-    /* After the follow, which would drop a file its base does not have. A
-     * scripts-only Submit places no scratch square. */
+    /* A scripts-only Submit places no scratch square. */
     status = scripts_only ? EDITOR_HOST_OK : jobs_run_scratch_write(maped);
     if( status != EDITOR_HOST_OK )
     {

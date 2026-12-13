@@ -80,6 +80,8 @@ saveguard_tick(
                 ui->guard.set_count == 1 ? "" : "s", ui->guard.map_x, ui->guard.map_z);
         else if( ui->guard.action == EDITOR_UI_GUARD_ENTER_SCENE )
             snprintf(line, sizeof(line), "before entering scene %.48s", ui->guard.scene);
+        else if( ui->guard.action == EDITOR_UI_GUARD_OPEN_REVCONFIG )
+            snprintf(line, sizeof(line), "before opening revconfig %.40s", ui->guard.revconfig);
         else
             snprintf(line, sizeof(line), "before closing the editor");
         ToriRSChrome_SetText(ui->chrome, self->row_detail, line);

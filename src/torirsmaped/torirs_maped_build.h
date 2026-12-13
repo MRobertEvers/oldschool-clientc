@@ -429,6 +429,11 @@ struct ToriRSMapEdLane
     int game_port;
     int js5_port;
     int io_port;
+    /** The game server's script debugger (--debug-port, --debug-token): an
+     *  editor session's allocated port and token (torirs_maped_session.h);
+     *  0 starts no debugger. A server with a debug port runs `--dev`. */
+    int debug_port;
+    char debug_token[72];
 
     /* The play client (torirs_maped_live.h "The play client"): a game client
      * logged into the lane's server through its JS5. "" play_bin = none. */

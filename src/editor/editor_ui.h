@@ -79,7 +79,7 @@ enum Editor_Tool
     EDITOR_TOOL_LOC_ROTATE,
     /** Delete the loc (or spawn) under the click. */
     EDITOR_TOOL_LOC_DELETE,
-    /** Put the lane's play account on the clicked tile (the Accounts panel:
+    /** Put the session's play account on the clicked tile (the Accounts panel:
      *  ::tele online, the save offline; editor/accounts/accounts_panel.h). */
     EDITOR_TOOL_PLACE_PLAYER,
     /** Drag a path: the palette's overlay along the drag, its edges shaped to
@@ -406,6 +406,10 @@ struct EditorUiHooks
         void* user, int is_overlay, int id, uint32_t rgb, int texture, int blend_rgb, int hide_underlay, int rebake);
     /** Close the editor's chrome (File > Close, after the save guard). */
     void (*close_editor)(void* user);
+    /** End this session and start the editor on revconfig `name` (File >
+     *  Open revconfig, after the save guard). NULL in a window that cannot
+     *  start another session (a headless harness, a viewer). */
+    void (*open_revconfig)(void* user, const char* name);
     /** The window's view of the world, for the picker's own frame: SW square
      *  and size in squares. 0 when the window has no world. */
     int (*view_window)(void* user, int* out_map_x, int* out_map_z, int* out_w, int* out_h);
@@ -880,6 +884,9 @@ enum EditorUi_Guarded
     /** Open a working set (the Square map's Open squares) in place of the
      *  current set. */
     EDITOR_UI_GUARD_OPEN_SET,
+    /** Swap the session to another revconfig (File > Open revconfig,
+     *  edpanel_revconfig.c): this session ends with the window. */
+    EDITOR_UI_GUARD_OPEN_REVCONFIG,
 };
 
 struct EditorUiGuard
@@ -896,48 +903,46 @@ struct EditorUiGuard
     /** OPEN_SET: the squares. */
     int set_count;
     struct EditorUiSquareRef set[EDITOR_UI_OPEN_SET_MAX];
+    /** OPEN_REVCONFIG: the revconfig to open. */
+    char revconfig[64];
 };
 
 /**
- * The editor lane this window's server serves (torirsmaped/
- * torirs_maped_lanes.h), as the Lanes module last heard it (workbench 6.5):
- * FACT_LANE_INFO, then a FACT_LANE_COUNT every EDITOR_UI_LANE_COUNT_MS and
- * after every save, publish and discard (the server answers it from its
- * count cache: no walk of the mirror unless a write came since). The status
- * bar's lane chip reads it
- * ("working | 3 changed", Editor_Lanes_ChipText); the Scenes panel saves its
- * name into a scene and compares a scene's lane with it.
+ * The revconfig this window's editor server serves, as the server said it
+ * (FACT_WORLD, editor_host.h Editor_HostMapEdWorld): filed once the
+ * connection has it by Editor_UiTick. The status bar's revconfig chip reads
+ * it ("torirs on osrs243"); the panels that open, reveal or copy a file's
+ * path take `content` as the tree's root. Saves go straight to that tree:
+ * there is no copy of it to hand a file out of.
  */
-#define EDITOR_UI_LANE_NAME_MAX 48
-#define EDITOR_UI_LANE_COUNT_MS 15000
+#define EDITOR_UI_REVCONFIG_NAME_MAX 64
 
-/** A lane's content root (TORIRSMAPED_LANE_PATH). */
-#define EDITOR_UI_LANE_CONTENT_MAX 1024
+/** A content root as the server spells it. */
+#define EDITOR_UI_REVCONFIG_CONTENT_MAX 1024
 
-struct EditorUiLane
+struct EditorUiRevconfig
 {
-    /** FACT_LANE_INFO (or a FACT_LANE_COUNT) heard. */
+    /** FACT_WORLD heard. */
     int known;
-    char name[EDITOR_UI_LANE_NAME_MAX];
-    int is_main;
+    /** The pack revconfig's name ("torirs", "osrs243"); "" for a server
+     *  that serves the tree with no revconfig. */
+    char name[EDITOR_UI_REVCONFIG_NAME_MAX];
+    /** The tree's revision ("osrs243"). */
+    char rev[EDITOR_UI_REVCONFIG_NAME_MAX];
+    /** The server can save (FACT_HELLO). */
     int writable;
-    /** The change count against the base: modified + added + deleted. */
-    int changes_known;
-    int changes;
-    /** The lane build/lanes/lane.ini names for the next boot ("" none):
-     *  a Switch this server could not make while it runs. */
-    char next_boot[EDITOR_UI_LANE_NAME_MAX];
-    /** lane.ini names THIS lane: every launch opens it, whatever the
-     *  manifest asks (a Switch or Scratch lane made earlier). */
-    int pinned;
-    /** The lane the boot asked for before lane.ini had its say (the
-     *  manifest's lane= / --lane; "" from a server that does not say). */
-    char asked[EDITOR_UI_LANE_NAME_MAX];
-    /** The content tree the lane's server serves, as it spells it
-     *  (FACT_LANE_INFO): build/lanes/<name>/content, or the tree itself on
-     *  main. Where a file the panels show, open or reveal is on disk -- the
-     *  manifest's content_dir is the BASE of a lane, never the lane. */
-    char content[EDITOR_UI_LANE_CONTENT_MAX];
+    /** The session was opened read-only (FACT_WORLD's session fields; 0
+     *  from a server with no session). */
+    int read_only;
+    /** The session's folder and its game server's ports and debugger (0 and
+     *  "" from a server with no session). */
+    char session_dir[EDITOR_UI_REVCONFIG_CONTENT_MAX];
+    int game_port;
+    int debug_port;
+    char debug_token[72];
+    /** The content tree the server serves: where a file the panels show,
+     *  open or reveal is on disk. */
+    char content[EDITOR_UI_REVCONFIG_CONTENT_MAX];
     /** Moves whenever any field above does. */
     uint32_t serial;
 };
@@ -1027,8 +1032,9 @@ struct EditorUi
         int said;
         int count;
     } edits_wait;
-    /** The lane, for every module (the Lanes module fills it). */
-    struct EditorUiLane lane;
+    /** The revconfig the server serves, for every module (Editor_UiTick
+     *  files it from FACT_WORLD). */
+    struct EditorUiRevconfig revconfig;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */
     uint32_t open_square_serial;
 

@@ -19,7 +19,7 @@
 #include <time.h>
 
 #if TORIRSMAPED_JOBS_NATIVE
-#include "torirs_maped_lanes.h"
+#include "torirs_maped_session.h"
 /* Sockets as the game server has them (torirsserver/torirs_server_host.c):
  * winsock on Windows, BSD sockets elsewhere; a socket is an int either way. */
 #ifdef _WIN32
@@ -2136,9 +2136,6 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
     jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
-    t0 = ToriRSMapEd_PumpTraceNow();
-    lanes_service(maped);
-    ToriRSMapEd_PumpTraceSpan("lanes service", -1, t0);
     /* The catalog's warm build and freshness sweeps, a slice at a time
      * (torirs_maped_catalog.h ToriRSMapEdCatalog_Service). */
     if( maped->catalog )
@@ -2170,10 +2167,7 @@ ToriRSMapEd_Busy(const struct ToriRSMapEd* maped)
     return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
            || jobs->submit_waiting.id || jobs->restart_phase
            || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
-           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog))
-           /* A lane walk on its worker, or one queued behind it: its count
-            * lands on a service pass (torirs_maped_lanes_wire.c). */
-           || maped->lane_scan || maped->lane_scan_queue_count > 0;
+           || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog));
 }
 
 void
@@ -2596,7 +2590,7 @@ live_web_play_prepare(
     live_mkdirs(path);
     snprintf(path, sizeof(path), "%s/play/web/revconfig", live);
     snprintf(target, sizeof(target), "%s/revconfig", lane->repo_root);
-    if( access(path, F_OK) != 0 && !ToriRSMapEdLanes_LinkDirectory(target, path) )
+    if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/cache", live);
     snprintf(target, sizeof(target), "%s", cache_dir);
@@ -2604,7 +2598,7 @@ live_web_play_prepare(
      * (removed as a link, never followed). */
     if( jobs_pair_world() && access(path, F_OK) == 0 && !jobs_is_real_dir(path) && unlink(path) != 0 )
         (void)rmdir(path);
-    if( access(path, F_OK) != 0 && !ToriRSMapEdLanes_LinkDirectory(target, path) )
+    if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/manifests/manifest_%s.ini", live, lane->rev);
     if( !play_manifest_write(lane, path, "../cache", 0, why, sizeof(why)) )
@@ -2691,8 +2685,8 @@ live_native_open(
     {
         const struct ToriRSMapEdLane* lane = &native->lane;
         char port[3][16];
-        char env[8][TORIRSMAPED_LANE_PATH_MAX + 192];
-        const char* extra_env[10];
+        char env[10][TORIRSMAPED_LANE_PATH_MAX + 192];
+        const char* extra_env[12];
         int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
          * linked these binaries had it (jobs_lane_path_env): without it a
@@ -2742,6 +2736,10 @@ live_native_open(
             }
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
+            /* The pair's compiled scripts are in the live dir's scripts/
+             * (maped-world-pair), never in the content tree: the pack
+             * revconfig's scripts line is read from there. */
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
         }
         else
         {
@@ -2766,6 +2764,8 @@ live_native_open(
          * included) is inherited as it is and wins. */
         if( !getenv("TORIRSSERVER_STAFF_LEVEL") )
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_STAFF_LEVEL=2");
+        if( lane->debug_port > 0 && lane->debug_token[0] )
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_DEBUG_TOKEN=%s", lane->debug_token);
         for( int i = 0; i < env_count; i++ )
             extra_env[i] = env[i];
         extra_env[env_count] = path_env;
@@ -2778,7 +2778,19 @@ live_native_open(
         snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", lane->live_dir);
         snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", lane->live_dir);
         {
-            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL };
+            /* An editor session's server (torirs_maped_session.h): the script
+             * debugger on the session's port (its token in the environment,
+             * not on a command line other accounts can read), and --dev, so
+             * no password check and no account server on a fixed port. */
+            char debug_port[16];
+            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL, NULL, NULL, NULL };
+            snprintf(debug_port, sizeof(debug_port), "%d", lane->debug_port);
+            if( lane->debug_port > 0 )
+            {
+                argv[4] = (char*)"--dev";
+                argv[5] = (char*)"--debug-port";
+                argv[6] = debug_port;
+            }
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", lane->server_bin, strerror(errno));
@@ -3478,6 +3490,8 @@ live_lane_from_env(struct ToriRSMapEdLane* lane)
     live_env_port("TORIRSMAPED_LIVE_GAME_PORT", &lane->game_port);
     live_env_port("TORIRSMAPED_LIVE_JS5_PORT", &lane->js5_port);
     live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
+    live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
+    live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
     live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
     live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
     live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));

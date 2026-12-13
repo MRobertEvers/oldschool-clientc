@@ -234,10 +234,10 @@ enum
 };
 
 /**
- * 1 while the lane's catalog index is still being read, with the clause in
- * op->text ("the lane's catalog index is still being read (37%): ...").
+ * 1 while the catalog index is still being read, with the clause in
+ * op->text ("the catalog index is still being read (37%): ...").
  *
- * The editor's server reads the lane's whole tree once after it starts, a
+ * The editor's server reads the content tree once after it starts, a
  * minute or two. Until then the
  * Catalog's lists are empty or partial, the Square map has no atlas and Save
  * cannot place a new square -- and nothing else is busy, so `wait until=idle`
@@ -267,7 +267,7 @@ agent_index_reading(
     {
         op->ints[WAIT_INT_INDEX_READING] = 1;
         snprintf(op->text, sizeof(op->text),
-            "the lane's catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
+            "the catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
             "place a new square (it takes a minute or two after the editor starts)",
             page.progress_total > 0 ? (unsigned)((uint64_t)page.progress_done * 100u / page.progress_total) : 0u);
     }

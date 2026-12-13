@@ -91,7 +91,7 @@
  *                          line of the palette, one undo step
  *   scenes                 the scenes (editor/scenes.txt), one line each
  *   scene-set <scene> [squares <key>...] [camera <x>,<z>,<level>,<yaw>,<pitch>,<zoom>]
- *             [level <0..3|auto> [above]] [lane <name>] [preview <var>=<value>...]
+ *             [level <0..3|auto> [above]] [preview <var>=<value>...]
  *             [account <name> at <x>,<z>,<level>] [note <text>]
  *                          save (or update) the scene: the segments given
  *                          replace the scene's own, the rest are kept;
@@ -101,9 +101,6 @@
  *   scene-set <scene> rename <new name>
  *                          every line of the scene renamed, one undo step
  *   scene-remove <scene>   every line of the scene, one undo step
- *   lane-switch <name>     the lane the next editor boot serves
- *                          (build/lanes/lane.ini): a running server cannot
- *                          re-point its lane, so the switch is staged
  *   encounters             the encounter sets (editor/encounters.txt), one
  *                          line each
  *   encounter-set <name> [colour <0..7|->] [note <text|->] [rename <new>]
@@ -114,8 +111,8 @@
  *   encounter-remove <name>
  *   live-attach launch|<host:port> [ticket]
  *                          attach the editor server's live link (launch
- *                          starts the lane's servers) and wait for the answer
- *   live-detach            detach (a launched lane's servers stop)
+ *                          starts the session's servers) and wait for the answer
+ *   live-detach            detach (a launched game server stop)
  *   live-cheat <player> <line>
  *                          a debugproc on the attached server
  *   build packs|client [seconds]
@@ -123,7 +120,7 @@
  *                          Submit (torirs_maped_build.h "Submit"): queued
  *                          behind any job in flight; everything (save all,
  *                          build the pair, reload the attached server or
- *                          launch the lane, then the play client) or
+ *                          launch the game server, then the play client) or
  *                          `scripts` only (save the rs2 documents; refused
  *                          with the list while other edits are unsubmitted);
  *                          `restart`: when the outcome is restart needed,
@@ -136,21 +133,21 @@
  *                          its pair is built (0 / none: the newest)
  *   restart-world [seconds]
  *                          the controlled restart: the server announces it,
- *                          saves its players and stops; the lane boots on the
+ *                          saves its players and stops; the game server boots on the
  *                          newest build and the play client logs back in.
  *                          Exits 0 when the server is back
- *   play [seconds]         start the lane's play client (launching the lane
+ *   play [seconds]         start the session's play client (launching the game server
  *                          when it is down) and wait until it is logged in
  *                          (default 180 s); exits 0 once the server lists it
  *   play-restart [seconds] stop it and start it again, then as play
- *   play-stop              stop the lane's play client
- *   accounts               the lane's accounts (saves under <live>/saves),
+ *   play-stop              stop the session's play client
+ *   accounts               the session's accounts (saves under <live>/saves),
  *                          one per line: name, online/offline, tile, flags
  *   account-view <name>    one account's position, stats, varps, items,
  *                          queue and quest states
  *   account-new <name> <password> [fixture]
  *                          a new account from the fixture (default: the
- *                          lane's play fixture); the password is claimed at
+ *                          session's play fixture); the password is claimed at
  *                          its first login
  *   account-dup <name> <new name> <password>
  *   account-delete <name>  its save, password record and queue (offline only)
@@ -162,28 +159,6 @@
  *                          online it is a cheat, offline the save is written,
  *                          a quest cheat is queued for the next login
  *   account-place <name> <x> <z> <level>
- *   lane                   this server's editor lane: name, content, live, base
- *   lanes                  every lane: main and build/lanes (* marks this one)
- *   changes                the lane's changes against its base (M/A/D path)
- *   publish <target> [keep] [force]
- *                          save all, then write the changes into lane <target>
- *                          ("main" is the tree); the working lane is reset
- *                          afterwards when <target> is its base unless `keep`;
- *                          `force` writes into a main tree another editor holds
- *   publish-new <name>     a new lane mirrored from main, then publish into it
- *   promote <name>         the same, as the Lanes panel names it: this lane's
- *                          changes into a new lane, this lane keeping them
- *   publish-check <target> what `publish <target>` would write, and which of
- *                          those files <target> changed too; nothing written
- *   discard [<path>]       every change back to the base (documents dropped);
- *                          with a path, that one change
- *   lane-create <name>     a new lane mirrored from main, nothing published
- *   lane-delete <name>     delete a lane: its links to the base dropped by
- *                          name, its own files removed, the base untouched.
- *                          Refused for main, the server's own lane, a lane an
- *                          editor holds and the lane the boot lane file names
- *                          (promote, publish-check, discard <path> and
- *                          lane-delete need a server from 2026-11-11 on)
  *                          the account onto that tile (::tele online, the
  *                          save offline)
  *   quests                 the content's quest rows and the var each
@@ -202,7 +177,6 @@
 #include "torirs_maped.h"
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
-#include "torirs_maped_lanes.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -603,7 +577,7 @@ cmd_new(
  * Publish one Client state key and return once the server has applied it.
  *
  * STATE_SET is fire and forget, and this process exits right after it. Closing
- * a socket that still holds unread facts (the greeting's lane state, the
+ * a socket that still holds unread facts (the greeting's live state, the
  * Client's broadcasts) resets the connection, and a reset discards what this
  * side had not yet sent: the STATE_SET's payload, held back by Nagle behind
  * its header, never reached the server (test-torirsmaped-daemon lost 2 to 4
@@ -1808,7 +1782,9 @@ cmd_scenes(struct EditorHost* host)
 static int
 ctl_scene_keyword(char const* word)
 {
-    static char const* const k_words[] = { "squares", "camera", "level", "lane", "preview", "account", "note" };
+    /* The index is the segment's bit (EDITOR_SCENE_SEG_*); bit 3 was the
+     * editor lane's segment, removed with lanes: a word nobody types. */
+    static char const* const k_words[] = { "squares", "camera", "level", "\001", "preview", "account", "note" };
     for( int i = 0; i < (int)(sizeof(k_words) / sizeof(k_words[0])); i++ )
         if( strcmp(word, k_words[i]) == 0 )
             return i;
@@ -1857,7 +1833,7 @@ cmd_scene_set(
             int const keyword = ctl_scene_keyword(args[at]);
             if( keyword < 0 )
             {
-                fprintf(stderr, "torirsmapedctl: '%s' is not a scene segment (squares camera level lane preview "
+                fprintf(stderr, "torirsmapedctl: '%s' is not a scene segment (squares camera level preview "
                                 "account note)\n", args[at]);
                 Editor_ScenesFree(&file);
                 free(commands);
@@ -2435,10 +2411,10 @@ accounts_print(
         }
         if( status != EDITOR_HOST_OK )
         {
-            printf("accounts: no lane is bound (status %u)\n", status);
+            printf("accounts: no live binding (status %u)\n", status);
             return;
         }
-        printf("%u account(s) in %s/saves (play account %s; lane %s)\n", count, live, play,
+        printf("%u account(s) in %s/saves (play account %s; game server %s)\n", count, live, play,
             attached ? "attached" : "not attached");
         for( uint32_t i = 0; i < count && !reader.bad; i++ )
         {
@@ -2582,174 +2558,6 @@ accounts_print(
     }
 }
 
-/* ---- editor lanes (torirs_maped_lanes.h) ----------------------------------- */
-
-struct lanes_wait
-{
-    uint32_t want_fact;
-    int done;
-    int ok;
-};
-
-static void
-lanes_print(
-    uint32_t type,
-    const uint8_t* body,
-    uint32_t length,
-    struct lanes_wait* wait)
-{
-    struct ToriRSMapEdReader reader;
-    char text[1024];
-
-    ToriRSMapEd_ReaderInit(&reader, body, length);
-    if( type == TORIRSMAPED_FACT_LANE_INFO )
-    {
-        char content[1024];
-        char live[1024];
-        char base[1024];
-        uint32_t is_main;
-        uint32_t writable;
-        ToriRSMapEd_GetString(&reader, text, sizeof(text));
-        ToriRSMapEd_GetString(&reader, content, sizeof(content));
-        ToriRSMapEd_GetString(&reader, live, sizeof(live));
-        ToriRSMapEd_GetString(&reader, base, sizeof(base));
-        is_main = ToriRSMapEd_GetU32(&reader);
-        writable = ToriRSMapEd_GetU32(&reader);
-        printf("lane %s%s%s\n  content %s\n  live    %s\n", text, is_main ? " (the main tree)" : "",
-            writable ? "" : " [read-only]", content, live);
-        if( !is_main )
-            printf("  base    %s\n", base);
-        /* The workbench tail (TORIRSMAPED_CAP_LANES_V2): the lane every
-         * launch opens (build/lanes/lane.ini) and the one the boot asked for. */
-        ToriRSMapEd_GetString(&reader, text, sizeof(text));
-        if( !reader.bad && text[0] )
-            printf("  every launch opens lane %s (build/lanes/lane.ini, set by Switch)\n", text);
-        ToriRSMapEd_GetString(&reader, text, sizeof(text));
-        if( !reader.bad && text[0] )
-            printf("  the boot asked for lane %s (the manifest / --lane)\n", text);
-        reader.bad = 0;
-    }
-    else if( type == TORIRSMAPED_FACT_LANE_LIST )
-    {
-        uint32_t count = ToriRSMapEd_GetU32(&reader);
-        printf("%u lane(s)\n", count);
-        for( uint32_t i = 0; i < count && !reader.bad; i++ )
-        {
-            char content[1024];
-            char base[1024];
-            uint32_t is_main;
-            uint32_t is_this;
-            ToriRSMapEd_GetString(&reader, text, sizeof(text));
-            ToriRSMapEd_GetString(&reader, content, sizeof(content));
-            ToriRSMapEd_GetString(&reader, base, sizeof(base));
-            is_main = ToriRSMapEd_GetU32(&reader);
-            is_this = ToriRSMapEd_GetU32(&reader);
-            printf("  %c %-16s %s%s\n", is_this ? '*' : ' ', text, content, is_main ? " (the main tree)" : "");
-        }
-    }
-    else if( type == TORIRSMAPED_FACT_LANE_CHANGES )
-    {
-        uint32_t const state = ToriRSMapEd_GetU32(&reader);
-        uint32_t modified;
-        if( state == TORIRSMAPED_LANE_CHANGES_SCANNING )
-        {
-            printf("scanning the lane's changes...\n");
-            return;
-        }
-        modified = ToriRSMapEd_GetU32(&reader);
-        uint32_t added = ToriRSMapEd_GetU32(&reader);
-        uint32_t deleted = ToriRSMapEd_GetU32(&reader);
-        uint32_t rows = ToriRSMapEd_GetU32(&reader);
-        printf("%u modified, %u added, %u deleted\n", modified, added, deleted);
-        for( uint32_t i = 0; i < rows && !reader.bad; i++ )
-        {
-            uint32_t kind = ToriRSMapEd_GetU32(&reader);
-            uint32_t size;
-            ToriRSMapEd_GetString(&reader, text, sizeof(text));
-            size = ToriRSMapEd_GetU32(&reader);
-            printf("  %c %s%s%u bytes)\n",
-                kind == TORIRSMAPED_LANE_CHANGE_MODIFIED ? 'M' : kind == TORIRSMAPED_LANE_CHANGE_ADDED ? 'A' : 'D',
-                text, kind == TORIRSMAPED_LANE_CHANGE_DELETED ? " (" : " (", size);
-        }
-    }
-    else if( type == TORIRSMAPED_FACT_LANE_PUBLISHED )
-    {
-        uint32_t kind = ToriRSMapEd_GetU32(&reader);
-        uint32_t status = ToriRSMapEd_GetU32(&reader);
-        char target[64];
-        uint32_t written;
-        uint32_t removed;
-        uint32_t reload;
-        ToriRSMapEd_GetString(&reader, text, sizeof(text));
-        ToriRSMapEd_GetString(&reader, target, sizeof(target));
-        written = ToriRSMapEd_GetU32(&reader);
-        removed = ToriRSMapEd_GetU32(&reader);
-        reload = ToriRSMapEd_GetU32(&reader);
-        printf("%s %s: %s (%u written, %u removed%s)\n",
-            kind == TORIRSMAPED_LANE_PUBLISHED_PUBLISH   ? "publish"
-            : kind == TORIRSMAPED_LANE_PUBLISHED_DISCARD ? "discard"
-            : kind == TORIRSMAPED_LANE_PUBLISHED_SWITCH  ? "switch"
-            : kind == TORIRSMAPED_LANE_PUBLISHED_DELETE  ? "lane-delete"
-            : kind == TORIRSMAPED_LANE_PUBLISHED_CHECK   ? "publish-check"
-                                                         : "create",
-            status == EDITOR_HOST_OK ? "done" : "failed", text, written, removed,
-            reload ? "; every window reopens its square" : "");
-        if( wait->want_fact == type )
-        {
-            wait->done = 1;
-            wait->ok = status == EDITOR_HOST_OK;
-        }
-        return;
-    }
-    if( wait->want_fact == type )
-    {
-        wait->done = 1;
-        wait->ok = !reader.bad;
-    }
-}
-
-/** Send one lanes request and print its facts until `wait` is done. */
-static int
-lanes_request(
-    struct EditorHost* host,
-    uint32_t type,
-    struct ToriRSMapEdBuf* payload,
-    struct lanes_wait* wait,
-    int seconds)
-{
-    time_t const started = time(NULL);
-    int sent = Editor_HostMapEdLanesSend(host, type, payload->data ? payload->data + payload->head : NULL,
-        (uint32_t)ToriRSMapEd_BufAvailable(payload));
-
-    ToriRSMapEd_BufFree(payload);
-    if( !sent )
-    {
-        fprintf(stderr, "torirsmapedctl: the connection is gone\n");
-        return 1;
-    }
-    while( !g_stop && !wait->done )
-    {
-        uint32_t fact_type;
-        uint8_t* body;
-        uint32_t length;
-        Editor_HostMapEdDrainFacts(host, &k_quiet_sink);
-        while( !wait->done && Editor_HostMapEdLanesTake(host, &fact_type, &body, &length) )
-        {
-            lanes_print(fact_type, body, length, wait);
-            ToriMem_Free(ToriMem_Editor(), body);
-        }
-        if( wait->done )
-            break;
-        if( difftime(time(NULL), started) >= seconds )
-        {
-            fprintf(stderr, "torirsmapedctl: no answer in %d s\n", seconds);
-            return 1;
-        }
-        ctl_sleep_ms(20);
-    }
-    return wait->ok ? 0 : 1;
-}
-
 /** Send one accounts request and print its facts until `wait` is done. */
 static int
 accounts_request(
@@ -2851,9 +2659,7 @@ main(
             "  palette-set <palette> <slot|0> <loc|npc|obj>:<record> [shape <s> rot <r>]\n"
             "  scenes | scene-remove <scene> | scene-set <scene> rename <new>\n"
             "  scene-set <scene> [squares <key>...] [camera <x>,<z>,<l>,<yaw>,<pitch>,<zoom>] [level <n|auto> [above]]\n"
-            "            [lane <name>] [preview <var>=<v>...] [account <name> at <x>,<z>,<l>] [note <text>]\n"
-            "  lane | lanes | changes | publish <target> [keep] [force] | publish-new <name> | discard [<path>]\n"
-            "  promote <name> | publish-check <target> | lane-create <name> | lane-switch <name> | lane-delete <name>\n"
+            "            [preview <var>=<v>...] [account <name> at <x>,<z>,<l>] [note <text>]\n"
             "  encounters | encounter-remove <name> | encounter-set <name> [colour <n|->] [note <text|->]\n"
             "    [rename <new>] [clear] [spawn|unspawn <npc|obj>:<name> <x> <z> <level> [count]]...\n"
             "  live-attach launch|<host:port> [ticket] | live-detach | live-status | live-cheat <player> <line>\n"
@@ -3085,86 +2891,6 @@ main(
         ToriRSMapEd_PutU32(&payload, (uint32_t)atoi(args[2]));
         ToriRSMapEd_PutU32(&payload, (uint32_t)atoi(args[3]));
         result = accounts_request(&host, TORIRSMAPED_REQ_ACCOUNT_PLACE, &payload, &wait, 60);
-    }
-    else if( strcmp(command, "lane") == 0 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_INFO, 0, 0 };
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_INFO, &payload, &wait, 30);
-    }
-    else if( strcmp(command, "lanes") == 0 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_LIST, 0, 0 };
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_LIST, &payload, &wait, 30);
-    }
-    else if( strcmp(command, "changes") == 0 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_CHANGES, 0, 0 };
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_CHANGES, &payload, &wait, 120);
-    }
-    else if( (strcmp(command, "publish") == 0 || strcmp(command, "publish-new") == 0
-                 || strcmp(command, "promote") == 0 || strcmp(command, "publish-check") == 0)
-             && arg_count >= 1 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_PUBLISHED, 0, 0 };
-        uint32_t flags = TORIRSMAPED_LANE_PUBLISH_RESET;
-        /* Promote is the Lanes panel's word for it (a new lane holding this
-         * lane's changes); publish-check is LANE_PUBLISH's dry run. */
-        int const new_lane = strcmp(command, "publish-new") == 0 || strcmp(command, "promote") == 0;
-        if( strcmp(command, "publish-check") == 0 )
-            flags |= TORIRSMAPED_LANE_PUBLISH_CHECK;
-        for( int i = 1; i < arg_count; i++ )
-        {
-            if( strcmp(args[i], "keep") == 0 )
-                flags &= ~(uint32_t)TORIRSMAPED_LANE_PUBLISH_RESET;
-            else if( strcmp(args[i], "force") == 0 )
-                flags |= TORIRSMAPED_LANE_PUBLISH_FORCE;
-        }
-        ToriRSMapEd_PutString(&payload, new_lane ? "" : args[0]);
-        ToriRSMapEd_PutString(&payload, new_lane ? args[0] : "");
-        ToriRSMapEd_PutU32(&payload, flags);
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_PUBLISH, &payload, &wait, 600);
-    }
-    else if( strcmp(command, "discard") == 0 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_PUBLISHED, 0, 0 };
-        /* A path: that one change (an empty body is every change). */
-        if( arg_count >= 1 )
-            ToriRSMapEd_PutString(&payload, args[0]);
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_DISCARD, &payload, &wait, 600);
-    }
-    else if( strcmp(command, "lane-delete") == 0 && arg_count >= 1 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_PUBLISHED, 0, 0 };
-        ToriRSMapEd_PutString(&payload, args[0]);
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_DELETE, &payload, &wait, 600);
-    }
-    else if( strcmp(command, "lane-switch") == 0 && arg_count >= 1 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_PUBLISHED, 0, 0 };
-        if( !(Editor_HostMapEdCapabilities(&host) & TORIRSMAPED_CAP_LANES_V2) )
-        {
-            fprintf(stderr, "torirsmapedctl: this editor server predates lane switching\n");
-            result = 1;
-        }
-        else
-        {
-            ToriRSMapEd_PutString(&payload, args[0]);
-            result = lanes_request(&host, TORIRSMAPED_REQ_LANE_SWITCH, &payload, &wait, 60);
-        }
-    }
-    else if( strcmp(command, "lane-create") == 0 && arg_count >= 1 )
-    {
-        struct ToriRSMapEdBuf payload = { 0 };
-        struct lanes_wait wait = { TORIRSMAPED_FACT_LANE_PUBLISHED, 0, 0 };
-        ToriRSMapEd_PutString(&payload, args[0]);
-        result = lanes_request(&host, TORIRSMAPED_REQ_LANE_CREATE, &payload, &wait, 600);
     }
     else if( strcmp(command, "live-cheat") == 0 && arg_count >= 2 )
     {

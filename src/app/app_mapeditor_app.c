@@ -381,6 +381,9 @@ app_map_editor_side_app_frame(
      * the frame it answers (app.c app_editor_child_poll). */
     if( phase == SIDE_APP_PHASE_FIRST_KEYS && !app->map_editor )
         app_editor_child_poll(app);
+    /* File > Open revconfig: close this session, start on the other. */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS )
+        app_editor_swap_poll(app);
     /* No session yet (its server still starting) or none at all (it never
      * answered): app_editor_hotkeys_frame reads the session's state first. */
     if( phase == SIDE_APP_PHASE_FIRST_KEYS && app->map_editor )

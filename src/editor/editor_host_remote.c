@@ -26,8 +26,8 @@
  * one held the window. Broadcasts (FACT_CMD, FACT_STATE, FACT_SAVED) arrive
  * whenever another connection acts, between any two answers: a frame that is
  * a broadcast gets stashed, never dropped, and DrainFacts delivers the stash
- * plus whatever else has arrived. STATE_SET, STROKE and the live, accounts
- * and lanes intents are sent without waiting for anything.
+ * plus whatever else has arrived. STATE_SET, STROKE and the live and
+ * accounts intents are sent without waiting for anything.
  */
 
 #include "editor_host.h"
@@ -85,8 +85,8 @@
 
 /** Loopback round trips are milliseconds; a minute means the daemon is gone. */
 #define REMOTE_OP_TIMEOUT_MS (60 * 1000)
-/** A save writes every dirty document (and, on a lane, may copy files up
- *  first): given longer before the editor calls the server gone. */
+/** A save writes every dirty document: given longer before the editor calls
+ *  the server gone. */
 #define REMOTE_SAVE_TIMEOUT_MS (10 * 60 * 1000)
 /** A server just started opens its tree before it answers HELLO. */
 #define REMOTE_CONNECT_TIMEOUT_MS (2 * 60 * 1000)
@@ -205,6 +205,9 @@ struct maped_remote
      *  until Editor_HostMapEdCatalogSquaresChanged takes it (only the newest
      *  matters: each one is a whole atlas). NULL when none is pending. */
     struct stashed_fact* atlas_changed;
+    /** The last FACT_REVCONFIG_LIST, kept for Editor_HostMapEdRevconfigsTake
+     *  (the answer to the asking connection alone; nobody waits for it). */
+    struct stashed_fact* revconfigs;
     /** Live-editor facts (173..190: builds, RUN, the live link) DrainFacts
      *  kept for Editor_HostMapEdLiveTake, oldest first. */
     struct stashed_fact* live_head;
@@ -213,10 +216,6 @@ struct maped_remote
      *  for Editor_HostMapEdAccountsTake, oldest first. */
     struct stashed_fact* accounts_head;
     struct stashed_fact* accounts_tail;
-    /** Lanes facts (201..210, torirs_maped_lanes.h) kept for
-     *  Editor_HostMapEdLanesTake, oldest first. */
-    struct stashed_fact* lanes_head;
-    struct stashed_fact* lanes_tail;
 };
 
 static int
@@ -232,12 +231,6 @@ is_accounts_fact(uint32_t type)
 }
 
 static int
-is_lanes_fact(uint32_t type)
-{
-    return type >= TORIRSMAPED_FACT_LANES_RANGE_FIRST && type <= TORIRSMAPED_FACT_LANES_RANGE_LAST;
-}
-
-static int
 is_broadcast(uint32_t type)
 {
     /* Build, live and accounts facts go to every connection
@@ -245,8 +238,7 @@ is_broadcast(uint32_t type)
      * the middle of any request's exchange. */
     return type == TORIRSMAPED_FACT_CMD || type == TORIRSMAPED_FACT_STATE
            || type == TORIRSMAPED_FACT_SAVED
-           || type == TORIRSMAPED_FACT_CATALOG_SQUARES_CHANGED || is_live_fact(type) || is_accounts_fact(type)
-           || is_lanes_fact(type);
+           || type == TORIRSMAPED_FACT_CATALOG_SQUARES_CHANGED || is_live_fact(type) || is_accounts_fact(type);
 }
 
 /** Keep one live-editor fact for Editor_HostMapEdLiveTake. */
@@ -254,12 +246,8 @@ static void
 live_keep(struct maped_remote* remote, uint32_t type, const uint8_t* body, uint32_t length)
 {
     struct stashed_fact* fact = ToriMem_Alloc(ToriMem_Editor(), sizeof(*fact) + length);
-    struct stashed_fact** head = is_accounts_fact(type) ? &remote->accounts_head
-                                 : is_lanes_fact(type)  ? &remote->lanes_head
-                                                        : &remote->live_head;
-    struct stashed_fact** tail = is_accounts_fact(type) ? &remote->accounts_tail
-                                 : is_lanes_fact(type)  ? &remote->lanes_tail
-                                                        : &remote->live_tail;
+    struct stashed_fact** head = is_accounts_fact(type) ? &remote->accounts_head : &remote->live_head;
+    struct stashed_fact** tail = is_accounts_fact(type) ? &remote->accounts_tail : &remote->live_tail;
     assert(fact);
     fact->next = NULL;
     fact->type = type;
@@ -584,8 +572,8 @@ remote_now_ms(void)
 }
 
 /** The frame that answers `request`, 0 for one that has none: STATE_SET and
- *  BYE, and the live, accounts and lanes intents, whose results are facts the
- *  panels take from their queues (LANE_HANDOUT is the one with an answer). */
+ *  BYE, and the live and accounts intents, whose results are facts the
+ *  panels take from their queues. */
 static uint32_t
 reply_type_for(uint32_t request)
 {
@@ -607,21 +595,20 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_CATALOG_SQUARES;
     if( request == TORIRSMAPED_REQ_CATALOG_USES )
         return TORIRSMAPED_FACT_CATALOG_USES;
-    if( request == TORIRSMAPED_REQ_LANE_HANDOUT )
-        return TORIRSMAPED_FACT_LANE_HANDED_OUT;
     if( request == TORIRSMAPED_REQ_WORLD )
         return TORIRSMAPED_FACT_WORLD;
     if( request == TORIRSMAPED_REQ_LINKS )
         return TORIRSMAPED_FACT_LINKS;
     if( request == TORIRSMAPED_REQ_IMPORT )
         return TORIRSMAPED_FACT_IMPORT;
+    /* Its answer is kept for Editor_HostMapEdRevconfigsTake: nobody waits. */
+    if( request == TORIRSMAPED_REQ_REVCONFIG_LIST )
+        return 0;
     if( request == TORIRSMAPED_REQ_STATE_SET || request == TORIRSMAPED_REQ_BYE )
         return 0;
     if( request >= TORIRSMAPED_REQ_LIVE_RANGE_FIRST && request <= TORIRSMAPED_REQ_LIVE_RANGE_LAST )
         return 0;
     if( request >= TORIRSMAPED_REQ_ACCOUNTS_RANGE_FIRST && request <= TORIRSMAPED_REQ_ACCOUNTS_RANGE_LAST )
-        return 0;
-    if( request >= TORIRSMAPED_REQ_LANES_RANGE_FIRST && request <= TORIRSMAPED_REQ_LANES_RANGE_LAST )
         return 0;
     /* Everything else is answered by FACT_STATUS naming the request: the
      * square and spawn saves, CMD, UNDO/REDO, STROKE, SAVE_ALL, STATE_SYNC,
@@ -659,10 +646,10 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_RECORD, "CATALOG_RECORD" },
         { TORIRSMAPED_REQ_CATALOG_SQUARES, "CATALOG_SQUARES" },
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
-        { TORIRSMAPED_REQ_LANE_HANDOUT, "LANE_HANDOUT" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
         { TORIRSMAPED_REQ_IMPORT, "IMPORT" },
+        { TORIRSMAPED_REQ_REVCONFIG_LIST, "REVCONFIG_LIST" },
     };
     for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
         if( names[i].type == request )
@@ -848,8 +835,8 @@ deliver_fact(
 /**
  * Walk every whole frame `in` holds, reading the wire without waiting first
  * when `fill`: answers complete their records, broadcasts go to `sink` (or the
- * stash when there is none, for the next DrainFacts), the live, accounts and
- * lanes facts to their queues. A frame that is neither an answer anyone waits
+ * stash when there is none, for the next DrainFacts), the live and accounts
+ * facts to their queues. A frame that is neither an answer anyone waits
  * for nor a broadcast means the two halves disagree about the protocol: abort,
  * as a reply out of step always has. Returns the number of frames taken.
  */
@@ -922,8 +909,19 @@ pump_frames(
             ToriMem_Free(ToriMem_Editor(), remote->atlas_changed);
             remote->atlas_changed = fact;
         }
-        else if( is_live_fact(type) || is_accounts_fact(type) || is_lanes_fact(type) )
+        else if( is_live_fact(type) || is_accounts_fact(type) )
             live_keep(remote, type, body, length);
+        else if( type == TORIRSMAPED_FACT_REVCONFIG_LIST )
+        {
+            struct stashed_fact* fact = ToriMem_Alloc(ToriMem_Editor(), sizeof(*fact) + length);
+            assert(fact);
+            fact->next = NULL;
+            fact->type = type;
+            fact->length = length;
+            memcpy(fact->data, body, length);
+            ToriMem_Free(ToriMem_Editor(), remote->revconfigs);
+            remote->revconfigs = fact;
+        }
         else if( is_broadcast(type) )
         {
             remote->draining = 1;
@@ -1088,8 +1086,8 @@ request_begin(
     return record->ticket;
 }
 
-/** Send a request that has no answer (STATE_SET, the live, accounts and
- *  lanes intents). 1 when the link took it. */
+/** Send a request that has no answer (STATE_SET, the live and accounts
+ *  intents). 1 when the link took it. */
 static int
 send_intent(
     struct maped_remote* remote,
@@ -1565,6 +1563,7 @@ remote_free(void* user_data)
     for( int i = 0; i < REMOTE_PENDING_MAX; i++ )
         ToriMem_Free(ToriMem_Editor(), remote->pending[i].reply);
     ToriMem_Free(ToriMem_Editor(), remote->atlas_changed);
+    ToriMem_Free(ToriMem_Editor(), remote->revconfigs);
     while( remote->live_head )
     {
         struct stashed_fact* next = remote->live_head->next;
@@ -1578,13 +1577,6 @@ remote_free(void* user_data)
         remote->accounts_head = next;
     }
     remote->accounts_tail = NULL;
-    while( remote->lanes_head )
-    {
-        struct stashed_fact* next = remote->lanes_head->next;
-        ToriMem_Free(ToriMem_Editor(), remote->lanes_head);
-        remote->lanes_head = next;
-    }
-    remote->lanes_tail = NULL;
     ToriRSMapEd_BufFree(&remote->in);
     ToriMem_Free(ToriMem_Editor(), remote);
 }
@@ -1749,7 +1741,19 @@ world_decode(
     ToriRSMapEd_GetString(&reader, world->tree_rev, sizeof(world->tree_rev));
     ToriRSMapEd_GetString(&reader, world->content_root, sizeof(world->content_root));
     ToriRSMapEd_GetString(&reader, world->line, sizeof(world->line));
-    /* Trailing fields a newer server adds are read past, as FACT_HELLO's are. */
+    /* The session (a server that runs one appends it); an older server
+     * stops at `line`, and its absence is no fault. Trailing fields a newer
+     * server adds after these are read past, as FACT_HELLO's are. */
+    if( !reader.bad && reader.at < reader.length )
+    {
+        ToriRSMapEd_GetString(&reader, world->session_dir, sizeof(world->session_dir));
+        world->read_only = (int)ToriRSMapEd_GetU32(&reader);
+        world->game_port = (int)ToriRSMapEd_GetU32(&reader);
+        world->js5_port = (int)ToriRSMapEd_GetU32(&reader);
+        world->io_port = (int)ToriRSMapEd_GetU32(&reader);
+        world->debug_port = (int)ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetString(&reader, world->debug_token, sizeof(world->debug_token));
+    }
     if( reader.bad )
     {
         memset(world, 0, sizeof(*world));
@@ -1799,16 +1803,6 @@ Editor_HostOpenMapEdEmbed(
     const char* content_dir,
     const char* repo_root)
 {
-    return Editor_HostOpenMapEdEmbedLane(host, content_dir, repo_root, NULL);
-}
-
-int
-Editor_HostOpenMapEdEmbedLane(
-    struct EditorHost* host,
-    const char* content_dir,
-    const char* repo_root,
-    const char* lane)
-{
     struct maped_remote* remote;
 
     assert(host);
@@ -1831,16 +1825,11 @@ Editor_HostOpenMapEdEmbedLane(
     remote = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*remote));
     remote->fd = -1;
 
+    remote->embed = ToriRSMapEd_EmbedStart(content_dir, repo_root);
+    if( !remote->embed )
     {
-        char why[512];
-        remote->embed = ToriRSMapEd_EmbedStartLane(content_dir, repo_root, lane, why, sizeof(why));
-        if( !remote->embed )
-        {
-            if( why[0] )
-                TORIRS_ERR("editor: lane '%s': %s\n", lane, why);
-            ToriMem_Free(ToriMem_Editor(), remote);
-            return 0;
-        }
+        ToriMem_Free(ToriMem_Editor(), remote);
+        return 0;
     }
     remote->embed_client = 0;
 
@@ -2055,6 +2044,59 @@ Editor_HostMapEdWorld(
     if( !remote->world_said )
         return 0;
     *out = remote->world;
+    return 1;
+}
+
+int
+Editor_HostMapEdRevconfigsAsk(struct EditorHost* host)
+{
+    struct maped_remote* remote = as_remote(host);
+
+    if( !(remote->capabilities & TORIRSMAPED_CAP_REVCONFIGS) )
+        return 0;
+    return send_intent(remote, TORIRSMAPED_REQ_REVCONFIG_LIST, NULL, 0);
+}
+
+int
+Editor_HostMapEdRevconfigsTake(
+    struct EditorHost* host,
+    struct EditorHost_RevconfigList* out)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct stashed_fact* fact;
+    struct ToriRSMapEdReader reader;
+    uint32_t count;
+
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    fact = remote->revconfigs;
+    if( !fact )
+        return 0;
+    remote->revconfigs = NULL;
+    ToriRSMapEd_ReaderInit(&reader, fact->data, fact->length);
+    count = ToriRSMapEd_GetU32(&reader);
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        struct EditorHost_Revconfig row;
+        memset(&row, 0, sizeof(row));
+        ToriRSMapEd_GetString(&reader, row.name, sizeof(row.name));
+        row.kind = (int)ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetString(&reader, row.revision, sizeof(row.revision));
+        /* More than the list holds: the rest are not shown, and the log
+         * says so once. */
+        if( out->count < EDITOR_HOST_REVCONFIGS_MAX )
+            out->rows[out->count++] = row;
+    }
+    ToriMem_Free(ToriMem_Editor(), fact);
+    if( reader.bad )
+    {
+        TORIRS_LOG("editor: dropping a malformed FACT_REVCONFIG_LIST\n");
+        memset(out, 0, sizeof(*out));
+        return 0;
+    }
+    if( count > EDITOR_HOST_REVCONFIGS_MAX )
+        TORIRS_LOG("editor: the server holds %u revconfigs; the first %d are listed\n", (unsigned)count,
+            EDITOR_HOST_REVCONFIGS_MAX);
     return 1;
 }
 
@@ -2519,73 +2561,6 @@ Editor_HostMapEdAccountsTake(struct EditorHost* host, uint32_t* out_type, uint8_
     assert(out_body);
     assert(out_length);
     return kept_take(&remote->accounts_head, &remote->accounts_tail, out_type, out_body, out_length);
-}
-
-int
-Editor_HostMapEdLanesSend(struct EditorHost* host, uint32_t type, const uint8_t* payload, uint32_t length)
-{
-    struct maped_remote* remote = as_remote(host);
-    assert(payload || length == 0);
-    assert(type >= TORIRSMAPED_REQ_LANES_RANGE_FIRST);
-    assert(type <= TORIRSMAPED_REQ_LANES_RANGE_LAST);
-    return send_intent(remote, type, payload, length);
-}
-
-int
-Editor_HostMapEdLanesTake(struct EditorHost* host, uint32_t* out_type, uint8_t** out_body, uint32_t* out_length)
-{
-    struct maped_remote* remote = as_remote(host);
-    assert(out_type);
-    assert(out_body);
-    assert(out_length);
-    return kept_take(&remote->lanes_head, &remote->lanes_tail, out_type, out_body, out_length);
-}
-
-enum EditorHost_Status
-Editor_HostMapEdLaneHandOut(
-    struct EditorHost* host,
-    const char* rel,
-    int folder_max,
-    char* out_path,
-    size_t path_size,
-    char* out_why,
-    size_t why_size)
-{
-    struct maped_remote* remote = as_remote(host);
-    struct ToriRSMapEdBuf payload;
-    struct ToriRSMapEdReader reader;
-    const uint8_t* fact;
-    uint32_t length = 0;
-    enum EditorHost_Status status;
-
-    assert(rel);
-    assert(folder_max >= 0);
-    assert(out_path);
-    assert(path_size > 0);
-    assert(out_why);
-    assert(why_size > 0);
-    out_path[0] = '\0';
-    out_why[0] = '\0';
-    if( !(remote->capabilities & TORIRSMAPED_CAP_LANE_HANDOUT) )
-        return EDITOR_HOST_UNSUPPORTED;
-    memset(&payload, 0, sizeof(payload));
-    ToriRSMapEd_PutString(&payload, rel);
-    ToriRSMapEd_PutU32(&payload, (uint32_t)folder_max);
-    fact = request_await(remote, TORIRSMAPED_REQ_LANE_HANDOUT, ToriRSMapEd_BufPeek(&payload),
-        (uint32_t)ToriRSMapEd_BufAvailable(&payload), &length);
-    ToriRSMapEd_BufFree(&payload);
-    /* The one lanes fact that is an answer: awaited here, never kept for the
-     * Lanes panel's poll (the server sends it to this connection alone). */
-    if( !fact )
-        return EDITOR_HOST_IO_ERROR;
-    ToriRSMapEd_ReaderInit(&reader, fact, length);
-    status = (enum EditorHost_Status)ToriRSMapEd_GetU32(&reader);
-    ToriRSMapEd_GetString(&reader, out_path, path_size);
-    ToriRSMapEd_GetString(&reader, out_why, why_size);
-    if( reader.bad )
-        status = EDITOR_HOST_IO_ERROR;
-    reply_done(remote);
-    return status;
 }
 
 int
@@ -3431,9 +3406,9 @@ Editor_HostMapEdDrainFacts(
         remote->stash_head = fact->next;
         if( !remote->stash_head )
             remote->stash_tail = NULL;
-        if( is_live_fact(fact->type) || is_accounts_fact(fact->type) || is_lanes_fact(fact->type) )
+        if( is_live_fact(fact->type) || is_accounts_fact(fact->type) )
         {
-            /* Kept for the Live / Accounts / Publish panels' polls
+            /* Kept for the Live / Accounts panels' polls
              * (Editor_HostMapEdLiveTake, Editor_HostMapEdAccountsTake). */
             live_keep(remote, fact->type, fact->data, fact->length);
             ToriMem_Free(ToriMem_Editor(), fact);

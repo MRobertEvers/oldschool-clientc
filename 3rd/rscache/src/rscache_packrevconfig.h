@@ -302,6 +302,14 @@ struct RSCache_PackRevLoadOptions
      *  NULL for a clean build. */
     const char* state;
     size_t state_length;
+    /** NULL: `[sources] scripts` is read where the revconfig states it. Else
+     *  the directory sscompile actually wrote: that carried value becomes
+     *  this path, and every pack file the revconfig names under the stated
+     *  directory (the scripts index's `scripts.pack`) is read from here. An
+     *  editor session compiles into its own folder so the content tree never
+     *  holds build output, while the committed revconfig keeps naming the
+     *  tree's canonical place. */
+    const char* scripts_dir;
 };
 
 /**

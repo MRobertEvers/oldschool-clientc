@@ -427,6 +427,10 @@ ToriRSServer_RevconfigBoot(void)
     memset(&options, 0, sizeof(options));
     memset(&layout, 0, sizeof(layout));
     memset(&perr, 0, sizeof(perr));
+    /* An editor session's pair was built from scripts compiled into the
+     * session folder (torirspack build --scripts-dir): the layout is read
+     * the same way, or its hash is not the build's. */
+    options.scripts_dir = getenv(TORIRSSERVER_SCRIPTS_DIR_ENV);
     result = RSCache_PackRevLoad(rc.pack_revconfig, &options, &layout, &perr);
     if( result != RSCACHE_PACKREV_OK )
     {
@@ -509,6 +513,7 @@ ToriRSServer_RevconfigLayoutCheckNow(
     memset(&options, 0, sizeof(options));
     memset(&layout, 0, sizeof(layout));
     memset(&perr, 0, sizeof(perr));
+    options.scripts_dir = getenv(TORIRSSERVER_SCRIPTS_DIR_ENV);
     if( RSCache_PackRevLoad(g_revconfig.pack_revconfig, &options, &layout, &perr) != RSCACHE_PACKREV_OK )
     {
         fprintf(stderr, "torirsserver: %s: the pack revconfig %s the server revconfig %s names does not load "

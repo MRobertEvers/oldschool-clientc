@@ -89,10 +89,6 @@
 /** A path under server/scripts as the file buttons build it: a row's file,
  *  or a subject's folder ("edited/<subject>/scripts"). */
 #define TRIGGERS_REL_MAX 256
-/** A folder shown outside the editor (Show in Explorer, a new quest's
- *  workspace) has its files handed out with it up to this many. A quest's
- *  folder holds a dozen; a top folder of the tree is not copied whole. */
-#define TRIGGERS_HANDOUT_FOLDER_MAX 200
 /** The snippet preview's rows (the chrome's row pool is shared by every
  *  list of every panel: ten, as the Quest board's code view takes); the
  *  titles one subject is offered (its kind's and the "any" ones); the lines
@@ -466,139 +462,46 @@ triggers_native_path(
 }
 
 /**
- * The path of `content_rel` (relative to the content root:
+ * The absolute path of `content_rel` (a path under the content root:
  * "server/scripts/osrs243/quests/x/scripts/x.rs2", a folder) on this machine, for a
  * program OUTSIDE the editor -- the user's text editor, the file manager,
- * the clipboard -- with the lane hand-out done first.
+ * the clipboard. Saves go straight to the content tree, so the tree's own
+ * path is the answer; nothing is asked of the server. `*out_on_disk` says
+ * whether `content_rel` itself is there.
  *
- * On a lane a file is a link to the main tree's until the editor saves it,
- * and most folders are links too: a text editor saves in place, so its save
- * of a linked file lands in the main tree, and so does a file made by hand
- * in a linked folder. The server makes the path the lane's own before it
- * leaves (LANE_HANDOUT, torirs_maped_lanes.h). The part handed out is the
- * nearest one that is on disk: a file that is there, else the folder the
- * path will be made in. `*out_on_disk` says whether `content_rel` itself is
- * there.
- *
- * `shows_folder`: the program shows the folder too -- a file manager shows
- * the file among its neighbours, a workspace shows the folder's tree -- so
- * the folder (the path when it is one, else the one it is in) is handed out
- * with every file in it (TRIGGERS_HANDOUT_FOLDER_MAX of them at most). A
- * neighbour left a link was one double-click and a save from the main tree.
- *
- * 1 with the path (absolute, this machine's spelling); 0 with `why` when it
- * must not be handed out -- the caller says so and starts nothing.
+ * 1 with the path (absolute, this machine's spelling); 0 with `why` when
+ * there is no path to give -- the caller says so and starts nothing.
  */
 static int
 triggers_outside_path(
-    struct EditorUi* ui,
     const struct TriggersPanel* self,
     const char* content_rel,
-    int shows_folder,
     char* out,
     size_t out_size,
     int* out_on_disk,
     char* why,
     size_t why_size)
 {
-    char existing[TRIGGERS_REL_MAX + 32];
     char joined[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
-    char handed[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     struct stat info;
-    enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
-    size_t kept;
 
     out[0] = '\0';
     why[0] = '\0';
     *out_on_disk = 0;
-    memset(&info, 0, sizeof(info));
     if( !self->content_root[0] )
     {
         snprintf(why, why_size, "this window has no content folder on this machine");
         return 0;
     }
-    if( strlen(content_rel) >= sizeof(existing) )
+    if( strlen(content_rel) >= TRIGGERS_REL_MAX + 32 )
     {
         snprintf(why, why_size, "the path is too long");
         return 0;
     }
-    /* The nearest part of the path that is on disk. The content root always
-     * is; a path with nothing of it there hands out its first folder. */
-    snprintf(existing, sizeof(existing), "%s", content_rel);
-    for( ;; )
-    {
-        char* slash;
-        snprintf(joined, sizeof(joined), "%s/%s", self->content_root, existing);
-        if( stat(joined, &info) == 0 )
-            break;
-        slash = strrchr(existing, '/');
-        if( !slash )
-            break;
-        *slash = '\0';
-    }
-    kept = strlen(existing);
-    *out_on_disk = content_rel[kept] == '\0' && stat(joined, &info) == 0;
-
-    if( ui->editor && ui->editor->host_open && Editor_HostIsMapEd(&ui->editor->host) )
-        status = Editor_HostMapEdLaneHandOut(&ui->editor->host, existing, 0, handed, sizeof(handed), why, why_size);
-    if( status == EDITOR_HOST_OK && shows_folder )
-    {
-        char folder[TRIGGERS_REL_MAX + 32];
-        char folder_path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
-        char note[256];
-        char* slash;
-        enum EditorHost_Status folder_status;
-
-        snprintf(folder, sizeof(folder), "%s", existing);
-        slash = strrchr(folder, '/');
-        if( !S_ISDIR(info.st_mode) && slash )
-            *slash = 0;
-        folder_status = Editor_HostMapEdLaneHandOut(&ui->editor->host, folder, TRIGGERS_HANDOUT_FOLDER_MAX,
-            folder_path, sizeof(folder_path), note, sizeof(note));
-        if( folder_status != EDITOR_HOST_OK )
-        {
-            snprintf(why, why_size, "%s", note[0] ? note : "the editor server did not answer");
-            return 0;
-        }
-        if( note[0] )
-            Editor_UiLog(ui, "editor: %s: %s; open its other files through the editor", folder, note);
-    }
-    if( status == EDITOR_HOST_UNSUPPORTED )
-    {
-        /* No lanes server to ask (a plain local session, an older server).
-         * On main the tree's own path is the answer; on a lane it would be
-         * a link's, and that is exactly what must not leave. */
-        if( ui->lane.known && !ui->lane.is_main )
-        {
-            snprintf(why, why_size, "this editor server cannot make lane %s's copy of the file its own",
-                ui->lane.name);
-            return 0;
-        }
-        snprintf(handed, sizeof(handed), "%s", joined);
-    }
-    else if( status != EDITOR_HOST_OK )
-    {
-        if( !why[0] )
-            snprintf(why, why_size, "the editor server did not answer");
-        return 0;
-    }
-    snprintf(joined, sizeof(joined), "%s%s", handed, content_rel + kept);
+    snprintf(joined, sizeof(joined), "%s/%s", self->content_root, content_rel);
+    *out_on_disk = stat(joined, &info) == 0;
     triggers_native_path(joined, out, out_size);
     return 1;
-}
-
-/** " (lane <name>)" on a lane, "" on main: which tree a path that left the
- *  editor is in, for the sentence that says it left. */
-static const char*
-triggers_lane_note(
-    const struct EditorUi* ui,
-    char* out,
-    size_t out_size)
-{
-    out[0] = '\0';
-    if( ui->lane.known && !ui->lane.is_main )
-        snprintf(out, out_size, " (lane %s)", ui->lane.name);
-    return out;
 }
 
 /** 1 when server/scripts/`rel` is on disk (a file or a folder). */
@@ -1218,10 +1121,9 @@ triggers_follow_target(
 /**
  * server/scripts/`rel_path` at `line` to the user's editor; with
  * `folder_rel` (under server/scripts) that folder as the editor's workspace
- * and the file in view. The file -- and the folder -- are the lane's own
- * before they leave (triggers_outside_path). Says in the panel and the
- * status bar what was started, with which program, and in which lane; the
- * command line goes to the Console.
+ * and the file in view (triggers_outside_path). Says in the panel and the
+ * status bar what was started and with which program; the command line goes
+ * to the Console.
  */
 static int
 triggers_open(
@@ -1237,7 +1139,6 @@ triggers_open(
     char folder[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char command[2048];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     enum EditorHost_Status status;
     int on_disk;
@@ -1258,7 +1159,7 @@ triggers_open(
             Editor_UiLog(ui, "editor: saved %s first, so the editor opens what the session holds", rel_path);
     }
     snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel_path);
-    if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "Open in editor refused: %s (%s:%d)", why, rel_path, line);
         triggers_say(ui, self, text);
@@ -1267,7 +1168,7 @@ triggers_open(
     if( folder_rel )
     {
         snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder_rel);
-        if( !triggers_outside_path(ui, self, content_rel, 1, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
+        if( !triggers_outside_path(self, content_rel, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
         {
             snprintf(text, sizeof(text), "Open in editor refused: %s (%s)", why, folder_rel);
             triggers_say(ui, self, text);
@@ -1284,21 +1185,20 @@ triggers_open(
         return 0;
     }
     Editor_UiLog(ui, "editor: open in editor: %s", command);
-    triggers_lane_note(ui, lane, sizeof(lane));
     if( Editor_HostLocalLaunchHeld('e') )
         snprintf(text, sizeof(text),
             "Not started: an agent session opens nothing until its external_editor verb sets a command (the command "
             "is in the Console)");
     else if( Editor_HostLocalEditorFound() )
-        snprintf(text, sizeof(text), "Opened %s:%d in %s%s", rel_path, line,
-            Editor_HostLocalEditorWho(folder_rel != NULL), lane);
+        snprintf(text, sizeof(text), "Opened %s:%d in %s", rel_path, line,
+            Editor_HostLocalEditorWho(folder_rel != NULL));
     else
         /* The desktop's opener, not an editor: what it starts for a .rs2 is
          * whatever the file type was given to, often nothing. */
         snprintf(text, sizeof(text),
-            "Handed %s to %s%s: no editor was found (VS Code's `code` is not on PATH). Set TORIRS_EDITOR_OPEN_CMD, "
+            "Handed %s to %s: no editor was found (VS Code's `code` is not on PATH). Set TORIRS_EDITOR_OPEN_CMD, "
             "e.g. notepad {path}",
-            rel_path, Editor_HostLocalEditorWho(folder_rel != NULL), lane);
+            rel_path, Editor_HostLocalEditorWho(folder_rel != NULL));
     triggers_say(ui, self, text);
     return 1;
 }
@@ -1329,7 +1229,6 @@ Editor_Triggers_Reveal(
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char command[2048];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     enum EditorHost_Status status;
     int on_disk;
@@ -1338,10 +1237,7 @@ Editor_Triggers_Reveal(
     assert(content_path);
     self = triggers_self(ui);
     assert(self);
-    /* A file shown in the file manager is one double-click from a program
-     * that saves in place, and a folder is where files get made by hand:
-     * the lane's own first. */
-    if( !triggers_outside_path(ui, self, content_path, 1, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    if( !triggers_outside_path(self, content_path, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "%s refused: %s (%s)", EDITOR_REVEAL_CAPTION, why, content_path);
         triggers_say(ui, self, text);
@@ -1360,15 +1256,14 @@ Editor_Triggers_Reveal(
         return 0;
     }
     Editor_UiLog(ui, "editor: show in %s: %s", EDITOR_REVEAL_APP, command);
-    triggers_lane_note(ui, lane, sizeof(lane));
     if( Editor_HostLocalLaunchHeld('r') )
         snprintf(text, sizeof(text), "Not started: an agent session starts no file manager (the command is in the "
                                      "Console)");
     else if( on_disk )
-        snprintf(text, sizeof(text), "Showing %s in %s%s", content_path, EDITOR_REVEAL_APP, lane);
+        snprintf(text, sizeof(text), "Showing %s in %s", content_path, EDITOR_REVEAL_APP);
     else
-        snprintf(text, sizeof(text), "%s is not on disk yet: showing the nearest folder that is, in %s%s",
-            content_path, EDITOR_REVEAL_APP, lane);
+        snprintf(text, sizeof(text), "%s is not on disk yet: showing the nearest folder that is, in %s",
+            content_path, EDITOR_REVEAL_APP);
     triggers_say(ui, self, text);
     return 1;
 }
@@ -1452,7 +1347,6 @@ triggers_copy_path(
     char content_rel[TRIGGERS_REL_MAX + 32];
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     int is_folder;
     int on_disk;
@@ -1466,10 +1360,8 @@ triggers_copy_path(
     if( !self->content_root[0] )
         /* No content folder on this machine: the path inside the tree. */
         snprintf(path, sizeof(path), "%s", content_rel);
-    else if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    else if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
-        /* A copied path is pasted into a program that writes there: the
-         * lane's own first, as for Open in editor. */
         snprintf(text, sizeof(text), "Copy path refused: %s (%s)", why, rel);
         triggers_say(ui, self, text);
         return;
@@ -1482,8 +1374,8 @@ triggers_copy_path(
     }
     /* The bar names the file inside the tree (a whole machine path does not
      * fit it); the Console has what was copied. */
-    snprintf(text, sizeof(text), "Copied the path of %s%s%s", rel[0] ? rel : "server/scripts",
-        is_folder ? " (the folder its scripts are in)" : "", triggers_lane_note(ui, lane, sizeof(lane)));
+    snprintf(text, sizeof(text), "Copied the path of %s%s", rel[0] ? rel : "server/scripts",
+        is_folder ? " (the folder its scripts are in)" : "");
     triggers_say(ui, self, text);
     Editor_UiLog(ui, "editor: copied %s", path);
 }
@@ -2130,7 +2022,6 @@ Editor_Triggers_NewQuest(
     char rels[QUEST_FILE_COUNT][EDITOR_SCRIPT_PATH_MAX];
     char keys[QUEST_FILE_COUNT][EDITOR_DOC_KEY_MAX];
     char label[160];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     char var[EDITOR_SNIPPET_SUBJECT_MAX];
     char ledger_key[EDITOR_DOC_KEY_MAX];
@@ -2211,8 +2102,8 @@ Editor_Triggers_NewQuest(
     }
 
     /* Through the documents, as New script file and Add trigger write: the
-     * server's save makes the folder and the files the lane's own, and the
-     * whole quest is one History row. */
+     * server's save makes the folder and the files in the content tree, and
+     * the whole quest is one History row. */
     body = ToriMem_Alloc(ToriMem_Editor(), EDITOR_SNIPPET_MAX);
     assert(body);
     ledger_cmds = ToriMem_Calloc(ToriMem_Editor(), QUEST_LEDGER_CMDS_MAX, sizeof(*ledger_cmds));
@@ -2298,27 +2189,26 @@ Editor_Triggers_NewQuest(
         char why[256];
         int on_disk;
         snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder);
-        if( triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+        if( triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
         {
             Editor_UiLog(ui, "editor: quest %s is in the folder:", name);
             Editor_UiLog(ui, "%s", path);
         }
     }
-    triggers_lane_note(ui, lane, sizeof(lane));
     /* The variable first: the status bar holds EDITOR_UI_CONSOLE_LINE_MAX
-     * bytes, and with the lane and the editor's name the sentence ran past
-     * it and lost the one thing a script needs (2026-11-11). */
+     * bytes, and with the editor's name the sentence ran past it and lost
+     * the one thing a script needs (2026-11-11). */
     if( opened && numbered )
-        snprintf(text, sizeof(text), "Quest %s made, its variable %%%s: %s%s, opened in %s", name, var, folder, lane,
+        snprintf(text, sizeof(text), "Quest %s made, its variable %%%s: %s, opened in %s", name, var, folder,
             Editor_HostLocalEditorWho(1));
     else if( opened )
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s%s and opened it in %s. RUN gives %%%s_quest "
+        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s and opened it in %s. RUN gives %%%s_quest "
                                      "its id",
-            name, folder, lane, Editor_HostLocalEditorWho(1), name);
+            name, folder, Editor_HostLocalEditorWho(1), name);
     else
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s%s; your editor did not start (Copy path "
+        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s; your editor did not start (Copy path "
                                      "copies the folder)",
-            name, folder, lane);
+            name, folder);
     triggers_say(ui, self, text);
     return 1;
 }
@@ -3127,8 +3017,8 @@ Editor_Links_FromSelection(
 }
 
 /** `content_rel` at `line` in the user's editor (or with `dry_run`, its
- *  command line only). The file is the lane's own before it leaves, and an
- *  unsaved script is saved first, as Open in editor does. */
+ *  command line only). An unsaved script is saved first, as Open in editor
+ *  does. */
 static int
 links_open(
     struct EditorUi* ui,
@@ -3148,8 +3038,8 @@ links_open(
     command[0] = '\0';
 #if defined(__EMSCRIPTEN__)
     /* On the web the file opens in the page's Script panel on the editor
-     * server's document itself: nothing to save first, nothing to hand out
-     * of a lane (editor_host_local.c, Editor_HostLocalOpenAt). */
+     * server's document itself: nothing to save first
+     * (editor_host_local.c, Editor_HostLocalOpenAt). */
     (void)self;
     (void)path;
     (void)on_disk;
@@ -3173,7 +3063,7 @@ links_open(
             (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
         }
     }
-    if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, why_size) )
+    if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, why_size) )
         return 0;
     status = Editor_HostLocalOpenAt(NULL, path, line, 1, dry_run, command, command_size);
     if( status != EDITOR_HOST_OK )
@@ -3969,14 +3859,14 @@ Editor_Links_TestEditor(
     self = triggers_self(ui);
     assert(self);
     /* The content repository's README at line 1: a file every checkout
-     * has, beside the content root, read only, outside every lane. */
+     * has, beside the content root, read only. */
     {
         char joined[TRIGGERS_PATH_MAX + 32];
         char path[TRIGGERS_PATH_MAX + 64];
         enum EditorHost_Status status;
         struct stat info;
-        /* Beside the content root in a checkout; a lane mirrors the root
-         * only, so there its meta.ini (every tree has one) stands in. */
+        /* Beside the content root in a checkout; a tree that is not a
+         * checkout has its meta.ini (every tree has one) stand in. */
         snprintf(joined, sizeof(joined), "%s/../README.md", self->content_root);
         if( stat(joined, &info) != 0 )
             snprintf(joined, sizeof(joined), "%s/meta.ini", self->content_root);
@@ -4532,8 +4422,8 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_ButtonSetFill(chrome, self->button_copy_path, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_copy_name, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_new_file, 1);
-    /* A new quest's folder: named here, made through the documents (so it is
-     * the lane's), then handed to the user's editor. */
+    /* A new quest's folder: named here, made through the documents (the
+     * editor server writes it), then handed to the user's editor. */
     self->input_quest = ToriRSChrome_TextInput(chrome, self->panel, "Quest name", "");
     ToriRSChrome_SetTooltip(chrome, self->input_quest, "letters, digits, _ : thistle makes quests/quest_thistle");
     self->button_new_quest = ToriRSChrome_Button(chrome, self->panel, "New quest");

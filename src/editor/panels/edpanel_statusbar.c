@@ -25,16 +25,15 @@
  *                   Auto", "level 1 +above"), the unsaved document count, the
  *                   live link and a RUN in flight ("live attached | RUN build
  *                   2/4") or how the last one ended ("RUN done"; the whole
- *                   sentence when it stopped or the lane must restart:
+ *                   sentence when it stopped or the world must restart:
  *                   Editor_Live_RunOutcome), and with TORIRS_EDITOR_FPS=1 the
  *                   frame rate;
  *   the status      the last Editor_UiStatus sentence, for its 6 s;
  *   the server      "read-only" when FACT_HELLO said the server cannot save
  *                   its tree (the reason is the tooltip);
- *   the lane chip   (workbench 6.5) "working: 3 changed" / "working: no
- *                   changes", from ui->lane, which the Lanes module keeps
- *                   (statusbar_lane_text); a click on it opens the Lanes
- *                   panel.
+ *   the revconfig   "torirs on osrs243": the revconfig the editor server
+ *                   serves and its revision, from ui->revconfig
+ *                   (statusbar_revconfig_text).
  *
  * Every run is measured against its track (rule R2): hint rows that do not fit
  * the hint track are left out whole, the hover and the status end in "..." with
@@ -68,7 +67,7 @@
 #define STATUSBAR_HOVER_SHARE 20
 #define STATUSBAR_HOVER_MAX 64
 #define STATUSBAR_SERVER_MAX 32
-#define STATUSBAR_LANE_MAX 96
+#define STATUSBAR_REVCONFIG_MAX 96
 #define STATUSBAR_INFO_MAX 256
 /** Frames counted over this many chrome milliseconds for the fps field. */
 #define STATUSBAR_FPS_WINDOW_MS 1000
@@ -80,7 +79,7 @@ struct StatusBarPanel
     int label_hover;
     int label_status;
     int label_server;
-    int label_lane;
+    int label_revconfig;
     int label_info;
 
     /* What the tracks hold, as last composed. */
@@ -89,7 +88,7 @@ struct StatusBarPanel
     char hover[STATUSBAR_HOVER_MAX];
     char status[EDITOR_UI_CONSOLE_LINE_MAX];
     char server[STATUSBAR_SERVER_MAX];
-    char lane[STATUSBAR_LANE_MAX];
+    char revconfig[STATUSBAR_REVCONFIG_MAX];
     char info[STATUSBAR_INFO_MAX];
 
     /* TORIRS_EDITOR_FPS=1: frames over the last window, the rate shown. */
@@ -258,16 +257,17 @@ statusbar_fit(
     ToriRSChrome_SetText(ui->chrome, self->label_server, run);
     ToriRSChrome_SetHidden(ui->chrome, self->label_server, run[0] == '\0');
 
-    /* The lane chip: whole, or its name alone, or not at all. */
+    /* The revconfig chip: whole, or its name alone, or not at all. */
     run[0] = '\0';
-    if( self->lane[0] && used + statusbar_advance(ui, self->lane) <= budget )
-        snprintf(run, sizeof(run), "%s", self->lane);
-    else if( self->lane[0] && ui->lane.known && used + statusbar_advance(ui, ui->lane.name) <= budget )
-        snprintf(run, sizeof(run), "%s", ui->lane.name);
+    if( self->revconfig[0] && used + statusbar_advance(ui, self->revconfig) <= budget )
+        snprintf(run, sizeof(run), "%s", self->revconfig);
+    else if( self->revconfig[0] && ui->revconfig.name[0]
+             && used + statusbar_advance(ui, ui->revconfig.name) <= budget )
+        snprintf(run, sizeof(run), "%s", ui->revconfig.name);
     if( run[0] )
         used += statusbar_advance(ui, run);
-    ToriRSChrome_SetText(ui->chrome, self->label_lane, run);
-    ToriRSChrome_SetHidden(ui->chrome, self->label_lane, run[0] == '\0');
+    ToriRSChrome_SetText(ui->chrome, self->label_revconfig, run);
+    ToriRSChrome_SetHidden(ui->chrome, self->label_revconfig, run[0] == '\0');
 
     /* The info: what is left, half of it while a status sentence shows. */
     shortened = statusbar_fit_text(
@@ -340,7 +340,7 @@ statusbar_info_text(
     else if( live && live->run_serial > 0 )
     {
         /* How the last RUN ended stays here until the next one. A clean RUN
-         * is two words; one that stopped, or that needs the lane's server
+         * is two words; one that stopped, or that needs the game server
          * restarted, keeps its sentence (the Live panel's, which the console
          * has too): "RUN stopped" alone sent the user hunting for why, and
          * "RUN done" over a restart that was still owed was wrong. */
@@ -361,33 +361,28 @@ statusbar_info_text(
 }
 
 /**
- * The lane chip: "work: 3 changed", "work: no changes", "main", with
- * " | next: <lane>" when a switch waits for the next boot; "" before the lane
- * is known. The count is the lane's FILES against its base (ui->lane, kept
- * by the Lanes module), which is not the unsaved count beside it: it read
- * "1 unsaved ... clean" (2026-11-09), so it names what it counts and never
- * says "clean". The Lanes panel words its own row (Editor_Lanes_ChipText).
+ * The revconfig chip: "torirs on osrs243" (the design's status bar: the
+ * revconfig and its revision), the name alone when the tree's revision is
+ * not known or is the name itself; "" before the server has said. Saves go
+ * straight to the content tree, so there is no change count to show here.
  */
 static void
-statusbar_lane_text(
+statusbar_revconfig_text(
     const struct EditorUi* ui,
     char* out,
     int out_size)
 {
-    const struct EditorUiLane* lane = &ui->lane;
-    int at;
+    const struct EditorUiRevconfig* revconfig = &ui->revconfig;
 
     out[0] = '\0';
-    if( !lane->known )
+    if( !revconfig->known || !revconfig->name[0] )
         return;
-    if( lane->is_main || !lane->changes_known )
-        at = snprintf(out, (size_t)out_size, "%s", lane->name);
-    else if( lane->changes == 0 )
-        at = snprintf(out, (size_t)out_size, "%s: no changes", lane->name);
+    if( revconfig->rev[0] && strcmp(revconfig->rev, revconfig->name) != 0 )
+        snprintf(out, (size_t)out_size, "%s on %s%s", revconfig->name, revconfig->rev,
+            revconfig->read_only || !revconfig->writable ? " (read-only)" : "");
     else
-        at = snprintf(out, (size_t)out_size, "%s: %d changed", lane->name, lane->changes);
-    if( lane->next_boot[0] && at > 0 && at < out_size )
-        snprintf(out + at, (size_t)(out_size - at), " | next: %s", lane->next_boot);
+        snprintf(out, (size_t)out_size, "%s%s", revconfig->name,
+            revconfig->read_only || !revconfig->writable ? " (read-only)" : "");
 }
 
 /** Frames per chrome second, from ToriRSChrome_Tick's clock: a host that
@@ -506,21 +501,16 @@ statusbar_tick(
         self->refit = 1;
     }
 
-    /* The lane chip (the Lanes module keeps ui->lane); the tip says what a
-     * click does and what the next boot serves. */
+    /* The revconfig chip; the tip names the tree its saves go to. */
     {
-        char chip[STATUSBAR_LANE_MAX];
-        statusbar_lane_text(ui, chip, (int)sizeof(chip));
-        if( statusbar_track(self->lane, (int)sizeof(self->lane), chip) )
+        char chip[STATUSBAR_REVCONFIG_MAX];
+        statusbar_revconfig_text(ui, chip, (int)sizeof(chip));
+        if( statusbar_track(self->revconfig, (int)sizeof(self->revconfig), chip) )
         {
             char tip[TORIRS_CHROME_LABEL_MAX];
-            if( ui->lane.next_boot[0] )
-                snprintf(tip, sizeof(tip), "Quit and launch again to switch to %.24s", ui->lane.next_boot);
-            else if( !ui->lane.is_main && ui->lane.changes_known )
-                snprintf(tip, sizeof(tip), "Files that differ from the lane's base. Click: Lanes panel");
-            else
-                snprintf(tip, sizeof(tip), "Click: the Lanes panel (switch, scratch lane, publish)");
-            ToriRSChrome_SetTooltip(ui->chrome, self->label_lane, tip);
+            statusbar_tip_text(1, ui->revconfig.content[0] ? ui->revconfig.content : "the content tree", tip,
+                (int)sizeof(tip));
+            ToriRSChrome_SetTooltip(ui->chrome, self->label_revconfig, tip);
             self->refit = 1;
         }
     }
@@ -555,13 +545,9 @@ statusbar_activate(
 {
     struct StatusBarPanel* self = opaque;
 
-    if( widget == self->label_lane )
-    {
-        (void)Editor_Lanes_Show(ui);
-        return 1;
-    }
+    (void)ui;
     if( widget == self->label_hover || widget == self->label_info || widget == self->label_status
-        || widget == self->label_server )
+        || widget == self->label_server || widget == self->label_revconfig )
         return 1;
     for( int i = 0; i < EDITOR_HK_HINT_MAX; i++ )
         if( widget == self->label_hints[i] )
@@ -623,9 +609,9 @@ Editor_StatusBar_Register(struct EditorUi* ui)
     assert(self->label_status >= 0);
     self->label_server = ToriRSChrome_Label(ui->chrome, self->panel, "");
     assert(self->label_server >= 0);
-    self->label_lane = ToriRSChrome_Label(ui->chrome, self->panel, "");
-    assert(self->label_lane >= 0);
-    ToriRSChrome_SetHidden(ui->chrome, self->label_lane, 1);
+    self->label_revconfig = ToriRSChrome_Label(ui->chrome, self->panel, "");
+    assert(self->label_revconfig >= 0);
+    ToriRSChrome_SetHidden(ui->chrome, self->label_revconfig, 1);
     ToriRSChrome_SetHidden(ui->chrome, self->label_hover, 1);
     ToriRSChrome_SetHidden(ui->chrome, self->label_info, 1);
     ToriRSChrome_SetHidden(ui->chrome, self->label_status, 1);

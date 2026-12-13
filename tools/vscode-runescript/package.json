@@ -249,8 +249,11 @@
               },
               "port": {
                 "type": "number",
-                "default": 43600,
-                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT)."
+                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT). Leave it out to attach to the map editor session whose content root holds this folder (build/sessions/*/session.json gives its port and token); 43600 when there is none."
+              },
+              "session": {
+                "type": "string",
+                "description": "With no port: the editor session of this revconfig (world), when several run."
               },
               "localRoot": {
                 "type": "string",
@@ -288,8 +291,6 @@
             "type": "torirs",
             "request": "attach",
             "name": "Attach to ToriRS server",
-            "host": "127.0.0.1",
-            "port": 43600,
             "localRoot": "${workspaceFolder}"
           }
         ],
@@ -301,8 +302,6 @@
               "type": "torirs",
               "request": "attach",
               "name": "Attach to ToriRS server",
-              "host": "127.0.0.1",
-              "port": 43600,
               "localRoot": "^\"\\${workspaceFolder}\""
             }
           }

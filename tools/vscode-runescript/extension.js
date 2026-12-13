@@ -1045,6 +1045,59 @@ function registerReloadStatus(context) {
   );
 }
 
+// An editor session's state file (src/torirsmaped/torirs_maped_session.h):
+// <repo>/build/sessions/<world>[@<hash>]/session.json names the content root,
+// the debug port and the token. The session for a folder is the one whose
+// content root holds it, or holds the folder, newest first; a session whose
+// editor server is gone does not count (its file was left by a crash).
+function sessionsNear(start) {
+  const found = [];
+  const seen = new Set();
+  let dir = start ? path.resolve(start) : null;
+  for (let i = 0; dir && i < 12; i++) {
+    const root = path.join(dir, 'build', 'sessions');
+    if (!seen.has(root) && fs.existsSync(root)) {
+      seen.add(root);
+      for (const name of fs.readdirSync(root)) {
+        const file = path.join(root, name, 'session.json');
+        try {
+          const state = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const pid = state.pids && state.pids.torirsmaped;
+          if (pid) {
+            try {
+              process.kill(pid, 0);
+            } catch (e) {
+              if (e.code === 'ESRCH') continue;
+            }
+          }
+          found.push({ file, state, mtime: fs.statSync(file).mtimeMs });
+        } catch (e) {
+          /* not a session, or half written: skip it */
+        }
+      }
+    }
+    const up = path.dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return found.sort((a, b) => b.mtime - a.mtime);
+}
+
+function sessionFor(folder, world) {
+  const norm = (p) => path.resolve(p).replace(/\\/g, '/').toLowerCase();
+  const where = folder ? norm(folder) : '';
+  const starts = [folder, vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0]
+    && vscode.workspace.workspaceFolders[0].uri.fsPath].filter(Boolean);
+  for (const start of starts) {
+    for (const s of sessionsNear(start)) {
+      if (world && s.state.world !== world) continue;
+      const root = norm(s.state.content_root || '');
+      if (!where || where.startsWith(root) || root.startsWith(where)) return s.state;
+    }
+  }
+  return null;
+}
+
 function registerDebugger(context) {
   registerReloadStatus(context);
   repackDiagnostics = vscode.languages.createDiagnosticCollection('torirs-repack');
@@ -1065,6 +1118,17 @@ function registerDebugger(context) {
           config.type = 'torirs';
           config.request = 'attach';
           config.name = 'Attach to ToriRS server';
+        }
+        // No port given: the editor session whose content root holds this
+        // folder (or `"session": "<world>"` picks one by revconfig).
+        if (!config.port) {
+          const state = sessionFor(folder && folder.uri.fsPath, config.session);
+          if (state && state.debug && state.debug.port) {
+            config.host = config.host || state.debug.host;
+            config.port = state.debug.port;
+            if (config.token === undefined && state.debug.token) config.token = state.debug.token;
+            if (!config.localRoot) config.localRoot = state.content_root;
+          }
         }
         config.host = config.host || '127.0.0.1';
         config.port = Number(config.port || 43600);

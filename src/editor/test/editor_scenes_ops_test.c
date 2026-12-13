@@ -1,39 +1,30 @@
 /*
  * Workbench 6.5, part 1, headless: the Scenes panel (editor/panels/
- * edpanel_scenes.c), the Lanes panel's scratch lane and switch (edpanel_
- * publish.c), the status bar's lane chip, against the real chrome model and
- * an embedded ToriRSMapEd on lane "work" of a SYNTHETIC tree written under
- * the directory given -- two hand-written squares, no cache, no OSRS-Content:
+ * edpanel_scenes.c), against the real chrome model and an embedded
+ * ToriRSMapEd on a SYNTHETIC tree written under the directory given -- two
+ * hand-written squares, no cache, no OSRS-Content:
  *
  *   ./editor_scenes_ops_test <tmp-dir>
  *
- *   <tmp-dir>/tree   the content tree (the lane's base)
- *   <tmp-dir>/repo   the repo root: build/lanes/work, the scratch lane,
- *                    build/lanes/lane.ini
+ *   <tmp-dir>/tree   the content tree, which saves write
+ *   <tmp-dir>/repo   the repo root
  *
  *   save       Save scene from the window's state (its two squares, the
- *              World's camera, level 1 Above, the lane, the var preview) as
- *              one undo step, in editor/scenes.txt on disk at once;
+ *              World's camera, level 1 Above, the var preview) as one undo
+ *              step, in editor/scenes.txt on disk at once;
  *   two        a second window of the Client sees it after a pump and
  *              enters it: its squares opened, the camera put once they are
  *              in, level 1 Above pinned, STATE_VAR_PREVIEW published (the
  *              first window hears it), an account's teleport refused while
- *              the live lane is down -- each said in the status sentence;
+ *              the game server is down -- each said in the status sentence;
  *   verbs      Update rewrites in place, Rename, Delete, Ctrl+Shift+K's
  *              generated name: one undo step each;
- *   restart    the editor closed and opened again on the same lane: the
+ *   restart    the editor closed and opened again on the same tree: the
  *              scene is still there and entering it gives the same squares,
- *              camera, level and preview;
- *   lanes      the scratch lane's name rule; Ctrl+Shift+N making
- *              scratch-<today>a from main and staging the switch
- *              (build/lanes/lane.ini), the Lanes panel listing it with its
- *              change count, and the next boot serving it;
- *   chip       the status bar's lane chip ("work | 1 changed", then with the
- *              next boot) and its click opening the Lanes panel.
+ *              camera, level and preview.
  */
 
 #include "editor/editor.h"
-#include "editor/editor_diff_cmd.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
@@ -45,7 +36,6 @@
 #include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
-#include "torirsmaped/torirs_maped_lanes.h"
 #include "torirsmaped/torirs_maped_live.h"
 #include "ui/uitree_debug_overlay.h"
 
@@ -153,13 +143,6 @@ read_text(const char* path)
     text[size] = '\0';
     fclose(f);
     return text;
-}
-
-static int
-exists(const char* path)
-{
-    struct stat st;
-    return stat(path, &st) == 0;
 }
 
 static void
@@ -297,14 +280,12 @@ window_ui(struct Window* w)
 }
 
 static int
-window_open(
-    struct Window* w,
-    const char* lane)
+window_open(struct Window* w)
 {
     struct EditorHost host;
 
     memset(w, 0, sizeof(*w));
-    if( !Editor_HostOpenMapEdEmbedLane(&host, g_tree, g_repo, lane) )
+    if( !Editor_HostOpenMapEdEmbed(&host, g_tree, g_repo) )
         return 0;
     Editor_OpenHost(&w->editor, &host, "scenes test", &g_profile);
     window_ui(w);
@@ -362,33 +343,6 @@ pump(int n)
     }
 }
 
-/** Pump window A until its lane chip starts with `want`, or about four
- *  seconds pass: since 4f6ea328e the server walks a lane's changes on a
- *  worker thread and the count lands as a broadcast, so a fixed frame count
- *  cannot see it. Returns 1 when the chip got there. */
-static int
-pump_until_chip(const char* want)
-{
-    char chip[96];
-
-    for( int i = 0; i < 2000; i++ )
-    {
-        pump(1);
-        Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-        if( strncmp(chip, want, strlen(want)) == 0 )
-            return 1;
-#if defined(_WIN32)
-        Sleep(2);
-#else
-        {
-            struct timespec nap = { 0, 2 * 1000 * 1000 };
-            nanosleep(&nap, NULL);
-        }
-#endif
-    }
-    return 0;
-}
-
 static const char*
 doc_text(struct Window* w)
 {
@@ -417,30 +371,6 @@ static const char*
 status(struct Window* w)
 {
     return Editor_UiStatusText(&w->ui);
-}
-
-/** Pump window A until its status bar holds `want`, or about four seconds
- *  pass: a new lane (Scratch lane, Lane from main, Promote) is made on the
- *  server's worker thread and answered when it lands, so a fixed frame
- *  count races it. Returns 1 when the status got there. */
-static int
-pump_until_status(const char* want)
-{
-    for( int i = 0; i < 2000; i++ )
-    {
-        pump(1);
-        if( strstr(status(&g_a), want) )
-            return 1;
-#if defined(_WIN32)
-        Sleep(2);
-#else
-        {
-            struct timespec nap = { 0, 2 * 1000 * 1000 };
-            nanosleep(&nap, NULL);
-        }
-#endif
-    }
-    return 0;
 }
 
 static int
@@ -479,22 +409,6 @@ activate(
     frame_of(w);
 }
 
-/** The status bar's label whose text starts with `prefix`, or -1. */
-static int
-statusbar_label(
-    struct Window* w,
-    const char* prefix)
-{
-    for( int i = 0; i < w->chrome.widget_count; i++ )
-    {
-        const struct ToriRSChromeWidget* widget = &w->chrome.widgets[i];
-        if( widget->kind == TORIRS_CHROME_W_LABEL && w->chrome.panels[widget->panel].style == TORIRS_CHROME_PANEL_MENUBAR
-            && !widget->hidden && strncmp(widget->text, prefix, strlen(prefix)) == 0 )
-            return i;
-    }
-    return -1;
-}
-
 /** The first shown LABEL of `panel` whose text starts with `prefix`, -1. */
 static int
 panel_label(
@@ -510,29 +424,6 @@ panel_label(
             return i;
     }
     return -1;
-}
-
-/** The text a VLIST row holds, "" when the chrome holds none for it. */
-static const char*
-row_text(
-    struct Window* w,
-    int list,
-    int row)
-{
-    for( int i = 0; i < TORIRS_CHROME_VROW_POOL; i++ )
-        if( w->chrome.vrows[i].owner == list && w->chrome.vrows[i].index == row )
-            return w->chrome.vrows[i].text;
-    return "";
-}
-
-/** The lane's change count as the lane module counts it. */
-static int
-lane_changes(const char* name)
-{
-    struct ToriRSMapEdLaneDef lane;
-    if( !ToriRSMapEdLanes_Lookup(g_repo, g_tree, name, &lane) )
-        return -1;
-    return ToriRSMapEdLanes_Changes(&lane, NULL, 0, NULL);
 }
 
 /* ---- the tests ----------------------------------------------------------------- */
@@ -555,23 +446,19 @@ test_save(void)
     CHECK(edp_level_show_above(&g_a.ui, 1), "level 1 above");
     CHECK(Editor_UiPublish(&g_a.ui, TORIRSMAPED_STATE_VAR_PREVIEW, preview, 4), "the var preview is published");
     pump(4);
-    CHECK(g_a.ui.lane.known && strcmp(g_a.ui.lane.name, "work") == 0 && !g_a.ui.lane.is_main,
-        "the window knows its lane from the first frames (%s)", g_a.ui.lane.name);
 
     CHECK(Editor_Scenes_Save(&g_a.ui, "smithy"), "Save scene: %s", status(&g_a));
     CHECK(strstr(doc_text(&g_a), "scene smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800\n") != NULL,
         "where it looks: %s", doc_text(&g_a));
-    CHECK(strstr(doc_text(&g_a), "scene smithy | level 1 above | lane work | preview varp29=11\n") != NULL,
+    CHECK(strstr(doc_text(&g_a), "scene smithy | level 1 above | preview varp29=11\n") != NULL,
         "what it pins: %s", doc_text(&g_a));
     CHECK(strcmp(history_top(&g_a), "Save scene smithy") == 0, "one History row: %s", history_top(&g_a));
-    CHECK(strncmp(status(&g_a), "Saved scene smithy: m50_50 m50_51 | L1 above | work | preview varp29=11", 70) == 0,
+    CHECK(strncmp(status(&g_a), "Saved scene smithy: m50_50 m50_51 | L1 above | preview varp29=11", 63) == 0,
         "the status bar confirms: %s", status(&g_a));
-    snprintf(path, sizeof(path), "%s/build/lanes/work/content/editor/scenes.txt", g_repo);
-    on_disk = read_text(path);
-    CHECK(on_disk && strcmp(on_disk, doc_text(&g_a)) == 0, "saved at once, in the lane's tree");
-    free(on_disk);
     snprintf(path, sizeof(path), "%s/editor/scenes.txt", g_tree);
-    CHECK(!exists(path), "the base tree is untouched");
+    on_disk = read_text(path);
+    CHECK(on_disk && strcmp(on_disk, doc_text(&g_a)) == 0, "saved at once, in the content tree");
+    free(on_disk);
 
     CHECK(Editor_Undo(&g_a.editor) == 2 && strcmp(doc_text(&g_a), "") == 0, "one undo takes both lines back");
     CHECK(Editor_Redo(&g_a.editor) == 2 && strstr(doc_text(&g_a), "scene smithy | level 1") != NULL,
@@ -601,7 +488,7 @@ test_second_window(void)
     }
     pump(4);
     CHECK(Editor_ScenesList(&g_b.ui, list) == 1 && strcmp(list->rows[0].name, "smithy") == 0
-              && strcmp(list->rows[0].summary, "m50_50 m50_51 | L1 above | work | preview varp29=11") == 0,
+              && strcmp(list->rows[0].summary, "m50_50 m50_51 | L1 above | preview varp29=11") == 0,
         "the second window lists the scene (the command palette's hook): %d %s", list->count,
         list->count ? list->rows[0].summary : "");
 
@@ -635,23 +522,21 @@ test_second_window(void)
     CHECK(g_a.preview_heard > 0 && g_a.preview_count == 4 && g_a.preview[2] == 29 && g_a.preview[3] == 11,
         "STATE_VAR_PREVIEW reaches the first window (%d values)", g_a.preview_count);
 
-    /* An account is teleported only through a live lane that is up. */
+    /* An account is teleported only through a game server that is up. */
     Editor_ScenesInit(&file);
     Editor_ScenesParse(&file, doc_text(&g_a), strlen(doc_text(&g_a)));
     Editor_SceneInitRow(&camp, "camp");
-    camp.segments = EDITOR_SCENE_SEG_ACCOUNT | EDITOR_SCENE_SEG_LANE;
+    camp.segments = EDITOR_SCENE_SEG_ACCOUNT;
     snprintf(camp.account, sizeof(camp.account), "bob");
     camp.account_x = 3224;
     camp.account_z = 3219;
     camp.account_level = 0;
-    snprintf(camp.lane, sizeof(camp.lane), "work");
     n = Editor_ScenePlanSave(commands, EDITOR_SCENE_PLAN_MAX, &file, &camp);
     Editor_ScenesFree(&file);
     CHECK(n == 1 && edp_apply(&g_a.ui, commands, n, "Save scene camp") == 1, "a scene with an account");
     pump(3);
-    CHECK(Editor_Scenes_Enter(&g_b.ui, "camp") && strstr(status(&g_b), "bob not moved (the live lane is down)"),
-        "its teleport is refused while the live lane is down, and said: %s", status(&g_b));
-    CHECK(!strstr(status(&g_b), "lane work"), "the lane it names is this one: no switch");
+    CHECK(Editor_Scenes_Enter(&g_b.ui, "camp") && strstr(status(&g_b), "bob not moved (the game server is down)"),
+        "its teleport is refused while the game server is down, and said: %s", status(&g_b));
     CHECK(!Editor_Scenes_Enter(&g_b.ui, "nowhere") && strstr(status(&g_b), "there is no scene nowhere"),
         "an unknown scene is refused: %s", status(&g_b));
     CHECK(Editor_Undo(&g_a.editor) == 1, "camp undone");
@@ -677,11 +562,11 @@ test_verbs(void)
     CHECK(strstr(text, "scene smithy | squares m50_50 m50_51 | camera 3222.5,3218,1,512,400,1800\n") == text
               + strlen("# ToriRSMapEd scenes (editor/scenes.txt). One record per line, |-separated segments.\n"
                        "# scene <name> | squares <key> ... | camera <x>,<z>,<level>,<yaw>,<pitch>,<zoom>\n"
-                       "# scene <name> | level <0..3|auto> [above] | lane <name> | preview <var>=<value> ... | "
+                       "# scene <name> | level <0..3|auto> [above] | preview <var>=<value> ... | "
                        "account <name> at <x>,<z>,<level>\n"
                        "# scene <name> | note <text>\n"),
         "Update keeps the first line where it was: %s", text);
-    CHECK(strstr(text, "scene smithy | level 2 above | lane work | preview varp29=11\n") != NULL, "level 2: %s", text);
+    CHECK(strstr(text, "scene smithy | level 2 above | preview varp29=11\n") != NULL, "level 2: %s", text);
     CHECK(strcmp(history_top(&g_a), "Update scene smithy") == 0, "one History row: %s", history_top(&g_a));
     CHECK(!Editor_Scenes_Update(&g_a.ui, "smithy") && strstr(status(&g_a), "already holds this state"),
         "an Update that changes nothing says so: %s", status(&g_a));
@@ -758,13 +643,13 @@ test_restart(void)
 
     window_close(&g_b);
     window_close(&g_a);
-    if( !window_open(&g_a, "work") )
+    if( !window_open(&g_a) )
     {
-        CHECK(0, "the editor opens again on lane work");
+        CHECK(0, "the editor opens again on the tree");
         return;
     }
     pump(4);
-    CHECK(strstr(doc_text(&g_a), "scene smithy | level 2 above | lane work | preview varp29=11") != NULL,
+    CHECK(strstr(doc_text(&g_a), "scene smithy | level 2 above | preview varp29=11") != NULL,
         "after a restart the scene is there, as updated: %s", doc_text(&g_a));
     CHECK(g_a.ui.tools.edit_level == -1 && g_a.opened_count == 0, "a fresh window: Auto, nothing open");
     (void)Editor_UiPublish(&g_a.ui, TORIRSMAPED_STATE_VAR_PREVIEW, none, 1);
@@ -779,512 +664,6 @@ test_restart(void)
     CHECK(g_a.preview_heard > 0 && g_a.preview_count == 4 && g_a.preview[1] == 1 && g_a.preview[2] == 29
               && g_a.preview[3] == 11,
         "the same preview (%d values)", g_a.preview_count);
-}
-
-static void
-test_lanes_and_chip(void)
-{
-    const char* const taken_ab[] = { "main", "scratch-261105a", "scratch-261105b" };
-    const char* taken_all[27];
-    char names[26][24];
-    char name[48];
-    char today[48];
-    char chip[96];
-    char line[256];
-    char path[2048];
-    char* ini;
-    int label;
-    int lanes_panel;
-    int expected;
-
-    /* The name rule. */
-    CHECK(Editor_LanesScratchName("261105", NULL, 0, name, (int)sizeof(name)) && strcmp(name, "scratch-261105a") == 0,
-        "the first scratch lane of a day is a (%s)", name);
-    CHECK(Editor_LanesScratchName("261105", taken_ab, 3, name, (int)sizeof(name)) && strcmp(name, "scratch-261105c") == 0,
-        "the first free letter (%s)", name);
-    for( int i = 0; i < 26; i++ )
-    {
-        snprintf(names[i], sizeof(names[i]), "scratch-261105%c", 'a' + i);
-        taken_all[i] = names[i];
-    }
-    taken_all[26] = "main";
-    CHECK(!Editor_LanesScratchName("261105", taken_all, 27, name, (int)sizeof(name)) && name[0] == '\0',
-        "a day's 26 taken: none");
-    CHECK(Editor_LanesScratchName("261106", taken_all, 27, name, (int)sizeof(name)) && strcmp(name, "scratch-261106a") == 0,
-        "the next day starts again at a");
-
-    /* The chip: the lane and its change count (editor/scenes.txt is the
-     * lane's one change). */
-    expected = lane_changes("work");
-    (void)pump_until_chip("work | 1 changed");
-    /* The status bar takes the count on its own tick, after the Lanes
-     * module's: the frame the chip changes it still reads "work". */
-    pump(2);
-    Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-    CHECK(expected == 1, "the lane has one change: its scenes.txt (%d)", expected);
-    CHECK(strcmp(chip, "work | 1 changed") == 0, "the chip text: %s", chip);
-    /* The status bar's own spelling of it: a sentence's colon, not the
-     * Lanes panel's column bar ("work | 1 changed" read as two chips). */
-    label = statusbar_label(&g_a, "work:");
-    CHECK(label >= 0 && strcmp(g_a.chrome.widgets[label].text, "work: 1 changed") == 0,
-        "the status bar shows it (%s)", label >= 0 ? g_a.chrome.widgets[label].text : "-");
-    lanes_panel = find_panel(&g_a, "Lanes");
-    CHECK(lanes_panel >= 0 && !g_a.chrome.panels[lanes_panel].visible, "the Lanes panel is closed");
-    if( label >= 0 )
-        activate(&g_a, label);
-    CHECK(lanes_panel >= 0 && g_a.chrome.panels[lanes_panel].visible, "a click on the chip opens the Lanes panel");
-    if( label >= 0 )
-        activate(&g_a, label);
-    CHECK(lanes_panel >= 0 && g_a.chrome.panels[lanes_panel].visible, "and a second click leaves it open");
-    /* The lanes are the panel's second page (2026-11-11: Changes is the
-     * first, the one the chip's count is about). */
-    if( lanes_panel >= 0 )
-        ToriRSChrome_PanelSetActiveTab(&g_a.chrome, lanes_panel, 1);
-
-    /* Ctrl+Shift+N: scratch-<today>a from main, and the switch staged. */
-    CHECK(Editor_Lanes_ScratchNameFor(&g_a.ui, (long long)time(NULL), today, (int)sizeof(today)),
-        "today's scratch name (%s)", today);
-    (void)Editor_HotkeyRun(&g_a.ui, EDITOR_HK_FILE_SCRATCH_LANE);
-    CHECK(pump_until_status("opens from the next launch on"), "the scratch lane landed: %s", status(&g_a));
-    snprintf(path, sizeof(path), "%s/build/lanes/%s/lane.ini", g_repo, today);
-    CHECK(exists(path), "Ctrl+Shift+N made %s", today);
-    snprintf(path, sizeof(path), "%s/build/lanes/lane.ini", g_repo);
-    ini = read_text(path);
-    snprintf(name, sizeof(name), "lane = %s\n", today);
-    CHECK(ini && strstr(ini, name) != NULL, "and staged it for the next boot (%s)", ini ? ini : "no lane.ini");
-    free(ini);
-    CHECK(strcmp(g_a.ui.lane.next_boot, today) == 0 && strcmp(g_a.ui.lane.name, "work") == 0,
-        "the session stays on work, the next boot on %s (%s)", today, g_a.ui.lane.next_boot);
-    CHECK(strstr(status(&g_a), "Scratch lane") && strstr(status(&g_a), "opens from the next launch on")
-              && strstr(status(&g_a), "launch the editor again"),
-        "the status bar says how to get there: %s", status(&g_a));
-    Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-    snprintf(name, sizeof(name), "work | 1 changed | next: %s", today);
-    CHECK(strcmp(chip, name) == 0, "the chip names the next boot's lane: %s", chip);
-
-    /* The Lanes panel lists it with its count. The new lane's count is a
-     * walk on the server's worker thread that lands as a broadcast (as
-     * pump_until_chip says), so pump until the rows have it, or about four
-     * seconds: a fixed four frames is a race against that thread. */
-    pump(4);
-    {
-        int list = -1;
-        int found = 0;
-        for( int tries = 0; tries < 2000 && found != 7; tries++ )
-        {
-            pump(1);
-            list = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_VLIST, "Lanes");
-            found = 0;
-            for( int r = 0; list >= 0 && r < g_a.chrome.widgets[list].imax && r < 8; r++ )
-            {
-                const char* row = row_text(&g_a, list, r);
-                if( strstr(row, today) && strstr(row, "| clean") )
-                    found |= 1;
-                if( strncmp(row, "work (this) | 1 changed", 23) == 0 )
-                    found |= 2;
-                if( strstr(row, today) && strstr(row, "| next launch") )
-                    found |= 4;
-            }
-            if( found == 7 )
-                break;
-#if defined(_WIN32)
-            Sleep(2);
-#else
-            {
-                struct timespec nap = { 0, 2 * 1000 * 1000 };
-                nanosleep(&nap, NULL);
-            }
-#endif
-        }
-        CHECK(list >= 0 && g_a.chrome.widgets[list].imax == 3, "three lanes: main, the scratch, work (%d)",
-            list >= 0 ? g_a.chrome.widgets[list].imax : -1);
-        CHECK(found == 7, "rows with their counts, the staged one marked (%d: %s / %s / %s)", found,
-            row_text(&g_a, list, 0), row_text(&g_a, list, 1), row_text(&g_a, list, 2));
-        /* The boot line says what happens and what to do, in the user's
-         * terms: a launch, not a boot. */
-        label = panel_label(&g_a, lanes_panel, "Next launch opens: ");
-        snprintf(line, sizeof(line),
-            "Next launch opens: %s. Quit and launch the editor again to switch; this session stays on work.", today);
-        CHECK(label >= 0 && strcmp(g_a.chrome.widgets[label].text, line) == 0, "the boot line says how to switch: %s",
-            label >= 0 ? g_a.chrome.widgets[label].text : "-");
-    }
-
-    /* Enter on a lane row: the first activation picks it, the second is its
-     * Switch (as the Scenes list's second activation enters the scene):
-     * main, then back to the scratch lane. */
-    {
-        int const list = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_VLIST, "Lanes");
-        int row_main = -1;
-        int row_today = -1;
-        int marked = 0;
-        for( int r = 0; list >= 0 && r < g_a.chrome.widgets[list].imax && r < 8; r++ )
-        {
-            if( strncmp(row_text(&g_a, list, r), "main |", 6) == 0 )
-                row_main = r;
-            if( strncmp(row_text(&g_a, list, r), today, strlen(today)) == 0 )
-                row_today = r;
-        }
-        CHECK(row_main >= 0 && row_today >= 0, "the list has main and %s", today);
-        if( row_main >= 0 && row_today >= 0 )
-        {
-            ToriRSChrome_VListSetSelected(&g_a.chrome, list, row_main);
-            activate(&g_a, list);
-            pump(2);
-            CHECK(strcmp(g_a.ui.lane.next_boot, today) == 0, "one Enter picks the row and switches nothing (%s)",
-                g_a.ui.lane.next_boot);
-            /* A second click a second later is a click, not a double-click:
-             * it re-picks the row and leaves the boot lane file alone. */
-            g_a.chrome.now_ms += 1000;
-            activate(&g_a, list);
-            pump(2);
-            CHECK(strcmp(g_a.ui.lane.next_boot, today) == 0, "a second Enter a second later switches nothing (%s)",
-                g_a.ui.lane.next_boot);
-            activate(&g_a, list);
-            pump(4);
-            CHECK(strcmp(g_a.ui.lane.next_boot, "main") == 0, "a second Enter switches to it (%s)", g_a.ui.lane.next_boot);
-            CHECK(strstr(status(&g_a), "Switched: main opens from the next launch on") != NULL
-                      && strstr(status(&g_a), "this session stays on work") != NULL,
-                "and says so: %s", status(&g_a));
-            for( int r = 0; r < g_a.chrome.widgets[list].imax && r < 8; r++ )
-                if( strncmp(row_text(&g_a, list, r), "main |", 6) == 0 && strstr(row_text(&g_a, list, r), "| next launch") )
-                    marked = 1;
-            CHECK(marked, "the main row is marked for the next launch (%s)", row_text(&g_a, list, row_main));
-            ToriRSChrome_VListSetSelected(&g_a.chrome, list, row_today);
-            activate(&g_a, list);
-            pump(2);
-            activate(&g_a, list);
-            pump(4);
-            CHECK(strcmp(g_a.ui.lane.next_boot, today) == 0, "and back to %s (%s)", today, g_a.ui.lane.next_boot);
-        }
-    }
-
-    /* The counts are the server's cache of each lane's last walk: the chip's
-     * periodic ask walks nothing (a file written outside every editor does
-     * not show), Refresh walks every lane again. */
-    {
-        int const list = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_VLIST, "Lanes");
-        int const refresh = find_widget(&g_a, lanes_panel, TORIRS_CHROME_W_BUTTON, "Refresh");
-        int work_row = 0;
-        int idle = 0;
-        /* The lane switches above asked walks of their own, on the server's
-         * worker: one still running would list the mirror after the write
-         * below and count it, which is right, but not this check. Let them
-         * all land first. */
-        for( int i = 0; i < 4000 && !idle; i++ )
-        {
-            pump(1);
-            idle = !ToriRSMapEd_Busy(Editor_HostMapEdEmbedServer(&g_a.editor.host));
-#if defined(_WIN32)
-            if( !idle )
-                Sleep(1);
-#else
-            if( !idle )
-            {
-                struct timespec nap = { 0, 1000 * 1000 };
-                nanosleep(&nap, NULL);
-            }
-#endif
-        }
-        CHECK(idle, "the lane walks the switches asked for have landed");
-        snprintf(path, sizeof(path), "%s/build/lanes/work/content/editor/outside.txt", g_repo);
-        write_text(path, "written outside every editor\n");
-        CHECK(lane_changes("work") == 2, "a file written outside the editor is a second change");
-        g_a.chrome.now_ms += EDITOR_UI_LANE_COUNT_MS + 1;
-        pump(4);
-        Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-        CHECK(strncmp(chip, "work | 1 changed", 16) == 0, "the chip's periodic ask answers from the cache (%s)", chip);
-        CHECK(refresh >= 0, "the Lanes panel has Refresh");
-        if( refresh >= 0 )
-            activate(&g_a, refresh);
-        (void)pump_until_chip("work | 2 changed");
-        pump(2);
-        Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-        CHECK(strncmp(chip, "work | 2 changed", 16) == 0, "Refresh walks the mirror again (%s)", chip);
-        for( int r = 0; list >= 0 && r < g_a.chrome.widgets[list].imax && r < 8; r++ )
-        {
-            if( strncmp(row_text(&g_a, list, r), "work (this) | 2 changed", 23) == 0 )
-                work_row = 1;
-        }
-        CHECK(work_row, "and the list's row for this lane says so");
-        remove(path);
-        if( refresh >= 0 )
-            activate(&g_a, refresh);
-        (void)pump_until_chip("work | 1 changed");
-        pump(2);
-        Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-        CHECK(strncmp(chip, "work | 1 changed", 16) == 0, "and again once it is gone (%s)", chip);
-    }
-
-    /* The command palette's Lanes group lists the same three; Enter on one
-     * stages a switch, as the panel's Switch... does. */
-    {
-        int row_work;
-        int row_main;
-        CHECK(Editor_CmdPalette_Open(&g_a.ui), "the window has a command palette");
-        Editor_CmdPalette_SetQuery(&g_a.ui, "lane");
-        row_work = palette_row(&g_a.ui, EDITOR_CMDPAL_LANES, EDITOR_CMDPAL_KIND_LANE, "work");
-        row_main = palette_row(&g_a.ui, EDITOR_CMDPAL_LANES, EDITOR_CMDPAL_KIND_LANE, "main");
-        CHECK(row_work >= 0 && row_main >= 0
-                  && palette_row(&g_a.ui, EDITOR_CMDPAL_LANES, EDITOR_CMDPAL_KIND_LANE, today) >= 0,
-            "the palette's Lanes group lists main, work and %s", today);
-        Editor_CmdPalette_Close(&g_a.ui);
-    }
-
-    /* The next boot serves the scratch lane. */
-    window_close(&g_a);
-    if( !window_open(&g_a, "work") )
-    {
-        CHECK(0, "the editor boots again");
-        return;
-    }
-    pump(4);
-    CHECK(strcmp(g_a.ui.lane.name, today) == 0, "the next boot serves %s (%s)", today, g_a.ui.lane.name);
-    snprintf(name, sizeof(name), "%s | clean", today);
-    (void)pump_until_chip(name);
-    Editor_Lanes_ChipText(&g_a.ui, chip, (int)sizeof(chip));
-    CHECK(strcmp(chip, name) == 0, "its chip: %s", chip);
-    CHECK(strcmp(doc_text(&g_a), "") == 0, "a scratch lane is made from main: no scenes in it");
-    /* And the panel says the lane is pinned, and by what: the way back is a
-     * Switch to the manifest's lane, which the server named. */
-    CHECK(g_a.ui.lane.pinned && strcmp(g_a.ui.lane.asked, "work") == 0,
-        "lane.ini pins it; the boot asked for work (pinned %d, asked %s)", g_a.ui.lane.pinned, g_a.ui.lane.asked);
-    lanes_panel = find_panel(&g_a, "Lanes");
-    (void)Editor_Lanes_Show(&g_a.ui);
-    pump(4);
-    label = lanes_panel >= 0 ? panel_label(&g_a, lanes_panel, "Every launch opens: ") : -1;
-    snprintf(line, sizeof(line), "Every launch opens: %s (set by Switch; the manifest asks for work).", today);
-    CHECK(label >= 0 && strcmp(g_a.chrome.widgets[label].text, line) == 0, "the boot line says so: %s",
-        label >= 0 ? g_a.chrome.widgets[label].text : "-");
-}
-
-/** The Lanes list's row whose text starts with `prefix`, -1. */
-static int
-lane_row(
-    struct Window* w,
-    int list,
-    const char* prefix)
-{
-    for( int r = 0; list >= 0 && r < w->chrome.widgets[list].imax && r < 16; r++ )
-        if( strncmp(row_text(w, list, r), prefix, strlen(prefix)) == 0 )
-            return r;
-    return -1;
-}
-
-/* A lane's life-cycle in the panel (2026-11-11, "do this in a scratch lane,
- * then promote to a new lane"): the pure halves; a publish target that is
- * never the main tree by default; Promote; Delete lane, two presses, and
- * what it refuses; and a session that ignores the boot lane file, which
- * neither shows a next lane nor writes one. Runs on the scratch lane
- * test_lanes_and_chip left the window on. */
-static void
-test_lane_life_cycle(void)
-{
-    char path[2048];
-    char line[512];
-    char text[64];
-    char this_lane[64];
-    char* before;
-    char* after;
-    int const panel = find_panel(&g_a, "Lanes");
-    int drop;
-    int list;
-    int publish;
-    int refresh;
-    int row;
-    int x = 0;
-    int z = 0;
-
-    /* The pure halves. */
-    Editor_LanesSizeText(512u, text, (int)sizeof(text));
-    CHECK(strcmp(text, "512 bytes") == 0, "sizes: under a kilobyte in bytes (%s)", text);
-    Editor_LanesSizeText(87638u, text, (int)sizeof(text));
-    CHECK(strcmp(text, "85.6 KB") == 0, "sizes: kilobytes to one place (%s)", text);
-    Editor_LanesSizeText(3u * 512u * 1024u, text, (int)sizeof(text));
-    CHECK(strcmp(text, "1.5 MB") == 0, "sizes: megabytes to one place (%s)", text);
-    CHECK(Editor_LanesPathSquare("maps/m67_50.jm2", &x, &z) && x == 67 && z == 50, "a terrain file names its square (%d,%d)",
-        x, z);
-    CHECK(Editor_LanesPathSquare("maps/some_world/m3_104.jm2", &x, &z) && x == 3 && z == 104,
-        "in any storage (%d,%d)", x, z);
-    CHECK(!Editor_LanesPathSquare("maps/m67_50.jl2", &x, &z) && !Editor_LanesPathSquare("maps/m67_50.jm2.tmp", &x, &z)
-              && !Editor_LanesPathSquare("server/scripts/quest.rs2", &x, &z),
-        "a loc file, a temporary and a script name no square");
-    CHECK(Editor_LanesPathSquareFile("maps/m76_50.jl2", &x, &z) && x == 76 && z == 50
-              && Editor_LanesPathSquareFile("maps/m75_51.filepack", &x, &z) && x == 75 && z == 51
-              && Editor_LanesPathSquareFile("maps/m3_104.jm2", &x, &z) && x == 3 && z == 104,
-        "any of a square's three files names it, so Discard all knows a square whose .jm2 went earlier (%d,%d)", x, z);
-    CHECK(!Editor_LanesPathSquareFile("maps/m76_50.jl2.tmp", &x, &z) && !Editor_LanesPathSquareFile("maps/m76_50", &x, &z)
-              && !Editor_LanesPathSquareFile("maps/m76x50.jl2", &x, &z)
-              && !Editor_LanesPathSquareFile("server/scripts/m1_2.rs2", &x, &z),
-        "a temporary, a bare stem, a misspelt square and a script name no square");
-    CHECK(Editor_LanesNameSuggest("My Quest!", text, (int)sizeof(text)) && strcmp(text, "my-quest") == 0,
-        "a typed name becomes a lane name (%s)", text);
-    CHECK(Editor_LanesNameSuggest("  Thistle   Wick 2 ", text, (int)sizeof(text)) && strcmp(text, "thistle-wick-2") == 0,
-        "runs of spaces are one '-', none at the ends (%s)", text);
-    CHECK(!Editor_LanesNameSuggest("MAIN", text, (int)sizeof(text)) && !Editor_LanesNameSuggest("!!", text, (int)sizeof(text)),
-        "main and nothing usable suggest nothing");
-    {
-        char longest[200];
-        memset(longest, 'a', sizeof(longest) - 1);
-        longest[60] = ' ';
-        longest[sizeof(longest) - 1] = '\0';
-        CHECK(Editor_LanesNameSuggest(longest, text, (int)sizeof(text)) && (int)strlen(text) <= TORIRSMAPED_LANE_NAME_MAX,
-            "a long name is cut to what a lane name holds (%d)", (int)strlen(text));
-    }
-    CHECK(Editor_DiffCommandDefault(0) == NULL && Editor_DiffCommandDefault(1) != NULL,
-        "diff: VS Code's two-file diff is the default, and without VS Code there is none");
-    (void)Editor_DiffCommandLine("code --diff {base} {path}", "C:/l/diff/m.base.jl2", "C:/l/content/m.jl2", line,
-        sizeof(line));
-#if defined(_WIN32)
-    CHECK(strcmp(line, "code --diff \"C:/l/diff/m.base.jl2\" \"C:/l/content/m.jl2\"") == 0, "diff: the line (%s)", line);
-#else
-    CHECK(strcmp(line, "code --diff 'C:/l/diff/m.base.jl2' 'C:/l/content/m.jl2'") == 0, "diff: the line (%s)", line);
-#endif
-    CHECK(Editor_DiffCommandLine("x {base} {path}", "aaaa", "bbbb", line, 8) == 0 && line[0] == '\0',
-        "diff: a line that does not fit is refused, not cut");
-
-    CHECK(panel >= 0, "the Lanes panel");
-    if( panel < 0 )
-        return;
-    snprintf(this_lane, sizeof(this_lane), "%s", g_a.ui.lane.name);
-    (void)Editor_Lanes_Show(&g_a.ui);
-    pump(6);
-
-    /* Publish into: no target until one is picked, and main last. The old
-     * dropdown opened on main: one press wrote the lane into the tree. */
-    drop = find_widget(&g_a, panel, TORIRS_CHROME_W_DROPDOWN, "Publish into");
-    publish = find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Publish into lane...");
-    CHECK(drop >= 0 && g_a.chrome.widgets[drop].selected == 0 && g_a.chrome.widgets[drop].option_count >= 3
-              && strcmp(g_a.chrome.widgets[drop].options[0], "Pick a lane...") == 0,
-        "Publish into opens on no target (%s)",
-        drop >= 0 && g_a.chrome.widgets[drop].option_count ? g_a.chrome.widgets[drop].options[0] : "-");
-    CHECK(drop >= 0
-              && strcmp(g_a.chrome.widgets[drop].options[g_a.chrome.widgets[drop].option_count - 1], "main (the base tree)")
-                     == 0,
-        "the main tree is its last option");
-    CHECK(publish >= 0 && g_a.chrome.widgets[publish].disabled, "and Publish into lane... is off until a lane is picked");
-
-    /* Promote: a new lane from this lane's changes; this lane stays, and so
-     * does the dropdown (it used to end up naming the lane just made). */
-    CHECK(!Editor_Lanes_Promote(&g_a.ui, "") && strstr(status(&g_a), "type the new lane's name"),
-        "Promote without a lane name says what to type: %s", status(&g_a));
-    CHECK(!Editor_Lanes_Promote(&g_a.ui, "Not A Name") && strstr(status(&g_a), "\"Not A Name\" is not a lane name")
-              && strstr(status(&g_a), "try not-a-name"),
-        "Promote with a name no lane may have offers one it may: %s", status(&g_a));
-    CHECK(!Editor_Lanes_Promote(&g_a.ui, "work") && strstr(status(&g_a), "lane work exists"),
-        "Promote onto an existing lane is refused: %s", status(&g_a));
-    CHECK(Editor_Lanes_Promote(&g_a.ui, "kept"), "Promote to a new lane is asked");
-    CHECK(pump_until_status("Lane kept made"), "the promote landed: %s", status(&g_a));
-    snprintf(path, sizeof(path), "%s/build/lanes/kept/lane.ini", g_repo);
-    CHECK(exists(path), "Promote made the lane");
-    snprintf(line, sizeof(line), "Lane kept made with 0 file(s); this lane (%s) is unchanged.", this_lane);
-    CHECK(strcmp(status(&g_a), line) == 0, "and says what exists where: %s", status(&g_a));
-    CHECK(panel_label(&g_a, panel, "To work in kept: ") >= 0 && panel_label(&g_a, panel, "Its first RUN is a full build") >= 0,
-        "with how to open it, and that its live directory is empty");
-    CHECK(strcmp(g_a.ui.lane.name, this_lane) == 0, "the session stays on %s", this_lane);
-    CHECK(drop >= 0 && g_a.chrome.widgets[drop].selected == 0, "Publish into still names no target (%d)",
-        drop >= 0 ? g_a.chrome.widgets[drop].selected : -1);
-
-    /* Delete lane...: nothing without a pick; never main or this lane; two
-     * presses for another. */
-    ToriRSChrome_PanelSetActiveTab(&g_a.chrome, panel, 1);
-    pump(4);
-    list = find_widget(&g_a, panel, TORIRS_CHROME_W_VLIST, "Lanes");
-    ToriRSChrome_VListSetSelected(&g_a.chrome, list, -1);
-    pump(2);
-    CHECK(!Editor_Lanes_Delete(&g_a.ui) && strstr(status(&g_a), "pick the lane"), "Delete lane with no pick: %s",
-        status(&g_a));
-    row = lane_row(&g_a, list, "main |");
-    ToriRSChrome_VListSetSelected(&g_a.chrome, list, row);
-    pump(2);
-    CHECK(row >= 0 && !Editor_Lanes_Delete(&g_a.ui) && strstr(status(&g_a), "main is the base tree"),
-        "Delete lane on main is refused: %s", status(&g_a));
-    snprintf(line, sizeof(line), "%s (this)", this_lane);
-    row = lane_row(&g_a, list, line);
-    ToriRSChrome_VListSetSelected(&g_a.chrome, list, row);
-    pump(2);
-    CHECK(row >= 0 && !Editor_Lanes_Delete(&g_a.ui) && strstr(status(&g_a), "is the lane this editor is on"),
-        "Delete lane on this session's lane is refused: %s", status(&g_a));
-    row = lane_row(&g_a, list, "kept |");
-    ToriRSChrome_VListSetSelected(&g_a.chrome, list, row);
-    pump(2);
-    CHECK(row >= 0 && Editor_Lanes_Delete(&g_a.ui) && strstr(status(&g_a), "Delete lane kept?")
-              && strstr(status(&g_a), "the base tree is not touched"),
-        "the first Delete lane asks: %s", status(&g_a));
-    pump(4);
-    CHECK(exists(path), "and deletes nothing");
-    CHECK(find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Delete lane: sure?") >= 0, "its button asks too");
-    CHECK(Editor_Lanes_Delete(&g_a.ui), "the second is sent");
-    pump(12);
-    CHECK(!exists(path), "and the lane is gone");
-    CHECK(strstr(status(&g_a), "Lane kept deleted: ") && strstr(status(&g_a), "The base tree was not touched"),
-        "said so: %s", status(&g_a));
-    CHECK(lane_changes("work") == 1, "the lane beside it still has its one change");
-    CHECK(find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Delete lane...") >= 0, "the button is itself again");
-
-    /* A session told to ignore the boot lane file: no next lane shown, the
-     * boot line says why Switch is off, and a switch writes nothing. */
-    refresh = find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Refresh");
-    snprintf(path, sizeof(path), "%s/build/lanes/lane.ini", g_repo);
-    before = read_text(path);
-    setenv("TORIRSMAPED_IGNORE_BOOT_LANE", "1", 1);
-    if( refresh >= 0 )
-        activate(&g_a, refresh);
-    pump(8);
-    CHECK(panel_label(&g_a, panel, "Every launch of this session opens: ") >= 0,
-        "ignoring the boot lane file: the boot line says so");
-    CHECK(!Editor_Lanes_Switch(&g_a.ui, "work") && strstr(status(&g_a), "ignores the boot lane file")
-              && strstr(status(&g_a), "lane=work"),
-        "a switch is refused, and says what opens the lane instead: %s", status(&g_a));
-    pump(4);
-    after = read_text(path);
-    CHECK(before && after && strcmp(before, after) == 0, "and the boot lane file is as it was");
-    free(before);
-    free(after);
-    {
-        int const button = find_widget(&g_a, panel, TORIRS_CHROME_W_BUTTON, "Switch at relaunch");
-        row = lane_row(&g_a, list, "work |");
-        ToriRSChrome_VListSetSelected(&g_a.chrome, list, row);
-        pump(2);
-        CHECK(button >= 0 && g_a.chrome.widgets[button].disabled, "Switch at relaunch is off, a lane picked or not");
-    }
-    unsetenv("TORIRSMAPED_IGNORE_BOOT_LANE");
-    if( refresh >= 0 )
-        activate(&g_a, refresh);
-    pump(8);
-    CHECK(panel_label(&g_a, panel, "Every launch opens: ") >= 0, "and without it the boot line is the usual one");
-}
-
-/* A write the Lanes panel sees no save of still reaches the chip: New square
- * makes a square and saves it at once, so the document never turns unsaved
- * and back, and until 2026-11-11 its files stayed out of the count and the
- * Changes list until the chip's next 15 s period (or a Refresh). The server
- * walks its own lane again after any write it served, unasked. */
-static void
-test_write_recount(void)
-{
-    struct EditorHost_DocCreate create;
-    char lane[64];
-    char want[96];
-    int before;
-    int after;
-
-    snprintf(lane, sizeof(lane), "%s", g_a.ui.lane.name);
-    before = lane_changes(lane);
-    snprintf(want, sizeof(want), "%s | ", lane);
-    (void)pump_until_chip(want);
-    memset(&create, 0, sizeof(create));
-    create.kind = EDITOR_DOC_SQUARE;
-    snprintf(create.key, sizeof(create.key), "m60_60");
-    create.template_kind = EDITOR_DOC_TEMPLATE_FLAT;
-    create.fill_height = 20;
-    create.fill_underlay = 48;
-    CHECK(Editor_CreateSquare(&g_a.editor, &create) == EDITOR_HOST_OK, "a new square, m60_60, on %s", lane);
-    CHECK(Editor_SaveDoc(&g_a.editor, EDITOR_DOC_SQUARE, "m60_60") > 0, "saved as it is made");
-    after = lane_changes(lane);
-    CHECK(after > before, "its files are changes of the lane (%d, were %d)", after, before);
-    /* No clock moves here: the chip's period cannot be what asks. */
-    snprintf(want, sizeof(want), "%s | %d changed", lane, after);
-    CHECK(pump_until_chip(want), "the chip follows without a save turn or a Refresh (want %s)", want);
 }
 
 /** The palette's row for an item of `kind` named `name` in `group`, -1. */
@@ -1328,21 +707,18 @@ main(
         return 1;
     }
     write_fixture(argv[1]);
-    if( !window_open(&g_a, "work") )
+    if( !window_open(&g_a) )
     {
-        printf("FAIL: the embedded ToriRSMapEd did not open lane work of %s\n", g_tree);
+        printf("FAIL: the embedded ToriRSMapEd did not open %s\n", g_tree);
         return 1;
     }
-    CHECK(g_a.editor.writable, "the lane is writable");
+    CHECK(g_a.editor.writable, "the tree is writable");
     pump(2);
 
     test_save();
     test_second_window();
     test_verbs();
     test_restart();
-    test_lanes_and_chip();
-    test_lane_life_cycle();
-    test_write_recount();
 
     window_close(&g_b);
     window_close(&g_a);

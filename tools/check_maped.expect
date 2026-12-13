@@ -22,8 +22,8 @@
 #   or this file in the same change. `check_maped.py --print-expect` prints the
 #   lines for what a run saw.
 #
-# Not rows of their own: test-lanes, test-lanes-host and test-accounts are
-# prerequisites of test-torirsmaped-daemon (lanes.mk, accounts.mk) and run
+# Not rows of their own: test-accounts is a prerequisite of
+# test-torirsmaped-daemon (accounts.mk) and runs
 # inside that row; test-editor-records-all and test-editor-shop-quest are
 # aggregates of rows below, and test-editor (with test-editor-skip-tree,
 # -skip-cache) is the old aggregate of them all.
@@ -40,7 +40,8 @@ test-torirsserver-debug fast
 test-torirsserver-dap fast
 test-torirsserver-revconfig full
 
-# ---- the editor server, its catalog, lanes and daemon ----
+# ---- the editor server, its catalog, sessions and daemon ----
+test-maped-session fast
 test-builder fast
 test-catalog fast
 test-catalog-finder fast

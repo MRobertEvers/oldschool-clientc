@@ -29,9 +29,9 @@ struct MapEditorConfig
      *  editor edits. NULL = no editor this boot, which is every normal client
      *  run. Borrowed from the BootManifest, which outlives the App. */
     char const* content_dir;
-    /** [editor:boot] lane — the editor lane over `content_dir`
-     *  (torirsmaped/torirs_maped_lanes.h); NULL or "main" edits the tree itself. */
-    char const* lane;
+    /** [editor:boot] read_only=1 or --editor-read-only: the session refuses
+     *  every save and Submit (an agent that only looks; CLAUDE.md). */
+    int read_only;
     /** [editor:boot] repo_root — where a bake would run. NULL disables baking. */
     char const* repo_root;
     /**
