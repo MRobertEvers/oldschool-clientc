@@ -56,6 +56,24 @@ EM_JS(
             console.warn('[torirs] panel=tab, but the page defines no torirsOpenPanelTab()');
     });
 
+/*
+ * File > Open revconfig on the web: a page cannot start itself again on
+ * another revconfig, so the page swaps -- the session service opens (or
+ * joins) that revconfig's session and the tab loads its editor
+ * (index.html torirsOpenRevconfig, tools/websession). 0 when the page has no
+ * service to ask.
+ */
+EM_JS(
+    int,
+    web_editor_open_revconfig,
+    (const char* world),
+    {
+        if( typeof window.torirsOpenRevconfig !== 'function' )
+            return 0;
+        window.torirsOpenRevconfig(UTF8ToString(world));
+        return 1;
+    });
+
 // clang-format on
 #endif
 
@@ -651,6 +669,18 @@ app_editor_swap_poll(struct App* app)
     assert(app);
     if( !EditorServerChild_TakeSwap(world, sizeof(world)) )
         return;
+#if defined(__EMSCRIPTEN__)
+    /* No client revconfig to probe here (the page's files are fetched at
+     * boot) and no process to relaunch: the page opens the revconfig. */
+    (void)client_revconfig;
+    (void)probe;
+    if( web_editor_open_revconfig(world) )
+        TORIRS_REPORT("app: opening revconfig %s through the session service; this tab loads its editor\n", world);
+    else
+        TORIRS_ERR("app: cannot open revconfig %s: this page has no session service to open it "
+                   "(tools/websession/websession.py)\n", world);
+    return;
+#endif
     snprintf(client_revconfig, sizeof(client_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
         app->cfg.map_editor.repo_root ? app->cfg.map_editor.repo_root : ".", world, world);
     probe = fopen(client_revconfig, "rb");
