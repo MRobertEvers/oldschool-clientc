@@ -220,6 +220,10 @@ struct TorirsPack_Server
     /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
      * `names`, `inputs`, `engine_ids` and the mapspawns index's two.
      * Borrowed. */
+    /* TorirsPack_ServerGathered: what a previous build gathered, read back
+     * instead of gathering (NULL: gather). */
+    const char* gathered_from;
+    int gathered_reused;
     int extra_count;
     struct ts_extra
     {
@@ -711,6 +715,182 @@ index_is_server_only(const struct RSCache_PackRevIndex* index)
     return 0;
 }
 
+/* ---- the gathering, kept for the next build ---------------------------------- */
+
+#define TS_GATHERED_MAGIC "TRPGATH1"
+
+static int
+gathered_write_list(
+    FILE* f,
+    const struct ts_list* list)
+{
+    uint32_t count = (uint32_t)list->count;
+    int ok = fwrite(&count, sizeof(count), 1, f) == 1;
+
+    for( int i = 0; ok && i < list->count; i++ )
+    {
+        const struct ts_entry* e = &list->items[i];
+        uint32_t name = (uint32_t)strlen(e->name);
+
+        ok = fwrite(&e->id, sizeof(e->id), 1, f) == 1 && fwrite(&name, sizeof(name), 1, f) == 1 &&
+             fwrite(e->name, 1, name, f) == name && fwrite(&e->size, sizeof(e->size), 1, f) == 1 &&
+             (e->size == 0 || fwrite(e->data, 1, e->size, f) == e->size);
+    }
+    return ok;
+}
+
+static int
+gathered_read_list(
+    FILE* f,
+    struct ts_list* list)
+{
+    uint32_t count = 0;
+    int ok = fread(&count, sizeof(count), 1, f) == 1 && count < 0x1000000u;
+
+    for( uint32_t i = 0; ok && i < count; i++ )
+    {
+        uint32_t id = 0;
+        uint32_t name_length = 0;
+        uint32_t size = 0;
+        char name[1024];
+        uint8_t* data = NULL;
+
+        ok = fread(&id, sizeof(id), 1, f) == 1 && fread(&name_length, sizeof(name_length), 1, f) == 1 &&
+             name_length < sizeof(name) && fread(name, 1, name_length, f) == name_length &&
+             fread(&size, sizeof(size), 1, f) == 1 && size < 0x10000000u;
+        if( !ok )
+            break;
+        name[name_length] = '\0';
+        data = malloc(size ? size : 1);
+        assert(data);
+        ok = size == 0 || fread(data, 1, size, f) == size;
+        if( !ok )
+        {
+            free(data);
+            break;
+        }
+        ts_list_add(list, id, name, data, size);
+    }
+    return ok;
+}
+
+int
+TorirsPack_ServerGatheredWrite(
+    const struct TorirsPack_Server* server,
+    const char* path)
+{
+    char temporary[1300];
+    FILE* f;
+    int ok;
+
+    assert(server);
+    assert(path);
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    f = fopen(temporary, "wb");
+    ok = f != NULL && fwrite(TS_GATHERED_MAGIC, 1, 8, f) == 8 &&
+         fwrite(&server->type_count, sizeof(server->type_count), 1, f) == 1;
+    for( int t = 0; ok && t < server->type_count; t++ )
+    {
+        const struct ts_type* type = &server->types[t];
+        uint32_t name = (uint32_t)strlen(type->layout->name);
+        int32_t records = type->records;
+
+        ok = fwrite(&name, sizeof(name), 1, f) == 1 &&
+             fwrite(type->layout->name, 1, name, f) == name &&
+             fwrite(&records, sizeof(records), 1, f) == 1;
+        if( !ok || !records )
+            continue;
+        ok = gathered_write_list(f, &type->bodies) && gathered_write_list(f, &type->bands) &&
+             fwrite(&type->has_default, sizeof(type->has_default), 1, f) == 1 &&
+             fwrite(&type->default_size, sizeof(type->default_size), 1, f) == 1 &&
+             (type->default_size == 0 ||
+              fwrite(type->default_section, 1, type->default_size, f) == type->default_size);
+    }
+    if( f && fclose(f) != 0 )
+        ok = 0;
+    remove(path);
+    if( ok && rename(temporary, path) != 0 )
+        ok = 0;
+    if( !ok )
+        remove(temporary);
+    return ok;
+}
+
+/* `path` (TorirsPack_ServerGatheredWrite's) into the types the gathering's
+ * first half marked (records, registers). 1, or 0 with nothing kept: the
+ * caller gathers. */
+static int
+gathered_read(
+    struct TorirsPack_Server* server,
+    const char* path)
+{
+    char magic[8];
+    int type_count = 0;
+    FILE* f = fopen(path, "rb");
+    int ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 &&
+             fread(&type_count, sizeof(type_count), 1, f) == 1 &&
+             type_count == server->type_count;
+
+    for( int t = 0; ok && t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+        uint32_t name_length = 0;
+        char name[256];
+        int32_t records = 0;
+
+        ok = fread(&name_length, sizeof(name_length), 1, f) == 1 && name_length < sizeof(name) &&
+             fread(name, 1, name_length, f) == name_length &&
+             fread(&records, sizeof(records), 1, f) == 1;
+        if( !ok )
+            break;
+        name[name_length] = '\0';
+        ok = strcmp(name, type->layout->name) == 0 && records == type->records;
+        if( !ok || !records )
+            continue;
+        ok = gathered_read_list(f, &type->bodies) && gathered_read_list(f, &type->bands) &&
+             fread(&type->has_default, sizeof(type->has_default), 1, f) == 1 &&
+             fread(&type->default_size, sizeof(type->default_size), 1, f) == 1 &&
+             type->default_size < 0x10000000u;
+        if( ok && type->default_size )
+        {
+            type->default_section = malloc(type->default_size);
+            assert(type->default_section);
+            ok = fread(type->default_section, 1, type->default_size, f) == type->default_size;
+        }
+    }
+    if( f )
+        fclose(f);
+    if( !ok )
+    {
+        for( int t = 0; t < server->type_count; t++ )
+        {
+            ts_list_free(&server->types[t].bodies);
+            ts_list_free(&server->types[t].bands);
+            free(server->types[t].default_section);
+            server->types[t].default_section = NULL;
+            server->types[t].default_size = 0;
+            server->types[t].has_default = 0;
+        }
+    }
+    return ok;
+}
+
+void
+TorirsPack_ServerGathered(
+    struct TorirsPack_Server* server,
+    const char* path)
+{
+    assert(server);
+    server->gathered_from = path;
+}
+
+int
+TorirsPack_ServerGatheredReused(const struct TorirsPack_Server* server)
+{
+    assert(server);
+    return server->gathered_reused;
+}
+
 int
 TorirsPack_ServerCollect(
     struct TorirsPack_Server* server,
@@ -776,6 +956,18 @@ TorirsPack_ServerCollect(
     if( !ok )
         return 0;
 
+    /* The previous build's gathering, when its inputs did not move: the
+     * bodies, bands and defaults it handed the sink, byte for byte. */
+    if( server->gathered_from )
+    {
+        if( gathered_read(server, server->gathered_from) )
+        {
+            server->gathered_reused = 1;
+            printf("Gathered records taken from %s\n", server->gathered_from);
+            return 1;
+        }
+        printf("torirspack: %s does not read back: gathering\n", server->gathered_from);
+    }
     memset(&sink, 0, sizeof(sink));
     sink.user = server;
     sink.body = sink_body;

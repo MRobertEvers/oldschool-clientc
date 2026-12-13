@@ -279,6 +279,29 @@ TorirsPack_ServerCollect(
     struct CP_Ctx* ctx);
 
 /**
+ * A following build (torirspack build --previous-*): the previous build's
+ * gathering, written by TorirsPack_ServerGatheredWrite, read back by
+ * TorirsPack_ServerCollect instead of gathering when it reads whole. The
+ * caller says so only when nothing the gathering read has moved
+ * (cachepack/cp_prevbuild.h). `path` is borrowed.
+ */
+void
+TorirsPack_ServerGathered(
+    struct TorirsPack_Server* server,
+    const char* path);
+
+/** 1 when TorirsPack_ServerCollect read the previous gathering back. */
+int
+TorirsPack_ServerGatheredReused(const struct TorirsPack_Server* server);
+
+/** What TorirsPack_ServerCollect gathered (every type's bodies, bands and
+ *  default), for the next build. 1, or 0 on an I/O failure. */
+int
+TorirsPack_ServerGatheredWrite(
+    const struct TorirsPack_Server* server,
+    const char* path);
+
+/**
  * Write the server output into the empty directory `out_dir` through
  * RSCache_PackBuild, stamped with `stamp`. Every gathered record is checked
  * against the layout: its name must be a record of its type that the output

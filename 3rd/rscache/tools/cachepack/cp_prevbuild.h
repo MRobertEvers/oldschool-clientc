@@ -25,12 +25,17 @@
  * read before the first index: the layout, the names, the statements), one
  * set per index (every read during that index that no group owns), and per
  * asset group the reads under its own path (`<asset dir>/<file>.*`, `/...`).
- * A group is reused when the session, every earlier index, its own index's
- * other reads and its own reads are all the same.
+ * A group is reused when the session, its own index's other reads and its
+ * own reads are all the same, and, for an index that read the stand-in
+ * cache (the scripts compile against the configs put there), every earlier
+ * index too.
  */
 
+#include <dirent.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <sys/stat.h>
 
 struct CP_Ctx;
 
@@ -85,6 +90,25 @@ cp_track_resume(void);
  *  and the previous build's (a staged output, an exact-empty stand-in). */
 void
 cp_track_ignore(const char* prefix);
+
+/**
+ * A path at or under `prefix` (a previous build's published pair) is never
+ * opened to be written: the wrappers abort the build if it is. A following
+ * build hard-links the previous pair's unchanged files into its own, so a
+ * write through one of them would change a pair that is already published.
+ */
+void
+cp_track_protect(const char* prefix);
+
+/** The wrappers' check: aborts when `path` is protected (above). */
+void
+cp_track_check_write(const char* path);
+
+/** The exact build's stand-in cache (CP_Ctx.rev_empty_base): an index that
+ *  reads it depends on what the earlier indexes put there, and is reused only
+ *  when they all are. */
+void
+cp_track_stand_in(const char* prefix);
 
 /** 1 when `path` is at or under an ignored prefix. */
 int
@@ -240,11 +264,58 @@ cp_prevbuild_group_built(
     const int* file_ids,
     int file_count);
 
+/** After cp_prevbuild_session_end: 1 when every read the previous build
+ *  recorded (the session, each index's, each group's) is the same, so its
+ *  whole client output is what this build would write. */
+int
+cp_prevbuild_all_same(struct CP_PrevBuild* pb);
+
+/** This build reused the previous client output whole: its units are the
+ *  previous build's, carried over unchanged. */
+void
+cp_prevbuild_carry_all(struct CP_PrevBuild* pb);
+
+/** A unit outside the client's indexes (`table` < 0: the server's gathering
+ *  is -2): 1 when the session and the previous build's reads of it are the
+ *  same. */
+int
+cp_prevbuild_unit_same(
+    struct CP_PrevBuild* pb,
+    int32_t table);
+
+/** The unit was built: `reads` are what it read. */
+void
+cp_prevbuild_unit_keep(
+    struct CP_PrevBuild* pb,
+    int32_t table,
+    const struct CP_ReadSet* reads);
+
+/** The unit was taken from the previous build: its reads carry over. */
+void
+cp_prevbuild_unit_carry(
+    struct CP_PrevBuild* pb,
+    int32_t table);
+
 /** Write this build's units to `path` (NULL: not kept). 1, or 0 on an I/O
  *  failure. Frees everything either way. */
 int
 cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path);
+
+/* The compile-time hooks (cp_track_hook.h), defined whether or not a build
+ * force-includes it. */
+FILE*
+cp_hook_fopen(
+    const char* path,
+    const char* mode);
+
+DIR*
+cp_hook_opendir(const char* path);
+
+int
+cp_hook_stat(
+    const char* path,
+    struct stat* info);
 
 #endif
