@@ -16,6 +16,9 @@ MAPED_CLIENT_SRCS += editor/editor_view.c
 # hold a link) and the collision layers' rasters and tile inspector, both
 # App-free so test-editor-view-state drives them alone.
 MAPED_CLIENT_SRCS += editor/editor_view_state.c editor/editor_collision_view.c
+# What the World view draws of the collision layers (fills, edges, dots in
+# tile-corner coordinates), App-free for the same reason.
+MAPED_CLIENT_SRCS += editor/editor_collision_draw.c
 # Its App glue (EditorView_App*): a unit of the App layer, so the core above
 # names no App (tools/appc_map.py check).
 MAPED_CLIENT_SRCS += app/app_editor_view.c
@@ -74,7 +77,9 @@ test-editor: test-editor-views-web
 # field, the level and roof masks, the link's one writer and its throttle
 # (a stub relay), a raster against direct collision_map queries over walls,
 # locs, floor and projectile blockers stamped with collision_map.c, and the
-# tile inspector on a wall, a tree and a bridge column. No content, no
+# tile inspector on a wall, a tree and a bridge column; then the drawing
+# geometry (one line per edge, runs meet only at corners, one fill per
+# tile, fills and runs only on one plane). No content, no
 # cache: runs on Windows. Asserts on whatever OPT says.
 .PHONY: test-editor-view-state
 test-editor-view-state:
@@ -83,5 +88,8 @@ test-editor-view-state:
 		editor/test/editor_view_state_test.c editor/editor_view_state.c editor/editor_collision_view.c \
 		world/map/collision_map.c features/features.c -lm
 	./$(OBJ_DIR)/editor_view_state_test
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_collision_draw_test \
+		editor/test/editor_collision_draw_test.c editor/editor_collision_draw.c -lm
+	./$(OBJ_DIR)/editor_collision_draw_test
 
 EDITOR_TREE_TESTS += test-editor-view-state

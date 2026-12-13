@@ -128,10 +128,13 @@ EditorColl_LayerAbout(enum EditorCollLayer layer)
 uint32_t
 EditorColl_LayerColor(enum EditorCollLayer layer)
 {
-    /* Walk in warm colours, projectile in cool, sight violet, settings
-     * yellow: two layers on one tile still read apart. */
+    /* Walk warm (red-orange walls and locs, amber floor), projectile blue,
+     * sight violet, settings green: Okabe-Ito hues, softened so a fill at a
+     * quarter opacity tints the ground rather than hiding it, and apart for
+     * the common colour-blindnesses. The World view's fills and lines, the
+     * minimap and the legend all read this table. */
     static const uint32_t k_colors[EDITOR_COLL_LAYER_COUNT] = {
-        0xFF3030, 0xFF8C00, 0xC81E64, 0x30A0FF, 0x00D0D0, 0xB060FF, 0xFFE040,
+        0xF2704A, 0xE8643C, 0xE6A23C, 0x4C9AF0, 0x3C8CE6, 0xA87CE8, 0x40B090,
     };
     assert(layer >= 0 && layer < EDITOR_COLL_LAYER_COUNT);
     return k_colors[layer];
