@@ -550,7 +550,13 @@ Editor_PanelTick(
         Editor_UiPublishView(panel->ui);
         return;
     }
-    panel->ui->shift_held = app->world_views.split.physical_input.key_held[TORIRSK_SHIFT] != 0;
+    /* The split's physical keys only while a split is attached: they are fed
+     * by the split alone (app_render.c), and read without one they said
+     * Shift was up and overwrote the hotkey frame's own answer
+     * (app_editor_hotkeys.c) before this tick's events drained -- a
+     * Shift+middle-drag over the Preview orbited instead of panning. */
+    if( app->world_views.split.attached )
+        panel->ui->shift_held = app->world_views.split.physical_input.key_held[TORIRSK_SHIFT] != 0;
     /* A viewer that pressed "Open panels" shares the frame's one activation
      * between its thin toolbar and the panels: the toolbar is offered it
      * first, and what it does not claim goes back for the registry. */

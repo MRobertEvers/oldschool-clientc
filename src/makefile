@@ -2942,6 +2942,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-cache-mounts
 	$(MAKE) test-entity-info-scratch
 	$(MAKE) test-editor-ghost
+	$(MAKE) test-editor-pointer
 	$(MAKE) test-editor
 	$(MAKE) test-world-camera
 	$(MAKE) test-uitree-if-store
@@ -3018,6 +3019,16 @@ test-world-camera: $(OBJ_DIR)
 # old door comes back on top of the new one. The camera shares one zoom between
 # the player's orbit and the fit that frames a new model, and resetting the
 # wrong one makes the well either unturnable or unframed.
+# The editor's one pointer convention (editor/editor_pointer.h): a mouse
+# wheel is never read as a trackpad's scroll, a model is never turned over its
+# own top, and a middle press that turned the view is never half of a double
+# middle-click. Pure functions and the Preview camera; no tree, no cache.
+.PHONY: test-editor-pointer
+test-editor-pointer: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_pointer_test$(PLATFORM_EXE_SUFFIX) \
+		editor/test/editor_pointer_test.c editor/editor_preview_camera.c $(LDFLAGS) $(MAPED_TEST_LDFLAGS) -lm
+	./$(OBJ_DIR)/editor_pointer_test$(PLATFORM_EXE_SUFFIX)
+
 .PHONY: test-editor-ghost
 test-editor-ghost: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
