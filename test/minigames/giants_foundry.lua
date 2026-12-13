@@ -218,6 +218,86 @@ return {
         end
         t.check("slow_cool.steps", ok, "temps " .. table.concat(temps, ",") .. " steps " .. table.concat(steps, ","))
 
+        -- The wrong tool (4754 [581], [594], [620]): the grindstone on the hammer's section is a mistake: -5 and
+        -- glassblowing a work, the grindstone's +15 still made, no progress. Taken to 0 (4754 [714..716]): the
+        -- run goes on to its next work tick, then the red line, the animation stopped, the run over.
+        t.cheat("::setvar varbit_giants_foundry_preform_temperature 500", false)
+        t.cheat("::setvar varbit_giants_foundry_preform_quality 12", false)
+        t.ticks(1)
+        local serial0 = last_serial(t)
+        press(t, "giants_foundry_grindstone", 1)
+        local wq, zero_at, line_at, tick = {}, nil, nil, 0
+        for _ = 1, 20 do
+            t.ticks(1)
+            tick = tick + 1
+            local q = sv(t, "varbit_giants_foundry_preform_quality")
+            if wq[#wq] ~= q then wq[#wq + 1] = q end
+            if q == 0 and not zero_at then zero_at = tick end
+            if not line_at and saw(messages_since(t, serial0), "This sword is too damaged to keep working. You should give it to Kovac and try again.") then line_at = tick end
+            if line_at then break end
+        end
+        local wt = sv(t, "varbit_giants_foundry_preform_temperature")
+        t.check("wrong_tool.cost", wq[1] == 12 and wq[2] == 7 and wq[3] == 2 and wq[4] == 0 and wt > 500
+            and sv(t, "varbit_giants_foundry_preform_completion") == 0,
+            "qualities " .. table.concat(wq, ",") .. " temp " .. wt .. " done " .. sv(t, "varbit_giants_foundry_preform_completion"))
+        t.check("ruin.line", zero_at ~= nil and line_at ~= nil and line_at - zero_at == 2,
+            "quality 0 at +" .. tostring(zero_at) .. ", the line at +" .. tostring(line_at) .. " (4754: two ticks, the next work)")
+        t.ticks(4)
+        t.check("ruin.stopped", sv(t, "varbit_giants_foundry_preform_temperature") <= wt,
+            "temp " .. wt .. " -> " .. sv(t, "varbit_giants_foundry_preform_temperature") .. " (no more works)")
+        t.cheat("::setvar varbit_giants_foundry_preform_quality " .. (start_q - 5), false)
+
+        -- Cooled to 0 (4754 [655..660]): the step that reaches 0 is taken, then the box; the op at 0 is the box at once.
+        t.cheat("::setvar varbit_giants_foundry_preform_temperature 60", false)
+        t.ticks(1)
+        press(t, "giants_foundry_waterfall", 2)
+        for _ = 1, 8 do
+            if t.chat.kind() == "mesbox" then break end
+            t.ticks(1)
+        end
+        local _, cold_text = t.chat.text()
+        t.check("waterfall.cold_enough", sv(t, "varbit_giants_foundry_preform_temperature") == 0
+            and string.find(tostring(cold_text), "The preform is already cold enough", 1, true) ~= nil,
+            "temp " .. sv(t, "varbit_giants_foundry_preform_temperature") .. " text " .. tostring(cold_text))
+        t.chat.drain()
+        press(t, "giants_foundry_waterfall", 1)
+        for _ = 1, 4 do
+            if t.chat.kind() == "mesbox" then break end
+            t.ticks(1)
+        end
+        local _, cold2 = t.chat.text()
+        t.check("waterfall.cold_op", string.find(tostring(cold2), "The preform is already cold enough", 1, true) ~= nil, "text " .. tostring(cold2))
+        t.chat.drain()
+        t.cheat("::setvar varbit_giants_foundry_preform_temperature 700", false)
+        t.ticks(1)
+
+        -- Out with the preform in hand (4754 [553..558]): stored on the landing, the line; back in ([566]) the
+        -- red line; the storage gives it back on L+2 ([577]) with its heat kept.
+        serial0 = last_serial(t)
+        t.exec("exit.preform", t.player.click_loc, "giants_foundry_exit", 1)
+        t.ticks(8)
+        local xl = messages_since(t, serial0)
+        t.check("exit.stored", sv(t, "varbit_giants_foundry_preform_stored") == 1 and sv(t, "varp_torirs_sg_cooling") == 0
+            and saw(xl, "You place the preform in the handy storage area. It should stay nice and warm there."),
+            "stored " .. sv(t, "varbit_giants_foundry_preform_stored") .. " cooling " .. sv(t, "varp_torirs_sg_cooling") .. "; " .. table.concat(xl, " | "))
+        local kept = sv(t, "varbit_giants_foundry_preform_temperature")
+        t.ticks(4)
+        t.check("exit.kept_warm", sv(t, "varbit_giants_foundry_preform_temperature") == kept,
+            "temp " .. kept .. " -> " .. sv(t, "varbit_giants_foundry_preform_temperature") .. " in the storage")
+        serial0 = last_serial(t)
+        t.exec("enter.stored", t.player.click_loc, "giants_foundry_entrance", 1)
+        t.ticks(8)
+        xl = messages_since(t, serial0)
+        t.check("enter.stored.line", saw(xl, "You notice your current commission is being kept warm in the preform storage."), table.concat(xl, " | "))
+        serial0 = last_serial(t)
+        t.exec("storage.take", t.player.click_loc, "giants_foundry_preform_storage", 1)
+        t.ticks(3)
+        xl = messages_since(t, serial0)
+        t.check("storage.take", sv(t, "varbit_giants_foundry_preform_stored") == 0 and sv(t, "varp_torirs_sg_cooling") == 1
+            and saw(xl, "You take the preform from the handy storage area. It will start to get cold now.")
+            and sv(t, "varbit_giants_foundry_preform_temperature") >= kept - 1,
+            "stored " .. sv(t, "varbit_giants_foundry_preform_stored") .. " temp " .. kept .. " -> " .. sv(t, "varbit_giants_foundry_preform_temperature") .. "; " .. table.concat(xl, " | "))
+
         -- Refine: work each section with its tool, heating at the lava or cooling at the waterfall (op 2, fast)
         -- when the heat nears the tool's band edge; click the tool again when a sweet spot opens.
         local mode, cur_tool = "none", 0

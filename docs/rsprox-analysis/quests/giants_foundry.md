@@ -8,6 +8,10 @@ The minigame Kovac runs after Sleeping Giants (`varbit_sleeping_giants` 30). The
 - **Index 4753** (rev 243.1, 2026-12-13): three swords end to end, the reward shop opened three times, a
   crucible fill by item use, the bucket pile and the waterfall. Transcribed default, `--bas` and `--raw`.
   The master index was spliced from 4677 (`tools/rsprox/splice_master_index.py`), with the 1.0.6 classpath.
+- **Index 4754** (rev 243, 2026-12-13, the owner's "fuckups" session): two swords, the second ruined on
+  purpose. It covers the wrong tool, a quality-0 hand-in, cooling to 0, the full fast tables both ways, leaving and
+  re-entering with a preform, and a take from the storage. Transcribed default and `--bas`. It needed the
+  1.0.6 classpath and 4753's master index spliced in (the original is kept as `idx4754.rev243mi.bin`).
 - **Recording 96** (rev 227, Leagues V, numeric ids): 26 swords, mould purchases, item purchases, the
   overflow box, and the "no commission" and "no mould" lines.
 - **The wiki** (Giants'_Foundry oldid 15421997; Transcript:Kovac oldid 15162322): only what no
@@ -19,7 +23,7 @@ The minigame Kovac runs after Sleeping Giants (`varbit_sleeping_giants` 30). The
   the hand-in, the timer, the reward, the sections and sweet spots, the shop, the moulds and the metals.
 - `sg_commission.rs2`, `sg_refine.rs2`, `sg_repairs.rs2`, `sleepinggiants.rs2`: the quest's own code,
   extended so that every rule the quest pinned takes its minigame form after stage 30.
-- **Test:** `test/minigames/giants_foundry.lua` (scriptrun, 57/57). `test/quests/sleepinggiants.lua`
+- **Test:** `test/minigames/giants_foundry.lua` (scriptrun, 70/70). `test/quests/sleepinggiants.lua`
   still reads 134/136 on scriptrun; the two failures are the driver's `unsupported` op-visibility reads.
 
 ## Action inventory (4753, `rsprox_actions.py`)
@@ -134,6 +138,11 @@ foundry's types are the two Kovac shells, both scripted. The rest are world npcs
 | finish | "@mes_hl_gre@You have successfully finished the sword. You should give it to Kovac for a reward.</col>", `giants_foundry_finish_sword`, `blade4_5` (4753 3/3, 96 26/26) | same (the quest keeps the player's line) | matched |
 | lava at the top | the step to 1000 taken, then "The preform is already hot enough. You'll gain nothing from heating it further." in a box, the run ends ([761..762]) | `~sg_hot_enough` (was an invented one-line `mes`) | fixed; test row `lava.hot_enough` |
 | slow heat / cool | −7, −8, −9, −11 on successive ticks, the preform's own −1 a separate write ([777..780]) | was the fast table × 7/27; now `gf_slow_step` | fixed; test row `slow_cool.steps` |
+| fast heat / cool, the whole table | 4754 quench 960 → 0 ([639..655]): 27, 30, 33, 37, 41, 45, 49, 53, 57, 62, 67, 72, 77, 83, 89, 95, then the clamp; dunk 0 → 1000 ([672..688]) the same steps up | `sg_fast_step`, unchanged | matched (16/16 both ways) |
+| the box's tick | the loop animation once more with the box (4753 [762]; 4754 [656], [689], [694]: 4/4) | the box with no animation | fixed |
+| cooled to 0 | the step to 0 taken ([655]); the next tick the animation and "The preform is already cold enough. You'll gain nothing from cooling it further."; an op at 0 is the box on the op's tick, no animation ([660]) | the run ended silently | fixed; test rows `waterfall.cold_enough`, `waterfall.cold_op` |
+| the wrong tool | grindstone on a hammer section ([581]), wheel ([594]), grindstone again ([620]): −5 and `glassblowing` per work, the tool's heat change (+15 / −17) still made, no progress, no line, the run goes on | `gf_mistake` | matched; test row `wrong_tool.cost` |
+| ruined (quality 0) | the mistake that reaches 0 ([714]) says nothing; the loop animation on [715]; on the next work tick ([716]) "@mes_hl_red@This sword is too damaged to keep working. You should give it to Kovac and try again.</col>" and `[sequence] -1`, and the run is over | was the line in `<col=ff0000>` on the 0 tick itself | fixed; test rows `ruin.line` (two ticks after), `ruin.stopped` |
 | buckets | "You take an empty bucket." with `human_pickupfloor` (10) and `pick2` ([1870]); "You fill the bucket from the waterfall." with `human_pickuptable_walkmerge` and `tap_fill` ([1885]) | the quest's invented lines replaced | fixed |
 
 ## Hand-in (Kovac op3)
@@ -150,6 +159,20 @@ foundry's types are the two Kovac shells, both scripted. The rest are world npcs
 | on the box's continue: "Total swords made in the Giants Foundry: N", then "Receive another commission?" Yes./No. | same | matched |
 | `bank_add_lastslot`, `tracking_coins_gained` | engine bank bookkeeping, not sent by ours | named, not foundry content |
 | Kovac turns on page+1 ([949]) | `~gf_kovac_turn` | fixed |
+| ruined (4754 [723..734]): "Sword no good. Give it here."; on its continue 60 coins, the five varbits (quality already 0), the summary "at quality: 0 ... 30 Smithing XP and 60 coins.", no points, no jingle; "Total swords made..." on the box's continue | same (was the wiki's, UNVERIFIED) | matched |
+
+## Leaving with a preform, and the storage (4754)
+
+| R | ours | verdict |
+|---|---|---|
+| exit op [553], face [554] (O); O+1 busy, `if_closesub 161:8 giants_foundry_hud`, then the fade | the exit kept the preform in the hands | fixed: `~sg_hud_close` before `~sg_fade_out` |
+| O+3 the teleport to 3361,3148 | same | matched |
+| O+4: `giants_foundry_preform_stored` = 1, "@mes_hl_gre@You place the preform in the handy storage area. It should stay nice and warm there.", the fade back, the worn slot emptied (`human_ready` stance), the combat tab with no title, then the fade's overlay closed at once (a plain exit closes it at O+6, 4752 [870]) | same packets on the same ticks (wire log, run_x 232..235) | fixed |
+| the heat kept while stored (984 → 982 after the take) | the cooling timer cleared on the store | matched; test row `exit.kept_warm` |
+| entrance: face O [562], fade O+1, teleport O+3; at O+4 "@mes_hl_red@You notice your current commission is being kept warm in the preform storage." ahead of the fade back; overlay closed O+6 | the line only at login, uncoloured | fixed: `~sg_stored_line` on the arrival tick; the login keeps it (the wiki's, UNVERIFIED there) |
+| storage op: face L+1, the answer L+2, every time (4752 [1382], [2194], [2223]; 4754 [577]: 4/4) | answered on the face tick | fixed: `p_arrivedelay` |
+| the take ([577]): stored = 0, "You take the preform from the handy storage area. It will start to get cold now.", `human_furnace`, the preform worn (`human_elder_maul_*` stance), the combat tab titled "Preform", `if_opensub 161:8 giants_foundry_hud` | same order | matched; test row `storage.take` |
+| Ice gloves on a lift ([75], [549]): "Your Ice gloves cool the preform as you reach for it." | same | matched (was from 96) |
 
 ## Shop (Kovac op5)
 
@@ -188,19 +211,15 @@ foundry's types are the two Kovac shells, both scripted. The rest are world npcs
 
 - **Talk-to after the quest and the hand-in refusals.** No recording; the lines are Transcript:Kovac's
   (UNVERIFIED). A recording that talks to Kovac after the quest would settle them.
-- **A ruined sword** (quality 0): the wiki's 30 XP / 60 coins; no recording.
-- **Leaving the foundry holding a preform.** No recording does it; our exit leaves the preform in the
-  hands, as before. A store-on-exit rule was tried and taken out: it was invented, and the quest test
-  leaves while holding it.
-- **Cooling to 0 at the waterfall**: we stop silently; no recording reaches 0.
-- **Slow steps past the fourth**: 13 at the fifth is from 96. Past that, the table continues the fast
-  table's growth (UNVERIFIED).
-- **The wrong tool for the section**: treated like an out-of-band mistake. The recorder never used one
-  (200/200).
+- **Slow steps past the fifth**: 7, 8, 9, 11, 13 are recorded (4753, 96); 4754's slow runs were two steps
+  long. Past the fifth the table continues the fast table's growth (UNVERIFIED). A Heat-preform or
+  Cool-preform held for six or more ticks would settle it.
 - **Double ammo mould without Dwarf Cannon**: our refusal line is invented. The entry's own text states
-  the requirement.
+  the requirement. 4754 bought no mould. A purchase attempt by an account without Dwarf Cannon would settle it.
 - **Bars beyond the crucible's room by the menu**: the count is capped at the room (UNVERIFIED). 96's
-  overflow box covers the by-use path.
+  overflow box covers the by-use path. 4754 filled 14 + 14 by the menu ([532], [537]) and never went
+  past the room. A menu pick with more bars than the crucible has room for would settle it.
+- **The stored-preform line at login**: the wiki's; 4754 records it only on entering the foundry.
 - **Generic gaps the audit met** (DEFECTS.tsv):
   - `SERVER-JINGLE-WITHOUT-SILENCE`
   - `CONTENT-COMBAT-TAB-TEXT-NOT-SENT`
