@@ -322,6 +322,7 @@ Js5ServerCacheOpen(const char* cache_dir)
 static int
 js5_server_rebuild(
     struct Js5ServerCache* cache,
+    const char* directory,
     const struct Js5ServerCacheStamp* stamp)
 {
     struct Js5ServerCache probe;
@@ -334,9 +335,11 @@ js5_server_rebuild(
      * failure, which is what makes it retry.
      */
     memset(&probe, 0, sizeof(probe));
-    snprintf(probe.directory, sizeof(probe.directory), "%s", cache->directory);
-    probe.disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(cache->directory);
-    if( !probe.disk || !js5_server_build_master(&probe, cache->directory) )
+    if( snprintf(probe.directory, sizeof(probe.directory), "%s", directory) >=
+        (int)sizeof(probe.directory) )
+        return -1;
+    probe.disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(directory);
+    if( !probe.disk || !js5_server_build_master(&probe, directory) )
     {
         RSCache_Dat2DiskFree(probe.disk);
         ToriMem_Free(ToriMem_ServerNet(), probe.master);
@@ -345,7 +348,7 @@ js5_server_rebuild(
                 stderr,
                 "js5_server: %s changed but does not re-validate yet "
                 "(a repack in progress?) — serving the previous contents\n",
-                cache->directory);
+                directory);
         return -1;
     }
 
@@ -366,6 +369,7 @@ js5_server_rebuild(
         cache->reference_present, probe.reference_present, sizeof(cache->reference_present));
     cache->stamp = *stamp;
     cache->refresh_failures = 0u;
+    memcpy(cache->directory, probe.directory, sizeof(cache->directory));
 
     /*
      * Sessions mid-download are not told. They cannot be: JS5 has no message
@@ -375,7 +379,7 @@ js5_server_rebuild(
      */
     fprintf(
         stderr,
-        "js5_server: %s changed on disk — reloaded, master=%zu bytes\n",
+        "js5_server: %s (re)read — serving it, master=%zu bytes\n",
         cache->directory,
         cache->master_size);
     return 1;
@@ -392,7 +396,7 @@ Js5ServerCacheRefreshIfStale(struct Js5ServerCache* cache)
     stamp = js5_server_stamp(cache->directory);
     if( js5_server_stamp_equal(&stamp, &cache->stamp) )
         return 0;
-    return js5_server_rebuild(cache, &stamp);
+    return js5_server_rebuild(cache, cache->directory, &stamp);
 }
 
 void
@@ -411,7 +415,20 @@ Js5ServerCacheReload(struct Js5ServerCache* cache)
 
     assert(cache);
     stamp = js5_server_stamp(cache->directory);
-    return js5_server_rebuild(cache, &stamp);
+    return js5_server_rebuild(cache, cache->directory, &stamp);
+}
+
+int
+Js5ServerCacheReloadFrom(
+    struct Js5ServerCache* cache,
+    const char* cache_dir)
+{
+    struct Js5ServerCacheStamp stamp;
+
+    assert(cache);
+    assert(cache_dir);
+    stamp = js5_server_stamp(cache_dir);
+    return js5_server_rebuild(cache, cache_dir, &stamp);
 }
 
 void

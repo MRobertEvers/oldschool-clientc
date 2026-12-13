@@ -818,7 +818,7 @@ test_control_link(
     have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_HELLO, in, (int)sizeof(in));
     n = find_frame(in, have, TORIRSSERVER_CTL_FACT_HELLO, 0, &payload);
     check(n >= 8 && get_u32(payload) == TORIRSSERVER_CTL_VERSION && get_u32(payload + 4) == 1,
-          "CTL_FACT_HELLO: version 1, accepted (loopback, no gate)");
+          "CTL_FACT_HELLO: the editor's version (2), accepted (loopback, no gate)");
 
     have = 0;
     check(send_frame(client, TORIRSSERVER_CTL_STATUS, NULL), "CTL_STATUS sent");
@@ -842,6 +842,9 @@ test_control_link(
     frame_u32(&f, (uint32_t)(player->x >> 6));
     frame_u32(&f, (uint32_t)(player->z >> 6));
     frame_u32(&f, 0);
+    /* Version 2's pair folders: none named, the world's own. */
+    frame_str(&f, "");
+    frame_str(&f, "");
     check(send_frame(client, TORIRSSERVER_CTL_RELOAD, &f), "CTL_RELOAD of the player's square sent");
     ToriRSServer_CaptureReset(&g_capture);
     ToriRSServer_CaptureBegin(srv, &g_capture);
@@ -903,6 +906,60 @@ test_control_link(
         tick(srv, player);
     check(ToriRSServer_ControlCount() == 0, "the link closes on BYE");
     sock_close(client);
+
+    /* The control versions: an editor of version 1 is answered as one (its
+     * RELOAD has no pair folders), a version-2 RELOAD that names a pair is
+     * refused by a world on script packs (it would reload some other build),
+     * and a version this server does not speak is refused at HELLO. */
+    for( uint32_t version = 1; version <= 3; version++ )
+    {
+        client = server = -1;
+        check(loopback_pair(&client, &server), "versions: a connection");
+        send(client, (const char*)&selector, 1, 0);
+        memset(&f, 0, sizeof(f));
+        frame_u32(&f, version);
+        frame_str(&f, "");
+        send_frame(client, TORIRSSERVER_CTL_HELLO, &f);
+        check(open_through_select(server, 0), "versions: adopted by the select");
+        have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_HELLO, in, (int)sizeof(in));
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_HELLO, 0, &payload);
+        if( version == 3 )
+        {
+            check(n >= 8 && get_u32(payload + 4) == 0 && get_u32(payload) == TORIRSSERVER_CTL_VERSION,
+                  "versions: a version-3 HELLO is refused, the answer naming version 2");
+        }
+        else
+        {
+            check(n >= 8 && get_u32(payload + 4) == 1 && get_u32(payload) == version,
+                  version == 1 ? "versions: a version-1 HELLO is accepted and answered as version 1"
+                               : "versions: a version-2 HELLO is accepted and answered as version 2");
+            memset(&f, 0, sizeof(f));
+            frame_str(&f, "");
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            if( version == 2 )
+            {
+                frame_str(&f, "/nowhere/pair/7/server");
+                frame_str(&f, "/nowhere/pair/7/client");
+            }
+            send_frame(client, TORIRSSERVER_CTL_RELOAD, &f);
+            have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_RELOAD_DONE, in, (int)sizeof(in));
+            n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 0, &payload);
+            if( version == 1 )
+                check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_OK,
+                      "versions: a version-1 RELOAD (no pair folders) is read whole and applied");
+            else
+                check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED &&
+                          lines_contain(in, have, "did not boot from a server cache"),
+                      "versions: a named pair on a script-pack world is FAILED, saying why");
+            send_frame(client, TORIRSSERVER_CTL_BYE, NULL);
+        }
+        for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
+            tick(srv, player);
+        check(ToriRSServer_ControlCount() == 0, "versions: the link closed");
+        sock_close(client);
+    }
 
     /* Behind the gate: a bad ticket is refused, so is a good one for a login
      * that is not staff, and a staff login's is accepted. Staff is the

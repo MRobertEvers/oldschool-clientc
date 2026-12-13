@@ -138,6 +138,21 @@ do_reload(
             assert(dir);
             snprintf(request->script_dir, sizeof(request->script_dir), "%s", dir);
         }
+        /* Control version 2's folders: the pair to switch to. */
+        else if( strcmp(word, "server") == 0 )
+        {
+            char* dir = strtok_r(NULL, " \t", &save);
+
+            assert(dir);
+            snprintf(request->server_cache_dir, sizeof(request->server_cache_dir), "%s", dir);
+        }
+        else if( strcmp(word, "client") == 0 )
+        {
+            char* dir = strtok_r(NULL, " \t", &save);
+
+            assert(dir);
+            snprintf(request->client_cache_dir, sizeof(request->client_cache_dir), "%s", dir);
+        }
         else if( strcmp(word, "group") == 0 )
         {
             char* index = strtok_r(NULL, " \t", &save);

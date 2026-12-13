@@ -366,6 +366,10 @@ struct ServCacheReloadPlan
     int scripts_differ;
     struct ToriRSServerSpawnsStaged* spawns;
     int client_changed;
+    /** The rebuilt pair's client cache is another folder than the running
+     *  one's: the world's handle and the JS5 store move to it even when its
+     *  master index is the same, so nothing holds the old folder open. */
+    int client_moved;
     struct ClientDiff client;
 };
 
@@ -416,10 +420,11 @@ static int
 reload_prepare(
     struct ToriRSServer* srv,
     struct ToriRSServerCache* running,
+    const char* dir,
+    const char* client_dir,
     struct ServCacheReloadPlan* plan,
     struct ToriRSServerReloadResult* result)
 {
-    const char* dir = ToriRSServer_ServCacheEnv();
     struct ToriRSServerCache* cache;
     char why[TORIRSSERVER_RELOAD_LINE_MAX];
     int restart = 0;
@@ -432,12 +437,12 @@ reload_prepare(
         refuse(result, "the server cache %s does not open (see the server log)", dir);
         return 0;
     }
-    if( !ToriRSServer_ServCacheStampCheck(cache, running->client_dir, "RELOAD REFUSED") )
+    if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
     {
         refuse(result,
                "the server cache %s is not the client cache %s's pair (stamp; see the server "
                "log): rebuild both with one `torirspack build`",
-               dir, running->client_dir);
+               dir, client_dir);
         return 0;
     }
     {
@@ -554,7 +559,8 @@ reload_prepare(
     /* The client half: the world's handle and the JS5 store are the booted
      * pair's until this reload swaps them. */
     plan->client_changed = cache->stamp.master_crc != running->stamp.master_crc;
-    if( plan->client_changed )
+    plan->client_moved = strcmp(cache->client_dir, running->client_dir) != 0;
+    if( plan->client_changed || plan->client_moved )
     {
         if( !ToriRSServer_ServCacheOpenClient(cache) )
         {
@@ -616,7 +622,10 @@ reload_apply(
     char why[TORIRSSERVER_RELOAD_LINE_MAX];
     int failed = 0;
 
-    if( plan->client_changed && !ToriRSServer_SessionJs5Reload() )
+    /* The JS5 store first, at this tick boundary: the CACHE_INVALIDATE below
+     * goes to clients that, asking again, are served the new folder. */
+    if( (plan->client_moved && !ToriRSServer_SessionJs5Switch(plan->cache->client_dir)) ||
+        (!plan->client_moved && plan->client_changed && !ToriRSServer_SessionJs5Reload()) )
     {
         refuse(result, "the JS5 store does not re-validate on the rebuilt client cache %s",
                plan->cache->client_dir);
@@ -664,7 +673,17 @@ reload_apply(
     else
         ToriRSServer_ReloadLine(result, "spawns: the mapspawns index is unchanged");
 
-    if( plan->client_changed )
+    if( plan->client_moved && !plan->client_changed )
+    {
+        /* The same client cache in a new folder: the world's handle moves to
+         * it (the old one closes), nobody is owed an invalidation. */
+        ToriRSServer_CacheAdopt(srv, ToriRSServer_ServCacheTakeClient(plan->cache),
+                                plan->cache->client_dir);
+        ToriRSServer_WorldSetCacheDir(plan->cache->client_dir);
+        ToriRSServer_ReloadLine(result, "client cache: unchanged (master index %08x), now served from %s",
+                                (unsigned)plan->cache->stamp.master_crc, plan->cache->client_dir);
+    }
+    else if( plan->client_changed )
     {
         struct RSCache_Dat2Disk* old_disk = srv->cache;
         int* xs = NULL;
@@ -677,6 +696,8 @@ reload_apply(
                                            &xs, &zs);
         ToriRSServer_CacheAdopt(srv, ToriRSServer_ServCacheTakeClient(plan->cache),
                                 plan->cache->client_dir);
+        if( plan->client_moved )
+            ToriRSServer_WorldSetCacheDir(plan->cache->client_dir);
         if( square_count > 0 )
             result->squares_reloaded = ToriRSServer_WorldReloadSquaresHeld(srv, xs, zs, square_count);
         ToriMem_Free(ToriMem_ServerWorld(), xs);
@@ -724,7 +745,8 @@ ToriRSServer_ServCacheReload(
     struct ToriRSServerReloadResult* result)
 {
     struct ToriRSServerCache* running = ToriRSServer_ServCacheRunning();
-    const char* dir = ToriRSServer_ServCacheEnv();
+    const char* dir;
+    const char* client_dir;
     struct ServCacheReloadPlan plan;
     int wait_ms = reload_lock_wait_ms();
     int timed_out = 0;
@@ -734,7 +756,6 @@ ToriRSServer_ServCacheReload(
     assert(srv);
     assert(request);
     assert(result);
-    assert(dir);
     memset(&plan, 0, sizeof(plan));
     result->status = TORIRSSERVER_RELOAD_OK;
     if( !running )
@@ -743,13 +764,35 @@ ToriRSServer_ServCacheReload(
                TORIRSSERVER_SERVCACHE_ENV);
         return;
     }
-    ToriRSServer_ReloadLine(result, "server cache: re-reading %s and %s whole%s", dir,
-                            running->client_dir,
-                            request->script_dir[0] || request->group_count ||
-                                    request->square_count || request->spawn_count
-                                ? " (the request's rows are not read: the rebuilt pair is the "
-                                  "unit)"
-                                : "");
+    /* A pair is one build: half of one named and the other half left to be
+     * the running one's is two builds. */
+    if( !request->server_cache_dir[0] != !request->client_cache_dir[0] )
+    {
+        refuse(result, "the reload names %s%s but not its %s: a pair is switched whole",
+               request->server_cache_dir[0] ? "the server cache " : "the client cache ",
+               request->server_cache_dir[0] ? request->server_cache_dir : request->client_cache_dir,
+               request->server_cache_dir[0] ? "client cache" : "server cache");
+        return;
+    }
+    /* Named (an editor builds each pair into a folder of its own): switch to
+     * it. Not named: the running pair's folders, re-read in place. */
+    dir = request->server_cache_dir[0] ? request->server_cache_dir : running->dir;
+    client_dir = request->client_cache_dir[0] ? request->client_cache_dir : running->client_dir;
+    if( strcmp(dir, running->dir) != 0 )
+        ToriRSServer_ReloadLine(result, "server cache: switching from %s to %s and %s%s",
+                                running->dir, dir, client_dir,
+                                request->script_dir[0] || request->group_count ||
+                                        request->square_count || request->spawn_count
+                                    ? " (the request's rows are not read: the pair is the unit)"
+                                    : "");
+    else
+        ToriRSServer_ReloadLine(result, "server cache: re-reading %s and %s whole%s", dir,
+                                client_dir,
+                                request->script_dir[0] || request->group_count ||
+                                        request->square_count || request->spawn_count
+                                    ? " (the request's rows are not read: the rebuilt pair is "
+                                      "the unit)"
+                                    : "");
 
     lock = ToriRSServer_PackLockSharedWithin(dir, wait_ms, &timed_out);
     if( timed_out )
@@ -757,16 +800,16 @@ ToriRSServer_ServCacheReload(
         refuse(result, "a build held %s for more than %d ms; try the reload again", dir, wait_ms);
         return;
     }
-    client_lock = ToriRSServer_PackLockSharedWithin(running->client_dir, wait_ms, &timed_out);
+    client_lock = ToriRSServer_PackLockSharedWithin(client_dir, wait_ms, &timed_out);
     if( timed_out )
     {
         ToriRSServer_PackUnlock(lock);
-        refuse(result, "a build held %s for more than %d ms; try the reload again",
-               running->client_dir, wait_ms);
+        refuse(result, "a build held %s for more than %d ms; try the reload again", client_dir,
+               wait_ms);
         return;
     }
 
-    if( reload_prepare(srv, running, &plan, result) )
+    if( reload_prepare(srv, running, dir, client_dir, &plan, result) )
     {
         if( !reload_apply(srv, &plan, result) && result->status == TORIRSSERVER_RELOAD_OK )
             result->status = TORIRSSERVER_RELOAD_FAILED;

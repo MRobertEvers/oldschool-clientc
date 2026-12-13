@@ -78,6 +78,18 @@ Js5ServerCacheSetPinned(
 int
 Js5ServerCacheReload(struct Js5ServerCache* cache);
 
+/*
+ * Rebuild the store from ANOTHER directory and serve that one from now on: 1
+ * when it was opened and swapped in (every handle into the old directory is
+ * closed), -1 when it does not validate (the old directory keeps being
+ * served, still open). A game server's live reload switches its pinned store
+ * to the folder a new build wrote this way.
+ */
+int
+Js5ServerCacheReloadFrom(
+    struct Js5ServerCache* cache,
+    const char* cache_dir);
+
 /* Load an owned exact container. Local u16/u32 version trailers are removed. */
 enum Js5ServerCacheResult
 Js5ServerCacheLoad(

@@ -34,7 +34,16 @@ struct ToriRSServerPlayer;
 struct RSCache_ServerPack;
 
 #define TORIRSSERVER_CTL_FIRST_BYTE 0xED
-#define TORIRSSERVER_CTL_VERSION 1
+/* The newest control version this server speaks, and the oldest it still
+ * takes. CTL_HELLO's answer echoes the version the editor asked for, so an
+ * editor of either version reads every frame as it was written:
+ *   1  CTL_RELOAD re-reads the folders the world runs from.
+ *   2  CTL_RELOAD ends in `string server_cache_dir, string client_cache_dir`:
+ *      the pair to switch to (both empty: the running pair's folders, as 1).
+ *      A version-1 server refuses a version-2 HELLO, so a new editor never
+ *      has its folders ignored by an old server. */
+#define TORIRSSERVER_CTL_VERSION 2
+#define TORIRSSERVER_CTL_VERSION_MIN 1
 
 enum ToriRSServerCtlFrame
 {
@@ -131,6 +140,12 @@ struct ToriRSServerReloadRequest
     } squares[TORIRSSERVER_RELOAD_SQUARES_MAX];
     int spawn_count;
     char spawn_files[TORIRSSERVER_RELOAD_SPAWNS_MAX][TORIRSSERVER_RELOAD_PATH_MAX];
+    /** Control version 2: the server cache and the client cache to switch to
+     *  (an editor builds each pair into a folder of its own). Both empty: the
+     *  running pair's folders, re-read in place. A server that did not boot
+     *  from a server cache refuses a named folder. */
+    char server_cache_dir[TORIRSSERVER_RELOAD_PATH_MAX];
+    char client_cache_dir[TORIRSSERVER_RELOAD_PATH_MAX];
 };
 
 struct ToriRSServerReloadResult
