@@ -3011,3 +3011,60 @@ Each phase builds, passes its tests and can be deployed on its own. Phases
   `torirspack compare-server`, `compare-scripts` and `compare-spawns`, never by
   its CRC. To make it reproducible the times and the counter would move to a
   file beside the cache, outside the indexed groups.
+
+## Creating a world
+
+A world (the editor says revconfig) is made by one tool, never by hand:
+`tools/revconfig_new.py` (`torirsmapedctl revconfig ...` runs the same tool).
+Both commands take `--dry-run`, which prints every path it would write with
+its size and the generator command, and writes nothing; a run that fails
+removes everything it made.
+
+```sh
+python3 tools/revconfig_new.py check-name <name>         # the name rule, alone
+python3 tools/revconfig_new.py new <name> --revision osrs243 [--wide loc|none|...]
+python3 tools/revconfig_new.py new-from <name> --from torirs
+python3 tools/revconfig_new.py list                       # revision, own folders, id headroom
+make -C src torirsserver-servcache-<name>                 # build it: no makefile edit
+```
+
+- **A name** is lowercase a-z, digits and `_`, starts with a letter, 2 to 40
+  characters; not `osrs<number>` (a labelled revision), not a Windows device
+  name, not `build`, `tables`, `replaces` or `edited`, and no folder of a
+  world or asset kind (`pack/`, `configs/`, `server/scripts/`, every
+  `<kind>/`, `revconfig/`) has it, compared without case.
+  `revconfig_new.check_name()` is the same rule, for the editor.
+- **`new`** over the tree's revision writes `pack/<name>/scripts.sources`
+  (the revision's folder line and `server/scripts/<name>/`),
+  `configs/<name>/.revision`, empty `configs/<name>/{enum,loc,npc,obj,varp}.names`,
+  `server/scripts/<name>/.revision`, and `revconfig/<name>/client_revconfig_<name>.ini`
+  and `_ui.ini` in this repository (the revision's, with `[pack] revconfig =
+  pack_revconfig_<name>.ini`), then runs the generator. The name tables start
+  empty: a world on a revision restates none of the revision's names, which
+  are the revision's own tables the generated lines name (the generator
+  refuses a world pin with no record of the world's behind it).
+- **`new-from`** copies the source world's pack files under the new name (the
+  owner's ruling: there is no linked form): its `scripts.sources` with the new
+  world's folder after the last directory line, the source's own name tables
+  (the last root's `*.names`, which restate every earlier root's), and its
+  client revconfig. No content file is copied. The new pack's roots are the
+  source's followed by `configs/<name>`, so the generator writes the same
+  lines; the tool then checks every generated file against the source's,
+  renamed, and stops (removing the world) if the new pack names anything the
+  source's does not. `new-from` a labelled revision is `new` on it.
+- **Building.** `pack-revconfig-<name>`, `torirsserver-scripts-<name>` and
+  `torirsserver-servcache-<name>` are pattern targets; `pack-revconfigs`,
+  `check-pack-revconfigs` and `check-script-pack-inputs` take every world
+  under `pack/` that is not a labelled revision. What differs per world is
+  read from its own files (`revconfig_new.py make-args`): `[sources] rev` and
+  the `configs/<x>` roots of `[sources] configs`, or, before the first
+  generation, the directory lines of `scripts.sources`. A world compiles its
+  scripts against every root it lists (a copy of torirs_extras needs
+  `configs/torirs_extras/stat.pack` and its index packs).
+- `tools/check_client_revconfig_twins.py` finds the worlds itself (every
+  `revconfig/<w>/` naming `pack_revconfig_<w>.ini`), so a new world is
+  checked with no edit.
+- Folder lines remain in what the tool writes until packs list every file:
+  `scripts.sources` directory lines (`server/scripts/<rev>/`,
+  `server/scripts/<name>/`, and the source's), and the generator's
+  `[sources] configs` and `spawns` roots.
