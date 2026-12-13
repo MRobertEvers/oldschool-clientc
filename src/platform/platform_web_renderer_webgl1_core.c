@@ -37,6 +37,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_window.h"
+#define PLATFORM_GL_WORLD_OVERLAY_ES2 1
+#include "platform/platform_gl_world_overlay.u.h"
 #include "torirs_env.h"
 #include "es2/es2_shaders.h"
 
@@ -3545,6 +3547,7 @@ es2_scale_target_destroy(struct TRSPK_Renderer_ES2* renderer)
     assert(renderer);
     es2_scale_target_destroy_buffers(renderer);
     es2_world_hold_release(renderer);
+    platform_gl_world_overlay_release(&renderer->world_overlay);
     if( renderer->present_vbo )
     {
         if( renderer->bound_array_buffer == renderer->present_vbo )
