@@ -235,6 +235,15 @@ live_refresh(
             snprintf(text, sizeof(text), "%s: %s ...", queue[0] ? queue : "Submit",
                 ToriRSMapEd_RunStepName(m->run_step));
         }
+        else if( m->submit_id && m->submit_state == TORIRSMAPED_SUBMIT_QUEUED )
+        {
+            /* A job that waits says for what (the session's first pair
+             * build, a manual BUILD, a restart): "queued" alone read as a
+             * Submit that did nothing. */
+            const char* why = strstr(m->submit_message, "is queued: ");
+            snprintf(text, sizeof(text), "Submit #%u queued%s%s", (unsigned)m->submit_id, why ? ": " : "",
+                why ? why + strlen("is queued: ") : "");
+        }
         else if( m->run_serial > 0 )
             /* The sentence the console and the status bar were given. */
             snprintf(text, sizeof(text), "%s", self->outcome);
@@ -251,10 +260,11 @@ live_refresh(
          * for the lane's ports. */
         ToriRSChrome_SetDisabled(ui->chrome, self->button_restart,
             !((attached || connecting) && m->launched) || running || m->building || m->submit_running_id);
-        /* Submit queues behind a job in flight (never refused); only a
-         * manual BUILD holds it off. */
-        ToriRSChrome_SetDisabled(ui->chrome, self->button_run, m->building && !running);
-        ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_scripts, m->building && !running);
+        /* Submit queues behind whatever is in flight -- a Submit, the
+         * session's first pair build, a manual BUILD -- and says what it
+         * waits for: never refused, never greyed. */
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_run, 0);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_scripts, 0);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, !m->submit_running_id && !m->submit_waiting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_packs, running || m->building);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_client, running || m->building);
@@ -997,6 +1007,25 @@ Editor_LivePanelModel(struct EditorUi* ui)
 }
 
 int
+Editor_Live_Play(struct EditorUi* ui)
+{
+    struct LivePanel* self;
+    struct ToriRSMapEdBuf payload;
+    uint32_t type;
+
+    assert(ui);
+    self = Editor_UiPanelSelf(ui, "live");
+    if( !self )
+        return -1;
+    memset(&payload, 0, sizeof(payload));
+    type = Editor_LiveEncodePlay(&payload, TORIRSMAPED_PLAY_START);
+    if( !live_send(ui, self, type, &payload) )
+        return 0;
+    Editor_UiLog(ui, "play: starting the play client");
+    return 1;
+}
+
+int
 Editor_Live_Busy(struct EditorUi* ui)
 {
     struct LivePanel* self;
@@ -1057,9 +1086,11 @@ Editor_Live_Teleport(
     return Editor_Live_Cheat(ui, player, line);
 }
 
-/** Submit `scope` from this window: queued behind any job in flight (the
- *  editor server's queue; torirs_maped_build.h "Submit"), never refused here
- *  -- except beside a manual BUILD, which is not a Submit. */
+/** Submit `scope` from this window: queued behind any job in flight, the
+ *  session's first pair build or a manual BUILD (the editor server's queue;
+ *  torirs_maped_build.h "Submit"), never refused here. The queue says what
+ *  it waits for (FACT_SUBMIT): a refusal here during the first pair build
+ *  went only to the Output console, and the Submit seemed to do nothing. */
 static int
 live_submit(
     struct EditorUi* ui,
@@ -1076,19 +1107,16 @@ live_submit(
         Editor_UiLog(ui, "Submit: this window has no Live panel (no editor server)");
         return -1;
     }
-    if( self->model.building && self->model.run_step == TORIRSMAPED_RUN_STEP_IDLE )
-    {
-        Editor_UiLog(ui, "Submit: a build is in flight; Submit after it");
-        return 0;
-    }
     memset(&payload, 0, sizeof(payload));
     type = Editor_LiveEncodeSubmit(&payload, scope, TORIRSMAPED_SUBMIT_FROM_WINDOW, 0, 0);
     if( !live_send(ui, self, type, &payload) )
         return 0;
-    if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE )
+    if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE || self->model.building )
     {
-        /* Queued: the job in flight keeps its clock and its outcome line. */
-        Editor_UiLog(ui, "Submit%s: queued behind the Submit in flight", scope ? " scripts" : "");
+        /* Queued: the job in flight keeps its clock and its outcome line;
+         * the queue's own line says what this one waits for. */
+        Editor_UiLog(ui, "Submit%s: queued behind the %s in flight", scope ? " scripts" : "",
+            self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE ? "Submit" : "build");
         return 1;
     }
     self->run_requested = 1;

@@ -104,6 +104,15 @@ world its client revconfig names). The server:
    one Submit's first boot and Restart world use (`jobs_live_launch`), with
    `--dev --debug-port <port>` and `TORIRSSERVER_DEBUG_TOKEN`.
 
+A Submit asked for meanwhile (the window's, `torirsmapedctl submit`, the
+debugger's) is queued and waits for that first build and the launch on it,
+saying so in FACT_SUBMIT, the Live panel and the Live log ("is queued: waiting
+for the first build of this revconfig's pair ..."); it then starts by itself
+and reloads that server live, or relaunches it on its own pair. Any waiting
+Submit says what holds it (a Submit in flight, a manual BUILD, a restart), and
+starts when that ends: a Submit that said only "queued" through a Windows
+first build (many minutes) read as stuck.
+
 Which revconfig a start opens: the manifest's, unless `editor_recent.ini`
 (beside `editor_layout.ini`; `TORIRS_EDITOR_RECENT`) says another was open
 last:
@@ -272,8 +281,13 @@ says so.
   the owner's session of the same revconfig.
 - **A swap always starts a new editor process**, also when the revision is the
   same (the design relaunches only across revisions): see "Not yet". Play
-  clients the old session started are closed with it; restarting them on the
-  same accounts in the new session is not done yet.
+  clients the old session started are closed with it and start again in the
+  new session on the same accounts: the swap-restore file carries a `play
+  <account>` line per running play client (a browser tab is the page's, not
+  carried); the new process reads it before it starts its editor server, which
+  it hands the account (`TORIRSMAPED_LIVE_PLAY_USER`), and presses Play once
+  that session's game server answers -- after its first pair build, on a
+  revconfig with none.
 - **Read-only** (`--read-only`, `[editor:boot] read_only=1`,
   `--editor-read-only`): the session still holds its lock and runs its game
   server, and refuses every save and Submit. A labelled revision (osrs243)
@@ -316,7 +330,6 @@ says so.
   app_editor_boot_finish <- app_map_editor_side_app_frame (gdb on the OPT
   build, 2026-12-13). In place needs the chrome to drop a panel and its
   widgets, or the editor a chrome of its own.
-- **Play clients carried across a swap**, restarted on the same accounts.
 - **A play manifest filled from the revconfig.** The play client still boots
   `manifests/manifest_<rev>.ini`. torirs_extras's models past 65535 are
   skipped by the JS5 reference tables (the owner has not chosen between wide
