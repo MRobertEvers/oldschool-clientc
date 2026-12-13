@@ -7542,3 +7542,83 @@ average 10 to 90); the Windows full table is bound by test-live-reload and
 test-torirsserver-revconfig, each a boot of the real server content (~120-160 s
 alone on Windows, ~30 s in WSL), and the fast tier by the catalog and builder
 tests' reads of the content tree.
+
+## Importing a chunk (2026-12-13)
+
+Edit > Import chunk... copies a piece of another world's map into the open
+world, feature by feature (design doc "Importing a chunk from another
+revconfig"). The editor server does the work (`REQ_IMPORT`,
+`src/torirsmaped/torirs_maped_import.h`); the panel and the agent verbs
+`import_plan`, `import_apply` and `import_open` (docs/AGENT_API.md) ask it.
+
+What you choose:
+- Source world: any folder under `pack/`. A labelled revision (osrs243,
+  osrs1) is a fine source: it is only read. The source is read from its files
+  on disk, never from a running session or a build: its pack revconfig names
+  its configs and spawns folders, `pack/<src>/5_maps.pack` names the file
+  each square builds (its own `maps/<src>/m50_50`, or the base revision's
+  `maps/osrs243/m50_50`), and `pack/<src>/2_configs.client.pack` gives its
+  record ids.
+- Rectangle: absolute tiles, `x0,z0,x1,z1` with the end excluded, or a square
+  name (`m50_50`, the whole square), or From selection (the Rectangle tool's).
+  The panel snaps it to whole 8x8 zones by default; the server takes any tile
+  rectangle, because every layer is stored per tile, per placement or per
+  spawn row. At most 256 tiles a side.
+- Levels: any of 0 to 3.
+- Offset: whole zones only (multiples of 8 on each axis), as the design says,
+  so zone-keyed things the import lists but does not move still line up.
+  Rotation and mirroring are not supported.
+- Features: terrain heights, floors (underlay, overlay, shape, rotation),
+  tile settings (block, bridge, remove roof, visible below), locs, npc
+  spawns, obj spawns.
+
+Merge rules:
+- Terrain features replace the tiles of the rectangle (a tile holds one value).
+- Locs, npcs and objs: REPLACE (the default) takes the target's things of that
+  feature in the destination away first; ADD keeps them, drops an incoming
+  exact duplicate, and drops an incoming loc whose level, tile and shape the
+  target already fills. REPLACE deletes a row of the world's own edited spawn
+  file and hides a row of any other file (the generated dump, a feature's
+  `.spawn`) with a suppression row.
+- A loc belongs to the tile of its origin: one whose origin is inside comes
+  whole even when it reaches past the edge (the plan counts these as
+  "straddles the edge"); one whose origin is outside stays.
+
+Records. Locs are placed by id and spawns by name, and ids and records belong
+to a world. For every record the chunk uses, the source's and the target's
+content are compared (every `[name]` block of that type under each world's
+configs folders):
+- the same in both: nothing to decide (a loc id is remapped if the worlds
+  number it differently);
+- missing in the target: Copy (the record's client blocks become the world's
+  own file `configs/<world>/<name>.<type>`, pinned in
+  `configs/<world>/<type>.names` at the id the tree already binds the name to,
+  else the next pinned id; its placements use that id) or Skip (its placements
+  are left out). Its models, animations and sprites are not followed, and its
+  server sections are not copied: the plan says so;
+- different in the target: Keep (the target's record of that name) or Skip.
+  Copy is refused there: replacing a record the revision also states needs the
+  pack's except() line, which only the build writes today.
+- A floor id the target lacks keeps the target's floor on those tiles.
+
+Plan, then Import. Plan changes nothing: it lists per feature what comes in,
+what goes and what is dropped, and every problem with its choice (click a
+record row to cycle its choices; the panel plans again). Import applies
+exactly the plan shown: the server refuses if the plan it computes now
+differs (something was edited meanwhile). The import is ONE undo step through
+the editor's own edit path: Undo reverts all of it, Redo puts it back, the
+squares show unsaved, and nothing is written until Save. The first save of a
+square makes it the world's own (`maps/<world>/`).
+
+The import is a copy: later edits in the source world do not reach the
+target, and edits in the target do not reach the source ("Edits do not
+propagate"). Refused: a labelled revision as the target (its client half is
+its cache: use New from), a destination square the target does not have
+(make it first), a source that cannot be read. Not imported, and said so:
+the undecoded square layers (2.bin to 4.bin), multiway zones, scripts and
+triggers.
+
+Tests: `test-maped-import` (the pure planner and the world reader, no tree)
+and `test-import-edits` (an embedded server over a scratch tree: plan, apply,
+save, re-read, Undo + Save byte for byte, Redo, a stale plan, a frozen
+target).
