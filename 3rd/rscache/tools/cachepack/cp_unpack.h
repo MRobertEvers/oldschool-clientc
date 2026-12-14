@@ -1,0 +1,58 @@
+#ifndef CP_UNPACK_H
+#define CP_UNPACK_H
+
+#include "cachepack.h"
+
+/*
+ * The `_unpack` process (docs/UNPACK.md): LostCity's tools/unpack/config/Unpack.ts.
+ *
+ *   cachepack unpack <rev> <cache> [<previous cache>] --src <content root>
+ *
+ * writes the RAW dump of a Jagex cache's config records to
+ * `<src>/server/scripts/<rev>/_unpack/all.<type>`: one block per record the
+ * cache holds, in id order, each `[name]` followed by exactly the keys the
+ * cache states (no `key=default` line, no server key: nothing authored or
+ * generated), then a blank line; no header; LF. With a previous cache (the
+ * revision this one is introduced over) `all.<type>` holds only the records
+ * new in this cache, `all.<type>.merge` the records that changed (`// --------`,
+ * the new block, the old block) and `all.<type>.removed` the `id=name` of the
+ * records the cache dropped. A file with nothing in it is not written, and a
+ * stale one from an earlier run is deleted, so a run always leaves exactly what
+ * a first run would. `_unpack/.unpacked` records what the dump was made from
+ * (tool state, not a record); a run that would compare a cache with itself,
+ * mix two dumps in one folder, or dump records a packsources already homes
+ * elsewhere is refused before anything is written (cp_unpack.c dump_allowed).
+ *
+ * Names come from the revision's id table (cp_config_member_index); an id the
+ * table lacks takes the cache's gameval name, else `<type>_<id>`, and is added
+ * to the table. A revision with no table yet starts from the previous
+ * revision's, for the ids the new cache still holds. No name is ever written
+ * for an id the cache does not hold. The stored opcode order of every record
+ * (cp_order_path) is written beside the table, as the old unpack writes it.
+ */
+
+struct CP_UnpackDumpOptions
+{
+    /** The previous revision's name (its profile, its id table), when
+     *  ctx->compare is open; NULL for a full dump. */
+    const char* previous_rev;
+    /** The previous cache's folder (ctx->compare's), with previous_rev. */
+    const char* previous_dir;
+    /** Replace a dump made from something else (refused otherwise). */
+    int redump;
+    /** `pack/<rev>/<type>.packsources` files: a record whose `[name]` a file
+     *  they list states (other than the dump itself) is left out of the dump. */
+    const char* const* organized;
+    int organized_count;
+};
+
+/** The dump of ctx->cache (and the comparison against ctx->compare when it is
+ *  open) for the types `sel` selects. The caller has set the tree's revision
+ *  to the unpacked one (cp_tree_rev) and loaded the names. 1 on success. */
+int
+cp_unpack_dump_run(
+    struct CP_Ctx* ctx,
+    const struct CP_Selection* sel,
+    const struct CP_UnpackDumpOptions* opts);
+
+#endif

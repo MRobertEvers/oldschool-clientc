@@ -223,3 +223,6 @@ test-ss-derive fast
 # ---- append-only) ----
 test-revconfig-lists fast
 test-editor-lists fast
+
+# ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
+test-unpack-dump fast
