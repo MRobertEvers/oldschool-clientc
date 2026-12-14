@@ -3370,6 +3370,25 @@ squares_place_hover(
  * the next unplaced scratch square, if any, is asked about next. Copy to
  * adds the copy to the open set.
  */
+/** squares_place_go's create on its way (edp_square_create_begin's bytes). */
+struct squares_place_pending
+{
+    int map_x;
+    int map_z;
+    int with_spawns;
+    int place_scratch;
+    char source[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+    char message[EDITOR_NEWFORM_MESSAGE_MAX];
+};
+
+static void
+squares_place_created(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx);
+
 static void
 squares_place_go(
     struct EditorUi* ui,
@@ -3381,11 +3400,9 @@ squares_place_go(
     struct Editor_NewSquareForm form;
     struct Editor_NewSquareCheck check;
     struct EditorHost_DocCreate request;
-    struct EditorUiSquareRef placed;
+    struct squares_place_pending pending;
     enum EditorHost_Status status;
-    char next[EDITOR_DOC_KEY_MAX];
     int const with_spawns = self->place_scratch || ToriRSChrome_Checked(ui->chrome, self->check_place_spawns);
-    int spawns = 0;
 
     squares_place_form(ui, self, map_x, map_z, &form);
     if( !Editor_NewSquareValidate(picker, &form, &check, &request) )
@@ -3398,15 +3415,54 @@ squares_place_go(
         squares_pick_say(ui, self, "no editor session", 0);
         return;
     }
-    status = edp_square_create(ui, &request, with_spawns, &spawns);
+    /* Not waited for: squares_place_created finishes it when the server has
+     * made the square (and its spawns are in the same step). */
+    memset(&pending, 0, sizeof(pending));
+    pending.map_x = map_x;
+    pending.map_z = map_z;
+    pending.with_spawns = with_spawns;
+    pending.place_scratch = self->place_scratch;
+    snprintf(pending.source, sizeof(pending.source), "%s", self->place_source);
+    snprintf(pending.message, sizeof(pending.message), "%s", check.message);
+    status = edp_square_create_begin(ui, &request, with_spawns, squares_place_created, &pending, (int)sizeof(pending));
+    if( status != EDITOR_HOST_OK )
+    {
+        squares_pick_say(ui, self, "the server did not place it", 0);
+        Editor_UiLog(ui, "editor: placing %s at %s refused (status %d)", self->place_source, request.key,
+            (int)status);
+        return;
+    }
+    squares_pick_say(ui, self, "placing...", 1);
+}
+
+static void
+squares_place_created(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* created,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx)
+{
+    struct squares_place_pending* pending = ctx;
+    struct SquaresPanel* self = squares_self(ui);
+    struct Editor_Picker* picker;
+    struct EditorHost_DocCreate request = *created;
+    struct EditorUiSquareRef placed;
+    char next[EDITOR_DOC_KEY_MAX];
+    int const map_x = pending->map_x;
+    int const map_z = pending->map_z;
+    int const with_spawns = pending->with_spawns;
+
+    if( !self )
+        return;
+    picker = &self->picker;
     if( status != EDITOR_HOST_OK )
     {
         squares_pick_say(ui, self,
             status == EDITOR_HOST_REFUSED ? "refused: it exists there, or is open from another storage"
                                           : "the server did not place it",
             0);
-        Editor_UiLog(ui, "editor: placing %s at %s refused (status %d)", self->place_source, request.key,
-            (int)status);
+        Editor_UiLog(ui, "editor: placing %s at %s refused (status %d)", pending->source, request.key, (int)status);
         return;
     }
     memset(&placed, 0, sizeof(placed));
@@ -3415,15 +3471,15 @@ squares_place_go(
     snprintf(placed.storage, sizeof(placed.storage), "%s", request.storage);
     squares_pick_leave(ui, self);
     self->want_refresh = 1;
-    if( !self->place_scratch )
+    if( !pending->place_scratch )
     {
         if( with_spawns )
-            Editor_UiStatus(ui, "Copied %s to %s with its %d spawn%s; unsaved until Save", self->place_source,
+            Editor_UiStatus(ui, "Copied %s to %s with its %d spawn%s; unsaved until Save", pending->source,
                 request.key, spawns, spawns == 1 ? "" : "s");
         else
             Editor_UiStatus(ui, "Copied %s to %s; its spawns stay behind (\"with its spawns\" is off)",
-                self->place_source, request.key);
-        Editor_UiLog(ui, "editor: %s (unsaved until Save)", check.message);
+                pending->source, request.key);
+        Editor_UiLog(ui, "editor: %s (unsaved until Save)", pending->message);
         Editor_UiOpenSquare(ui, map_x, map_z, request.storage, Editor_PickerStorageIndex(picker, request.storage), 1);
         return;
     }
@@ -3435,7 +3491,7 @@ squares_place_go(
         int scratch_z;
         int saved;
         self->view_pending = 0;
-        if( Editor_DocSplitSquareKey(self->place_source, storage, bare)
+        if( Editor_DocSplitSquareKey(pending->source, storage, bare)
             && Editor_SquareKeyParse(bare, &scratch_x, &scratch_z) )
         {
             /* Read before the slot is cleared and the world moves on. */
@@ -3444,7 +3500,7 @@ squares_place_go(
                 self->view_pending = 1;
                 self->view_ticks = 0;
             }
-            if( edp_ensure_doc(ui, EDITOR_DOC_SQUARE, self->place_source) )
+            if( edp_ensure_doc(ui, EDITOR_DOC_SQUARE, pending->source) )
                 (void)edp_scratch_clear(ui, scratch_x, scratch_z);
         }
         /* Saved without waiting (edp_save_all says what it wrote when the

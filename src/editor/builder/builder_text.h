@@ -102,8 +102,14 @@ Builder_TextSpliceApply(
  * Editor_StrokeBegin|End (builder_panels.c); a test wires it to
  * Editor_HostMapEdCmd on an embedded authority. `current` answers a
  * document's text as the submitter sees it (the mirror's copy), or NULL
- * with *out_length 0 when the document has no text yet.
+ * with *out_length 0 when the document has no text yet, or NULL with
+ * *out_length BUILDER_CURRENT_PENDING when it is not in the mirror yet: it
+ * was asked for without waiting, and the action is run again when it is in
+ * (edp_ensure_doc). A writer must then write nothing: diffed against "" it
+ * would write the whole file a second time.
  */
+#define BUILDER_CURRENT_PENDING ((size_t)-1)
+
 struct Builder_Submit
 {
     void* user_data;

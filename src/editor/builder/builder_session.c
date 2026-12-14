@@ -76,8 +76,16 @@ session_current(
     Editor_PumpFacts(editor);
     if( !Editor_DocFind(&editor->doc, kind, key, &handle) || !Editor_DocHandleLoaded(&handle) )
     {
-        if( !Editor_OpenDoc(editor, kind, key) )
+        /* Asked without waiting (the window never waits on its server): the
+         * action that wanted it is remembered and runs again when it is in,
+         * and writes nothing now. A document the server cannot open has no
+         * text (NULL, 0), as before. */
+        if( !edp_ensure_doc(user_data, kind, key) )
+        {
+            if( edp_doc_on_its_way(user_data, key) )
+                *out_length = BUILDER_CURRENT_PENDING;
             return NULL;
+        }
         if( !Editor_DocFind(&editor->doc, kind, key, &handle) )
             return NULL;
     }

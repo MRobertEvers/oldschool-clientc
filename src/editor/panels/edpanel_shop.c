@@ -51,6 +51,7 @@
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
+#include "torirsmaped/torirs_maped_files.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_live.h"
 
@@ -144,6 +145,9 @@ struct ShopPanel
 
     char content_root[SHOP_PATH_MAX];
     int wiki_present;
+    /** From wiki catalogue is reading the CSV through the editor server (no
+     *  local tree: the web): the tick runs it again until every slice is in. */
+    int wiki_pending;
 
     /** Test: RUN sent at this run serial; teleport there when it lands. */
     int test_pending;
@@ -1310,37 +1314,108 @@ shop_row_fields(
     return 1;
 }
 
+/** The wiki's stock CSV whole: read here when the tree is local, else
+ *  through the editor server a slice at a time (FILE_READ answers at most
+ *  TORIRSMAPED_FILES_READ_MAX bytes; the file is ~0.9 MB), every slice asked
+ *  at once once the first says how long it is. 1 with `*out` (the caller
+ *  frees it), 0 while slices are on their way, -1 when there is none. */
 static int
-shop_wiki(
+shop_wiki_csv(
     struct EditorUi* ui,
-    struct ShopPanel* self)
+    struct ShopPanel* self,
+    char** out,
+    long* out_size)
 {
     char path[SHOP_PATH_MAX + 64];
     FILE* f;
     long size;
     char* csv;
+    struct EditorHost* host;
+    const struct EditorHost_FileData* data = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t total;
+    int waiting = 0;
+
+    *out = NULL;
+    *out_size = 0;
+    snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, self->content_root);
+    f = self->content_root[0] ? fopen(path, "rb") : NULL;
+    if( f )
+    {
+        fseek(f, 0, SEEK_END);
+        size = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)(size > 0 ? size : 0) + 1);
+        assert(csv);
+        if( size < 0 || fread(csv, 1, (size_t)size, f) != (size_t)size )
+            size = 0;
+        csv[size] = '\0';
+        fclose(f);
+        *out = csv;
+        *out_size = size;
+        return 1;
+    }
+    host = ui->editor && ui->editor->host_open && Editor_HostIsMapEd(&ui->editor->host) ? &ui->editor->host : NULL;
+    if( !host || !Editor_HostMapEdAskFileReadAt(host, EDITOR_SHOP_WIKI_STOCK, 0, &status, &data) )
+        return host ? 0 : -1;
+    if( status != EDITOR_HOST_OK || !data )
+        return -1;
+    total = data->total;
+    csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)total + 1);
+    assert(csv);
+    for( uint32_t at = 0; at < total; at += TORIRSMAPED_FILES_READ_MAX )
+    {
+        const struct EditorHost_FileData* slice = NULL;
+        if( !Editor_HostMapEdAskFileReadAt(host, EDITOR_SHOP_WIKI_STOCK, at, &status, &slice) )
+        {
+            waiting++;
+            continue;
+        }
+        if( status != EDITOR_HOST_OK || !slice || slice->offset != at || at + slice->length > total
+            || (slice->length == 0 && at < total) )
+        {
+            ToriMem_Free(ToriMem_Editor(), csv);
+            return -1;
+        }
+        memcpy(csv + at, slice->data, slice->length);
+    }
+    if( waiting > 0 )
+    {
+        ToriMem_Free(ToriMem_Editor(), csv);
+        return 0;
+    }
+    csv[total] = '\0';
+    *out = csv;
+    *out_size = (long)total;
+    return 1;
+}
+
+static int
+shop_wiki(
+    struct EditorUi* ui,
+    struct ShopPanel* self)
+{
+    long size;
+    char* csv;
     struct Editor_ShopStock rows[EDITOR_SHOP_STOCK_MAX];
     int skipped;
     int count;
+    int got;
 
     if( !shop_editable(ui, self, "From wiki catalogue") )
         return 0;
-    snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, self->content_root);
-    f = self->content_root[0] ? fopen(path, "rb") : NULL;
-    if( !f )
+    got = shop_wiki_csv(ui, self, &csv, &size);
+    self->wiki_pending = got == 0;
+    if( got == 0 )
+    {
+        shop_say(ui, self, "From wiki catalogue: reading %s from the editor server...", EDITOR_SHOP_WIKI_STOCK);
+        return 0;
+    }
+    if( got < 0 )
     {
         shop_say(ui, self, "From wiki catalogue refused: the tree has no %s", EDITOR_SHOP_WIKI_STOCK);
         return 0;
     }
-    fseek(f, 0, SEEK_END);
-    size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)(size > 0 ? size : 0) + 1);
-    assert(csv);
-    if( size < 0 || fread(csv, 1, (size_t)size, f) != (size_t)size )
-        size = 0;
-    csv[size] = '\0';
-    fclose(f);
     count = Editor_ShopWikiStock(csv, (size_t)size, self->shop.key, rows, EDITOR_SHOP_STOCK_MAX, &skipped);
     ToriMem_Free(ToriMem_Editor(), csv);
     if( count < 0 )
@@ -1421,6 +1496,10 @@ shop_tick(
         shop_hints(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
+    /* Its slices come over a few frames: the action runs again until they
+     * are in. */
+    if( self->wiki_pending )
+        (void)shop_wiki(ui, self);
     ToriRSChrome_SetDisabled(ui->chrome, self->button_wiki, !self->wiki_present);
     if( !self->open )
         return;
@@ -1662,8 +1741,10 @@ Editor_Shop_SetPaths(
         return;
     snprintf(self->content_root, sizeof(self->content_root), "%s", content_root);
     snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, content_root);
-    f = fopen(path, "rb");
-    self->wiki_present = f != NULL;
+    f = content_root[0] ? fopen(path, "rb") : NULL;
+    /* Without a local tree (the web) it is read through the editor server
+     * when asked: offered, and refused then if the tree has none. */
+    self->wiki_present = f != NULL || !content_root[0];
     if( f )
         fclose(f);
     ToriRSChrome_SetTooltip(ui->chrome, self->button_wiki,

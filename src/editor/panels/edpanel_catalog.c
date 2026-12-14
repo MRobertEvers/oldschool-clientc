@@ -259,6 +259,9 @@ struct CatalogPanel
     struct Editor_CatalogLocalRow* local_build;
     int local_source;
     uint32_t local_serial;
+    /** ui->outside.serial the list last asked under (files changed outside
+     *  the editor: the page in view is asked again). */
+    uint32_t outside_serial;
     /** The pick's record name and category (the favourite star and "same
      *  category" read them), for (pick_kind, pick_id). */
     int sym_kind;
@@ -1706,6 +1709,11 @@ catalog_tick(
     else
         Editor_CatalogModelWantWindow(&self->model, first, catalog_list_window(ui, self));
     catalog_local_follow(ui, self);
+    if( self->outside_serial != ui->outside.serial )
+    {
+        self->outside_serial = ui->outside.serial;
+        Editor_CatalogModelReask(&self->model);
+    }
     if( host )
         /* Asks only when the kind, the settled text, the window's page or
          * a prefetch is due: at most one round trip. */

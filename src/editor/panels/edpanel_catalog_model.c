@@ -252,6 +252,13 @@ Editor_CatalogModelInvalidate(struct Editor_CatalogModel* model)
     model->answers++;
 }
 
+void
+Editor_CatalogModelReask(struct Editor_CatalogModel* model)
+{
+    assert(model);
+    model->outside_stale = 1;
+}
+
 /** The model holds an answer to the question it now wants (any page). */
 static int
 model_question_held(const struct Editor_CatalogModel* model)
@@ -552,6 +559,15 @@ Editor_CatalogModelRefresh(
      * asked, and the panel draws what it holds. */
     if( model->ask_ticket )
         return model_land(model, host);
+    /* Files changed outside the editor: the page in view again (every held
+     * page goes when it lands, as over a partial index). */
+    if( model->outside_stale && model_question_held(model) )
+    {
+        model->outside_stale = 0;
+        model->reasking = 1;
+        return model_ask(model, host, model->page);
+    }
+    model->outside_stale = 0;
     if( model_question_held(model) && model->held_page != model->page && model_swap_in(model, model->page) )
         /* The window moved onto a page the cache holds: no round trip. */
         return 1;

@@ -197,6 +197,10 @@ struct Editor_CatalogModel
      *  counting as a new question. */
     double partial_asked_ms;
     int reasking;
+    /** Files changed outside the editor since the held pages were asked
+     *  (Editor_CatalogModelReask): the page in view is asked again, its rows
+     *  on screen until the answer replaces them. */
+    int outside_stale;
 
     /* The picked row's record: which row it is, and the answer. */
     int record_row;
@@ -316,6 +320,12 @@ Editor_CatalogModelPageCount(const struct Editor_CatalogModel* model);
  *  changed under it — a copy, a save). */
 void
 Editor_CatalogModelInvalidate(struct Editor_CatalogModel* model);
+
+/** The tree changed outside the editor (FACT_CATALOG_CHANGED): the next
+ *  Refresh asks the page in view again and keeps the list's scroll and
+ *  selection; the rows held stay on screen until the answer comes. */
+void
+Editor_CatalogModelReask(struct Editor_CatalogModel* model);
 
 /**
  * Once per frame: ask the server when what is wanted is not what is held

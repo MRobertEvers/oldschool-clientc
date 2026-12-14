@@ -417,13 +417,111 @@ watch_links_path_changed(
     }
 }
 
+/** The undo history names `text` with a TEXT_SPLICE: its offsets are into
+ *  the text as the editor holds it, so reading the file again under it would
+ *  make an Undo splice the wrong bytes. */
+static int
+watch_doc_spliced(
+    const struct ToriRSMapEd* maped,
+    const struct Editor_TextDoc* text)
+{
+    for( int i = 0; i < maped->undo.count; i++ )
+    {
+        const struct Editor_Cmd* command = &maped->undo.commands[i];
+        if( command->kind == EDITOR_CMD_TEXT_SPLICE && command->doc_kind == text->kind
+            && strcmp(command->doc_key, text->key) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
+/**
+ * The documents the editor holds whose file changed outside it, appended to
+ * FACT_CATALOG_CHANGED as `u32 n, n x (u32 kind, string key, u32 state,
+ * string disk)`:
+ *   state 0  read again here (it had no unsaved edits): a window re-opens it
+ *            and shows the file; `disk` is "".
+ *   state 1  it holds unsaved edits: kept; `disk` is the file's text (its
+ *            record block), so the window can offer Reload as an edit of its
+ *            own (one undo step) or Keep mine.
+ *   state 2  saved, but the undo history splices it: kept, as state 1.
+ * Each text document (scripts, record blocks, lists) is read through the
+ * host as an open would read it and compared, so a record block is matched
+ * however its world resolves it. A changed map square is not a text: left.
+ */
+static int
+watch_docs_changed(
+    struct ToriRSMapEd* maped,
+    struct ToriRSMapEdBuf* out)
+{
+    struct ToriRSMapEdBuf rows;
+    int n = 0;
+
+    memset(&rows, 0, sizeof(rows));
+    for( int i = 0; i < maped->doc.text_count; i++ )
+    {
+        struct Editor_TextDoc* text = maped->doc.texts[i];
+        struct EditorHost_Blob blob = { NULL, 0 };
+        enum EditorHost_Status status;
+        uint32_t state;
+
+        if( !text->loaded || (text->kind != EDITOR_DOC_TEXT && text->kind != EDITOR_DOC_CFG) )
+            continue;
+        /* The scripted spawns list is made from the scripts, not a file. */
+        if( strncmp(text->key, "spawns:", 7) == 0 )
+            continue;
+        status = maped->files.vtable->doc_load(maped->files.user_data, text->kind, text->key, 0, &blob);
+        if( status == EDITOR_HOST_ABSENT )
+            status = EDITOR_HOST_OK;
+        if( status != EDITOR_HOST_OK
+            || (blob.size == text->length && (blob.size == 0 || memcmp(blob.data, text->text, blob.size) == 0)) )
+        {
+            Editor_HostBlobFree(&blob);
+            continue;
+        }
+        state = text->dirty ? 1u : watch_doc_spliced(maped, text) ? 2u : 0u;
+        ToriRSMapEd_PutU32(&rows, (uint32_t)text->kind);
+        ToriRSMapEd_PutString(&rows, text->key);
+        ToriRSMapEd_PutU32(&rows, state);
+        if( state == 0 )
+        {
+            Editor_TextDocSet(text, blob.data ? blob.data : "", blob.size);
+            ToriRSMapEd_PutString(&rows, "");
+            TORIRS_REPORT("torirsmaped: watch: %s changed outside the editor: read again\n", text->key);
+        }
+        else
+        {
+            /* The block as the file has it now; one past the wire's frame
+             * bound is left out (the window then offers Keep mine only). */
+            char* disk = ToriMem_Alloc(ToriMem_Editor(), blob.size + 1);
+            assert(disk);
+            if( blob.size > 0 )
+                memcpy(disk, blob.data, blob.size);
+            disk[blob.size] = '\0';
+            ToriRSMapEd_PutString(&rows, blob.size < 512 * 1024 ? disk : "");
+            ToriMem_Free(ToriMem_Editor(), disk);
+            TORIRS_REPORT("torirsmaped: watch: %s changed outside the editor while it %s: kept\n", text->key,
+                state == 1 ? "holds unsaved edits" : "is in the undo history");
+        }
+        Editor_HostBlobFree(&blob);
+        n++;
+    }
+    ToriRSMapEd_PutU32(out, (uint32_t)n);
+    if( n > 0 )
+        ToriRSMapEd_BufWrite(out, ToriRSMapEd_BufPeek(&rows), (int)ToriRSMapEd_BufAvailable(&rows));
+    ToriRSMapEd_BufFree(&rows);
+    return n;
+}
+
 /** FACT_CATALOG_CHANGED to every window that asked for it (a CATALOG_QUERY
- *  with TORIRSMAPED_CATALOG_WATCH). */
+ *  with TORIRSMAPED_CATALOG_WATCH). `docs` is watch_docs_changed's tail
+ *  (NULL: none). */
 static void
 watch_broadcast(
     struct ToriRSMapEd* maped,
     char* const* paths,
-    int count)
+    int count,
+    const struct ToriRSMapEdBuf* docs)
 {
     struct ToriRSMapEdBuf out;
     int sent = 0;
@@ -433,6 +531,10 @@ watch_broadcast(
     ToriRSMapEd_PutU32(&out, (uint32_t)count);
     for( int i = 0; i < count; i++ )
         ToriRSMapEd_PutString(&out, paths[i]);
+    if( docs )
+        ToriRSMapEd_BufWrite(&out, ToriRSMapEd_BufPeek(docs), (int)ToriRSMapEd_BufAvailable(docs));
+    else
+        ToriRSMapEd_PutU32(&out, 0);
     for( int i = 0; i < TORIRSMAPED_SESSION_MAX; i++ )
     {
         struct ToriRSMapEdSession* session = maped->sessions[i];
@@ -453,8 +555,16 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
     unsigned char* modified_only = NULL;
     int count = 0;
     int sweep = 0;
+    /* What the catalog took in on this pass (named to the windows: a record
+     * file edited outside the editor reaches no links, but the window says
+     * which file it was), and the documents that changed under the editor. */
+    char** taken = NULL;
+    int taken_count = 0;
+    struct ToriRSMapEdBuf docs;
+    int doc_count = 0;
 
     assert(maped);
+    memset(&docs, 0, sizeof(docs));
     /* Last pass's paths, to the catalog (only those whose size or mtime it
      * does not already hold: its own saves were taken in by RefreshPaths). */
     if( watch && watch->deferred_count > 0 && maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog) )
@@ -468,9 +578,17 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
         if( changed )
             TORIRS_REPORT("torirsmaped: watch: catalog took in %d file(s) changed outside the editor (%.0f ms)\n",
                 watch->deferred_count, cat_now_ms() - t0);
-        for( int i = 0; i < watch->deferred_count; i++ )
-            ToriMem_Free(ToriMem_Editor(), watch->deferred[i]);
-        ToriMem_Free(ToriMem_Editor(), watch->deferred);
+        if( changed )
+        {
+            taken = watch->deferred;
+            taken_count = watch->deferred_count;
+        }
+        else
+        {
+            for( int i = 0; i < watch->deferred_count; i++ )
+                ToriMem_Free(ToriMem_Editor(), watch->deferred[i]);
+            ToriMem_Free(ToriMem_Editor(), watch->deferred);
+        }
         watch->deferred = NULL;
         watch->deferred_count = 0;
     }
@@ -525,6 +643,9 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
             ToriRSMapEdCatalog_Revalidate(maped->catalog);
             links = 1;
         }
+        /* The documents the editor holds, before anything is answered from
+         * them again. */
+        doc_count = watch_docs_changed(maped, &docs);
         if( links && !sweep && maped->links_loaded && !maped->links_job && !maped->links_stale )
         {
             /* Scripts and spawn files the links hold, edited: read just
@@ -585,21 +706,38 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
     }
     /* The links follow (a rebuild after an edit, a validation's end). */
     ToriRSMapEd_LinksService(maped);
+    /* The record files the catalog took in, named too (once each). */
+    for( int t = 0; t < taken_count; t++ )
+    {
+        int seen = 0;
+        for( int i = 0; i < count && !seen; i++ )
+            seen = strcmp(paths[i], taken[t]) == 0;
+        if( seen )
+        {
+            ToriMem_Free(ToriMem_Editor(), taken[t]);
+            continue;
+        }
+        paths = ToriMem_Realloc(ToriMem_Editor(), paths, (size_t)(count + 1) * sizeof(*paths));
+        assert(paths);
+        paths[count++] = taken[t];
+    }
+    ToriMem_Free(ToriMem_Editor(), taken);
     /* What the catalog or the links answer moved (an edit taken in, a
      * validation that found one, a save): the windows that asked hear it. */
     if( maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog) )
     {
         uint32_t const catalog_revision = ToriRSMapEdCatalog_Revision(maped->catalog);
         if( catalog_revision != maped->watch_catalog_revision || maped->links_revision != maped->watch_links_revision
-            || count > 0 )
+            || count > 0 || doc_count > 0 )
         {
             int const first = maped->watch_catalog_revision == 0 && maped->watch_links_revision == 0;
             maped->watch_catalog_revision = catalog_revision;
             maped->watch_links_revision = maped->links_revision;
-            if( !first || count > 0 )
-                watch_broadcast(maped, paths, count);
+            if( !first || count > 0 || doc_count > 0 )
+                watch_broadcast(maped, paths, count, doc_count > 0 ? &docs : NULL);
         }
     }
+    ToriRSMapEd_BufFree(&docs);
     for( int i = 0; i < count; i++ )
         ToriMem_Free(ToriMem_Editor(), paths[i]);
     ToriMem_Free(ToriMem_Editor(), paths);

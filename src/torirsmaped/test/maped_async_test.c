@@ -967,6 +967,7 @@ test_files_ask(
 }
 
 /** Pump until `ticket` leaves PENDING or about a second passes. */
+
 static enum EditorHost_RequestState
 pump_until(
     struct EditorHost* host,
@@ -982,6 +983,159 @@ pump_until(
         sleep_ms(5);
     }
     return EDITOR_HOST_REQUEST_PENDING;
+}
+
+/** Pump until the record ask answers (1) or a second passes (0). */
+static int
+ask_record_until(
+    struct EditorHost* host,
+    enum EditorHost_Status* status,
+    const struct EditorHost_CatalogRecord** record)
+{
+    for( int i = 0; i < 200; i++ )
+    {
+        if( Editor_HostMapEdAskRecord(host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", status, record) )
+            return 1;
+        sleep_ms(5);
+    }
+    return 0;
+}
+
+/**
+ * Files changed outside the editor (FACT_CATALOG_CHANGED, package ya): the
+ * window asks for the fact once (a CATALOG_QUERY with the WATCH flag) and
+ * only of a server that can send it; the fact is taken without a sink and
+ * without the unknown-frame abort; every kept answer is forgotten and asked
+ * again exactly once, the old one not served meanwhile; the paths and the
+ * documents it names reach the window once; REVALIDATE is a ticket whose
+ * answer is consumed; an older server is asked nothing.
+ */
+static void
+test_outside_changed(
+    int port,
+    int listener)
+{
+    struct EditorHost host;
+    struct EditorHost_Outside outside;
+    struct ToriRSMapEdBuf fact;
+    uint8_t body[1024];
+    uint8_t frame[1100];
+    uint8_t header[8];
+    uint32_t length;
+    int server;
+    const struct EditorHost_CatalogRecord* record = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "outside: connect begins");
+    server = srv_accept_hello(&host, listener,
+        TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_CHANGED);
+
+    /* The opt-in: one CATALOG_QUERY carrying the WATCH flag, once. */
+    CHECK(Editor_HostMapEdCatalogWatch(&host) == 1, "outside: watch asked");
+    CHECK(Editor_HostMapEdCatalogWatch(&host) == 1, "outside: asked again: nothing more sent");
+    CHECK(srv_read_exact(server, header, 8) == 1 && ToriRSMapEd_ReadU32(header) == TORIRSMAPED_REQ_CATALOG_QUERY,
+        "outside: the server read a CATALOG_QUERY");
+    length = ToriRSMapEd_ReadU32(header + 4);
+    CHECK(length == 4 + 4 + 4 + 4 + 4 && srv_read_exact(server, body, length) == 1
+              && (ToriRSMapEd_ReadU32(body + 8) & TORIRSMAPED_CATALOG_WATCH) != 0,
+        "outside: with the WATCH flag");
+    srv_write(server, frame, page_frame(frame));
+
+    /* A record answered and kept. */
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "outside: the record asked");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_RECORD, "outside: the server read the record question");
+    length = record_body(body, EDITOR_HOST_OK, 1, 1, 1);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+    CHECK(ask_record_until(&host, &status, &record) == 1 && record && record->source_count == 1,
+        "outside: the record kept, one source");
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "outside: nothing in flight (the watch page consumed)");
+
+    /* The fact: one path, one document read again, one kept with its text. */
+    memset(&fact, 0, sizeof(fact));
+    ToriRSMapEd_PutU32(&fact, 5);
+    ToriRSMapEd_PutU32(&fact, 2);
+    ToriRSMapEd_PutU32(&fact, 1);
+    ToriRSMapEd_PutString(&fact, "configs/torirs/thistle_den.obj");
+    ToriRSMapEd_PutU32(&fact, 2);
+    ToriRSMapEd_PutU32(&fact, EDITOR_DOC_CFG);
+    ToriRSMapEd_PutString(&fact, "obj:thistle_tea");
+    ToriRSMapEd_PutU32(&fact, 0);
+    ToriRSMapEd_PutString(&fact, "");
+    ToriRSMapEd_PutU32(&fact, EDITOR_DOC_CFG);
+    ToriRSMapEd_PutString(&fact, "obj:thistle_cake");
+    ToriRSMapEd_PutU32(&fact, 1);
+    ToriRSMapEd_PutString(&fact, "[thistle_cake]\ncost=5\n");
+    length = (uint32_t)ToriRSMapEd_BufAvailable(&fact);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_CHANGED, ToriRSMapEd_BufPeek(&fact), length));
+    ToriRSMapEd_BufFree(&fact);
+    for( int i = 0; i < 200 && Editor_HostMapEdOutsideSerial(&host) == 0; i++ )
+    {
+        (void)Editor_HostMapEdPump(&host);
+        sleep_ms(5);
+    }
+    CHECK(Editor_HostMapEdOutsideSerial(&host) == 1, "outside: the fact taken by a pump with no sink, no abort");
+
+    /* The kept record is forgotten: asked again once, the old one not served. */
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0,
+        "outside: the record is asked again, pending (the old answer not served)");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 0
+              && Editor_HostMapEdRequestsInFlight(&host) == 1,
+        "outside: asked again while on its way: one request, not two");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_RECORD, "outside: the server read the question once");
+    length = record_body(body, EDITOR_HOST_OK, 2, 1, 1);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_RECORD, body, length));
+    CHECK(ask_record_until(&host, &status, &record) == 1 && record && record->source_count == 2,
+        "outside: the new answer (two sources) replaces it");
+    CHECK(Editor_HostMapEdAskRecord(&host, TORIRSMAPED_CATALOG_OBJ, -1, "thistle_tea", &status, &record) == 1
+              && Editor_HostMapEdRequestsInFlight(&host) == 0,
+        "outside: then fresh from the cache, no request");
+
+    /* What it named, once. */
+    CHECK(Editor_HostMapEdOutsideTake(&host, &outside) == 1 && outside.facts == 1 && outside.path_total == 1
+              && outside.path_count == 1 && strcmp(outside.paths[0], "configs/torirs/thistle_den.obj") == 0,
+        "outside: the path named");
+    CHECK(outside.catalog_revision == 5 && outside.links_revision == 2, "outside: the revisions");
+    CHECK(outside.doc_count == 2 && outside.docs[0].state == 0 && strcmp(outside.docs[0].key, "obj:thistle_tea") == 0
+              && outside.docs[0].disk == NULL,
+        "outside: a document read again on the server");
+    CHECK(outside.doc_count == 2 && outside.docs[1].state == 1 && outside.docs[1].disk
+              && strcmp(outside.docs[1].disk, "[thistle_cake]\ncost=5\n") == 0,
+        "outside: a document kept for its unsaved edits, with the file's text");
+    Editor_HostOutsideFree(&outside);
+    CHECK(Editor_HostMapEdOutsideTake(&host, &outside) == 0 && outside.facts == 0, "outside: taken once");
+
+    /* The window came back to the front: REVALIDATE, its answer consumed. */
+    CHECK(Editor_HostMapEdCatalogRevalidate(&host) == 1, "outside: revalidate sent");
+    CHECK(srv_read_request(server) == TORIRSMAPED_REQ_CATALOG_REVALIDATE, "outside: the server read REVALIDATE");
+    ToriRSMapEd_WriteU32(body, EDITOR_HOST_OK);
+    srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_CATALOG_REVALIDATE, body, 4));
+    for( int i = 0; i < 100 && Editor_HostMapEdRequestsInFlight(&host) > 0; i++ )
+    {
+        (void)Editor_HostMapEdPump(&host);
+        sleep_ms(5);
+    }
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "outside: its answer consumed");
+    Editor_HostClose(&host);
+    close(server);
+
+    /* An older server: asked nothing, and it sends no such fact. */
+    memset(&host, 0, sizeof(host));
+    CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "outside old: connect begins");
+    server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_CATALOG);
+    CHECK(Editor_HostMapEdCatalogWatch(&host) == 0, "outside old: no watch asked of a server without the capability");
+    CHECK(Editor_HostMapEdCatalogRevalidate(&host) == 0, "outside old: no revalidate either");
+    CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "outside old: nothing in flight");
+    {
+        struct pollfd pfd;
+        pfd.fd = server;
+        pfd.events = POLLIN;
+        CHECK(poll(&pfd, 1, 100) == 0, "outside old: the server read nothing");
+    }
+    CHECK(Editor_HostMapEdOutsideSerial(&host) == 0, "outside old: nothing taken");
+    Editor_HostClose(&host);
+    close(server);
 }
 
 /** A FACT_WORLD body as a server writes it. */
@@ -1444,6 +1598,9 @@ main(void)
 
     /* ---- a server that says its world, and answers links ---- */
     test_world_and_links(port, listener);
+
+    /* ---- files changed outside the editor ---- */
+    test_outside_changed(port, listener);
 
     /* ---- the connection drops: everything in flight fails at once ---- */
     {

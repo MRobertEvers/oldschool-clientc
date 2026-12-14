@@ -2188,6 +2188,32 @@ Editor_HostLocalArmLaunches(void)
     g_launch_armed = 1;
 }
 
+#if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+EM_JS(int, local_page_focused, (void), { return (typeof document !== 'undefined' && document.hasFocus()) ? 1 : 0; });
+#endif
+
+int
+Editor_HostLocalWindowFocused(void)
+{
+#if defined(_WIN32)
+    /* The foreground window is one of this process's (the editor's own, or
+     * a popped-out panel): the owner is back from their text editor. */
+    HWND const foreground = GetForegroundWindow();
+    DWORD pid = 0;
+    if( !foreground )
+        return 0;
+    (void)GetWindowThreadProcessId(foreground, &pid);
+    return pid == GetCurrentProcessId() ? 1 : 0;
+#elif defined(__EMSCRIPTEN__)
+    return local_page_focused();
+#else
+    /* SDL's focus is the platform layer's; Linux's watcher (inotify) needs no
+     * nudge. Unknown: no revalidation on focus. */
+    return -1;
+#endif
+}
+
 int
 Editor_HostLocalLaunchHeld(char kind)
 {

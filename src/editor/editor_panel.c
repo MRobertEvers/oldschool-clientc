@@ -507,7 +507,8 @@ panel_set_content_paths(
     if( !panel_content_is_local(content_root) )
     {
         Editor_UiStatus(panel->ui, "Not available without a local content tree: the Triggers panel's folder lists and "
-                                   "file reads, the quest board, the variables index and the shop's files");
+                                   "file reads, the quest board and the variables index (the shop's wiki stock is read through the "
+                                   "server)");
         Editor_UiLog(panel->ui, "editor: the editor server's tree %s is not on this machine: panels that read the "
                                 "tree directly are off; documents still come from the server",
             content_root ? content_root : "(none)");

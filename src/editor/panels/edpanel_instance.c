@@ -167,6 +167,19 @@ struct InstancePanel
     /** The last Create's tally, for the status line and the tests. */
     int created_squares;
     int created_spawns;
+    /** Create on its way, one square at a time (instance_square_created):
+     *  what the rest of it needs, kept across the frames until the last
+     *  square's answer. `creating` 1 meanwhile (a second Create is refused);
+     *  `create_result` the outcome when it finished inside the call (a
+     *  server in this process). */
+    int creating;
+    int create_index;
+    int create_result;
+    int create_spawn_count;
+    int create_applied_before;
+    struct Editor_InstanceForm* create_form;
+    struct Editor_InstanceCheck* create_check;
+    struct Editor_SpawnRow* create_spawns;
     /** The scene "instance:<name>" went into the step. */
     int created_scene;
 };
@@ -1699,155 +1712,32 @@ instance_refuse(
     Editor_UiStatus(ui, "Create instance refused: %s", message);
 }
 
-int
-Editor_Instance_Create(struct EditorUi* ui)
+/** The rest of Create once every square is in (or one failed): the spawns,
+ *  the areas, the map area and the trigger, the scene, the stroke's end. */
+static void
+instance_finish(
+    struct EditorUi* ui,
+    struct InstancePanel* self,
+    int failed,
+    const char* why)
 {
-    struct InstancePanel* self;
-    struct Editor_InstanceForm form;
-    struct Editor_InstanceCheck check;
-    const struct Editor_Picker* picker;
+    struct Editor_InstanceForm form = *self->create_form;
+    struct Editor_InstanceCheck check = *self->create_check;
+    struct Editor_SpawnRow* spawns = self->create_spawns;
+    int const spawn_count = self->create_spawn_count;
+    int const applied_before = self->create_applied_before;
     struct Builder_Submit submit;
-    struct Editor_SpawnRow* spawns;
     char message[EDITOR_INSTANCE_MESSAGE_MAX];
-    char verb[32];
-    int capacity;
-    struct Editor_Cmd* commands;
-    int failed = 0;
-    int spawn_count = 0;
-    int applied_before;
 
-    assert(ui);
-    self = instance_self(ui);
-    assert(self);
-    picker = edp_squares_picker(ui);
-    instance_read(ui, self, &form);
-    if( !picker || !Editor_InstanceValidate(picker, &form, &check) )
-    {
-        instance_check(ui, self, 1);
-        Editor_UiStatus(ui, "Create instance refused: %s",
-            picker ? check.message : "the picker has no atlas yet");
-        return 0;
-    }
-    if( !ui->editor || !ui->editor->host_open )
-    {
-        instance_refuse(ui, self, "no editor session");
-        return 0;
-    }
-    if( !(ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) )
-    {
-        instance_refuse(ui, self, "this server cannot make squares inside one undo step (an older ToriRSMapEd)");
-        return 0;
-    }
-    if( ui->tools.stroke_open )
-    {
-        instance_refuse(ui, self, "a stroke is open; finish it first");
-        return 0;
-    }
-    if( !instance_documents_free(ui, self, &form, message, sizeof(message)) )
-    {
-        instance_refuse(ui, self, message);
-        return 0;
-    }
-    /* The History is read once the edits still on their way have landed:
-     * until then Create runs again when they have. */
-    if( !edp_ensure_settled(ui) )
-    {
-        Editor_UiStatus(ui, "Create instance: waiting for the edits still on their way; it runs when they land");
-        return 0;
-    }
-
-    /* Everything the copy reads, open in the mirror before the stroke. */
-    for( int i = 0; i < check.plan.count; i++ )
-        if( !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, check.plan.sources[i].key) )
-        {
-            snprintf(message, sizeof(message), "the server will not open %s", check.plan.sources[i].key);
-            instance_refuse(ui, self, message);
-            return 0;
-        }
-    spawns = ToriMem_Alloc(ToriMem_Editor(), sizeof(*spawns) * INSTANCE_SPAWNS_MAX);
-    assert(spawns);
-    for( int i = 0; (form.copy & EDITOR_INSTANCE_COPY_SPAWNS) && i < check.plan.count; i++ )
-        spawn_count += instance_source_spawns(ui, &check.plan, i, spawns + spawn_count,
-            INSTANCE_SPAWNS_MAX - spawn_count);
-    for( int i = 0; i < spawn_count; i++ )
-        if( !Editor_InstanceRebaseSpawn(&check.plan, &spawns[i], &spawns[i]) )
-            spawns[i].name[0] = '\0';
-    for( int i = 0; i < spawn_count; i++ )
-    {
-        char key[EDITOR_DOC_KEY_MAX];
-        if( !spawns[i].name[0] )
-            continue;
-        Editor_SpawnDocKeyAt(key, spawns[i].abs_x, spawns[i].abs_z);
-        (void)edp_ensure_doc(ui, EDITOR_DOC_SPAWN, key);
-    }
-
+    snprintf(message, sizeof(message), "%s", why ? why : "");
     memset(&submit, 0, sizeof(submit));
     submit.user_data = ui;
     submit.apply = instance_submit_apply;
     submit.stroke = instance_submit_stroke;
     submit.current = instance_submit_current;
-
-    commands = edp_scratch(&capacity);
-    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
-    snprintf(verb, sizeof(verb), "instance %.22s", form.name);
-    Editor_StrokeBegin(ui->editor);
-    Editor_HistoryName(ui->editor, verb);
-    self->created_squares = 0;
-    self->created_spawns = 0;
-    self->created_scene = 0;
-
-    /* The squares: DOC_CREATE (the copy template) inside the stroke, then
-     * what trims each to the Copy row. */
-    for( int i = 0; i < check.plan.count && !failed; i++ )
-    {
-        struct EditorHost_DocCreate request;
-        struct Editor_Square* created;
-        struct Editor_Square* source;
-        int x;
-        int z;
-        int n;
-
-        Editor_InstanceDest(&check.plan, i, &x, &z);
-        memset(&request, 0, sizeof(request));
-        request.kind = EDITOR_DOC_SQUARE;
-        Editor_SquareKey(request.key, x, z);
-        snprintf(request.storage, sizeof(request.storage), "%s", check.storage);
-        request.template_kind = Editor_InstanceTemplate(form.copy);
-        snprintf(request.source_key, sizeof(request.source_key), "%s", check.plan.sources[i].key);
-        request.join_stroke = 1;
-        if( Editor_CreateSquare(ui->editor, &request) != EDITOR_HOST_OK )
-        {
-            snprintf(message, sizeof(message), "the server would not create %s (it exists there, or is open)",
-                request.key);
-            failed = 1;
-            break;
-        }
-        self->created_squares++;
-        created = Editor_DocFindSquare(&ui->editor->doc, x, z);
-        source = Editor_DocFindSquare(&ui->editor->doc, check.plan.sources[i].map_x, check.plan.sources[i].map_z);
-        assert(created);
-        if( !(form.copy & EDITOR_INSTANCE_COPY_TERRAIN) && (form.copy & EDITOR_INSTANCE_COPY_LOCS) && !source )
-        {
-            snprintf(message, sizeof(message), "%s is not open in this window", check.plan.sources[i].key);
-            failed = 1;
-            break;
-        }
-        n = Editor_InstanceCopyCommands(&check.plan, form.copy, created, source, NULL, 0);
-        if( n > capacity )
-        {
-            snprintf(message, sizeof(message), "%s needs %d trim commands, more than one action holds (%d)",
-                request.key, n, capacity);
-            failed = 1;
-            break;
-        }
-        n = Editor_InstanceCopyCommands(&check.plan, form.copy, created, source, commands, capacity);
-        for( int c = 0; c < n && !failed; c++ )
-            if( !Editor_Apply(ui->editor, &commands[c]) )
-            {
-                snprintf(message, sizeof(message), "the authority refused the copy of %s", request.key);
-                failed = 1;
-            }
-    }
+    self->creating = 0;
+    self->create_spawns = NULL;
+    ui->tools.stroke_open = 0;
 
     /* The spawns, rebased to the new absolute tiles. */
     for( int i = 0; i < spawn_count && !failed; i++ )
@@ -1922,7 +1812,8 @@ Editor_Instance_Create(struct EditorUi* ui)
         Editor_AbandonStroke(ui->editor, applied_before);
         instance_refuse(ui, self, message);
         Editor_SquarePicker_Refresh(ui);
-        return 0;
+        self->create_result = 0;
+        return;
     }
 
     {
@@ -1966,7 +1857,246 @@ Editor_Instance_Create(struct EditorUi* ui)
      * one. */
     Editor_InstanceStatusText(&check.plan, form.name, form.entry, self->status_pending);
     self->status_wait = INSTANCE_STATUS_SETTLE_FRAMES;
-    return 1;
+    self->create_result = 1;
+}
+
+static void
+instance_square_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id);
+
+/** The next square of the instance: DOC_CREATE (the copy template) inside
+ *  the open stroke, asked without waiting; its answer trims it to the Copy
+ *  row and asks the one after it. After the last, the rest. */
+static void
+instance_square_next(
+    struct EditorUi* ui,
+    struct InstancePanel* self)
+{
+    const struct Editor_InstanceCheck* check = self->create_check;
+    const struct Editor_InstanceForm* form = self->create_form;
+    struct EditorHost_DocCreate request;
+    struct EditorUi* at = ui;
+    int const i = self->create_index;
+    int x;
+    int z;
+
+    if( i >= check->plan.count )
+    {
+        instance_finish(ui, self, 0, NULL);
+        return;
+    }
+    Editor_InstanceDest(&check->plan, i, &x, &z);
+    memset(&request, 0, sizeof(request));
+    request.kind = EDITOR_DOC_SQUARE;
+    Editor_SquareKey(request.key, x, z);
+    snprintf(request.storage, sizeof(request.storage), "%s", check->storage);
+    request.template_kind = Editor_InstanceTemplate(form->copy);
+    snprintf(request.source_key, sizeof(request.source_key), "%s", check->plan.sources[i].key);
+    request.join_stroke = 1;
+    if( Editor_CreateSquareBegin(ui->editor, &request, instance_square_created, &at, (int)sizeof(at))
+        != EDITOR_HOST_OK )
+    {
+        char message[EDITOR_INSTANCE_MESSAGE_MAX];
+        snprintf(message, sizeof(message), "the server would not create %s (the link is gone)", request.key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    Editor_UiStatus(ui, "Create instance: square %d of %d on its way...", i + 1, check->plan.count);
+}
+
+static void
+instance_square_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct EditorUi* ui;
+    struct InstancePanel* self;
+    const struct Editor_InstanceCheck* check;
+    const struct Editor_InstanceForm* form;
+    struct Editor_Square* created;
+    struct Editor_Square* source;
+    struct Editor_Cmd* commands;
+    char message[EDITOR_INSTANCE_MESSAGE_MAX];
+    char key[EDITOR_DOC_KEY_MAX];
+    int capacity;
+    int i;
+    int x;
+    int z;
+    int n;
+
+    (void)id;
+    memcpy(&ui, ctx, sizeof(ui));
+    self = instance_self(ui);
+    assert(self);
+    assert(self->creating);
+    check = self->create_check;
+    form = self->create_form;
+    i = self->create_index;
+    Editor_InstanceDest(&check->plan, i, &x, &z);
+    Editor_SquareKey(key, x, z);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(message, sizeof(message), "the server would not create %s (it exists there, or is open)", key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    self->created_squares++;
+    created = Editor_DocFindSquare(&editor->doc, x, z);
+    source = Editor_DocFindSquare(&editor->doc, check->plan.sources[i].map_x, check->plan.sources[i].map_z);
+    assert(created);
+    if( !(form->copy & EDITOR_INSTANCE_COPY_TERRAIN) && (form->copy & EDITOR_INSTANCE_COPY_LOCS) && !source )
+    {
+        snprintf(message, sizeof(message), "%s is not open in this window", check->plan.sources[i].key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    commands = edp_scratch(&capacity);
+    n = Editor_InstanceCopyCommands(&check->plan, form->copy, created, source, NULL, 0);
+    if( n > capacity )
+    {
+        snprintf(message, sizeof(message), "%s needs %d trim commands, more than one action holds (%d)", key, n,
+            capacity);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    n = Editor_InstanceCopyCommands(&check->plan, form->copy, created, source, commands, capacity);
+    for( int c = 0; c < n; c++ )
+        if( !Editor_Apply(editor, &commands[c]) )
+        {
+            snprintf(message, sizeof(message), "the authority refused the copy of %s", key);
+            instance_finish(ui, self, 1, message);
+            return;
+        }
+    self->create_index++;
+    instance_square_next(ui, self);
+}
+
+int
+Editor_Instance_Create(struct EditorUi* ui)
+{
+    struct InstancePanel* self;
+    struct Editor_InstanceForm form;
+    struct Editor_InstanceCheck check;
+    const struct Editor_Picker* picker;
+    struct Builder_Submit submit;
+    struct Editor_SpawnRow* spawns;
+    char message[EDITOR_INSTANCE_MESSAGE_MAX];
+    char verb[32];
+    int capacity;
+    struct Editor_Cmd* commands;
+    int failed = 0;
+    int spawn_count = 0;
+    int applied_before;
+
+    assert(ui);
+    self = instance_self(ui);
+    assert(self);
+    picker = edp_squares_picker(ui);
+    instance_read(ui, self, &form);
+    if( !picker || !Editor_InstanceValidate(picker, &form, &check) )
+    {
+        instance_check(ui, self, 1);
+        Editor_UiStatus(ui, "Create instance refused: %s",
+            picker ? check.message : "the picker has no atlas yet");
+        return 0;
+    }
+    if( !ui->editor || !ui->editor->host_open )
+    {
+        instance_refuse(ui, self, "no editor session");
+        return 0;
+    }
+    if( !(ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) )
+    {
+        instance_refuse(ui, self, "this server cannot make squares inside one undo step (an older ToriRSMapEd)");
+        return 0;
+    }
+    if( self->creating )
+    {
+        Editor_UiStatus(ui, "Create instance: the last Create is still on its way");
+        return 0;
+    }
+    if( ui->tools.stroke_open )
+    {
+        instance_refuse(ui, self, "a stroke is open; finish it first");
+        return 0;
+    }
+    if( !instance_documents_free(ui, self, &form, message, sizeof(message)) )
+    {
+        instance_refuse(ui, self, message);
+        return 0;
+    }
+    /* The History is read once the edits still on their way have landed:
+     * until then Create runs again when they have. */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Create instance: waiting for the edits still on their way; it runs when they land");
+        return 0;
+    }
+
+    /* Everything the copy reads, open in the mirror before the stroke. */
+    for( int i = 0; i < check.plan.count; i++ )
+        if( !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, check.plan.sources[i].key) )
+        {
+            snprintf(message, sizeof(message), "the server will not open %s", check.plan.sources[i].key);
+            instance_refuse(ui, self, message);
+            return 0;
+        }
+    spawns = ToriMem_Alloc(ToriMem_Editor(), sizeof(*spawns) * INSTANCE_SPAWNS_MAX);
+    assert(spawns);
+    for( int i = 0; (form.copy & EDITOR_INSTANCE_COPY_SPAWNS) && i < check.plan.count; i++ )
+        spawn_count += instance_source_spawns(ui, &check.plan, i, spawns + spawn_count,
+            INSTANCE_SPAWNS_MAX - spawn_count);
+    for( int i = 0; i < spawn_count; i++ )
+        if( !Editor_InstanceRebaseSpawn(&check.plan, &spawns[i], &spawns[i]) )
+            spawns[i].name[0] = '\0';
+    for( int i = 0; i < spawn_count; i++ )
+    {
+        char key[EDITOR_DOC_KEY_MAX];
+        if( !spawns[i].name[0] )
+            continue;
+        Editor_SpawnDocKeyAt(key, spawns[i].abs_x, spawns[i].abs_z);
+        (void)edp_ensure_doc(ui, EDITOR_DOC_SPAWN, key);
+    }
+
+    /* Kept for the rest of it, which runs as the squares are answered. */
+    if( !self->create_form )
+    {
+        self->create_form = ToriMem_Alloc(ToriMem_Editor(), sizeof(*self->create_form));
+        self->create_check = ToriMem_Alloc(ToriMem_Editor(), sizeof(*self->create_check));
+        assert(self->create_form);
+        assert(self->create_check);
+    }
+    *self->create_form = form;
+    *self->create_check = check;
+    self->create_spawns = spawns;
+    self->create_spawn_count = spawn_count;
+    self->create_applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    snprintf(verb, sizeof(verb), "instance %.22s", form.name);
+    /* ONE stroke for the whole instance, open across the frames until the
+     * last square is answered: one undo step, as before. */
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryName(ui->editor, verb);
+    ui->tools.stroke_open = 1;
+    self->created_squares = 0;
+    self->created_spawns = 0;
+    self->created_scene = 0;
+    self->creating = 1;
+    self->create_result = -1;
+    self->create_index = 0;
+    (void)message;
+    (void)capacity;
+    (void)commands;
+    (void)failed;
+    (void)applied_before;
+    (void)submit;
+    instance_square_next(ui, self);
+    /* A server in this process answered every square inside the call. */
+    return self->creating ? 1 : self->create_result == 1;
 }
 
 int

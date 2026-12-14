@@ -15,7 +15,9 @@
 
 #if !defined(__EMSCRIPTEN__)
 
+#include "editor/editor.h"
 #include "editor/editor_host.h"
+#include "torirsmaped/torirs_maped.h"
 #include "editor/editor_open_cmd.h"
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanels.h"
@@ -25,8 +27,15 @@
 #include <stdio.h>
 #include <string.h>
 
-/** How long a link verb waits for the server's answer. */
-#define AGENT_LINKS_TIMEOUT_MS 60000
+/** A backstop only. A link question is failed by the link itself, a minute
+ *  after the server last answered anything of this window's (a request
+ *  behind others is not late while those are being answered:
+ *  editor_host_remote.c pending_check_deadlines), and the verb then answers
+ *  that. A fixed minute from the ask failed the first make_copy of a slow
+ *  session (every request delayed 1.5 s, the links built first, a -j32
+ *  build alongside) at 60.02 s while its answer was on its way and landed
+ *  (test_verb_waits, 2026-12-14). */
+#define AGENT_LINKS_TIMEOUT_MS (10 * 60 * 1000)
 
 /** The link verb waiting for its answer: one at a time (the panel asks one
  *  question at a time too). `links` asks three in turn and keeps each
@@ -47,6 +56,10 @@ static struct
     char feature[64];
     char quest[64];
     char file[512];
+    /** `links` of an entity: its three parts asked at once (Editor_Links_Ask),
+     *  each ticket 0 once taken. */
+    uint32_t part_ticket[3];
+    struct Editor_LinksRequest part_req[3];
 } g_links_op;
 
 /** `entity` ("npc:hans"), `category`, `tile` ([x, z, level]) and the
@@ -316,6 +329,78 @@ links_op_step(
     return 0;
 }
 
+/** `links` of an entity: its three parts were asked together; each answer
+ *  is taken as it comes, and the reply goes when the last is in. */
+static int
+links_parts_step(
+    struct AgentCtx* ctx,
+    struct AgentOp* op)
+{
+    struct EditorUi* eui = Agent_EditorUi(ctx);
+    int left = 0;
+
+    if( !eui )
+    {
+        Agent_ReplyError(ctx, "the editor closed while the link verb waited for its server");
+        return 1;
+    }
+    for( int p = 0; p < 3; p++ )
+    {
+        struct ToriRSMapEdLinksAnswer* answer;
+        if( g_links_op.part_ticket[p] == 0 )
+            continue;
+        answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*answer));
+        assert(answer);
+        if( !Editor_Links_AskTake(eui, g_links_op.part_ticket[p], &g_links_op.part_req[p], answer) )
+        {
+            left++;
+            ToriMem_Free(ToriMem_Editor(), answer);
+            continue;
+        }
+        g_links_op.part_ticket[p] = 0;
+        if( !g_links_op.part_rows[p] )
+        {
+            g_links_op.part_rows[p] =
+                ToriMem_Calloc(ToriMem_Editor(), TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*g_links_op.part_rows[p]));
+            assert(g_links_op.part_rows[p]);
+        }
+        g_links_op.part_count[p] = 0;
+        if( answer->status == EDITOR_HOST_OK )
+        {
+            int const n = answer->count < TORIRSMAPED_LINKS_ROWS_MAX ? answer->count : TORIRSMAPED_LINKS_ROWS_MAX;
+            memcpy(g_links_op.part_rows[p], answer->rows, (size_t)n * sizeof(*answer->rows));
+            g_links_op.part_count[p] = n;
+            if( !g_links_op.part_world[0] )
+                snprintf(g_links_op.part_world, sizeof(g_links_op.part_world), "%s", answer->world);
+        }
+        else if( p == 0 )
+            snprintf(g_links_op.result.status, sizeof(g_links_op.result.status), "Links refused: %s",
+                answer->status == EDITOR_HOST_REFUSED ? answer->why : "the editor server did not answer");
+        ToriRSMapEd_LinksAnswerFree(answer);
+        ToriMem_Free(ToriMem_Editor(), answer);
+    }
+    if( left > 0 )
+    {
+        if( ctx->now_ms < op->deadline_ms )
+            return 0;
+        for( int p = 0; p < 3; p++ )
+            if( g_links_op.part_ticket[p] != 0 )
+            {
+                Editor_HostMapEdRequestRelease(&eui->editor->host, g_links_op.part_ticket[p]);
+                g_links_op.part_ticket[p] = 0;
+            }
+        Agent_ReplyError(ctx, "the editor server did not answer the link question in %d ms", AGENT_LINKS_TIMEOUT_MS);
+        return 1;
+    }
+    if( !g_links_op.part_world[0] )
+    {
+        Agent_ReplyError(ctx, "%s", g_links_op.result.status[0] ? g_links_op.result.status : "Links refused");
+        return 1;
+    }
+    links_reply_parts(ctx, &g_links_op.req);
+    return 1;
+}
+
 /** Wait for the answer to request `serial` (`part` 0 for `links`' first
  *  part, -1 for a single action). The request's strings are not kept: the
  *  panel copied what it sent, and the reply needs only the entity. */
@@ -438,6 +523,27 @@ verb_links(struct AgentCtx* ctx)
     result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     assert(result);
     req.dry_run = 1;
+    if( req.name[0] && (Editor_HostMapEdCapabilities(&eui->editor->host) & TORIRSMAPED_CAP_LINKS) )
+    {
+        /* The three parts at once: the server answers each in about a
+         * millisecond, so asked one after another (a frame each) the verb
+         * took 119-145 ms; together it is one round trip. */
+        struct AgentOp* op = Agent_OpArm(ctx, links_parts_step, 0);
+        g_links_op.req = req;
+        g_links_op.part = 0;
+        g_links_op.part_world[0] = '\0';
+        g_links_op.result.status[0] = '\0';
+        for( int p = 0; p < 3; p++ )
+        {
+            g_links_op.part_req[p] = req;
+            g_links_op.part_req[p].action = k_parts[p];
+            g_links_op.part_count[p] = 0;
+            g_links_op.part_ticket[p] = Editor_Links_Ask(eui, &g_links_op.part_req[p]);
+        }
+        op->deadline_ms = ctx->now_ms + AGENT_LINKS_TIMEOUT_MS;
+        ToriMem_Free(ToriMem_Editor(), result);
+        return AGENT_VERB_PENDING;
+    }
     req.action = req.name[0] ? k_parts[0] : EDITOR_LINKS_WHAT_IS_HERE;
     if( Editor_Links_Start(eui, &req, 0, result) )
     {

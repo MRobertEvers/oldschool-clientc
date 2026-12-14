@@ -225,8 +225,13 @@ enum ToriRSMapEdCatalogFrame
      *  outside the editor (the watcher), a validation that found a change,
      *  a save. Payload: u32 catalog_revision, u32 links_revision, u32 count,
      *  count * string path (content-relative files changed outside the
-     *  editor that moved something; 0 for a save or a validation). A window
-     *  asks its lists, its record and its links rows again. */
+     *  editor that moved something; 0 for a save or a validation), then
+     *  u32 n, n * (u32 kind, string key, u32 state, string disk): the open
+     *  documents whose file changed under the editor (torirs_maped_watch.c
+     *  watch_docs_changed: 0 read again on the server, 1 kept for its
+     *  unsaved edits, 2 kept for the undo history; `disk` the file's text
+     *  for 1 and 2). A window asks its lists, its record and its links rows
+     *  again (editor_host.h "files changed outside the editor"). */
     TORIRSMAPED_FACT_CATALOG_CHANGED = 166,
     /** The window regained focus: sweep the tree and rebuild the links now
      *  (an edit the watcher could not see). Empty body; answered at once

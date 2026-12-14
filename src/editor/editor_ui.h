@@ -1068,6 +1068,24 @@ struct EditorUi
     /** The revconfig the server serves, for every module (Editor_UiTick
      *  files it from FACT_WORLD). */
     struct EditorUiRevconfig revconfig;
+    /** Files changed outside the editor (FACT_CATALOG_CHANGED, Editor_UiTick):
+     *  `serial` moves once per batch taken, and a panel that keeps answers it
+     *  asked (the Catalog list, the Record panel, the Triggers panel's Links
+     *  rows) asks again when it moved. `conflicts`: the documents that
+     *  changed on disk while they hold unsaved edits here, kept until each is
+     *  reloaded or kept (Editor_UiOutsideResolve). */
+    struct
+    {
+        uint32_t serial;
+        int watch_asked;
+        int focused;
+        double focus_checked_ms;
+        struct EditorHost_OutsideDoc* conflicts;
+        int conflict_count;
+        /** Per batch: when it was taken (ms), for the agent's `editor`. */
+        double taken_ms;
+        char said[256];
+    } outside;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */
     uint32_t open_square_serial;
 
@@ -1620,6 +1638,25 @@ Editor_UiSetVisible(
  */
 void
 Editor_UiTick(struct EditorUi* ui);
+
+/** The document (kind, key) changed on disk while it holds unsaved edits
+ *  here: the file's side (NULL when it did not). */
+const struct EditorHost_OutsideDoc*
+Editor_UiOutsideConflict(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** Settle a conflict: `reload` 1 makes the document what the file holds now
+ *  -- one edit of this window's, one History row, so Undo brings the
+ *  unsaved edits back -- and 0 keeps the edits (Save writes them over the
+ *  file). 0 when there is no such conflict or the edit was refused. */
+int
+Editor_UiOutsideResolve(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key,
+    int reload);
 
 struct LibToriRS_Gesture;
 

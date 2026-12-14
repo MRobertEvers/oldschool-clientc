@@ -414,6 +414,21 @@ enum ToriRSMapEdCapability
     TORIRSMAPED_CAP_REVCONFIGS = 1 << 17, /* 1 << 16 is chunk import's (torirs_maped_import.h) */
 };
 
+/** A window that JOINS a session (docs/MAPED_SESSIONS.md) holds none of the
+ *  edits made before it came: it counts unsaved documents from the FACT_CMD
+ *  echoes it sees, and it saw none. So right after HELLO it asks
+ *  REQ_UNSAVED_LIST (empty body), answered by FACT_UNSAVED_LIST: u32 count,
+ *  count x (u32 kind, string key) -- every document the server holds with
+ *  unsaved edits, what Save all writes (a square by its square key). Its
+ *  unsaved count, Save all's list and the save guard are then the server's
+ *  from its first frame. Servers with TORIRSMAPED_CAP_UNSAVED_LIST. */
+enum
+{
+    TORIRSMAPED_REQ_UNSAVED_LIST = 46,
+    TORIRSMAPED_FACT_UNSAVED_LIST = 168,
+};
+#define TORIRSMAPED_CAP_UNSAVED_LIST (1u << 22)
+
 /** DOC_CREATE's template word: OR'ed onto the template, the fill joins the
  *  stroke a client has open (TORIRSMAPED_CAP_DOC_CREATE_STROKE). */
 #define TORIRSMAPED_DOC_CREATE_IN_STROKE 0x100u
