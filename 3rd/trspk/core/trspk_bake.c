@@ -204,6 +204,8 @@ trspk_bake_zones_lost(
     bool delete_buffers)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
+    /* Dropping zones are not baked again: they go now. */
+    (void)trspk_zone_drops_release(bake, UINT32_MAX);
     for( uint32_t i = 0u; i < table->free_count; i++ )
         if( delete_buffers )
             bake->backend.buffer_delete(bake->backend.ctx, table->free_buffers[i].buffer);
@@ -730,6 +732,10 @@ trspk_bake_frame(
     sent_here = sent && bake->stage_sent_frames++ > 0u;
     if( !sent )
         bake->stage_sent_frames = 0u;
+    /* The zones the last presents dropped, a few a step (trspk_zone.h THE
+     * BUFFERS): before the bake, whose buffers they may free. */
+    if( table->drop_count > 0u )
+        (void)trspk_zone_drops_release(bake, TRSPK_ZONE_DROP_RECORDS);
     next = trspk_bake_zone_next(bake);
     if( next != TRSPK_ZONE_CAP )
     {

@@ -390,6 +390,9 @@ es3_material_table_remove_track(
         anim_index < 0 || anim_index >= TRSPK_POSE_TRACK_COUNT )
         return;
     track = &table->elements[ToriDraw_ElementIndexOfRaw(element_id)].tracks[anim_index];
+    /* Never set (an element's second track, mostly): nothing to free. */
+    if( !track->poses )
+        return;
     for( pose = 0u; pose < track->pose_count; pose++ )
         es3_material_pose_clear(&track->poses[pose]);
     /* The pose array goes too. A table is indexed by scene element id, and
@@ -1387,8 +1390,10 @@ es3_zbuffer_zone_dropped(
     struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
     struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
     assert(world);
+    /* A zone record's class is its track 0, pose 0 (es3_zbuffer_zone_pose_baked):
+     * the other track was never set. */
     for( uint32_t i = 0u; i < z->record_count; i++ )
-        es3_material_table_remove_element(&world->zone_materials, z->records[i]);
+        es3_material_table_remove_track(&world->zone_materials, z->records[i], 0);
     world->trim_pending = true;
 }
 

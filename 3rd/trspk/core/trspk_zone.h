@@ -60,7 +60,15 @@
  *   (trspk_zone_class_vertices: four classes an octave, at most a fifth
  *   spare). A dropped zone's buffer goes to a FREE LIST and is reused, for a
  *   zone of its class, once the last frame that drew from it is
- *   TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old. The free list holds no more
+ *   TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old. A zone dropped after it
+ *   left the presented window (the drops every present is followed by) is
+ *   not released in the command: it is marked DROPPING -- never drawn, found
+ *   or baked again -- and released over the next frame steps
+ *   (trspk_zone_drops_release, TRSPK_ZONE_DROP_RECORDS records a step: a
+ *   count, so frame locked it is the same frames every run). Released in the
+ *   command, a window's hundred-odd drops and the lanes' per-record state of
+ *   them were 1-3 ms of the present's frame on a desktop (WebGL2,
+ *   2026-12-14). The free list holds no more
  *   than one presented window's buffer bytes (the next rebuild's need) and
  *   TRSPK_ZONE_FREE_MAX buffers; past either the oldest are deleted. A zone
  *   that finds no buffer of its class makes one and deletes free buffers no
@@ -189,6 +197,9 @@
 /* Dropped buffers kept for reuse at most, by count; the bytes are held to one
  * presented window's (TRSPK_ZoneTable::free_vertices_cap). */
 #define TRSPK_ZONE_FREE_MAX 256u
+/* Records of dropping zones released a frame step at most (and at least one
+ * zone): a window's drops go in a few frames. */
+#define TRSPK_ZONE_DROP_RECORDS 2048u
 /* The smallest buffer size class, in vertices. */
 #define TRSPK_ZONE_CLASS_MIN 1024u
 
@@ -236,6 +247,11 @@ struct TRSPK_Zone
     bool presented;
     /* A draw was held on it since the last bake: it is baked first. */
     bool wanted;
+    /* Dropped (ZONE_DROP) after it left the presented window: drawn no more,
+     * its records name no element, and it is released -- records, the
+     * lane's state of them, its buffer onto the free list -- a few a frame
+     * by trspk_zone_drops_release (THE BUFFERS). */
+    bool dropping;
     /* Drawn by the frame step `drawn_frame` (trspk_bake_hold). */
     bool drawn;
     uint32_t drawn_frame;
@@ -304,6 +320,9 @@ struct TRSPK_ZoneTable
     /* QUEUED zones in arrival order. */
     uint32_t queue[TRSPK_ZONE_CAP];
     uint32_t queue_count;
+    /* Zones dropping (TRSPK_Zone::dropping), oldest first. */
+    uint32_t drops[TRSPK_ZONE_CAP];
+    uint32_t drop_count;
     /* A draw held on a queued zone since the last bake (some zone's wanted
      * is set): the bake looks for it first. */
     bool any_wanted;
@@ -545,6 +564,13 @@ void
 trspk_zone_free_trim(
     struct TRSPK_Bake* bake,
     bool quiet);
+
+/* Dropping zones released, oldest first, until `record_budget` records went
+ * (at least one zone, when any is dropping). Returns the zones left. */
+uint32_t
+trspk_zone_drops_release(
+    struct TRSPK_Bake* bake,
+    uint32_t record_budget);
 
 /* Zone `zone` out of the queue (baked, or dropped). */
 void

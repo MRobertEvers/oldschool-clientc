@@ -300,6 +300,18 @@ trspk_zone_release(
             zone->drawn ? zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial);
     if( zone->state == TRSPK_ZONE_QUEUED )
         trspk_zone_queue_remove(table, z);
+    if( zone->dropping )
+    {
+        for( uint32_t i = 0u; i < table->drop_count; i++ )
+        {
+            if( table->drops[i] != z )
+                continue;
+            memmove(&table->drops[i], &table->drops[i + 1u], (size_t)(table->drop_count - i - 1u) * sizeof(table->drops[0]));
+            table->drop_count--;
+            break;
+        }
+        zone->dropping = false;
+    }
     if( table->open == z )
         table->open = TRSPK_ZONE_CAP;
     zone->state = TRSPK_ZONE_FREE;
@@ -351,6 +363,7 @@ trspk_zone_begin(
     zone->presented = false;
     zone->kept = false;
     zone->wanted = false;
+    zone->dropping = false;
     zone->drawn = false;
     zone->serial = table->serial++;
     zone->record_count = 0u;
@@ -506,12 +519,47 @@ trspk_zone_drop(
     int zone_z,
     uint32_t tag)
 {
+    struct TRSPK_Zone* zone;
     uint32_t z;
     assert(bake);
     z = trspk_zone_lookup(bake->zones, zone_x, zone_z, tag);
-    /* The scene drops only what it sent this renderer. */
+    /* The scene drops only what it sent this renderer, once. */
     assert(z < TRSPK_ZONE_CAP);
+    zone = &bake->zones->zones[z];
+    assert(!zone->dropping);
+    /* Up and out of every window (the drops after a present): nothing draws
+     * it, so it goes over the next frames (THE BUFFERS). Anything else -- a
+     * stage's zone, one still to be baked -- goes now. */
+    if( zone->state == TRSPK_ZONE_UPLOADED && !zone->pending && !zone->presented )
+    {
+        struct TRSPK_ZoneTable* table = bake->zones;
+        zone->dropping = true;
+        zone->wanted = false;
+        assert(table->drop_count < TRSPK_ZONE_CAP);
+        table->drops[table->drop_count++] = z;
+        table->active_frame = bake->frame_serial;
+        return;
+    }
     trspk_zone_release(bake, z);
+}
+
+uint32_t
+trspk_zone_drops_release(
+    struct TRSPK_Bake* bake,
+    uint32_t record_budget)
+{
+    struct TRSPK_ZoneTable* table;
+    uint32_t records = 0u;
+    assert(bake);
+    table = bake->zones;
+    while( table->drop_count > 0u && (records == 0u || records < record_budget) )
+    {
+        uint32_t const z = table->drops[0];
+        records += table->zones[z].record_count + 1u;
+        /* Off the front of the list (trspk_zone_release finds it there). */
+        trspk_zone_release(bake, z);
+    }
+    return table->drop_count;
 }
 
 void
@@ -524,6 +572,7 @@ trspk_zone_drop_all(struct TRSPK_Bake* bake)
         if( table->zones[z - 1u].state != TRSPK_ZONE_FREE )
             trspk_zone_release(bake, z - 1u);
     assert(table->high == 0u);
+    assert(table->drop_count == 0u);
     table->window_size = 0;
     table->window_whole = true;
     table->since_begun = false;
@@ -739,7 +788,7 @@ trspk_zone_present(
     {
         struct TRSPK_Zone const* zone = &table->zones[z];
         int cell;
-        if( zone->state == TRSPK_ZONE_FREE || !trspk_zone_in_window(table, zone) )
+        if( zone->state == TRSPK_ZONE_FREE || zone->dropping || !trspk_zone_in_window(table, zone) )
             continue;
         cell = (zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones;
         if( latest[cell] == TRSPK_ZONE_CAP || (int32_t)(zone->serial - table->zones[latest[cell]].serial) > 0 )
@@ -748,7 +797,7 @@ trspk_zone_present(
     for( uint32_t z = 0u; z < table->high; z++ )
     {
         struct TRSPK_Zone* zone = &table->zones[z];
-        if( zone->state == TRSPK_ZONE_FREE )
+        if( zone->state == TRSPK_ZONE_FREE || zone->dropping )
             continue;
         zone->presented = trspk_zone_in_window(table, zone) &&
                           latest[(zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones] == z;

@@ -582,6 +582,60 @@ test_drop_frames_in_flight(void)
     fake_free(&f);
 }
 
+/* The drops after a present (trspk_zone.h THE BUFFERS): the zones are
+ * DROPPING -- drawn and found no more -- and released over the next frame
+ * steps, TRSPK_ZONE_DROP_RECORDS records a step (one zone at least), not in
+ * the present's frame. A drop of a zone still presented or pending goes at
+ * once, as before. */
+static void
+test_drops_spread(void)
+{
+    struct Fake f;
+    struct TRSPK_ZoneTable const* table;
+    int callbacks;
+    uint32_t free_before;
+    int element;
+    printf("TEST: a present's drops are released over the next frames, not in its own\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    table = f.bake.zones;
+    /* Five zones of 1,000 records: three a step (1,001 + 1,001 < 2,048
+     * records, so a third is taken, which crosses it), then two. */
+    send_window(&f, 10, 10, 1, 1u, 1000, 2u);
+    for( int x = 11; x < 15; x++ )
+        send_zone(&f, x, 10, 1u, 1000, 2u);
+    trspk_zone_present(&f.bake, 10, 10, 5);
+    for( int i = 0; i < 40 && trspk_bake_world_pending(&f.bake); i++ )
+        (void)frame(&f, 0u);
+    CHECK(!trspk_bake_world_pending(&f.bake), "the first window is up");
+    element = trspk_zone_record(table, table->zones[0].records[0])->element_id;
+    CHECK(trspk_zone_find(table, element, 0, 0) >= 0, "and drawn");
+    /* The next window elsewhere, presented, then the old one's drops. */
+    send_window(&f, 40, 40, 1, 2u, 10, 2u);
+    trspk_zone_present(&f.bake, 40, 40, 1);
+    callbacks = f.dropped_callbacks;
+    free_before = table->free_count + (uint32_t)f.buffers_deleted;
+    for( int x = 10; x < 15; x++ )
+        trspk_zone_drop(&f.bake, x, 10, 1u);
+    CHECK(table->drop_count == 5u, "five dropping (%u)", table->drop_count);
+    CHECK(f.dropped_callbacks == callbacks, "nothing released in the present's frame");
+    CHECK(table->free_count + (uint32_t)f.buffers_deleted == free_before, "no buffer freed in it either");
+    CHECK(trspk_zone_find(table, element, 0, 0) < 0, "a dropping zone's record is found by no draw");
+    (void)frame(&f, 0u);
+    CHECK(f.dropped_callbacks == callbacks + 3 && table->drop_count == 2u,
+        "three released in the next step (%d, %u left)", f.dropped_callbacks - callbacks, table->drop_count);
+    (void)frame(&f, 0u);
+    CHECK(table->drop_count == 0u && f.dropped_callbacks == callbacks + 5, "all gone in two steps");
+    CHECK(table->free_count + (uint32_t)f.buffers_deleted == free_before + 5u,
+        "their buffers freed: on the free list or, past its cap, deleted");
+    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 1, "the presented zone alone is left");
+    /* A drop of a zone the window still draws goes at once. */
+    callbacks = f.dropped_callbacks;
+    trspk_zone_drop(&f.bake, 40, 40, 2u);
+    CHECK(f.dropped_callbacks == callbacks + 1 && table->drop_count == 0u, "a presented zone's drop is immediate");
+    fake_free(&f);
+}
+
 static void
 test_held_record(void)
 {
@@ -2092,6 +2146,7 @@ main(void)
     test_budget();
     test_present_partial_not_prepared();
     test_drop_frames_in_flight();
+    test_drops_spread();
     test_held_record();
     test_kept_zone_and_hides();
     test_keep_rebinds();
