@@ -2342,7 +2342,7 @@ cp_exact_finish(
             rmdir_one(tmp);
         if( ok && ctx->exact_memo_out[0] &&
             !exact_memo_write(&memo_out, ctx->exact_memo_out,
-                              ctx->gen_partial ? (EXACT_MEMO_GENERATION | ctx->gen_number) : file_size64(to)) )
+                              ctx->gen_number ? (EXACT_MEMO_GENERATION | ctx->gen_number) : file_size64(to)) )
         {
             fprintf(stderr, "cachepack: cannot write %s\n", ctx->exact_memo_out);
             ok = 0;
