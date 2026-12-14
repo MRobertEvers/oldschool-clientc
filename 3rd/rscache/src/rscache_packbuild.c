@@ -165,6 +165,7 @@ pb_build_group(
     const char* out_dir,
     int trailer,
     struct RSCache_ReferenceTable* table,
+    const struct RSCache_ReferenceTable* previous,
     struct RSCache_PackRevError* err)
 {
     const struct RSCache_PackRevGroup* group = ref->group;
@@ -315,11 +316,17 @@ pb_build_group(
     }
     if( ok && !whole.data && !container )
         ok = pb_fail(err, NULL, "%s: the container did not encode", what);
-    if( ok && whole.data &&
+    /* The previous build's bytes, by CRC and version: not written again. */
+    if( ok && previous && RSCache_ReferenceTableHasArchive(previous, (int)group->id) &&
+        RSCache_ReferenceTableVersion(previous, (int)group->id) == (int)format.version &&
+        RSCache_ReferenceTableCrc(previous, (int)group->id) ==
+            (int)RSCache_Crc32Buffer(whole.data ? whole.data : container, container_size) )
+        out_dir = NULL;
+    if( ok && out_dir && whole.data &&
         RSCache_Dat2DiskWriteArchive(out_dir, (int)ref->index->id, (int)group->id, whole.data,
                                      (int)whole.size) != 0 )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
-    if( ok && !whole.data &&
+    if( ok && out_dir && !whole.data &&
         !pb_write_container(out_dir, (int)ref->index->id, (int)group->id, container,
                             container_size, format.version, trailer) )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
@@ -480,6 +487,9 @@ pb_build_index(
     assert(table->ids);
     assert(table->archives);
 
+    const struct RSCache_ReferenceTable* previous =
+        options->previous_table ? options->previous_table(options->ctx, index) : NULL;
+
     for( int i = 0; ok && i < index->group_count; i++ )
     {
         const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
@@ -491,7 +501,7 @@ pb_build_index(
         ref.output = output;
         ref.index = index;
         ref.group = group;
-        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, err);
+        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, previous, err);
         if( ok )
             table->ids[table->id_count++] = (int)group->id;
     }

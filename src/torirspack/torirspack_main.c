@@ -1406,6 +1406,8 @@ write_server(
             if( TorirsPack_ServerGatheredReused(server) )
                 skip |= (uint64_t)1 << 2;
             TorirsPack_ServerSkipIndexes(server, skip);
+            if( s->previous_server )
+                TorirsPack_ServerPrevious(server, s->previous_server);
         }
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
         RSCache_PackBuildEncodeHook(NULL, NULL);

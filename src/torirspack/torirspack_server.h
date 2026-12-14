@@ -346,6 +346,14 @@ TorirsPack_ServerGatheredWrite(
  * lists, at the same id. `*out_master_crc` is the server cache's own. 1, or 0
  * with `err`.
  */
+/** The development store's partial build: the previous generation's server
+ *  half; a group it holds byte for byte (by CRC and version) is entered in the
+ *  reference table and not written. 1, or 0 when it does not open. */
+int
+TorirsPack_ServerPrevious(
+    struct TorirsPack_Server* server,
+    const char* previous_dir);
+
 /** The development store's partial build: the indexes in `mask` (one bit per
  *  index id) are not written; the previous generation's stand. */
 void

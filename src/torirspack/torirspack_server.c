@@ -188,6 +188,9 @@ struct TorirsPack_Server
 {
     /* Indexes not written (TorirsPack_ServerSkipIndexes), one bit each. */
     uint64_t skip_indexes;
+    /* The previous generation's server half (TorirsPack_ServerPrevious): a
+     * group it holds byte for byte is not written. NULL: none. */
+    struct RSCache_Dat2Disk* previous_disk;
     const struct RSCache_PackRevConfig* config;
     int output;
     uint32_t bit;
@@ -380,6 +383,7 @@ TorirsPack_ServerFree(struct TorirsPack_Server* server)
 {
     if( !server )
         return;
+    RSCache_Dat2DiskFree(server->previous_disk);
     for( int t = 0; t < server->type_count; t++ )
     {
         ts_list_free(&server->types[t].bodies);
@@ -1805,6 +1809,30 @@ src_index_format(
         format->skip = 1;
 }
 
+static const struct RSCache_ReferenceTable*
+src_previous_table(
+    void* ctx,
+    const struct RSCache_PackRevIndex* index)
+{
+    struct TorirsPack_Server* server = ctx;
+
+    if( !server->previous_disk || index->id >= RSCACHE_DAT2_DISK_TABLE_CAPACITY )
+        return NULL;
+    return RSCache_Dat2DiskReferenceTable(server->previous_disk, (int)index->id);
+}
+
+int
+TorirsPack_ServerPrevious(
+    struct TorirsPack_Server* server,
+    const char* previous_dir)
+{
+    assert(server);
+    assert(previous_dir);
+    RSCache_Dat2DiskFree(server->previous_disk);
+    server->previous_disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(previous_dir);
+    return server->previous_disk != NULL;
+}
+
 void
 TorirsPack_ServerSkipIndexes(
     struct TorirsPack_Server* server,
@@ -1918,6 +1946,8 @@ TorirsPack_ServerBuild(
     memset(&options, 0, sizeof(options));
     options.ctx = server;
     options.index_format = src_index_format;
+    if( server->previous_disk )
+        options.previous_table = src_previous_table;
     ok = RSCache_PackBuild(server->config, server->config->outputs[server->output].name, &source,
                            out_dir, &options, out_master_crc, err);
     if( ok && server->reuse_inputs )
