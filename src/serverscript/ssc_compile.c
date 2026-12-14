@@ -3883,6 +3883,68 @@ SSC_DeclareAt(
     return 1;
 }
 
+void
+SSC_ScriptRelease(struct SSC_Compiler* compiler, int id)
+{
+    assert(compiler);
+    assert(id >= 0);
+    if( id >= compiler->script_count )
+        return;
+    SSVM_ScriptFreeIn(ToriMem_Compiler(), &compiler->scripts[id]);
+    memset(&compiler->scripts[id], 0, sizeof(compiler->scripts[id]));
+}
+
+void
+SSC_Undeclare(struct SSC_Compiler* compiler, int id)
+{
+    uint32_t mask = SSC_NAME_SLOTS - 1;
+    uint32_t hole;
+    uint32_t next;
+
+    assert(compiler);
+    assert(id >= 0);
+    assert(id < compiler->name_capacity);
+    assert(compiler->names[id][0] != '\0');
+
+    hole = script_name_slot(compiler, compiler->names[id]);
+    assert(compiler->name_slots[hole] == id);
+    /* Linear probing's deletion: walk the cluster after the hole and pull
+     * back every entry whose home slot does not lie strictly between the hole
+     * and where it sits, so a probe for it still reaches it. */
+    next = hole;
+    for( ;; )
+    {
+        uint32_t home;
+        int32_t moved;
+
+        next = (next + 1) & mask;
+        moved = compiler->name_slots[next];
+        if( moved < 0 )
+            break;
+        home = script_name_hash(compiler->names[moved]) & mask;
+        if( hole <= next ? (home > hole && home <= next) : (home > hole || home <= next) )
+            continue;
+        compiler->name_slots[hole] = moved;
+        hole = next;
+    }
+    compiler->name_slots[hole] = -1;
+    compiler->names[id][0] = '\0';
+    compiler->name_int_args[id] = -1;
+    compiler->name_str_args[id] = -1;
+    compiler->name_str_return[id] = -1;
+    compiler->name_int_returns[id] = -1;
+    compiler->name_str_returns[id] = -1;
+    memset(compiler->name_param_kinds[id], 0, SS_MAX_PARAM_TYPES);
+    SSC_ScriptRelease(compiler, id);
+}
+
+void
+SSC_ResetAmbiguousCount(struct SSC_Compiler* compiler)
+{
+    assert(compiler);
+    compiler->ambiguous_names = 0;
+}
+
 int
 SSC_DeclareTableSize(struct SSC_Compiler* compiler, int size)
 {
