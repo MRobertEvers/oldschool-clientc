@@ -1204,41 +1204,92 @@
   /*
    * The low-memory decision, pure (the lowMemory block below feeds it and
    * writes `store`: a string to keep, null to forget, undefined to leave).
-   * `stored` is what torirs.lowmem holds: JSON {v, why, memory, at, build,
-   * clean} from this page, or an older page's bare string (reason unknown).
+   *
+   * `stored` is what localStorage `torirs.lowmem` holds. Three pages write it
+   * (this one, the device check -- torirs_devicecheck.js lowMemoryChoice --
+   * and the site's Account page, website_site.c "Low memory mode"):
+   *   { v: 2,
+   *     user: 'on' | 'off',           the player's own choice; absent: nobody chose
+   *     user_at, user_where,          when, and where ('device check', 'account page')
+   *     suggested: '<reason>',        the choice answered the device check's
+   *                                   suggestion: 'on' accepted it, 'off' declined it
+   *     death: { why, memory, at, build, clean, legacy } }
+   *                                   a session here died of memory; absent: none kept
+   * A v1 record ({v: 1, why, memory, at, build, clean}) is a v2 `death`; an
+   * older page's bare string is a death whose reason is unknown (legacy).
+   *
+   * Returns { on, why, source, store, sticky (the death kept), user, suggested };
+   * `source` is mem_class's: url, user_on, user_off, declined, previous_death,
+   * default.
    */
   function lowMemoryDecide(inp) {
     const LOWMEM_CLEAN_SESSIONS = 3;
-    if (inp.forced === '0') { return { on: false, why: '?lowmem=0', store: null, sticky: null }; }
-    if (inp.forced === '1') { return { on: true, why: '?lowmem=1', store: undefined, sticky: null }; }
-    if (inp.mobile) { return { on: true, why: 'mobile device', store: undefined, sticky: null }; }
-    if (inp.deviceMemory && inp.deviceMemory <= 4) {
-      return { on: true, why: `${inp.deviceMemory} GB device`, store: undefined, sticky: null };
+    let rec = { v: 2 };
+    if (inp.stored) {
+      let parsed = null;
+      try { parsed = JSON.parse(inp.stored); } catch (err) { parsed = null; }
+      if (parsed && typeof parsed === 'object' && parsed.v === 2) { rec = parsed; }
+      else if (parsed && typeof parsed === 'object' && parsed.v === 1) { rec = { v: 2, death: parsed }; }
+      else {
+        rec = { v: 2, death: { why: `an older page kept "${String(inp.stored).slice(0, 40)}"`, memory: null, at: 0, build: null, clean: 0, legacy: true } };
+      }
     }
-    const death = inp.death;
-    if (death && death.memory) {
-      const rec = { v: 1, why: death.why, memory: true, at: inp.now, build: inp.previousBuild || null, clean: 0 };
-      return { on: true, why: `a session here ran out of memory (${death.why})`, store: JSON.stringify(rec), sticky: rec };
+    const user = rec.user === 'on' || rec.user === 'off' ? rec.user : null;
+    const suggested = user && typeof rec.suggested === 'string' ? rec.suggested : null;
+    let death = rec.death && typeof rec.death === 'object' ? rec.death : null;
+    let changed = false;
+    let forgot = null;
+    const result = (on, why, source) => {
+      let store;
+      if (!changed) { store = undefined; }
+      else if (!user && !death) { store = null; }
+      else {
+        const next = Object.assign({}, rec, { v: 2 });
+        if (death) { next.death = death; } else { delete next.death; }
+        store = JSON.stringify(next);
+      }
+      return { on, why, source, store, sticky: death, user, suggested };
+    };
+
+    /* The URL wins for this session. ?lowmem=0 also forgets a death kept, as
+     * it always has; the player's own choice stays theirs. */
+    if (inp.forced === '0') {
+      changed = !!death;
+      death = null;
+      return result(false, '?lowmem=0', 'url');
     }
-    if (!inp.stored) { return { on: false, why: 'desktop', store: undefined, sticky: null }; }
-    let rec = null;
-    try { rec = JSON.parse(inp.stored); } catch (err) { rec = null; }
-    if (!rec || typeof rec !== 'object' || rec.v !== 1) {
-      rec = { v: 1, why: `an older page kept "${String(inp.stored).slice(0, 40)}"`, memory: null, at: 0, build: null, clean: 0, legacy: true };
+    if (inp.forced === '1') { return result(true, '?lowmem=1', 'url'); }
+
+    /* The safety net: a session that died of MEMORY is kept, with why, when
+     * and the build, and goes again by itself (below). Kept even when the
+     * player turned the mode off -- it does not override them, but the device
+     * check shows it as the reason for its suggestion. */
+    if (inp.death && inp.death.memory) {
+      death = { why: inp.death.why, memory: true, at: inp.now, build: inp.previousBuild || null, clean: 0 };
+      changed = true;
+    } else if (death) {
+      /* The build that died is not the build the last session ran. */
+      if (death.build && inp.previousBuild && death.build !== inp.previousBuild) { forgot = 'kept for another build'; }
+      /* Plenty of memory, and the death was not an out-of-memory. */
+      else if (inp.deviceMemory && inp.deviceMemory >= 8 && death.memory !== true) { forgot = `${inp.deviceMemory} GB device`; }
+      else if (death.legacy && inp.previousClean) { forgot = 'an older page\'s mark, a clean session since'; }
+      else if (inp.previousClean) {
+        const clean = (death.clean || 0) + 1;
+        if (clean >= LOWMEM_CLEAN_SESSIONS) { forgot = `${clean} clean sessions`; }
+        else { death = Object.assign({}, death, { clean }); changed = true; }
+      }
+      if (forgot) { death = null; changed = true; }
     }
-    const forget = why => ({ on: false, why: `desktop (${why})`, store: null, sticky: null });
-    /* The build that died is not the build the last session ran. */
-    if (rec.build && inp.previousBuild && rec.build !== inp.previousBuild) { return forget('kept for another build'); }
-    /* Plenty of memory, and the death was not an out-of-memory. */
-    if (inp.deviceMemory && inp.deviceMemory >= 8 && rec.memory !== true) { return forget(`${inp.deviceMemory} GB device`); }
-    if (rec.legacy && inp.previousClean) { return forget('an older page\'s mark, a clean session since'); }
-    if (inp.previousClean) {
-      const clean = (rec.clean || 0) + 1;
-      if (clean >= LOWMEM_CLEAN_SESSIONS) { return forget(`${clean} clean sessions`); }
-      const next = Object.assign({}, rec, { clean });
-      return { on: true, why: `a session here ran out of memory (${rec.why})`, store: JSON.stringify(next), sticky: next };
+
+    if (user === 'on') {
+      return result(true, suggested ? `turned on by the player (suggested: ${suggested})` : 'turned on by the player', 'user_on');
     }
-    return { on: true, why: `a session here ran out of memory (${rec.why})`, store: undefined, sticky: rec };
+    if (user === 'off') {
+      return suggested ? result(false, `suggested, declined (${suggested})`, 'declined')
+        : result(false, 'turned off by the player', 'user_off');
+    }
+    if (death) { return result(true, `a session here ran out of memory (${death.why})`, 'previous_death'); }
+    return result(false, forgot ? `default (${forgot})` : 'default', 'default');
   }
 
   /*
@@ -1251,21 +1302,32 @@
    * hold one build: no stage prebake, and the retired build's GPU buffer
    * goes back at the swap (torirs_env.h).
    *
-   * Decided by lowMemoryDecide (below, tested in node: web/test/
-   * lowmem_decide_test.js): ?lowmem=1 / ?lowmem=0 (which also forgets what
-   * was kept); a phone or tablet (index.html torirsMobileDevice); a browser
-   * that reports 4 GB or less; and a device whose session died of MEMORY --
-   * an out-of-memory abort, or a tab killed while visible after its heap grew
-   * or its reservation was refused (torirs_telemetry.js previousDeathDetail).
-   * That last one is kept (localStorage `torirs.lowmem`, with why, when and
-   * the build), so a desktop that turned out to be too small stays careful --
-   * but not forever: it goes when the build has changed, after
-   * LOWMEM_CLEAN_SESSIONS clean sessions that built worlds, at once on a
-   * device reporting 8 GB or more unless it was an out-of-memory, and a value
-   * an older page kept (no reason recorded) goes on the first clean session.
-   * Any other death -- an assertion, a bug's abort -- sets nothing: one such
-   * abort marked the owner's 32 GB Mac low-memory for good, every rebuild
-   * then in place (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT).
+   * Off unless something says otherwise. Being a phone or a tablet is NOT
+   * one of those things (owner, 2026-12-14: a modern iPhone with ~300 MB of
+   * its 512 MB heap free lost background scene builds to it, and a 75 ms
+   * frame at every scene change). It is the player's toggle -- the device
+   * check (torirs_devicecheck.js) and the site's Account page -- and the
+   * device check only SUGGESTS it, with its reason: a browser reporting 2 GB
+   * or less, or a session here that died of memory.
+   *
+   * Decided by lowMemoryDecide (above, tested in node: web/test/
+   * lowmem_decide_test.js), in this order:
+   *   1. ?lowmem=1 / ?lowmem=0, for this session (=0 also forgets a death kept);
+   *   2. the player's choice, on or off -- never overridden;
+   *   3. nobody chose: a session that died of MEMORY -- an out-of-memory
+   *      abort, or a tab killed while visible after its heap grew or its
+   *      reservation was refused (torirs_telemetry.js previousDeathDetail) --
+   *      turns it on by itself, the safety net for a player who never sees
+   *      the check ("Don't ask again"). Kept (localStorage `torirs.lowmem`,
+   *      `death`, with why, when and the build) but not forever: it goes when
+   *      the build has changed, after LOWMEM_CLEAN_SESSIONS clean sessions
+   *      that built worlds, at once on a device reporting 8 GB or more unless
+   *      it was an out-of-memory, and a value an older page kept (no reason
+   *      recorded) goes on the first clean session. Any other death -- an
+   *      assertion, a bug's abort -- sets nothing: one such abort marked the
+   *      owner's 32 GB Mac low-memory for good, every rebuild then in place
+   *      (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT);
+   *   4. otherwise off ('default').
    * An explicit ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after
    * this.
    */
@@ -1274,10 +1336,8 @@
     const tel = window.ToriRS_Telemetry || null;
     let stored = null;
     try { stored = window.localStorage.getItem(STICKY_KEY); } catch (err) { /* private mode */ }
-    const device = globalThis.torirsMobileDevice;
     const decided = lowMemoryDecide({
       forced: params.get('lowmem'),
-      mobile: !!(device && device.mobile),
       deviceMemory: window.navigator.deviceMemory || null,
       death: tel ? tel.previousDeathDetail : null,
       previousClean: tel ? tel.previousCleanRebuilt : false,
@@ -1566,7 +1626,12 @@
     telemetry.setArgs(redactArgs(args));
   }
   if (telemetry) heapReady.then(() => {
+    /* `source`: why it is on or off, as one word (lowMemoryDecide): url,
+     * user_on, user_off, declined (the device check suggested it, the player
+     * said no), previous_death, default. */
     telemetry.record('mem_class', { low_memory: lowMemory.on, why: lowMemory.why,
+      source: lowMemory.source, user: lowMemory.user, user_suggested: lowMemory.suggested,
+      device_memory_gb: window.navigator.deviceMemory || null,
       previous_death: telemetry.previousDeath, previous_death_detail: telemetry.previousDeathDetail,
       sticky_why: lowMemory.sticky ? lowMemory.sticky.why : null,
       sticky_at: lowMemory.sticky ? lowMemory.sticky.at : null,
