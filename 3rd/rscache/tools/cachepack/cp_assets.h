@@ -394,4 +394,21 @@ cp_assets_worldmap_member(int file_id);
 int
 cp_scripts_long_vars_export(struct CP_Ctx* ctx);
 
+/**
+ * The client scripts' compile and the config names it asks for (a following
+ * build that keeps a script whose names did not move, cp_revconfig.c): 1 when
+ * cs2 name table `table` is seeded from a config type's names
+ * (cs2_seed_record_names and the var tables); the answer the compile gets now
+ * for (`table`, `name`), id + 1, or 0 when absent, after building the
+ * compile's state as its first compile would (-1: no script table).
+ */
+int
+cp_cs2_config_table(int table);
+
+int64_t
+cp_cs2_lookup_now(
+    struct CP_Ctx* ctx,
+    int table,
+    const char* name);
+
 #endif

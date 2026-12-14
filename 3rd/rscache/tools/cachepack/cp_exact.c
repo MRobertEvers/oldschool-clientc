@@ -18,7 +18,9 @@
 #include "rscache_nameids.h"
 
 #include <assert.h>
+#include <pthread.h>
 #ifdef _WIN32
+#include <windows.h>
 /* system() answers the command's exit code itself. */
 #define WIFEXITED(status) 1
 #define WEXITSTATUS(status) (status)
@@ -1622,6 +1624,216 @@ cp_exact_previous_container(
     return bytes;
 }
 
+/* ---- side by side ------------------------------------------------------------- */
+
+/* Workers: TORIRSPACK_THREADS, else the processors (at most 32). */
+static int
+parallel_workers(void)
+{
+    static int workers;
+    const char* env;
+
+    if( workers > 0 )
+        return workers;
+    env = getenv("TORIRSPACK_THREADS");
+    if( env && atoi(env) > 0 )
+        workers = atoi(env);
+    else
+    {
+#ifdef _WIN32
+        SYSTEM_INFO info;
+
+        GetSystemInfo(&info);
+        workers = (int)info.dwNumberOfProcessors;
+#else
+        long online = sysconf(_SC_NPROCESSORS_ONLN);
+
+        workers = online > 0 ? (int)online : 1;
+#endif
+    }
+    if( workers > 32 )
+        workers = 32;
+    if( workers < 1 )
+        workers = 1;
+    return workers;
+}
+
+struct parallel
+{
+    int count;
+    int next;
+    pthread_mutex_t lock;
+    void (*fn)(void* user, int i);
+    void* user;
+};
+
+static void*
+parallel_worker(void* arg)
+{
+    struct parallel* p = arg;
+
+    for( ;; )
+    {
+        int i;
+
+        pthread_mutex_lock(&p->lock);
+        i = p->next++;
+        pthread_mutex_unlock(&p->lock);
+        if( i >= p->count )
+            break;
+        p->fn(p->user, i);
+    }
+    return NULL;
+}
+
+void
+cp_parallel_for(
+    int count,
+    void (*fn)(void* user, int i),
+    void* user)
+{
+    pthread_t threads[32];
+    struct parallel p;
+    int workers = parallel_workers();
+    int started = 0;
+
+    assert(fn);
+    if( count <= 0 )
+        return;
+    /* The checksums' tables are made on first use: made here, before any
+     * worker could race to make them. */
+    {
+        uint8_t probe = 0;
+        uint8_t digest[RSCACHE_WHIRLPOOL_DIGEST_SIZE];
+
+        (void)RSCache_Crc32Buffer(&probe, 1);
+        RSCache_Whirlpool(&probe, 1, digest);
+    }
+    if( workers > count )
+        workers = count;
+    memset(&p, 0, sizeof(p));
+    p.count = count;
+    p.fn = fn;
+    p.user = user;
+    pthread_mutex_init(&p.lock, NULL);
+    for( int w = 1; w < workers; w++ )
+    {
+        if( pthread_create(&threads[started], NULL, parallel_worker, &p) != 0 )
+            break;
+        started++;
+    }
+    parallel_worker(&p);
+    for( int w = 0; w < started; w++ )
+        pthread_join(threads[w], NULL);
+    pthread_mutex_destroy(&p.lock);
+}
+
+/* ---- the finish, side by side ---------------------------------------------- */
+
+/* The groups one pass of the finish holds at once: bounded, the largest index
+ * (63,000 models) is not all in memory. */
+#define FINISH_BATCH 4096
+
+struct finish_job
+{
+    int id;
+    uint8_t* bytes;
+    uint32_t size;
+    const struct cp_exact_group* g;
+    int32_t* key;
+    const struct exact_memo_entry* through;
+    int decode;
+    /* finish_decode */
+    uint8_t* plain;
+    uint32_t plain_size;
+    struct exact_memo_entry entry;
+    /* the memo's previous container, or finish_encode's */
+    uint8_t* encoded;
+    uint32_t final_size;
+    /* finish_encode: the bytes written and what the table says of them */
+    const uint8_t* final;
+    uint32_t body;
+    uint32_t crc;
+    int uncompressed;
+    uint8_t whirlpool[RSCACHE_WHIRLPOOL_DIGEST_SIZE];
+};
+
+struct finish_batch
+{
+    struct finish_job* jobs;
+    int count;
+    int flags;
+};
+
+static void
+finish_decode(
+    void* user,
+    int i)
+{
+    struct finish_batch* batch = user;
+    struct finish_job* job = &batch->jobs[i];
+    const struct cp_exact_group* g = job->g;
+
+    if( !job->decode )
+        return;
+    /* A writer stores a keyed group plain or encrypted (a base copy): try it
+     * as stored first. */
+    job->plain = container_payload(job->bytes, job->size, NULL, &job->plain_size);
+    if( !job->plain && job->key )
+        job->plain = container_payload(job->bytes, job->size, job->key, &job->plain_size);
+    if( !job->plain )
+        return;
+    job->entry.plain_size = job->plain_size;
+    exact_plain_hash(job->plain, job->plain_size, &job->entry.h1, &job->entry.h2);
+    job->entry.compression = g->compression;
+    job->entry.trailer = g->trailer;
+    job->entry.keyed = job->key != NULL;
+    if( job->key )
+        memcpy(job->entry.key, job->key, sizeof(job->entry.key));
+}
+
+static void
+finish_encode(
+    void* user,
+    int i)
+{
+    struct finish_batch* batch = user;
+    struct finish_job* job = &batch->jobs[i];
+    const struct cp_exact_group* g = job->g;
+
+    job->uncompressed = -1;
+    if( job->decode && !job->encoded )
+    {
+        uint32_t bound = RSCache_ContainerExactBound(job->plain_size, g->compression);
+
+        job->encoded = malloc(bound);
+        assert(job->encoded);
+        job->final_size = RSCache_ContainerEncodeExact(job->encoded, bound, job->plain,
+                                                       job->plain_size, g->compression,
+                                                       g->trailer >= 0, g->trailer, job->key);
+    }
+    if( job->through )
+        job->uncompressed = (int)job->through->plain_size;
+    else if( job->decode )
+        job->uncompressed = (int)job->plain_size;
+    if( job->decode )
+        job->final = job->encoded;
+    else
+    {
+        job->final = job->bytes;
+        job->final_size = job->size;
+    }
+    job->body = container_end(job->final, job->final_size);
+    if( !job->body )
+        return;
+    job->crc = (uint32_t)RSCache_Crc32Buffer(job->final, job->body);
+    if( job->uncompressed < 0 )
+        job->uncompressed = job->final[0] == 0 ? (int)be32(job->final + 1)
+                                               : (int)be32(job->final + 5);
+    if( batch->flags & RSCACHE_REFTABLE_FLAG_WHIRLPOOL )
+        RSCache_Whirlpool(job->final, job->body, job->whirlpool);
+}
+
 int
 cp_exact_finish(
     struct CP_Ctx* ctx,
@@ -1754,196 +1966,177 @@ cp_exact_finish(
         /* Whirlpool slots and size arrays are made on demand below. */
         rt->flags = st.flags;
 
-        for( int i = 0; ok && i < rt->id_count; i++ )
+        /* In batches: the file reads, the memo and the writes in id order on
+         * this thread, the decoding, hashing, compressing and checksums of a
+         * batch's groups side by side (cp_parallel_for); the bytes and the
+         * table are the ones the one-at-a-time loop wrote. */
+        for( int first = 0; ok && first < rt->id_count; first += FINISH_BATCH )
         {
-            int id = rt->ids[i];
-            uint32_t size = 0;
-            uint8_t* bytes = raw_read(&in, t, id, &size);
-            if( !bytes )
-            {
-                fprintf(stderr, "cachepack: idx%d group %d is in the packed table and not in "
-                                "the packed cache\n",
-                        t, id);
-                ok = 0;
-                break;
-            }
-            const struct cp_exact_group* g = exact_find(&st, id);
-            uint8_t* final = bytes;
-            uint32_t final_size = size;
-            uint8_t* encoded = NULL;
-            int uncompressed = -1;
+            int count = rt->id_count - first < FINISH_BATCH ? rt->id_count - first : FINISH_BATCH;
+            struct finish_batch batch;
 
-            const struct exact_memo_entry* through =
-                g && have_previous && through_has(t, id) ? exact_memo_find(&g_prev.memo, t, id)
-                                                         : NULL;
-
-            /* Taken whole from the previous cache by the asset stage, which
-             * checked its CRC: when the statement is the one it was made
-             * under, those bytes are the re-stated container already. */
-            if( through && (through->compression != g->compression ||
-                            through->trailer != g->trailer ||
-                            through->keyed != (group_key(t, maps_table, id) != NULL) ||
-                            (through->keyed && memcmp(through->key, group_key(t, maps_table, id),
-                                                      sizeof(through->key)) != 0)) )
-                through = NULL;
-            /* And they are what was recorded: a stage that marked a group and
-             * then packed it afresh leaves other bytes here. */
-            if( through )
+            memset(&batch, 0, sizeof(batch));
+            batch.jobs = calloc((size_t)count, sizeof(*batch.jobs));
+            assert(batch.jobs);
+            batch.count = count;
+            batch.flags = st.flags;
+            for( int k = 0; ok && k < count; k++ )
             {
-                uint32_t body = container_end(bytes, size);
+                struct finish_job* job = &batch.jobs[k];
+                int id = rt->ids[first + k];
 
-                if( !body || (uint32_t)RSCache_Crc32Buffer(bytes, body) != through->final_crc )
-                    through = NULL;
-            }
-            if( through )
-            {
-                if( ctx->exact_memo_out[0] )
-                    exact_memo_add(&memo_out, through);
-                uncompressed = (int)through->plain_size;
-                memo_hits++;
-                passed_through++;
-                struct RSCache_ReferenceTableArchive* a = &rt->archives[id];
-                a->version = g->version;
-                if( st.flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
+                job->id = id;
+                job->bytes = raw_read(&in, t, id, &job->size);
+                if( !job->bytes )
                 {
-                    RSCache_ReferenceTableSetIdentifier(rt, id, g->name_hash);
-                    if( g->file_count != a->children.count )
-                    {
-                        fprintf(stderr, "cachepack: idx%d group %d states %d file name hash(es) "
-                                        "and was packed with %d file(s)\n",
-                                t, id, g->file_count, a->children.count);
-                        ok = 0;
-                    }
-                    else
-                    {
-                        if( !RSCache_ReferenceTableChildNameHashesPooled(rt, a->children.name_hashes) )
-                            free(a->children.name_hashes);
-                        a->children.name_hashes =
-                            malloc((size_t)(g->file_count ? g->file_count : 1) * sizeof(int));
-                        assert(a->children.name_hashes);
-                        memcpy(a->children.name_hashes, g->file_name_hashes,
-                               (size_t)g->file_count * sizeof(int));
-                    }
-                }
-                restated++;
-            }
-            else if( g )
-            {
-                int32_t* key = group_key(t, maps_table, id);
-                uint32_t plain_size = 0;
-                /* A writer stores a keyed group plain or encrypted (a base copy):
-                 * try it as stored first. */
-                uint8_t* plain = container_payload(bytes, size, NULL, &plain_size);
-                if( !plain && key )
-                    plain = container_payload(bytes, size, key, &plain_size);
-                if( !plain )
-                {
-                    fprintf(stderr, "cachepack: idx%d group %d does not decode%s\n", t, id,
-                            key ? " with or without its key" : "");
-                    free(bytes);
+                    fprintf(stderr, "cachepack: idx%d group %d is in the packed table and not "
+                                    "in the packed cache\n",
+                            t, id);
                     ok = 0;
                     break;
                 }
-                struct exact_memo_entry entry;
-                const struct exact_memo_entry* hit;
-
-                memset(&entry, 0, sizeof(entry));
-                entry.table = t;
-                entry.id = id;
-                entry.plain_size = plain_size;
-                exact_plain_hash(plain, plain_size, &entry.h1, &entry.h2);
-                entry.compression = g->compression;
-                entry.trailer = g->trailer;
-                entry.keyed = key != NULL;
-                if( key )
-                    memcpy(entry.key, key, sizeof(entry.key));
-                if( ctx->exact_memo_out[0] )
-                    exact_memo_add(&memo_out, &entry);
-                hit = have_previous ? exact_memo_find(&g_prev.memo, t, id) : NULL;
-                if( hit && exact_memo_same(hit, &entry) )
+                job->g = exact_find(&st, id);
+                job->key = job->g ? group_key(t, maps_table, id) : NULL;
+                job->through = job->g && have_previous && through_has(t, id)
+                                   ? exact_memo_find(&g_prev.memo, t, id)
+                                   : NULL;
+                /* Taken whole from the previous cache by the asset stage,
+                 * which checked its CRC: when the statement is the one it was
+                 * made under, those bytes are the re-stated container already. */
+                if( job->through &&
+                    (job->through->compression != job->g->compression ||
+                     job->through->trailer != job->g->trailer ||
+                     job->through->keyed != (job->key != NULL) ||
+                     (job->through->keyed &&
+                      memcmp(job->through->key, job->key, sizeof(job->through->key)) != 0)) )
+                    job->through = NULL;
+                /* And they are what was recorded: a stage that marked a group
+                 * and then packed it afresh leaves other bytes here. */
+                if( job->through )
                 {
-                    cp_track_suspend();
-                    encoded = raw_read(&g_prev.raw, t, id, &final_size);
-                    cp_track_resume();
-                }
-                if( encoded )
-                {
-                    uint32_t reused_body = container_end(encoded, final_size);
+                    uint32_t body = container_end(job->bytes, job->size);
 
-                    if( !reused_body || (uint32_t)RSCache_Crc32Buffer(encoded, reused_body) !=
-                                            hit->final_crc )
-                    {
-                        free(encoded);
-                        encoded = NULL;
-                    }
+                    if( !body ||
+                        (uint32_t)RSCache_Crc32Buffer(job->bytes, body) != job->through->final_crc )
+                        job->through = NULL;
                 }
-                if( encoded )
-                    memo_hits++;
-                else
-                {
-                    uint32_t bound = RSCache_ContainerExactBound(plain_size, g->compression);
-
-                    encoded = malloc(bound);
-                    assert(encoded);
-                    final_size = RSCache_ContainerEncodeExact(encoded, bound, plain, plain_size,
-                                                              g->compression, g->trailer >= 0,
-                                                              g->trailer, key);
-                }
-                final = encoded;
-                uncompressed = (int)plain_size;
-                free(plain);
-
-                struct RSCache_ReferenceTableArchive* a = &rt->archives[id];
-                a->version = g->version;
-                if( st.flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
-                {
-                    RSCache_ReferenceTableSetIdentifier(rt, id, g->name_hash);
-                    if( g->file_count != a->children.count )
-                    {
-                        fprintf(stderr, "cachepack: idx%d group %d states %d file name hash(es) "
-                                        "and was packed with %d file(s)\n",
-                                t, id, g->file_count, a->children.count);
-                        ok = 0;
-                    }
-                    else
-                    {
-                        if( !RSCache_ReferenceTableChildNameHashesPooled(rt, a->children.name_hashes) )
-                            free(a->children.name_hashes);
-                        a->children.name_hashes =
-                            malloc((size_t)(g->file_count ? g->file_count : 1) * sizeof(int));
-                        assert(a->children.name_hashes);
-                        memcpy(a->children.name_hashes, g->file_name_hashes,
-                               (size_t)g->file_count * sizeof(int));
-                    }
-                }
-                restated++;
-            }
-            else
-                kept++;
-
-            uint32_t body = container_end(final, final_size);
-            if( ok && !body )
-            {
-                fprintf(stderr, "cachepack: idx%d group %d is not a container\n", t, id);
-                ok = 0;
+                job->decode = job->g && !job->through;
+                job->entry.table = t;
+                job->entry.id = id;
             }
             if( ok )
+                cp_parallel_for(count, finish_decode, &batch);
+            /* The memo: a stated group with the payload, compression, trailer
+             * and key it had takes the previous container. */
+            for( int k = 0; ok && k < count; k++ )
             {
-                rt->archives[id].crc = (int)RSCache_Crc32Buffer(final, body);
-                if( g && ctx->exact_memo_out[0] )
-                    memo_out.entries[memo_out.count - 1].final_crc = (uint32_t)rt->archives[id].crc;
-                if( st.flags & RSCACHE_REFTABLE_FLAG_SIZES )
+                struct finish_job* job = &batch.jobs[k];
+                const struct exact_memo_entry* hit;
+
+                if( !job->decode )
+                    continue;
+                if( !job->plain )
                 {
-                    if( uncompressed < 0 )
-                        uncompressed = final[0] == 0 ? (int)be32(final + 1) : (int)be32(final + 5);
-                    RSCache_ReferenceTableSetSizes(rt, id, (int)body, uncompressed);
+                    fprintf(stderr, "cachepack: idx%d group %d does not decode%s\n", t, job->id,
+                            job->key ? " with or without its key" : "");
+                    ok = 0;
+                    break;
                 }
-                if( st.flags & RSCACHE_REFTABLE_FLAG_WHIRLPOOL )
-                    RSCache_Whirlpool(final, body, RSCache_ReferenceTableWhirlpoolSlot(rt, id));
-                ok = rawout_put(&out, t, id, final, final_size);
+                hit = have_previous ? exact_memo_find(&g_prev.memo, t, job->id) : NULL;
+                if( hit && exact_memo_same(hit, &job->entry) )
+                {
+                    cp_track_suspend();
+                    job->encoded = raw_read(&g_prev.raw, t, job->id, &job->final_size);
+                    cp_track_resume();
+                }
+                if( job->encoded )
+                {
+                    uint32_t reused_body = container_end(job->encoded, job->final_size);
+
+                    if( !reused_body ||
+                        (uint32_t)RSCache_Crc32Buffer(job->encoded, reused_body) != hit->final_crc )
+                    {
+                        free(job->encoded);
+                        job->encoded = NULL;
+                    }
+                }
+                if( job->encoded )
+                    memo_hits++;
             }
-            free(encoded);
-            free(bytes);
+            if( ok )
+                cp_parallel_for(count, finish_encode, &batch);
+            for( int k = 0; ok && k < count; k++ )
+            {
+                struct finish_job* job = &batch.jobs[k];
+                const struct cp_exact_group* g = job->g;
+                int id = job->id;
+                int uncompressed = job->uncompressed;
+
+                if( job->through )
+                {
+                    if( ctx->exact_memo_out[0] )
+                        exact_memo_add(&memo_out, job->through);
+                    memo_hits++;
+                    passed_through++;
+                }
+                else if( g && ctx->exact_memo_out[0] )
+                    exact_memo_add(&memo_out, &job->entry);
+                if( g )
+                {
+                    struct RSCache_ReferenceTableArchive* a = &rt->archives[id];
+
+                    a->version = g->version;
+                    if( st.flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS )
+                    {
+                        RSCache_ReferenceTableSetIdentifier(rt, id, g->name_hash);
+                        if( g->file_count != a->children.count )
+                        {
+                            fprintf(stderr, "cachepack: idx%d group %d states %d file name "
+                                            "hash(es) and was packed with %d file(s)\n",
+                                    t, id, g->file_count, a->children.count);
+                            ok = 0;
+                        }
+                        else
+                        {
+                            if( !RSCache_ReferenceTableChildNameHashesPooled(
+                                    rt, a->children.name_hashes) )
+                                free(a->children.name_hashes);
+                            a->children.name_hashes =
+                                malloc((size_t)(g->file_count ? g->file_count : 1) * sizeof(int));
+                            assert(a->children.name_hashes);
+                            memcpy(a->children.name_hashes, g->file_name_hashes,
+                                   (size_t)g->file_count * sizeof(int));
+                        }
+                    }
+                    restated++;
+                }
+                else
+                    kept++;
+                if( ok && !job->body )
+                {
+                    fprintf(stderr, "cachepack: idx%d group %d is not a container\n", t, id);
+                    ok = 0;
+                }
+                if( ok )
+                {
+                    rt->archives[id].crc = (int)job->crc;
+                    if( g && ctx->exact_memo_out[0] )
+                        memo_out.entries[memo_out.count - 1].final_crc = job->crc;
+                    if( st.flags & RSCACHE_REFTABLE_FLAG_SIZES )
+                        RSCache_ReferenceTableSetSizes(rt, id, (int)job->body, uncompressed);
+                    if( st.flags & RSCACHE_REFTABLE_FLAG_WHIRLPOOL )
+                        memcpy(RSCache_ReferenceTableWhirlpoolSlot(rt, id), job->whirlpool,
+                               sizeof(job->whirlpool));
+                    ok = rawout_put(&out, t, id, job->final, job->final_size);
+                }
+            }
+            for( int k = 0; k < count; k++ )
+            {
+                free(batch.jobs[k].bytes);
+                free(batch.jobs[k].plain);
+                free(batch.jobs[k].encoded);
+            }
+            free(batch.jobs);
         }
 
         if( ok )

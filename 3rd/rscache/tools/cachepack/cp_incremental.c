@@ -8,8 +8,11 @@
 #include "asset_access.h"
 #include "cache_edit.h"
 #include "cache_write.h"
+#include "cp_assets.h"
+#include "cp_prevbuild.h"
 #include "cp_walk.h"
 #include "dat2disk.h"
+#include "rscache_packrevconfig.h"
 #include "filelist.h"
 #include "rscache_serverpack.h"
 
@@ -770,6 +773,61 @@ cp_lookup_note_mutation(void)
         g_unit->mutates = 1;
 }
 
+/* cp_lookups_capture_begin's unit: lookups only, no writes captured. */
+static struct Unit g_capture;
+
+void
+cp_lookups_capture_begin(struct CP_Ctx* ctx)
+{
+    assert(ctx);
+    assert(!g_cp_recording);
+    assert(!g_unit);
+    unit_free(&g_capture);
+    g_ctx = ctx;
+    g_unit = &g_capture;
+    g_unit_writes = 0;
+    g_seen_used = 0;
+    if( g_seen )
+        memset(g_seen, 0, g_seen_capacity * sizeof(uint64_t));
+    g_cp_recording = 1;
+}
+
+int
+cp_lookups_capture_end(
+    CP_LookupSink sink,
+    void* user)
+{
+    int mutates;
+
+    assert(sink);
+    assert(g_unit == &g_capture);
+    g_cp_recording = 0;
+    g_unit = NULL;
+    for( int i = 0; i < g_capture.lookup_count; i++ )
+    {
+        const struct Lookup* lookup = &g_capture.lookups[i];
+
+        sink(user, lookup->op, lookup->type, lookup->id, lookup->name, lookup->digest);
+    }
+    mutates = g_capture.mutates;
+    unit_free(&g_capture);
+    return mutates;
+}
+
+uint64_t
+cp_lookup_digest(
+    struct CP_Ctx* ctx,
+    int op,
+    int type,
+    int id,
+    const char* name)
+{
+    assert(ctx);
+    assert(name);
+    g_ctx = ctx;
+    return lookup_answer(op, type, id, name);
+}
+
 /** Ask again, unrecorded, and hash the answer. */
 static uint64_t
 lookup_answer(int op, int type, int id, const char* name)
@@ -810,6 +868,16 @@ lookup_answer(int op, int type, int id, const char* name)
         const char* text = cp_value_constant_text(g_ctx, name);
 
         h = text ? hash_str(h, text) : hash_u64(h, 0x6e756c6cull);
+        break;
+    }
+    case CP_LOOKUP_ASSET_FIND:
+        h = hash_u64(h, (uint64_t)(uint32_t)cp_asset_name_find(g_ctx, (enum CP_AssetId)type, name));
+        break;
+    case CP_LOOKUP_ASSET_GET:
+    {
+        const char* got = cp_asset_name_get(g_ctx, (enum CP_AssetId)type, id);
+
+        h = got ? hash_str(h, got) : hash_u64(h, 0x6e756c6cull);
         break;
     }
     default:
@@ -1351,9 +1419,12 @@ unit_reusable(
         {
             static const char* const ops[] = { "?",           "name",        "allocated name",
                                                "name of id",  "(retired)",   "constant",
-                                               "constant" };
+                                               "constant",    "asset name",  "asset name of id" };
 
-            if( lookup->op == CP_LOOKUP_NAME_GET )
+            if( lookup->op == CP_LOOKUP_ASSET_FIND || lookup->op == CP_LOOKUP_ASSET_GET )
+                snprintf(why_buf, why_size, "%s %s:%s/%d changed", ops[lookup->op],
+                         cp_asset(lookup->type)->pack, lookup->name, lookup->id);
+            else if( lookup->op == CP_LOOKUP_NAME_GET )
                 snprintf(why_buf, why_size, "%s %s %d changed", ops[lookup->op],
                          cp_type(lookup->type)->name, lookup->id);
             else if( lookup->op >= CP_LOOKUP_CONST_INT )
@@ -2354,4 +2425,414 @@ done:
     state_free(&next);
     lock_release(&lock);
     return status;
+}
+
+/* ------------------------------------------------------------------ */
+/* One type's build in torirspack's following build (cp_incremental.h) */
+/* ------------------------------------------------------------------ */
+
+static struct CP_TypeRecord* g_record;
+
+static uint64_t
+walk_list_hash(const char* const* paths, int count)
+{
+    uint64_t h = hash_u64(0x7a3c1b4f2e9d5c81ull, (uint64_t)count);
+
+    for( int i = 0; i < count; i++ )
+        h = hash_str(h, paths[i]);
+    return h;
+}
+
+static void
+record_pseudo(struct CP_ReadSet* set, const char* path, int64_t size, uint64_t stamp,
+              uint64_t content)
+{
+    struct CP_Read read;
+
+    memset(&read, 0, sizeof(read));
+    read.path = (char*)path;
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.size = size;
+    read.stamp = stamp;
+    read.content = content;
+    cp_read_set_add(set, &read);
+}
+
+static uint64_t named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known);
+
+static uint64_t
+named_pack_hash_of(struct CP_Ctx* ctx, const char* what)
+{
+    int known;
+    uint64_t h = named_pack_hash(ctx, what, &known);
+
+    assert(known);
+    return h;
+}
+
+static void
+record_walk(void* user, const char* ext, const char* const* paths, int count)
+{
+    struct CP_TypeRecord* record = user;
+    char path[300];
+
+    snprintf(path, sizeof(path), "@W%s", ext);
+    record_pseudo(record->pseudo, path, count, walk_list_hash(paths, count), 0);
+}
+
+/* A lookup of the type's own names, or of an asset's, is one of tens of
+ * thousands (every record's own id, every model it names): the table it asks
+ * is noted whole instead (@Pnames:<type>, @Passet:<asset>). A new record of
+ * the type moves its own table, and the type is packed for it anyway. */
+static void
+record_lookup(void* user, int op, int type, int id, const char* name, uint64_t digest)
+{
+    struct CP_TypeRecord* record = user;
+    char path[1400];
+
+    if( (op == CP_LOOKUP_NAME_FIND || op == CP_LOOKUP_NAME_ALLOC || op == CP_LOOKUP_NAME_GET) &&
+        type == record->type )
+    {
+        record->own_named = 1;
+        return;
+    }
+    if( op == CP_LOOKUP_ASSET_FIND || op == CP_LOOKUP_ASSET_GET )
+    {
+        assert(type >= 0);
+        assert(type < 64);
+        record->assets_named |= 1ull << type;
+        return;
+    }
+    snprintf(path, sizeof(path), "@L%d:%d:%d:%s", op, type, id, name);
+    record_pseudo(record->pseudo, path, 0, digest, 0);
+}
+
+static uint64_t
+pack_hash(const struct LC_Pack* pack)
+{
+    uint64_t h = 0x3b1d5f7e9a2c4e60ull;
+
+    LC_PACK_FOR_EACH(pack, id)
+    {
+        const char* name = lc_pack_name(pack, id);
+        const char* hashname = lc_pack_hashname(pack, id);
+
+        if( !name )
+            continue;
+        h = hash_str(hash_u64(h, (uint64_t)(uint32_t)id), name);
+        if( hashname )
+            h = hash_str(h, hashname);
+    }
+    return h;
+}
+
+/* The name tables a type reads whole rather than through a recorded lookup:
+ * `@P<what>[:<type>]`. 0 and *known 0 for a spelling this build does not make. */
+static uint64_t
+named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known)
+{
+    int type = -1;
+    const char* colon = strchr(what, ':');
+
+    *known = 1;
+    if( colon )
+        type = atoi(colon + 1);
+    if( strcmp(what, "category") == 0 )
+        return pack_hash(&ctx->names.category);
+    if( strcmp(what, "components") == 0 )
+        return pack_hash(&ctx->names.components);
+    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "ours:", 5) == 0 )
+        return pack_hash(&ctx->names.client_ours[type]);
+    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "alloc:", 6) == 0 )
+        return pack_hash(&ctx->names.alloc[type]);
+    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "names:", 6) == 0 )
+        return hash_u64(pack_hash(&ctx->names.packs[type]), pack_hash(&ctx->names.alloc[type]));
+    if( type >= 0 && type < CP_ASSET_COUNT && strncmp(what, "asset:", 6) == 0 )
+        return pack_hash(&ctx->names.asset_packs[type]);
+    *known = 0;
+    return 0;
+}
+
+void
+cp_type_record_begin(
+    struct CP_TypeRecord* record,
+    struct CP_Ctx* ctx,
+    int type,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit)
+{
+    assert(record);
+    assert(ctx);
+    assert(!g_record);
+    memset(record, 0, sizeof(*record));
+    record->ctx = ctx;
+    record->type = type;
+    record->layout = layout;
+    record->output_bit = output_bit;
+    record->tracked = calloc(1, sizeof(*record->tracked));
+    record->pseudo = calloc(1, sizeof(*record->pseudo));
+    assert(record->tracked);
+    assert(record->pseudo);
+    record->unresolved = ctx->warn_unresolved_name;
+    record->defaults = ctx->defaults_used;
+    /* The client-key entries this type uses, apart from every other type's:
+     * the hits so far are kept aside and the type starts from none. */
+    if( ctx->client_keys_on && ctx->client_key_count > 0 )
+    {
+        record->hits = malloc((size_t)ctx->client_key_count);
+        assert(record->hits);
+        memcpy(record->hits, ctx->client_key_hits, (size_t)ctx->client_key_count);
+        memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
+    }
+    g_record = record;
+    cp_walk_observe(record_walk, record);
+    cp_lookups_capture_begin(ctx);
+    cp_track_open(record->tracked);
+}
+
+/* A read the type owns: a file its walk found, or its `<type>.names`. */
+static int
+type_owns(const struct CP_TypeRecord* record, const struct CP_Read* read)
+{
+    const char* base = read->path;
+    char names[200];
+
+    for( const char* c = read->path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            base = c + 1;
+    }
+    snprintf(names, sizeof(names), "%s.names", cp_type(record->type)->name);
+    if( read->kind == CP_READ_FILE && strcmp(base, names) == 0 )
+        return 1;
+    if( read->kind != CP_READ_FILE )
+        return 0;
+    for( int w = 0; w < record->pseudo->count; w++ )
+    {
+        const struct CP_Read* walk = &record->pseudo->reads[w];
+        const char* paths[CP_PACK_MAX_SOURCES];
+        int count;
+
+        if( strncmp(walk->path, "@W", 2) != 0 )
+            continue;
+        count = cp_walk_find(&record->ctx->walk, walk->path + 2, paths, CP_PACK_MAX_SOURCES);
+        for( int i = 0; i < count; i++ )
+        {
+            if( strcmp(paths[i], read->path) == 0 )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+void
+cp_type_record_end(
+    struct CP_TypeRecord* record,
+    int membership,
+    struct CP_ReadSet* own,
+    struct CP_ReadSet* other)
+{
+    struct CP_Ctx* ctx;
+    char path[600];
+    int mutates;
+
+    assert(record);
+    assert(g_record == record);
+    assert(own);
+    assert(other);
+    ctx = record->ctx;
+    cp_track_close(record->tracked);
+    mutates = cp_lookups_capture_end(record_lookup, record);
+    cp_walk_observe(NULL, NULL);
+    g_record = NULL;
+
+    for( int i = 0; i < record->tracked->count; i++ )
+        cp_read_set_add(type_owns(record, &record->tracked->reads[i]) ? own : other,
+                        &record->tracked->reads[i]);
+    for( int i = 0; i < record->pseudo->count; i++ )
+        cp_read_set_add(own, &record->pseudo->reads[i]);
+    {
+        static const char* const whole[] = { "category", "components" };
+        int known;
+
+        for( size_t w = 0; w < sizeof(whole) / sizeof(whole[0]); w++ )
+        {
+            snprintf(path, sizeof(path), "@P%s", whole[w]);
+            record_pseudo(own, path, 0, named_pack_hash(ctx, whole[w], &known), 0);
+        }
+        snprintf(path, sizeof(path), "@Pours:%d", record->type);
+        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
+        snprintf(path, sizeof(path), "@Pours:%d", (int)CP_TYPE_PARAM);
+        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
+        snprintf(path, sizeof(path), "@Palloc:%d", (int)CP_TYPE_PARAM);
+        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
+    }
+    if( record->layout )
+    {
+        uint64_t h = 0x51f15e3b0c7a9d21ull;
+
+        for( int i = 0; i < record->layout->record_count; i++ )
+        {
+            const struct RSCache_PackRevRecord* r = &record->layout->records[i];
+
+            if( !(r->outputs & record->output_bit) )
+                continue;
+            h = hash_str(hash_u64(h, r->id), r->name);
+        }
+        record_pseudo(own, "@records", 0, h, 0);
+    }
+    if( record->own_named )
+    {
+        snprintf(path, sizeof(path), "@Pnames:%d", record->type);
+        record_pseudo(own, path, 0, named_pack_hash_of(ctx, path + 2), 0);
+    }
+    for( int a = 0; a < 64; a++ )
+    {
+        if( !(record->assets_named & (1ull << a)) )
+            continue;
+        snprintf(path, sizeof(path), "@Passet:%d", a);
+        record_pseudo(own, path, 0, named_pack_hash_of(ctx, path + 2), 0);
+    }
+    if( mutates )
+        record_pseudo(own, "@M", 0, 0, 0);
+    record_pseudo(own, "@N", ctx->warn_unresolved_name - record->unresolved,
+                  (uint64_t)(int64_t)(ctx->defaults_used - record->defaults),
+                  (uint64_t)(int64_t)membership);
+    if( record->hits )
+    {
+        for( int i = 0; i < ctx->client_key_count; i++ )
+        {
+            if( !ctx->client_key_hits[i] )
+                continue;
+            snprintf(path, sizeof(path), "@K%s", ctx->client_keys[i]);
+            record_pseudo(own, path, 0, 0, 0);
+            record->hits[i] = 1;
+        }
+        memcpy(ctx->client_key_hits, record->hits, (size_t)ctx->client_key_count);
+        free(record->hits);
+        record->hits = NULL;
+    }
+    cp_read_set_free(record->tracked);
+    cp_read_set_free(record->pseudo);
+    free(record->tracked);
+    free(record->pseudo);
+    record->tracked = NULL;
+    record->pseudo = NULL;
+}
+
+int
+cp_type_unit_same(
+    void* user,
+    const struct CP_Read* read)
+{
+    struct CP_Ctx* ctx = user;
+    const char* path = read->path;
+
+    assert(ctx);
+    if( path[1] == 'N' || path[1] == 'K' )
+        return 1; /* replayed, not asked */
+    if( path[1] == 'M' )
+        return 0;
+    if( path[1] == 'W' )
+    {
+        const char* paths[CP_PACK_MAX_SOURCES];
+        int count;
+
+        assert(!g_record);
+        count = cp_walk_find(&ctx->walk, path + 2, paths, CP_PACK_MAX_SOURCES);
+        return count == read->size && walk_list_hash(paths, count) == read->stamp;
+    }
+    if( path[1] == 'L' )
+    {
+        int op = 0;
+        int type = 0;
+        int id = 0;
+        int at = 0;
+
+        if( sscanf(path + 2, "%d:%d:%d:%n", &op, &type, &id, &at) != 3 || at <= 0 )
+            return 0;
+        return cp_lookup_digest(ctx, op, type, id, path + 2 + at) == read->stamp;
+    }
+    if( path[1] == 'P' )
+    {
+        int known;
+        uint64_t h = named_pack_hash(ctx, path + 2, &known);
+
+        return known && h == read->stamp;
+    }
+    return 0;
+}
+
+int
+cp_type_unit_records_same(
+    const struct CP_Unit* previous,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit)
+{
+    uint64_t h = 0x51f15e3b0c7a9d21ull;
+
+    assert(previous);
+    assert(layout);
+    for( int i = 0; i < layout->record_count; i++ )
+    {
+        const struct RSCache_PackRevRecord* r = &layout->records[i];
+
+        if( !(r->outputs & output_bit) )
+            continue;
+        h = hash_str(hash_u64(h, r->id), r->name);
+    }
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@records") == 0 )
+            return previous->reads.reads[i].stamp == h;
+    }
+    return 0;
+}
+
+static int
+replay_key_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+int
+cp_type_unit_replay(
+    struct CP_Ctx* ctx,
+    const struct CP_Unit* previous)
+{
+    int membership = 0;
+
+    assert(ctx);
+    assert(previous);
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        const struct CP_Read* read = &previous->reads.reads[i];
+
+        if( strcmp(read->path, "@N") == 0 )
+        {
+            ctx->warn_unresolved_name += (int)read->size;
+            ctx->defaults_used += (int)(int64_t)read->stamp;
+            membership += (int)(int64_t)read->content;
+        }
+        else if( strncmp(read->path, "@K", 2) == 0 && ctx->client_keys_on )
+        {
+            const char* want = read->path + 2;
+            char* const* found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
+                                         sizeof(*ctx->client_keys), replay_key_compare);
+
+            if( found )
+                ctx->client_key_hits[found - ctx->client_keys] = 1;
+        }
+    }
+    return membership;
+}
+
+uint64_t
+cp_names_pack_hash(const struct LC_Pack* pack)
+{
+    assert(pack);
+    return pack_hash(pack);
 }

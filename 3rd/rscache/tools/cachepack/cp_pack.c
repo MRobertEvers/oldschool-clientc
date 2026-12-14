@@ -6,6 +6,7 @@
 #include "cp_fields.h"
 #include "cp_membership.h"
 #include "cp_merge.h"
+#include "cp_prevbuild.h"
 #include "cp_register.h"
 #include "cp_walk.h"
 #include "tool_posix_compat.h"
@@ -3055,6 +3056,11 @@ pack_server_records(
     return ok;
 }
 
+static void merge_stash_put(enum CP_TypeId type, const char* const* found, int found_count,
+                            struct CP_MergeSet* merged);
+static int merge_stash_take(enum CP_TypeId type, const char* const* found, int found_count,
+                            struct CP_MergeSet* out);
+
 static int
 pack_type(
     struct CP_Ctx* ctx,
@@ -3095,7 +3101,10 @@ pack_type(
     int view_errors = 0;
     int withheld = 0;
     int ok = 1;
+    struct CP_ConfigFile export_layer;
+    int export_kept = 0;
 
+    memset(&export_layer, 0, sizeof(export_layer));
     if( found_count <= 0 )
     {
         /* A type the source tree does not carry is not an error: a partial unpack
@@ -3151,10 +3160,20 @@ pack_type(
             ok = client_keys_check(ctx, type->name, &merged, &layer, found[i]);
         if( ok )
             ok = cp_merge_add(&merged, &layer, cp_merge_rank_for(i, found[i]), found[i]);
-        cp_config_file_free(&layer);
+        /* A pure client merges the export again on its own (below): the
+         * parse is kept for it, not done twice. */
+        if( ok && i == 0 && ctx->client_pure && !export_kept )
+        {
+            export_layer = layer;
+            export_kept = 1;
+        }
+        else
+            cp_config_file_free(&layer);
     }
     if( !ok )
     {
+        if( export_kept )
+            cp_config_file_free(&export_layer);
         cp_merge_free(&merged);
         return 0;
     }
@@ -3205,7 +3224,12 @@ pack_type(
         assert(cp_merge_rank_for(0, found[0]) == 0);
         pure.keys = type->keys;
         pure.fields = cp_ctx_fields(ctx, type_id);
-        if( !cp_config_file_load(&layer, found[0]) )
+        if( export_kept )
+        {
+            layer = export_layer;
+            export_kept = 0;
+        }
+        else if( !cp_config_file_load(&layer, found[0]) )
         {
             fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
                     found[0]);
@@ -3415,7 +3439,12 @@ pack_type(
         return 0;
     }
     free(client_ids);
-    cp_merge_free(&merged);
+    /* The client half's merge is the server half's (cp_server_pack_type merges
+     * the same files at the same ranks): kept for it. */
+    if( !server_dir )
+        merge_stash_put(type_id, found, found_count, &merged);
+    else
+        cp_merge_free(&merged);
 
     printf("  %-11s %6d records, %d bytes%s\n", type->name, stats->records, stats->bytes,
            stats->failed ? " (with failures)" : "");
@@ -3438,6 +3467,84 @@ pack_type(
         return 0;
     }
     return 1;
+}
+
+/* ---- one merge for both halves ------------------------------------------------ */
+
+/* A type's merged record set from its client half (pack_type), taken by its
+ * server half (cp_server_pack_type) when the walk found the same files: the
+ * same files merged at the same ranks in the same order are the same set,
+ * and merging all.loc again was a third of the loc type's time. */
+static struct
+{
+    int present;
+    uint64_t files;
+    struct CP_MergeSet set;
+} g_merge_stash[CP_TYPE_COUNT];
+
+static uint64_t
+merge_stash_files(
+    const char* const* found,
+    int found_count)
+{
+    uint64_t h = 1469598103934665603ull;
+
+    for( int f = 0; f < found_count; f++ )
+    {
+        for( const char* c = found[f]; *c; c++ )
+        {
+            h ^= (uint8_t)*c;
+            h *= 1099511628211ull;
+        }
+        h ^= 0xff;
+        h *= 1099511628211ull;
+    }
+    return h ^ (uint64_t)found_count;
+}
+
+static void
+merge_stash_put(
+    enum CP_TypeId type,
+    const char* const* found,
+    int found_count,
+    struct CP_MergeSet* merged)
+{
+    assert(type >= 0);
+    assert(type < CP_TYPE_COUNT);
+    if( g_merge_stash[type].present )
+        cp_merge_free(&g_merge_stash[type].set);
+    g_merge_stash[type].set = *merged;
+    g_merge_stash[type].files = merge_stash_files(found, found_count);
+    g_merge_stash[type].present = 1;
+    memset(merged, 0, sizeof(*merged));
+}
+
+static int
+merge_stash_take(
+    enum CP_TypeId type,
+    const char* const* found,
+    int found_count,
+    struct CP_MergeSet* out)
+{
+    assert(type >= 0);
+    assert(type < CP_TYPE_COUNT);
+    if( !g_merge_stash[type].present ||
+        g_merge_stash[type].files != merge_stash_files(found, found_count) )
+        return 0;
+    *out = g_merge_stash[type].set;
+    memset(&g_merge_stash[type], 0, sizeof(g_merge_stash[type]));
+    return 1;
+}
+
+void
+cp_merge_stash_free(void)
+{
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        if( g_merge_stash[t].present )
+            cp_merge_free(&g_merge_stash[t].set);
+        memset(&g_merge_stash[t], 0, sizeof(g_merge_stash[t]));
+    }
 }
 
 int
@@ -3768,6 +3875,14 @@ cp_server_pack_type(
     merged.keys = type->keys;
     merged.fields = cp_ctx_fields(ctx, (enum CP_TypeId)i);
     memset(&stats, 0, sizeof(stats));
+    /* The client half merged these files already in this run: its merge,
+     * and the files noted as read here too (a following build's units). */
+    if( merge_stash_take(i, found, found_count, &merged) )
+    {
+        for( int f = 0; f < found_count; f++ )
+            cp_track_note(CP_READ_FILE, found[f]);
+        found_count = 0;
+    }
     for( int f = 0; f < found_count && ok; f++ )
     {
         struct CP_ConfigFile layer;

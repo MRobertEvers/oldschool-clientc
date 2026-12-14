@@ -85,6 +85,14 @@ cp_walk_find(
     const char** out_paths,
     int out_capacity);
 
+/** Every cp_walk_find answer is handed to `observer` while one is set (NULL:
+ *  none): torirspack's following build notes which files of a kind a config
+ *  type found, so a file made for another type does not move it. */
+void
+cp_walk_observe(
+    void (*observer)(void* user, const char* ext, const char* const* paths, int count),
+    void* user);
+
 void
 cp_walk_free(struct CP_Walk* walk);
 

@@ -87,10 +87,14 @@
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "../torirsserver/torirs_pack_lock.h"
 
+#include "archive.h"
+#include "checksum.h"
 #include "cp_exact.h"
+#include "cp_incremental.h"
 #include "cp_prevbuild.h"
 #include "cp_revconfig.h"
 #include "dat2disk.h"
+#include "rscache_alloc.h"
 #include "rscache_packrevconfig.h"
 #include "xtea_config.h"
 
@@ -893,6 +897,259 @@ write_server_record(
 }
 
 /* The server output of `s` into `out_dir`, stamped with `stamp`. */
+/* ---- the server's containers, kept for the next build ------------------------ */
+
+#define SERVER_MEMO_MAGIC "TRPSMEM1"
+
+struct server_memo_entry
+{
+    uint64_t hash;
+    uint32_t size;
+    uint32_t crc;
+    int32_t compression;
+    uint32_t container_size;
+    uint8_t* container;
+};
+
+struct server_memo
+{
+    struct server_memo_entry* entries;
+    int count;
+    int capacity;
+    int32_t* slots;
+    uint32_t mask;
+    int hits;
+    /* memo_out: the one read back; memo_in: 1 when it was read. */
+    struct server_memo* previous_memo;
+    int previous;
+};
+
+static uint64_t
+server_memo_hash(
+    const uint8_t* data,
+    uint32_t size)
+{
+    uint64_t h = 1469598103934665603ull;
+
+    for( uint32_t i = 0; i < size; i++ )
+    {
+        h ^= data[i];
+        h *= 1099511628211ull;
+    }
+    return h;
+}
+
+static void
+server_memo_index(struct server_memo* memo)
+{
+    uint32_t capacity = 64;
+
+    while( capacity < (uint32_t)memo->count * 2u + 16u )
+        capacity *= 2u;
+    free(memo->slots);
+    memo->slots = calloc(capacity, sizeof(*memo->slots));
+    assert(memo->slots);
+    memo->mask = capacity - 1u;
+    for( int i = 0; i < memo->count; i++ )
+    {
+        uint32_t slot = (uint32_t)memo->entries[i].hash & memo->mask;
+
+        while( memo->slots[slot] )
+            slot = (slot + 1u) & memo->mask;
+        memo->slots[slot] = i + 1;
+    }
+}
+
+static void
+server_memo_add(
+    struct server_memo* memo,
+    const struct server_memo_entry* entry)
+{
+    if( memo->count == memo->capacity )
+    {
+        memo->capacity = memo->capacity ? memo->capacity * 2 : 256;
+        memo->entries = realloc(memo->entries, (size_t)memo->capacity * sizeof(*memo->entries));
+        assert(memo->entries);
+    }
+    memo->entries[memo->count] = *entry;
+    memo->entries[memo->count].container = malloc(entry->container_size ? entry->container_size : 1);
+    assert(memo->entries[memo->count].container);
+    memcpy(memo->entries[memo->count].container, entry->container, entry->container_size);
+    memo->count++;
+}
+
+static const struct server_memo_entry*
+server_memo_find(
+    const struct server_memo* memo,
+    uint64_t hash,
+    uint32_t size,
+    uint32_t crc,
+    int compression)
+{
+    if( !memo->slots )
+        return NULL;
+    for( uint32_t slot = (uint32_t)hash & memo->mask; memo->slots[slot]; slot = (slot + 1u) & memo->mask )
+    {
+        const struct server_memo_entry* e = &memo->entries[memo->slots[slot] - 1];
+
+        if( e->hash == hash && e->size == size && e->crc == crc && e->compression == compression )
+            return e;
+    }
+    return NULL;
+}
+
+/* RSCache_PackBuildEncodeHook: the previous build's container for the same
+ * payload (by two hashes and its size), else RSCache_ArchiveEncode's. */
+static uint8_t*
+server_memo_encode(
+    void* user,
+    const uint8_t* data,
+    uint32_t size,
+    int compression,
+    uint32_t* out_size)
+{
+    struct server_memo* memo = user;
+    struct server_memo_entry entry;
+    const struct server_memo_entry* hit;
+    uint8_t* container;
+
+    memset(&entry, 0, sizeof(entry));
+    entry.hash = server_memo_hash(data, size);
+    entry.size = size;
+    entry.crc = (uint32_t)RSCache_Crc32Buffer(data, size);
+    entry.compression = compression;
+    hit = memo->previous_memo ? server_memo_find(memo->previous_memo, entry.hash, size, entry.crc,
+                                                 compression)
+                              : NULL;
+    if( hit )
+    {
+        container = RSCACHE_MALLOC((size_t)hit->container_size + 1);
+        assert(container);
+        memcpy(container, hit->container, hit->container_size);
+        *out_size = hit->container_size;
+        memo->hits++;
+    }
+    else
+    {
+        uint32_t bound = RSCache_ArchiveEncodeBound(size, compression);
+
+        container = RSCACHE_MALLOC((size_t)bound + 1);
+        assert(container);
+        *out_size = RSCache_ArchiveEncode(container, bound, data, size, compression, NULL);
+        if( *out_size == 0 )
+        {
+            RSCACHE_FREE(container);
+            return NULL;
+        }
+    }
+    entry.container = container;
+    entry.container_size = *out_size;
+    server_memo_add(memo, &entry);
+    return container;
+}
+
+/* `<state>.gathered` names the build; its containers are `<state>.servermemo`. */
+static void
+server_memo_path(
+    const char* gathered,
+    char* out,
+    size_t capacity)
+{
+    size_t length = strlen(gathered);
+    const char* suffix = ".gathered";
+
+    if( length > strlen(suffix) && strcmp(gathered + length - strlen(suffix), suffix) == 0 )
+        length -= strlen(suffix);
+    snprintf(out, capacity, "%.*s.servermemo", (int)length, gathered);
+}
+
+static int
+server_memo_read(
+    const char* gathered,
+    struct server_memo* memo)
+{
+    char path[1300];
+    char magic[8];
+    int32_t count = 0;
+    FILE* f;
+    int ok;
+
+    server_memo_path(gathered, path, sizeof(path));
+    cp_track_suspend();
+    f = fopen(path, "rb");
+    ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, SERVER_MEMO_MAGIC, 8) == 0 &&
+         fread(&count, sizeof(count), 1, f) == 1 && count >= 0 && count < 0x1000000;
+    for( int i = 0; ok && i < count; i++ )
+    {
+        struct server_memo_entry e;
+
+        memset(&e, 0, sizeof(e));
+        ok = fread(&e.hash, sizeof(e.hash), 1, f) == 1 && fread(&e.size, sizeof(e.size), 1, f) == 1 &&
+             fread(&e.crc, sizeof(e.crc), 1, f) == 1 &&
+             fread(&e.compression, sizeof(e.compression), 1, f) == 1 &&
+             fread(&e.container_size, sizeof(e.container_size), 1, f) == 1 &&
+             e.container_size < 0x10000000u;
+        if( !ok )
+            break;
+        e.container = malloc(e.container_size ? e.container_size : 1);
+        assert(e.container);
+        ok = fread(e.container, 1, e.container_size, f) == e.container_size;
+        if( ok )
+            server_memo_add(memo, &e);
+        free(e.container);
+    }
+    if( f )
+        fclose(f);
+    cp_track_resume();
+    if( ok )
+        server_memo_index(memo);
+    return ok;
+}
+
+static int
+server_memo_write(
+    const char* gathered,
+    const struct server_memo* memo)
+{
+    char path[1300];
+    char fresh[1320];
+    int32_t count = memo->count;
+    FILE* f;
+    int ok;
+
+    server_memo_path(gathered, path, sizeof(path));
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    cp_track_suspend();
+    f = fopen(fresh, "wb");
+    ok = f && fwrite(SERVER_MEMO_MAGIC, 1, 8, f) == 8 && fwrite(&count, sizeof(count), 1, f) == 1;
+    for( int i = 0; ok && i < memo->count; i++ )
+    {
+        const struct server_memo_entry* e = &memo->entries[i];
+
+        ok = fwrite(&e->hash, sizeof(e->hash), 1, f) == 1 && fwrite(&e->size, sizeof(e->size), 1, f) == 1 &&
+             fwrite(&e->crc, sizeof(e->crc), 1, f) == 1 &&
+             fwrite(&e->compression, sizeof(e->compression), 1, f) == 1 &&
+             fwrite(&e->container_size, sizeof(e->container_size), 1, f) == 1 &&
+             fwrite(e->container, 1, e->container_size, f) == e->container_size;
+    }
+    if( f && fclose(f) != 0 )
+        ok = 0;
+    cp_track_resume();
+    if( !ok )
+        remove(fresh);
+    return ok;
+}
+
+static void
+server_memo_free(struct server_memo* memo)
+{
+    for( int i = 0; i < memo->count; i++ )
+        free(memo->entries[i].container);
+    free(memo->entries);
+    free(memo->slots);
+    memset(memo, 0, sizeof(*memo));
+}
+
 static int
 write_server(
     struct Session* s,
@@ -939,6 +1196,18 @@ write_server(
         memset(&reads, 0, sizeof(reads));
         if( s->prevbuild && s->gathered_in[0] && cp_prevbuild_unit_same(s->prevbuild, -2) )
             TorirsPack_ServerGathered(server, s->gathered_in);
+        else if( s->prevbuild )
+        {
+            /* Moved (a record edited, a name added): type by type, when what
+             * the gathering read that no type owns is the same. */
+            const struct CP_Unit* previous =
+                cp_prevbuild_previous_unit(s->prevbuild, CP_UNIT_INDEX, -2, 0);
+            int common = s->gathered_in[0] && s->prevbuild->session_same && previous &&
+                         cp_read_set_same(&previous->reads);
+
+            TorirsPack_ServerGatheredTypes(server, s->gathered_in[0] ? s->gathered_in : NULL,
+                                           common, &reads);
+        }
         if( s->prevbuild )
             cp_track_open(&reads);
         ok = TorirsPack_ServerCollect(server, ctx);
@@ -948,7 +1217,16 @@ write_server(
             if( TorirsPack_ServerGatheredReused(server) )
                 cp_prevbuild_unit_carry(s->prevbuild, -2);
             else
+            {
+                const struct CP_Unit* previous =
+                    cp_prevbuild_previous_unit(s->prevbuild, CP_UNIT_INDEX, -2, 0);
+
                 cp_prevbuild_unit_keep(s->prevbuild, -2, &reads);
+                /* A taken type read nothing this time: what it read on first
+                 * use the last time stays the gathering's. */
+                if( TorirsPack_ServerGatheredTaken(server) && previous )
+                    cp_prevbuild_unit_keep(s->prevbuild, -2, &previous->reads);
+            }
         }
         cp_read_set_free(&reads);
     }
@@ -966,7 +1244,28 @@ write_server(
         TorirsPack_ServerReuseScripts(server, record.inputs, s->previous_server);
     if( ok )
     {
+        struct server_memo memo_in;
+        struct server_memo memo_out;
+
+        /* The containers the previous build compressed, by payload: a group
+         * whose payload is the same is not compressed again (a Submit's
+         * server output is mostly the gathered records, unchanged). */
+        memset(&memo_in, 0, sizeof(memo_in));
+        memset(&memo_out, 0, sizeof(memo_out));
+        memo_in.previous = s->gathered_in[0] ? server_memo_read(s->gathered_in, &memo_in) : 0;
+        memo_out.previous_memo = memo_in.previous ? &memo_in : NULL;
+        if( s->gathered_out[0] )
+            RSCache_PackBuildEncodeHook(server_memo_encode, &memo_out);
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
+        RSCache_PackBuildEncodeHook(NULL, NULL);
+        if( ok && s->gathered_out[0] && !server_memo_write(s->gathered_out, &memo_out) )
+            fprintf(stderr, "torirspack: cannot keep the server's containers (the next build "
+                            "compresses them)\n");
+        if( memo_in.previous )
+            printf("torirspack: %d of %d server container(s) taken from the previous build\n",
+                   memo_out.hits, memo_out.count);
+        server_memo_free(&memo_in);
+        server_memo_free(&memo_out);
         if( ok )
             printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
                    out_dir, crc);
@@ -1475,6 +1774,10 @@ main(
         ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
         if( !ok )
             print_error(&err);
+        /* A config type's unit notes what it asked of the names loaded here
+         * (cp_incremental.h, CP_TypeRecord); asked again against them. */
+        if( ok && tracking )
+            cp_prevbuild_pseudo_checker(cp_type_unit_same, &ctx);
         /* The layout's own keys win over any beside the base cache: they are
          * the ones the client output carries. */
         if( ok && session.carried.sources.keys[0] )
@@ -1637,6 +1940,16 @@ main(
                 remove(session.gathered_out);
                 if( !ok || rename(fresh, session.gathered_out) != 0 )
                     remove(fresh);
+                /* And the server's containers (server_memo_write). */
+                {
+                    char memo[1300];
+
+                    server_memo_path(session.gathered_out, memo, sizeof(memo));
+                    snprintf(fresh, sizeof(fresh), "%s.new", memo);
+                    remove(memo);
+                    if( !ok || rename(fresh, memo) != 0 )
+                        remove(fresh);
+                }
             }
             session.prevbuild = NULL;
             tracking = 0;

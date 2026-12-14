@@ -238,6 +238,20 @@ struct CP_PrevBuild
     int32_t* pending_indexes;
     long reused;
     long built;
+    /* cp_prevbuild_note_index's verdict for the current index alone. */
+    int index_statements_same;
+    /* The configs index (cp_prevbuild_configs_table), and every index before
+     * the current one but it the same: an index that states what it asks of
+     * the configs (cp_prevbuild_stand_in_env) depends on that and on its
+     * environment, not on every record. */
+    int32_t configs_table;
+    int configs_known;
+    int earlier_same_but_configs;
+    uint64_t stand_in_env;
+    uint64_t stand_in_names;
+    int stand_in_env_set;
+    int stand_in_lookups;
+    int stand_in_names_moved;
 };
 
 /** Start: `previous_path` is the previous build's units file (NULL: none).
@@ -387,6 +401,89 @@ void
 cp_prevbuild_unit_carry(
     struct CP_PrevBuild* pb,
     int32_t table);
+
+/**
+ * A pseudo-read whose path is `@` and an upper-case letter is something the
+ * caller asked of the build's own memory (a name lookup's answer, a walk's
+ * list of files, a name table's hash): `same` says whether it would answer
+ * the same now (1). Unregistered, such a read is never the same.
+ */
+void
+cp_prevbuild_pseudo_checker(
+    int (*same)(void* user, const struct CP_Read* read),
+    void* user);
+
+/**
+ * The configs index, type by type: 1 when the session, the index's
+ * statements and every read of the previous build's index unit are the same,
+ * leaving out its name tables and the listings of its folders of records
+ * (what of them a type used is in that type's own unit: its lookups and its
+ * walk). Call after cp_prevbuild_index_begin.
+ */
+int
+cp_prevbuild_index_common_same(struct CP_PrevBuild* pb);
+
+/** Reads made while building a group that belong to the current index. */
+void
+cp_prevbuild_index_add(
+    struct CP_PrevBuild* pb,
+    const struct CP_ReadSet* reads);
+
+/** The group was built: every read of `reads` is its own. */
+void
+cp_prevbuild_group_built_own(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    const struct CP_ReadSet* reads,
+    const int* file_ids,
+    int file_count);
+
+/** Any unit of the previous build, or NULL. */
+const struct CP_Unit*
+cp_prevbuild_previous_unit(
+    const struct CP_PrevBuild* pb,
+    int kind,
+    int32_t table,
+    int32_t group);
+
+/** Reads into this build's unit (made when absent). */
+void
+cp_prevbuild_unit_put(
+    struct CP_PrevBuild* pb,
+    int kind,
+    int32_t table,
+    int32_t group,
+    const struct CP_ReadSet* reads);
+
+/** Which index is the configs index (before its cp_prevbuild_index_begin). */
+void
+cp_prevbuild_configs_table(
+    struct CP_PrevBuild* pb,
+    int32_t table);
+
+/**
+ * Before cp_prevbuild_index_begin of an index that reads the stand-in: a hash
+ * of everything it can ask of the configs there but names (`env`), and of the
+ * names (`names`). When the previous build
+ * recorded the same, the index depends on the earlier indexes but the
+ * configs index, not on every record.
+ */
+void
+cp_prevbuild_stand_in_env(
+    struct CP_PrevBuild* pb,
+    uint64_t env,
+    uint64_t names);
+
+/** The index's built groups note, each in its unit, the config names their
+ *  build asked for (`@c...`): when only the names move, a group whose answers
+ *  are the same is taken (cp_prevbuild_stand_in_names_moved). */
+void
+cp_prevbuild_stand_in_lookups(struct CP_PrevBuild* pb);
+
+/** After cp_prevbuild_index_begin: 1 when the index may be reused only group
+ *  by group, each group's noted names asked again by the caller. */
+int
+cp_prevbuild_stand_in_names_moved(const struct CP_PrevBuild* pb);
 
 /** Write this build's units to `path` (NULL: not kept). 1, or 0 on an I/O
  *  failure. Frees everything either way. */

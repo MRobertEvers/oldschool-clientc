@@ -1570,6 +1570,8 @@ cp_asset_name_get(
 {
     struct LC_Pack* pack = &ctx->names.asset_packs[asset];
 
+    if( g_cp_recording )
+        cp_lookup_note(CP_LOOKUP_ASSET_GET, asset, id, NULL);
     if( id < 0 )
         return NULL;
     return lc_pack_name(pack, id);
@@ -1583,6 +1585,7 @@ cp_asset_name_set(
     const char* name)
 {
     char unique[300];
+    cp_lookup_note_mutation();
     snprintf(unique, sizeof(unique), "%s", name);
     uniquify(&ctx->names.asset_packs[asset], unique, sizeof(unique));
     lc_pack_set(&ctx->names.asset_packs[asset], id, unique);
@@ -1609,8 +1612,11 @@ cp_asset_name_find(
     enum CP_AssetId asset,
     const char* name)
 {
-    int id = lc_pack_find(&ctx->names.asset_packs[asset], name);
+    int id;
 
+    if( g_cp_recording )
+        cp_lookup_note(CP_LOOKUP_ASSET_FIND, asset, 0, name);
+    id = lc_pack_find(&ctx->names.asset_packs[asset], name);
     if( id >= 0 )
         return id;
     /* `interface_412.if` on disk is interface 412 by construction, so the file

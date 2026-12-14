@@ -1,5 +1,6 @@
 #include "cp_prevbuild.h"
 
+#include "cp_exact.h"
 #include "rscache_dirkind.h"
 
 #include <assert.h>
@@ -411,6 +412,129 @@ file_info(
     *stamp = hit && !hit->is_dir ? hit->mtime : 0;
 }
 #else
+/*
+ * A following build asks the file system of every read the previous one made
+ * (cp_prevbuild_all_same: ~170,000 files of the torirs pair, a stat each, a
+ * second of a Submit). Asked side by side first, into this table, which
+ * file_info answers from while it is filled; one at a time it was a quarter
+ * of a build where nothing changed.
+ */
+/* Defined with the sets below; the snapshot holds it while its workers ask. */
+static int g_busy;
+
+struct stat_answer
+{
+    const char* path;
+    int found;
+    int is_dir;
+    int64_t size;
+    uint64_t stamp;
+};
+
+static struct
+{
+    struct stat_answer* answers;
+    int count;
+    int32_t* slots;
+    uint32_t mask;
+    int active;
+} g_stats;
+
+static uint32_t
+stat_slot_hash(const char* path)
+{
+    return (uint32_t)fnv64(1469598103934665603ull, path, strlen(path));
+}
+
+static const struct stat_answer*
+stat_snapshot_find(const char* path)
+{
+    uint32_t slot;
+
+    if( !g_stats.active )
+        return NULL;
+    for( slot = stat_slot_hash(path) & g_stats.mask; g_stats.slots[slot]; slot = (slot + 1) & g_stats.mask )
+    {
+        const struct stat_answer* a = &g_stats.answers[g_stats.slots[slot] - 1];
+
+        if( strcmp(a->path, path) == 0 )
+            return a;
+    }
+    return NULL;
+}
+
+static void
+stat_snapshot_one(
+    void* user,
+    int i)
+{
+    struct stat_answer* a = &((struct stat_answer*)user)[i];
+    struct stat info;
+
+    a->found = stat(a->path, &info) == 0;
+    if( !a->found )
+        return;
+    a->is_dir = S_ISDIR(info.st_mode);
+    a->size = (int64_t)info.st_size;
+#if defined(__APPLE__)
+    a->stamp = (uint64_t)info.st_mtimespec.tv_sec * 1000000000ull + (uint64_t)info.st_mtimespec.tv_nsec;
+#else
+    a->stamp = (uint64_t)info.st_mtim.tv_sec * 1000000000ull + (uint64_t)info.st_mtim.tv_nsec;
+#endif
+}
+
+/* Every file read of the previous build's client units, asked side by side. */
+static void
+stat_snapshot_take(const struct CP_Units* units)
+{
+    int capacity = 0;
+    uint32_t slots = 1024;
+
+    memset(&g_stats, 0, sizeof(g_stats));
+    for( int i = 0; i < units->count; i++ )
+        capacity += units->units[i].reads.count;
+    g_stats.answers = calloc((size_t)capacity + 1, sizeof(*g_stats.answers));
+    assert(g_stats.answers);
+    while( slots < (uint32_t)capacity * 2u + 16u )
+        slots *= 2u;
+    g_stats.slots = calloc(slots, sizeof(*g_stats.slots));
+    assert(g_stats.slots);
+    g_stats.mask = slots - 1u;
+    g_stats.active = 1;
+    for( int i = 0; i < units->count; i++ )
+    {
+        const struct CP_Unit* u = &units->units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+            uint32_t slot;
+
+            if( read->kind != CP_READ_FILE || read->path[0] == '@' ||
+                stat_snapshot_find(read->path) )
+                continue;
+            g_stats.answers[g_stats.count].path = read->path;
+            slot = stat_slot_hash(read->path) & g_stats.mask;
+            while( g_stats.slots[slot] )
+                slot = (slot + 1) & g_stats.mask;
+            g_stats.slots[slot] = ++g_stats.count;
+        }
+    }
+    g_busy++;
+    cp_parallel_for(g_stats.count, stat_snapshot_one, g_stats.answers);
+    g_busy--;
+}
+
+static void
+stat_snapshot_drop(void)
+{
+    free(g_stats.answers);
+    free(g_stats.slots);
+    memset(&g_stats, 0, sizeof(g_stats));
+}
+
 static void
 file_info(
     const char* path,
@@ -419,7 +543,15 @@ file_info(
     uint64_t* stamp)
 {
     struct stat info;
+    const struct stat_answer* answer = stat_snapshot_find(path);
 
+    if( answer )
+    {
+        *found = answer->found ? (answer->is_dir ? 2 : 1) : 0;
+        *size = answer->found && !answer->is_dir ? answer->size : 0;
+        *stamp = answer->found && !answer->is_dir ? answer->stamp : 0;
+        return;
+    }
     *found = stat(path, &info) == 0;
     /* A directory is there or not (as on Windows, above). */
     if( *found && S_ISDIR(info.st_mode) )
@@ -884,6 +1016,39 @@ cp_read_same(const struct CP_Read* read)
     return read_moved(read) == NULL;
 }
 
+/* The checker of the pseudo-reads a caller notes about what it asked of the
+ * build's own memory (cp_prevbuild_pseudo_checker). */
+static int (*g_pseudo_same)(void* user, const struct CP_Read* read);
+static void* g_pseudo_user;
+
+void
+cp_prevbuild_pseudo_checker(
+    int (*same)(void* user, const struct CP_Read* read),
+    void* user)
+{
+    g_pseudo_same = same;
+    g_pseudo_user = user;
+}
+
+/* A caller's pseudo-read: `@` and an upper-case letter (the build's own
+ * markers -- @line, @index, @state, @stand-in -- are lower case and checked
+ * where they are made). */
+static int
+pseudo_checked(const char* path)
+{
+    return path[0] == '@' && path[1] >= 'A' && path[1] <= 'Z';
+}
+
+/* NULL when `read` is the same now, else what moved. A pseudo-read with no
+ * checker registered is never the same. */
+static const char*
+read_moved_any(const struct CP_Read* read)
+{
+    if( pseudo_checked(read->path) )
+        return g_pseudo_same && g_pseudo_same(g_pseudo_user, read) ? NULL : "its answer changed";
+    return read->path[0] == '@' ? NULL : read_moved(read);
+}
+
 /*
  * Why a unit is not reused, one line each on stdout: the session, an index, the
  * gathering and the client folder always (a handful per build: what a Submit
@@ -901,7 +1066,7 @@ read_set_same_explained(
         why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
     for( int i = 0; i < set->count; i++ )
     {
-        const char* moved = set->reads[i].path[0] == '@' ? NULL : read_moved(&set->reads[i]);
+        const char* moved = read_moved_any(&set->reads[i]);
 
         if( moved )
         {
@@ -1291,6 +1456,35 @@ layout_table_index(
     return -1;
 }
 
+/* 1 when `path` is one of index `table`'s name tables, 2 when it is under one
+ * of its folders of records (cp_prevbuild_layout_root), else 0. */
+static int
+layout_kind(
+    const struct CP_PrevBuild* pb,
+    const char* path,
+    int32_t table)
+{
+    char folded[2400];
+    int kind = 0;
+
+    if( pb->table_count == 0 )
+        return 0;
+    path_fold(path, folded, sizeof(folded));
+    for( int i = 0; i < pb->table_count && kind != 1; i++ )
+    {
+        size_t length = strlen(pb->table_paths[i]);
+
+        if( pb->table_indexes[i] != table )
+            continue;
+        if( !pb->table_prefix[i] && strcmp(pb->table_paths[i], folded) == 0 )
+            kind = 1;
+        else if( pb->table_prefix[i] && strncmp(pb->table_paths[i], folded, length) == 0 &&
+                 (folded[length] == '/' || folded[length] == '\0') )
+            kind = 2;
+    }
+    return kind;
+}
+
 /* A statement file's index: its leading number. */
 static int
 statement_index(const char* path)
@@ -1408,6 +1602,7 @@ cp_prevbuild_note_index(
         if( strcmp(previous->reads.reads[i].path, "@index") == 0 )
             same = previous->reads.reads[i].stamp == hash;
     }
+    pb->index_statements_same = same;
     if( pb->index_same && !same )
     {
         printf("torirspack: index %d not reused: its statements say other things of it\n",
@@ -1576,6 +1771,7 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
     previous = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
     pb->session_same = previous && unit_same(previous, &pb->session);
     pb->earlier_same = pb->session_same;
+    pb->earlier_same_but_configs = pb->session_same;
     unit_take_reads(cp_units_get(&pb->current, CP_UNIT_SESSION, 0, 0), &pb->session);
     cp_read_set_free(&pb->session);
 }
@@ -1596,16 +1792,41 @@ cp_prevbuild_index_begin(
     /* An index that read the stand-in cache (the configs the earlier indexes
      * put there: the scripts compile against them) depends on every earlier
      * index; any other only on the session and its own reads. */
+    /* An index whose build stated what it asks of the configs in the stand-in
+     * (`@stand-env`: the client scripts' compile, which reads the config
+     * types' names, the params' types and the dbtables' columns, and no record
+     * else) depends on the configs index only through that: a record edit
+     * that moves none of it leaves the scripts as they were. */
+    /* When only the names moved (Copy to new: a name added) and the previous
+     * build noted every group's config-name lookups (`@stand-lookups`), the
+     * index is the same but for that: each group is asked again
+     * (cp_prevbuild_stand_in_names_moved). */
+    pb->stand_in_names_moved = 0;
     {
         char what[64];
+        int stand_in = previous && set_has(&previous->reads, CP_READ_FILE, "@stand-in");
+        int earlier = pb->earlier_same;
 
+        if( !earlier && stand_in && pb->stand_in_env_set && pb->earlier_same_but_configs )
+        {
+            int records = 0;
+            int names = 0;
+            int lookups = set_has(&previous->reads, CP_READ_FILE, "@stand-lookups");
+
+            for( int i = 0; i < previous->reads.count; i++ )
+            {
+                if( strcmp(previous->reads.reads[i].path, "@stand-env") == 0 )
+                    records = previous->reads.reads[i].stamp == pb->stand_in_env;
+                if( strcmp(previous->reads.reads[i].path, "@stand-names") == 0 )
+                    names = previous->reads.reads[i].stamp == pb->stand_in_names;
+            }
+            earlier = records && (names || lookups);
+            pb->stand_in_names_moved = records && !names && lookups;
+        }
         snprintf(what, sizeof(what), "index %d", (int)table);
-        pb->index_same = previous &&
-                         (set_has(&previous->reads, CP_READ_FILE, "@stand-in") ? pb->earlier_same
-                                                                              : pb->session_same) &&
+        pb->index_same = previous && (stand_in ? earlier : pb->session_same) &&
                          read_set_same_explained(&previous->reads, what);
-        if( previous && pb->session_same && !pb->earlier_same && !pb->index_same &&
-            set_has(&previous->reads, CP_READ_FILE, "@stand-in") )
+        if( previous && pb->session_same && !earlier && !pb->index_same && stand_in )
             printf("torirspack: index %d not reused: it reads the configs an earlier index that "
                    "moved put in the stand-in cache\n",
                    (int)table);
@@ -1639,7 +1860,8 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb)
         unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, pb->index_table, 0),
                         &previous->reads);
     cp_read_set_free(&pb->index);
-    if( g_stand_in_read )
+    if( g_stand_in_read || (pb->index_reused && previous &&
+                            set_has(&previous->reads, CP_READ_FILE, "@stand-in")) )
     {
         struct CP_Read marker;
 
@@ -1647,9 +1869,55 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb)
         marker.path = "@stand-in";
         marker.kind = CP_READ_FILE;
         cp_read_set_add(&unit->reads, &marker);
+        if( pb->stand_in_env_set )
+        {
+            int carried_lookups = previous && set_has(&previous->reads, CP_READ_FILE,
+                                                      "@stand-lookups");
+
+            /* Replaces a carried one: this build's environment. */
+            for( int i = 0; i < unit->reads.count; i++ )
+            {
+                if( strcmp(unit->reads.reads[i].path, "@stand-env") == 0 )
+                    unit->reads.reads[i].stamp = pb->stand_in_env;
+                if( strcmp(unit->reads.reads[i].path, "@stand-names") == 0 )
+                    unit->reads.reads[i].stamp = pb->stand_in_names;
+            }
+            marker.path = "@stand-env";
+            marker.stamp = pb->stand_in_env;
+            cp_read_set_add(&unit->reads, &marker);
+            marker.path = "@stand-names";
+            marker.stamp = pb->stand_in_names;
+            cp_read_set_add(&unit->reads, &marker);
+            /* Every group's lookups are in its unit: the ones built noted them,
+             * and the ones taken carried a previous build's that had. */
+            if( !(pb->stand_in_lookups && (!pb->index_reused || carried_lookups)) )
+            {
+                struct CP_ReadSet kept;
+
+                memset(&kept, 0, sizeof(kept));
+                for( int i = 0; i < unit->reads.count; i++ )
+                {
+                    if( strcmp(unit->reads.reads[i].path, "@stand-lookups") != 0 )
+                        cp_read_set_add(&kept, &unit->reads.reads[i]);
+                }
+                cp_read_set_free(&unit->reads);
+                unit->reads = kept;
+            }
+            else
+            {
+                marker.path = "@stand-lookups";
+                marker.stamp = 0;
+                cp_read_set_add(&unit->reads, &marker);
+            }
+        }
     }
     /* What a later index that reads the stand-in may depend on moved. */
     pb->earlier_same = pb->earlier_same && pb->index_same;
+    if( !pb->configs_known || pb->index_table != pb->configs_table )
+        pb->earlier_same_but_configs = pb->earlier_same_but_configs && pb->index_same;
+    pb->stand_in_env_set = 0;
+    pb->stand_in_lookups = 0;
+    pb->stand_in_names_moved = 0;
 }
 
 int
@@ -1782,9 +2050,21 @@ cp_prevbuild_unit_same(
     if( !pb->tracking || !pb->session_same || !pb->records_same )
         return 0;
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
-    return previous && read_set_same_explained(&previous->reads, table == -2
+    if( !previous || !read_set_same_explained(&previous->reads, table == -2
                                                                      ? "the server's gathering"
-                                                                     : "a server unit");
+                                                                     : "a server unit") )
+        return 0;
+    /* And each of its types' own (the gathering kept type by type). */
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_GROUP && u->table == table &&
+            !read_set_same_explained(&u->reads, table == -2 ? "the server's gathering"
+                                                             : "a server unit") )
+            return 0;
+    }
+    return 1;
 }
 
 void
@@ -1813,6 +2093,13 @@ cp_prevbuild_unit_carry(
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     assert(previous);
     unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, table, 0), &previous->reads);
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_GROUP && u->table == table )
+            unit_take_reads(cp_units_get(&pb->current, CP_UNIT_GROUP, table, u->group), &u->reads);
+    }
 }
 
 int
@@ -1821,15 +2108,26 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
     assert(pb);
     if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
+#ifndef _WIN32
+    stat_snapshot_take(&pb->previous);
+#endif
     for( int i = 0; i < pb->previous.count; i++ )
     {
         const struct CP_Unit* u = &pb->previous.units[i];
 
         /* The client's units: the server's (table < 0) are not its reads. */
-        if( u->kind != CP_UNIT_SESSION && !(u->kind == CP_UNIT_INDEX && u->table < 0) &&
+        if( u->kind != CP_UNIT_SESSION && u->table >= 0 &&
             !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
+        {
+#ifndef _WIN32
+            stat_snapshot_drop();
+#endif
             return 0;
+        }
     }
+#ifndef _WIN32
+    stat_snapshot_drop();
+#endif
     return pb->previous.count > 0;
 }
 
@@ -1842,7 +2140,7 @@ cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
         const struct CP_Unit* u = &pb->previous.units[i];
         struct CP_Unit* unit;
 
-        if( u->kind == CP_UNIT_SESSION || (u->kind == CP_UNIT_INDEX && u->table < 0) )
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
             continue; /* this build's own, kept as it goes */
         unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
         unit_take_reads(unit, &u->reads);
@@ -1856,6 +2154,145 @@ cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
         if( u->kind == CP_UNIT_GROUP )
             pb->reused++;
     }
+}
+
+int
+cp_prevbuild_index_common_same(struct CP_PrevBuild* pb)
+{
+    const struct CP_Unit* previous;
+
+    assert(pb);
+    if( !pb->tracking || !pb->session_same || !pb->index_statements_same )
+        return 0;
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, pb->index_table, 0);
+    if( !previous )
+        return 0;
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        const struct CP_Read* read = &previous->reads.reads[i];
+        int kind = read->path[0] == '@' ? 0 : layout_kind(pb, read->path, pb->index_table);
+        const char* moved;
+
+        /* A name table (each type's lookups say what of it the type asked),
+         * and a listing of a folder of the records (each type's walk says
+         * which files of its own it found). */
+        if( kind == 1 || (kind == 2 && read->kind == CP_READ_DIR) )
+            continue;
+        moved = read_moved_any(read);
+        if( moved )
+        {
+            printf("torirspack: index %d's records not reused type by type: %s: %s\n",
+                   (int)pb->index_table, read->path, moved);
+            return 0;
+        }
+    }
+    return 1;
+}
+
+void
+cp_prevbuild_index_add(
+    struct CP_PrevBuild* pb,
+    const struct CP_ReadSet* reads)
+{
+    assert(pb);
+    assert(reads);
+    if( !pb->tracking )
+        return;
+    for( int i = 0; i < reads->count; i++ )
+        cp_read_set_add(&pb->index, &reads->reads[i]);
+}
+
+void
+cp_prevbuild_group_built_own(
+    struct CP_PrevBuild* pb,
+    int32_t group,
+    const struct CP_ReadSet* reads,
+    const int* file_ids,
+    int file_count)
+{
+    struct CP_Unit* unit;
+
+    assert(pb);
+    assert(reads);
+    if( !pb->tracking )
+        return;
+    unit = cp_units_get(&pb->current, CP_UNIT_GROUP, pb->index_table, group);
+    unit_take_reads(unit, reads);
+    free(unit->file_ids);
+    unit->file_ids = NULL;
+    if( file_count > 0 && file_ids )
+    {
+        unit->file_ids = malloc((size_t)file_count * sizeof(*unit->file_ids));
+        assert(unit->file_ids);
+        memcpy(unit->file_ids, file_ids, (size_t)file_count * sizeof(*unit->file_ids));
+    }
+    unit->file_count = file_count > 0 ? file_count : 0;
+    line_record(pb, unit, group);
+    pb->built++;
+}
+
+const struct CP_Unit*
+cp_prevbuild_previous_unit(
+    const struct CP_PrevBuild* pb,
+    int kind,
+    int32_t table,
+    int32_t group)
+{
+    assert(pb);
+    if( !pb->tracking )
+        return NULL;
+    return cp_units_find(&pb->previous, kind, table, group);
+}
+
+void
+cp_prevbuild_unit_put(
+    struct CP_PrevBuild* pb,
+    int kind,
+    int32_t table,
+    int32_t group,
+    const struct CP_ReadSet* reads)
+{
+    assert(pb);
+    assert(reads);
+    if( !pb->tracking )
+        return;
+    unit_take_reads(cp_units_get(&pb->current, kind, table, group), reads);
+}
+
+void
+cp_prevbuild_configs_table(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    assert(pb);
+    pb->configs_table = table;
+    pb->configs_known = 1;
+}
+
+void
+cp_prevbuild_stand_in_env(
+    struct CP_PrevBuild* pb,
+    uint64_t env,
+    uint64_t names)
+{
+    assert(pb);
+    pb->stand_in_env = env;
+    pb->stand_in_names = names;
+    pb->stand_in_env_set = 1;
+}
+
+void
+cp_prevbuild_stand_in_lookups(struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    pb->stand_in_lookups = 1;
+}
+
+int
+cp_prevbuild_stand_in_names_moved(const struct CP_PrevBuild* pb)
+{
+    assert(pb);
+    return pb->tracking && pb->stand_in_names_moved;
 }
 
 int

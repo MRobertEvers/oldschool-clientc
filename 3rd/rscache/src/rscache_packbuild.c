@@ -84,6 +84,20 @@ pb_write_container(
 }
 
 /* Frame `data` as a container: an allocation, its size in `*out_size`. */
+static uint8_t* (*g_encode_hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                                 uint32_t* out_size);
+static void* g_encode_user;
+
+void
+RSCache_PackBuildEncodeHook(
+    uint8_t* (*hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                     uint32_t* out_size),
+    void* user)
+{
+    g_encode_hook = hook;
+    g_encode_user = user;
+}
+
 static uint8_t*
 pb_encode_container(
     const uint8_t* data,
@@ -91,8 +105,13 @@ pb_encode_container(
     int compression,
     uint32_t* out_size)
 {
-    uint32_t bound = RSCache_ArchiveEncodeBound(size, compression);
-    uint8_t* container = RSCACHE_MALLOC((size_t)bound + 1);
+    uint32_t bound;
+    uint8_t* container;
+
+    if( g_encode_hook )
+        return g_encode_hook(g_encode_user, data, size, compression, out_size);
+    bound = RSCache_ArchiveEncodeBound(size, compression);
+    container = RSCACHE_MALLOC((size_t)bound + 1);
 
     assert(container);
     *out_size = RSCache_ArchiveEncode(container, bound, data, size, compression, NULL);

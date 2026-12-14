@@ -7183,3 +7183,78 @@ done:
  * carries the second so it is visible to the uniqueness check. */
 const struct CP_AssetCodec cp_codec_defaults = { "defaults", "colours", defaults_write,
                                                  defaults_read, 0 };
+
+int
+cp_cs2_config_table(int table)
+{
+    switch( table )
+    {
+    case RSCACHE_CS2_NAMES_INV:
+    case RSCACHE_CS2_NAMES_LOC:
+    case RSCACHE_CS2_NAMES_NPC:
+    case RSCACHE_CS2_NAMES_OBJ:
+    case RSCACHE_CS2_NAMES_PARAM:
+    case RSCACHE_CS2_NAMES_SEQ:
+    case RSCACHE_CS2_NAMES_STRUCT:
+    case RSCACHE_CS2_NAMES_VARP:
+    case RSCACHE_CS2_NAMES_VARBIT:
+    case RSCACHE_CS2_NAMES_VARCINT:
+    case RSCACHE_CS2_NAMES_VARCSTRING:
+    case RSCACHE_CS2_NAMES_VARCLONG:
+    case RSCACHE_CS2_NAMES_VARPLONG:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/*
+ * The config names alone, as cs2_state_ready seeds them (the record tables,
+ * then the long vars that move varp and varc names): what a following build
+ * asks again of a script it may keep. Not the scripts' own names, whose
+ * seeding opens every script source (ten thousand files, seconds on Windows).
+ */
+static struct cp_cs2_state g_cs2_config_names;
+
+int64_t
+cp_cs2_lookup_now(
+    struct CP_Ctx* ctx,
+    int table,
+    const char* name)
+{
+    struct cp_cs2_state* state = &g_cs2_config_names;
+    int id = -1;
+
+    assert(ctx);
+    assert(name);
+    assert(cp_cs2_config_table(table));
+    if( state->ctx != ctx )
+    {
+        if( state->names_loaded )
+            RSCache_CS2_NamesFree(&state->names);
+        memset(state, 0, sizeof(*state));
+        state->ctx = ctx;
+        state->table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+        if( state->table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+            return -1;
+        {
+            struct RSCache_ReferenceTable* rt = ctx->cache.disk->tables[state->table];
+            const struct LC_Pack* spack = &ctx->names.asset_packs[CP_ASSET_SCRIPT];
+
+            state->capacity = rt ? rt->archive_count : 0;
+            if( spack->max > state->capacity )
+                state->capacity = spack->max;
+        }
+        if( state->capacity <= 0 )
+            return -1;
+        RSCache_CS2_NamesInit(&state->names);
+        cs2_seed_record_names(state);
+        cs2_seed_long_vars(state);
+        state->names_loaded = 1;
+    }
+    if( !state->names_loaded )
+        return -1;
+    if( !RSCache_CS2_NamesLookupId(&state->names, (enum RSCache_CS2_NameTable)table, name, &id) )
+        return 0;
+    return (int64_t)id + 1;
+}

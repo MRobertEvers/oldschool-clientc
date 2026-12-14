@@ -140,6 +140,7 @@
 #include <stdint.h>
 
 struct CP_Ctx;
+struct CP_ReadSet;
 
 /* The format's constants (TORIRSPACK_DEFAULT_RECORD, the group and file
  * names), the server section's codec, the record split, id lists, the register
@@ -293,6 +294,28 @@ TorirsPack_ServerGathered(
 /** 1 when TorirsPack_ServerCollect read the previous gathering back. */
 int
 TorirsPack_ServerGatheredReused(const struct TorirsPack_Server* server);
+
+/**
+ * A following build whose gathering moved (a record edited): the previous
+ * build's gathering at `path`, type by type. TorirsPack_ServerCollect takes a
+ * type's bodies, bands and default from it when the type's unit in
+ * `ctx->prevbuild` (CP_UNIT_GROUP of table -2: its own reads, walk, lookups
+ * and layout records, cp_incremental.h's CP_TypeRecord) is the same and
+ * `common` (the gathering's reads no type owns) is; every type it gathers is
+ * recorded, its unit kept and the reads no type owns added to `common_reads`,
+ * which the caller keeps as the gathering's (table -2) index unit. Returns
+ * the number of types taken (TorirsPack_ServerGatheredTaken). Borrowed.
+ */
+void
+TorirsPack_ServerGatheredTypes(
+    struct TorirsPack_Server* server,
+    const char* path,
+    int common,
+    struct CP_ReadSet* common_reads);
+
+/** How many types TorirsPack_ServerCollect took from the previous gathering. */
+int
+TorirsPack_ServerGatheredTaken(const struct TorirsPack_Server* server);
 
 struct TorirsPackInputs;
 
