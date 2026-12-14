@@ -2923,83 +2923,6 @@ compile_unit(struct Build* build, struct Unit* unit, struct SSC_Diag* diag)
 /* What the outputs are made of                                        */
 /* ------------------------------------------------------------------ */
 
-/*
- * ssc_hash_bytes over bytes that arrive in pieces: the same words and the same
- * tail, so the resident build states script.dat's hash without assembling the
- * file (tens of MB) per build.
- */
-struct HashStream
-{
-    uint64_t h;
-    uint8_t carry[8];
-    size_t carry_length;
-};
-
-static void
-hash_stream_begin(
-    struct HashStream* stream,
-    size_t total)
-{
-    stream->h = SSC_HASH_SEED ^ (total * 0x9ddfea08eb382d69ull);
-    stream->carry_length = 0;
-}
-
-static void
-hash_stream_word(
-    struct HashStream* stream,
-    const uint8_t* bytes)
-{
-    uint64_t word;
-
-    memcpy(&word, bytes, 8);
-    stream->h = (stream->h ^ ssc_hash_mix(word)) * 0x9e3779b97f4a7c15ull;
-}
-
-static void
-hash_stream_put(
-    struct HashStream* stream,
-    const void* data,
-    size_t length)
-{
-    const uint8_t* bytes = (const uint8_t*)data;
-
-    if( stream->carry_length )
-    {
-        size_t take = 8 - stream->carry_length;
-
-        if( take > length )
-            take = length;
-        memcpy(stream->carry + stream->carry_length, bytes, take);
-        stream->carry_length += take;
-        bytes += take;
-        length -= take;
-        if( stream->carry_length < 8 )
-            return;
-        hash_stream_word(stream, stream->carry);
-        stream->carry_length = 0;
-    }
-    for( ; length >= 8; bytes += 8, length -= 8 )
-        hash_stream_word(stream, bytes);
-    if( length )
-    {
-        memcpy(stream->carry, bytes, length);
-        stream->carry_length = length;
-    }
-}
-
-static uint64_t
-hash_stream_end(struct HashStream* stream)
-{
-    if( stream->carry_length )
-    {
-        uint64_t word = 0;
-
-        memcpy(&word, stream->carry, stream->carry_length);
-        stream->h = (stream->h ^ ssc_hash_mix(word ^ 0x5bd1e995ull)) * 0x9e3779b97f4a7c15ull;
-    }
-    return ssc_hash_mix(stream->h);
-}
-
 /** Per id, the script holding it and its unit's place (build->by_id,
  *  build->unit_of), from the units as they are now. */
 static void
@@ -4079,6 +4002,12 @@ struct SSC_Service
     int root_rel_count;
     /* The head group's text as last answered (head rows + retired rows). */
     struct Buf head;
+    /* script.dat and script.idx as sscompile would write them now, and where
+     * each id's bytes start in `dat` (id_count + 1 entries). */
+    struct Buf dat;
+    struct Buf idx;
+    uint32_t* dat_at;
+    int dat_at_capacity;
 };
 
 enum StageKind
@@ -4140,7 +4069,8 @@ grow(
 {
     if( count < *capacity )
         return array;
-    *capacity = *capacity ? *capacity * 2 : 16;
+    while( count >= *capacity )
+        *capacity = *capacity ? *capacity * 2 : 16;
     array = ToriMem_Realloc(ToriMem_Compiler(), array, (size_t)*capacity * size);
     assert(array);
     return array;
@@ -4749,53 +4679,181 @@ unit_rows_refresh(
     return 1;
 }
 
-/* script.dat's and script.idx's sizes and hashes from the units, without
- * the files (what build_pack's write states of the files it assembles). */
+/*
+ * script.dat and script.idx as sscompile would write them, kept in the handle
+ * (`dat`, `idx`, and where each id's bytes start), so a build's stamps cost one
+ * pass of the hash over contiguous bytes, not an assembly of 57,000 scripts.
+ */
 static void
-service_pack_stamps(struct Build* build)
+service_images_build(struct SSC_Service* service)
 {
-    struct HashStream dat;
-    struct HashStream idx;
-    size_t total = 8;
-    uint8_t word[4];
+    struct Build* build = &service->build;
 
-    for( int id = 0; id < build->id_count; id++ )
-    {
-        if( build->by_id[id] && build->by_id[id]->length )
-            total += build->by_id[id]->length;
-    }
-    hash_stream_begin(&dat, total);
-    hash_stream_begin(&idx, 4 + (size_t)build->id_count * 4);
-#define SSC_PUT_BE32(stream, value)                                                                               \
-    do                                                                                                             \
-    {                                                                                                              \
-        uint32_t v_ = (uint32_t)(value);                                                                           \
-        word[0] = (uint8_t)(v_ >> 24);                                                                             \
-        word[1] = (uint8_t)(v_ >> 16);                                                                             \
-        word[2] = (uint8_t)(v_ >> 8);                                                                              \
-        word[3] = (uint8_t)v_;                                                                                     \
-        hash_stream_put((stream), word, 4);                                                                        \
-    } while( 0 )
-    SSC_PUT_BE32(&dat, build->id_count);
-    SSC_PUT_BE32(&dat, SSVM_COMPILER_VERSION);
-    SSC_PUT_BE32(&idx, build->id_count);
+    service->dat.length = 0;
+    service->idx.length = 0;
+    put_be32(&service->dat, (uint32_t)build->id_count);
+    put_be32(&service->dat, SSVM_COMPILER_VERSION); /* bytes 4..6 zero, 7 the version */
+    put_be32(&service->idx, (uint32_t)build->id_count);
+    service->dat_at = (uint32_t*)grow(service->dat_at, &service->dat_at_capacity, build->id_count + 1,
+                                      sizeof(uint32_t));
     for( int id = 0; id < build->id_count; id++ )
     {
         const struct UnitScript* script = build->by_id[id];
+        uint32_t length = script ? script->length : 0;
 
-        if( !script || !script->length )
-        {
-            SSC_PUT_BE32(&idx, 0);
-            continue;
-        }
-        SSC_PUT_BE32(&idx, script->length);
-        hash_stream_put(&dat, script->blob, script->length);
+        service->dat_at[id] = (uint32_t)service->dat.length;
+        put_be32(&service->idx, length);
+        if( length )
+            buf_put(&service->dat, script->blob, length);
     }
-#undef SSC_PUT_BE32
-    build->dat_size = (int64_t)total;
-    build->dat_hash = hash_stream_end(&dat);
-    build->idx_size = 4 + (int64_t)build->id_count * 4;
-    build->idx_hash = hash_stream_end(&idx);
+    service->dat_at[build->id_count] = (uint32_t)service->dat.length;
+    build->dat_size = (int64_t)service->dat.length;
+    build->dat_hash = ssc_hash_bytes(service->dat.data, service->dat.length, SSC_HASH_SEED);
+    build->idx_size = (int64_t)service->idx.length;
+    build->idx_hash = ssc_hash_bytes(service->idx.data, service->idx.length, SSC_HASH_SEED);
+}
+
+/* After a build: the images follow the scripts that moved (the result's
+ * changed and removed ids, and every id new since `old_id_count`). */
+static void
+service_images_update(
+    struct SSC_Service* service,
+    int32_t old_id_count)
+{
+    struct Build* build = &service->build;
+    const struct ResultStore* store = &service->store;
+    const struct SSC_ServiceResult* result = &store->result;
+    int32_t* ids;
+    int count = 0;
+    int c = 0;
+    int r = 0;
+    int same_lengths;
+
+    if( result->changed_count == 0 && result->removed_count == 0 && build->id_count == old_id_count )
+        return;
+    /* The moved ids, ascending: the two lists merged, then the new ids. */
+    ids = (int32_t*)ToriMem_Alloc(ToriMem_Compiler(),
+                                  ((size_t)result->changed_count + (size_t)result->removed_count +
+                                   (size_t)(build->id_count - old_id_count) + 1) *
+                                      sizeof(int32_t));
+    assert(ids);
+    while( c < result->changed_count || r < result->removed_count )
+    {
+        int32_t next = r >= result->removed_count ||
+                               (c < result->changed_count && store->changed[c].id < store->removed[r].id)
+                           ? store->changed[c++].id
+                           : store->removed[r++].id;
+
+        if( next < old_id_count )
+            ids[count++] = next;
+    }
+    for( int32_t id = old_id_count; id < build->id_count; id++ )
+        ids[count++] = id;
+
+    /* script.idx: its count, and the lengths that moved. */
+    {
+        size_t want = (size_t)4 * ((size_t)build->id_count + 1);
+
+        if( want > service->idx.length )
+            buf_reserve(&service->idx, want - service->idx.length);
+        service->idx.length = want;
+    }
+    for( int k = -1; k < count; k++ )
+    {
+        uint32_t value = (uint32_t)build->id_count;
+        size_t at = 0;
+
+        if( k >= 0 )
+        {
+            const struct UnitScript* script = build->by_id[ids[k]];
+
+            value = script ? script->length : 0;
+            at = 4 + (size_t)4 * (size_t)ids[k];
+        }
+        service->idx.data[at] = (uint8_t)(value >> 24);
+        service->idx.data[at + 1] = (uint8_t)(value >> 16);
+        service->idx.data[at + 2] = (uint8_t)(value >> 8);
+        service->idx.data[at + 3] = (uint8_t)value;
+    }
+
+    /* script.dat: in place when no length moved, else everything from the
+     * first moved id on laid again, the unmoved runs copied as blocks. */
+    same_lengths = build->id_count == old_id_count;
+    for( int k = 0; k < count && same_lengths; k++ )
+    {
+        const struct UnitScript* script = build->by_id[ids[k]];
+
+        same_lengths = (script ? script->length : 0) == service->dat_at[ids[k] + 1] - service->dat_at[ids[k]];
+    }
+    service->dat.data[0] = (uint8_t)((uint32_t)build->id_count >> 24);
+    service->dat.data[1] = (uint8_t)((uint32_t)build->id_count >> 16);
+    service->dat.data[2] = (uint8_t)((uint32_t)build->id_count >> 8);
+    service->dat.data[3] = (uint8_t)build->id_count;
+    if( same_lengths )
+    {
+        for( int k = 0; k < count; k++ )
+        {
+            const struct UnitScript* script = build->by_id[ids[k]];
+
+            if( script && script->length )
+                memcpy(service->dat.data + service->dat_at[ids[k]], script->blob, script->length);
+        }
+    }
+    else
+    {
+        int32_t first = ids[0];
+        uint32_t from = service->dat_at[first < old_id_count ? first : old_id_count];
+        size_t tail_length = service->dat.length - from;
+        int32_t old_span = first < old_id_count ? old_id_count - first : 0;
+        uint8_t* tail = (uint8_t*)ToriMem_Alloc(ToriMem_Compiler(), tail_length ? tail_length : 1);
+        uint32_t* old_at = (uint32_t*)ToriMem_Alloc(ToriMem_Compiler(), ((size_t)old_span + 1) * sizeof(uint32_t));
+        int k = 0;
+        int32_t id = first;
+
+        assert(tail);
+        assert(old_at);
+        memcpy(tail, service->dat.data + from, tail_length);
+        memcpy(old_at, service->dat_at + (first < old_id_count ? first : old_id_count),
+               ((size_t)old_span + 1) * sizeof(uint32_t));
+        service->dat_at = (uint32_t*)grow(service->dat_at, &service->dat_at_capacity, build->id_count + 1,
+                                          sizeof(uint32_t));
+        service->dat.length = from;
+        while( id < build->id_count )
+        {
+            if( k < count && ids[k] == id )
+            {
+                const struct UnitScript* script = build->by_id[id];
+
+                service->dat_at[id] = (uint32_t)service->dat.length;
+                if( script && script->length )
+                    buf_put(&service->dat, script->blob, script->length);
+                k++;
+                id++;
+                continue;
+            }
+            {
+                /* A run of ids that did not move: one copy. */
+                int32_t start = id;
+                uint32_t shift;
+
+                while( id < old_id_count && !(k < count && ids[k] == id) )
+                    id++;
+                shift = (uint32_t)service->dat.length - old_at[start - first];
+                buf_put(&service->dat, tail + (old_at[start - first] - from),
+                        old_at[id - first] - old_at[start - first]);
+                for( int32_t moved = start; moved < id; moved++ )
+                    service->dat_at[moved] = old_at[moved - first] + shift;
+            }
+        }
+        service->dat_at[build->id_count] = (uint32_t)service->dat.length;
+        ToriMem_Free(ToriMem_Compiler(), tail);
+        ToriMem_Free(ToriMem_Compiler(), old_at);
+    }
+    ToriMem_Free(ToriMem_Compiler(), ids);
+    build->dat_size = (int64_t)service->dat.length;
+    build->dat_hash = ssc_hash_bytes(service->dat.data, service->dat.length, SSC_HASH_SEED);
+    build->idx_size = (int64_t)service->idx.length;
+    build->idx_hash = ssc_hash_bytes(service->idx.data, service->idx.length, SSC_HASH_SEED);
 }
 
 static void
@@ -5445,10 +5503,6 @@ service_build(
         }
         build_revisions(build, old_rev, old_hash);
         build_index(build);
-        service_pack_stamps(build);
-        if( request.config_changed || build->dat_hash != old_dat_hash || build->idx_hash != old_idx_hash ||
-            build->dat_size != old_dat_size )
-            build->generation++;
         /* sscompile writes its manifest unless all it found was touched files
          * (its "up to date" path, which leaves the manifest as it was); when
          * it writes, every row states the mtimes of now. */
@@ -5504,6 +5558,12 @@ service_build(
         result->entry_count = build->id_count;
         result->compiler_version = SSVM_COMPILER_VERSION;
         result->info_changed = build->id_count != old_id_count;
+
+        /* script.dat's and script.idx's stamps, and the generation they move. */
+        service_images_update(service, old_id_count);
+        if( request.config_changed || build->dat_hash != old_dat_hash || build->idx_hash != old_idx_hash ||
+            build->dat_size != old_dat_size )
+            build->generation++;
 
         /* ...the manifest groups that moved... */
         for( int u = 0; u < build->unit_count; u++ )
@@ -5779,6 +5839,7 @@ SSC_ResidentOpen(
     }
     service_index_units(service);
     service_root_rels(service);
+    service_images_build(service);
     for( int u = 0; u < build->unit_count; u++ )
     {
         struct Unit* unit = &build->units[u];
@@ -6061,6 +6122,9 @@ SSC_ServiceClose(struct SSC_Service* service)
         ToriMem_Free(ToriMem_Compiler(), service->root_rels[i]);
     ToriMem_Free(ToriMem_Compiler(), service->root_rels);
     ToriMem_Free(ToriMem_Compiler(), service->head.data);
+    ToriMem_Free(ToriMem_Compiler(), service->dat.data);
+    ToriMem_Free(ToriMem_Compiler(), service->idx.data);
+    ToriMem_Free(ToriMem_Compiler(), service->dat_at);
     SSC_BuildConfigFree(service->config);
     ToriMem_Free(ToriMem_Compiler(), service);
 }
