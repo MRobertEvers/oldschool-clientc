@@ -790,6 +790,37 @@ test_low_memory(void)
     fake_free(&f);
 }
 
+/* The world in use the job's stage check reads is in the unit of its
+ * estimate (records x the bytes a record filled): the zones' filled bytes,
+ * not their buffers' size classes. */
+static void
+test_stage_gpu_filled(void)
+{
+    struct Fake f;
+    uint64_t in_use = 0u;
+    uint64_t cap = 0u;
+    uint64_t filled = 0u;
+    uint64_t classes = 0u;
+    printf("TEST: the stage check's world in use is the zones' filled bytes, as its estimate counts\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    send_window(&f, 0, 0, 2, 1u, 3, 30u);
+    trspk_zone_present(&f.bake, 0, 0, 2);
+    (void)frame(&f, 0u);
+    CHECK(trspk_zone_window_whole(f.bake.zones), "the window is up");
+    for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
+    {
+        filled += (uint64_t)f.bake.zones->zones[z].used_vertices * 16u;
+        classes += (uint64_t)f.bake.zones->zones[z].buffer_vertices * 16u;
+    }
+    ToriDraw_SceneStageGpu(f.scene, &in_use, &cap);
+    CHECK(filled == 4u * 3u * 90u * 16u, "four zones of three 90-vertex records");
+    CHECK(classes > filled, "the buffers are a size class each, larger");
+    CHECK(in_use == filled, "in use: the filled bytes");
+    CHECK(ToriDraw_SceneStageRecordBytes(f.scene) == 90u * 16u, "a record's bytes: what it filled");
+    fake_free(&f);
+}
+
 static void
 test_gpu_reset(void)
 {
@@ -1186,6 +1217,7 @@ main(void)
     test_newest_wins();
     test_stage_survives_in_place();
     test_low_memory();
+    test_stage_gpu_filled();
     test_gpu_reset();
     test_determinism();
     test_scene_in_place();
