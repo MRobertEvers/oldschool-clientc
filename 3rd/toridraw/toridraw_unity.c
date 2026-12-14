@@ -34,7 +34,7 @@
 #include "toridraw_model.c"
 #include "toridraw_model_transform.c"
 #include "toridraw_scene.c"
-#include "toridraw_zone_key.c"
+#include "toridraw_zone_check.c"
 #include "toridraw_shared_model.c"
 #include "toridraw_wire.c"
 #include "toridraw_sprite.c"

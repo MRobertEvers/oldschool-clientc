@@ -612,9 +612,10 @@ ToriDraw_SceneSetZoneWindow(
  * centre first, and ToriDraw_SceneStageStep keys and sends them a few at a
  * time -- ZONE_BEGIN, the adds, ZONE_END each -- so the renderer bakes and
  * uploads the next scene over the frames before the swap. A zone the renderer
- * already holds at its coordinate under the same content key
- * (toridraw_zone_key.c) is not sent: ToriDraw_SceneAdoptPool keeps it
- * (ZONE_KEEP), sends what is left and presents the window. Clearing `pool`
+ * already holds at its coordinate that the reuse rules let the window keep
+ * (toridraw_scene.c: the builder's rule on the two windows' build facts, and
+ * what happened to the held zone since) is not sent: ToriDraw_SceneAdoptPool
+ * keeps it (ZONE_KEEP), sends what is left and presents the window. Clearing `pool`
  * before the adoption cancels the stage: every zone sent for it is dropped,
  * and nothing is kept. Requires ToriDraw_SceneStageSupported; one stage at a
  * time.
@@ -625,8 +626,8 @@ ToriDraw_SceneStageBegin(
     int pool);
 
 /**
- * Key the stage's next zones and send the ones the renderer does not hold,
- * whole ones, until `max_adds` records have been keyed (sent or kept; at
+ * Decide the stage's next zones and send the ones the window will not keep,
+ * whole ones, until `max_adds` records have been reached (sent or kept; at
  * least one zone a step, however large). 1: every zone has been sent; it may
  * be called again, and sends nothing more.
  */
@@ -726,48 +727,82 @@ ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
 void
 ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene);
 
-/**
- * The element's model content hash (toridraw_zone_key.c): taken the first
- * time a zone keys it, and again after any change to its model
- * (model_revision). The element must hold a full model.
- */
-uint64_t
-ToriDraw_SceneElementContentHash(
-    struct ToriDraw_Scene* scene,
-    int element_id);
-
-/** The element's content hash as whoever built its model took it (the world
- *  rebuild's worker): good until its model changes. */
-void
-ToriDraw_SceneElementSetContentHash(
-    struct ToriDraw_Scene* scene,
-    int element_id,
-    uint64_t hash);
-
-/** The clock the zones' keying is timed by, for the telemetry
- *  (ToriDraw_SceneZoneKeyUs); NULL: not timed. Never read for a decision. */
-void
-ToriDraw_SceneSetClock(
-    struct ToriDraw_Scene* scene,
-    uint64_t (*clock_us)(void));
-
-/** Whether a window keeps the zones the renderer holds under its keys (on
- *  unless told: TORIRS_ZONE_REUSE=0 sends every window whole, for a
- *  comparison with the build before reuse). */
+/** Whether a window keeps the zones the rules allow (on unless told:
+ *  TORIRS_ZONE_REUSE=0 sends every window whole, for a comparison with the
+ *  build before reuse). */
 void
 ToriDraw_SceneSetZoneReuse(
     struct ToriDraw_Scene* scene,
     bool on);
 
-/** Microseconds the window presented last spent keying its zones (0 with no
- *  clock). */
-uint64_t
-ToriDraw_SceneZoneKeyUs(const struct ToriDraw_Scene* scene);
+/** TORIRS_ZONE_REUSE_CHECK=1: every zone sent keeps a copy of what its adds
+ *  bake from, and every keep the rules allow is compared, add for add,
+ *  against what the window to come would have sent; a difference aborts,
+ *  naming the zone, the record and the field (toridraw_zone_check.h). Slow
+ *  and large; off by default, and nothing of it runs when off. Set before
+ *  the first zone is sent. */
+void
+ToriDraw_SceneSetZoneReuseCheck(
+    struct ToriDraw_Scene* scene,
+    bool on);
 
-/** Of the window presented last, the zones a stage's step found kept whose
- *  drawn zone went before the adoption, so sent after all. */
+/**
+ * THE REUSE RULE: which zones of a window to come may keep the renderer's
+ * zone at the same world coordinate, judged on what the two windows' builds
+ * read -- the scene edge, the locs whose reach crosses zones, missing assets,
+ * build options, instance templates -- not on what they made. Whoever builds
+ * the scene registers it (the world builder: world_zone_facts.u.c) and
+ * publishes each build's FACTS for the pool it built into, for the window it
+ * built (ToriDraw_SceneSetZoneFacts; opaque bytes, copied). A window planned
+ * takes its pool's facts (a stage at ToriDraw_SceneStageBegin, a build in
+ * place at its End; the drawn window's again when the same window is sent
+ * again, a renderer's replay); with none -- or no rule -- nothing is kept.
+ * The scene adds what only it knows: the renderer holds the drawn window's
+ * zone there, every add of it delivered, nothing made it dirty since
+ * (ToriDraw_SceneZoneMarkDirty), and the members now match its records one
+ * for one by face count.
+ */
+void
+ToriDraw_SceneSetZoneReuseRule(
+    struct ToriDraw_Scene* scene,
+    ToriDraw_ZoneReuseRule rule);
+
+void
+ToriDraw_SceneSetZoneFacts(
+    struct ToriDraw_Scene* scene,
+    int pool,
+    int base_tile_x,
+    int base_tile_z,
+    int size_tiles,
+    const void* facts,
+    size_t bytes);
+
+/**
+ * The zones sent at world zone (zone_x, zone_z) hold what a build of their
+ * inputs would no longer make (a varp re-resolved a multiloc whose reach
+ * touches them: the next build resolves it otherwise): never kept.
+ */
+void
+ToriDraw_SceneZoneMarkDirty(
+    struct ToriDraw_Scene* scene,
+    int zone_x,
+    int zone_z);
+
+/** Of the window presented last, the zones the rules would have kept and
+ *  were sent after all: a stage's keep whose drawn zone went (or went dirty)
+ *  before the adoption, or a zone whose members did not match the held
+ *  one's records (the sanity check). */
 int
 ToriDraw_SceneZoneKeepFallbacks(const struct ToriDraw_Scene* scene);
+
+/** Of the window presented last, the zones held at its coordinates that the
+ *  reuse rule refused (or that had no facts to judge by), and that were
+ *  dirty or had lost an add. */
+int
+ToriDraw_SceneZoneRuleRefused(const struct ToriDraw_Scene* scene);
+
+int
+ToriDraw_SceneZoneDirtyRefused(const struct ToriDraw_Scene* scene);
 
 /**
  * A ZONE_KEEP event's records (render/torirs_render.h), as of now: an entry
@@ -780,16 +815,16 @@ ToriDraw_SceneZoneKeepEntries(
     const struct ToriDraw_Event* event);
 
 /**
- * A ZONE_MODEL_ADD of zone (x, z, key) did not reach the renderer (its
- * element went before the event was read): that zone's records are not its
- * key's, and it is never kept.
+ * A ZONE_MODEL_ADD of zone (x, z, tag) did not reach the renderer (its
+ * element went before the event was read): that zone's records are not what
+ * was sent, and it is never kept.
  */
 void
 ToriDraw_SceneZoneAddLost(
     struct ToriDraw_Scene* scene,
     int x,
     int z,
-    uint64_t key);
+    uint32_t tag);
 
 /**
  * The retained renderer's GPU world bytes in use (what its zones filled) and

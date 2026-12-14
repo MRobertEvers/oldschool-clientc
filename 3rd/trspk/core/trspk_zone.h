@@ -74,22 +74,26 @@
  *   and retained bake) and the replacement is drawn on the retained
  *   per-element path.
  *
- *   REUSE. A zone is keyed by its content (toridraw_zone_key.c). A rebuild
- *   sends only the zones that are new or changed; a zone the next window has
- *   at the same coordinate under the same key is KEPT (trspk_zone_keep): no
- *   bake, no upload. Its records are found by the new scene's element ids:
+ *   REUSE. A rebuild sends only the zones the scene cannot keep; a zone of
+ *   the next window the renderer already holds at the same coordinate is
+ *   KEPT (ZONE_KEEP, trspk_zone_keep) when the scene's reuse rules allow it
+ *   (toridraw_scene.c: RuneLite's way -- rules on what the two builds read,
+ *   never a hash of what they made): no bake, no upload. A zone is named by
+ *   its coordinate and a serial TAG (two of one coordinate are live until a
+ *   present). Its records are found by the new scene's element ids:
  *
  *     - WORLD_CLEAR (view 0's static pool cleared, trspk_zone_world_clear)
  *       UNBINDS the drawn window's records: they name no element and are
  *       found by no draw and baked no more (hidden) -- their elements, and
  *       their models, are gone.
  *     - ZONE_KEEP re-binds them, record i to the i-th element it names
- *       (equal keys: the same elements in the same order), with the new
+ *       (the scene keeps a zone only when its members match the records one
+ *       for one, in order), with the new
  *       element's model (a GPU loss bakes the zone again from it). The new
  *       elements are as built, so the old hides go; the adoption's
  *       ANIM_LOADs and the loc changes carried over hide again after it. A
  *       record that names no element (removed or changed since its zone was
- *       keyed) stays hidden. A record the new scene draws that was never
+ *       sent) stays hidden. A record the new scene draws that was never
  *       baked (hidden before its zone's bake) bakes the zone again.
  *     - Whatever a lane keeps per zone record (the depth pass's face classes,
  *       a Post-TFA record's projector run, D3D9's triangle configs) is keyed
@@ -158,9 +162,9 @@
  *      prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
  *      every zone is baked again from its records (a zone keeps no CPU copy).
  *
- * The world rebuild's worker hashes the elements it builds and sends the
- * hashes with them (taskworker_world_rebuild.c); the scene groups elements by
- * zone itself (toridraw_scene.c, td_zone_*) and keys each zone from them.
+ * The scene groups elements by zone itself (toridraw_scene.c, td_zone_*) and
+ * decides each keep from the build facts the world builder publishes
+ * (world_zone_facts.u.c).
  */
 
 #include "trspk_triangles.h"
@@ -221,7 +225,8 @@ struct TRSPK_Zone
     enum TRSPK_ZoneState state;
     int zone_x;
     int zone_z;
-    uint64_t key;
+    /* Which zone of its coordinate it is: the scene's serial tag. */
+    uint32_t tag;
     /* Begun or kept since the last WORLD_PRESENT: part of the window to
      * come. */
     bool pending;
@@ -278,9 +283,6 @@ struct TRSPK_ZoneWindowStats
     /* Frame steps from the first ZONE_BEGIN after the previous present to
      * this present ("present"), or from this present to whole ("whole"). */
     uint32_t frames;
-    /* Microseconds the scene spent keying this window's zones
-     * (ToriDraw_SceneZoneKeyUs; 0 unmeasured). */
-    uint64_t key_us;
 };
 
 struct TRSPK_ZoneTable
@@ -302,7 +304,8 @@ struct TRSPK_ZoneTable
     /* QUEUED zones in arrival order. */
     uint32_t queue[TRSPK_ZONE_CAP];
     uint32_t queue_count;
-    /* A draw held on a queued zone since the last bake (some zone's wanted`n     * is set): the bake looks for it first. */
+    /* A draw held on a queued zone since the last bake (some zone's wanted
+     * is set): the bake looks for it first. */
     bool any_wanted;
     uint32_t serial;
     /* Dropped buffers, oldest first, and the vertices they hold. */
@@ -382,7 +385,7 @@ trspk_zone_begin(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key);
+    uint32_t tag);
 
 /* An add of the open zone. `vertex_count`: the model's faces times three;
  * `position`: zone-local. A repeated (element, track, pose) replaces the
@@ -410,13 +413,13 @@ trspk_zone_drop(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key);
+    uint32_t tag);
 
 /* Every zone, pending and presented (a scene reset). */
 void
 trspk_zone_drop_all(struct TRSPK_Bake* bake);
 
-/* ZONE_KEEP: zone (zone_x, zone_z, key), which the renderer holds, is the
+/* ZONE_KEEP: zone (zone_x, zone_z, tag), which the renderer holds, is the
  * window to come's; its records re-bound to the elements `keep` names
  * (render/torirs_render.h). */
 void
@@ -424,7 +427,7 @@ trspk_zone_keep(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key,
+    uint32_t tag,
     const struct ToriDraw_ZoneKeepEntry* keep,
     int keep_count);
 

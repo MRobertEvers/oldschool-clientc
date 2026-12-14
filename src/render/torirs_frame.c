@@ -175,12 +175,12 @@ frame_translate_scene_event(
     case TORIDRAW_EVENT_ZONE_MODEL_ADD:
         assert(scene);
         /* Removed, or made dynamic, since the zone was sent: the zone keeps no
-         * record of it, and is no longer what its key says (never kept). */
+         * record of it, and is no longer what was sent (never kept). */
         element = ToriDraw_SceneElementIsLive(scene, ev->element_id) ? ToriDraw_SceneElementGet(scene, ev->element_id)
                                                                       : NULL;
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
         {
-            ToriDraw_SceneZoneAddLost(scene, ev->zone.x, ev->zone.z, ev->zone.key);
+            ToriDraw_SceneZoneAddLost(scene, ev->zone.x, ev->zone.z, ev->zone.tag);
             return false;
         }
         out->kind = TORIRSRC_BATCH3D_MODEL_ADD;
@@ -238,7 +238,7 @@ frame_translate_scene_event(
                                                           : TORIRSRC_WORLD_PRESENT;
         out->u.zone.zone_x = ev->zone.x;
         out->u.zone.zone_z = ev->zone.z;
-        out->u.zone.key = ev->zone.key;
+        out->u.zone.tag = ev->zone.tag;
         out->u.zone.size_zones = ev->zone.size;
         out->u.zone.keep = NULL;
         out->u.zone.keep_count = 0;
@@ -298,7 +298,8 @@ frame_note_world_command(
         TORI_TELEM_EVENT(WEB_EVENTS,
             "world_emit",
             "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%d,"
-            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"key_us\":%llu,\"keep_fallbacks\":%d}",
+            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"keep_fallbacks\":%d,\"rule_refused\":%d,"
+            "\"dirty_refused\":%d}",
             cmd->u.zone.zone_x,
             cmd->u.zone.zone_z,
             cmd->u.zone.size_zones,
@@ -307,8 +308,9 @@ frame_note_world_command(
             s_world_emit.drops,
             s_world_emit.kept,
             s_world_emit.rebinds,
-            (unsigned long long)(scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u),
-            scene ? ToriDraw_SceneZoneKeepFallbacks(scene) : 0);
+            scene ? ToriDraw_SceneZoneKeepFallbacks(scene) : 0,
+            scene ? ToriDraw_SceneZoneRuleRefused(scene) : 0,
+            scene ? ToriDraw_SceneZoneDirtyRefused(scene) : 0);
         s_world_emit.zones = 0;
         s_world_emit.drops = 0;
         s_world_emit.adds = 0;

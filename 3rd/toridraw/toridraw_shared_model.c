@@ -3,7 +3,6 @@
 
 #include "toridraw_model.h"
 #include "toridraw_wire.h"
-#include "toridraw_zone_key.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -184,9 +183,6 @@ struct ToriDraw_SharedFaces
      * is not a placement of the same loc, whatever its key says. */
     int face_count;
     int textured_face_count;
-    /* Their content hash (ToriDraw_ModelFacesHash), 0 until a zone keys a
-     * borrower: the arrays are the store's and never change. */
-    uint64_t faces_hash;
 
     /*
      * The first lender's PRIVATE half, kept so later placements can be cloned
@@ -1076,16 +1072,6 @@ ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent)
     assert(lent);
     assert(lent->faces);
     return lent->faces->key;
-}
-
-uint64_t
-ToriDraw_ModelLentFacesFacesHash(struct ToriDraw_ModelLentFaces const* lent)
-{
-    assert(lent);
-    assert(lent->faces);
-    if( lent->faces->faces_hash == 0u )
-        lent->faces->faces_hash = ToriDraw_ModelFacesHash(&lent->base);
-    return lent->faces->faces_hash;
 }
 
 static int

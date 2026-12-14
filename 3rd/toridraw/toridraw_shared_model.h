@@ -258,11 +258,6 @@ struct ToriDraw_ModelLentFaces;
 int64_t
 ToriDraw_ModelLentFacesKey(struct ToriDraw_ModelLentFaces const* lent);
 
-/** The content hash of the face arrays `lent` borrows (ToriDraw_ModelFacesHash,
- *  the zones' keys), taken once for every placement that borrows them. */
-uint64_t
-ToriDraw_ModelLentFacesFacesHash(struct ToriDraw_ModelLentFaces const* lent);
-
 /* Write the face set `lent` borrows, and its clone template. */
 void
 ToriDraw_WireSharedFacesPut(

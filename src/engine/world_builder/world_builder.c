@@ -338,6 +338,7 @@ WorldBuilder_LowmemLevelBuilt(struct WorldBuilder const* builder)
 #include "edit/world_edit_hooks.h"
 
 // clang-format off
+#include "world_zone_facts.u.c"
 #include "world_terrain.u.c"
 #include "world_collision.u.c"
 #include "world_scenery.u.c"
@@ -746,6 +747,9 @@ WorldBuilder_NewWithSource(
     builder->assets = *assets;
     builder->note_texture_wants = 1;
     builder->scene = scene;
+    /* The zone reuse rule is the builder's: it is what knows what a build
+     * read (world_zone_facts.u.c). */
+    ToriDraw_SceneSetZoneReuseRule(scene, WorldZoneFacts_Reusable);
     builder->paint = WorldPaint_New(world, scene);
     builder->varp = varp;
     /* The root view's pair until told otherwise (WorldBuilder_SetSceneView) —
@@ -875,6 +879,9 @@ static void
 world_builder_batch_end(struct WorldBuilder* builder)
 {
     assert(builder);
+    /* What the build read, for the zone reuse rules: before the End, which
+     * decides its window's keeps from it. */
+    world_zone_facts_publish(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return;
     ToriDraw_SceneWorldEnd(builder->scene);
@@ -965,6 +972,7 @@ world_builder_begin_maps_centerzone(
     int zone_center_z)
 {
     world_builder_alloc_build_maps(builder);
+    world_zone_facts_begin(builder, WORLD_BUILD_CENTERZONE);
     if( builder->edit )
         world_edit_on_bake_begin(builder, zone_center_x, zone_center_z, NULL, 0);
 }
@@ -1071,6 +1079,10 @@ world_builder_square_scenery_step(
         if( !config_loc )
         {
             cur->dbg_no_config++;
+            world_zone_facts_missing(builder,
+                World_ToSceneX(world, mapx, map_loc->chunk_pos_x),
+                World_ToSceneZ(world, mapz, map_loc->chunk_pos_z),
+                WORLD_ZONE_FACTS_MISSING_LOC);
             continue;
         }
 
@@ -1078,6 +1090,9 @@ world_builder_square_scenery_step(
         config_loc = world_builder_resolve_loc_for_place(builder, config_loc, &resolved_loc);
         int scene_x = World_ToSceneX(world, mapx, map_loc->chunk_pos_x);
         int scene_z = World_ToSceneZ(world, mapz, map_loc->chunk_pos_z);
+        /* A multiloc child not supplied yet: hidden here, placed by a build
+         * that has it. */
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
         if( !config_loc )
         {
             /* Hidden by its multiloc, not gone: a varp change re-places it. */
@@ -1114,6 +1129,8 @@ world_builder_square_scenery_step(
             continue;
         world_collision_add_loc(builder, map_loc, config_loc, scene_x, scene_z);
         scenery_add(builder, map_loc, config_loc, scene_x, scene_z);
+        /* A model not resident: the loc was skipped. */
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
     }
     cur->loc_index = end;
     if( cur->loc_index < map_locs->locs_count )
@@ -1221,9 +1238,13 @@ WorldBuilder_RebuildInstanceZoneScenery(
 
         config_loc = WorldAssets_Location(&builder->assets, placed.loc_id);
         if( !config_loc )
+        {
+            world_zone_facts_missing(builder, dst_zone_x * 8 + 4, dst_zone_z * 8 + 4, WORLD_ZONE_FACTS_MISSING_LOC);
             continue;
+        }
         struct ToriRS_Location* base_loc = config_loc;
         config_loc = world_builder_resolve_loc_for_place(builder, config_loc, &resolved_loc);
+        world_zone_facts_take_missing(builder, dst_zone_x * 8 + 4, dst_zone_z * 8 + 4);
         if( !config_loc )
         {
             /* Hidden by its multiloc: remember it where the copied zone puts
@@ -1279,6 +1300,7 @@ WorldBuilder_RebuildInstanceZoneScenery(
             continue;
         world_collision_add_loc(builder, &placed, config_loc, scene_x, scene_z);
         scenery_add(builder, &placed, config_loc, scene_x, scene_z);
+        world_zone_facts_take_missing(builder, scene_x, scene_z);
         /* `placed` already carries the rotated angle and the destination level,
          * and `scene_x/scene_z` is the copied zone's real position — everything
          * the minimap registration needs, which is why it belongs here and not
@@ -1494,6 +1516,7 @@ WorldBuilder_RebuildInstance(
     assert(zone_count <= WORLD_INSTANCE_ZONES);
 
     WorldBuilder_RebuildCenterzoneBegin(builder, zone_center_x, zone_center_z, scene_size);
+    world_zone_facts_instance(builder, zones);
     if( builder->edit )
         world_edit_on_bake_instance(builder);
 
@@ -1989,6 +2012,7 @@ world_builder_begin_maps_chunklist(
     int count)
 {
     world_builder_alloc_build_maps(builder);
+    world_zone_facts_begin(builder, WORLD_BUILD_CHUNKLIST);
     if( builder->edit )
         world_edit_on_bake_begin(builder, -1, -1, chunks_xz, count);
 }
@@ -2292,6 +2316,8 @@ world_builder_build_unit(struct WorldBuilder* builder)
             world_builder_begin_maps_chunklist(builder, b->chunks_xz, b->chunk_count);
         else
             world_builder_begin_maps_centerzone(builder, b->zone_center_x, b->zone_center_z);
+        if( b->kind == WORLD_BUILD_INSTANCE )
+            world_zone_facts_instance(builder, b->zones);
         /* RebuildInstance's order: Begin, the instance hook, the batch. */
         if( b->kind == WORLD_BUILD_INSTANCE && builder->edit )
             world_edit_on_bake_instance(builder);
@@ -2352,6 +2378,10 @@ world_builder_build_unit(struct WorldBuilder* builder)
     case WORLD_BUILD_STAGE_BATCH_END:
         if( b->batch_open )
             world_builder_batch_close(builder);
+        else
+            /* A build into another pool (a stage's, a deck's): its facts all
+             * the same, for the stage that sends it. */
+            world_zone_facts_publish(builder);
         b->stage = WORLD_BUILD_STAGE_DONE;
         return;
 
@@ -2683,6 +2713,11 @@ WorldBuilder_WireHiddenPut(
     ToriDraw_WirePutI32(out, builder->hidden_loc_count);
     ToriDraw_WirePut(
         out, builder->hidden_locs, (size_t)builder->hidden_loc_count * sizeof(struct WorldBuilderHiddenLoc));
+    /* The build's zone facts: plain data (no address crosses to the web
+     * worker's own memory), published by the build that made them. */
+    ToriDraw_WirePutI32(out, builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC ? 1 : 0);
+    if( builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC )
+        ToriDraw_WirePut(out, &builder->zone_facts, sizeof(builder->zone_facts));
 }
 
 void
@@ -2698,14 +2733,24 @@ WorldBuilder_WireHiddenGet(
     assert(builder->hidden_loc_count == 0);
     count = ToriDraw_WireGetI32(in);
     assert(count >= 0);
-    if( count == 0 )
-        return;
-    builder->hidden_locs = ToriMem_Realloc(
-        ToriMem_Scene(), builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
-    assert(builder->hidden_locs);
-    builder->hidden_loc_capacity = count;
-    ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
-    builder->hidden_loc_count = count;
+    if( count > 0 )
+    {
+        builder->hidden_locs = ToriMem_Realloc(
+            ToriMem_Scene(), builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+        assert(builder->hidden_locs);
+        builder->hidden_loc_capacity = count;
+        ToriDraw_WireGet(in, builder->hidden_locs, (size_t)count * sizeof(struct WorldBuilderHiddenLoc));
+        builder->hidden_loc_count = count;
+    }
+    /* The build's zone facts, given to the scene for this builder's pool as
+     * the build's own end would have (world_zone_facts_publish). */
+    if( ToriDraw_WireGetI32(in) )
+    {
+        ToriDraw_WireGet(in, &builder->zone_facts, sizeof(builder->zone_facts));
+        assert(builder->zone_facts.magic == WORLD_ZONE_FACTS_MAGIC);
+        builder->zone_facts_open = 1;
+        world_zone_facts_publish(builder);
+    }
 }
 
 /* Client-TS locChangeUnchecked (Client.ts:7733): a zone LOC_ADD_CHANGE/LOC_DEL

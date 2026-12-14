@@ -60,18 +60,18 @@ trspk_zone_class_vertices(uint32_t vertices)
     return size;
 }
 
-/* The live zone at (zone_x, zone_z) with `key`, TRSPK_ZONE_CAP none. */
+/* The live zone at (zone_x, zone_z) with `tag`, TRSPK_ZONE_CAP none. */
 static uint32_t
 trspk_zone_lookup(
     struct TRSPK_ZoneTable const* table,
     int zone_x,
     int zone_z,
-    uint64_t key)
+    uint32_t tag)
 {
     for( uint32_t z = 0u; z < table->high; z++ )
     {
         struct TRSPK_Zone const* zone = &table->zones[z];
-        if( zone->state != TRSPK_ZONE_FREE && zone->zone_x == zone_x && zone->zone_z == zone_z && zone->key == key )
+        if( zone->state != TRSPK_ZONE_FREE && zone->zone_x == zone_x && zone->zone_z == zone_z && zone->tag == tag )
             return z;
     }
     return TRSPK_ZONE_CAP;
@@ -323,7 +323,7 @@ trspk_zone_begin(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key)
+    uint32_t tag)
 {
     struct TRSPK_ZoneTable* table;
     struct TRSPK_Zone* zone;
@@ -332,8 +332,8 @@ trspk_zone_begin(
     table = bake->zones;
     /* One zone at a time: its END comes before the next BEGIN. */
     assert(table->open == TRSPK_ZONE_CAP);
-    /* A coordinate and key the renderer holds is kept, not sent again. */
-    assert(trspk_zone_lookup(table, zone_x, zone_z, key) == TRSPK_ZONE_CAP);
+    /* A coordinate and tag the renderer holds is kept, not sent again. */
+    assert(trspk_zone_lookup(table, zone_x, zone_z, tag) == TRSPK_ZONE_CAP);
     for( z = 0u; z < table->high; z++ )
         if( table->zones[z].state == TRSPK_ZONE_FREE )
             break;
@@ -346,7 +346,7 @@ trspk_zone_begin(
     zone->state = TRSPK_ZONE_RECEIVING;
     zone->zone_x = zone_x;
     zone->zone_z = zone_z;
-    zone->key = key;
+    zone->tag = tag;
     zone->pending = true;
     zone->presented = false;
     zone->kept = false;
@@ -504,11 +504,11 @@ trspk_zone_drop(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key)
+    uint32_t tag)
 {
     uint32_t z;
     assert(bake);
-    z = trspk_zone_lookup(bake->zones, zone_x, zone_z, key);
+    z = trspk_zone_lookup(bake->zones, zone_x, zone_z, tag);
     /* The scene drops only what it sent this renderer. */
     assert(z < TRSPK_ZONE_CAP);
     trspk_zone_release(bake, z);
@@ -586,7 +586,7 @@ trspk_zone_keep(
     struct TRSPK_Bake* bake,
     int zone_x,
     int zone_z,
-    uint64_t key,
+    uint32_t tag,
     const struct ToriDraw_ZoneKeepEntry* keep,
     int keep_count)
 {
@@ -599,7 +599,7 @@ trspk_zone_keep(
     assert(keep || keep_count == 0);
     table = bake->zones;
     assert(table->open == TRSPK_ZONE_CAP);
-    z = trspk_zone_lookup(table, zone_x, zone_z, key);
+    z = trspk_zone_lookup(table, zone_x, zone_z, tag);
     /* The scene keeps only a zone it sent this renderer, ended. */
     assert(z < TRSPK_ZONE_CAP);
     zone = &table->zones[z];
@@ -613,7 +613,8 @@ trspk_zone_keep(
          * was not one when the zone was sent either. */
         if( !trspk_zone_record_fits(entry->face_count) )
             continue;
-        /* Equal keys: the same records in the same order. */
+        /* The scene keeps a zone only when its members are the records,
+         * one for one, in order. */
         assert(i < zone->record_count);
         r = zone->records[i++];
         record = &table->records[r];
@@ -776,7 +777,6 @@ trspk_zone_present(
     stats.uploads = table->since_uploads;
     stats.bytes = table->since_bytes;
     stats.frames = table->since_begun ? bake->frame_serial - table->since_first_frame : 0u;
-    stats.key_us = scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u;
     table->since_begun = false;
     table->since_uploads = 0u;
     table->since_bytes = 0u;

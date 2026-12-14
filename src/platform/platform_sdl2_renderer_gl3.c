@@ -4091,7 +4091,7 @@ gl3_bake_zone_window(
     if( !renderer->dbg_timing.on )
         return;
     TORI_TELEM_LINE(REBUILD_TIMING,
-        "gl3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u "
+        "gl3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u "
         "gpu_mb=%llu\n",
         what,
         stats->base_x,
@@ -4102,7 +4102,6 @@ gl3_bake_zone_window(
         stats->fresh,
         stats->kept,
         (unsigned long long)(stats->kept_bytes >> 10),
-        (unsigned long long)stats->key_us,
         stats->uploads,
         (unsigned long long)(stats->bytes >> 10),
         stats->frames,
@@ -4200,13 +4199,13 @@ gl3_ev_zone(
 {
     struct ToriRS_RenderCommand_Zone const* zone = &command->u.zone;
     if( command->kind == TORIRSRC_ZONE_BEGIN )
-        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_END )
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
-        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
-        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);

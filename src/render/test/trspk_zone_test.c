@@ -251,7 +251,7 @@ send_zone(
     struct Fake* f,
     int x,
     int z,
-    uint64_t key,
+    uint32_t tag,
     int records,
     uint32_t faces)
 {
@@ -259,7 +259,7 @@ send_zone(
     struct ToriDraw_Position position;
     memset(&model, 0, sizeof(model));
     memset(&position, 0, sizeof(position));
-    trspk_zone_begin(&f->bake, x, z, key);
+    trspk_zone_begin(&f->bake, x, z, tag);
     for( int i = 0; i < records; i++ )
     {
         position.x = 64 + 128 * (i % 8);
@@ -276,13 +276,13 @@ send_window(
     int bx,
     int bz,
     int size,
-    uint64_t key,
+    uint32_t tag,
     int records,
     uint32_t faces)
 {
     for( int z = 0; z < size; z++ )
         for( int x = 0; x < size; x++ )
-            send_zone(f, bx + x, bz + z, key, records, faces);
+            send_zone(f, bx + x, bz + z, tag, records, faces);
 }
 
 static void
@@ -291,11 +291,11 @@ drop_window(
     int bx,
     int bz,
     int size,
-    uint64_t key)
+    uint32_t tag)
 {
     for( int z = 0; z < size; z++ )
         for( int x = 0; x < size; x++ )
-            trspk_zone_drop(&f->bake, bx + x, bz + z, key);
+            trspk_zone_drop(&f->bake, bx + x, bz + z, tag);
 }
 
 /* One frame: its draws ask for every record of the presented window (held
@@ -623,7 +623,7 @@ test_held_record(void)
     fake_free(&f);
 }
 
-/* ZONE_KEEP of zone (x, z) under `key`: its `records` records re-bound to the
+/* ZONE_KEEP of zone (x, z) under `tag`: its `records` records re-bound to the
  * elements element_of(x, z, i) + `id_offset` (the next scene's ids), each of
  * `faces` faces. */
 static void
@@ -631,7 +631,7 @@ keep_zone(
     struct Fake* f,
     int x,
     int z,
-    uint64_t key,
+    uint32_t tag,
     int records,
     uint32_t faces,
     int id_offset)
@@ -644,7 +644,7 @@ keep_zone(
         keep[i].element_id = element_of(x, z, i) + id_offset;
         keep[i].face_count = (int)faces;
     }
-    trspk_zone_keep(&f->bake, x, z, key, keep, records);
+    trspk_zone_keep(&f->bake, x, z, tag, keep, records);
 }
 
 #define NEXT_IDS 300000
@@ -1000,7 +1000,7 @@ feed(
                 out->first_z = ev->zone.z;
             }
             out->zone_begins++;
-            trspk_zone_begin(&f->bake, ev->zone.x, ev->zone.z, ev->zone.key);
+            trspk_zone_begin(&f->bake, ev->zone.x, ev->zone.z, ev->zone.tag);
             break;
         case TORIDRAW_EVENT_ZONE_END:
             out->zone_ends++;
@@ -1008,12 +1008,12 @@ feed(
             break;
         case TORIDRAW_EVENT_ZONE_DROP:
             out->zone_drops++;
-            trspk_zone_drop(&f->bake, ev->zone.x, ev->zone.z, ev->zone.key);
+            trspk_zone_drop(&f->bake, ev->zone.x, ev->zone.z, ev->zone.tag);
             break;
         case TORIDRAW_EVENT_ZONE_KEEP:
             /* As torirs_frame.c translates it. */
             out->zone_keeps++;
-            trspk_zone_keep(&f->bake, ev->zone.x, ev->zone.z, ev->zone.key,
+            trspk_zone_keep(&f->bake, ev->zone.x, ev->zone.z, ev->zone.tag,
                 ToriDraw_SceneZoneKeepEntries(f->scene, ev), ev->zone.keep_count);
             break;
         case TORIDRAW_EVENT_WORLD_PRESENT:
@@ -1219,11 +1219,10 @@ test_scene_staged(void)
     ToriDraw_SceneAdoptPool(f.scene, FAKE_STAGE_POOL, TORIDRAW_SCENE_POOL_STATIC);
     ToriDraw_SceneSetDeferredPool(f.scene, -1);
     feed(&f, &fed);
-    /* The two windows overlap in 12 x 13 zones; those with no element in
-     * either scene are equal (empty) and kept. */
-    CHECK(fed.zone_drops + fed.zone_keeps == 169, "the drawn window's zones dropped or kept (%d + %d)", fed.zone_drops,
-        fed.zone_keeps);
-    CHECK(fed.zone_keeps > 0, "the overlap's empty zones kept (%d)", fed.zone_keeps);
+    /* No build facts were published for either window: nothing is kept,
+     * the drawn window's zones are all dropped. */
+    CHECK(fed.zone_drops == 169 && fed.zone_keeps == 0, "the drawn window's zones dropped, none kept (%d + %d)",
+        fed.zone_drops, fed.zone_keeps);
     CHECK(fed.zone_begins == 0, "nothing left to send");
     CHECK(fed.model_loads == 2, "the changed elements go the per-element way (%d)", fed.model_loads);
     CHECK(fed.presents == 1 && fed.present_x == 401 && fed.present_z == 400, "the new window presented");
@@ -1355,7 +1354,7 @@ test_scene_world_events_past_the_cap(void)
     fake_free(&f);
 }
 
-/* ---- the content keys and the reuse, through the scene --------------------- */
+/* ---- the reuse rules, through the scene ------------------------------------ */
 
 #include "toridraw_alloc.h"
 
@@ -1372,6 +1371,63 @@ world_colour(
     int salt)
 {
     return (wx * 7 + wz * 13 + salt * 101) & 0x7fff;
+}
+
+/* A builder's facts, as the tests' builder publishes them: its window, what
+ * its content is (`salt`: the build kind and options, or an instance's
+ * templates, in one number), and the zones a large or edge-bound loc or a
+ * missing asset made unsafe. The rule is the world builder's in shape
+ * (world_zone_facts.u.c): the same salt, off the edge ring of both windows,
+ * safe in both. */
+struct TestFacts
+{
+    int base_zone_x;
+    int base_zone_z;
+    int salt;
+    uint8_t unsafe[13 * 13];
+};
+
+static bool
+test_rule(
+    const void* drawn,
+    const void* next,
+    int zone_x,
+    int zone_z)
+{
+    struct TestFacts const* a = (struct TestFacts const*)drawn;
+    struct TestFacts const* b = (struct TestFacts const*)next;
+    int const ax = zone_x - a->base_zone_x;
+    int const az = zone_z - a->base_zone_z;
+    int const bx = zone_x - b->base_zone_x;
+    int const bz = zone_z - b->base_zone_z;
+    if( a->salt != b->salt )
+        return false;
+    if( ax < 1 || az < 1 || ax > 11 || az > 11 || bx < 1 || bz < 1 || bx > 11 || bz > 11 )
+        return false;
+    return !a->unsafe[ax + az * 13] && !b->unsafe[bx + bz * 13];
+}
+
+/* Publish a build's facts for `pool`, one zone (world zone `unsafe_x`,
+ * `unsafe_z`; -1 none) unsafe. */
+static void
+publish_facts(
+    struct Fake* f,
+    int pool,
+    int base_x,
+    int base_z,
+    int salt,
+    int unsafe_x,
+    int unsafe_z)
+{
+    struct TestFacts facts;
+    memset(&facts, 0, sizeof(facts));
+    facts.base_zone_x = base_x / 8;
+    facts.base_zone_z = base_z / 8;
+    facts.salt = salt;
+    if( unsafe_x >= 0 )
+        facts.unsafe[(unsafe_x - base_x / 8) + (unsafe_z - base_z / 8) * 13] = 1;
+    ToriDraw_SceneSetZoneReuseRule(f->scene, test_rule);
+    ToriDraw_SceneSetZoneFacts(f->scene, pool, base_x, base_z, 104, &facts, sizeof(facts));
 }
 
 /* An element of `pool` at scene position (x, z), a two-face model whose
@@ -1402,7 +1458,37 @@ scene_element_coloured(
 }
 
 /* The world's elements inside the 104-tile window from (base_x, base_z), into
- * `pool`; `ids` (n of them) in the order made, `tiles` their world tiles. */
+ * `pool`; `ids` (n of them) in the order made, `tiles` their world tiles.
+ * `skip_tile`: a world tile (x * 65536 + z) whose element is not made (a loc
+ * the build skipped), -1 none. */
+static int
+world_build_skip(
+    struct Fake* f,
+    int pool,
+    int base_x,
+    int base_z,
+    int salt,
+    int* ids,
+    int* tiles,
+    int cap,
+    int skip_tile)
+{
+    int n = 0;
+    for( int wx = (base_x + WORLD_STEP_X - 1) / WORLD_STEP_X * WORLD_STEP_X; wx < base_x + 104; wx += WORLD_STEP_X )
+        for( int wz = (base_z + WORLD_STEP_Z - 1) / WORLD_STEP_Z * WORLD_STEP_Z; wz < base_z + 104; wz += WORLD_STEP_Z )
+        {
+            if( wx * 65536 + wz == skip_tile )
+                continue;
+            assert(n < cap);
+            ids[n] = scene_element_coloured(
+                f, pool, (wx - base_x) * 128 + 64, (wz - base_z) * 128 + 64, world_colour(wx, wz, salt));
+            if( tiles )
+                tiles[n] = wx * 65536 + wz;
+            n++;
+        }
+    return n;
+}
+
 static int
 world_build(
     struct Fake* f,
@@ -1414,22 +1500,34 @@ world_build(
     int* tiles,
     int cap)
 {
-    int n = 0;
-    for( int wx = (base_x + WORLD_STEP_X - 1) / WORLD_STEP_X * WORLD_STEP_X; wx < base_x + 104; wx += WORLD_STEP_X )
-        for( int wz = (base_z + WORLD_STEP_Z - 1) / WORLD_STEP_Z * WORLD_STEP_Z; wz < base_z + 104; wz += WORLD_STEP_Z )
-        {
-            assert(n < cap);
-            ids[n] = scene_element_coloured(
-                f, pool, (wx - base_x) * 128 + 64, (wz - base_z) * 128 + 64, world_colour(wx, wz, salt));
-            if( tiles )
-                tiles[n] = wx * 65536 + wz;
-            n++;
-        }
-    return n;
+    return world_build_skip(f, pool, base_x, base_z, salt, ids, tiles, cap, -1);
 }
 
 /* A build in place of the world at (base_x, base_z), as world_builder.c does
- * it: the pool cleared, the window set, the elements made inside the bracket. */
+ * it: the pool cleared, the window set, the elements made inside the bracket,
+ * the build's facts published before its End. */
+static int
+world_build_in_place_facts(
+    struct Fake* f,
+    int base_x,
+    int base_z,
+    int salt,
+    int* ids,
+    int cap,
+    int unsafe_x,
+    int unsafe_z,
+    int skip_tile)
+{
+    int n;
+    ToriDraw_SceneClearPool(f->scene, TORIDRAW_SCENE_POOL_STATIC);
+    ToriDraw_SceneSetZoneWindow(f->scene, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, 104);
+    ToriDraw_SceneWorldBegin(f->scene);
+    n = world_build_skip(f, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, salt, ids, NULL, cap, skip_tile);
+    publish_facts(f, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, salt, unsafe_x, unsafe_z);
+    ToriDraw_SceneWorldEnd(f->scene);
+    return n;
+}
+
 static int
 world_build_in_place(
     struct Fake* f,
@@ -1439,18 +1537,12 @@ world_build_in_place(
     int* ids,
     int cap)
 {
-    int n;
-    ToriDraw_SceneClearPool(f->scene, TORIDRAW_SCENE_POOL_STATIC);
-    ToriDraw_SceneSetZoneWindow(f->scene, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, 104);
-    ToriDraw_SceneWorldBegin(f->scene);
-    n = world_build(f, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, salt, ids, NULL, cap);
-    ToriDraw_SceneWorldEnd(f->scene);
-    return n;
+    return world_build_in_place_facts(f, base_x, base_z, salt, ids, cap, -1, -1, -1);
 }
 
-/* The key the renderer holds for zone (x, z) drawn, 0 none. */
-static uint64_t
-drawn_key(
+/* The tag the renderer holds for zone (x, z) drawn, 0 none. */
+static uint32_t
+drawn_tag(
     struct Fake* f,
     int x,
     int z)
@@ -1459,7 +1551,7 @@ drawn_key(
     {
         struct ToriDraw_ZoneSent const* sent = &f->scene->zones_sent[i];
         if( sent->x == x && sent->z == z && sent->presented && !sent->staged && !sent->retiring )
-            return sent->key;
+            return sent->tag;
     }
     return 0u;
 }
@@ -1494,17 +1586,20 @@ until_whole(struct Fake* f)
 }
 
 static void
-test_scene_keys(void)
+test_scene_rules(void)
 {
     struct Fake f;
     struct Feed fed;
     static int ids[4000];
-    static uint64_t keys[13][13];
+    static uint32_t tags[13][13];
     int n;
     int uploads;
     int kept_overlap = 0;
-    printf("TEST: scene, content keys -- the same content keys the same, wherever the window and whoever built it\n");
+    printf("TEST: scene, the reuse rules -- interior and edge, unsafe, other content, dirty, the count check\n");
     fake_init(&f, true);
+    /* The cross-check runs throughout: every keep below is compared against
+     * what would have been sent, and would abort on a difference. */
+    ToriDraw_SceneSetZoneReuseCheck(f.scene, true);
     trspk_bake_host_frame_begin(true);
     n = world_build_in_place(&f, 3200, 3200, 0, ids, 4000);
     feed(&f, &fed);
@@ -1514,80 +1609,155 @@ test_scene_keys(void)
     for( int z = 0; z < 13; z++ )
         for( int x = 0; x < 13; x++ )
         {
-            keys[x][z] = drawn_key(&f, 400 + x, 400 + z);
-            CHECK(keys[x][z] != 0u, "zone %d,%d keyed", 400 + x, 400 + z);
+            tags[x][z] = drawn_tag(&f, 400 + x, 400 + z);
+            CHECK(tags[x][z] != 0u, "zone %d,%d tagged", 400 + x, 400 + z);
         }
-    /* The same content built again (new elements, new ids, the same
-     * order): every zone kept, nothing baked. */
+    /* The same window built again (new elements, new ids, the same order):
+     * every zone off the edge ring kept, the ring sent again. */
     uploads = f.uploads;
     n = world_build_in_place(&f, 3200, 3200, 0, ids, 4000);
     feed(&f, &fed);
-    CHECK(fed.zone_begins == 0 && fed.zone_keeps == 169 && fed.zone_drops == 0,
-        "the same scene again: every zone kept (%d begun, %d kept, %d dropped)", fed.zone_begins, fed.zone_keeps,
-        fed.zone_drops);
+    CHECK(fed.zone_keeps == 121 && fed.zone_begins == 48 && fed.zone_drops == 48,
+        "the same window again: the interior kept, the edge ring sent (%d kept, %d begun, %d dropped)", fed.zone_keeps,
+        fed.zone_begins, fed.zone_drops);
     CHECK(fed.world_clears == 1, "after the clear's WORLD_CLEAR");
-    CHECK(!trspk_bake_world_pending(&f.bake), "whole at once");
-    (void)frame(&f, 0u);
-    CHECK(f.uploads == uploads, "nothing baked or uploaded (%d)", f.uploads - uploads);
+    until_whole(&f);
+    CHECK(f.uploads == uploads + 48, "only the ring baked (%d)", f.uploads - uploads);
+    for( int z = 1; z < 12; z++ )
+        for( int x = 1; x < 12; x++ )
+            CHECK(drawn_tag(&f, 400 + x, 400 + z) == tags[x][z], "zone %d,%d: the same zone", 400 + x, 400 + z);
+    CHECK(drawn_tag(&f, 400, 400) != tags[0][0], "an edge zone is sent again");
+    for( int i = 0; i < n; i++ )
+        CHECK(drawn_at(&f, ids[i]), "element %d of the rebuilt scene drawn", ids[i]);
     for( int z = 0; z < 13; z++ )
         for( int x = 0; x < 13; x++ )
-            CHECK(drawn_key(&f, 400 + x, 400 + z) == keys[x][z], "zone %d,%d: the same key", 400 + x, 400 + z);
-    for( int i = 0; i < n; i++ )
-        CHECK(drawn_at(&f, ids[i]), "element %d of the rebuilt scene drawn from its kept zone", ids[i]);
-    /* Overlapping windows: one zone east. The overlap's content is the same,
-     * and so are its keys; the column that left goes, the new one is sent. */
+            tags[x][z] = drawn_tag(&f, 400 + x, 400 + z);
+    /* One zone east: the overlap less its edge ring (x 1..10 of the new
+     * window, z 1..11) kept, the rest sent. */
     uploads = f.uploads;
     n = world_build_in_place(&f, 3208, 3200, 0, ids, 4000);
     feed(&f, &fed);
-    for( int z = 0; z < 13; z++ )
-        for( int x = 1; x < 13; x++ )
-            if( drawn_key(&f, 400 + x, 400 + z) == keys[x][z] )
+    for( int z = 1; z < 12; z++ )
+        for( int x = 2; x < 12; x++ )
+            if( drawn_tag(&f, 400 + x, 400 + z) == tags[x][z] )
                 kept_overlap++;
-    CHECK(kept_overlap == 12 * 13, "the overlap's keys are the same in the moved window (%d of 156)", kept_overlap);
-    CHECK(fed.zone_keeps == 156 && fed.zone_begins == 13 && fed.zone_drops == 13,
-        "156 kept, 13 sent, 13 dropped (%d %d %d)", fed.zone_keeps, fed.zone_begins, fed.zone_drops);
+    CHECK(kept_overlap == 110, "the overlap less its ring kept in the moved window (%d of 110)", kept_overlap);
+    CHECK(fed.zone_keeps == 110 && fed.zone_begins == 59 && fed.zone_drops == 59,
+        "110 kept, 59 sent, 59 dropped (%d %d %d)", fed.zone_keeps, fed.zone_begins, fed.zone_drops);
     until_whole(&f);
-    CHECK(f.uploads == uploads + 13, "only the new column baked (%d)", f.uploads - uploads);
+    CHECK(f.uploads == uploads + 59, "only what was sent baked (%d)", f.uploads - uploads);
     for( int i = 0; i < n; i++ )
         CHECK(drawn_at(&f, ids[i]), "element %d of the moved window drawn where the scene has it", ids[i]);
     CHECK(table_consistent(&f), "the zone table balances");
-    /* One element's colour changed (a multiloc resolved otherwise, a
-     * neighbour's light): its zone alone is sent again; the old one goes after
-     * the present. */
+    /* A zone the build marks unsafe (a large loc, a missing asset): sent,
+     * the rest of the interior kept. */
     {
-        int const changed_x = 3208 + 8 * 6 + 1; /* in zone 407 */
-        uint64_t const before = drawn_key(&f, 407, 406);
-        int found = 0;
-        ToriDraw_SceneClearPool(f.scene, TORIDRAW_SCENE_POOL_STATIC);
-        ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3208, 3200, 104);
-        ToriDraw_SceneWorldBegin(f.scene);
-        for( int wx = (3208 + WORLD_STEP_X - 1) / WORLD_STEP_X * WORLD_STEP_X; wx < 3208 + 104; wx += WORLD_STEP_X )
-            for( int wz = (3200 + WORLD_STEP_Z - 1) / WORLD_STEP_Z * WORLD_STEP_Z; wz < 3200 + 104; wz += WORLD_STEP_Z )
-            {
-                bool const change = wx >= changed_x && wx < changed_x + 3 && wz >= 3248 && wz < 3256 && !found;
-                found += change ? 1 : 0;
-                (void)scene_element_coloured(&f, TORIDRAW_SCENE_POOL_STATIC, (wx - 3208) * 128 + 64,
-                    (wz - 3200) * 128 + 64, world_colour(wx, wz, 0) ^ (change ? 0x100 : 0));
-            }
-        ToriDraw_SceneWorldEnd(f.scene);
+        uint32_t const before = drawn_tag(&f, 407, 406);
+        n = world_build_in_place_facts(&f, 3208, 3200, 0, ids, 4000, 407, 406, -1);
         feed(&f, &fed);
-        CHECK(found == 1, "one element changed");
-        CHECK(fed.zone_begins == 1 && fed.zone_keeps == 168 && fed.zone_drops == 1,
-            "the changed zone sent, the rest kept, its old one dropped (%d %d %d)", fed.zone_begins, fed.zone_keeps,
-            fed.zone_drops);
-        CHECK(drawn_key(&f, 407, 406) != before && drawn_key(&f, 407, 406) != 0u, "under another key");
+        CHECK(fed.zone_keeps == 120 && fed.zone_begins == 49, "the unsafe zone sent (%d kept, %d begun)",
+            fed.zone_keeps, fed.zone_begins);
+        CHECK(f.scene->zone_rule_refused_presented == 1 + 48, "refused by the rule: it and the ring (%d)",
+            f.scene->zone_rule_refused_presented);
+        CHECK(drawn_tag(&f, 407, 406) != before && drawn_tag(&f, 407, 406) != 0u, "under another tag");
         until_whole(&f);
     }
-    /* Another world at the same coordinates (an instance's other content):
-     * nothing of it is the drawn one's but what is truly equal -- here the
-     * zones with no element (none). */
+    /* The drawn window's facts say that zone unsafe: the next build, safe
+     * there itself, still sends it (the rule reads both windows). */
+    {
+        uint32_t const before = drawn_tag(&f, 407, 406);
+        n = world_build_in_place(&f, 3208, 3200, 0, ids, 4000);
+        feed(&f, &fed);
+        CHECK(fed.zone_keeps == 120 && drawn_tag(&f, 407, 406) != before, "unsafe in the drawn window: sent (%d)",
+            fed.zone_keeps);
+        until_whole(&f);
+    }
+    /* Dirty: a varp re-resolved a multiloc there (ToriDraw_SceneZoneMarkDirty):
+     * the zone is sent, never kept. */
+    {
+        uint32_t const before = drawn_tag(&f, 405, 405);
+        ToriDraw_SceneZoneMarkDirty(f.scene, 405, 405);
+        n = world_build_in_place(&f, 3208, 3200, 0, ids, 4000);
+        feed(&f, &fed);
+        CHECK(fed.zone_keeps == 120 && drawn_tag(&f, 405, 405) != before, "a dirty zone is sent (%d kept)",
+            fed.zone_keeps);
+        CHECK(f.scene->zone_dirty_refused_presented == 1, "counted dirty (%d)", f.scene->zone_dirty_refused_presented);
+        until_whole(&f);
+    }
+    /* The count check: an element the rules did not know went missing (a loc
+     * the build skipped and no fact said so): its zone is sent, counted as a
+     * fallback, and the picture is right. */
+    {
+        int skip_x = 0;
+        int skip_z = 0;
+        /* A tile of zone 405, 405 that has an element. */
+        for( int w = 3240; w < 3248; w++ )
+        {
+            if( !skip_x && w % WORLD_STEP_X == 0 )
+                skip_x = w;
+            if( !skip_z && w % WORLD_STEP_Z == 0 )
+                skip_z = w;
+        }
+        assert(skip_x);
+        assert(skip_z);
+        /* A mismatch the rules let through aborts the cross-check: off for
+         * the rest of the test. */
+        ToriDraw_SceneSetZoneReuseCheck(f.scene, false);
+        n = world_build_in_place_facts(&f, 3208, 3200, 0, ids, 4000, -1, -1, skip_x * 65536 + skip_z);
+        feed(&f, &fed);
+        CHECK(fed.zone_keeps == 120 && f.scene->zone_keep_fallbacks_presented == 1,
+            "a zone whose members do not match is sent (%d kept, %d fallbacks)", fed.zone_keeps,
+            f.scene->zone_keep_fallbacks_presented);
+        until_whole(&f);
+        for( int i = 0; i < n; i++ )
+            CHECK(drawn_at(&f, ids[i]), "element %d drawn after the fallback", ids[i]);
+    }
+    /* Another world at the same coordinates (an instance's other templates,
+     * other build options): nothing kept. */
     n = world_build_in_place(&f, 3208, 3200, 1, ids, 4000);
     feed(&f, &fed);
-    CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "other content at the same coordinates is never kept (%d %d)",
+    CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "other inputs at the same coordinates are never kept (%d %d)",
         fed.zone_keeps, fed.zone_begins);
     until_whole(&f);
     for( int i = 0; i < n; i++ )
         CHECK(drawn_at(&f, ids[i]), "element %d of the other world drawn", ids[i]);
+    /* No facts published (a build that records none): nothing kept. */
+    ToriDraw_SceneClearPool(f.scene, TORIDRAW_SCENE_POOL_STATIC);
+    ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3216, 3200, 104);
+    ToriDraw_SceneWorldBegin(f.scene);
+    n = world_build(&f, TORIDRAW_SCENE_POOL_STATIC, 3216, 3200, 1, ids, NULL, 4000);
+    ToriDraw_SceneWorldEnd(f.scene);
+    feed(&f, &fed);
+    CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "no facts: nothing kept (%d %d)", fed.zone_keeps,
+        fed.zone_begins);
+    until_whole(&f);
+    /* A renderer's replay of the drawn scene (no facts of its own): the drawn
+     * window's stand; the zones went with the old renderer anyway. */
+    n = world_build_in_place(&f, 3216, 3200, 1, ids, 4000);
+    feed(&f, &fed);
+    until_whole(&f);
+    ToriDraw_SceneStageForget(f.scene);
+    trspk_zone_drop_all(&f.bake);
+    ToriDraw_SceneSetStageSupported(f.scene, true);
+    ToriDraw_SceneReemitRendererLoads(f.scene);
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 169 && fed.zone_keeps == 0, "a replay sends the window whole (%d %d)", fed.zone_begins,
+        fed.zone_keeps);
+    until_whole(&f);
+    n = world_build_in_place(&f, 3216, 3200, 1, ids, 4000);
+    feed(&f, &fed);
+    CHECK(fed.zone_keeps == 121, "the replayed window's facts are the drawn one's: kept again (%d)", fed.zone_keeps);
+    until_whole(&f);
+    /* TORIRS_ZONE_REUSE=0: nothing kept. */
+    ToriDraw_SceneSetZoneReuse(f.scene, false);
+    n = world_build_in_place(&f, 3216, 3200, 1, ids, 4000);
+    feed(&f, &fed);
+    CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "reuse off: every zone sent (%d %d)", fed.zone_keeps,
+        fed.zone_begins);
+    ToriDraw_SceneSetZoneReuse(f.scene, true);
+    until_whole(&f);
+    for( int i = 0; i < n; i++ )
+        CHECK(drawn_at(&f, ids[i]), "element %d drawn", ids[i]);
     CHECK(table_consistent(&f), "the zone table balances");
     trspk_bake_host_frame_begin(false);
     fake_free(&f);
@@ -1658,6 +1828,7 @@ test_scene_reuse_staged(void)
     /* The next scene, one zone east, built in the deferred pool. */
     ToriDraw_SceneSetDeferredPool(f.scene, FAKE_STAGE_POOL);
     n_staged = world_build(&f, FAKE_STAGE_POOL, 3208, 3200, 0, staged, tiles, 4000);
+    publish_facts(&f, FAKE_STAGE_POOL, 3208, 3200, 0, -1, -1);
     ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3208, 3200, 104);
     ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
     while( !ToriDraw_SceneStageStep(f.scene, 40) )
@@ -1669,7 +1840,7 @@ test_scene_reuse_staged(void)
     }
     feed(&f, &fed);
     begins += fed.zone_begins;
-    CHECK(begins == 13, "only the new column is staged (%d)", begins);
+    CHECK(begins == 59, "only the zones the rules cannot keep are staged (%d)", begins);
     (void)frame(&f, 0u);
     (void)frame(&f, 0u);
     CHECK(ToriDraw_SceneStagePrepared(f.scene), "prepared, the kept zones counted as ready");
@@ -1715,17 +1886,33 @@ test_scene_reuse_staged(void)
     ToriDraw_SceneAdoptPool(f.scene, FAKE_STAGE_POOL, TORIDRAW_SCENE_POOL_STATIC);
     ToriDraw_SceneSetDeferredPool(f.scene, -1);
     feed(&f, &fed);
-    CHECK(fed.zone_keeps == 156 && fed.zone_drops == 13 && fed.zone_begins == 0,
-        "the swap keeps the overlap and drops the column that left (%d %d %d)", fed.zone_keeps, fed.zone_drops,
+    CHECK(fed.zone_keeps == 110 && fed.zone_drops == 59 && fed.zone_begins == 0,
+        "the swap keeps the overlap less its ring and drops the rest (%d %d %d)", fed.zone_keeps, fed.zone_drops,
         fed.zone_begins);
     CHECK(fed.model_loads == 1, "the changed element goes the per-element way (%d)", fed.model_loads);
-    CHECK(f.last_present.kept == 156u && f.last_present.fresh == 13u, "the present's counts (%u kept, %u fresh)",
+    CHECK(f.last_present.kept == 110u && f.last_present.fresh == 59u, "the present's counts (%u kept, %u fresh)",
         f.last_present.kept, f.last_present.fresh);
     CHECK(!trspk_bake_world_pending(&f.bake), "prepared: swapped in whole");
     for( int i = 0; i < n_staged; i++ )
         if( staged[i] != changed )
             CHECK(drawn_at(&f, staged[i]), "adopted element %d drawn where the scene has it", staged[i]);
     CHECK(trspk_zone_find(f.bake.zones, changed, 0, 0) < 0, "the changed element is not drawn from its kept zone");
+    {
+        /* That zone holds a record no build sends now: dirty, never kept
+         * again. The door's is not (the carry-over re-applies it). */
+        bool dirty_changed = false;
+        bool dirty_door = false;
+        for( int i = 0; i < f.scene->zones_sent_count; i++ )
+        {
+            struct ToriDraw_ZoneSent const* sent = &f.scene->zones_sent[i];
+            if( sent->x == 406 && sent->z == 404 )
+                dirty_changed = sent->dirty;
+            if( sent->x == 405 && sent->z == 405 )
+                dirty_door = sent->dirty;
+        }
+        CHECK(dirty_changed, "the zone left with an element-less record is dirty");
+        CHECK(!dirty_door, "the door's zone is not");
+    }
     CHECK(drawn_at(&f, door_new), "the door is closed in the new scene: its kept record drawn again");
     /* The carry-over opens it again (App_WorldLoadFinish's loc changes): hidden
      * again, after the present. */
@@ -1746,6 +1933,7 @@ test_scene_reuse_staged(void)
         int sent;
         ToriDraw_SceneSetDeferredPool(f.scene, FAKE_STAGE_POOL);
         (void)world_build(&f, FAKE_STAGE_POOL, 3216, 3200, 0, next, NULL, 4000);
+        publish_facts(&f, FAKE_STAGE_POOL, 3216, 3200, 0, -1, -1);
         ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3216, 3200, 104);
         ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
         for( int i = 0; i < 1000 && !ToriDraw_SceneStageStep(f.scene, 40); i++ )
@@ -1756,7 +1944,8 @@ test_scene_reuse_staged(void)
         ToriDraw_SceneClearPool(f.scene, FAKE_STAGE_POOL);
         ToriDraw_SceneSetDeferredPool(f.scene, -1);
         feed(&f, &fed);
-        CHECK(sent == 13 && fed.zone_drops == sent && fed.zone_keeps == 0,
+        /* 59 the rules cannot keep, and the dirty zone (406, 404). */
+        CHECK(sent == 60 && fed.zone_drops == sent && fed.zone_keeps == 0,
             "a cancelled stage's zones are dropped, no keep sent (%d of %d)", fed.zone_drops, sent);
         for( int i = 0; i < n_staged; i++ )
             if( staged[i] != changed && staged[i] != door_new )
@@ -1917,7 +2106,7 @@ main(void)
     test_scene_replay_before_any_world();
     test_scene_no_renderer();
     test_scene_world_events_past_the_cap();
-    test_scene_keys();
+    test_scene_rules();
     test_scene_reuse_staged();
     test_scene_prepared_waits_for_the_events();
     test_largest_window();

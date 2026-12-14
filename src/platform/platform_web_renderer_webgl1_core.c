@@ -1515,7 +1515,7 @@ es2_bake_zone_window(
     TORI_TELEM_EVENT(WEB_EVENTS,
         "gpu_zone_window",
         "{\"renderer\":\"webgl1\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
-        "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"key_us\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
+        "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
         what,
         stats->base_x,
         stats->base_z,
@@ -1525,13 +1525,12 @@ es2_bake_zone_window(
         stats->fresh,
         stats->kept,
         (unsigned long long)stats->kept_bytes,
-        (unsigned long long)stats->key_us,
         stats->uploads,
         (unsigned long long)stats->bytes,
         stats->frames,
         (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
     if( renderer->rebuild_log )
-        es2_telem_line("es2_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u",
+        es2_telem_line("es2_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u",
             what,
             stats->base_x,
             stats->base_z,
@@ -1541,7 +1540,6 @@ es2_bake_zone_window(
             stats->fresh,
             stats->kept,
             (unsigned long long)(stats->kept_bytes >> 10),
-            (unsigned long long)stats->key_us,
             stats->uploads,
             (unsigned long long)(stats->bytes >> 10),
             stats->frames);
@@ -1569,13 +1567,13 @@ es2_zone_command(
     assert(command);
     zone = &command->u.zone;
     if( command->kind == TORIRSRC_ZONE_BEGIN )
-        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_END )
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
-        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
     else if( command->kind == TORIRSRC_ZONE_KEEP )
-        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);

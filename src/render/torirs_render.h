@@ -68,9 +68,10 @@ enum ToriRS_RenderCommandKind
      * each named by its WORLD zone coordinate (world tile >> 3); a 104-tile
      * scene is a 13 x 13 window of them.
      *
-     *   ZONE_BEGIN(zone_x, zone_z, key)   open a zone. `key` is its content
-     *                                     key (toridraw_zone_key.c: what its
-     *                                     records bake to, never 0). The
+     *   ZONE_BEGIN(zone_x, zone_z, tag)   open a zone. `tag` names it among
+     *                                     the zones sent at that coordinate (a
+     *                                     serial, never 0; it says nothing of
+     *                                     what the zone holds). The
      *                                     BATCH3D_MODEL_ADDs that follow, up to
      *                                     its ZONE_END, are its records: each
      *                                     names the zone (zone_x / zone_z), and
@@ -82,19 +83,20 @@ enum ToriRS_RenderCommandKind
      *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
      *                                     may bake it and upload it. It is
      *                                     never written again.
-     *   ZONE_DROP(zone_x, zone_z, key)    the zone will not be drawn again;
+     *   ZONE_DROP(zone_x, zone_z, tag)    the zone will not be drawn again;
      *                                     its GPU buffer goes back to a pool
      *                                     once no frame in flight draws from
-     *                                     it. `key` says which one: until a
+     *                                     it. `tag` says which one: until a
      *                                     WORLD_PRESENT two zones of one
      *                                     coordinate can be live (the drawn
      *                                     scene's and the next one's).
-     *   ZONE_KEEP(zone_x, zone_z, key,    a zone the renderer holds, under that
-     *     keep, keep_count)               key, is the window to come's too: it
+     *   ZONE_KEEP(zone_x, zone_z, tag,    a zone the renderer holds, under that
+     *     keep, keep_count)               tag, is the window to come's too: it
      *                                     is not sent again. `keep` names its
      *                                     records' elements now, in the order
-     *                                     its adds came (equal keys: the same
-     *                                     elements in the same order); an
+     *                                     its adds came (the scene keeps a zone
+     *                                     only when the new members match its
+     *                                     records one for one); an
      *                                     entry whose face_count the adds would
      *                                     not have made a record of is skipped,
      *                                     one with element_id -1 is a record
@@ -134,10 +136,14 @@ enum ToriRS_RenderCommandKind
      * it, and the adoption presents them. A window presented before its zones
      * are up takes the replace path.
      *
-     * A rebuild sends only the zones that are new or changed: a zone of the
-     * next window that the renderer holds at its coordinate under the same
-     * key is kept (ZONE_KEEP, at the adoption or a build in place's END,
-     * before the present), not begun again. A stage's "prepared" counts its
+     * A rebuild sends only the zones it cannot keep: a zone of the next
+     * window that the renderer holds at its coordinate is kept (ZONE_KEEP, at
+     * the adoption or a build in place's END, before the present), not begun
+     * again, when the reuse rules allow (3rd/toridraw/toridraw_scene.c: the
+     * world builder's rule on what the two builds read -- the scene edge,
+     * locs reaching across zones, missing assets, build options, instance
+     * templates -- and what happened to the zone since: a varp-driven
+     * multiloc re-resolved, an add lost). A stage's "prepared" counts its
      * kept zones as ready.
      *
      * Only view 0's static pool is zoned. A world-entity view's scenery (a
@@ -283,14 +289,15 @@ struct ToriRS_RenderCommand_Batch
 };
 
 /* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_KEEP (zone_x, zone_z: the zone;
- * key: its content key; ZONE_KEEP's keep[keep_count]: its records' elements,
- * the scene's until the frame ends) and WORLD_PRESENT (zone_x, zone_z: the
- * window's south-west zone; size_zones: its side). */
+ * tag: which zone sent at that coordinate, a serial; ZONE_KEEP's
+ * keep[keep_count]: its records' elements, the scene's until the frame ends)
+ * and WORLD_PRESENT (zone_x, zone_z: the window's south-west zone;
+ * size_zones: its side). */
 struct ToriRS_RenderCommand_Zone
 {
     int zone_x;
     int zone_z;
-    uint64_t key;
+    uint32_t tag;
     int size_zones;
     const struct ToriDraw_ZoneKeepEntry* keep;
     int keep_count;
