@@ -90,6 +90,8 @@
 #include "torirs_mapspawns.h"
 #include "torirs_pack_lock.h"
 
+#include "devstore/devstore.h"
+
 #include "mem/torirs_mem.h"
 #include "torirspack/torirspack_format.h"
 
@@ -284,24 +286,6 @@ archive_same(
     return a->crc[id] == b->crc[id] && a->version[id] == b->version[id];
 }
 
-/* Two reference tables list the same archives with the same CRCs and
- * versions; two absent tables are the same. */
-static int
-table_same(
-    const struct TableSnap* a,
-    const struct TableSnap* b)
-{
-    int count;
-
-    if( !a->present || !b->present )
-        return !a->present && !b->present;
-    count = a->archive_count > b->archive_count ? a->archive_count : b->archive_count;
-    for( int id = 0; id < count; id++ )
-        if( !archive_same(a, b, id) )
-            return 0;
-    return 1;
-}
-
 /* TorirsPack_FindNamedGroup over a copy. */
 static int
 snap_find_named(
@@ -331,32 +315,6 @@ snap_find_named(
     return 0;
 }
 
-/* A named group of each cache holds the same bytes (by its CRC and version);
- * a group neither has is the same. */
-static int
-named_group_same(
-    const struct DiskSnap* a,
-    const struct DiskSnap* b,
-    const char* name)
-{
-    int a_index = -1;
-    int a_group = -1;
-    int b_index = -1;
-    int b_group = -1;
-    int in_a = snap_find_named(a, name, &a_index, &a_group);
-    int in_b = snap_find_named(b, name, &b_index, &b_group);
-    const struct TableSnap* ta;
-    const struct TableSnap* tb;
-
-    if( in_a != in_b )
-        return 0;
-    if( !in_a )
-        return 1;
-    ta = &a->tables[a_index];
-    tb = &b->tables[b_index];
-    return ta->crc[a_group] == tb->crc[b_group] && ta->version[a_group] == tb->version[b_group];
-}
-
 /* The scripts index a cache's `scripts` group names; -1 when it has none. */
 static int
 scripts_index(struct ToriRSServerCache* cache)
@@ -376,25 +334,6 @@ scripts_index(struct ToriRSServerCache* cache)
                        (uint32_t)info.data[at][2] << 8 | info.data[at][3]);
     TorirsPack_GroupFilesFree(&info);
     return answer;
-}
-
-/* The running cache's scripts are the rebuilt one's. The `scripts` group
- * holds the number of the scripts index (its file 2), so the same group (CRC
- * and version) names the same index in both: only the rebuilt cache's number
- * is read (`rebuilt_index`), from the rebuilt disk the worker owns. */
-static int
-scripts_same(
-    const struct DiskSnap* running,
-    const struct DiskSnap* rebuilt,
-    int rebuilt_index)
-{
-    if( !named_group_same(running, rebuilt, TORIRSPACK_GROUP_SCRIPTS) )
-        return 0;
-    if( rebuilt_index < 0 )
-        return 1;
-    if( rebuilt_index >= RSCACHE_DAT2_DISK_TABLE_CAPACITY )
-        return 0;
-    return table_same(&running->tables[rebuilt_index], &rebuilt->tables[rebuilt_index]);
 }
 
 /* One client cache index's changed archives. */
@@ -763,7 +702,10 @@ kind_new_records_unnamed(
 struct ServCacheReloadPlan
 {
     struct ToriRSServerCache* cache;
-    /** The rebuilt server cache's reference tables. */
+    /** What the rebuilt pair changed against the running one (reload_plan
+     *  reads nothing else to find out). */
+    struct DevStore_Delta delta;
+    /** The rebuilt server cache's reference tables (the stand-in's). */
     struct DiskSnap snap;
     struct RSCache_ServerPack pack;
     int pack_open;
@@ -787,6 +729,8 @@ struct ServCacheReloadPlan
     int* zs;
 };
 
+static void delta_standin_free(struct DevStore_Delta* delta);
+
 static void
 plan_free(struct ServCacheReloadPlan* plan)
 {
@@ -795,6 +739,7 @@ plan_free(struct ServCacheReloadPlan* plan)
     ToriRSServer_ScriptsReloadDiscard(plan->shadow);
     ToriRSServer_ContentSpawnsStagedFree(plan->spawns);
     client_diff_free(&plan->client);
+    delta_standin_free(&plan->delta);
     ToriMem_Free(ToriMem_ServerWorld(), plan->xs);
     ToriMem_Free(ToriMem_ServerWorld(), plan->zs);
     snap_free(&plan->snap);
@@ -875,9 +820,484 @@ refuse(
     result->status = TORIRSSERVER_RELOAD_FAILED;
 }
 
-/* Steps 2-4, on the worker: check and diff the rebuilt pair, and prepare
- * every change. 1 with the plan ready to apply (or holding nothing to
- * apply), 0 after the result says why (FAILED or RESTART_NEEDED). */
+/* ------------------------------------------------------------------ */
+/* The delta: what a reload applies                                    */
+/* ------------------------------------------------------------------ */
+
+/* The reload applies a DELTA (src/devstore/devstore.h, struct DevStore_Delta):
+ * the groups of each half that changed, and what they mean (config records by
+ * type, scripts by id, squares, spawn squares, restart sentences). The plan
+ * (reload_plan) is made from the delta alone: no cache is diffed to find what
+ * changed. */
+
+static void
+delta_group_push(
+    struct DevStore_DeltaGroup** groups,
+    int* count,
+    int* cap,
+    int index,
+    int group,
+    char change)
+{
+    if( *count == *cap )
+    {
+        *cap = *cap ? *cap * 2 : 64;
+        *groups = realloc(*groups, (size_t)*cap * sizeof(**groups));
+        assert(*groups);
+    }
+    (*groups)[*count].index = index;
+    (*groups)[*count].group = group;
+    (*groups)[*count].change = change;
+    (*count)++;
+}
+
+/* Every group of two copies of a cache's reference tables that differs, in
+ * (index, group) order: what a delta's group lists say. */
+static void
+delta_groups_diff(
+    const struct DiskSnap* old_snap,
+    const struct DiskSnap* new_snap,
+    struct DevStore_DeltaGroup** out,
+    int* out_count)
+{
+    int cap = 0;
+
+    *out = NULL;
+    *out_count = 0;
+    for( int index = 0; index < RSCACHE_DAT2_DISK_TABLE_CAPACITY; index++ )
+    {
+        const struct TableSnap* a = &old_snap->tables[index];
+        const struct TableSnap* b = &new_snap->tables[index];
+        int count = a->archive_count > b->archive_count ? a->archive_count : b->archive_count;
+
+        if( !a->present && !b->present )
+            continue;
+        for( int id = 0; id < count; id++ )
+        {
+            int in_a = snap_has(a, id);
+            int in_b = snap_has(b, id);
+
+            if( archive_same(a, b, id) )
+                continue;
+            delta_group_push(out, out_count, &cap, index, id,
+                             !in_a ? DEVSTORE_ADDED : !in_b ? DEVSTORE_REMOVED : DEVSTORE_CHANGED);
+        }
+    }
+}
+
+/* A delta this file made (delta_groups_diff's arrays, the squares): freed
+ * here. */
+static void
+delta_standin_free(struct DevStore_Delta* delta)
+{
+    free(delta->client_groups);
+    free(delta->server_groups);
+    free(delta->squares);
+    memset(delta, 0, sizeof(*delta));
+}
+
+/*
+ * STAND-IN until the development store publishes a delta with each
+ * generation: the delta of the rebuilt pair against the running one, from the
+ * two caches' reference tables (the running world's copies the tick took, the
+ * rebuilt disks the worker owns). Lists groups only -- client and server --
+ * and the squares the changed map groups hold; reload_plan finds the meaning
+ * of the server groups by their index (config kinds, the scripts index,
+ * named groups). 0 when the rebuilt client cache does not open.
+ */
+static int
+reload_delta_standin(
+    struct ToriRSServerReloadJob* job,
+    struct ToriRSServerCache* cache,
+    struct DevStore_Delta* delta)
+{
+    struct ServCacheReloadPlan* plan = &job->plan;
+    int client_changed = cache->stamp.master_crc != job->running_master_crc;
+    int client_moved = strcmp(cache->client_dir, job->running_client_dir) != 0;
+
+    memset(delta, 0, sizeof(*delta));
+    snap_take(cache->disk, &plan->snap);
+    delta_groups_diff(&job->running_snap, &plan->snap, &delta->server_groups, &delta->server_group_count);
+    if( client_changed || client_moved )
+    {
+        struct DiskSnap rebuilt_client;
+        struct DiskSnap none;
+
+        if( !ToriRSServer_ServCacheOpenClient(cache) )
+            return 0;
+        if( client_changed )
+        {
+            struct ClientDiff diff;
+            int* xs = NULL;
+            int* zs = NULL;
+            int count;
+
+            memset(&none, 0, sizeof(none));
+            snap_take(cache->client_disk, &rebuilt_client);
+            delta_groups_diff(job->world_present ? &job->world_snap : &none, &rebuilt_client,
+                              &delta->client_groups, &delta->client_group_count);
+            client_diff(job->world_present ? &job->world_snap : &none, &rebuilt_client, &diff);
+            count = client_diff_squares(job->world_present ? &job->world_snap : &none, &rebuilt_client,
+                                        &diff, job->maps_table, &xs, &zs);
+            if( count > 0 )
+            {
+                delta->squares = calloc((size_t)count, sizeof(*delta->squares));
+                assert(delta->squares);
+                for( int i = 0; i < count; i++ )
+                {
+                    delta->squares[i].x = xs[i];
+                    delta->squares[i].z = zs[i];
+                }
+                delta->square_count = count;
+            }
+            ToriMem_Free(ToriMem_ServerWorld(), xs);
+            ToriMem_Free(ToriMem_ServerWorld(), zs);
+            client_diff_free(&diff);
+            snap_free(&rebuilt_client);
+        }
+    }
+    return 1;
+}
+
+/* Whether the delta lists server group (`index`, `group`). */
+static int
+delta_has_server_group(
+    const struct DevStore_Delta* delta,
+    int index,
+    int group)
+{
+    int lo = 0;
+    int hi = delta->server_group_count - 1;
+
+    while( lo <= hi )
+    {
+        int mid = lo + (hi - lo) / 2;
+        const struct DevStore_DeltaGroup* g = &delta->server_groups[mid];
+        int c = g->index != index ? (g->index < index ? -1 : 1) : (g->group < group ? -1 : g->group > group);
+
+        if( c == 0 )
+            return 1;
+        if( c < 0 )
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return 0;
+}
+
+/* Whether the delta lists the server cache's group named `name` (found in
+ * the rebuilt cache's tables, or the running one's when it was removed). */
+static int
+delta_has_named(
+    const struct ToriRSServerReloadJob* job,
+    struct ToriRSServerCache* cache,
+    const struct DevStore_Delta* delta,
+    const char* name)
+{
+    int index = 0;
+    int group = 0;
+
+    if( TorirsPack_FindNamedGroup(cache->disk, name, &index, &group) )
+        return delta_has_server_group(delta, index, group);
+    if( snap_find_named(&job->running_snap, name, &index, &group) )
+        return delta_has_server_group(delta, index, group);
+    return 0;
+}
+
+/* The config kinds the delta touches, ascending: its server records' types
+ * and its server groups of the config index. */
+static int
+delta_kinds(
+    const struct DevStore_Delta* delta,
+    int* kinds)
+{
+    uint8_t seen[TORIRSSERVER_SERVCACHE_KINDS];
+    int count = 0;
+
+    memset(seen, 0, sizeof(seen));
+    for( int i = 0; i < delta->server_record_count; i++ )
+        if( delta->server_records[i].type >= 0 && delta->server_records[i].type < TORIRSSERVER_SERVCACHE_KINDS )
+            seen[delta->server_records[i].type] = 1;
+    for( int i = 0; i < delta->server_group_count; i++ )
+        if( delta->server_groups[i].index == TORIRSSERVER_SERVCACHE_CONFIG_INDEX &&
+            delta->server_groups[i].group >= 0 && delta->server_groups[i].group < TORIRSSERVER_SERVCACHE_KINDS )
+            seen[delta->server_groups[i].group] = 1;
+    for( int k = 0; k < TORIRSSERVER_SERVCACHE_KINDS; k++ )
+        if( seen[k] )
+            kinds[count++] = k;
+    return count;
+}
+
+/* The delta's records of `kind`, named, at most three then a count; `added`
+ * only the added ones whose name the boot's tables lack (a script compiled
+ * against such a name holds an id the running world finds no symbol for).
+ * The number listed. */
+static int
+delta_kind_records(
+    const struct DevStore_Delta* delta,
+    int kind,
+    int pack,
+    int added_unnamed,
+    char* out,
+    size_t size)
+{
+    size_t at = 0;
+    int found = 0;
+
+    out[0] = '\0';
+    for( int i = 0; i < delta->server_record_count; i++ )
+    {
+        const struct DevStore_DeltaRecord* r = &delta->server_records[i];
+        const char* how = r->change == DEVSTORE_ADDED ? " (new)" : r->change == DEVSTORE_REMOVED ? " (removed)" : "";
+
+        if( r->type != kind )
+            continue;
+        if( added_unnamed )
+        {
+            if( r->change != DEVSTORE_ADDED || (uint32_t)r->id == 0x00FFFFFFu || pack < 0 )
+                continue;
+            if( r->name ? ToriRSServer_ContentSymbol((enum ToriRSServerPackKind)pack, r->name) >= 0
+                        : ToriRSServer_ContentSymbolName((enum ToriRSServerPackKind)pack, r->id) != NULL )
+                continue;
+        }
+        if( found++ < 3 )
+        {
+            if( r->name && at < size )
+                at += (size_t)snprintf(out + at, size - at, "%s%s%s", at ? ", " : "", r->name, how);
+            else
+                records_put(out, size, &at, pack, (uint32_t)r->id, how);
+        }
+    }
+    if( found > 3 && at < size )
+        snprintf(out + at, size - at, " and %d more", found - 3);
+    return found;
+}
+
+/* Steps 3-4 from the delta: what restarts, then every change prepared. 1
+ * with the plan ready to apply (or holding nothing to apply), 0 after the
+ * result says why (FAILED or RESTART_NEEDED). */
+static int
+reload_plan(
+    struct ToriRSServerReloadJob* job,
+    struct ToriRSServerCache* cache)
+{
+    struct ServCacheReloadPlan* plan = &job->plan;
+    struct ToriRSServerReloadResult* result = &job->result;
+    const struct DevStore_Delta* delta = &plan->delta;
+    char why[TORIRSSERVER_RELOAD_LINE_MAX];
+    int kinds[TORIRSSERVER_SERVCACHE_KINDS];
+    int kind_count;
+    int restart = 0;
+
+    /* What the running world reads at boot only. */
+    for( int i = 0; i < delta->restart_count; i++ )
+    {
+        ToriRSServer_ReloadRestart(result, "%s", delta->restart[i]);
+        restart = 1;
+    }
+    if( delta_has_named(job, cache, delta, TORIRSPACK_GROUP_FIELDS) )
+    {
+        ToriRSServer_ReloadRestart(result, "the field registers (`fields`) changed: the band "
+                                           "bindings are made at boot");
+        restart = 1;
+    }
+    if( delta_has_named(job, cache, delta, "category") )
+    {
+        ToriRSServer_ReloadRestart(result, "the `category` name table changed: read at boot with "
+                                           "the content symbols");
+        restart = 1;
+    }
+    if( delta_has_named(job, cache, delta, "stat") )
+    {
+        ToriRSServer_ReloadRestart(result, "the `stat` name table changed: read at boot with the "
+                                           "content symbols");
+        restart = 1;
+    }
+    kind_count = delta_kinds(delta, kinds);
+    {
+        struct ToriRSServerCache* old = NULL;
+
+        for( int k = 0; k < kind_count; k++ )
+        {
+            int kind = kinds[k];
+            char records[160];
+            const char* name;
+            int pack;
+            int live;
+
+            name = kind_name(kind, &pack);
+            live = ToriRSServer_ReloadConfigKindLive(kind, why, sizeof(why));
+            /* Live unless the change only a restart can take is in it: a
+             * NEW enum or param name (the boot's name tables lack it). */
+            if( live && kind != RSCACHE_DAT2_CONFIG_KIND_ENUM && kind != RSCACHE_DAT2_CONFIG_KIND_PARAMS )
+            {
+                plan->kinds[plan->kind_count++] = kind;
+                continue;
+            }
+            records[0] = '\0';
+            /* A delta that names records says which; one that names only the
+             * group (the stand-in) is answered from the running pair's own
+             * folder, opened again (a published folder never changes). */
+            if( delta->server_record_count == 0 && !old && strcmp(job->running_dir, cache->dir) != 0 )
+            {
+                old = calloc(1, sizeof(*old));
+                assert(old);
+                if( !ToriRSServer_ServCacheOpen(old, job->running_dir) )
+                {
+                    ToriRSServer_ServCacheClose(old);
+                    free(old);
+                    old = NULL;
+                }
+            }
+            if( live )
+            {
+                int unnamed = delta->server_record_count > 0
+                                  ? delta_kind_records(delta, kind, pack, 1, records, sizeof(records))
+                              : old ? kind_new_records_unnamed(old->disk, cache->disk, kind, pack, records,
+                                                               sizeof(records))
+                                    : -1;
+
+                if( unnamed == 0 )
+                {
+                    plan->kinds[plan->kind_count++] = kind;
+                    continue;
+                }
+                if( unnamed > 0 )
+                    ToriRSServer_ReloadRestart(result, "config %s %s: a new %s's name is read at "
+                                               "boot with the content symbols",
+                                               name, records, name);
+                else
+                    ToriRSServer_ReloadRestart(result, "config %s changed and the running pair's "
+                                               "own folder cannot be compared with it: a new %s "
+                                               "name may be in it",
+                                               name, name);
+                restart = 1;
+                continue;
+            }
+            if( delta->server_record_count > 0 )
+                delta_kind_records(delta, kind, pack, 0, records, sizeof(records));
+            else if( old )
+                kind_records_changed(old->disk, cache->disk, kind, pack, records, sizeof(records));
+            if( name && records[0] )
+                ToriRSServer_ReloadRestart(result, "config %s %s changed: %s", name, records, why);
+            else if( name )
+                ToriRSServer_ReloadRestart(result, "config %s changed: %s", name, why);
+            else
+                ToriRSServer_ReloadRestart(result, "config kind %d changed: %s", kind, why);
+            restart = 1;
+        }
+        if( old )
+        {
+            ToriRSServer_ServCacheClose(old);
+            free(old);
+        }
+    }
+    if( restart )
+    {
+        ToriRSServer_ReloadLine(result,
+                                "nothing applied: the rebuilt cache changes what this world reads "
+                                "at boot only; restart the server on it");
+        result->status = TORIRSSERVER_RELOAD_RESTART_NEEDED;
+        return 0;
+    }
+
+    /* The client half: the world's handle and the JS5 store are the booted
+     * pair's until this reload swaps them. The groups to invalidate and the
+     * squares to re-read are the delta's. */
+    plan->client_changed = delta->client_group_count > 0;
+    plan->client_moved = strcmp(cache->client_dir, job->running_client_dir) != 0;
+    if( (plan->client_changed || plan->client_moved) && !cache->client_disk &&
+        !ToriRSServer_ServCacheOpenClient(cache) )
+    {
+        refuse(result, "the rebuilt client cache %s does not open", cache->client_dir);
+        return 0;
+    }
+    for( int i = 0; i < delta->client_group_count; i++ )
+    {
+        const struct DevStore_DeltaGroup* g = &delta->client_groups[i];
+        struct ClientIndexDiff* d = plan->client.index_count > 0
+                                        ? &plan->client.indexes[plan->client.index_count - 1]
+                                        : NULL;
+
+        if( !d || d->index != g->index )
+        {
+            int n = 0;
+
+            /* The groups of one index are consecutive (the list is sorted). */
+            while( i + n < delta->client_group_count && delta->client_groups[i + n].index == g->index )
+                n++;
+            assert(plan->client.index_count < RSCACHE_DAT2_DISK_TABLE_CAPACITY);
+            d = &plan->client.indexes[plan->client.index_count++];
+            d->index = g->index;
+            d->archives = ToriMem_Alloc(ToriMem_ServerNet(), (size_t)n * sizeof(int));
+            assert(d->archives);
+        }
+        d->archives[d->count++] = g->group;
+        plan->client.archive_total++;
+    }
+    if( delta->square_count > 0 )
+    {
+        plan->xs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)delta->square_count * sizeof(int));
+        plan->zs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)delta->square_count * sizeof(int));
+        assert(plan->xs);
+        assert(plan->zs);
+        for( int i = 0; i < delta->square_count; i++ )
+        {
+            plan->xs[i] = delta->squares[i].x;
+            plan->zs[i] = delta->squares[i].z;
+        }
+        plan->square_count = delta->square_count;
+    }
+
+    /* Each changed kind the way its reload will take it, before any is. */
+    ToriRSServer_ServPackOpenCache(&plan->pack, cache);
+    plan->pack_open = 1;
+    for( int k = 0; k < plan->kind_count; k++ )
+    {
+        int kind = plan->kinds[k];
+
+        if( kind != RSCACHE_DAT2_CONFIG_KIND_LOCS && kind != RSCACHE_DAT2_CONFIG_KIND_NPC &&
+            kind != RSCACHE_DAT2_CONFIG_KIND_OBJECT )
+            continue;
+        if( !ToriRSServer_ContentReloadCheck(&plan->pack, kind, why, sizeof(why)) )
+        {
+            refuse(result, "config kind %d of the rebuilt cache would not load: %s", kind, why);
+            return 0;
+        }
+    }
+
+    /* The scripts: the delta's script list, or a group of the scripts index
+     * or the `scripts` group itself (the stand-in lists groups only). */
+    {
+        int scripts = cache->has_scripts ? scripts_index(cache) : -1;
+
+        plan->scripts_differ = delta->script_count > 0 ||
+                               (cache->has_scripts && delta_has_named(job, cache, delta, TORIRSPACK_GROUP_SCRIPTS));
+        for( int i = 0; i < delta->server_group_count && !plan->scripts_differ && scripts >= 0; i++ )
+            plan->scripts_differ = delta->server_groups[i].index == scripts;
+    }
+    /* No table ran when the job started: nothing to compare against (the
+     * first ToriRSServer_ScriptsLoad reads the running cache, which this
+     * reload makes the rebuilt one), unless a login loads one meanwhile --
+     * then the tick prepares the shadow (reload_apply). */
+    if( plan->scripts_differ && job->scripts_ok &&
+        !ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed,
+                                           why, sizeof(why)) )
+    {
+        refuse(result, "scripts: %s", why);
+        return 0;
+    }
+
+    plan->spawns_differ = delta->spawn_square_count > 0 ||
+                          delta_has_named(job, cache, delta, TORIRS_MAPSPAWNS_GROUP) ||
+                          delta_has_named(job, cache, delta, TORIRS_MAPSPAWNS_GROUP_SQUARES);
+    return 1;
+}
+
+/* Steps 2-4, on the worker: check the rebuilt pair, take what changed (its
+ * delta), and prepare every change. 1 with the plan ready to apply (or
+ * holding nothing to apply), 0 after the result says why (FAILED or
+ * RESTART_NEEDED). */
 static int
 reload_prepare(struct ToriRSServerReloadJob* job)
 {
@@ -886,8 +1306,6 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     const char* dir = job->dir;
     const char* client_dir = job->client_dir;
     struct ToriRSServerCache* cache;
-    char why[TORIRSSERVER_RELOAD_LINE_MAX];
-    int restart = 0;
 
     cache = calloc(1, sizeof(*cache));
     assert(cache);
@@ -966,177 +1384,14 @@ reload_prepare(struct ToriRSServerReloadJob* job)
         else
             ToriRSServer_ReloadLine(result, "freshness: every input as built");
     }
-    snap_take(cache->disk, &plan->snap);
-
-    /* What the running world reads at boot only. */
-    if( !named_group_same(&job->running_snap, &plan->snap, TORIRSPACK_GROUP_FIELDS) )
+    /* What changed: the generation's delta. Nothing below reads a cache to
+     * find out. */
+    if( !reload_delta_standin(job, cache, &plan->delta) )
     {
-        ToriRSServer_ReloadRestart(result, "the field registers (`fields`) changed: the band "
-                                           "bindings are made at boot");
-        restart = 1;
-    }
-    if( !named_group_same(&job->running_snap, &plan->snap, "category") )
-    {
-        ToriRSServer_ReloadRestart(result, "the `category` name table changed: read at boot with "
-                                           "the content symbols");
-        restart = 1;
-    }
-    if( !named_group_same(&job->running_snap, &plan->snap, "stat") )
-    {
-        ToriRSServer_ReloadRestart(result, "the `stat` name table changed: read at boot with the "
-                                           "content symbols");
-        restart = 1;
-    }
-    {
-        const struct TableSnap* a = &job->running_snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
-        const struct TableSnap* b = &plan->snap.tables[TORIRSSERVER_SERVCACHE_CONFIG_INDEX];
-
-        struct ToriRSServerCache* old = NULL;
-
-        for( int kind = 0; kind < TORIRSSERVER_SERVCACHE_KINDS; kind++ )
-        {
-            char records[160];
-            const char* name;
-            int pack;
-
-            int live;
-
-            if( archive_same(a, b, kind) )
-                continue;
-            live = ToriRSServer_ReloadConfigKindLive(kind, why, sizeof(why));
-            /* Live unless the change only a restart can take is in it: a
-             * NEW enum or param name (the boot's name tables lack it). */
-            if( live && kind != RSCACHE_DAT2_CONFIG_KIND_ENUM && kind != RSCACHE_DAT2_CONFIG_KIND_PARAMS )
-            {
-                plan->kinds[plan->kind_count++] = kind;
-                continue;
-            }
-            /* The sentence names the kind and its records. The records are
-             * read from the running pair's own folder when the rebuilt pair
-             * is another (an editor's generations): a folder re-read in place
-             * has been replaced by the build, and its old bytes are gone. */
-            name = kind_name(kind, &pack);
-            records[0] = '\0';
-            if( !old && strcmp(job->running_dir, dir) != 0 )
-            {
-                old = calloc(1, sizeof(*old));
-                assert(old);
-                if( !ToriRSServer_ServCacheOpen(old, job->running_dir) )
-                {
-                    ToriRSServer_ServCacheClose(old);
-                    free(old);
-                    old = NULL;
-                    snprintf(job->running_dir, sizeof(job->running_dir), "%s", dir);
-                }
-            }
-            if( live )
-            {
-                int unnamed = old ? kind_new_records_unnamed(old->disk, cache->disk, kind, pack,
-                                                             records, sizeof(records))
-                                  : -1;
-
-                if( unnamed == 0 )
-                {
-                    plan->kinds[plan->kind_count++] = kind;
-                    continue;
-                }
-                if( unnamed > 0 )
-                    ToriRSServer_ReloadRestart(result, "config %s %s: a new %s's name is read at "
-                                               "boot with the content symbols",
-                                               name, records, name);
-                else
-                    ToriRSServer_ReloadRestart(result, "config %s changed and the running pair's "
-                                               "own folder cannot be compared with it: a new %s "
-                                               "name may be in it",
-                                               name, name);
-                restart = 1;
-                continue;
-            }
-            if( old )
-                kind_records_changed(old->disk, cache->disk, kind, pack, records, sizeof(records));
-            if( name && records[0] )
-                ToriRSServer_ReloadRestart(result, "config %s %s changed: %s", name, records, why);
-            else if( name )
-                ToriRSServer_ReloadRestart(result, "config %s changed: %s", name, why);
-            else
-                ToriRSServer_ReloadRestart(result, "config kind %d changed: %s", kind, why);
-            restart = 1;
-        }
-        if( old )
-        {
-            ToriRSServer_ServCacheClose(old);
-            free(old);
-        }
-    }
-    if( restart )
-    {
-        ToriRSServer_ReloadLine(result,
-                                "nothing applied: the rebuilt cache changes what this world reads "
-                                "at boot only; restart the server on it");
-        result->status = TORIRSSERVER_RELOAD_RESTART_NEEDED;
+        refuse(result, "the client cache %s of the rebuilt pair does not open", cache->client_dir);
         return 0;
     }
-
-    /* The client half: the world's handle and the JS5 store are the booted
-     * pair's until this reload swaps them. */
-    plan->client_changed = cache->stamp.master_crc != job->running_master_crc;
-    plan->client_moved = strcmp(cache->client_dir, job->running_client_dir) != 0;
-    if( plan->client_changed || plan->client_moved )
-    {
-        struct DiskSnap rebuilt_client;
-        struct DiskSnap none;
-
-        if( !ToriRSServer_ServCacheOpenClient(cache) )
-        {
-            refuse(result, "the rebuilt client cache %s does not open", cache->client_dir);
-            return 0;
-        }
-        memset(&none, 0, sizeof(none));
-        snap_take(cache->client_disk, &rebuilt_client);
-        client_diff(job->world_present ? &job->world_snap : &none, &rebuilt_client,
-                    &plan->client);
-        if( plan->client_changed )
-            plan->square_count = client_diff_squares(job->world_present ? &job->world_snap : &none,
-                                                     &rebuilt_client, &plan->client,
-                                                     job->maps_table, &plan->xs, &plan->zs);
-        snap_free(&rebuilt_client);
-    }
-
-    /* Each changed kind the way its reload will take it, before any is. */
-    ToriRSServer_ServPackOpenCache(&plan->pack, cache);
-    plan->pack_open = 1;
-    for( int k = 0; k < plan->kind_count; k++ )
-    {
-        int kind = plan->kinds[k];
-
-        if( kind != RSCACHE_DAT2_CONFIG_KIND_LOCS && kind != RSCACHE_DAT2_CONFIG_KIND_NPC &&
-            kind != RSCACHE_DAT2_CONFIG_KIND_OBJECT )
-            continue;
-        if( !ToriRSServer_ContentReloadCheck(&plan->pack, kind, why, sizeof(why)) )
-        {
-            refuse(result, "config kind %d of the rebuilt cache would not load: %s", kind, why);
-            return 0;
-        }
-    }
-
-    plan->scripts_differ =
-        cache->has_scripts && !scripts_same(&job->running_snap, &plan->snap, scripts_index(cache));
-    /* No table ran when the job started: nothing to compare against (the
-     * first ToriRSServer_ScriptsLoad reads the running cache, which this
-     * reload makes the rebuilt one), unless a login loads one meanwhile --
-     * then the tick prepares the shadow (reload_apply). */
-    if( plan->scripts_differ && job->scripts_ok &&
-        !ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed,
-                                           why, sizeof(why)) )
-    {
-        refuse(result, "scripts: %s", why);
-        return 0;
-    }
-
-    plan->spawns_differ = !named_group_same(&job->running_snap, &plan->snap, TORIRS_MAPSPAWNS_GROUP) ||
-                          !named_group_same(&job->running_snap, &plan->snap,
-                                            TORIRS_MAPSPAWNS_GROUP_SQUARES);
-    return 1;
+    return reload_plan(job, cache);
 }
 
 /* Step 1 and the rest, on the worker (or the caller's thread when there is
