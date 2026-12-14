@@ -10884,7 +10884,8 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 	torirspack/torirspack_server.c torirspack/torirspack_compare.c \
 	torirspack/torirspack_clientids.c \
 	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c
+	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c \
+	torirspack/torirspack_devstore.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c
 # What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
 # every fopen, stat and opendir of the packer goes through
 # torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
@@ -10905,7 +10906,7 @@ TORIRSPACK_HOOK ?=
 endif
 # Every header those sources can reach, by directory, as sscompile's rule
 # lists its own (a one-command build writes no usable .d).
-TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h content/*.h \
+TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h content/*.h devstore/*.h \
 	platform/*.h mem/*.h $(RSCACHE_DIR)/include/*.h $(RSCACHE_DIR)/src/*.h \
 	$(RSCACHE_DIR)/tools/common/*.h $(RSCACHE_DIR)/tools/cachepack/*.h \
 	$(RSCACHE_DIR)/tools/port_lostcity/*.h)

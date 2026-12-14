@@ -2,6 +2,7 @@
 #include "rscache_alloc.h"
 
 #include "archive.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "rscache_profile.h"
 #include "xtea_config.h"
@@ -1362,7 +1363,8 @@ dat2disk_new_from_directory(
     const char* directory,
     const char* dat2_mode,
     int read_only,
-    int lazy_tables)
+    int lazy_tables,
+    int allow_overlay)
 {
     assert(directory);
     assert(dat2_mode);
@@ -1382,6 +1384,26 @@ dat2disk_new_from_directory(
     /* No cache there is an answer, not a bad argument: callers try a second
      * directory or run without one. */
     disk->dat2_file = fopen(path, dat2_mode);
+    if( !disk->dat2_file && allow_overlay && RSCache_Dat2OverlayPresent(directory) )
+    {
+        /* A generation of the development store (dat2overlay.h): read through
+         * its overlay, whatever mode was asked for -- a generation is never
+         * written once published, so it has no put. */
+        char why[512] = "";
+        struct RSCache_Dat2Overlay* overlay = RSCache_Dat2OverlayLoad(directory, why, sizeof(why));
+
+        if( overlay && RSCache_Dat2OverlayStore(overlay, &disk->store, why, sizeof(why)) )
+        {
+            disk->read_only = 1;
+            disk->lazy_tables = lazy_tables;
+            init_reference_tables(disk);
+            return disk;
+        }
+        /* A generation that does not open is a broken store, not an absent
+         * cache: said whatever the log level. */
+        fprintf(stderr, "rscache: %s: %s\n", directory, why);
+        memset(&disk->store, 0, sizeof(disk->store));
+    }
     if( !disk->dat2_file )
     {
         RSCACHE_FREE(disk->directory);
@@ -1400,19 +1422,25 @@ dat2disk_new_from_directory(
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewFromDirectory(char const* directory)
 {
-    return dat2disk_new_from_directory(directory, "rb+", 0, 0);
+    return dat2disk_new_from_directory(directory, "rb+", 0, 0, 1);
 }
 
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewFromDirectoryLazyTables(char const* directory)
 {
-    return dat2disk_new_from_directory(directory, "rb+", 0, 1);
+    return dat2disk_new_from_directory(directory, "rb+", 0, 1, 1);
 }
 
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewReadOnlyFromDirectory(const char* directory)
 {
-    return dat2disk_new_from_directory(directory, "rb", 1, 0);
+    return dat2disk_new_from_directory(directory, "rb", 1, 0, 1);
+}
+
+struct RSCache_Dat2Disk*
+RSCache_Dat2DiskOpenPlainReadOnly(const char* dir)
+{
+    return dat2disk_new_from_directory(dir, "rb", 1, 1, 0);
 }
 
 struct RSCache_Dat2Disk*

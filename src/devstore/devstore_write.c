@@ -1,0 +1,1315 @@
+/*
+ * The store's writing half (devstore_write.h): a generation's writer, the
+ * import of a packed pair, and materialize.
+ */
+#include "devstore_write.h"
+
+#include "dat2disk.h"
+#include "dat2overlay.h"
+#include "reference_table.h"
+
+#include <assert.h>
+#include <dirent.h>
+#include <errno.h>
+#include <limits.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
+
+#define SECTOR 520
+
+static void
+dw_why(
+    char* why,
+    size_t why_size,
+    const char* fmt,
+    ...)
+{
+    va_list args;
+
+    if( !why || why_size == 0 )
+        return;
+    va_start(args, fmt);
+    vsnprintf(why, why_size, fmt, args);
+    va_end(args);
+}
+
+static char*
+dw_strdup(const char* s)
+{
+    size_t n = strlen(s) + 1;
+    char* out = malloc(n);
+
+    assert(out);
+    memcpy(out, s, n);
+    return out;
+}
+
+static int
+dw_mkdir(const char* path)
+{
+#ifdef _WIN32
+    if( _mkdir(path) == 0 )
+        return 1;
+#else
+    if( mkdir(path, 0777) == 0 )
+        return 1;
+#endif
+    return errno == EEXIST;
+}
+
+static int
+dw_is_dir(const char* path)
+{
+    struct stat info;
+
+    return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
+}
+
+/* Remove a folder and what it holds. Only for the store's own folders, which
+ * hold plain files and folders (no links). */
+static void
+dw_remove_tree(const char* path)
+{
+    DIR* dir = opendir(path);
+    struct dirent* entry;
+
+    if( !dir )
+    {
+        remove(path);
+        return;
+    }
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char child[1400];
+
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+        if( dw_is_dir(child) )
+            dw_remove_tree(child);
+        else
+            remove(child);
+    }
+    closedir(dir);
+#ifdef _WIN32
+    _rmdir(path);
+#else
+    rmdir(path);
+#endif
+}
+
+/* Durable before the rename that publishes it. */
+static int
+dw_sync(FILE* f)
+{
+    if( fflush(f) != 0 )
+        return 0;
+#ifdef _WIN32
+    return _commit(_fileno(f)) == 0;
+#else
+    return fsync(fileno(f)) == 0;
+#endif
+}
+
+static int
+dw_write_file(
+    const char* path,
+    const void* bytes,
+    size_t size)
+{
+    FILE* f = fopen(path, "wb");
+    int ok;
+
+    if( !f )
+        return 0;
+    ok = (size == 0 || fwrite(bytes, 1, size, f) == size) && dw_sync(f);
+    if( fclose(f) != 0 )
+        ok = 0;
+    return ok;
+}
+
+static uint8_t*
+dw_read_file(
+    const char* path,
+    size_t* out_size)
+{
+    FILE* f = fopen(path, "rb");
+    uint8_t* data;
+    long size;
+
+    *out_size = 0;
+    if( !f )
+        return NULL;
+    if( fseek(f, 0, SEEK_END) != 0 || (size = ftell(f)) < 0 || fseek(f, 0, SEEK_SET) != 0 )
+    {
+        fclose(f);
+        return NULL;
+    }
+    data = malloc((size_t)size + 1);
+    assert(data);
+    if( fread(data, 1, (size_t)size, f) != (size_t)size )
+    {
+        fclose(f);
+        free(data);
+        return NULL;
+    }
+    fclose(f);
+    *out_size = (size_t)size;
+    return data;
+}
+
+/* Replace `to` with `from` in one step (`to` may exist). */
+static int
+dw_rename_replace(
+    const char* from,
+    const char* to)
+{
+#ifdef _WIN32
+    return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+    return rename(from, to) == 0;
+#endif
+}
+
+static int
+dw_seek(
+    FILE* f,
+    uint64_t offset)
+{
+#ifdef _WIN32
+    return _fseeki64(f, (__int64)offset, SEEK_SET);
+#else
+    return fseeko(f, (off_t)offset, SEEK_SET);
+#endif
+}
+
+static int
+dw_seek_end(FILE* f, uint64_t* out_end)
+{
+#ifdef _WIN32
+    __int64 end;
+
+    if( _fseeki64(f, 0, SEEK_END) != 0 || (end = _ftelli64(f)) < 0 )
+        return 0;
+#else
+    off_t end;
+
+    if( fseeko(f, 0, SEEK_END) != 0 || (end = ftello(f)) < 0 )
+        return 0;
+#endif
+    *out_end = (uint64_t)end;
+    return 1;
+}
+
+/* A side file name of a cache folder: not the cache's own files. */
+static int
+dw_side_file_name(const char* name)
+{
+    if( strncmp(name, "main_file_cache.", 16) == 0 )
+        return 0;
+    if( strcmp(name, RSCACHE_DAT2_OVERLAY_FILE) == 0 )
+        return 0;
+    /* The per-build input manifest: a generation has none (devstore.h). */
+    if( strcmp(name, "inputs.stat") == 0 )
+        return 0;
+    return name[0] != '.';
+}
+
+/* ---- the writer ----------------------------------------------------------- */
+
+struct dw_side
+{
+    char* name;
+    uint8_t* bytes;
+    size_t size;
+    int removed;
+};
+
+struct dw_half
+{
+    /* The overlay being made: entries stay sorted; capacity below. */
+    struct RSCache_Dat2Overlay ov;
+    int entry_capacity;
+    struct RSCache_Dat2Disk* base;
+    int side_count;
+    struct dw_side* sides;
+};
+
+struct DevStore_Writer
+{
+    char session[1024];
+    char store[1100];
+    uint32_t generation;
+    uint32_t parent;
+    FILE* blobs;
+    uint64_t blobs_end;
+    struct dw_half half[2];
+};
+
+uint32_t
+DevStore_WriterGeneration(const struct DevStore_Writer* writer)
+{
+    assert(writer);
+    return writer->generation;
+}
+
+static int
+dw_entry_before(
+    int ia,
+    uint32_t ga,
+    int ib,
+    uint32_t gb)
+{
+    if( ia != ib )
+        return ia < ib;
+    return ga < gb;
+}
+
+/* The position of (index, group) in the half's entries, or where it goes. */
+static int
+dw_find(
+    const struct dw_half* h,
+    int index,
+    uint32_t group,
+    int* found)
+{
+    int lo = 0;
+    int hi = h->ov.entry_count;
+
+    while( lo < hi )
+    {
+        int mid = lo + (hi - lo) / 2;
+        const struct RSCache_Dat2OverlayEntry* e = &h->ov.entries[mid];
+
+        if( dw_entry_before(e->index, e->group, index, group) )
+            lo = mid + 1;
+        else
+            hi = mid;
+    }
+    *found = lo < h->ov.entry_count && h->ov.entries[lo].index == index &&
+             h->ov.entries[lo].group == group;
+    return lo;
+}
+
+static struct RSCache_Dat2OverlayEntry*
+dw_entry_set(
+    struct dw_half* h,
+    int index,
+    uint32_t group)
+{
+    int found;
+    int at = dw_find(h, index, group, &found);
+
+    if( !found )
+    {
+        if( h->ov.entry_count == h->entry_capacity )
+        {
+            h->entry_capacity = h->entry_capacity ? h->entry_capacity * 2 : 256;
+            h->ov.entries = realloc(h->ov.entries, (size_t)h->entry_capacity * sizeof(*h->ov.entries));
+            assert(h->ov.entries);
+        }
+        memmove(&h->ov.entries[at + 1], &h->ov.entries[at],
+                (size_t)(h->ov.entry_count - at) * sizeof(*h->ov.entries));
+        h->ov.entry_count++;
+        memset(&h->ov.entries[at], 0, sizeof(h->ov.entries[at]));
+        h->ov.entries[at].index = (uint8_t)index;
+        h->ov.entries[at].group = group;
+    }
+    return &h->ov.entries[at];
+}
+
+static void
+dw_entry_drop(
+    struct dw_half* h,
+    int index,
+    uint32_t group)
+{
+    int found;
+    int at = dw_find(h, index, group, &found);
+
+    if( !found )
+        return;
+    memmove(&h->ov.entries[at], &h->ov.entries[at + 1],
+            (size_t)(h->ov.entry_count - at - 1) * sizeof(*h->ov.entries));
+    h->ov.entry_count--;
+}
+
+static int
+dw_blob_read(
+    struct DevStore_Writer* w,
+    uint64_t offset,
+    uint32_t size,
+    uint8_t** out)
+{
+    uint8_t* bytes = malloc(size ? size : 1);
+
+    assert(bytes);
+    if( dw_seek(w->blobs, offset) != 0 || fread(bytes, 1, size, w->blobs) != size )
+    {
+        free(bytes);
+        return 0;
+    }
+    *out = bytes;
+    return 1;
+}
+
+static int
+dw_base_get(
+    struct dw_half* h,
+    int index,
+    uint32_t group,
+    uint8_t** out,
+    uint32_t* out_size)
+{
+    uint8_t* data = NULL;
+    int size = 0;
+    int rc;
+
+    if( !h->base )
+        return 0;
+    rc = h->base->store.get(h->base->store.user, index, (int)group, &data, &size);
+    if( rc == 1 )
+    {
+        *out = data;
+        *out_size = (uint32_t)size;
+    }
+    return rc;
+}
+
+int
+DevStore_WriterGet(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    int index,
+    uint32_t group,
+    uint8_t** out,
+    uint32_t* out_size)
+{
+    struct dw_half* h;
+    int found;
+    int at;
+
+    assert(writer);
+    assert(out);
+    assert(out_size);
+    h = &writer->half[half];
+    at = dw_find(h, index, group, &found);
+    if( !found )
+        return dw_base_get(h, index, group, out, out_size);
+    if( h->ov.entries[at].kind == RSCACHE_DAT2_OVERLAY_ABSENT )
+        return 0;
+    *out_size = h->ov.entries[at].size;
+    return dw_blob_read(writer, h->ov.entries[at].offset, h->ov.entries[at].size, out) ? 1 : -1;
+}
+
+int
+DevStore_WriterPut(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    int index,
+    uint32_t group,
+    const uint8_t* bytes,
+    uint32_t size,
+    char* out_change)
+{
+    struct dw_half* h;
+    uint8_t* current = NULL;
+    uint32_t current_size = 0;
+    int found;
+    int at;
+    int have;
+    int same_as_base = 0;
+    struct RSCache_Dat2OverlayEntry* e;
+
+    assert(writer);
+    assert(bytes);
+    assert(size > 0);
+    assert(out_change);
+    assert(index >= 0);
+    assert(index <= 255);
+    h = &writer->half[half];
+    at = dw_find(h, index, group, &found);
+    have = DevStore_WriterGet(writer, half, index, group, &current, &current_size);
+    if( have < 0 )
+        return 0;
+    if( have == 1 && current_size == size && memcmp(current, bytes, size) == 0 )
+    {
+        free(current);
+        *out_change = 0;
+        return 1;
+    }
+    *out_change = have == 1 ? DEVSTORE_CHANGED : DEVSTORE_ADDED;
+    /* Back to the base's bytes: no override. When there was no entry the
+     * current bytes ARE the base's, and they differ. */
+    if( found )
+    {
+        uint8_t* base = NULL;
+        uint32_t base_size = 0;
+
+        if( dw_base_get(h, index, group, &base, &base_size) == 1 && base_size == size &&
+            memcmp(base, bytes, size) == 0 )
+            same_as_base = 1;
+        free(base);
+    }
+    free(current);
+    (void)at;
+    if( same_as_base )
+    {
+        dw_entry_drop(h, index, group);
+        return 1;
+    }
+    if( dw_seek(writer->blobs, writer->blobs_end) != 0 ||
+        fwrite(bytes, 1, size, writer->blobs) != size )
+        return 0;
+    e = dw_entry_set(h, index, group);
+    e->kind = RSCACHE_DAT2_OVERLAY_BYTES;
+    e->offset = writer->blobs_end;
+    e->size = size;
+    writer->blobs_end += size;
+    return 1;
+}
+
+int
+DevStore_WriterRemove(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    int index,
+    uint32_t group,
+    char* out_change)
+{
+    struct dw_half* h;
+    uint8_t* current = NULL;
+    uint32_t current_size = 0;
+    uint8_t* base = NULL;
+    uint32_t base_size = 0;
+    int have;
+    int base_has;
+
+    assert(writer);
+    assert(out_change);
+    h = &writer->half[half];
+    have = DevStore_WriterGet(writer, half, index, group, &current, &current_size);
+    free(current);
+    if( have < 0 )
+        return 0;
+    *out_change = have == 1 ? DEVSTORE_REMOVED : 0;
+    if( have != 1 )
+        return 1;
+    base_has = dw_base_get(h, index, group, &base, &base_size);
+    free(base);
+    if( base_has < 0 )
+        return 0;
+    if( base_has == 1 )
+    {
+        struct RSCache_Dat2OverlayEntry* e = dw_entry_set(h, index, group);
+
+        e->kind = RSCACHE_DAT2_OVERLAY_ABSENT;
+        e->offset = 0;
+        e->size = 0;
+    }
+    else
+        dw_entry_drop(h, index, group);
+    return 1;
+}
+
+void
+DevStore_WriterSetOrder(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    const uint8_t* order,
+    int count)
+{
+    assert(writer);
+    assert(count >= 0);
+    assert(count <= 256);
+    assert(order || count == 0);
+    memcpy(writer->half[half].ov.order, order, (size_t)count);
+    writer->half[half].ov.order_count = count;
+}
+
+void
+DevStore_WriterSideFile(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    const char* name,
+    const uint8_t* bytes,
+    size_t size)
+{
+    struct dw_half* h;
+    struct dw_side* s = NULL;
+
+    assert(writer);
+    assert(name);
+    assert(!strchr(name, '/'));
+    assert(dw_side_file_name(name));
+    h = &writer->half[half];
+    for( int i = 0; i < h->side_count; i++ )
+        if( strcmp(h->sides[i].name, name) == 0 )
+            s = &h->sides[i];
+    if( !s )
+    {
+        h->sides = realloc(h->sides, (size_t)(h->side_count + 1) * sizeof(*h->sides));
+        assert(h->sides);
+        s = &h->sides[h->side_count++];
+        memset(s, 0, sizeof(*s));
+        s->name = dw_strdup(name);
+    }
+    free(s->bytes);
+    s->bytes = NULL;
+    s->size = 0;
+    s->removed = bytes == NULL;
+    if( bytes )
+    {
+        s->bytes = malloc(size ? size : 1);
+        assert(s->bytes);
+        memcpy(s->bytes, bytes, size);
+        s->size = size;
+    }
+}
+
+/* The side files of folder `dir` into the half (the parent's, or a pair's). */
+static int
+dw_sides_from(
+    struct DevStore_Writer* w,
+    enum DevStore_Half half,
+    const char* dir)
+{
+    DIR* d = opendir(dir);
+    struct dirent* entry;
+    int ok = 1;
+
+    if( !d )
+        return 0;
+    while( ok && (entry = readdir(d)) != NULL )
+    {
+        char path[1400];
+        uint8_t* bytes;
+        size_t size = 0;
+
+        if( !dw_side_file_name(entry->d_name) )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( dw_is_dir(path) )
+            continue;
+        bytes = dw_read_file(path, &size);
+        if( !bytes )
+        {
+            ok = 0;
+            break;
+        }
+        DevStore_WriterSideFile(w, half, entry->d_name, bytes, size);
+        free(bytes);
+    }
+    closedir(d);
+    return ok;
+}
+
+/* A half's index order from a packed cache's own layout: indexes by where
+ * their reference table sits in the dat2, which is right after the index's
+ * last group in a from-nothing build. */
+static int
+dw_order_from_layout(
+    const char* cache_dir,
+    uint8_t* order,
+    int* count)
+{
+    char path[1200];
+    size_t size = 0;
+    uint8_t* idx;
+    uint32_t sectors[256];
+    int n = 0;
+
+    snprintf(path, sizeof(path), "%s/main_file_cache.idx255", cache_dir);
+    idx = dw_read_file(path, &size);
+    if( !idx )
+        return 0;
+    for( int t = 0; t < 255 && (size_t)(t + 1) * 6 <= size; t++ )
+    {
+        uint32_t sector = ((uint32_t)idx[t * 6 + 3] << 16) | ((uint32_t)idx[t * 6 + 4] << 8) |
+                          idx[t * 6 + 5];
+
+        if( sector == 0 )
+            continue;
+        sectors[t] = sector;
+        order[n++] = (uint8_t)t;
+    }
+    free(idx);
+    /* Insertion sort by sector: at most a few dozen indexes. */
+    for( int i = 1; i < n; i++ )
+    {
+        uint8_t t = order[i];
+        int j = i - 1;
+
+        while( j >= 0 && sectors[order[j]] > sectors[t] )
+        {
+            order[j + 1] = order[j];
+            j--;
+        }
+        order[j + 1] = t;
+    }
+    *count = n;
+    return 1;
+}
+
+static const char*
+dw_half_name(int half)
+{
+    return half == DEVSTORE_HALF_CLIENT ? "client" : "server";
+}
+
+void
+DevStore_WriterAbort(struct DevStore_Writer* writer)
+{
+    if( !writer )
+        return;
+    for( int k = 0; k < 2; k++ )
+    {
+        struct dw_half* h = &writer->half[k];
+
+        free(h->ov.base_path);
+        free(h->ov.blobs_path);
+        free(h->ov.entries);
+        RSCache_Dat2DiskFree(h->base);
+        for( int i = 0; i < h->side_count; i++ )
+        {
+            free(h->sides[i].name);
+            free(h->sides[i].bytes);
+        }
+        free(h->sides);
+    }
+    if( writer->blobs )
+        fclose(writer->blobs);
+    free(writer);
+}
+
+struct DevStore_Writer*
+DevStore_WriterBegin(
+    const char* session_dir,
+    uint32_t parent,
+    const char* client_base,
+    const char* server_base,
+    char* why,
+    size_t why_size)
+{
+    struct DevStore_Writer* w;
+    char path[1400];
+    uint32_t current;
+
+    assert(session_dir);
+    assert(client_base);
+    assert(server_base);
+    w = calloc(1, sizeof(*w));
+    assert(w);
+    snprintf(w->session, sizeof(w->session), "%s", session_dir);
+    snprintf(w->store, sizeof(w->store), "%s/%s", session_dir, DEVSTORE_DIR);
+    current = DevStore_Current(session_dir);
+    if( parent != current && parent != DEVSTORE_GEN_NONE )
+    {
+        dw_why(why, why_size, "a generation is made on the current one (%u), not on %u",
+               (unsigned)current, (unsigned)parent);
+        free(w);
+        return NULL;
+    }
+    w->parent = parent;
+    w->generation = current + 1;
+    if( !dw_mkdir(w->store) )
+    {
+        dw_why(why, why_size, "cannot create %s", w->store);
+        free(w);
+        return NULL;
+    }
+    snprintf(path, sizeof(path), "%s/%s", w->store, DEVSTORE_GEN_DIR);
+    dw_mkdir(path);
+    /* What a crash left: a generation folder never published (still .tmp),
+     * or published but never made current. Nothing runs either. */
+    snprintf(path, sizeof(path), "%s/%s/%u.tmp", w->store, DEVSTORE_GEN_DIR, (unsigned)w->generation);
+    dw_remove_tree(path);
+    snprintf(path, sizeof(path), "%s/%s/%u", w->store, DEVSTORE_GEN_DIR, (unsigned)w->generation);
+    dw_remove_tree(path);
+
+    snprintf(path, sizeof(path), "%s/%s", w->store, DEVSTORE_BLOBS_FILE);
+    w->blobs = fopen(path, "a+b");
+    if( !w->blobs || !dw_seek_end(w->blobs, &w->blobs_end) )
+    {
+        dw_why(why, why_size, "cannot open %s", path);
+        DevStore_WriterAbort(w);
+        return NULL;
+    }
+    for( int k = 0; k < 2; k++ )
+    {
+        struct dw_half* h = &w->half[k];
+        const char* base_dir = k == DEVSTORE_HALF_CLIENT ? client_base : server_base;
+
+        if( parent != DEVSTORE_GEN_NONE )
+        {
+            char half_dir[1200];
+            struct RSCache_Dat2Overlay* prev;
+
+            DevStore_HalfDir(session_dir, parent, (enum DevStore_Half)k, half_dir, sizeof(half_dir));
+            prev = RSCache_Dat2OverlayLoad(half_dir, why, why_size);
+            if( !prev )
+            {
+                DevStore_WriterAbort(w);
+                return NULL;
+            }
+            h->ov.base_path = dw_strdup(prev->base_dir);
+            h->ov.entries = prev->entries;
+            h->ov.entry_count = prev->entry_count;
+            h->entry_capacity = prev->entry_count;
+            prev->entries = NULL;
+            memcpy(h->ov.order, prev->order, sizeof(prev->order));
+            h->ov.order_count = prev->order_count;
+            RSCache_Dat2OverlayFree(prev);
+            if( !dw_sides_from(w, (enum DevStore_Half)k, half_dir) )
+            {
+                dw_why(why, why_size, "the side files of %s do not read", half_dir);
+                DevStore_WriterAbort(w);
+                return NULL;
+            }
+        }
+        else
+        {
+            h->ov.base_path = dw_strdup(base_dir);
+            if( base_dir[0] )
+                dw_order_from_layout(base_dir, h->ov.order, &h->ov.order_count);
+        }
+        h->ov.blobs_path = dw_strdup("../../../" DEVSTORE_BLOBS_FILE);
+        if( h->ov.base_path[0] )
+        {
+            h->base = RSCache_Dat2DiskOpenPlainReadOnly(h->ov.base_path);
+            if( !h->base )
+            {
+                dw_why(why, why_size, "the %s base %s does not open", dw_half_name(k), h->ov.base_path);
+                DevStore_WriterAbort(w);
+                return NULL;
+            }
+        }
+    }
+    return w;
+}
+
+int
+DevStore_WriterCommit(
+    struct DevStore_Writer* writer,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size)
+{
+    char tmp[1400];
+    char final[1400];
+    char path[1600];
+    int ok = 1;
+
+    assert(writer);
+    assert(delta);
+    delta->generation = writer->generation;
+    delta->parent = writer->parent;
+    snprintf(tmp, sizeof(tmp), "%s/%s/%u.tmp", writer->store, DEVSTORE_GEN_DIR,
+             (unsigned)writer->generation);
+    snprintf(final, sizeof(final), "%s/%s/%u", writer->store, DEVSTORE_GEN_DIR,
+             (unsigned)writer->generation);
+    if( !dw_sync(writer->blobs) )
+    {
+        dw_why(why, why_size, "the blobs of %s did not reach the disk", writer->store);
+        DevStore_WriterAbort(writer);
+        return 0;
+    }
+    ok = dw_mkdir(tmp);
+    for( int k = 0; ok && k < 2; k++ )
+    {
+        struct dw_half* h = &writer->half[k];
+        uint8_t* bytes;
+        size_t size = 0;
+
+        snprintf(path, sizeof(path), "%s/%s", tmp, dw_half_name(k));
+        ok = dw_mkdir(path);
+        h->ov.generation = writer->generation;
+        h->ov.blobs_bound = writer->blobs_end;
+        bytes = RSCache_Dat2OverlayEncode(&h->ov, &size);
+        snprintf(path, sizeof(path), "%s/%s/%s", tmp, dw_half_name(k), RSCACHE_DAT2_OVERLAY_FILE);
+        ok = ok && dw_write_file(path, bytes, size);
+        free(bytes);
+        for( int i = 0; ok && i < h->side_count; i++ )
+        {
+            if( h->sides[i].removed )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s/%s", tmp, dw_half_name(k), h->sides[i].name);
+            ok = dw_write_file(path, h->sides[i].bytes, h->sides[i].size);
+        }
+    }
+    if( ok )
+    {
+        size_t size = 0;
+        char* text = DevStore_DeltaEncode(delta, &size);
+
+        snprintf(path, sizeof(path), "%s/%s", tmp, DEVSTORE_DELTA_FILE);
+        ok = dw_write_file(path, text, size);
+        free(text);
+    }
+    if( !ok )
+    {
+        dw_why(why, why_size, "generation %u did not write into %s", (unsigned)writer->generation, tmp);
+        dw_remove_tree(tmp);
+        DevStore_WriterAbort(writer);
+        return 0;
+    }
+    if( rename(tmp, final) != 0 )
+    {
+        dw_why(why, why_size, "cannot publish %s as %s", tmp, final);
+        dw_remove_tree(tmp);
+        DevStore_WriterAbort(writer);
+        return 0;
+    }
+    {
+        char text[32];
+        char current[1400];
+
+        snprintf(text, sizeof(text), "%u\n", (unsigned)writer->generation);
+        snprintf(path, sizeof(path), "%s/%s.tmp", writer->store, DEVSTORE_CURRENT_FILE);
+        snprintf(current, sizeof(current), "%s/%s", writer->store, DEVSTORE_CURRENT_FILE);
+        if( !dw_write_file(path, text, strlen(text)) || !dw_rename_replace(path, current) )
+        {
+            dw_why(why, why_size, "generation %u is written but %s did not move to it",
+                   (unsigned)writer->generation, current);
+            DevStore_WriterAbort(writer);
+            return 0;
+        }
+    }
+    DevStore_WriterAbort(writer);
+    return 1;
+}
+
+/* ---- materialize ------------------------------------------------------------ */
+
+struct dw_idx
+{
+    uint8_t* bytes;
+    size_t size;
+    int open;
+};
+
+struct dw_out
+{
+    FILE* dat;
+    uint64_t sectors;
+    struct dw_idx idx[256];
+};
+
+static int
+dw_out_put(
+    struct dw_out* o,
+    int table,
+    uint32_t group,
+    const uint8_t* data,
+    uint32_t size)
+{
+    uint8_t s[SECTOR];
+    int wide = group > 0xffff;
+    uint32_t header = wide ? 10u : 8u;
+    uint32_t first = (uint32_t)o->sectors;
+    uint32_t done = 0;
+    int part = 0;
+    size_t at = (size_t)group * 6u;
+    struct dw_idx* idx = &o->idx[table];
+
+    assert(size < (1u << 24));
+    do
+    {
+        uint32_t n = size - done;
+        uint32_t next;
+
+        if( n > SECTOR - header )
+            n = SECTOR - header;
+        next = done + n < size ? (uint32_t)o->sectors + 1u : 0u;
+        memset(s, 0, sizeof(s));
+        if( wide )
+        {
+            s[0] = (uint8_t)(group >> 24);
+            s[1] = (uint8_t)(group >> 16);
+            s[2] = (uint8_t)(group >> 8);
+            s[3] = (uint8_t)group;
+            s[4] = (uint8_t)(part >> 8);
+            s[5] = (uint8_t)part;
+            s[6] = (uint8_t)(next >> 16);
+            s[7] = (uint8_t)(next >> 8);
+            s[8] = (uint8_t)next;
+            s[9] = (uint8_t)table;
+        }
+        else
+        {
+            s[0] = (uint8_t)(group >> 8);
+            s[1] = (uint8_t)group;
+            s[2] = (uint8_t)(part >> 8);
+            s[3] = (uint8_t)part;
+            s[4] = (uint8_t)(next >> 16);
+            s[5] = (uint8_t)(next >> 8);
+            s[6] = (uint8_t)next;
+            s[7] = (uint8_t)table;
+        }
+        if( n )
+            memcpy(s + header, data + done, n);
+        if( fwrite(s, 1, SECTOR, o->dat) != SECTOR )
+            return 0;
+        o->sectors++;
+        done += n;
+        part++;
+    } while( done < size );
+
+    if( at + 6 > idx->size )
+    {
+        idx->bytes = realloc(idx->bytes, at + 6);
+        assert(idx->bytes);
+        memset(idx->bytes + idx->size, 0, at + 6 - idx->size);
+        idx->size = at + 6;
+    }
+    idx->open = 1;
+    idx->bytes[at] = (uint8_t)(size >> 16);
+    idx->bytes[at + 1] = (uint8_t)(size >> 8);
+    idx->bytes[at + 2] = (uint8_t)size;
+    idx->bytes[at + 3] = (uint8_t)(first >> 16);
+    idx->bytes[at + 4] = (uint8_t)(first >> 8);
+    idx->bytes[at + 5] = (uint8_t)first;
+    return 1;
+}
+
+static int
+dw_put_from(
+    struct dw_out* o,
+    struct RSCache_Dat2Disk* disk,
+    int table,
+    int group,
+    char* why,
+    size_t why_size)
+{
+    uint8_t* data = NULL;
+    int size = 0;
+    int rc = disk->store.get(disk->store.user, table, group, &data, &size);
+    int ok;
+
+    if( rc != 1 )
+    {
+        dw_why(why, why_size, "idx%d group %d is listed and does not read (%d)", table, group, rc);
+        return 0;
+    }
+    ok = dw_out_put(o, table, (uint32_t)group, data, (uint32_t)size);
+    free(data);
+    if( !ok )
+        dw_why(why, why_size, "the materialized dat2 did not write");
+    return ok;
+}
+
+int
+DevStore_Materialize(
+    const char* half_dir,
+    const char* out_dir,
+    char* why,
+    size_t why_size)
+{
+    struct RSCache_Dat2Disk* disk;
+    const struct RSCache_Dat2Overlay* overlay;
+    struct dw_out o;
+    char path[1400];
+    uint8_t zero[SECTOR] = { 0 };
+    int ok = 1;
+
+    assert(half_dir);
+    assert(out_dir);
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", out_dir);
+    {
+        FILE* probe = fopen(path, "rb");
+
+        if( probe )
+        {
+            fclose(probe);
+            dw_why(why, why_size, "%s already holds a cache", out_dir);
+            return 0;
+        }
+    }
+    disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(half_dir);
+    if( !disk )
+    {
+        dw_why(why, why_size, "%s does not open as a cache", half_dir);
+        return 0;
+    }
+    overlay = RSCache_Dat2DiskOverlay(disk);
+    if( !overlay )
+    {
+        dw_why(why, why_size, "%s is not a generation", half_dir);
+        RSCache_Dat2DiskFree(disk);
+        return 0;
+    }
+    memset(&o, 0, sizeof(o));
+    o.dat = fopen(path, "wb");
+    if( !o.dat )
+    {
+        dw_why(why, why_size, "cannot create %s", path);
+        RSCache_Dat2DiskFree(disk);
+        return 0;
+    }
+    setvbuf(o.dat, NULL, _IOFBF, 1 << 20);
+    ok = fwrite(zero, 1, SECTOR, o.dat) == SECTOR;
+    o.sectors = 1;
+    for( int i = 0; ok && i < overlay->order_count; i++ )
+    {
+        int t = overlay->order[i];
+        struct RSCache_ReferenceTable* rt =
+            t < RSCACHE_DAT2_DISK_TABLE_CAPACITY ? RSCache_Dat2DiskReferenceTable(disk, t) : NULL;
+
+        if( !rt )
+        {
+            dw_why(why, why_size, "idx%d is in the order and has no reference table", t);
+            ok = 0;
+            break;
+        }
+        /* An index with no groups still has its idx file. */
+        o.idx[t].open = 1;
+        for( int k = 0; ok && k < rt->id_count; k++ )
+            ok = dw_put_from(&o, disk, t, rt->ids[k], why, why_size);
+        if( ok )
+            ok = dw_put_from(&o, disk, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, why, why_size);
+    }
+    /* Every index the generation has must be in its order. */
+    for( int t = 0; ok && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+    {
+        if( RSCache_Dat2DiskReferenceTable(disk, t) && !o.idx[t].open )
+        {
+            dw_why(why, why_size, "idx%d has a reference table and is not in the order", t);
+            ok = 0;
+        }
+    }
+    if( fclose(o.dat) != 0 )
+        ok = 0;
+    for( int t = 0; t < 256; t++ )
+    {
+        if( ok && o.idx[t].open )
+        {
+            snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", out_dir, t);
+            if( !dw_write_file(path, o.idx[t].bytes, o.idx[t].size) )
+            {
+                dw_why(why, why_size, "cannot write %s", path);
+                ok = 0;
+            }
+        }
+        free(o.idx[t].bytes);
+    }
+    RSCache_Dat2DiskFree(disk);
+    if( ok )
+    {
+        DIR* d = opendir(half_dir);
+        struct dirent* entry;
+
+        while( ok && d && (entry = readdir(d)) != NULL )
+        {
+            char from[1400];
+            uint8_t* bytes;
+            size_t size = 0;
+
+            if( !dw_side_file_name(entry->d_name) )
+                continue;
+            snprintf(from, sizeof(from), "%s/%s", half_dir, entry->d_name);
+            snprintf(path, sizeof(path), "%s/%s", out_dir, entry->d_name);
+            bytes = dw_read_file(from, &size);
+            ok = bytes && dw_write_file(path, bytes, size);
+            free(bytes);
+            if( !ok )
+                dw_why(why, why_size, "the side file %s did not copy", from);
+        }
+        if( d )
+            closedir(d);
+    }
+    return ok;
+}
+
+/* ---- import ------------------------------------------------------------------ */
+
+static int
+dw_import_half(
+    struct DevStore_Writer* w,
+    enum DevStore_Half half,
+    const char* cache_dir,
+    struct DevStore_Delta* delta,
+    int* group_capacity,
+    char* why,
+    size_t why_size)
+{
+    struct RSCache_Dat2Disk* pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
+    struct dw_half* h = &w->half[half];
+    uint8_t order[256];
+    int order_count = 0;
+    int ok = 1;
+
+    if( !pair )
+    {
+        dw_why(why, why_size, "%s does not open as a cache", cache_dir);
+        return 0;
+    }
+    if( !dw_order_from_layout(cache_dir, order, &order_count) )
+    {
+        dw_why(why, why_size, "%s has no idx255", cache_dir);
+        RSCache_Dat2DiskFree(pair);
+        return 0;
+    }
+    DevStore_WriterSetOrder(w, half, order, order_count);
+    for( int t = 0; ok && t <= 255; t++ )
+    {
+        struct RSCache_ReferenceTable* rt =
+            t < RSCACHE_DAT2_DISK_TABLE_CAPACITY ? RSCache_Dat2DiskReferenceTable(pair, t) : NULL;
+        struct RSCache_ReferenceTable* bt =
+            (h->base && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY) ? RSCache_Dat2DiskReferenceTable(h->base, t)
+                                                              : NULL;
+        int k = 0;
+        int j = 0;
+
+        if( t == RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID )
+            continue;
+        /* A merge of the two id lists: groups of the pair put, base groups the
+         * pair lacks removed. */
+        while( ok && ((rt && k < rt->id_count) || (bt && j < bt->id_count)) )
+        {
+            int pid = rt && k < rt->id_count ? rt->ids[k] : INT_MAX;
+            int bid = bt && j < bt->id_count ? bt->ids[j] : INT_MAX;
+            char change = 0;
+            int id;
+
+            if( pid <= bid )
+            {
+                uint8_t* data = NULL;
+                int size = 0;
+
+                id = pid;
+                if( pair->store.get(pair->store.user, t, pid, &data, &size) != 1 )
+                {
+                    dw_why(why, why_size, "%s: idx%d group %d does not read", cache_dir, t, pid);
+                    ok = 0;
+                    break;
+                }
+                ok = DevStore_WriterPut(w, half, t, (uint32_t)pid, data, (uint32_t)size, &change);
+                free(data);
+                k++;
+                if( bid == pid )
+                    j++;
+            }
+            else
+            {
+                id = bid;
+                ok = DevStore_WriterRemove(w, half, t, (uint32_t)bid, &change);
+                j++;
+            }
+            if( ok && change )
+            {
+                struct DevStore_DeltaGroup* g;
+                int* count = half == DEVSTORE_HALF_CLIENT ? &delta->client_group_count
+                                                          : &delta->server_group_count;
+                struct DevStore_DeltaGroup** list =
+                    half == DEVSTORE_HALF_CLIENT ? &delta->client_groups : &delta->server_groups;
+
+                if( *count == *group_capacity )
+                {
+                    *group_capacity = *group_capacity ? *group_capacity * 2 : 64;
+                    *list = realloc(*list, (size_t)*group_capacity * sizeof(**list));
+                    assert(*list);
+                }
+                g = &(*list)[(*count)++];
+                g->index = t;
+                g->group = id;
+                g->change = change;
+            }
+        }
+        /* The index's reference table. */
+        if( ok && rt )
+        {
+            uint8_t* data = NULL;
+            int size = 0;
+            char change = 0;
+
+            if( pair->store.get(pair->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &data, &size) != 1 )
+            {
+                dw_why(why, why_size, "%s: the reference table of idx%d does not read", cache_dir, t);
+                ok = 0;
+            }
+            else
+                ok = DevStore_WriterPut(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t,
+                                        data, (uint32_t)size, &change);
+            free(data);
+        }
+        else if( ok && bt )
+        {
+            char change = 0;
+
+            ok = DevStore_WriterRemove(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t,
+                                       &change);
+        }
+    }
+    RSCache_Dat2DiskFree(pair);
+    if( ok && !dw_sides_from(w, half, cache_dir) )
+    {
+        dw_why(why, why_size, "the side files of %s do not read", cache_dir);
+        ok = 0;
+    }
+    if( !ok && why && !why[0] )
+        dw_why(why, why_size, "the import of %s did not write", cache_dir);
+    return ok;
+}
+
+int
+DevStore_ImportPair(
+    const char* session_dir,
+    const char* pair_dir,
+    const char* client_base,
+    const char* server_base,
+    uint32_t* out_generation,
+    char* why,
+    size_t why_size)
+{
+    struct DevStore_Writer* w;
+    struct DevStore_Delta delta;
+    char dir[1400];
+    int client_capacity = 0;
+    int server_capacity = 0;
+    uint32_t generation;
+
+    assert(session_dir);
+    assert(pair_dir);
+    assert(out_generation);
+    *out_generation = DEVSTORE_GEN_NONE;
+    w = DevStore_WriterBegin(session_dir, DevStore_Current(session_dir) ? DevStore_Current(session_dir)
+                                                                       : DEVSTORE_GEN_NONE,
+                             client_base, server_base, why, why_size);
+    if( !w )
+        return 0;
+    memset(&delta, 0, sizeof(delta));
+    snprintf(dir, sizeof(dir), "%s/client", pair_dir);
+    if( !dw_import_half(w, DEVSTORE_HALF_CLIENT, dir, &delta, &client_capacity, why, why_size) )
+    {
+        DevStore_DeltaFree(&delta);
+        DevStore_WriterAbort(w);
+        return 0;
+    }
+    snprintf(dir, sizeof(dir), "%s/server", pair_dir);
+    if( !dw_import_half(w, DEVSTORE_HALF_SERVER, dir, &delta, &server_capacity, why, why_size) )
+    {
+        DevStore_DeltaFree(&delta);
+        DevStore_WriterAbort(w);
+        return 0;
+    }
+    generation = w->generation;
+    if( !DevStore_WriterCommit(w, &delta, why, why_size) )
+    {
+        DevStore_DeltaFree(&delta);
+        return 0;
+    }
+    DevStore_DeltaFree(&delta);
+    *out_generation = generation;
+    return 1;
+}
