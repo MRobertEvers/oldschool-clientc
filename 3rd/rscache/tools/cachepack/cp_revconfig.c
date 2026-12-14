@@ -525,6 +525,7 @@ cp_rev_close(struct CP_Ctx* ctx)
 {
     if( !ctx || !g_rv.open )
         return;
+    cp_cs2_states_drop();
     cp_merge_stash_free();
     if( ctx->cache_open )
         tool_dat2_close(&ctx->cache);
@@ -2887,6 +2888,9 @@ cp_rev_build(
     assert(err);
     assert(g_rv.open);
     assert(ctx->cache_open);
+    /* A resident ctx's clientscript state may be a build old. */
+    if( ctx->resident )
+        cp_cs2_states_drop();
     memset(err, 0, sizeof(*err));
     memset(&b, 0, sizeof(b));
     b.ctx = ctx;
