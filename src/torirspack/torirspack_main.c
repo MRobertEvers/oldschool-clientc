@@ -2111,7 +2111,9 @@ torirspack_command(
                                     "(see above)\n");
                     ok = 0;
                 }
-                else
+                /* A partial folder's master index is no cache's: the
+                 * generation's is read from the writer below. */
+                else if( !ctx.gen_partial )
                     ok = disk_master_crc(dir, &master_crc);
                 build_phase("exact finish");
             }
