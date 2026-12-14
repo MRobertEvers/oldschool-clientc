@@ -319,6 +319,15 @@ keep_string(
            (int)(sizeof(config->given_strings) / sizeof(config->given_strings[0])));
     copy = strdup(text);
     assert(copy);
+#ifdef _WIN32
+    /* As sscompile's main makes its arguments: every path the build spells
+     * and compares is '/'-separated. */
+    for( char* c = copy; *c; c++ )
+    {
+        if( *c == '\\' )
+            *c = '/';
+    }
+#endif
     config->given_strings[config->given_string_count++] = copy;
     return copy;
 }
