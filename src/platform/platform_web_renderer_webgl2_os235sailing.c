@@ -748,6 +748,25 @@ es3_os235_world_record_bake(
         renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
 }
 
+/* A zone's record (core/trspk_zone.h): baked in this vertex at its zone-local
+ * position into the zone's scratch, classified into the build table. */
+static void
+es3_os235_zone_record_bake(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking;
+    assert(renderer);
+    (void)zone;
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    (void)es3_os235_bake_pose(renderer, vbo, triangles, vertex_base, baking->model, &baking->position);
+    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+}
+
 /* An announced track's pose for this draw (es3_track_pose_model), baked into
  * the static arena under the track's id. *out_baked is freed by the caller. */
 static bool
@@ -1028,6 +1047,7 @@ TRSPK_Renderer_ES3_Os235SailingInit(
         return false;
     es3_os235_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os235sailing);
+    es3_zone_set_bake(renderer, es3_os235_zone_record_bake, es3_zbuffer_zone_dropped);
     if( !es3_init_gl(renderer, window, scene, 24, "Sailing OSRS", ES3_WORLD_COPY_RELEASED) )
     {
         es3_os235sailing_destroy(renderer);

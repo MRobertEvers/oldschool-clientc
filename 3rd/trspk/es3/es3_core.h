@@ -250,18 +250,42 @@ struct TRSPK_PoseKey;
 #define ES3_WORLD_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
 #define ES3_WORLD_PROJECTOR_BINDING (ES3_WORLD_BINDING + ES3_WORLD_ARENA_MAX)
 #define ES3_FRAME_STREAM_BINDING (ES3_WORLD_PROJECTOR_BINDING + ES3_WORLD_ARENA_MAX)
-#define ES3_BINDING_COUNT (ES3_FRAME_STREAM_BINDING + 1u)
+/*
+ * THE ZONED WORLD (core/trspk_zone.h; the WebGL2 lane): zone slot z's buffer
+ * is binding ES3_ZONE_BINDING + z, read in the world vertex, and -- Post-TFA
+ * OSRS -- ES3_ZONE_PROJECTOR_BINDING + z, the same buffer read as projector
+ * vertices. An index is relative to the zone's buffer, and the draw adds the
+ * zone's origin to every vertex (ES3_ATTRIB_ZONE_ORIGIN). They count as
+ * world bindings (es3_binding_is_world / _world_projector): everything
+ * downstream of the placement treats a zone as it treated an arena.
+ */
+#define ES3_ZONE_BINDING (ES3_FRAME_STREAM_BINDING + 1u)
+#define ES3_ZONE_PROJECTOR_BINDING (ES3_ZONE_BINDING + TRSPK_ZONE_CAP)
+#define ES3_BINDING_COUNT (ES3_ZONE_PROJECTOR_BINDING + TRSPK_ZONE_CAP)
+
+static inline bool
+es3_binding_is_zone(uint32_t binding)
+{
+    return binding >= ES3_ZONE_BINDING && binding < ES3_ZONE_PROJECTOR_BINDING;
+}
+
+static inline bool
+es3_binding_is_zone_projector(uint32_t binding)
+{
+    return binding >= ES3_ZONE_PROJECTOR_BINDING && binding < ES3_BINDING_COUNT;
+}
 
 static inline bool
 es3_binding_is_world(uint32_t binding)
 {
-    return binding >= ES3_WORLD_BINDING && binding < ES3_WORLD_PROJECTOR_BINDING;
+    return (binding >= ES3_WORLD_BINDING && binding < ES3_WORLD_PROJECTOR_BINDING) || es3_binding_is_zone(binding);
 }
 
 static inline bool
 es3_binding_is_world_projector(uint32_t binding)
 {
-    return binding >= ES3_WORLD_PROJECTOR_BINDING && binding < ES3_FRAME_STREAM_BINDING;
+    return (binding >= ES3_WORLD_PROJECTOR_BINDING && binding < ES3_FRAME_STREAM_BINDING) ||
+           es3_binding_is_zone_projector(binding);
 }
 
 static inline bool
@@ -291,6 +315,13 @@ es3_binding_is_static_page(uint32_t binding)
 #define ES3_ATTRIB_PROJECTOR_A 5u
 #define ES3_ATTRIB_PROJECTOR_B 6u
 #define ES3_ATTRIB_PROJECTOR_C 7u
+/* The ZONED WORLD's placement (core/trspk_zone.h): a zone's origin less the
+ * presented window's base, added to every vertex of the world programs. Never
+ * enabled: a constant attribute (context state, not a VAO's), set when a
+ * zone's binding is bound (es3_bind_stream_*) and zero for every other
+ * binding -- and on a lane that never sets it (GLES3), the GL default's
+ * x, y, z are zero too. */
+#define ES3_ATTRIB_ZONE_ORIGIN 8u
 
 /*
  * The frame's draw sequence.
@@ -1035,6 +1066,17 @@ struct TRSPK_Renderer_ES3
     void (*world_record_bake)(struct TRSPK_Renderer_ES3* renderer, struct TRSPK_WorldSlot* slot, int record);
     /* The GPU refused the pool's last buffer (es3_bake_buffer_create). */
     bool pool_create_failed;
+    /* THE ZONED WORLD (core/trspk_zone.h; the WebGL2 lane alone): the world
+     * pass's record bake into a zone's scratch, and its forgetting of what it
+     * keyed by a zone's records (the depth path's materials; NULL for none),
+     * set by the composing renderer (es3_zone_set_bake). zone_origin_*: the
+     * constant ES3_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set: known). */
+    void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone, int record,
+        struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
+    void (*zone_dropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
+    int zone_origin_x;
+    int zone_origin_z;
+    bool zone_origin_set;
     /* ANIM_LOAD's tracks: each pose is baked into the static arena by the
      * first draw that asks for it (es3_bake_track_pose), not every frame of
      * every track at the announce. */
@@ -1526,6 +1568,40 @@ es3_zbuffer_batch_pose_baked(
     int anim_index,
     int pose_id,
     struct ToriDraw_ModelHandle handle);
+/* The zoned world's (core/trspk_zone.h; the WebGL2 depth world): a zone's
+ * record classified as it is baked into the build table, its Post-TFA
+ * projector faces noted (`binding` a zone projector binding, `first` the run's
+ * index there), the classes of a zone's records forgotten when it goes, and
+ * the depth path's whole zone bake (os1, then classified). */
+void
+es3_zbuffer_zone_pose_baked(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    struct ToriDraw_ModelHandle handle);
+void
+es3_zbuffer_zone_pose_projector(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t count,
+    uint32_t binding,
+    uint32_t first,
+    uint16_t* rank);
+void
+es3_zbuffer_zone_dropped(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone);
+void
+es3_zbuffer_zone_record_bake(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
 /** A world build (the drawn one or the stage) is about to be dropped or
  *  rewritten: forget the depth materials of every pose it holds. */
 void
@@ -1902,6 +1978,62 @@ es3_world_prefill(
     struct TRSPK_Renderer_ES3* renderer,
     uint64_t render_start_us,
     ES3WorldRecordBake bake);
+
+/*
+ * THE ZONED WORLD (core/trspk_zone.h), the WebGL2 core's (the GLES3 lane
+ * still takes the world build above). The composing renderer names its
+ * record bake -- its vertex, at the record's zone-local position, into the
+ * scratch it is handed -- and what it forgets when a zone goes, once, at its
+ * Init; dispatches ZONE_BEGIN / _END / _DROP / WORLD_PRESENT to
+ * es3_zone_command and a zoned add to es3_zone_add; and places a static draw
+ * with es3_zone_place before its other paths. The bake, the upload into the
+ * zone's buffer, the hold and the present are the shared module's.
+ */
+typedef void (*ES3ZoneRecordBake)(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
+typedef void (*ES3ZoneDropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
+
+void
+es3_zone_set_bake(
+    struct TRSPK_Renderer_ES3* renderer,
+    ES3ZoneRecordBake bake,
+    ES3ZoneDropped dropped);
+void
+es3_zone_command(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct ToriRS_RenderCommand* command);
+void
+es3_zone_add(
+    struct TRSPK_Renderer_ES3* renderer,
+    const struct ToriRS_RenderCommand_Batch* command,
+    bool animated);
+/** A static draw of (element, track, pose) from a presented zone: true with
+ *  the zone's binding, the record's first vertex in the zone's buffer and its
+ *  vertex count; false when no zone holds it (the other paths). Asked after
+ *  trspk_bake_hold, which held it if its zone is not up. */
+bool
+es3_zone_place(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_binding,
+    uint32_t* out_vertex_base,
+    uint32_t* out_vertex_count);
+/** The os1 record bake into a zone (the painter's; the depth path wraps it). */
+void
+es3_zone_record_bake_os1(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
 
 /** ANIM_LOAD accepted by es3_animation_load_check: the track is announced,
  *  not baked (each pose is baked by a track-pose bake on first draw). */

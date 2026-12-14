@@ -997,6 +997,39 @@ es3_os241_world_record_bake(
     }
 }
 
+/*
+ * A zone's record (core/trspk_zone.h): baked in this vertex at its zone-local
+ * position into the zone's scratch, its projector run (if any) appended after
+ * it there, classified into the build table. The run is the zone's: read
+ * through the zone's projector binding, at its slot / 2 (a projector vertex
+ * is two common slots, from the buffer's start). A zone is baked whole and
+ * once, so no run is taken again (a GPU loss bakes the zone afresh).
+ */
+static void
+es3_os241_zone_record_bake(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking;
+    uint32_t run_slot;
+    uint16_t* rank;
+    uint32_t projector_faces;
+    assert(renderer);
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    projector_faces = es3_os241_bake_record(renderer, vbo, triangles, vertex_base, baking->model, &baking->position,
+        UINT32_MAX, 0u, &run_slot, &rank);
+    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    es3_zbuffer_zone_pose_projector(renderer, baking->element_id, baking->anim_index, baking->pose_id,
+        projector_faces,
+        projector_faces ? ES3_ZONE_PROJECTOR_BINDING + zone : 0u,
+        projector_faces ? run_slot / TRSPK_ES3_OS241_PROJECTOR_SLOTS : 0u,
+        rank);
+}
+
 /* An announced track's pose for this draw (es3_track_pose_model), baked into
  * the static arena under the track's id. *out_baked is freed by the caller. */
 static bool
@@ -1277,6 +1310,7 @@ TRSPK_Renderer_ES3_Os241TfaInit(
         return false;
     es3_os241_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os241tfa);
+    es3_zone_set_bake(renderer, es3_os241_zone_record_bake, es3_zbuffer_zone_dropped);
     if( !es3_init_gl(renderer, window, scene, 24, "Post-TFA OSRS", ES3_WORLD_COPY_RELEASED) )
     {
         es3_os241tfa_destroy(renderer);
