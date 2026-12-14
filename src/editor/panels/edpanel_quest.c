@@ -159,6 +159,11 @@ quest_catalog_on(struct EditorUi* ui)
     return ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG);
 }
 
+/** Set by the catalog callbacks while a board read found an answer still on
+ *  its way: that read is not the board, and the Open that asked runs again
+ *  when the answer is in. */
+static int g_quest_read_busy;
+
 static int
 quest_catalog_record(
     void* user,
@@ -174,9 +179,13 @@ quest_catalog_record(
     int source = -1;
 
     (void)summary_size;
+    enum EditorHost_Status status;
+
     /* Still on its way: missing for now, and the Open that asked reads the
      * board again when it is in (edp_ensure_record). */
-    if( edp_ensure_record(ui, kind, -1, name, &record) != EDITOR_HOST_OK )
+    status = edp_ensure_record(ui, kind, -1, name, &record);
+    g_quest_read_busy |= status == EDITOR_HOST_BUSY;
+    if( status != EDITOR_HOST_OK )
         return 0;
     out_where[0] = '\0';
     out_summary[0] = '\0';
@@ -219,6 +228,7 @@ quest_catalog_triggers(
         /* Still on its way (not waited for): the rows so far; an action
          * that read the board runs again once it is in. */
         status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page);
+        g_quest_read_busy |= status == EDITOR_HOST_BUSY;
         if( status != EDITOR_HOST_OK )
             return count;
         for( int i = 0; i < page.row_count && count < max; i++ )
@@ -504,6 +514,7 @@ quest_open(
         /* The world being edited first: its quests are in its own folder. */
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         int const rooted = Editor_HostServerRoot(self->content_root, root, sizeof(root));
+        g_quest_read_busy = 0;
         (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, rooted ? root : NULL, id, &catalog);
     }
     self->open = 1;
@@ -513,7 +524,15 @@ quest_open(
     quest_title(ui, self);
     quest_fill_parts(ui, self);
     quest_fill_ledger(ui, self);
-    if( !self->board.queue_found )
+    if( g_quest_read_busy )
+    {
+        /* Said once, by the read that has every answer (the Open runs again
+         * then): on the label only meanwhile, not the status line. */
+        char text[EDITOR_UI_CONSOLE_LINE_MAX];
+        snprintf(text, sizeof(text), "Quest %s: reading (the editor server is answering)", id);
+        ToriRSChrome_SetText(ui->chrome, self->label_status, text);
+    }
+    else if( !self->board.queue_found )
         quest_say(ui, self, "Quest %s has no test/quests/QUEUE.tsv row", id);
     else
         quest_say(ui, self, "Quest %s: %d parts, the test %s", id, self->board.row_count,
