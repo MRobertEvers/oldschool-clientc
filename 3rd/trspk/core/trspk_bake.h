@@ -66,7 +66,7 @@
  *   caps.stage_prebake they are baked and uploaded as they come; once the
  *   scene has sent them all and every one is up, the module says "prepared"
  *   (ToriDraw_SceneStageMarkPrepared), which the job's swap waits for. Without
- *   it (TORIRS_LOW_MEMORY, WebGL1, GLES2) nothing of the stage is baked before
+ *   it (TORIRS_LOW_MEMORY on the web lanes) nothing of the stage is baked before
  *   its present: "prepared" is said as soon as every zone has arrived, so the
  *   swap does not wait for a bake that is never coming, and the window is
  *   baked after its present on the replace path. Whether a stage fits at all
@@ -101,7 +101,7 @@ struct ToriDraw_Scene;
 struct TRSPK_BakeCaps
 {
     /* A pending window's zones are baked and uploaded before its present
-     * (false: TORIRS_LOW_MEMORY, WebGL1, GLES2 -- baked after it). */
+     * (false: TORIRS_LOW_MEMORY on WebGL2 / WebGL1 -- baked after it). */
     bool stage_prebake;
     /* Bytes a vertex of a zone takes on the GPU: the zones' bytes, what a
      * stage's record costs (ToriDraw_SceneSetStageRecordBytes), the profile's

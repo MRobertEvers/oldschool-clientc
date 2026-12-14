@@ -80,18 +80,6 @@ es3dc_painter_execute(void* renderer, struct ToriRS_RenderCommand const* command
     TRSPK_Renderer_ES3_PainterExecute(renderer, command);
 }
 
-/* The lane asks every adapter for its prefetch. The ES3 core keeps no
- * per-element descriptor to warm ahead: a zone's record is found by
- * trspk_zone_find as its draw arrives. */
-static void
-es3dc_prefetch_ahead_ids(void* renderer, int id_plus1, int id_plus2, int id_plus3)
-{
-    (void)renderer;
-    (void)id_plus1;
-    (void)id_plus2;
-    (void)id_plus3;
-}
-
 static void
 es3dc_inputs(void* renderer_ptr, struct ToriPlatformAndroid_Renderer_DualCore_Inputs* out)
 {
@@ -140,7 +128,6 @@ static const struct ToriPlatformAndroid_Renderer_DualCore_Ops es3dc_painter_ops 
     .frame_end = es3dc_painter_frame_end,
     .frame_prefill = es3dc_painter_frame_prefill,
     .execute = es3dc_painter_execute,
-    .prefetch_ahead_ids = es3dc_prefetch_ahead_ids,
     .inputs = es3dc_inputs,
     .install_source = es3dc_install_source,
     .set_poses_prepared = es3dc_set_poses_prepared,

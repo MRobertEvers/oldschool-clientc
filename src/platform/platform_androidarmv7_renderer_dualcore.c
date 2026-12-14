@@ -948,18 +948,6 @@ dualcore_next_command(struct ToriPlatformAndroid_Renderer_DualCore* lane, struct
     return &lane->local;
 }
 
-/* The element id of the DRAW_MODEL `ahead` entries past the dispatch cursor,
- * or -1: the input the renderer's prefetch pipeline wants. */
-static int
-dualcore_ahead_element_id(const struct ToriPlatformAndroid_Renderer_DualCore* lane, uint32_t ahead)
-{
-    const struct ToriRS_RenderCommand* command;
-    if( lane->dispatched + ahead >= lane->arena.feed_count )
-        return -1;
-    command = &lane->arena.feed[lane->dispatched + ahead];
-    return command->kind == TORIRSRC_DRAW_MODEL ? command->u.model.element_id : -1;
-}
-
 static void
 dualcore_render_frame_commands(struct ToriPlatformAndroid_Renderer_DualCore* lane, struct ToriRS_Frame* frame)
 {
@@ -967,15 +955,7 @@ dualcore_render_frame_commands(struct ToriPlatformAndroid_Renderer_DualCore* lan
     const struct ToriRS_RenderCommand* command;
 
     while( (command = dualcore_next_command(lane, frame)) != NULL )
-    {
-        /* The cursor has moved past `command`: entry 0 is the one after it. */
-        ops->prefetch_ahead_ids(
-            lane->renderer,
-            dualcore_ahead_element_id(lane, 0u),
-            dualcore_ahead_element_id(lane, 1u),
-            dualcore_ahead_element_id(lane, 2u));
         ops->execute(lane->renderer, command);
-    }
     GLES2DualCoreStageArena_FeedClose(&lane->arena);
 }
 
@@ -1313,7 +1293,6 @@ ToriPlatformAndroid_Renderer_DualCore_New(
     assert(ops->frame_end);
     assert(ops->frame_prefill);
     assert(ops->execute);
-    assert(ops->prefetch_ahead_ids);
     assert(ops->inputs);
     assert(ops->install_source);
     assert(ops->set_poses_prepared);
