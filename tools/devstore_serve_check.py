@@ -155,7 +155,10 @@ def delta_groups(session, generation):
         text = read(path)
     except OSError:
         return -1
-    return sum(1 for line in text.splitlines() if line.startswith("client-group ") or line.startswith("server-group "))
+    groups = [line.rsplit(" ", 1)[0] for line in text.splitlines()
+              if line.startswith("client-group ") or line.startswith("server-group ")]
+    # A delta names each group once.
+    return len(groups) if len(groups) == len(set(groups)) else -2
 
 
 def verify(a, session, log):
@@ -237,6 +240,8 @@ def main():
     answer = s.ask([NPC])
     check(answer.get("outcome") == "built" and s.current() == built_before_kill + 1,
           "a service started after a kill builds on the generation the killed one published")
+    groups = delta_groups(session, s.current())
+    check(0 < groups <= 16, "its generation lists %d group(s): the edit's, though it read everything" % groups)
     text = read(log)
     check("the first build reads everything" in text,
           "the new service did not follow the older state: it read everything")
