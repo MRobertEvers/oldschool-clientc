@@ -399,9 +399,8 @@ enc_stroke_abandon(
 {
     if( was_open )
         return 0;
-    Editor_Settle(ui->editor);
-    if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-        (void)Editor_Undo(ui->editor);
+    /* Taken back once the stroke's answers are in: nothing waits here. */
+    Editor_AbandonStroke(ui->editor, applied_before);
     return 1;
 }
 
@@ -1143,6 +1142,13 @@ enc_add_spawns(
     int ok = 1;
     int is_new = 0;
 
+    /* Planned against the mirror once the edits still on their way have
+     * landed: until then the action runs again when they have. */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", verb);
+        return 0;
+    }
     if( !enc_refresh(ui, self) && self->file_doc )
     {
         Editor_UiStatus(ui, "%s refused: %s line %d does not parse; fix it by hand first", verb,
@@ -1179,7 +1185,6 @@ enc_add_spawns(
         ToriMem_Free(ToriMem_Editor(), set);
         return 0;
     }
-    Editor_Settle(ui->editor);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     was_open = enc_stroke_begin(ui, verb);
     if( extra_count > 0 && edp_apply(ui, extra, extra_count, verb) != extra_count )
@@ -1437,6 +1442,11 @@ enc_apply_fields(
         Editor_UiStatus(ui, "Apply fields refused: select an npc spawn row first");
         return;
     }
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Apply fields: waiting for the edits still on their way; it runs when they land");
+        return;
+    }
     r = enc_record(ui, self, self->npc);
     if( !r )
         return;
@@ -1466,7 +1476,6 @@ enc_apply_fields(
     }
     /* ONE undo step, each field planned against the edit before it (two
      * inserts into one block, a removal's line). */
-    Editor_Settle(ui->editor);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     was_open = enc_stroke_begin(ui, "encounter fields");
     for( int f = 0; f <= ENC_SET_FIELDS && ok; f++ )
@@ -1540,6 +1549,11 @@ enc_apply_stats(
     char vislevel_after[16] = "";
     int vislevel_written = 0;
 
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Apply stats: waiting for the edits still on their way; it runs when they land");
+        return;
+    }
     if( !self->npc[0] || !Editor_NpcStatsNameValid(self->npc) )
     {
         Editor_UiStatus(ui, "Apply stats refused: select an npc spawn row first");
@@ -1618,7 +1632,6 @@ enc_apply_stats(
     if( ok )
     {
         /* The record and the ledger in ONE undo step. */
-        Editor_Settle(ui->editor);
         applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
         was_open = enc_stroke_begin(ui, "encounter stats");
         for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )

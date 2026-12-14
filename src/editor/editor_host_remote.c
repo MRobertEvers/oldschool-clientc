@@ -1456,10 +1456,11 @@ wait_allowed(
                 Editor_HostMapEdRequestName(request));
         }
         /* TORIRS_MAPED_WAIT_STRICT=1 stops a debug build at the caller that
-         * did it. Not by default yet: a few rarely used actions (the
-         * encounter, scene and shop builders' Settle, Copy square with its
-         * spawns, the instance helper, the Palette's New floor) still wait,
-         * and a debug window must not die in them. */
+         * did it. Not by default yet: a few rarely used actions (Copy
+         * square with its spawns, the instance helper's creates, the
+         * Palette's New floor, a builder regeneration that reads a document
+         * not yet open) still wait, and a debug window must not die in
+         * them. */
         {
             const char* strict = getenv("TORIRS_MAPED_WAIT_STRICT");
             if( strict && strict[0] == '1' )

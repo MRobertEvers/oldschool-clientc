@@ -1056,8 +1056,14 @@ Editor_Shop_Save(struct EditorUi* ui)
     submit.current = shop_submit_current;
     text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
     assert(text);
-    /* Both files in ONE stroke: one History row, one undo. */
-    Editor_Settle(ui->editor);
+    /* Both files in ONE stroke: one History row, one undo. Planned against
+     * the mirror once the edits still on their way have landed (Save runs
+     * again then; nothing waits). */
+    if( !edp_ensure_settled(ui) )
+    {
+        ToriMem_Free(ToriMem_Editor(), text);
+        return 0;
+    }
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     submit.stroke(ui, 1);
     length = Editor_ShopEmitRs2(&self->shop, EDITOR_SHOP_MARK, text, SHOP_TEXT_MAX);
@@ -1076,9 +1082,7 @@ Editor_Shop_Save(struct EditorUi* ui)
         /* Half a splice plan is not a shop (Save all would write it, and
          * Open cannot read it back as the pair): the step goes back whole,
          * as the instance helper's does. */
-        Editor_Settle(ui->editor);
-        if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        Editor_AbandonStroke(ui->editor, applied_before);
         shop_say(ui, self, "Save refused: another window changed %s first; nothing was applied; Open it again",
             self->shop.key);
         return 0;

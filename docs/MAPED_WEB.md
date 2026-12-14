@@ -241,10 +241,13 @@ per user, quotas and sandboxing of the session stacks.
 
 ## Not there yet
 
-- A few rarely used native actions still wait for their server (the
-  encounter, scene and shop builders' Settle, Copy square with its spawns,
-  the instance helper, the Palette's New floor); on the web they are refused
-  with a `web-sync-wait` line instead.
+- A few rarely used native actions still wait for their server (Copy square
+  with its spawns, the instance helper's creates, the Palette's New floor, a
+  builder regeneration that reads a document not yet open); on the web they
+  are refused with a `web-sync-wait` line instead. The builders no longer
+  Settle: an action that finds edits on their way runs again when they are
+  answered (edp_ensure_settled), and a refused stroke is taken back once its
+  answers are in (Editor_AbandonStroke).
 - Play tabs log in by name on the `--dev` server (no password check); the
   design's one-time tickets are not built.
 - One content tree and one token per service; no per-user checkouts.

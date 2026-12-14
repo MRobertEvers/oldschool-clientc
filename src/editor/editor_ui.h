@@ -1048,7 +1048,8 @@ struct EditorUi
         int deferred_kind;
         char deferred_key[96];
         /** Or the catalog answer it waits for (edp_ask_record /
-         *  edp_ask_query): deferred_ask 1 a record, 2 a query page, 0 none. */
+         *  edp_ask_query): deferred_ask 1 a record, 2 a query page, 3 this window's edits
+         *  answered (edp_ensure_settled), 0 none. */
         int deferred_ask;
         uint32_t deferred_ask_kind;
         int32_t deferred_ask_id;
@@ -1059,6 +1060,10 @@ struct EditorUi
         /** Runs a hotkey action again (set by Editor_HotkeyRun: this file's
          *  readers link without the hotkeys module). */
         int (*action_runner)(struct EditorUi* ui, int action);
+        /** The runner of the action that is waiting (action_runner when it
+         *  was remembered): an App-bound hotkey action (app_editor_hotkeys.c)
+         *  runs again through its own runner, not the editor's. */
+        int (*deferred_runner)(struct EditorUi* ui, int action);
     } edits_wait;
     /** The revconfig the server serves, for every module (Editor_UiTick
      *  files it from FACT_WORLD). */

@@ -306,6 +306,8 @@ agent_link_busy(struct AgentCtx* ctx)
     }
     if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_ask )
         return "an action waits for its document or record";
+    if( Editor_History_JumpActive(eui) )
+        return "a History jump is taking its steps";
     /* A Save all's answer lands in the next tick (edp_save_all_tick), and an
      * action whose answer came in runs on the next frame, as a click does. */
     if( eui->save.running )

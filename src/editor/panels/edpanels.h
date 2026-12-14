@@ -882,11 +882,17 @@ void
 Editor_History_Register(struct EditorUi* ui);
 
 /** Undo / redo until `target_groups` of the history's groups are applied
- *  (0 = everything this window saw undone). Returns the steps taken. */
+ *  (0 = everything this window saw undone). Returns the steps taken in the
+ *  call; against a server in its own process the rest are taken one per
+ *  answer by the panel's tick (Editor_History_JumpActive meanwhile). */
 int
 Editor_History_Jump(
     struct EditorUi* ui,
     int target_groups);
+
+/** 1 while a History jump still has steps to take (`wait until=settled`). */
+int
+Editor_History_JumpActive(const struct EditorUi* ui);
 
 /** The History panel's row `row` (0 newest): what a click asks for (applied
  *  groups) and its text; -1 / NULL past the end. For tests. */

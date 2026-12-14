@@ -1710,9 +1710,14 @@ Editor_Minimap_Describe(
     out->center_z = self->view.center_z;
     out->well_w = self->view.well_w;
     out->well_h = self->view.well_h;
-    EditorMinimap_WellToTile(&self->view, 0, 0, &out->visible_x0, &out->visible_z1);
-    EditorMinimap_WellToTile(&self->view, self->view.well_w - 1, self->view.well_h - 1, &out->visible_x1,
-        &out->visible_z0);
+    /* A view never laid out (the panel not shown yet: an agent's
+     * minimap_paint in a headless window) has no zoom and shows no tiles. */
+    if( self->view.zoom > 0 )
+    {
+        EditorMinimap_WellToTile(&self->view, 0, 0, &out->visible_x0, &out->visible_z1);
+        EditorMinimap_WellToTile(&self->view, self->view.well_w - 1, self->view.well_h - 1, &out->visible_x1,
+            &out->visible_z0);
+    }
     out->base_x = self->base_x;
     out->base_z = self->base_z;
     out->size = self->size;

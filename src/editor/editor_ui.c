@@ -5286,7 +5286,9 @@ Editor_UiGuarded(
     assert(guard);
     assert(guard->action != EDITOR_UI_GUARD_NONE);
 
-    if( !ui->editor || !Editor_DocHasUnsaved(&ui->editor->doc) )
+    /* An edit still on its way counts: the mirror marks it unsaved only when
+     * its echo is back (Editor_EditsInFlight). */
+    if( !ui->editor || (!Editor_DocHasUnsaved(&ui->editor->doc) && !Editor_EditsInFlight(ui->editor)) )
     {
         Editor_UiRunGuarded(ui, guard);
         return 1;

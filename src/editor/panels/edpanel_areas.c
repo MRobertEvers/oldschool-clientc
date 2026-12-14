@@ -961,6 +961,27 @@ Editor_Areas_Overlay(
     assert(out || max == 0);
     /* The Import chunk panel's rectangles first, whatever the areas show. */
     n = Editor_Import_Overlay(ui, out, max);
+    /* Then each square whose document is still on its way: the World shows
+     * the cache's square there meanwhile, and a subtle outline says that is
+     * not yet the text an edit would change. */
+    if( ui->editor )
+    {
+        int pending[16 * 2];
+        int const count = Editor_SquaresPendingList(ui->editor, pending, 16);
+        for( int i = 0; i < count && n < max; i++ )
+        {
+            struct Editor_AreaOverlay* o = &out[n++];
+            memset(o, 0, sizeof(*o));
+            o->x0 = pending[i * 2] * EDITOR_SQUARE_X;
+            o->z0 = pending[i * 2 + 1] * EDITOR_SQUARE_Z;
+            o->x1 = o->x0 + EDITOR_SQUARE_X - 1;
+            o->z1 = o->z0 + EDITOR_SQUARE_Z - 1;
+            o->level = -1;
+            o->rgb = 0x8090A0u;
+            o->first = 1;
+            snprintf(o->label, sizeof(o->label), "m%d_%d loading", pending[i * 2], pending[i * 2 + 1]);
+        }
+    }
     self = areas_self(ui);
     if( !self || !ToriRSChrome_Checked(ui->chrome, self->check_outlines) )
         return n;

@@ -201,6 +201,15 @@ edp_ensure_record(
     const char* name,
     struct EditorHost_CatalogRecord* out_record);
 
+/** 1 when every edit, Undo, save and create this window sent is answered, so
+ *  the mirror and the History read what the server holds: a builder that
+ *  plans splices against the mirror, or counts what its stroke applied, asks
+ *  this before its stroke. 0 while some are on their way: the action that
+ *  asked is remembered and RUNS again when they are answered (an agent verb
+ *  is asked again by the agent server); nothing waits. */
+int
+edp_ensure_settled(struct EditorUi* ui);
+
 /** 1 when the last edp_ensure_doc of `key` found it still on its way (not a
  *  failure: the action that asked runs again when it arrives). */
 int

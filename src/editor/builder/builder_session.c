@@ -88,6 +88,19 @@ session_current(
 }
 
 static int
+session_ensure(
+    void* user_data,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct EditorUi* ui = user_data;
+    int const loaded = edp_ensure_doc(ui, kind, key);
+    if( loaded )
+        return 1;
+    return edp_doc_on_its_way(ui, key) ? 0 : -1;
+}
+
+static int
 session_save(
     void* user_data,
     enum Editor_DocKind kind,
@@ -840,6 +853,7 @@ session_services(
     out->submit.stroke = session_stroke;
     out->submit.current = session_current;
     out->save = session_save;
+    out->ensure = session_ensure;
     out->record = session_record;
     out->triggers = session_triggers;
     out->state_set = session_state_set;

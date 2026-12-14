@@ -232,6 +232,16 @@ palette_parse_hex(
 
 struct PalettePanel
 {
+    /** A New underlay / overlay the server made, waiting for its record's
+     *  document (the world's own file, where a world's copy lives) before
+     *  its colour is set: palette_new_finish, from the tick. */
+    int pend_active;
+    int pend_kind;
+    int pend_id;
+    uint32_t pend_rgb;
+    uint32_t pend_minimap;
+    char pend_name[PALETTE_NAME_MAX];
+    char pend_key[EDITOR_DOC_KEY_MAX];
     int panel;
     int row_underlay;
     int graph_underlay;
@@ -1783,12 +1793,19 @@ palette_find_set(
 }
 
 static void
+palette_new_finish(
+    struct EditorUi* ui,
+    struct PalettePanel* self);
+
+static void
 palette_tick(
     struct EditorUi* ui,
     void* opaque)
 {
     struct PalettePanel* self = opaque;
 
+    /* A made floor waiting for its record's document. */
+    palette_new_finish(ui, self);
     /* Before the visibility test: the window that draws the world learns a
      * record the tree made whether or not its own Palette is up. */
     if( self->custom_tick-- <= 0 )
@@ -2304,6 +2321,124 @@ palette_pick_floor(
         palette_pick_underlay(ui, id, out_armed);
 }
 
+/** A New underlay / New overlay on its way (Editor_CopyRecordBegin's
+ *  bytes): what its answer finishes. */
+struct palette_new_ctx
+{
+    struct EditorUi* ui;
+    int kind;
+    uint32_t rgb;
+    uint32_t minimap;
+    char name[PALETTE_NAME_MAX];
+};
+
+/** The copy is answered and open in the mirror (or refused): its colour, the
+ *  pick and the status line, on that frame. Nothing waited for it. */
+static void
+palette_new_done(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct palette_new_ctx* made = ctx;
+    struct EditorUi* ui = made->ui;
+    struct PalettePanel* self = palette_self(ui);
+    int const kind = made->kind;
+    const char* const type = k_floor_types[kind];
+    const char* name = made->name;
+
+    (void)editor;
+    if( status != EDITOR_HOST_OK || id < 0 )
+    {
+        if( status == EDITOR_HOST_REFUSED )
+            Editor_UiStatus(ui, "New %s refused: the name %s is taken (a record, or an id's name in the tree)", type, name);
+        else if( status == EDITOR_HOST_UNSUPPORTED )
+            Editor_UiStatus(ui, "New %s refused: the editor server this window is on cannot make one (it is older)", type);
+        else
+            Editor_UiStatus(ui, "New %s failed (status %d); the Output console has the server's line", type, (int)status);
+        return;
+    }
+    if( !self )
+        return;
+    self->pend_active = 1;
+    self->pend_kind = kind;
+    self->pend_id = id;
+    self->pend_rgb = made->rgb;
+    self->pend_minimap = made->minimap;
+    snprintf(self->pend_name, sizeof(self->pend_name), "%s", name);
+    /* In a world the copy is the world's own file (configs/<world>/), pinned
+     * in the world's name table: those are the documents it made dirty, and
+     * the ones this window opens, so its colour lands in the record that is
+     * saved and the unsaved list counts both. (Opening "<type>:<name>"
+     * counted neither: Save all wrote two files the window called saved, and
+     * the colour, planned against the wrong document, was refused.) */
+    if( Editor_AllocActiveWorld() && Editor_AllocActiveWorldKind() == EDITOR_ALLOC_WORLD_OWN )
+    {
+        char names_key[EDITOR_DOC_KEY_MAX];
+        Editor_AllocRecordKey(type, name, Editor_AllocActiveWorld(), self->pend_key, sizeof(self->pend_key));
+        snprintf(names_key, sizeof(names_key), "configs:%s/%s.names", Editor_AllocActiveWorld(), type);
+        (void)Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, names_key);
+    }
+    else
+        snprintf(self->pend_key, sizeof(self->pend_key), "%s:%s", type, name);
+    palette_new_finish(ui, self);
+}
+
+/** The made record's colour, once its document is in (asked without
+ *  waiting; the tick asks again). */
+static void
+palette_new_finish(
+    struct EditorUi* ui,
+    struct PalettePanel* self)
+{
+    int const kind = self->pend_kind;
+    const char* const type = k_floor_types[kind];
+    const char* name = self->pend_name;
+    int const id = self->pend_id;
+    char value[16];
+    char armed[PALETTE_ARM_TEXT];
+    struct Editor_Cmd commands[3];
+    int count = 0;
+    int opened;
+
+    if( !self->pend_active || !ui->editor )
+        return;
+    opened = Editor_OpenDocAsync(ui->editor, EDITOR_DOC_CFG, self->pend_key);
+    if( opened == 0 )
+        return;
+    self->pend_active = 0;
+    if( opened < 0 )
+        Editor_UiLog(ui, "editor: %s %s was made but %s did not open; Recolour sets its colour", type, name,
+            self->pend_key);
+    else
+    {
+        /* The fields that make it this floor: the colour, and for an overlay
+         * no texture and no blend colour of the record it was copied from. */
+        snprintf(value, sizeof(value), "0x%06X", (unsigned)(self->pend_rgb & 0xffffff));
+        count += palette_field_command(ui, self->pend_key, "colour", value, &commands[count]);
+        if( kind )
+        {
+            char blend[16];
+            count += palette_field_command(ui, self->pend_key, "texture", "default", &commands[count]);
+            /* Its minimap colour (blendcolour=) is the colour too, unless the
+             * "minimap colour" field said another: "default" would let the
+             * copied record's own show on the minimap. */
+            snprintf(blend, sizeof(blend), "0x%06X", (unsigned)(self->pend_minimap & 0xffffff));
+            count += palette_field_command(ui, self->pend_key, "blendcolour", blend, &commands[count]);
+        }
+        if( count > 0 && edp_apply(ui, commands, count, kind ? "new overlay" : "new underlay") <= 0 )
+            Editor_UiLog(ui, "editor: %s %s was made but its colour was not set; Recolour sets it", type, name);
+    }
+    /* The window learns it now rather than at the next look. */
+    palette_custom_add(self, kind, id + 1, name);
+    palette_custom_follow(ui, self);
+    palette_pick_floor(ui, kind, id + 1, armed);
+    Editor_UiStatus(ui, "New %s %d %s #%06x: %s (unsaved; Save writes it)", type, id + 1, name,
+        (unsigned)(self->pend_rgb & 0xffffff), armed);
+    palette_rebuild(ui, self);
+}
+
 /** New underlay / New overlay of this colour. */
 static void
 palette_new_record(
@@ -2314,13 +2449,9 @@ palette_new_record(
     const char* const type = k_floor_types[kind];
     char name[PALETTE_NAME_MAX];
     char template_name[PALETTE_NAME_MAX];
-    char doc_key[EDITOR_DOC_KEY_MAX];
-    char value[16];
     char armed[PALETTE_ARM_TEXT];
-    struct Editor_Cmd commands[3];
+    struct palette_new_ctx made;
     enum EditorHost_Status status;
-    int count = 0;
-    int id = -1;
 
     if( !ui->editor )
     {
@@ -2356,46 +2487,26 @@ palette_new_record(
         Editor_UiStatus(ui, "New %s refused: configs/<rev>/all.%s.compack names no record to copy the fields of", type, type);
         return;
     }
-    status = Editor_CopyRecord(ui->editor, type, template_name, name, &id);
-    if( status != EDITOR_HOST_OK || id < 0 )
+    /* Asked without waiting: the copy's answer (and its document) finish it
+     * in palette_new_done, on a later frame. */
+    memset(&made, 0, sizeof(made));
+    made.ui = ui;
+    made.kind = kind;
+    made.rgb = self->pick_rgb;
+    made.minimap = self->pick_rgb & 0xffffff;
+    if( kind )
+        (void)palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &made.minimap);
+    snprintf(made.name, sizeof(made.name), "%s", name);
+    status = Editor_CopyRecordBegin(ui->editor, type, template_name, name, palette_new_done, &made, (int)sizeof(made));
+    if( status != EDITOR_HOST_OK )
     {
-        if( status == EDITOR_HOST_REFUSED )
-            Editor_UiStatus(ui, "New %s refused: the name %s is taken (a record, or an id's name in the tree)", type, name);
-        else if( status == EDITOR_HOST_UNSUPPORTED )
-            Editor_UiStatus(ui, "New %s refused: the editor server this window is on cannot make one (it is older)", type);
-        else
-            Editor_UiStatus(ui, "New %s failed (status %d); the Output console has the server's line", type, (int)status);
+        Editor_UiStatus(ui, "New %s refused: %s", type,
+            status == EDITOR_HOST_REFUSED ? "not a record name" : "the editor server is behind or gone");
         return;
     }
-    /* The fields that make it this floor: the colour, and for an overlay no
-     * texture and no blend colour of the record it was copied from. */
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
-    snprintf(value, sizeof(value), "0x%06X", (unsigned)(self->pick_rgb & 0xffffff));
-    count += palette_field_command(ui, doc_key, "colour", value, &commands[count]);
-    if( kind )
-    {
-        count += palette_field_command(ui, doc_key, "texture", "default", &commands[count]);
-        /* Its minimap colour (blendcolour=) is the colour too, unless the
-         * "minimap colour" field says another: "default" would let the
-         * copied record's own show on the minimap. */
-        {
-            uint32_t minimap = self->pick_rgb & 0xffffff;
-            char blend[16];
-            (void)palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &minimap);
-            snprintf(blend, sizeof(blend), "0x%06X", (unsigned)(minimap & 0xffffff));
-            count += palette_field_command(ui, doc_key, "blendcolour", blend, &commands[count]);
-        }
-    }
-    if( count > 0 && edp_apply(ui, commands, count, kind ? "new overlay" : "new underlay") <= 0 )
-        Editor_UiLog(ui, "editor: %s %s was made but its colour was not set; Recolour sets it", type, name);
-    /* The window learns it now rather than at the next look. */
-    palette_custom_add(self, kind, id + 1, name);
-    palette_custom_follow(ui, self);
-    palette_pick_floor(ui, kind, id + 1, armed);
     ToriRSChrome_SetText(ui->chrome, self->input_new_name, "");
-    Editor_UiStatus(ui, "New %s %d %s #%06x: %s (unsaved; Save writes it)", type, id + 1, name,
-        (unsigned)(self->pick_rgb & 0xffffff), armed);
-    palette_rebuild(ui, self);
+    if( ui->editor->after_count > 0 )
+        Editor_UiStatus(ui, "Making %s %s...", type, name);
 }
 
 /** Recolour: the picked record's colour becomes the picker's, when the

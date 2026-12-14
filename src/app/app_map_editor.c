@@ -1774,7 +1774,9 @@ app_map_editor_open_square_set(
         {
             char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
             snprintf(key, sizeof(key), "%s/m%d_%d", ref->storage, ref->map_x, ref->map_z);
-            if( !Editor_OpenDoc(app->map_editor->session, EDITOR_DOC_SQUARE, key) )
+            /* Answered above (loaded, or refused): this reads it, never
+             * asks again and waits. */
+            if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) <= 0 )
             {
                 TORIRS_ERR("editor: cannot open %s\n", key);
                 continue;
@@ -1977,7 +1979,8 @@ app_map_editor_open_pending_square(struct App* app)
     {
         char key[EDITOR_DOC_KEY_MAX];
         snprintf(key, sizeof(key), "%s/m%d_%d", panel->sq_open_storage, panel->sq_open_x, panel->sq_open_z);
-        if( !Editor_OpenDoc(app->map_editor->session, EDITOR_DOC_SQUARE, key) )
+        /* Answered above (loaded, or refused): read, never waited for. */
+        if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) <= 0 )
         {
             TORIRS_ERR("editor: cannot open %s\n", key);
             return;

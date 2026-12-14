@@ -606,6 +606,48 @@ app_hk_run(
     }
 }
 
+/** The window app_editor_hotkeys_frame last ran in: an App-bound action
+ *  that waited for its document or record runs again through it. */
+static struct App* g_hk_app;
+
+static void
+app_hk_run_action(
+    struct App* app,
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action);
+
+static int
+app_hk_rerun(
+    struct EditorUi* ui,
+    int action)
+{
+    if( !g_hk_app )
+        return 0;
+    app_hk_run_action(g_hk_app, ui, (enum Editor_HotkeyAction)action);
+    return 1;
+}
+
+/** app_hk_run as a running action (edpanel_common.h): what it asks of the
+ *  editor server that is still on its way makes it run again when that is
+ *  in, as Editor_HotkeyRun's actions do (an App-bound one asked outside any
+ *  action: the Catalog palette's Add pick lost its press). */
+static void
+app_hk_run_action(
+    struct App* app,
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    int const outer = ui->edits_wait.running_action_plus1;
+    int (*const outer_runner)(struct EditorUi*, int) = ui->edits_wait.action_runner;
+
+    g_hk_app = app;
+    ui->edits_wait.running_action_plus1 = (int)action + 1;
+    ui->edits_wait.action_runner = app_hk_rerun;
+    app_hk_run(app, ui, action);
+    ui->edits_wait.running_action_plus1 = outer;
+    ui->edits_wait.action_runner = outer_runner;
+}
+
 /* ---- editor_hotkeys.ini ------------------------------------------------------------ */
 
 static void
@@ -798,7 +840,7 @@ app_editor_hotkeys_frame(
         int const pending = Editor_CmdPalette_TakePendingAction(ui);
         if( pending >= 0 )
         {
-            app_hk_run(app, ui, (enum Editor_HotkeyAction)pending);
+            app_hk_run_action(app, ui, (enum Editor_HotkeyAction)pending);
             RedrawRequest_Raise(&app->redraw_request);
         }
     }
@@ -937,7 +979,7 @@ app_editor_hotkeys_frame(
             if( Editor_HotkeyRetiredNote(&ui->hotkeys, action, chord, note, (int)sizeof(note)) )
                 Editor_UiLog(ui, "%s", note);
         }
-        app_hk_run(app, ui, action);
+        app_hk_run_action(app, ui, action);
         ToriRS_InputClaimsTakeFrame(&app->input_claims);
         RedrawRequest_Raise(&app->redraw_request);
     }

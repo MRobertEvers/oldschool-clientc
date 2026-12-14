@@ -305,6 +305,14 @@ Editor_NpcDocSetRoute(
     record = Editor_NpcDocRecord(ui, doc);
     if( !record || !ui->editor )
         return -1;
+    /* Planned against the mirror once the edits still on their way have
+     * landed: until then the action runs again when they have (0: nothing
+     * applied, nothing refused). */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", what);
+        return 0;
+    }
     layer = Editor_CfgRecordWriteLayerFor(record, Editor_CfgRecordFindRow(record, "patrol1", "", 0));
     if( layer < 0 )
     {
@@ -334,7 +342,6 @@ Editor_NpcDocSetRoute(
     }
     Editor_NpcMoveDocKey(ledger_key, doc->name);
 
-    Editor_Settle(ui->editor);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     was_open = ui->tools.stroke_open;
     if( !was_open )
@@ -387,9 +394,8 @@ Editor_NpcDocSetRoute(
         Editor_StrokeEnd(ui->editor);
     if( !ok )
     {
-        Editor_Settle(ui->editor);
-        if( !was_open && Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        if( !was_open )
+            Editor_AbandonStroke(ui->editor, applied_before);
         Editor_UiStatus(ui, "%s refused: the authority did not take every edit; nothing was applied", what);
         return -1;
     }

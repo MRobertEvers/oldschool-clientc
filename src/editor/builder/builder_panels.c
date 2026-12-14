@@ -1808,6 +1808,23 @@ bp_open(
         }
     }
 
+    /* What Open reads, asked for together without waiting (`current` would
+     * wait for each): on its way, the subject that is open stays and Open
+     * runs again when they are in (1.5-2.8 s waits of the window were seen
+     * opening the NPC editor against a slow server, 2026-12-13). */
+    if( self->services.ensure )
+    {
+        char model_key[EDITOR_DOC_KEY_MAX];
+        char script_key[EDITOR_DOC_KEY_MAX];
+        int coming = 0;
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_MODEL, model_key, sizeof(model_key));
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
+        coming += self->services.ensure(self->services.user_data, EDITOR_DOC_TEXT, model_key) == 0;
+        coming += self->services.ensure(self->services.user_data, EDITOR_DOC_TEXT, script_key) == 0;
+        if( coming )
+            return 0;
+    }
+
     /* Another subject: the last one's Problems rows and name answers go. */
     if( self->problems_source[0] )
     {
