@@ -1392,6 +1392,24 @@ write_server(
         }
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
         RSCache_PackBuildEncodeHook(NULL, NULL);
+        /* An index the partial build did not write keeps its containers for
+         * the next build that does: the previous memo's entries carry over. */
+        if( ok && s->gen_partial && memo_in.previous && s->gathered_out[0] )
+        {
+            int encoded = memo_out.count;
+
+            if( !memo_out.slots )
+                server_memo_index(&memo_out);
+            for( int e = 0; e < memo_in.count; e++ )
+            {
+                const struct server_memo_entry* in = &memo_in.entries[e];
+
+                if( !server_memo_find(&memo_out, in->hash, in->size, in->crc, in->compression) )
+                    server_memo_add(&memo_out, in);
+            }
+            printf("torirspack: %d server container(s) kept for the indexes not written\n",
+                   memo_out.count - encoded);
+        }
         build_phase("server: the cache built");
         if( ok && s->gathered_out[0] && !server_memo_write(s->gathered_out, &memo_out) )
             fprintf(stderr, "torirspack: cannot keep the server's containers (the next build "
