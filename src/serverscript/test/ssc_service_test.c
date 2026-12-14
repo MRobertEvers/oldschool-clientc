@@ -833,6 +833,7 @@ main(int argc, char** argv)
     const char* tmp = getenv("TMPDIR");
     int rc;
 
+    setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
     if( argc >= 6 && strcmp(argv[1], "--bench") == 0 )
     {

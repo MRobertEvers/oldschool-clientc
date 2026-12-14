@@ -5679,6 +5679,11 @@ SSC_ResidentOpen(
         ToriMem_Free(ToriMem_Compiler(), service);
         return NULL;
     }
+    /* The folder's lock is held only while the folder is read or written (the
+     * open, a save): a command-line sscompile on the same folder waits for
+     * those, not for the service's lifetime. */
+    lock_release(&build->lock);
+    build->locked = 0;
     /* Kept from here: the build as the command line would leave it, less what
      * only the command line reads again. */
     options->full = 0;
@@ -5881,8 +5886,8 @@ SSC_ServiceScriptsPackText(
     return plain_copy(&text, out_length);
 }
 
-int
-SSC_ServiceSave(
+static int
+service_save_locked(
     struct SSC_Service* service,
     uint32_t flags,
     char* why,
@@ -5946,6 +5951,28 @@ SSC_ServiceSave(
         touch_outputs(out);
     }
     return 1;
+}
+
+int
+SSC_ServiceSave(
+    struct SSC_Service* service,
+    uint32_t flags,
+    char* why,
+    size_t why_size)
+{
+    struct BuildLock lock;
+    int ok;
+
+    assert(service);
+    assert(why);
+    if( !make_directory(service->build.options->out) || !lock_take(&lock, service->build.options->out) )
+    {
+        snprintf(why, why_size, "cannot lock %s/.pack.lock", service->build.options->out);
+        return 0;
+    }
+    ok = service_save_locked(service, flags, why, why_size);
+    lock_release(&lock);
+    return ok;
 }
 
 void
