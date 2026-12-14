@@ -28,7 +28,7 @@ usage(void)
         "cachepack — unpack an OldSchool cache into editable source, and pack it back.\n"
         "\n"
         "  cachepack unpack REV CACHE [PREVIOUS_CACHE [--previous-rev NAME]] --src DIR\n"
-        "                   [--types a,b] [--organized PACKSOURCES]...\n"
+        "                   [--types a,b] [--organized PACKSOURCES]... [--redump]\n"
         "                   (the _unpack raw dump: server/scripts/REV/_unpack/, docs/UNPACK.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--compare DIR] [--compare-rev NAME]\n"
@@ -517,6 +517,7 @@ unpack_dump_command(
     const char* organized[64];
     int organized_count = 0;
     int warn_limit = 20;
+    int redump = 0;
     char meta_rev[128] = "";
     int at = 3;
     int rc = 1;
@@ -529,6 +530,11 @@ unpack_dump_command(
     {
         const char* arg = argv[at];
 
+        if( strcmp(arg, "--redump") == 0 )
+        {
+            redump = 1;
+            continue;
+        }
         if( at + 1 >= argc )
         {
             fprintf(stderr, "cachepack: unpack: %s needs a value\n", arg);
@@ -560,7 +566,8 @@ unpack_dump_command(
     if( !cache_dir || !src_dir )
     {
         fprintf(stderr, "usage: cachepack unpack <rev> <cache> [<previous cache> [--previous-rev "
-                        "<rev>]] --src <content root> [--types a,b] [--organized <packsources>]...\n");
+                        "<rev>]] --src <content root> [--types a,b] [--organized <packsources>]... "
+                        "[--redump]\n");
         return 1;
     }
     if( previous_rev && !previous_dir )
@@ -616,6 +623,8 @@ unpack_dump_command(
 
         memset(&opts, 0, sizeof(opts));
         opts.previous_rev = previous_dir ? previous_rev : NULL;
+        opts.previous_dir = previous_dir;
+        opts.redump = redump;
         opts.organized = organized;
         opts.organized_count = organized_count;
         rc = cp_unpack_dump_run(&ctx, &sel, &opts) ? 0 : 1;

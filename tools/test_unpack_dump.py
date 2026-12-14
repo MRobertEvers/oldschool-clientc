@@ -7,16 +7,20 @@ dump is held to its form and its three proofs:
   1. a full dump states exactly the keys the cache states, in the agreed form
      (blocks only, no `key=default`, LF, id order), and a second run writes the
      same bytes;
-  2. a cache unpacked against itself writes nothing: no new records, no
-     `.merge`, no `.removed`;
+  2. a cache whose records are all unchanged, unpacked against the previous
+     one, writes nothing: no new records, no `.merge`, no `.removed` (a cache
+     against ITSELF is refused outright: nothing could be learned from it);
   3. a cache with one record added and one changed, unpacked against the
      previous one, gives exactly that record in `all.npc`, exactly that change
      in `all.npc.merge` (new block, old block), and the new id's placeholder
      name in the revision's id table, which starts from the previous one's.
 
-Plus: a record the cache dropped is listed in `.removed` by its old name, and
+Plus: a record the cache dropped is listed in `.removed` by its old name;
 `--organized` leaves out what a packsources' files already state (deleting a
-dump that has nothing left).
+dump that has nothing left); and the three refusals, each before anything is
+written: (a) the previous cache is the same cache, (b) the folder's dump was
+made from something else (`.unpacked`; `--redump` overrides), (c) the
+revision's packsources homes records elsewhere and no `--organized` was given.
 
     python3 tools/test_unpack_dump.py --cachepack 3rd/rscache/tools/cachepack/cachepack
 """
@@ -81,8 +85,9 @@ def meta(rev, number):
             % (number, rev))
 
 
-def pack_cache(cp, work, rev, number, records, table, out):
-    """A cache holding `records` (name -> stated keys) at the ids of `table`."""
+def pack_cache(cp, work, rev, number, records, table, out, inv=False):
+    """A cache holding `records` (name -> stated keys) at the ids of `table`,
+    and with `inv`, one inv record too (another cache, the same npcs)."""
     tree = os.path.join(work, "tree_" + rev)
     shutil.rmtree(tree, ignore_errors=True)
     keys = keys_of(cp, rev)
@@ -90,7 +95,13 @@ def pack_cache(cp, work, rev, number, records, table, out):
     write(os.path.join(tree, "configs", rev, "all.npc"),
           "".join(block(keys, n, records[n]) for n in records))
     write(os.path.join(tree, "configs", rev, "all.npc.compack"), table)
-    run(cp, ["pack", "--src", tree, "--out", out, "--types", "npc"], "pack the %s test cache" % rev)
+    types = "npc"
+    if inv:
+        write(os.path.join(tree, "configs", rev, "all.inv"), "[pu_inv]\nsize=5\nparam=default\n\n")
+        write(os.path.join(tree, "configs", rev, "all.inv.compack"), "0=pu_inv\n")
+        types = "npc,inv"
+    run(cp, ["pack", "--src", tree, "--out", out, "--types", types],
+        "pack the %s test cache%s" % (rev, " (with an inv)" if inv else ""))
 
 
 def snapshot(root):
@@ -103,8 +114,21 @@ def snapshot(root):
 
 
 def unpack_files(root, rev):
+    """The dump files of a revision's _unpack (not its `.unpacked` marker)."""
     d = os.path.join(root, "server", "scripts", rev, "_unpack")
-    return sorted(os.listdir(d)) if os.path.isdir(d) else []
+    return sorted(n for n in os.listdir(d) if not n.startswith(".")) if os.path.isdir(d) else []
+
+
+def refused(cp, args, root, what):
+    """`args` must fail with one `refused:` sentence and change nothing under `root`."""
+    before = snapshot(root)
+    proc = subprocess.run([cp] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    out = proc.stdout.decode("latin-1")
+    lines = [l for l in out.splitlines() if "refused:" in l]
+    check(proc.returncode != 0 and len(lines) == 1, "refused: " + what)
+    if lines:
+        print("     " + lines[0])
+    check(snapshot(root) == before, "  ... and nothing was written or deleted")
 
 
 def main():
@@ -153,14 +177,23 @@ def main():
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump again")
         check(snapshot(root) == first, "unpacking twice writes identical files")
 
-        # ---- 2. a cache against itself: nothing new, no merge file
+        # ---- 2. unchanged records: nothing new, no merge file; itself: refused
+        same_cache = os.path.join(work, "cache_same")
+        pack_cache(cp, work, "osrs243", 243, {"pu_a": alpha, "pu_b": beta},
+                   "0=pu_a\n1=pu_b\n", same_cache, inv=True)
         self_root = os.path.join(work, "self")
         shutil.copytree(pristine, self_root)
-        out = run(cp, ["unpack", "osrs242", prev_cache, prev_cache, "--src", self_root],
-                  "osrs242 against itself")
-        check(unpack_files(self_root, "osrs242") == [],
-              "against itself: no all.npc, no .merge, no .removed")
-        check("0 new, 0 changed, 0 removed" in out, "against itself: the counts say nothing")
+        out = run(cp, ["unpack", "osrs243", same_cache, prev_cache, "--types", "npc",
+                       "--src", self_root], "osrs243 (the same npcs) against osrs242")
+        check(unpack_files(self_root, "osrs243") == [],
+              "unchanged records: no all.npc, no .merge, no .removed")
+        check("0 new, 0 changed, 0 removed" in out, "unchanged records: the counts say nothing")
+        refused(cp, ["unpack", "osrs242", prev_cache, prev_cache, "--src", self_root], self_root,
+                "(a) a cache against itself")
+        copy_cache = os.path.join(work, "cache_prev_copy")
+        shutil.copytree(prev_cache, copy_cache)
+        refused(cp, ["unpack", "osrs242", prev_cache, copy_cache, "--redump", "--src", self_root],
+                self_root, "(a) a cache against a copy of itself, even with --redump")
 
         # ---- 3. one added, one changed
         cmp_root = os.path.join(work, "cmp")
@@ -189,6 +222,11 @@ def main():
         before = snapshot(cmp_root)
         run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root], "the comparison again")
         check(snapshot(cmp_root) == before, "the comparison run twice writes identical files")
+        refused(cp, ["unpack", "osrs243", new_cache, "--src", cmp_root], cmp_root,
+                "(b) a full dump into a folder a comparison made")
+        refused(cp, ["unpack", "osrs243", new_cache, same_cache, "--previous-rev", "osrs243",
+                     "--src", cmp_root], cmp_root,
+                "(b) a comparison against another previous revision")
 
         # ---- removed: the previous cache had a record this one has not
         run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
@@ -202,6 +240,19 @@ def main():
         check(read(os.path.join(cmp_root, "configs", "osrs242", "all.npc.compack")) == table_242,
               "no name is written for an id the cache does not hold")
 
+        # ---- (b) a comparison into a full dump: by its marker, and with none
+        b_root = os.path.join(work, "b")
+        shutil.copytree(root, b_root)
+        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+                     "--src", b_root], b_root, "(b) a comparison over a full dump")
+        os.remove(os.path.join(b_root, "server", "scripts", "osrs242", "_unpack", ".unpacked"))
+        refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+                     "--src", b_root], b_root, "(b) a comparison over a dump with no .unpacked")
+        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+                 "--redump", "--src", b_root], "--redump replaces it on purpose")
+        check(unpack_files(b_root, "osrs242") == ["all.npc.merge", "all.npc.removed"],
+              "--redump: the folder holds the comparison alone")
+
         # ---- --organized: records a packsources' files state are left out
         org_root = os.path.join(work, "org")
         shutil.copytree(root, org_root)
@@ -210,6 +261,8 @@ def main():
         sources = os.path.join(org_root, "pack", "osrs242", "npc.packsources")
         write(sources, "// npc records\nserver/scripts/osrs242/_unpack/all.npc\n"
                        "server/scripts/osrs242/area/pu.npc\n")
+        refused(cp, ["unpack", "osrs242", prev_cache, "--src", org_root], org_root,
+                "(c) the revision homes records elsewhere and no --organized")
         run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
             "full dump with --organized")
         org_dump = os.path.join(org_root, "server", "scripts", "osrs242", "_unpack", "all.npc")

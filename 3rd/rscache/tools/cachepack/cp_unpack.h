@@ -18,7 +18,10 @@
  * the new block, the old block) and `all.<type>.removed` the `id=name` of the
  * records the cache dropped. A file with nothing in it is not written, and a
  * stale one from an earlier run is deleted, so a run always leaves exactly what
- * a first run would.
+ * a first run would. `_unpack/.unpacked` records what the dump was made from
+ * (tool state, not a record); a run that would compare a cache with itself,
+ * mix two dumps in one folder, or dump records a packsources already homes
+ * elsewhere is refused before anything is written (cp_unpack.c dump_allowed).
  *
  * Names come from the revision's id table (cp_config_member_index); an id the
  * table lacks takes the cache's gameval name, else `<type>_<id>`, and is added
@@ -33,6 +36,10 @@ struct CP_UnpackDumpOptions
     /** The previous revision's name (its profile, its id table), when
      *  ctx->compare is open; NULL for a full dump. */
     const char* previous_rev;
+    /** The previous cache's folder (ctx->compare's), with previous_rev. */
+    const char* previous_dir;
+    /** Replace a dump made from something else (refused otherwise). */
+    int redump;
     /** `pack/<rev>/<type>.packsources` files: a record whose `[name]` a file
      *  they list states (other than the dump itself) is left out of the dump. */
     const char* const* organized;

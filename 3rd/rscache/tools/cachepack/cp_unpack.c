@@ -925,6 +925,236 @@ dump_file_commit(struct DumpFile* f)
     return 1;
 }
 
+/*
+ * What a folder's dump was made from: `_unpack/.unpacked`, written by every
+ * run that succeeds. Tool state, not a record (no pack list names it and no
+ * build reads it), and nothing in it varies between two runs of the same
+ * command: the revision, the cache's dat2 identity, and the previous
+ * revision's name and identity (or `none` for a full dump).
+ */
+struct DumpOrigin
+{
+    char rev[64];
+    char cache[64];
+    char previous[160];
+};
+
+static int
+cache_identity(
+    const char* cache_dir,
+    char* out,
+    size_t out_size)
+{
+    char dat2[1300];
+    uint32_t crc = 0;
+    unsigned long long size = 0;
+
+    snprintf(dat2, sizeof(dat2), "%s/main_file_cache.dat2", cache_dir);
+    if( !file_digest(dat2, &crc, &size) )
+    {
+        fprintf(stderr, "cachepack: unpack: cannot read %s\n", dat2);
+        return 0;
+    }
+    snprintf(out, out_size, "%llu %08x", size, crc);
+    return 1;
+}
+
+static int
+origin_read(
+    const char* path,
+    struct DumpOrigin* out)
+{
+    FILE* in = fopen(path, "rb");
+    char line[512];
+
+    memset(out, 0, sizeof(*out));
+    if( !in )
+        return 0;
+    while( fgets(line, (int)sizeof(line), in) )
+    {
+        char* eq = strchr(line, '=');
+        char* value;
+
+        if( line[0] == '/' || !eq )
+            continue;
+        trim_line(line);
+        value = eq + 1;
+        while( *value == ' ' )
+            value++;
+        *eq = '\0';
+        trim_line(line);
+        if( strcmp(line, "rev") == 0 )
+            snprintf(out->rev, sizeof(out->rev), "%s", value);
+        else if( strcmp(line, "cache") == 0 )
+            snprintf(out->cache, sizeof(out->cache), "%s", value);
+        else if( strcmp(line, "previous") == 0 )
+            snprintf(out->previous, sizeof(out->previous), "%s", value);
+    }
+    fclose(in);
+    return 1;
+}
+
+static int
+origin_write(
+    const char* path,
+    const struct DumpOrigin* origin)
+{
+    struct DumpFile f;
+
+    memset(&f, 0, sizeof(f));
+    snprintf(f.path, sizeof(f.path), "%s", path);
+    fprintf(dump_file_out(&f),
+            "// What this folder's dump was made from (cachepack unpack, docs/UNPACK.md).\n"
+            "// Tool state, not a record: no pack list names it and no build reads it.\n"
+            "rev = %s\ncache = %s\nprevious = %s\n",
+            origin->rev, origin->cache, origin->previous);
+    return dump_file_commit(&f);
+}
+
+/** Does `dump_dir` hold any dump file (`all.<type>`, `.merge`, `.removed`)? */
+static int
+dump_dir_has_dump(const char* dump_dir)
+{
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        static const char* const suffix[] = { "", ".merge", ".removed" };
+
+        for( int s = 0; s < 3; s++ )
+        {
+            char path[1400];
+            struct stat st;
+
+            snprintf(path, sizeof(path), "%s/all.%s%s", dump_dir, cp_type(t)->name, suffix[s]);
+            if( stat(path, &st) == 0 )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+/**
+ * The runs that would lose or mix records, refused before anything is written
+ * or deleted, each with one sentence:
+ *
+ *  (a) a comparison against the same cache (same bytes, whatever the path):
+ *      nothing overrides it;
+ *  (b) a folder whose dump was made from something else (another cache, another
+ *      previous revision, a full dump where this is a comparison or the other
+ *      way round), or a comparison into a folder holding a dump with no record
+ *      of its origin: `--redump` replaces it on purpose;
+ *  (c) a revision whose `pack/<rev>/<type>.packsources` names files outside
+ *      `_unpack` (organized records) and no `--organized`: the dump would state
+ *      those records a second time.
+ */
+static int
+dump_allowed(
+    struct CP_Ctx* ctx,
+    const struct CP_Selection* sel,
+    const struct CP_UnpackDumpOptions* opts,
+    const char* dump_dir,
+    struct DumpOrigin* origin)
+{
+    char marker[1400];
+    struct DumpOrigin had;
+
+    memset(origin, 0, sizeof(*origin));
+    snprintf(origin->rev, sizeof(origin->rev), "%s", ctx->rev_name);
+    if( !cache_identity(ctx->cache_dir, origin->cache, sizeof(origin->cache)) )
+        return 0;
+    if( opts->previous_rev )
+    {
+        char previous[64];
+
+        assert(opts->previous_dir);
+        if( !cache_identity(opts->previous_dir, previous, sizeof(previous)) )
+            return 0;
+        if( strcmp(previous, origin->cache) == 0 )
+        {
+            fprintf(stderr,
+                    "cachepack: unpack: refused: %s is the same cache as %s (dat2 %s); a "
+                    "revision is compared against the revision it is introduced over, never "
+                    "itself\n",
+                    opts->previous_dir, ctx->cache_dir, origin->cache);
+            return 0;
+        }
+        snprintf(origin->previous, sizeof(origin->previous), "%s %s", opts->previous_rev,
+                 previous);
+    }
+    else
+        snprintf(origin->previous, sizeof(origin->previous), "none");
+
+    snprintf(marker, sizeof(marker), "%s/.unpacked", dump_dir);
+    if( !opts->redump )
+    {
+        if( origin_read(marker, &had) )
+        {
+            if( strcmp(had.rev, origin->rev) != 0 || strcmp(had.cache, origin->cache) != 0 ||
+                strcmp(had.previous, origin->previous) != 0 )
+            {
+                fprintf(stderr,
+                        "cachepack: unpack: refused: %s holds the dump of %s from cache %s "
+                        "against previous %s, and this run is %s from cache %s against "
+                        "previous %s; pass --redump to replace it\n",
+                        dump_dir, had.rev, had.cache, had.previous, origin->rev, origin->cache,
+                        origin->previous);
+                return 0;
+            }
+        }
+        else if( opts->previous_rev && dump_dir_has_dump(dump_dir) )
+        {
+            fprintf(stderr,
+                    "cachepack: unpack: refused: %s holds a dump with no record of what it was "
+                    "made from (no .unpacked), and a comparison would replace or delete it; "
+                    "pass --redump to replace it\n",
+                    dump_dir);
+            return 0;
+        }
+    }
+
+    if( opts->organized_count == 0 )
+    {
+        char pack_dir[1100];
+        char prefix[256];
+
+        cp_tree_dir(pack_dir, sizeof(pack_dir), ctx->srcdir, "pack");
+        snprintf(prefix, sizeof(prefix), "server/scripts/%s/_unpack/", ctx->rev_name);
+        for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        {
+            char path[1300];
+            char line[2048];
+            FILE* in;
+
+            if( !sel->all && !(sel->mask & (1u << t)) )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s.packsources", pack_dir, cp_type(t)->name);
+            in = fopen(path, "rb");
+            if( !in )
+                continue;
+            while( fgets(line, (int)sizeof(line), in) )
+            {
+                char* start = line;
+
+                trim_line(line);
+                while( *start == ' ' || *start == '\t' )
+                    start++;
+                if( !*start || start[0] == ';' || start[0] == '#' ||
+                    (start[0] == '/' && start[1] == '/') )
+                    continue;
+                if( strncmp(start, prefix, strlen(prefix)) == 0 )
+                    continue;
+                fprintf(stderr,
+                        "cachepack: unpack: refused: %s names records outside _unpack (%s); "
+                        "pass it as --organized so they are not dumped a second time\n",
+                        path, start);
+                fclose(in);
+                return 0;
+            }
+            fclose(in);
+        }
+    }
+    return 1;
+}
+
 static int
 dump_type(
     struct CP_Ctx* ctx,
@@ -1179,6 +1409,7 @@ cp_unpack_dump_run(
     int had_max[CP_TYPE_COUNT];
     int carried[CP_TYPE_COUNT];
     struct LC_Pack prev_tables[CP_TYPE_COUNT];
+    struct DumpOrigin origin;
     int ok = 1;
 
     assert(ctx);
@@ -1191,11 +1422,9 @@ cp_unpack_dump_run(
 
     snprintf(dump_dir, sizeof(dump_dir), "%s/server/scripts/%s/_unpack", ctx->srcdir,
              ctx->rev_name);
-    if( ensure_dir_p(dump_dir) != 0 )
-    {
-        fprintf(stderr, "cachepack: cannot create %s\n", dump_dir);
+    /* Everything that can refuse, before anything is written or deleted. */
+    if( !dump_allowed(ctx, sel, opts, dump_dir, &origin) )
         return 0;
-    }
     for( int i = 0; i < opts->organized_count; i++ )
     {
         if( !organized_load(ctx, &organized, opts->organized[i]) )
@@ -1206,6 +1435,12 @@ cp_unpack_dump_run(
     }
     if( organized.count )
         qsort(organized.names, (size_t)organized.count, sizeof(*organized.names), organized_cmp);
+    if( ensure_dir_p(dump_dir) != 0 )
+    {
+        fprintf(stderr, "cachepack: cannot create %s\n", dump_dir);
+        organized_free(&organized);
+        return 0;
+    }
 
     /*
      * The previous revision's tables: the names of what the new cache removed,
@@ -1325,6 +1560,13 @@ cp_unpack_dump_run(
         lc_pack_free(&prev_tables[t]);
     }
 
+    if( ok )
+    {
+        char marker[1400];
+
+        snprintf(marker, sizeof(marker), "%s/.unpacked", dump_dir);
+        ok = origin_write(marker, &origin);
+    }
     printf("%s. %d short decodes, %d unresolved names.\n", ok ? "Done" : "FAILED",
            ctx->warn_short_decode, ctx->warn_unresolved_name);
     return ok;
