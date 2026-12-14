@@ -142,6 +142,16 @@ build_service_spawn(
     int fds[2];
     pid_t pid;
 
+    /* Made here, before the child runs, so this server's readers open them
+     * at once (the child's open truncates the same files). */
+    {
+        FILE* made = fopen(out_path, "wb");
+        if( made )
+            fclose(made);
+        made = fopen(log_path, "wb");
+        if( made )
+            fclose(made);
+    }
     if( pipe(fds) != 0 )
         return 0;
     pid = fork();
@@ -509,6 +519,10 @@ build_service_poll(
     struct build_service_progress progress;
 
     (void)build_service_flush(service);
+    if( !service->log )
+        service->log = fopen(service->log_path, "rb");
+    if( !service->answers )
+        service->answers = fopen(service->out_path, "rb");
     progress.sink = sink;
     (void)build_service_read_lines(service->log, service->partial, sizeof(service->partial),
         &service->partial_length, build_service_progress_line, &progress);
