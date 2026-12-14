@@ -63,3 +63,18 @@ test-devstore-serve-run: torirspack sscompile
 		--tree $(DEVSTORE_SERVE_TREE) --cache-base $(TORIRSSERVER_CACHE_BASE) --world torirs \
 		--scratch $(DEVSTORE_SERVE_DIR)/scratch \
 		--python $(if $(filter Windows_NT,$(OS)),python,python3)
+
+# A generator under a service whose stdin is a pipe with a read pending, as
+# the editor server's is (devstore_serve_check.py --only pipe): a first build,
+# then a square's first copy (the world map's python runs), each with a time
+# limit. On Windows a child sharing that pipe waited for the editor's next
+# byte. Its own private copy of the tree (--sync-from: no rsync needed).
+DEVSTORE_PIPE_DIR = $(abspath $(OBJ_DIR))/tmp/devstore_pipe
+.PHONY: test-devstore-serve-pipe
+test-devstore-serve-pipe: torirspack sscompile
+	@$(MAKE) --no-print-directory maped-world-tools-stamp
+	$(if $(filter Windows_NT,$(OS)),python,python3) $(REPO_ROOT)/tools/devstore_serve_check.py --only pipe \
+		--torirspack $(abspath $(TORIRSPACK_BIN)) --sscompile $(abspath $(SSC_BIN)) --repo $(REPO_ROOT) \
+		--tree $(DEVSTORE_PIPE_DIR)/tree --sync-from $(TORIRSSERVER_CONTENT_DIR) --cache-base $(TORIRSSERVER_CACHE_BASE) \
+		--world torirs --scratch $(DEVSTORE_PIPE_DIR)/scratch \
+		--python $(if $(filter Windows_NT,$(OS)),python,python3)

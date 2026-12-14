@@ -83,6 +83,14 @@ cp_records_start_held(void);
 int
 cp_records_write_held(const char* path);
 
+/** The block names a record file had in the kept index (the last build's
+ *  read of it), hashed order-free as torirspack_submit.c's blocks.tsv: 1, or
+ *  0 when the index holds no such file. */
+int
+cp_records_held_names_hash(
+    const char* path,
+    uint64_t* out);
+
 /** The caller found `previous` (this half's unit in the previous build) the
  *  same but for the type's own files, names and walk: the half that packs
  *  `type` next may pack the plan's records alone. NULL: it may not. */

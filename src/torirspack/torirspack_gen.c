@@ -229,28 +229,51 @@ gen_mkdir(const char* path)
 #endif
 }
 
-/* Remove a folder the service made (plain files and folders). */
+/* Remove a folder the service made (plain files and folders). No child
+ * process: one would share serve's stdin pipe (torirspack_submit.c's
+ * submit_run says why that hangs on Windows). A link or junction inside is
+ * removed, never followed. */
 static void
 gen_remove_tree(const char* path)
 {
 #ifdef _WIN32
-    char command[GEN_PATH + 64];
-    char native[GEN_PATH];
+    char pattern[GEN_PATH];
+    WIN32_FIND_DATAA found;
+    HANDLE find;
 
     if( !gen_is_dir(path) )
         return;
-    snprintf(native, sizeof(native), "%s", path);
-    for( char* p = native; *p; p++ )
-        if( *p == '/' )
-            *p = '\\';
-    snprintf(command, sizeof(command), "cmd /c rd /s /q \"%s\"", native);
-    system(command);
+    snprintf(pattern, sizeof(pattern), "%s/*", path);
+    find = FindFirstFileA(pattern, &found);
+    if( find != INVALID_HANDLE_VALUE )
+    {
+        do
+        {
+            char child[GEN_PATH];
+
+            if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+                continue;
+            snprintf(child, sizeof(child), "%s/%s", path, found.cFileName);
+            if( found.dwFileAttributes & FILE_ATTRIBUTE_READONLY )
+                SetFileAttributesA(child, found.dwFileAttributes & ~FILE_ATTRIBUTE_READONLY);
+            if( (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                !(found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) )
+                gen_remove_tree(child);
+            else if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+                RemoveDirectoryA(child);
+            else
+                DeleteFileA(child);
+        } while( FindNextFileA(find, &found) );
+        FindClose(find);
+    }
+    if( !RemoveDirectoryA(path) )
+        fprintf(stderr, "torirspack: %s was not removed\n", path);
 #else
     char command[GEN_PATH + 32];
 
     if( !gen_is_dir(path) )
         return;
-    snprintf(command, sizeof(command), "rm -rf '%s'", path);
+    snprintf(command, sizeof(command), "rm -rf '%s' </dev/null 1>&2", path);
     if( system(command) != 0 )
         fprintf(stderr, "torirspack: %s was not removed\n", path);
 #endif

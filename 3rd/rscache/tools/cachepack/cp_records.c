@@ -669,6 +669,43 @@ type_read(
 static int g_held;
 
 int
+cp_records_held_names_hash(
+    const char* path,
+    uint64_t* out)
+{
+    char want[4096];
+
+    assert(path);
+    assert(out);
+    if( !g_held || !cp_path_canonical(path, want, sizeof(want)) )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        for( int i = 0; g_prev[t].present && i < g_prev[t].file_count; i++ )
+        {
+            const struct rec_file* f = &g_prev[t].files[i];
+            char have[4096];
+            uint64_t sum = 0;
+
+            if( !f->path || !cp_path_canonical(f->path, have, sizeof(have)) || strcmp(have, want) != 0 )
+                continue;
+            /* torirspack_submit.c's order-free hash of a file's block names. */
+            for( int b = 0; b < f->block_count; b++ )
+            {
+                uint64_t h = 1469598103934665603ull;
+
+                for( const char* c = f->blocks[b].name; *c; c++ )
+                    h = (h ^ (uint8_t)*c) * 1099511628211ull;
+                sum += h * 0x9E3779B97F4A7C15ull;
+            }
+            *out = sum ^ ((uint64_t)f->block_count * 0xC2B2AE3D27D4EB4Full);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int
 cp_records_write_held(const char* path)
 {
     char fresh[1400];

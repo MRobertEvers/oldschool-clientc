@@ -32,6 +32,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 
 checks = 0
@@ -66,7 +67,9 @@ class Service:
         except OSError:
             return 0
 
-    def ask(self, changed, flags=0, scope="everything"):
+    def ask(self, changed, flags=0, scope="everything", timeout=0):
+        """timeout: seconds; past them the service is killed (a hang) and the
+        answer's outcome is "timeout"."""
         self.rid += 1
         block = "devstore-request 1\nid %d\nscope %s\nflags %d\nsince %d\n" % (self.rid, scope, flags, self.current())
         block += "".join("changed %s\n" % c for c in changed) + "end\n"
@@ -74,6 +77,14 @@ class Service:
         self.p.stdin.write(block.encode())
         self.p.stdin.flush()
         answer = {}
+        hung = []
+        watchdog = None
+        if timeout:
+            def stop():
+                hung.append(1)
+                self.p.kill()
+            watchdog = threading.Timer(timeout, stop)
+            watchdog.start()
         while True:
             line = self.p.stdout.readline().decode("utf-8", "replace")
             if not line:
@@ -84,6 +95,10 @@ class Service:
                 answer[key] = rest
             if line == "end":
                 break
+        if watchdog:
+            watchdog.cancel()
+        if hung:
+            answer["outcome"] = "timeout"
         answer["ms"] = (time.time() - started) * 1000
         print("  request %d %s: %s in %.0f ms (%s)" % (self.rid, " ".join(changed) or "(none)",
               answer.get("outcome"), answer["ms"], answer.get("message", "")), flush=True)
@@ -212,6 +227,68 @@ def copy_square(tree, rev, world, square):
     return made
 
 
+def put_back_square(tree, world, made):
+    for rel in made:
+        if rel.startswith("pack/"):
+            path = os.path.join(tree, rel)
+            write(path, read(path).replace('file("%s/m50_50")' % world, 'file("osrs243/m50_50")', 1))
+        elif os.path.exists(os.path.join(tree, rel)):
+            os.remove(os.path.join(tree, rel))
+    shutil.rmtree(os.path.join(tree, "maps", world, "m50_50"), ignore_errors=True)
+
+
+def pipe(a, scratch):
+    """A generator under a service whose stdin is a pipe with a read pending
+    (the editor server's): the child must not share that pipe. On Windows a
+    child that did (python asks about its stdin at start) waited for the next
+    byte the editor sent: serve hung in the world map's regeneration. A
+    square's first copy makes the world map's generator run."""
+    session = os.path.join(scratch, "pipe")
+    log = os.path.join(scratch, "pipe.log")
+    shutil.rmtree(session, ignore_errors=True)
+    if os.path.exists(log):
+        os.remove(log)
+    s = Service(a, session, log)
+    first = s.ask([], timeout=3600)
+    check(first.get("outcome") == "built", "pipe: the first build answers (%s)" % first.get("outcome"))
+    if first.get("outcome") != "built":
+        return
+    ran = read(log).count("world map regenerated")
+    made = copy_square(a.tree, "osrs243", a.world, "m50_50")
+    try:
+        answer = s.ask(made, timeout=300)
+    finally:
+        put_back_square(a.tree, a.world, made)
+    check(answer.get("outcome") == "built",
+          "pipe: a square's first copy answers within 300 s (%s, %.0f ms)" % (answer.get("outcome"), answer["ms"]))
+    if answer.get("outcome") == "timeout":
+        s.log.close()
+    else:
+        s.close()
+    check(read(log).count("world map regenerated") > ran, "pipe: its world map generator ran (python started)")
+
+
+def sync_tree(source, tree):
+    """A private copy of the content tree where there is no rsync: what is
+    new or differs by size or time is copied, what the source lacks removed."""
+    seen = set()
+    for root, dirs, files in os.walk(source):
+        rel = os.path.relpath(root, source)
+        os.makedirs(os.path.join(tree, rel), exist_ok=True)
+        for name in files:
+            src = os.path.join(root, name)
+            dst = os.path.join(tree, rel, name)
+            seen.add(os.path.normcase(os.path.normpath(dst)))
+            a, b = os.stat(src), (os.stat(dst) if os.path.exists(dst) else None)
+            if not b or a.st_size != b.st_size or int(a.st_mtime) != int(b.st_mtime):
+                shutil.copy2(src, dst)
+    for root, dirs, files in os.walk(tree):
+        for name in files:
+            dst = os.path.join(root, name)
+            if os.path.normcase(os.path.normpath(dst)) not in seen:
+                os.remove(dst)
+
+
 def sequence(a, scratch):
     """The editor's sequence d2 ran on the real path, each step verified:
     first build; nothing; one .rs2 edited; the same .rs2 edited back (the
@@ -260,13 +337,7 @@ def sequence(a, scratch):
     step("a square's first copy, changed", made)
     s.close()
     # Put the tree back for whatever runs next on it.
-    for rel in made:
-        if rel.startswith("pack/"):
-            path = os.path.join(a.tree, rel)
-            write(path, read(path).replace('file("%s/m50_50")' % a.world, 'file("osrs243/m50_50")', 1))
-        else:
-            os.remove(os.path.join(a.tree, rel))
-    shutil.rmtree(os.path.join(a.tree, "maps", a.world, "m50_50"), ignore_errors=True)
+    put_back_square(a.tree, a.world, made)
 
 
 def main():
@@ -279,9 +350,13 @@ def main():
     ap.add_argument("--world", default="torirs")
     ap.add_argument("--scratch", required=True)
     ap.add_argument("--python", default="python3")
-    ap.add_argument("--only", default="", help="sequence: the editor's sequence alone")
+    ap.add_argument("--only", default="", help="sequence: the editor's sequence alone; pipe: a generator "
+                    "under a service whose stdin is a pipe")
+    ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree (no rsync)")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
+    if a.sync_from:
+        sync_tree(os.path.abspath(a.sync_from), a.tree)
     session = os.path.join(os.path.abspath(a.scratch), "session")
     log = os.path.join(os.path.abspath(a.scratch), "serve.log")
     shutil.rmtree(session, ignore_errors=True)
@@ -304,8 +379,8 @@ def main():
         time.sleep(2.1)
         subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
 
-    if a.only == "sequence":
-        sequence(a, scratch)
+    if a.only in ("sequence", "pipe"):
+        (sequence if a.only == "sequence" else pipe)(a, scratch)
         print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
         return 1 if failed else 0
 

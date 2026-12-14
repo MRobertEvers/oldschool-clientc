@@ -24,6 +24,7 @@
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -518,8 +519,15 @@ submit_quote(
 #endif
 
 /* Runs argv (searched on PATH) to its end: its exit status, or -1 when it
- * could not start. `log`: its stdout and stderr go to that file; NULL: they
- * are this process's. */
+ * could not start. `log`: its stdout and stderr go to that file; NULL: both go
+ * to this process's stderr.
+ *
+ * A child never shares serve's stdin or stdout. Stdin is the editor server's
+ * pipe with a read pending on it: on Windows a synchronous pipe handle queues
+ * every query behind that read, so a child that asks about its stdin at start
+ * (python does) waits until the editor sends a byte. Stdout carries the
+ * protocol: a child's line there would corrupt an answer. So stdin is the null
+ * device, and on Windows the child inherits those two handles only. */
 static int
 submit_run(
     const struct submit_argv* argv,
@@ -532,9 +540,13 @@ submit_run(
         size_t const size = 32768;
         char* line = malloc(size);
         size_t at = 0;
-        STARTUPINFOA startup;
+        SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
+        STARTUPINFOEXA startup;
         PROCESS_INFORMATION process;
-        HANDLE log_handle = NULL;
+        HANDLE in;
+        HANDLE out = INVALID_HANDLE_VALUE;
+        HANDLE handles[2];
+        SIZE_T list_size = 0;
         DWORD code = 1;
         BOOL started;
 
@@ -552,30 +564,57 @@ submit_run(
             free(line);
             return -1;
         }
-        memset(&startup, 0, sizeof(startup));
-        startup.cb = sizeof(startup);
-        startup.dwFlags = STARTF_USESTDHANDLES;
-        startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-        startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-        startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        assert(in != INVALID_HANDLE_VALUE);
         if( log )
         {
-            SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
-            log_handle = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
+            out = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
                 CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-            if( log_handle == INVALID_HANDLE_VALUE )
+            if( out == INVALID_HANDLE_VALUE )
             {
                 fprintf(stderr, "maped-world-pair: cannot write %s\n", log);
+                CloseHandle(in);
                 free(line);
                 return -1;
             }
-            startup.hStdOutput = log_handle;
-            startup.hStdError = log_handle;
         }
-        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
+        else
+        {
+            HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
+
+            if( err == NULL || err == INVALID_HANDLE_VALUE ||
+                !DuplicateHandle(GetCurrentProcess(), err, GetCurrentProcess(), &out, 0, TRUE, DUPLICATE_SAME_ACCESS) )
+                out = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+                    FILE_ATTRIBUTE_NORMAL, NULL);
+            assert(out != INVALID_HANDLE_VALUE);
+        }
+        handles[0] = in;
+        handles[1] = out;
+        memset(&startup, 0, sizeof(startup));
+        startup.StartupInfo.cb = sizeof(startup);
+        startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        startup.StartupInfo.hStdInput = in;
+        startup.StartupInfo.hStdOutput = out;
+        startup.StartupInfo.hStdError = out;
+        InitializeProcThreadAttributeList(NULL, 1, 0, &list_size);
+        startup.lpAttributeList = malloc(list_size);
+        assert(startup.lpAttributeList);
+        if( !InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &list_size) ||
+            !UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles,
+                sizeof(handles), NULL, NULL) )
+        {
+            fprintf(stderr, "maped-world-pair: cannot limit the handles %s inherits (error %lu)\n", argv->v[0],
+                (unsigned long)GetLastError());
+            abort();
+        }
+        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, EXTENDED_STARTUPINFO_PRESENT, NULL, NULL,
+            &startup.StartupInfo, &process);
+        DeleteProcThreadAttributeList(startup.lpAttributeList);
+        free(startup.lpAttributeList);
         free(line);
-        if( log_handle )
-            CloseHandle(log_handle);
+        CloseHandle(in);
+        CloseHandle(out);
         if( !started )
             return -1;
         WaitForSingleObject(process.hProcess, INFINITE);
@@ -594,6 +633,12 @@ submit_run(
             return -1;
         if( pid == 0 )
         {
+            int none = open("/dev/null", O_RDONLY);
+
+            if( none < 0 )
+                _exit(126);
+            dup2(none, 0);
+            close(none);
             if( log )
             {
                 int fd = open(log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -603,6 +648,8 @@ submit_run(
                 dup2(fd, 2);
                 close(fd);
             }
+            else
+                dup2(2, 1);
             execvp(argv->v[0], argv->v);
             _exit(127);
         }
@@ -1307,7 +1354,12 @@ submit_blocks_unchanged(
             continue;
         }
         now = submit_block_names_hash(paths[i], &found);
-        if( !found || !submit_blocks_recorded(index, paths[i], &before) || before != now )
+        /* Not recorded since the generator last ran: the record index the
+         * service holds says what blocks the file had. */
+        if( found && !submit_blocks_recorded(index, paths[i], &before) &&
+            !cp_records_held_names_hash(paths[i], &before) )
+            return 0;
+        if( !found || before != now )
             return 0;
     }
     return 1;
@@ -2586,7 +2638,12 @@ TorirsPack_Submit(
     char session[SUBMIT_PATH] = "";
     char scripts[SUBMIT_PATH] = "";
     char sscompile[SUBMIT_PATH] = "";
+#ifdef _WIN32
+    /* Windows has no python3 but the Store's alias, which may never answer. */
+    char python[SUBMIT_PATH] = "python";
+#else
     char python[SUBMIT_PATH] = "python3";
+#endif
     /* --trusted: the caller (the development store's build service) knows
      * what changed and has said so to the build (cp_prevbuild_trust_changed):
      * no "nothing moved" walk of every step's stamps first. */
