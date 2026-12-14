@@ -1769,6 +1769,10 @@ TorirsPack_SubmitCompilerSave(void)
         printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
 }
 
+static int submit_compile_resident(const char* content, const char* sources, const char* scripts, const char* rev,
+    const struct submit_world* layout, const char* sscompile, const char* self, const char* const* listed,
+    int listed_count, int catch_up, int* out_moved);
+
 int
 TorirsPack_SubmitCompilerOpen(
     const char* content,

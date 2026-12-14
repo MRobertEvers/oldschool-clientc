@@ -10922,7 +10922,7 @@ TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_na
 
 $(TORIRSPACK_SSC_OBJ): $(TORIRSPACK_SSC_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h)
 	@mkdir -p $(OBJ_DIR)
-	$(CC) $(SSC_CFLAGS) -r -nostdlib -o $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_SSC_SRCS)
+	$(CC) $(SSC_CFLAGS) -fno-lto -r -nostdlib -o $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_SSC_SRCS)
 
 $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a $(TORIRSPACK_SSC_OBJ)
 	@mkdir -p $(OBJ_DIR)
