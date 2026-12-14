@@ -9374,6 +9374,26 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_doors_test
 
+# A blockwalk ground decoration that is not active, per era, on a real map
+# square: Old School blocks it (deob class85.method6698), osrs1 and the 2004
+# clients do not (ToriRS_FeatureTable::ground_decor_blocks_inactive; the
+# client's half is test-world-builder). Same link line as test-collision-doors.
+# GROUND_DECOR_CACHE: the client cache (cache.osrs243, or a world pair's
+# client with TORIRSSERVER_PACK_DIR naming its server half).
+GROUND_DECOR_CACHE ?= cache.osrs243
+.PHONY: test-collision-ground-decor
+test-collision-ground-decor: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/collision_ground_decor_test $(TORIMEM_SRCS) \
+		torirsserver/test/collision_ground_decor_test.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
+		torirspack/torirspack_format.c \
+		world/map/collision_map.c features/features.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_ground_decor_test $(GROUND_DECOR_CACHE)
+
 # "Is this tile standable, and what is standable near it?" â the geometry
 # question authoring an agility course asks nine times per course. Same link
 # line as test-collision-doors (scene builder + collision map, no content, no
