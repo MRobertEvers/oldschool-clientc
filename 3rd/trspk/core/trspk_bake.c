@@ -418,7 +418,11 @@ trspk_bake_hold(
     zone = &bake->zones->zones[bake->zones->records[r].zone];
     if( bake->replacing || zone->state != TRSPK_ZONE_UPLOADED )
     {
-        zone->wanted = zone->wanted || zone->state == TRSPK_ZONE_QUEUED;
+        if( zone->state == TRSPK_ZONE_QUEUED )
+        {
+            zone->wanted = true;
+            bake->zones->any_wanted = true;
+        }
         trspk_bake_prof_count(TRSPK_BAKE_PROF_HELD, 1u);
         return true;
     }
@@ -489,12 +493,15 @@ trspk_bake_zone_bakeable(
 }
 
 /* The next zone to bake: one a draw was held on, then the presented window's
- * in arrival order, then the rest in arrival order. TRSPK_ZONE_CAP: none. */
+ * in arrival order, then the rest in arrival order. TRSPK_ZONE_CAP: none. A
+ * pass stops at its first match, and the held pass is skipped when no draw was
+ * held: an editor's 4,096-zone window costs a scan from the queue's front a
+ * zone, not the whole queue three times. */
 static uint32_t
 trspk_bake_zone_next(struct TRSPK_Bake const* bake)
 {
     struct TRSPK_ZoneTable const* table = bake->zones;
-    for( uint32_t pass = 0u; pass < 3u; pass++ )
+    for( uint32_t pass = table->any_wanted ? 0u : 1u; pass < 3u; pass++ )
         for( uint32_t i = 0u; i < table->queue_count; i++ )
         {
             struct TRSPK_Zone const* zone = &table->zones[table->queue[i]];
@@ -653,7 +660,6 @@ trspk_bake_window_whole(
     struct TRSPK_ZoneWindowStats stats = table->presented_stats;
     uint64_t vertices = 0u;
     uint64_t records = 0u;
-    uint64_t buffer_vertices = 0u;
     table->window_whole = true;
     stats.uploaded = stats.zones;
     stats.uploads = table->after_uploads;
@@ -666,12 +672,10 @@ trspk_bake_window_whole(
         {
             vertices += table->zones[z].record_vertices;
             records += table->zones[z].record_count;
-            buffer_vertices += table->zones[z].buffer_vertices;
         }
     /* The next rebuild needs about one window's buffers: the free list keeps
      * no more. */
-    table->free_vertices_cap = buffer_vertices;
-    trspk_zone_free_trim(bake, false);
+    trspk_zone_free_cap_window(bake);
     if( scene && records > 0u )
         ToriDraw_SceneSetStageRecordBytes(scene, (uint32_t)(vertices * bake->caps.vertex_bytes / records));
     trspk_bake_prof_event(bake, "whole", (uint32_t)records, 0u);
@@ -749,8 +753,10 @@ trspk_bake_frame(
     }
     /* What a draw asked for and did not get this frame is asked again by the
      * next frame's draws. */
-    for( uint32_t z = 0u; z < table->high; z++ )
-        table->zones[z].wanted = false;
+    if( table->any_wanted )
+        for( uint32_t z = 0u; z < table->high; z++ )
+            table->zones[z].wanted = false;
+    table->any_wanted = false;
     if( stage_open )
         trspk_bake_stage_report(bake, scene, sent, sent_here);
     else

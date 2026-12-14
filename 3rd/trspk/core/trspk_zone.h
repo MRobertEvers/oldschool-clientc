@@ -55,7 +55,7 @@
  *   every lane runs the pick on the CPU model before it places it.
  *
  *   THE BUFFERS. A zone's buffer is made for a size class of its vertices
- *   (trspk_zone_class_vertices: four classes an octave, at most a quarter
+ *   (trspk_zone_class_vertices: four classes an octave, at most a fifth
  *   spare). A dropped zone's buffer goes to a FREE LIST and is reused, for a
  *   zone of its class, once the last frame that drew from it is
  *   TRSPK_BAKE_FRAMES_IN_FLIGHT frame steps old. The free list holds no more
@@ -273,6 +273,8 @@ struct TRSPK_ZoneTable
     /* QUEUED zones in arrival order. */
     uint32_t queue[TRSPK_ZONE_CAP];
     uint32_t queue_count;
+    /* A draw held on a queued zone since the last bake (some zone's wanted`n     * is set): the bake looks for it first. */
+    bool any_wanted;
     uint32_t serial;
     /* Dropped buffers, oldest first, and the vertices they hold. */
     struct TRSPK_ZoneBuffer free_buffers[TRSPK_ZONE_FREE_MAX];
@@ -478,6 +480,11 @@ trspk_zone_buffer_release(
     uint32_t buffer,
     uint32_t vertices,
     uint32_t ready_frame);
+
+/* The presented window is whole: the free list is held to its buffers'
+ * vertices (free_vertices_cap), the next rebuild's need. */
+void
+trspk_zone_free_cap_window(struct TRSPK_Bake* bake);
 
 /* The free list held to its cap (free_vertices_cap, TRSPK_ZONE_FREE_MAX),
  * the oldest deleted first; with `quiet`, one more no frame reads. */

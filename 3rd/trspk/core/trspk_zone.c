@@ -191,6 +191,18 @@ trspk_zone_free_trim(
 }
 
 void
+trspk_zone_free_cap_window(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    uint64_t vertices = 0u;
+    for( uint32_t z = 0u; z < table->high; z++ )
+        if( table->zones[z].presented )
+            vertices += table->zones[z].buffer_vertices;
+    table->free_vertices_cap = vertices;
+    trspk_zone_free_trim(bake, false);
+}
+
+void
 trspk_zone_buffer_release(
     struct TRSPK_Bake* bake,
     uint32_t buffer,
@@ -605,6 +617,10 @@ trspk_zone_present(
     table->after_bytes = 0u;
     table->active_frame = bake->frame_serial;
     table->window_whole = trspk_zone_window_whole(table);
+    /* Up already (a prepared stage, kept zones): the free list is held to it
+     * now; otherwise when it becomes whole (trspk_bake_frame). */
+    if( table->window_whole )
+        trspk_zone_free_cap_window(bake);
     /* Not all up: the replace path until it is (trspk_bake_frame ends it). */
     trspk_bake_set_world_pending(bake, !table->window_whole);
     if( scene )
