@@ -54,66 +54,20 @@ scripts_blob(
 
 /* A reload's shadow table from a delta (ToriRSServer_ServCacheScriptsLoadDelta):
  * the scripts the delta lists come from the rebuilt cache; every other one is
- * the running table's own body, encoded again in memory -- no read, no
- * decompression of the tens of thousands of groups nothing changed. */
+ * the running table's own body, shared (SSVM_ProviderDerive) -- no read, no
+ * decompression, no decode of the tens of thousands nothing changed. */
 struct ScriptsDeltaBlobs
 {
     struct ScriptsBlobs cache;
-    const struct SSVM_Provider* running;
+    struct SSVM_Provider* running;
     /** Ascending ids the delta lists, and whether each is a removal. */
     const int32_t* ids;
     const char* removed;
     int count;
-    uint8_t* buffer;
-    size_t capacity;
 };
 
-static int
-scripts_delta_blob(
-    void* context,
-    int32_t id,
-    const uint8_t** out_body,
-    size_t* out_size)
-{
-    struct ScriptsDeltaBlobs* blobs = (struct ScriptsDeltaBlobs*)context;
-    const struct SSVM_Script* script;
-    struct SSVM_Error err;
-    size_t length = 0;
-    int lo = 0;
-    int hi = blobs->count - 1;
-
-    while( lo <= hi )
-    {
-        int mid = lo + (hi - lo) / 2;
-
-        if( blobs->ids[mid] == id )
-            return blobs->removed[mid] ? 0 : scripts_blob(&blobs->cache, id, out_body, out_size);
-        if( blobs->ids[mid] < id )
-            lo = mid + 1;
-        else
-            hi = mid - 1;
-    }
-    script = SSVM_ProviderGet(blobs->running, id);
-    if( !script )
-        return 0;
-    SSVM_ErrorClear(&err);
-    if( !SSVM_ScriptEncode(script, NULL, 0, &length, &err) )
-        return -1;
-    if( length > blobs->capacity )
-    {
-        blobs->capacity = length * 2;
-        blobs->buffer = realloc(blobs->buffer, blobs->capacity);
-        assert(blobs->buffer);
-    }
-    if( !SSVM_ScriptEncode(script, blobs->buffer, blobs->capacity, &length, &err) )
-        return -1;
-    *out_body = blobs->buffer;
-    *out_size = length;
-    return 1;
-}
-
 /* Every script of the cache on `disk` (named `dir` in reports); with
- * `delta`, only the listed ones are read from it (scripts_delta_blob). */
+ * `delta`, only the listed ones are read from it (SSVM_ProviderDerive). */
 static int
 scripts_load_any(
     struct RSCache_Dat2Disk* disk,
@@ -179,10 +133,9 @@ scripts_load_any(
     }
     if( delta )
     {
-        delta->cache = blobs;
-        ok = SSVM_ProviderLoadBlobs(provider, (int32_t)get32(info.data[at_info]),
-                                    (int32_t)get32(info.data[at_info] + 4), scripts_delta_blob, delta, err);
-        blobs.current = delta->cache.current;
+        ok = SSVM_ProviderDerive(provider, delta->running, (int32_t)get32(info.data[at_info]),
+                                 (int32_t)get32(info.data[at_info] + 4), delta->ids, delta->removed, delta->count,
+                                 scripts_blob, &blobs, err);
     }
     else
         ok = SSVM_ProviderLoadBlobs(provider, (int32_t)get32(info.data[at_info]),
@@ -241,7 +194,7 @@ ToriRSServer_ServCacheScriptsLoadFrom(
 int
 ToriRSServer_ServCacheScriptsLoadDelta(
     const struct ToriRSServerCache* cache,
-    const struct SSVM_Provider* running,
+    struct SSVM_Provider* running,
     const int32_t* ids,
     const char* removed,
     int count,
@@ -263,7 +216,6 @@ ToriRSServer_ServCacheScriptsLoadDelta(
     delta.removed = removed;
     delta.count = count;
     ok = scripts_load_any(cache->disk, cache->dir, provider, &delta, err);
-    free(delta.buffer);
     /* The running table's source hashes stay right for every unit the delta
      * did not recompile; a packed cache carries the whole manifest. */
     at = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);

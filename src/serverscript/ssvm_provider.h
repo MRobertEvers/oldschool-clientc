@@ -88,6 +88,13 @@ struct SSVM_Provider
     uint32_t generation;
     struct SSVM_UnitHash* units;
     int32_t unit_count;
+
+    /** Bodies shared with other providers (SSVM_ProviderDerive): per slot,
+     *  NULL when this provider owns the body alone, else the body's shared
+     *  count -- the providers holding it, changed atomically (a reload
+     *  derives on its worker while the tick may free a retired table). The
+     *  last provider freed frees the body. NULL when nothing is shared. */
+    int32_t** shares;
 };
 
 /** One `unit` line of a script pack manifest. */
@@ -178,6 +185,31 @@ SSVM_ProviderLoadBlobs(
     struct SSVM_Provider* provider,
     int32_t entry_count,
     int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err);
+
+/**
+ * A provider that is `from` except at the ids `ids` lists (ascending; with
+ * `removed[i]` 1 the id has no script any more, else its body is read through
+ * `blob`, as SSVM_ProviderLoadBlobs reads them): every other script is
+ * `from`'s own body, SHARED, not copied or decoded again -- the live reload of
+ * one edited script costs that script, not the table. `entry_count` and
+ * `compiler_version` are the new container's header; another compiler
+ * version than `from`'s is refused (every body would be read again). A
+ * shared body is freed by whichever of the providers holding it is freed
+ * last. Local names (SSVM_ProviderLoadLocalNames) attach only to the bodies
+ * this provider read itself. Returns 1, or 0 through `err` (`out` is empty).
+ */
+int
+SSVM_ProviderDerive(
+    struct SSVM_Provider* out,
+    struct SSVM_Provider* from,
+    int32_t entry_count,
+    int32_t compiler_version,
+    const int32_t* ids,
+    const char* removed,
+    int count,
     SSVM_ProviderBlobFn blob,
     void* context,
     struct SSVM_Error* err);

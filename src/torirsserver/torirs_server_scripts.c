@@ -916,7 +916,7 @@ scripts_shadow_check(
      * names the same script, or a parked instance's gosub would land in some
      * other script's body. A delta's shadow (g_check_ids) differs from the
      * running table only at the ids it lists: the rest are the running
-     * table's own bodies, encoded and decoded again. */
+     * table's own bodies, shared. */
     for( int at = 0, id = 0; g_check_ids ? at < g_check_count : (id < old->count || id < shadow->count);
          at++, id++ )
     {

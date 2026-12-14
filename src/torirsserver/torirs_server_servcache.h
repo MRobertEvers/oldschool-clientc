@@ -329,13 +329,13 @@ ToriRSServer_ServCacheScriptsLoadFrom(
 
 /** A reload's shadow script table from a delta: the scripts `ids` lists
  *  (ascending; `removed[i]` 1 for a deleted one) from the rebuilt cache, every
- *  other one the `running` table's own body encoded again in memory -- the
+ *  other one the `running` table's own body, shared (SSVM_ProviderDerive) -- the
  *  rebuilt cache's scripts index is not read for them. Returns 1, or 0
  *  through `err`. */
 int
 ToriRSServer_ServCacheScriptsLoadDelta(
     const struct ToriRSServerCache* cache,
-    const struct SSVM_Provider* running,
+    struct SSVM_Provider* running,
     const int32_t* ids,
     const char* removed,
     int count,

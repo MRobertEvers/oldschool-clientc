@@ -32,3 +32,15 @@ test-servcache-delta:
 	rm -rf $(OBJ_DIR)/tmp/servcache_delta
 	mkdir -p $(OBJ_DIR)/tmp/servcache_delta
 	./$(OBJ_DIR)/servcache_delta_test $(abspath $(OBJ_DIR)/tmp/servcache_delta)
+
+# A script table derived from the running one at the ids a reload's delta
+# lists (serverscript/ssvm_provider.h SSVM_ProviderDerive): equal to one loaded
+# from nothing, unchanged bodies shared, every body freed once whichever table
+# goes first (under the address sanitizer where the compiler has one).
+SS_DERIVE_SANITIZE := $(if $(filter Linux,$(shell uname -s 2>/dev/null)),-fsanitize=address -fno-omit-frame-pointer)
+.PHONY: test-ss-derive
+test-ss-derive:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -flto%,$(CFLAGS)) -UNDEBUG $(SS_DERIVE_SANITIZE) -o $(OBJ_DIR)/ss_derive_test $(TORIMEM_SRCS) \
+		$(SS_SRCS) serverscript/test/ss_derive_test.c -lm $(MAPED_TEST_LDFLAGS)
+	./$(OBJ_DIR)/ss_derive_test
