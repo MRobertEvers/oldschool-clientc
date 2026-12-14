@@ -3,6 +3,7 @@
 #include "cp_order.h"
 #include "cp_text.h"
 #include "cp_unpack.h"
+#include "cp_assets.h"
 #include "tool_posix_compat.h"
 
 #include <errno.h>
@@ -1117,6 +1118,55 @@ table_snapshot(const struct LC_Pack* pack)
     return had;
 }
 
+/**
+ * The revision's own component names, over the cache's.
+ *
+ * A value naming an interface component (an enum's `val=0,combat_interface:...`)
+ * is spelled from the names table like every other reference. For components
+ * that table is each interface's `interfaces/<file>.compack`, where the tree may
+ * name a child the cache leaves numeric (`style_slot_0` for `0`); the dump uses
+ * the table's name, as it does the id table's for a record. A revision with no
+ * compack for an interface keeps the cache's names.
+ */
+static void
+tree_component_names(struct CP_Ctx* ctx)
+{
+    const struct LC_Pack* ifaces = &ctx->names.asset_packs[CP_ASSET_INTERFACE];
+    int named = 0;
+
+    LC_PACK_FOR_EACH(ifaces, iface)
+    {
+        const char* iface_name = lc_pack_name(ifaces, iface);
+        const char* file = cp_asset_file(ctx, CP_ASSET_INTERFACE, iface);
+        struct LC_Pack children;
+        char path[1400];
+
+        if( !iface_name || !file )
+            continue;
+        snprintf(path, sizeof(path), "%s/interfaces/%s.compack", ctx->srcdir, file);
+        if( !lc_pack_load(&children, path, "com", 1) )
+            continue;
+        LC_PACK_FOR_EACH(&children, child)
+        {
+            const char* child_name = lc_pack_name(&children, child);
+            const char* had = lc_pack_name(&ctx->names.components, (iface << 16) | child);
+            char full[600];
+
+            if( !child_name || child > 0xFFFF )
+                continue;
+            snprintf(full, sizeof(full), "%s:%s", iface_name, child_name);
+            if( had && strcmp(had, full) == 0 )
+                continue;
+            lc_pack_set(&ctx->names.components, (iface << 16) | child, full);
+            named++;
+        }
+        lc_pack_free(&children);
+    }
+    if( named )
+        printf("  %-11s %6d component names from the revision's interfaces/<name>.compack\n",
+               "component", named);
+}
+
 int
 cp_unpack_dump_run(
     struct CP_Ctx* ctx,
@@ -1204,6 +1254,7 @@ cp_unpack_dump_run(
     }
     printf("Seeding names from the cache's gameval table...\n");
     cp_names_seed_from_cache(ctx);
+    tree_component_names(ctx);
 
     printf("Dumping %s's config records into %s\n", ctx->rev_name, dump_dir);
     if( ctx->compare_open )
