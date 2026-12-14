@@ -2111,6 +2111,9 @@ torirspack_command(
     }
     if( resident )
         S = &g_res.session;
+    /* The layout, the names and the walk are the previous build's: a read
+     * set is asked only of its reads that bear a listed name. */
+    cp_prevbuild_fast_same(reused);
     if( reused )
         ok = 1;
     else
@@ -2697,6 +2700,7 @@ torirspack_command(
         memset(S, 0, sizeof(*S));
     if( resident && !ok )
         resident_close();
+    cp_prevbuild_fast_same(0);
     return ok ? 0 : 1;
 }
 
