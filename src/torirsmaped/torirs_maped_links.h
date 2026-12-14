@@ -140,6 +140,129 @@ ToriRSMapEd_TriggerIndexBuild(
 void
 ToriRSMapEd_TriggerIndexFree(struct ToriRSMapEdTriggerIndex* index);
 
+/* ---- the links' saved state -------------------------------------------------
+ *
+ * What the editor server keeps between starts (<session>/catalog/links.bin):
+ * the compile set and every compiled file's headers with the file's size,
+ * full-resolution mtime and the moment those were taken. A start serves from
+ * it at once; a build that is handed the previous state as its cache walks
+ * the compile set again (one listing per folder) and reads only the files
+ * whose size or mtime differ -- or that were racy (an mtime not 2 s older
+ * than its stat: saved with an mtime no file has, the packers' rule) -- so
+ * validating it, and rebuilding after an edit, cost the walk, not 3,600
+ * reads. The file: a header (magic, format, schema hash, body length, body
+ * checksum) and a body naming the content tree and the world; anything that
+ * does not check is refused and the state built from nothing.
+ */
+
+struct ToriRSMapEdLinksFile
+{
+    int64_t size;
+    int64_t mtime_ns;
+    int64_t stamp_ns;
+    /** Its headers in the state's index. */
+    int header_first;
+    int header_count;
+};
+
+/** One spawn row of a world's spawn file (LinksSpawns' rows, indexed). */
+struct ToriRSMapEdLinksSpawnRow
+{
+    char name[TORIRSMAPED_LINKS_NAME_MAX];
+    int is_obj;
+    int x;
+    int z;
+    int level;
+    /** Index into the set's `spawns`, and the 1-based line. */
+    int file;
+    int line;
+};
+
+struct ToriRSMapEdLinksState
+{
+    struct ToriRSMapEdCompileSet set;
+    struct ToriRSMapEdTriggerIndex index;
+    /** One per `set.files`, in that order. */
+    struct ToriRSMapEdLinksFile* files;
+    /** Every spawn row of `set.spawns`, and one entry per spawn file (its
+     *  rows from `header_first`, `header_count` of them): what LinksSpawns
+     *  read from every spawn file on every question. */
+    struct ToriRSMapEdLinksSpawnRow* spawn_rows;
+    int spawn_row_count;
+    int spawn_row_cap;
+    struct ToriRSMapEdLinksFile* spawn_files;
+    /** The set and the headers as one number: equal digests answer alike. */
+    uint64_t digest;
+    /** Files the build read (not taken from the cache). */
+    int reread;
+};
+
+/** Build `out` for `world`, taking the headers of every file `cache` (may be
+ *  NULL) holds unchanged. 1, or 0 with `why` (`out` freed by the caller
+ *  either way). */
+int
+ToriRSMapEd_LinksStateBuild(
+    const char* content_dir,
+    const char* world,
+    const struct ToriRSMapEdLinksState* cache,
+    struct ToriRSMapEdLinksState* out,
+    char* why,
+    size_t why_size);
+
+/** NULL-tolerant. */
+void
+ToriRSMapEd_LinksStateFree(struct ToriRSMapEdLinksState* state);
+
+int
+ToriRSMapEd_LinksStateSave(
+    const struct ToriRSMapEdLinksState* state,
+    const char* content_dir,
+    const char* path,
+    char* why,
+    size_t why_size);
+
+/** 1 with the state of `path` when it checks and was written for
+ *  `content_dir` and `world`; 0 with the reason. */
+int
+ToriRSMapEd_LinksStateLoad(
+    const char* path,
+    const char* content_dir,
+    const char* world,
+    struct ToriRSMapEdLinksState* out,
+    char* why,
+    size_t why_size);
+
+/** Take in edits to files the state already holds, without a walk: every
+ *  named .rs2 and .spawn of the set whose size or mtime moved is read
+ *  again. 1 when what the state answers changed, 0 when nothing did, -1
+ *  when a walk is needed (a file made or gone, scripts.sources or the pack
+ *  revconfig edited): then build with the state as the cache. */
+int
+ToriRSMapEd_LinksStateUpdateFiles(
+    const char* content_dir,
+    struct ToriRSMapEdLinksState* state,
+    const char* const* rels,
+    int n);
+
+struct ToriRSMapEdLink;
+
+/** ToriRSMapEd_LinksSpawns from the state's spawn rows (no file read). */
+int
+ToriRSMapEd_LinksSpawnsIndexed(
+    const struct ToriRSMapEdLinksState* state,
+    const char* type,
+    const char* name,
+    int x,
+    int z,
+    int level,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/** Everything the state answers with, as text (free()): two states agree
+ *  exactly when their dumps are equal. */
+char*
+ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state);
+
 /* ---- one result row ---------------------------------------------------------- */
 
 /** How a handler is reached (SSVM_ProviderGetByTrigger's order). */
@@ -243,6 +366,22 @@ ToriRSMapEd_LinksConfig(
     const struct ToriRSMapEdCompileSet* set,
     const char* type,
     const char* name,
+    struct ToriRSMapEdLink* out,
+    int max);
+
+/** LinksConfig's rows for record `name` of `type` from `n` candidate
+ *  `[name]` lines the caller found (the catalog's index: no file read):
+ *  those LinksConfig's walk would list, ranked and ordered as it orders
+ *  them. */
+int
+ToriRSMapEd_LinksConfigFrom(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* type,
+    const char* name,
+    const char* const* rels,
+    const int* lines,
+    int n,
     struct ToriRSMapEdLink* out,
     int max);
 
@@ -464,6 +603,39 @@ struct ToriRSMapEdLinksAnswer
 };
 
 struct ToriRSMapEdBuf;
+struct ToriRSMapEd;
+
+/** The editor server's links in a session (torirs_maped_links_wire.c): load
+ *  the saved state in `dir` (links.bin) and serve from it at once, and start
+ *  its validation -- or the first build -- on a worker thread. `verify`: once
+ *  validated, build from nothing too and log any difference. */
+void
+ToriRSMapEd_LinksPersistIn(
+    struct ToriRSMapEd* maped,
+    const char* dir,
+    int verify);
+
+/** The service pass: take a finished build back; start a rebuild when an
+ *  edit made the links stale (the next question then waits for it alone). */
+void
+ToriRSMapEd_LinksService(struct ToriRSMapEd* maped);
+
+/** The content tree's watcher (torirs_maped_watch.c): started with a
+ *  session, stopped with the server; its service pass takes what changed
+ *  outside the editor to the catalog and the links, runs
+ *  ToriRSMapEd_LinksService, and broadcasts FACT_CATALOG_CHANGED. */
+void
+ToriRSMapEd_WatchStart(struct ToriRSMapEd* maped);
+
+void
+ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped);
+
+void
+ToriRSMapEd_WatchService(struct ToriRSMapEd* maped);
+
+/** Wait for a build in flight (the close). */
+void
+ToriRSMapEd_LinksClose(struct ToriRSMapEd* maped);
 
 /** REQ_LINKS's payload. */
 void

@@ -27,6 +27,8 @@
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_live.h"
+#include "torirsmaped/torirs_maped_links.h"
+#include "editor/editor_alloc.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -158,6 +160,9 @@ write_tree(const char* root)
     put(root, "server/scripts/area_a/configs/m50_50.spawn", "==== NPC ====\nguide 3200 3200 0\nguide 3201 3200 0\n", 60);
     put(root, "maps/t/m50_50.jl2", "==== LOC ====\n0 1 2 10 0 door_a\n0 3 4 10 0 lever\n", 60);
     put(root, "maps/t/m50_50.jm2", "0 0 0: u1 o0\n0 1 0: u1 o0\n", 60);
+    /* The world t compiles server/scripts/area_a/ (the links). */
+    put(root, "pack/t/scripts.sources", "server/scripts/area_a/\n", 60);
+    put(root, "pack/t/pack_revconfig_t.ini", "[sources]\nrev = t\nconfigs = server/scripts\n", 60);
 }
 
 static char*
@@ -510,9 +515,9 @@ ask(
     put_u32(&request, TORIRSMAPED_CATALOG_PROGRESS);
     put_u32(&request, 0);
     put_u32(&request, 50);
-    check(ToriRSMapEdCatalog_HandleQuery(maped->catalog, ToriRSMapEd_BufPeek(&request),
-              (uint32_t)ToriRSMapEd_BufAvailable(&request), &answer),
-        "the query is well formed");
+    if( !ToriRSMapEdCatalog_HandleQuery(maped->catalog, ToriRSMapEd_BufPeek(&request),
+            (uint32_t)ToriRSMapEd_BufAvailable(&request), &answer) )
+        check(0, "the query is well formed");
     names[0] = '\0';
     p = ToriRSMapEd_BufPeek(&answer);
     end = p + ToriRSMapEd_BufAvailable(&answer);
@@ -569,6 +574,284 @@ done:
 #undef U32
     ToriRSMapEd_BufFree(&request);
     ToriRSMapEd_BufFree(&answer);
+}
+
+
+/* ---- the links' saved state ----------------------------------------------------- */
+
+static char*
+links_fresh_dump(const char* root)
+{
+    struct ToriRSMapEdLinksState fresh;
+    char why[512];
+    char* dump;
+    check(ToriRSMapEd_LinksStateBuild(root, "t", NULL, &fresh, why, sizeof(why)) == 1, "links: a fresh build");
+    dump = ToriRSMapEd_LinksStateDump(&fresh);
+    ToriRSMapEd_LinksStateFree(&fresh);
+    return dump;
+}
+
+/** Load the saved state, build with it as the cache, compare with a fresh
+ *  build; the files read again. */
+static int
+links_round(
+    const char* root,
+    const char* path,
+    const char* what)
+{
+    struct ToriRSMapEdLinksState loaded;
+    struct ToriRSMapEdLinksState next;
+    char why[512];
+    char* want = links_fresh_dump(root);
+    char* got;
+    int reread = -1;
+    char label[256];
+
+    snprintf(label, sizeof(label), "links %s: the saved state loads", what);
+    check(ToriRSMapEd_LinksStateLoad(path, root, "t", &loaded, why, sizeof(why)) == 1, label);
+    check(ToriRSMapEd_LinksStateBuild(root, "t", &loaded, &next, why, sizeof(why)) == 1, "links: build with a cache");
+    got = ToriRSMapEd_LinksStateDump(&next);
+    snprintf(label, sizeof(label), "links %s: equal to a fresh build", what);
+    check(strcmp(got, want) == 0, label);
+    reread = next.reread;
+    check(ToriRSMapEd_LinksStateSave(&next, root, path, why, sizeof(why)) == 1, "links: saved again");
+    free(got);
+    free(want);
+    ToriRSMapEd_LinksStateFree(&loaded);
+    ToriRSMapEd_LinksStateFree(&next);
+    return reread;
+}
+
+static void
+test_links(const char* scratch)
+{
+    char root[1024];
+    char path[1100];
+    char file[1100];
+    struct ToriRSMapEdLinksState state;
+    char why[512];
+    int reread;
+
+    snprintf(root, sizeof(root), "%s/links_tree", scratch);
+    snprintf(path, sizeof(path), "%s/links.bin", scratch);
+    write_tree(root);
+    (void)remove(path);
+    check(ToriRSMapEd_LinksStateLoad(path, root, "t", &state, why, sizeof(why)) == 0, "links: nothing saved yet");
+    ToriRSMapEd_LinksStateFree(&state);
+    check(ToriRSMapEd_LinksStateBuild(root, "t", NULL, &state, why, sizeof(why)) == 1, "links: built from nothing");
+    check(state.index.count == 2, "links: the two headers of a.rs2");
+    check(ToriRSMapEd_LinksStateSave(&state, root, path, why, sizeof(why)) == 1, "links: saved");
+    ToriRSMapEd_LinksStateFree(&state);
+
+    reread = links_round(root, path, "round trip");
+    check(reread == 0, "links round trip: an unchanged tree reads no file again");
+
+    put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n\n[oploc1,lever]\n", 30);
+    reread = links_round(root, path, "edited script");
+    check(reread == 1, "links edited script: only it is read again");
+
+    put(root, "server/scripts/area_a/scripts/b.rs2", "[opnpc2,guide]\n", 30);
+    reread = links_round(root, path, "new script");
+    check(reread == 1, "links new script: only it is read");
+
+    snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/b.rs2", root);
+    check(remove(file) == 0, "links: delete a script");
+    reread = links_round(root, path, "deleted script");
+    check(reread == 0, "links deleted script: nothing read");
+
+    /* Racy: saved within 2 s of its write, rewritten to other bytes of the
+     * same size under the same mtime: still read again. */
+    put(root, "server/scripts/area_a/scripts/c.rs2", "[opnpc3,guide]\n", 0);
+    (void)links_round(root, path, "racy (first)");
+    snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/c.rs2", root);
+    rewrite_same_mtime(file, "[opnpc4,guide]\n");
+    reread = links_round(root, path, "racy same-size same-mtime edit");
+    check(reread >= 1, "links racy: the racy file is read again");
+
+    /* An edit to a script the state holds is taken in without a walk; a
+     * new script needs one. */
+    {
+        struct ToriRSMapEdLinksState held;
+        const char* edited[] = { "server/scripts/area_a/scripts/a.rs2" };
+        const char* added[] = { "server/scripts/area_a/scripts/d.rs2" };
+        char* want;
+        char* got;
+        check(ToriRSMapEd_LinksStateLoad(path, root, "t", &held, why, sizeof(why)) == 1, "links update: loads");
+        put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n\n[oploc2,door_a]\n", 20);
+        check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, edited, 1) == 1, "links update: an edited script, read alone");
+        want = links_fresh_dump(root);
+        got = ToriRSMapEd_LinksStateDump(&held);
+        check(strcmp(want, got) == 0, "links update: equal to a fresh build");
+        free(want);
+        free(got);
+        check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, edited, 1) == 0, "links update: again, nothing changed");
+        put(root, "server/scripts/area_a/scripts/d.rs2", "[opnpc5,guide]\n", 20);
+        check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, added, 1) == -1, "links update: a new script asks for a walk");
+        ToriRSMapEd_LinksStateFree(&held);
+    }
+
+    /* A damaged file and a truncated one are refused. */
+    {
+        long const size = file_size(path);
+        char* bytes = malloc((size_t)size);
+        FILE* f = fopen(path, "rb");
+        check(f && fread(bytes, 1, (size_t)size, f) == (size_t)size, "links: read the file");
+        if( f )
+            fclose(f);
+        bytes[size - 3] ^= 0x5A;
+        f = fopen(path, "wb");
+        fwrite(bytes, 1, (size_t)size, f);
+        fclose(f);
+        check(ToriRSMapEd_LinksStateLoad(path, root, "t", &state, why, sizeof(why)) == 0 && strstr(why, "checksum"),
+            "links: a damaged file is refused by its checksum");
+        ToriRSMapEd_LinksStateFree(&state);
+        f = fopen(path, "wb");
+        fwrite(bytes, 1, (size_t)size / 2, f);
+        fclose(f);
+        check(ToriRSMapEd_LinksStateLoad(path, root, "t", &state, why, sizeof(why)) == 0 && strstr(why, "truncated"),
+            "links: a truncated file is refused");
+        ToriRSMapEd_LinksStateFree(&state);
+        free(bytes);
+    }
+    check(ToriRSMapEd_LinksStateLoad(path, "/elsewhere", "t", &state, why, sizeof(why)) == 0,
+        "links: another tree's file is refused");
+    ToriRSMapEd_LinksStateFree(&state);
+    rm_rf(root);
+}
+
+/* ---- the watcher: an edit outside the editor, and the editor's own save ------- */
+
+static int
+links_has(
+    struct ToriRSMapEd* maped,
+    const char* trigger,
+    const char* subject)
+{
+    for( int i = 0; i < maped->links_state.index.count; i++ )
+        if( strcmp(maped->links_state.index.headers[i].trigger, trigger) == 0
+            && strcmp(maped->links_state.index.headers[i].subject, subject) == 0 )
+            return 1;
+    return 0;
+}
+
+static void
+test_watch(const char* scratch)
+{
+    char root[1024];
+    char dir[1024];
+    char names[1024];
+    uint32_t flags = 0;
+    uint32_t total = 0;
+    static struct ToriRSMapEd maped;
+    struct ToriRSMapEdCatalogCounters before;
+    struct ToriRSMapEdCatalogCounters after;
+    double t0;
+    double seen_catalog = -1.0;
+    double seen_links = -1.0;
+
+    snprintf(root, sizeof(root), "%s/watch_tree", scratch);
+    snprintf(dir, sizeof(dir), "%s/watch_session/catalog", scratch);
+    rm_rf(dir);
+    write_tree(root);
+    ToriRSMapEd_Open(&maped, root, NULL);
+    (void)ToriRSMapEdCatalog_PersistIn(maped.catalog, dir, 0);
+    ToriRSMapEd_LinksPersistIn(&maped, dir, 0);
+    ToriRSMapEd_WatchStart(&maped);
+    for( int i = 0; i < 1000000 && (!ToriRSMapEdCatalog_Built(maped.catalog) || !maped.links_loaded || maped.links_job); i++ )
+        ToriRSMapEd_Service(&maped);
+    check(links_has(&maped, "oploc1", "door_a"), "watch: the links hold a.rs2's header");
+    if( !maped.watch )
+    {
+        printf("catalog_persist: no file watcher here: the watcher's cases are skipped\n");
+        ToriRSMapEd_Close(&maped);
+        return;
+    }
+    /* Another program writes a record file and a script. */
+    t0 = now_ms();
+    put(root, "server/scripts/area_a/configs/a.loc",
+        "[door_a]\ncategory=overlay_cat\n\n[door_watched]\nname=Door Watched\nop1=Open\n", 0);
+    put(root, "server/scripts/area_a/scripts/w.rs2", "[oploc1,door_watched]\n", 0);
+    while( now_ms() - t0 < 5000.0 && (seen_catalog < 0.0 || seen_links < 0.0) )
+    {
+        ToriRSMapEd_Service(&maped);
+        if( seen_catalog < 0.0 )
+        {
+            ask(&maped, TORIRSMAPED_CATALOG_LOC, "door_watched", names, sizeof(names), &flags, &total);
+            if( total == 1 )
+                seen_catalog = now_ms() - t0;
+        }
+        if( seen_links < 0.0 && !maped.links_stale && !maped.links_job && links_has(&maped, "oploc1", "door_watched") )
+            seen_links = now_ms() - t0;
+    }
+    printf("catalog_persist: an edit outside the editor: catalog after %.0f ms, links after %.0f ms\n", seen_catalog,
+        seen_links);
+    check(seen_catalog >= 0.0 && seen_catalog < 1000.0, "watch: a record file written outside shows within 1 s");
+    check(seen_links >= 0.0 && seen_links < 1000.0, "watch: a script written outside is in the links within 1 s");
+
+    /* Another program edits a script the links hold: read alone, at once. */
+    t0 = now_ms();
+    seen_links = -1.0;
+    put(root, "server/scripts/area_a/scripts/w.rs2", "[oploc1,door_watched]\n[oploc2,door_watched]\n", 0);
+    while( now_ms() - t0 < 5000.0 && seen_links < 0.0 )
+    {
+        ToriRSMapEd_Service(&maped);
+        if( !maped.links_stale && !maped.links_job && links_has(&maped, "oploc2", "door_watched") )
+            seen_links = now_ms() - t0;
+    }
+    printf("catalog_persist: a script edited outside the editor: links after %.0f ms\n", seen_links);
+    check(seen_links >= 0.0 && seen_links < 1000.0, "watch: a script edited outside is in the links within 1 s");
+
+    /* The editor's own save: its RefreshPaths takes the file in once; the
+     * watcher's events for that write change nothing more. */
+    t0 = now_ms();
+    while( now_ms() - t0 < 400.0 )
+        ToriRSMapEd_Service(&maped);
+    ToriRSMapEdCatalog_Counters(maped.catalog, &before);
+    put(root, "server/scripts/area_a/configs/a.loc",
+        "[door_a]\ncategory=overlay_cat\n\n[door_watched]\nname=Door Watched 2\nop1=Open\n", 0);
+    {
+        const char* rels[] = { "server/scripts/area_a/configs/a.loc" };
+        (void)ToriRSMapEdCatalog_RefreshPaths(maped.catalog, rels, 1);
+    }
+    t0 = now_ms();
+    while( now_ms() - t0 < 600.0 )
+        ToriRSMapEd_Service(&maped);
+    ToriRSMapEdCatalog_Counters(maped.catalog, &after);
+    check(after.merges - before.merges == 1, "watch: the editor's own save is merged once, not again for its events");
+    printf("catalog_persist: own save: %ld merge(s)\n", after.merges - before.merges);
+    ToriRSMapEd_Close(&maped);
+}
+
+
+static void
+test_prune(const char* scratch)
+{
+    char sessions[1024];
+    char path[1200];
+    snprintf(sessions, sizeof(sessions), "%s/prune_sessions", scratch);
+    rm_rf(sessions);
+    put(sessions, "old/ports.ini", "game = 1\n", 40 * 24 * 3600);
+    put(sessions, "old/catalog/index.bin", "x", 40 * 24 * 3600);
+    put(sessions, "old/catalog/links.bin", "x", 40 * 24 * 3600);
+    put(sessions, "live/ports.ini", "game = 1\n", 40 * 24 * 3600);
+    put(sessions, "live/session.json", "{}", 40 * 24 * 3600);
+    put(sessions, "live/catalog/index.bin", "x", 40 * 24 * 3600);
+    put(sessions, "recent/ports.ini", "game = 1\n", 2 * 24 * 3600);
+    put(sessions, "recent/catalog/index.bin", "x", 2 * 24 * 3600);
+    put(sessions, "mine/catalog/index.bin", "x", 40 * 24 * 3600);
+    snprintf(path, sizeof(path), "%s/mine", sessions);
+    check(ToriRSMapEdCatalog_PruneSessions(sessions, path, 30) == 1, "prune: one old session's indexes go");
+    snprintf(path, sizeof(path), "%s/old/catalog/index.bin", sessions);
+    check(file_size(path) < 0, "prune: the old session's index is gone");
+    snprintf(path, sizeof(path), "%s/old/catalog/links.bin", sessions);
+    check(file_size(path) < 0, "prune: and its links");
+    snprintf(path, sizeof(path), "%s/live/catalog/index.bin", sessions);
+    check(file_size(path) > 0, "prune: an open session's index stays");
+    snprintf(path, sizeof(path), "%s/recent/catalog/index.bin", sessions);
+    check(file_size(path) > 0, "prune: a recent session's index stays");
+    snprintf(path, sizeof(path), "%s/mine/catalog/index.bin", sessions);
+    check(file_size(path) > 0, "prune: the session that prunes keeps its own");
+    rm_rf(sessions);
 }
 
 static void
@@ -676,6 +959,69 @@ test_real(
         printf("catalog_persist: real tree verify on one parse thread %.0f ms\n", now_ms() - t0);
         putenv(many);
     }
+    /* The links' answers from the indexes equal the answers from reading
+     * the files (Open config from the catalog, spawn rows from the state). */
+    {
+        static const char* const entities[][2] = { { "npc", "hans" }, { "npc", "man" }, { "loc", "loc_1530" },
+            { "obj", "coins" }, { "npc", "thistle_elder" } };
+        struct ToriRSMapEdLinksState state;
+        struct ToriRSMapEdLink* a = calloc(TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*a));
+        struct ToriRSMapEdLink* b = calloc(TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*b));
+        char why[512];
+        double t_build;
+        t0 = now_ms();
+        check(ToriRSMapEd_LinksStateBuild(content, "torirs", NULL, &state, why, sizeof(why)) == 1,
+            "real tree: the links state of torirs builds");
+        t_build = now_ms() - t0;
+        printf("catalog_persist: real tree links state from nothing: %.0f ms (%d files, %d headers, %d spawn rows)\n",
+            t_build, state.set.file_count, state.index.count, state.spawn_row_count);
+        for( size_t e = 0; e < sizeof(entities) / sizeof(entities[0]); e++ )
+        {
+            char rels[64][TORIRSMAPED_CATALOG_OVERLAY_MAX * 2];
+            int lines[64];
+            const char* names[64];
+            int na;
+            int nb;
+            int nr;
+            double t_read;
+            double t_index;
+            char label[200];
+            t0 = now_ms();
+            na = ToriRSMapEd_LinksConfig(content, &state.set, entities[e][0], entities[e][1], a, TORIRSMAPED_LINKS_ROWS_MAX);
+            t_read = now_ms() - t0;
+            t0 = now_ms();
+            nr = ToriRSMapEdCatalog_RecordLines(catalog, entities[e][0], entities[e][1], rels, lines, 64);
+            for( int i = 0; i < nr; i++ )
+                names[i] = rels[i];
+            nb = ToriRSMapEd_LinksConfigFrom(content, &state.set, entities[e][0], entities[e][1], names, lines,
+                nr < 0 ? 0 : nr, b, TORIRSMAPED_LINKS_ROWS_MAX);
+            t_index = now_ms() - t0;
+            snprintf(label, sizeof(label), "real tree: Open config of %s %s from the catalog equals reading the files",
+                entities[e][0], entities[e][1]);
+            check(na == nb && memcmp(a, b, (size_t)na * sizeof(*a)) == 0, label);
+            if( na != nb || memcmp(a, b, (size_t)na * sizeof(*a)) != 0 )
+                for( int i = 0; i < (na > nb ? na : nb); i++ )
+                    fprintf(stderr, "  read %s:%d r%d | index %s:%d r%d\n", i < na ? a[i].rel : "-", i < na ? a[i].line : 0,
+                        i < na ? a[i].config_rank : 0, i < nb ? b[i].rel : "-", i < nb ? b[i].line : 0,
+                        i < nb ? b[i].config_rank : 0);
+            t0 = now_ms();
+            na = ToriRSMapEd_LinksSpawns(content, &state.set, entities[e][0], entities[e][1], -1, 0, 0, a,
+                TORIRSMAPED_LINKS_ROWS_MAX);
+            t_read += now_ms() - t0;
+            t0 = now_ms();
+            nb = ToriRSMapEd_LinksSpawnsIndexed(&state, entities[e][0], entities[e][1], -1, 0, 0, b,
+                TORIRSMAPED_LINKS_ROWS_MAX);
+            t_index += now_ms() - t0;
+            snprintf(label, sizeof(label), "real tree: spawn rows of %s %s from the state equal reading the files",
+                entities[e][0], entities[e][1]);
+            check(na == nb && memcmp(a, b, (size_t)na * sizeof(*a)) == 0, label);
+            printf("catalog_persist: links %s %s: config+spawns by reading %.1f ms, from the indexes %.2f ms\n",
+                entities[e][0], entities[e][1], t_read, t_index);
+        }
+        ToriRSMapEd_LinksStateFree(&state);
+        free(a);
+        free(b);
+    }
     ToriRSMapEdCatalog_Free(catalog);
     rm_rf(dir);
 }
@@ -692,6 +1038,9 @@ main(
     }
     test_cases(argv[1]);
     test_server_twice(argv[1]);
+    test_links(argv[1]);
+    test_watch(argv[1]);
+    test_prune(argv[1]);
     if( argc > 2 && argv[2][0] )
     {
         struct stat st;

@@ -87,6 +87,23 @@ ToriRSMapEd_OpenSession(
             flags |= TORIRSMAPED_CATALOG_PERSIST_FRESH;
         snprintf(dir, sizeof(dir), "%s/catalog", info->dir);
         (void)ToriRSMapEdCatalog_PersistIn(maped->catalog, dir, flags);
+        /* The links' compile set and trigger index beside it, the same way. */
+        ToriRSMapEd_LinksPersistIn(maped, dir, (flags & TORIRSMAPED_CATALOG_PERSIST_VERIFY) != 0);
+        /* Edits made in another program show within a second. */
+        ToriRSMapEd_WatchStart(maped);
+        /* Old sessions' saved indexes (~150 MB each) do not pile up:
+         * TORIRSMAPED_CATALOG_PRUNE_DAYS (default 30; 0 keeps them). */
+        {
+            const char* env = getenv("TORIRSMAPED_CATALOG_PRUNE_DAYS");
+            int const days = env && env[0] ? atoi(env) : 30;
+            char sessions[TORIRSMAPED_SESSION_PATH + 16];
+            const char* slash = strrchr(info->dir, '/');
+            if( days > 0 && slash && (size_t)(slash - info->dir) < sizeof(sessions) )
+            {
+                snprintf(sessions, sizeof(sessions), "%.*s", (int)(slash - info->dir), info->dir);
+                (void)ToriRSMapEdCatalog_PruneSessions(sessions, info->dir, days);
+            }
+        }
     }
     return 1;
 }

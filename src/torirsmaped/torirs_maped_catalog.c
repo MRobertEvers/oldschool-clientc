@@ -37,6 +37,7 @@
 #include "editor/editor_doc.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "torirsmaped/torirs_maped_dirlist.h"
 
 #include <assert.h>
 #include <dirent.h>
@@ -326,7 +327,7 @@ enum cat_job_phase
 
 struct cat_job_dir
 {
-    DIR* dir;
+    struct TRDirList dir;
     int root;
     char rel[CAT_PATH_MAX];
 };
@@ -531,6 +532,8 @@ struct ToriRSMapEdCatalog
 
     /** cat_context_fingerprint as the sources were last parsed against it. */
     uint64_t context_fp;
+    /** ToriRSMapEdCatalog_Revalidate asked for a sweep. */
+    int sweep_wanted;
     /** The saved index (torirs_maped_catalog_persist.c). */
     struct cat_persist persist;
 };
@@ -558,7 +561,7 @@ cat_now_ms(void)
 }
 
 /** The wall clock in the same nanoseconds since 1970 an mtime is stated in
- *  (cat_mtime_ns): the moment a stat was taken, for the racy rule. */
+ *  (TRDir_Stat, TRDir_Next): the moment a stat was taken, for the racy rule. */
 static int64_t
 cat_wall_ns(void)
 {
@@ -722,17 +725,6 @@ cat_square_name(
     return *out_x >= 0 && *out_x < CAT_REGION_SPAN && *out_z >= 0 && *out_z < CAT_REGION_SPAN;
 }
 
-static int64_t
-cat_mtime_ns(const struct stat* st)
-{
-#if defined(__APPLE__)
-    return (int64_t)st->st_mtimespec.tv_sec * 1000000000 + st->st_mtimespec.tv_nsec;
-#elif defined(__linux__) && defined(st_mtime)
-    return (int64_t)st->st_mtim.tv_sec * 1000000000 + st->st_mtim.tv_nsec;
-#else
-    return (int64_t)st->st_mtime * 1000000000;
-#endif
-}
 
 /** A parse worker's own read buffer (cat_parse_parallel); NULL on every
  *  other thread, which reads into the catalog's. */
@@ -2344,11 +2336,11 @@ cat_found(
     const char* rel,
     int type,
     int kind,
-    const struct stat* st)
+    int64_t mtime,
+    int64_t size)
 {
     uint32_t hash = cat_hash_bytes(rel);
     int index = cat_path_find(catalog, rel, hash);
-    int64_t mtime = cat_mtime_ns(st);
     struct cat_source* src;
 
     if( index >= 0 )
@@ -2358,11 +2350,11 @@ cat_found(
         /* Only "different", never "newer": a checkout of an older version
          * moves an mtime backwards. A saved index's racy source carries an
          * mtime no file has (CAT_MTIME_SMUDGED), so it is read again. */
-        if( src->mtime_ns != mtime || src->size != (int64_t)st->st_size || src->type != type )
+        if( src->mtime_ns != mtime || src->size != size || src->type != type )
         {
             src->dirty = 1;
             src->mtime_ns = mtime;
-            src->size = (int64_t)st->st_size;
+            src->size = size;
             src->type = type;
             src->kind = kind;
             src->stamp_ns = cat_wall_ns();
@@ -2380,7 +2372,7 @@ cat_found(
     src->type = type;
     src->kind = kind;
     src->mtime_ns = mtime;
-    src->size = (int64_t)st->st_size;
+    src->size = size;
     src->stamp_ns = cat_wall_ns();
     src->seen = 1;
     src->dirty = 1;
@@ -2885,40 +2877,39 @@ static int
 cat_walk_entry(
     struct ToriRSMapEdCatalog* catalog,
     const char* rel_dir,
-    const struct dirent* entry,
+    const struct TRDirEntry* entry,
     cat_classify_fn classify,
     char* rel,
     size_t rel_size)
 {
     char full[CAT_PATH_MAX * 2];
-    struct stat st;
-    int is_dir = -1;
+    int is_dir = entry->is_dir;
+    int64_t size = entry->size;
+    int64_t mtime = entry->mtime_ns;
     int type = 0;
     int kind = -1;
 
-    if( entry->d_name[0] == '.' )
+    if( entry->name[0] == '.' )
         return 0;
-    if( (size_t)snprintf(rel, rel_size, "%s/%s", rel_dir, entry->d_name) >= rel_size )
+    if( (size_t)snprintf(rel, rel_size, "%s/%s", rel_dir, entry->name) >= rel_size )
         return 0;
-#if defined(DT_DIR)
-    if( entry->d_type == DT_DIR )
-        is_dir = 1;
-    else if( entry->d_type == DT_REG )
-        is_dir = 0;
-#endif
-    if( is_dir == 0 && !classify(rel_dir, entry->d_name, &type, &kind) )
+    if( is_dir == 0 && !classify(rel_dir, entry->name, &type, &kind) )
         return 0;
-    snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rel);
+    /* The listing says it all on Windows (TRDirList); elsewhere one stat for
+     * a kept file or a folder of unknown kind. Counted either way: the
+     * counter is what a scan looked at. */
     catalog->counters.stats++;
-    if( stat(full, &st) != 0 )
-        return 0;
-    if( is_dir < 0 )
-        is_dir = S_ISDIR(st.st_mode) ? 1 : 0;
+    if( !entry->have_stat || is_dir < 0 )
+    {
+        snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rel);
+        if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
+            return 0;
+    }
     if( is_dir )
         return 2;
-    if( !classify(rel_dir, entry->d_name, &type, &kind) )
+    if( !classify(rel_dir, entry->name, &type, &kind) )
         return 0;
-    cat_found(catalog, rel, type, kind, &st);
+    cat_found(catalog, rel, type, kind, mtime, size);
     return 1;
 }
 
@@ -2930,20 +2921,19 @@ cat_walk(
     cat_classify_fn classify)
 {
     char dir_path[CAT_PATH_MAX * 2];
-    DIR* dir;
-    struct dirent* entry;
+    struct TRDirList dir;
+    struct TRDirEntry entry;
 
     snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, rel_dir);
-    dir = opendir(dir_path);
-    if( !dir )
+    if( !TRDir_Open(&dir, dir_path) )
         return;
-    while( (entry = readdir(dir)) != NULL )
+    while( TRDir_Next(&dir, &entry) )
     {
         char rel[CAT_PATH_MAX];
-        if( cat_walk_entry(catalog, rel_dir, entry, classify, rel, sizeof(rel)) == 2 && recursive )
+        if( cat_walk_entry(catalog, rel_dir, &entry, classify, rel, sizeof(rel)) == 2 && recursive )
             cat_walk(catalog, rel, recursive, classify);
     }
-    closedir(dir);
+    TRDir_Close(&dir);
 }
 
 /** What a full scan walks before the maps, in order (cat_scan and the sliced
@@ -3043,37 +3033,44 @@ cat_storage_dirs(
     int* out_count)
 {
     char dir_path[CAT_PATH_MAX * 2];
-    DIR* dir;
-    struct dirent* entry;
+    struct TRDirList dir;
+    struct TRDirEntry entry;
+    int open;
     char** storages = NULL;
     int count = 0;
     int cap = 0;
 
     cat_storages_add(&storages, &count, &cap, "maps");
     snprintf(dir_path, sizeof(dir_path), "%s/maps", catalog->content_dir);
-    dir = opendir(dir_path);
-    while( dir && (entry = readdir(dir)) != NULL )
+    open = TRDir_Open(&dir, dir_path);
+    while( open && TRDir_Next(&dir, &entry) )
     {
         char full[CAT_PATH_MAX * 2];
         char storage[CAT_PATH_MAX];
-        struct stat st;
+        int is_dir = entry.is_dir;
         /* maps/ holds every square's files: only a name with no '.' is
-         * stat'ed. */
-        if( !cat_world_dir_name(entry->d_name) )
+         * looked at. */
+        if( !cat_world_dir_name(entry.name) )
             continue;
-        snprintf(storage, sizeof(storage), "maps/%s", entry->d_name);
+        snprintf(storage, sizeof(storage), "maps/%s", entry.name);
         /* The tree's own squares' folder is the "maps" storage, not a world. */
         if( strcmp(storage, g_cat_tree_maps) == 0 )
             continue;
-        snprintf(full, sizeof(full), "%s/maps/%s", catalog->content_dir, entry->d_name);
-        catalog->counters.stats++;
-        if( stat(full, &st) != 0 || !S_ISDIR(st.st_mode) )
+        if( is_dir < 0 )
+        {
+            int64_t size;
+            int64_t mtime;
+            snprintf(full, sizeof(full), "%s/maps/%s", catalog->content_dir, entry.name);
+            catalog->counters.stats++;
+            if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
+                continue;
+        }
+        if( !is_dir )
             continue;
-        snprintf(storage, sizeof(storage), "maps/%s", entry->d_name);
         cat_storages_add(&storages, &count, &cap, storage);
     }
-    if( dir )
-        closedir(dir);
+    if( open )
+        TRDir_Close(&dir);
     *out_count = count;
     return storages;
 }
@@ -3240,17 +3237,17 @@ cat_context_fingerprint(const struct ToriRSMapEdCatalog* catalog)
             const struct cat_source* src = &catalog->sources[i];
             char stem[CAT_PATH_MAX];
             char path[CAT_PATH_MAX * 3];
-            struct stat st;
             int64_t facts[2] = { -1, -1 };
+            int is_dir;
 
             if( src->type != CAT_SRC_NAMES )
                 continue;
             cat_stem(src->path, stem, sizeof(stem));
             snprintf(path, sizeof(path), "%s/configs/%s/%s.names", catalog->content_dir, g_cat_world, stem);
-            if( stat(path, &st) == 0 )
+            if( !TRDir_Stat(path, &facts[1], &facts[0], &is_dir) )
             {
-                facts[0] = cat_mtime_ns(&st);
-                facts[1] = (int64_t)st.st_size;
+                facts[0] = -1;
+                facts[1] = -1;
             }
             fp = cat_fp_mix(fp, stem, strlen(stem) + 1);
             fp = cat_fp_mix(fp, facts, sizeof(facts));
@@ -4552,7 +4549,7 @@ cat_job_abort(struct ToriRSMapEdCatalog* catalog)
 {
     struct cat_job* job = &catalog->job;
     while( job->depth > 0 )
-        closedir(job->stack[--job->depth].dir);
+        TRDir_Close(&job->stack[--job->depth].dir);
     cat_storages_free(job->storages, job->storage_count);
     job->storages = NULL;
     job->storage_count = 0;
@@ -4933,7 +4930,7 @@ cat_job_step(
         for( ;; )
         {
             struct cat_job_dir* top;
-            struct dirent* entry;
+            struct TRDirEntry entry;
             char rel[CAT_PATH_MAX];
             int recursive;
             cat_classify_fn classify;
@@ -4948,16 +4945,13 @@ cat_job_step(
             {
                 char dir_path[CAT_PATH_MAX * 2];
                 const char* root_rel;
-                DIR* dir;
                 if( job->root >= CAT_ROOT_COUNT + job->storage_count )
                     break;
                 root_rel = job->root < CAT_ROOT_COUNT ? cat_root_rel(catalog, job->root)
                                                       : cat_storage_dir(job->storages[job->root - CAT_ROOT_COUNT]);
                 snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, root_rel);
-                dir = root_rel[0] ? opendir(dir_path) : NULL;
-                if( dir )
+                if( root_rel[0] && TRDir_Open(&job->stack[0].dir, dir_path) )
                 {
-                    job->stack[0].dir = dir;
                     job->stack[0].root = job->root;
                     snprintf(job->stack[0].rel, sizeof(job->stack[0].rel), "%s", root_rel);
                     job->depth = 1;
@@ -4966,28 +4960,25 @@ cat_job_step(
                 continue;
             }
             top = &job->stack[job->depth - 1];
-            entry = readdir(top->dir);
-            if( !entry )
+            if( !TRDir_Next(&top->dir, &entry) )
             {
-                closedir(top->dir);
+                TRDir_Close(&top->dir);
                 job->depth--;
                 continue;
             }
             recursive = top->root < CAT_ROOT_COUNT && k_cat_roots[top->root].recursive;
             classify = top->root < CAT_ROOT_COUNT ? k_cat_roots[top->root].classify : cat_classify_maps;
-            got = cat_walk_entry(catalog, top->rel, entry, classify, rel, sizeof(rel));
+            got = cat_walk_entry(catalog, top->rel, &entry, classify, rel, sizeof(rel));
             if( got != 2 || !recursive )
                 continue;
             if( job->depth < CAT_JOB_DEPTH )
             {
                 char dir_path[CAT_PATH_MAX * 2];
-                DIR* dir;
+                struct cat_job_dir* below = &job->stack[job->depth];
                 snprintf(dir_path, sizeof(dir_path), "%s/%s", catalog->content_dir, rel);
-                dir = opendir(dir_path);
-                if( dir )
+                if( TRDir_Open(&below->dir, dir_path) )
                 {
-                    struct cat_job_dir* below = &job->stack[job->depth++];
-                    below->dir = dir;
+                    job->depth++;
                     below->root = top->root;
                     snprintf(below->rel, sizeof(below->rel), "%s", rel);
                 }
@@ -5080,6 +5071,11 @@ ToriRSMapEdCatalog_Service(
      * the 2 ms a sweep gets of each ~20 ms pump it took 30 s, and an edit
      * made while the editor was closed showed that late. Requests still
      * answer between slices, from the loaded index. */
+    if( catalog->sweep_wanted && catalog->built && catalog->job.phase == CAT_JOB_IDLE )
+    {
+        catalog->sweep_wanted = 0;
+        cat_job_begin(catalog);
+    }
     if( catalog->persist.validating && budget_ms < TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS )
         budget_ms = TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS;
     /* So does an editor session's every freshness sweep: what another
@@ -5116,6 +5112,20 @@ ToriRSMapEdCatalog_Service(
     if( took > catalog->counters.slice_max_ms )
         catalog->counters.slice_max_ms = took;
     return !done;
+}
+
+uint32_t
+ToriRSMapEdCatalog_Revision(const struct ToriRSMapEdCatalog* catalog)
+{
+    assert(catalog);
+    return catalog->revision;
+}
+
+void
+ToriRSMapEdCatalog_Revalidate(struct ToriRSMapEdCatalog* catalog)
+{
+    assert(catalog);
+    catalog->sweep_wanted = 1;
 }
 
 uint32_t
@@ -5443,11 +5453,39 @@ cat_drop_sources(
     return count;
 }
 
+static int cat_refresh_paths(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count,
+    int force);
+
 int
 ToriRSMapEdCatalog_RefreshPaths(
     struct ToriRSMapEdCatalog* catalog,
     const char* const* rels,
     int count)
+{
+    return cat_refresh_paths(catalog, rels, count, 1);
+}
+
+int
+ToriRSMapEdCatalog_RefreshPathsIfChanged(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count)
+{
+    return cat_refresh_paths(catalog, rels, count, 0);
+}
+
+/** RefreshPaths; `force` 0: a file whose size and mtime are what the index
+ *  holds is left alone (the watcher's report of a write the server made
+ *  itself, already taken in by its save's RefreshPaths). */
+static int
+cat_refresh_paths(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count,
+    int force)
 {
     double const t0 = cat_now_ms();
     double t1;
@@ -5487,7 +5525,9 @@ ToriRSMapEdCatalog_RefreshPaths(
     {
         char full[CAT_PATH_MAX * 2];
         char storage[CAT_PATH_MAX];
-        struct stat st;
+        int64_t size;
+        int64_t mtime;
+        int is_dir;
         int type = 0;
         int kind = -1;
         int index;
@@ -5505,14 +5545,17 @@ ToriRSMapEdCatalog_RefreshPaths(
             continue;
         snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rels[i]);
         catalog->counters.stats++;
-        if( stat(full, &st) != 0 || S_ISDIR(st.st_mode) )
+        if( !TRDir_Stat(full, &size, &mtime, &is_dir) || is_dir )
         {
             /* Gone (or never a file): the source, if the index had one, goes. */
             if( index >= 0 )
                 gone[gone_count++] = index;
             continue;
         }
-        cat_found(catalog, rels[i], type, kind, &st);
+        if( !force && index >= 0 && catalog->sources[index].mtime_ns == mtime && catalog->sources[index].size == size
+            && catalog->sources[index].type == type && !catalog->sources[index].dirty )
+            continue;
+        cat_found(catalog, rels[i], type, kind, mtime, size);
         index = cat_path_find(catalog, rels[i], hash);
         assert(index >= 0);
         /* Re-parsed whatever its stat says: Windows mtimes are whole seconds
@@ -5796,6 +5839,48 @@ ToriRSMapEdCatalog_RecordOverlays(
             known = strcmp(out[i], src->path + 15) == 0;
         if( !known )
             snprintf(out[count++], TORIRSMAPED_CATALOG_OVERLAY_MAX, "%s", src->path + 15);
+    }
+    return count;
+}
+
+int
+ToriRSMapEdCatalog_RecordLines(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* type,
+    const char* name,
+    char (*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2],
+    int* lines,
+    int max)
+{
+    int kind;
+    int record;
+    int count = 0;
+
+    assert(catalog);
+    assert(type);
+    assert(name);
+    assert(rels);
+    assert(lines);
+    if( catalog->job.thread_live && cat_warm_thread_done(catalog) )
+        cat_warm_thread_join(catalog);
+    if( catalog->job.thread_live || !catalog->built )
+        return -1;
+    kind = cat_config_kind(type, strlen(type));
+    if( kind < 0 )
+        return 0;
+    for( record = cat_find_exact(catalog, kind, name); record >= 0 && count < max; record = -1 )
+    {
+        for( int32_t r = catalog->records[record].first_ref; r >= 0 && count < max; r = catalog->refs[r].next )
+        {
+            const struct cat_source* src = &catalog->sources[catalog->refs[r].source];
+            const struct cat_contrib* c = &src->contribs[catalog->refs[r].contrib];
+            if( (src->type != CAT_SRC_CONFIG && src->type != CAT_SRC_OVERLAY)
+                || strlen(src->path) >= sizeof(rels[0]) || c->kind != kind )
+                continue;
+            snprintf(rels[count], sizeof(rels[0]), "%s", src->path);
+            lines[count] = (int)c->line;
+            count++;
+        }
     }
     return count;
 }
@@ -7167,7 +7252,9 @@ cat_record_fresh(
     {
         const struct cat_source* src = &catalog->sources[catalog->refs[r].source];
         char full[CAT_PATH_MAX * 2];
-        struct stat st;
+        int64_t size;
+        int64_t mtime;
+        int is_dir;
         /* An unsaved record's text is the authority's, kept current by
          * PendingSync: there is no file to have changed under it. */
         if( src->type == CAT_SRC_PENDING )
@@ -7176,8 +7263,7 @@ cat_record_fresh(
             return 0;
         snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, src->path);
         catalog->counters.stats++;
-        if( stat(full, &st) != 0 || cat_mtime_ns(&st) != src->mtime_ns
-            || (int64_t)st.st_size != src->size )
+        if( !TRDir_Stat(full, &size, &mtime, &is_dir) || mtime != src->mtime_ns || size != src->size )
             return 0;
     }
     return 1;
@@ -7200,20 +7286,23 @@ cat_refresh_record(
     {
         struct cat_source* src = &catalog->sources[catalog->refs[r].source];
         char full[CAT_PATH_MAX * 2];
-        struct stat st;
+        int64_t size;
+        int64_t mtime;
+        int is_dir;
         if( src->type == CAT_SRC_PENDING )
             continue;
         snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, src->path);
         catalog->counters.stats++;
-        if( stat(full, &st) != 0 )
+        if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
         {
             (void)cat_refresh(catalog, 0, NULL);
             return;
         }
-        if( cat_mtime_ns(&st) != src->mtime_ns || (int64_t)st.st_size != src->size )
+        if( mtime != src->mtime_ns || size != src->size )
         {
-            src->mtime_ns = cat_mtime_ns(&st);
-            src->size = (int64_t)st.st_size;
+            src->mtime_ns = mtime;
+            src->size = size;
+            src->stamp_ns = cat_wall_ns();
             src->dirty = 1;
         }
     }

@@ -816,11 +816,24 @@ struct ToriRSMapEd
     /** The editor links' compile set and trigger index of this server's
      *  world (torirs_maped_links.h, REQ_LINKS), read on the first question
      *  and again after a save (`links_stale`). */
-    struct ToriRSMapEdCompileSet links_set;
-    struct ToriRSMapEdTriggerIndex links_index;
+    struct ToriRSMapEdLinksState links_state;
     int links_loaded;
     int links_stale;
     char links_world[64];
+    /** The links' saved state in a session (<session>/catalog/links.bin,
+     *  torirs_maped_links_wire.c): its path ("" outside a session), the
+     *  background build that validates it and follows edits, and a counter
+     *  that moves whenever what the links answer changed. */
+    char links_path[1100];
+    struct ToriRSMapEdLinksJob* links_job;
+    uint32_t links_revision;
+    uint32_t links_stale_serial;
+    int links_verify;
+    /** The content tree's watcher (torirs_maped_watch.c; a session's), and
+     *  the catalog and links revisions the windows last heard of. */
+    struct ToriRSMapEdWatch* watch;
+    uint32_t watch_catalog_revision;
+    uint32_t watch_links_revision;
     /** The content-relative files the saves of the request in hand wrote or
      *  removed (save_doc and the v1 square and spawn saves note them, once
      *  each); catalog_saved hands them to ToriRSMapEdCatalog_RefreshPaths
@@ -879,6 +892,9 @@ struct ToriRSMapEdSession
     /** The protocol this peer speaks: TORIRSMAPED_PROTO_VERSION_V1 or
      *  TORIRSMAPED_PROTO_VERSION, from HELLO. Facts are encoded per peer. */
     uint32_t version;
+    /** The peer asked a CATALOG_QUERY with TORIRSMAPED_CATALOG_WATCH: it
+     *  takes FACT_CATALOG_CHANGED broadcasts (torirs_maped_watch.c). */
+    int catalog_changed;
     /** The peer asked CATALOG_SQUARES with TORIRSMAPED_CATALOG_SQUARES_LOCS:
      *  its atlas rows (answers and _CHANGED broadcasts) carry loc_count. */
     int catalog_square_locs;
