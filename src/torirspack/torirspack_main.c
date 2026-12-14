@@ -127,6 +127,9 @@ exact_empty_remove(const char* dir)
     char path[1300];
 
     assert(dir);
+    /* The writer may still hold the stand-in's files open (dat2disk.h): on
+     * Windows they would not delete. */
+    RSCache_Dat2DiskWriteFlush();
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
     remove(path);
     for( int i = 0; i <= 255; i++ )
@@ -134,7 +137,13 @@ exact_empty_remove(const char* dir)
         snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, i);
         remove(path);
     }
-    remove(dir);
+    /* rmdir, not remove(): msvcrt's remove() deletes no folder, and every
+     * Windows pair kept an empty client.exact-empty beside its client. */
+#if defined(_WIN32)
+    _rmdir(dir);
+#else
+    rmdir(dir);
+#endif
 }
 
 /* The master-index CRC of the cache in `dir`, from its own reference tables. */
