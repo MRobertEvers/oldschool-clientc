@@ -20,7 +20,10 @@ under <scratch>, through the service's own stdin/stdout (src/devstore/devstore.h
      only what moved (the delta's groups are the edit's, a few);
   4. the verifier: the last generation against a build from nothing must be
      byte for byte the same (`torirspack verify`, ok), and a file edited and
-     NOT listed must be caught (mismatch).
+     NOT listed must be caught (mismatch);
+  5. the editor's sequence, verified after every step;
+  6. files reverted outside the editor between sessions and written again
+     with the bytes an older generation was built from are built (reverted).
 
 Exit 0 when every check passes. Prints `CHECK ok|FAIL <what>` lines and a
 summary line `devstore-serve: N checks, F failed`.
@@ -424,7 +427,7 @@ def main():
     ap.add_argument("--scratch", required=True)
     ap.add_argument("--python", default="python3")
     ap.add_argument("--only", default="", help="sequence: the editor's sequence alone; pipe: a generator "
-                    "under a service whose stdin is a pipe")
+                    "under a service whose stdin is a pipe; reverted: files reverted between sessions")
     ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree (no rsync)")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
@@ -452,8 +455,8 @@ def main():
         time.sleep(2.1)
         subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
 
-    if a.only in ("sequence", "pipe"):
-        (sequence if a.only == "sequence" else pipe)(a, scratch)
+    if a.only in ("sequence", "pipe", "reverted"):
+        {"sequence": sequence, "pipe": pipe, "reverted": reverted}[a.only](a, scratch)
         print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
         return 1 if failed else 0
 
@@ -520,6 +523,8 @@ def main():
 
     # 5. The editor's sequence, verified after every step.
     sequence(a, scratch)
+    # 6. Files reverted between sessions, then written again.
+    reverted(a, scratch)
     print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
     return 1 if failed else 0
 
