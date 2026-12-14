@@ -1,24 +1,46 @@
-spelling_used	canonical_folder	records_0000_0050	note
-areas/varrock	areas/area_varrock	120	
-areas/lumbridge	areas/area_lumbridge	42	
-areas/draynor	areas/area_draynor	53	
-areas/port_sarim	areas/area_port_sarim	18	
-areas/rimmington	areas/area_rimmington	16	
-areas/barbarian_village	areas/area_barbarian_village	5	
-areas/heroes_guild	areas/area_heroes_guild	2	
-areas/edgeville	areas/area_edgeville	3	
-areas/entrana	areas/area_entrana	4	
-areas/monastery	areas/area_monastery	3	
-areas/karamja	areas/area_karamja	8	taxonomy SAME PLACE list
-areas/taverly/dungeon	areas/area_dungeon	3	LostCity areas/area_taverly/dungeon; folder_map gives areas/area_dungeon (reverses round 1 alias)
+spelling_used	canonical_folder	records_0000_0471	note
 areas/alkharid	areas/area_alkharid	0	
 areas/ardougne_east	areas/area_ardougne_east	0	
-areas/wilderness	areas/area_wilderness	0	
+areas/area_dorgeshkaan	areas/dorgeshkaan	271	square table hint spelling; LostCity has no such area, taxonomy keeps areas/dorgeshkaan
+areas/area_scar_essence_mine	quests/quest_deserttreasureii	18	folder merged in round 3
+areas/area_taverly/dungeon	areas/area_dungeon	3	
+areas/barbarian_village	areas/area_barbarian_village	74	
+areas/draynor	areas/area_draynor	158	
+areas/edgeville	areas/area_edgeville	8	
+areas/entrana	areas/area_entrana	7	
+areas/heroes_guild	areas/area_heroes_guild	5	
+areas/karamja	areas/area_karamja	8	taxonomy SAME PLACE list
+areas/lumbridge	areas/area_lumbridge	112	
+areas/monastery	areas/area_monastery	20	
+areas/port_sarim	areas/area_port_sarim	122	
+areas/rimmington	areas/area_rimmington	86	
+areas/taverly/dungeon	areas/area_dungeon	5	LostCity areas/area_taverly/dungeon; folder_map gives areas/area_dungeon (reverses round 1 alias)
+areas/varrock	areas/area_varrock	1289	
+areas/wilderness	areas/area_wilderness	1	
 areas/wizard_tower	areas/area_wizard_tower	0	
-trail	minigames/game_trail	36	taxonomy.md merged line: trail -> minigames/game_trail (reverses round 1)
-minigames/minigame_barbassault	minigames/minigame_barbarianassault	0	
-quests/quest_dogq	quests/quest_ruffsituation	47	
-quests/quest_crab	quests/quest_crabquest	13	
-quests/quest_impetuousimpulses	minigames/minigame_puropuro	9	
+bosses/boss_nex	areas/area_godwars	10	folder merged in round 3
 bosses/boss_skotizo	minigames/minigame_skotizo	1	
+holidayevents/osb_birthday	seasonal	164	folder merged in round 3
+minigames/minigame_adventurepath	minigames/minigame_adventurepaths	12	folder merged in round 3
+minigames/minigame_barbassault	minigames/minigame_barbarianassault	0	
+minigames/minigame_leagues	seasonal	320	folder merged in round 3
+minigames/minigame_tithefarm	minigames/minigame_tithe_farm	11	folder merged in round 3
+minigames/minigame_troublebrewing	minigames/minigame_trouble_brewing	64	folder merged in round 3
+minigames/minigame_wildwars	minigames/game_wildyevents	6	folder merged in round 3
+quests/quest_chickenquest	quests/quest_recipefordisaster	15	folder merged in round 3
+quests/quest_crab	quests/quest_crabquest	13	
+quests/quest_digsite	quests/quest_itexam	67	folder merged in round 3
+quests/quest_dogq	quests/quest_ruffsituation	47	
+quests/quest_impetuousimpulses	minigames/minigame_puropuro	9	
+quests/quest_observatory	quests/quest_itgronigen	148	folder merged in round 3
 quests/quest_piratetreasure	quests/quest_piratestreasure	5	renamed by round 2 to follow dbrow quest_piratestreasure
+quests/quest_rocko	general	22	folder merged in round 3
+quests/quest_snailquest	quests/quest_shellofafriend	5	folder merged in round 3
+quests/quest_taibwowannaicleanup	minigames/minigame_tai_bwo_wannai_cleanup	19	folder merged in round 3
+seasonal/seasonal_christmas	seasonal	18	folder merged in round 3
+trail	minigames/game_trail	1239	taxonomy.md merged line: trail -> minigames/game_trail (reverses round 1)
+areas/area_varrock	areas/area_varrock	180	canonical (agents used it although taxonomy.md does not list it)
+areas/area_draynor	areas/area_draynor	33	canonical (agents used it although taxonomy.md does not list it)
+areas/area_lumbridge	areas/area_lumbridge	40	canonical (agents used it although taxonomy.md does not list it)
+areas/area_monastery	areas/area_monastery	2	canonical (agents used it although taxonomy.md does not list it)
+areas/area_port_sarim	areas/area_port_sarim	23	canonical (agents used it although taxonomy.md does not list it)

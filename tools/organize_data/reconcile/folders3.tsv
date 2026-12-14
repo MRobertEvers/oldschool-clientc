@@ -1,0 +1,43 @@
+folder	what it is	records_final_0051_0471	merges / proposals	status
+areas/area_deaths_office	Death's Office (death_office_*, death_coffer_access, deaths_mirror): LostCity has no folder; kept as an area	66	proposal 0188	new
+areas/area_draynor	spelling only: see area_spellings.tsv	27		spelling of areas/area_draynor
+areas/area_grimstone	Grimstone mine and cave (grimstone_*)	13	proposal 0225	new
+areas/area_lumbridge	spelling only	2		new
+areas/area_monastery	spelling only	1		new
+areas/area_port_sarim	spelling only	2		new
+areas/area_scar_essence_mine	Scar Essence Mine: 18 scar_ locs (amalgamations, ventriculus, coffer, exit) share one stem and instance square 30_99.	0	proposal 0286	merged away into quests/quest_deserttreasureii
+areas/area_sunbleak_island	Sunbleak Island cave scenery (sunbleak_*)	15		new
+areas/area_varrock	spelling only: see area_spellings.tsv	11		new
+bosses/boss_amoxliatl	Amoxliatl boss (amoxliatl_*): items, locs, pet	26		new
+bosses/boss_gryphon	Gryphon boss (gryphon_*)	20	proposal 0226	new
+bosses/boss_nex		0		merged away into areas/area_godwars
+bosses/boss_scurrius	Scurrius, the rat boss: rat_boss_* and pet_rat_boss_* animations (5 in 0399, 1 in 0401) share one stem and no folder.	0	proposal 0399; proposal 0401	new
+holidayevents/osb_birthday	Old School birthday event rooms (osb5, osb6, osb10 displays, statues, figures); well over five records, no folder fits.	0	proposal 0260; proposal 0261	merged away into seasonal
+holidayevents/xmas2004	LostCity holidayevents/xmas2004 (folder_map: declared new)	1		new
+macro_events	LostCity macro events folder (folder_map: declared new); the per-event macro_* folders already exist, so only 41 loose records use it	41		new
+macro_gravedigger	Gravedigger random event (macro_digger_*, gravedigger_*); follows the macro_<event> convention	63		new
+minigames/minigame_adventurepath	Adventure Paths: 12 adventurepath_* varps (tasks, rewards, filters, focus) share one stem and no folder.	0	proposal 0466	merged away into minigames/minigame_adventurepaths
+minigames/minigame_adventurepaths	Adventure Paths minigame (adventurepath_*, adventurers_*); merges minigame_adventurepath	47	proposal 0051	new
+minigames/minigame_bingo	Bingo event (bingo_*)	44	proposal 0346	new
+minigames/minigame_group_ironman		0		new
+minigames/minigame_leagues	Leagues game mode: league5_relic_hunter_*, league_3_*, league1_* and leagues_echo items (about 22 records) share one feature and no folder.	0	proposal 0088; proposal 0089; proposal 0090; proposal 0467	merged away into seasonal
+minigames/minigame_speedrunning	Speedrunning trophies and points (speedrun_*)	18	proposal 0143	new
+minigames/minigame_tai_bwo_wannai_cleanup	Tai Bwo Wannai Cleanup minigame (tbw_*); merges quests/quest_taibwowannaicleanup	78	proposal 0144	new
+minigames/minigame_tithe_farm	Tithe Farm minigame; merges minigame_tithefarm	30	proposal 0145	new
+minigames/minigame_tithefarm	Tithe Farm minigame at Hosidius: tithe_ doors, roofs, cart and seed table (11 records here).	0	proposal 0307	merged away into minigames/minigame_tithe_farm
+minigames/minigame_trouble_brewing	Trouble Brewing minigame (brew_*); merges minigame_troublebrewing	274		new
+minigames/minigame_troublebrewing		0		merged away into minigames/minigame_trouble_brewing
+minigames/minigame_wildwars		0		merged away into minigames/game_wildyevents
+quests/quest_anl	unnamed quest with the content code anl_ (cabbage, potions, bandit cactus): name unknown, kept under its code	27	proposal 0052	new
+quests/quest_barbariantraining	Barbarian Training (brut_* items; dbrow miniquest_barbariantraining names brut_otto)	100	proposal 0057	new
+quests/quest_chickenquest		0		merged away into quests/quest_recipefordisaster
+quests/quest_digsite	MERGED AWAY into quests/quest_itexam (LostCity name)	0		merged away into quests/quest_itexam
+quests/quest_observatory	MERGED AWAY into quests/quest_itgronigen (LostCity name)	0	proposal 0271	merged away into quests/quest_itgronigen
+quests/quest_rocko	The rocko_* quest items (paper, ink, quill, prison uniform, accordion, vacuum pump; about 25 records) share one stem and one story.	0	proposal 0136	merged away into general
+quests/quest_shellofafriend	Shell of a Friend (snailquest_*); named from dbrow quest_shellofafriend; replaces proposal quest_snailquest	11		new
+quests/quest_shieldofarrav	Shield of Arrav (qip_soa_*); dbrow quest_shieldofarrav	5	proposal 0272	new
+quests/quest_snailquest	The snailquest_* items (fresh leaves, dew-covered branch, restorative dew, strong sticks, pink snelm) are one new quest feature of five records.	0	proposal 0142	merged away into quests/quest_shellofafriend
+quests/quest_taibwowannaicleanup		0		merged away into minigames/minigame_tai_bwo_wannai_cleanup
+quests/quest_touristtrap	Tourist Trap (tourtrap_*, th* items); dbrow quest_touristtrap	77		new
+seasonal/seasonal_christmas		0		merged away into seasonal
+transport_fairyrings	Fairy ring map elements (mapelement_962..)	64	proposal 0369	new
