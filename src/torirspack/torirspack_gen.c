@@ -301,10 +301,13 @@ gen_build(
         return;
     }
 
-    /* The build's state is the newest whatever it published: the next one
-     * follows it. Its scratch halves are not kept (the generation is). */
+    /* A published generation's build state becomes the one the next build
+     * follows; one that published nothing is dropped (its memo names a
+     * generation that was never made). The scratch halves are not kept. */
     mark = gen_now_ms();
     snprintf(probe, sizeof(probe), "%s/pack.state", next);
+    if( after == current )
+        gen_remove_tree(next);
     {
         FILE* f = fopen(probe, "rb");
 

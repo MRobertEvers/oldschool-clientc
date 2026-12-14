@@ -1679,6 +1679,16 @@ torirspack_command(
             if( ignored[i] )
                 cp_track_ignore(ignored[i]);
         }
+        /* The development store's own files (its current generation, its
+         * state, the generations) are this build's outputs and inputs of the
+         * store, never of the content. */
+        if( gen_session )
+        {
+            char store[1200];
+
+            snprintf(store, sizeof(store), "%s/%s", gen_session, DEVSTORE_DIR);
+            cp_track_ignore(store);
+        }
         /* The previous pair is published: read, linked from, never written. */
         if( previous_client )
             cp_track_protect(previous_client);
