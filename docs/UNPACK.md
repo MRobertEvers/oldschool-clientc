@@ -148,7 +148,7 @@ and the stored order. On cache.osrs243 at content c026e9a4a7: 197,622 records in
 
 ```
 cachepack unpack <rev> <cache> [<previous cache> [--previous-rev <rev>]] --src <content root>
-                 [--types a,b] [--organized <packsources>]... [--warn N]
+                 [--types a,b] [--organized <packsources>]... [--redump] [--warn N]
 ```
 
 - `<rev>` names the revision: its codec (the rscache registry), its folders
@@ -163,6 +163,8 @@ cachepack unpack <rev> <cache> [<previous cache> [--previous-rev <rev>]] --src <
   itself is read for its `[name]` headers only; a record named there is left out
   of `all.<type>` (by type: the file's extension says which).
 - `--types`: only these config types.
+- `--redump`: replace a dump that was made from something else (refusal (b)
+  below), on purpose.
 - Writes NOTHING else: no `configs/<rev>/all.<type>` export, no server pack, no
   assets, no gamevals, no raw groups, no `meta.ini`. The flag form
   `cachepack unpack --cache DIR --rev NAME --src DIR [--compare DIR]` is the old
@@ -207,29 +209,63 @@ previous revision's table gave it.
 A file with nothing in it is not written, and a stale one from an earlier run is
 deleted: a run leaves exactly what a first run would.
 
+`_unpack/.unpacked` records what the folder's dump was made from:
+
+```
+// What this folder's dump was made from (cachepack unpack, docs/UNPACK.md).
+// Tool state, not a record: no pack list names it and no build reads it.
+rev = osrs243
+cache = 253905880 956c7122
+previous = none
+```
+
+(`cache` is the dat2's size and crc32; `previous` is `<rev> <size> <crc32>` for a
+comparison.) It holds nothing authored or generated about a record, nothing that
+varies between two runs of one command, and no list names it, so the folder's
+records are still the raw dump. Commit it with the dump.
+
+## Refusals
+
+Before writing or deleting anything, a run stops with one sentence when:
+
+- **(a)** the previous cache is the same cache as the one unpacked (same dat2
+  bytes, whatever the path): a revision is compared against the revision it is
+  introduced over, never itself. Nothing overrides this.
+- **(b)** the folder's `.unpacked` says its dump was made from something else
+  (another cache, another previous revision, a full dump where this run is a
+  comparison or the other way round), or this run is a comparison and the folder
+  holds a dump with no `.unpacked`. `--redump` replaces it on purpose.
+- **(c)** no `--organized` was given and the revision's
+  `pack/<rev>/<type>.packsources` names a file outside `_unpack` (organized
+  records): the dump would state those records a second time. Pass the list as
+  `--organized`.
+
 ## Proofs (tools/test_unpack_dump.py, `make -C src test-unpack-dump`, fast tier)
 
 Two tiny caches packed from text in a scratch folder (no Jagex cache):
 
 1. a full dump states exactly the cache's keys in the form above; a second run
    writes identical files;
-2. a cache against itself writes no file at all (`0 new, 0 changed, 0 removed`);
+2. a cache whose records are all unchanged (a different cache: the same npcs plus
+   an inv), compared with the previous one, writes no dump file at all (`0 new,
+   0 changed, 0 removed`); a cache against itself, or against a byte copy of
+   itself, is refused (a);
 3. a cache with one record added and one changed gives exactly that record in
    `all.npc` (under its placeholder name, added to the new revision's table, which
    carries the previous one's names) and exactly that change in `.merge`;
 
 plus `.removed`, no table line for an absent id, `--organized` leaving records out
-and deleting a dump with nothing left, and a missing listed file failing. On the
-real cache (cache.osrs243): unpack twice = identical (`diff -r`); against itself =
-no file; the full dump = the old export minus its default lines and header, type
-by type.
+and deleting a dump with nothing left, a missing listed file failing, and each
+refusal ((a) twice, (b) four ways and `--redump`, (c)) changing nothing on disk.
+On the real cache (cache.osrs243): unpack twice = identical (`diff -r`); against
+itself = refused, nothing changed; the full dump = the old export minus its
+default lines and header, type by type.
 
 ## Traps
 
-- A comparison rewrites `server/scripts/<rev>/_unpack/` of `<rev>`: pointing it at
-  a revision that has a full dump there (`unpack osrs243 cache.osrs243
-  cache.osrs243`) deletes that dump (there are no new records). It is for a NEW
-  revision; check `git status` after any run.
+- `--redump` is the one way past (b), and a comparison over a full dump deletes
+  that dump's `all.<type>` files (a comparison writes new records only). Use it
+  for a deliberate re-dump, then check `git status`.
 - The revision's codec must exist before anything else (step 2).
 - The Windows checkout is CRLF (`core.autocrlf=true`); the dump is written LF and
   git stores LF, so `git status` shows no change, but a byte compare against the
