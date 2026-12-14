@@ -722,6 +722,9 @@ struct Unit
     size_t row_length;
     int row_smudged;
     int64_t read_ns;
+    /* The mtime the manifest states for it: its mtime when the manifest was
+     * last written (a build that only finds touched files writes none). */
+    int64_t manifest_mtime;
 };
 
 struct Input
@@ -732,6 +735,8 @@ struct Input
     int64_t size;
     int64_t mtime;
     uint64_t hash;
+    /* The mtime the manifest states for it (Unit.manifest_mtime). */
+    int64_t manifest_mtime;
 };
 
 struct State
@@ -846,7 +851,10 @@ struct Build
     uint64_t dat_hash;
     int64_t idx_size;
     uint64_t idx_hash;
-    /* The lock on the output folder, taken by build_begin. */
+    /* The start of the build that last wrote the manifest: what its mtimes
+     * are smudged against (racy_smudged). */
+    int64_t manifest_ns;
+    /* The lock on the output folder, taken by build_pack. */
     struct BuildLock lock;
     int locked;
 };
@@ -3104,7 +3112,7 @@ manifest_head(
         if( input->is_dir )
             continue;
         buf_printf(manifest, "input %lld %lld %016llx %s\n", (long long)input->size,
-                   (long long)racy_smudged(input->mtime, build->start_ns),
+                   (long long)racy_smudged(input->manifest_mtime, build->manifest_ns),
                    (unsigned long long)input->hash, input->rel);
     }
 }
@@ -3116,7 +3124,7 @@ manifest_unit_row(
     struct Buf* manifest)
 {
     buf_printf(manifest, "unit %lld %lld %016llx %u %s\n", (long long)unit->size,
-               (long long)racy_smudged(unit->mtime, build->start_ns),
+               (long long)racy_smudged(unit->manifest_mtime, build->manifest_ns),
                (unsigned long long)unit->hash, unit->rev, unit->rel);
 }
 
@@ -3913,6 +3921,12 @@ build_pack(
             build->dat_size != build->previous.dat_size || !build->previous.loaded )
             generation++;
         build->generation = generation;
+        /* This build writes the manifest: its rows state the mtimes now. */
+        build->manifest_ns = build->start_ns;
+        for( int u = 0; u < build->unit_count; u++ )
+            build->units[u].manifest_mtime = build->units[u].mtime;
+        for( int i = 0; i < build->input_count; i++ )
+            build->inputs[i].manifest_mtime = build->inputs[i].mtime;
         if( resident )
         {
             ToriMem_Free(ToriMem_Compiler(), dat.data);
@@ -4722,7 +4736,7 @@ unit_rows_refresh(
 
     memset(&text, 0, sizeof(text));
     unit_rows_text(build, unit, &text);
-    unit->row_smudged = racy_smudged(unit->mtime, build->start_ns) == -1;
+    unit->row_smudged = racy_smudged(unit->manifest_mtime, build->manifest_ns) == -1;
     if( unit->row && text.length == unit->row_length && memcmp(unit->row, text.data, text.length) == 0 )
     {
         ToriMem_Free(ToriMem_Compiler(), text.data);
@@ -4851,6 +4865,7 @@ service_build(
     int64_t old_start_ns = build->start_ns;
     int32_t query_start = build->query_count;
     int any_answer_moved = 0;
+    int inputs_moved = 0;
     int errors = 0;
     int status = SSC_SERVICE_OK;
     double t_start = now_seconds();
@@ -5012,6 +5027,26 @@ service_build(
             status = SSC_SERVICE_COMPILE_ERROR;
             goto rollback;
         }
+        /* Whether an input's bytes really moved (sscompile's inputs_changed:
+         * a stamp that moved over the same bytes is no change). */
+        inputs_moved = build->input_count != old_input_count;
+        for( int i = 0; i < build->input_count && !inputs_moved; i++ )
+        {
+            int32_t found = map_find(&build->previous_input_by_path,
+                                     ssc_hash_str(SSC_HASH_SEED, build->inputs[i].path), build->inputs[i].path,
+                                     previous_input_equal, build);
+
+            inputs_moved = found < 0 || old_inputs[found].hash != build->inputs[i].hash ||
+                           old_inputs[found].is_dir != build->inputs[i].is_dir;
+        }
+        for( int i = 0; i < build->input_count; i++ )
+        {
+            int32_t found = map_find(&build->previous_input_by_path,
+                                     ssc_hash_str(SSC_HASH_SEED, build->inputs[i].path), build->inputs[i].path,
+                                     previous_input_equal, build);
+
+            build->inputs[i].manifest_mtime = found >= 0 ? old_inputs[found].manifest_mtime : build->inputs[i].mtime;
+        }
         build->previous.inputs = NULL;
         build->previous.input_count = 0;
         for( int i = 0; i < query_start; i++ )
@@ -5145,6 +5180,7 @@ service_build(
             stage->unit.mtime = unit->mtime;
             stage->unit.hash = unit->hash;
             stage->unit.read_ns = unit->read_ns;
+            stage->unit.manifest_mtime = unit->manifest_mtime;
             stage->unit.status = UNIT_UNCHANGED;
         }
         else
@@ -5413,6 +5449,29 @@ service_build(
         if( request.config_changed || build->dat_hash != old_dat_hash || build->idx_hash != old_idx_hash ||
             build->dat_size != old_dat_size )
             build->generation++;
+        /* sscompile writes its manifest unless all it found was touched files
+         * (its "up to date" path, which leaves the manifest as it was); when
+         * it writes, every row states the mtimes of now. */
+        {
+            int writes_manifest = inputs_moved || request.config_moved;
+
+            for( int i = 0; i < request.stage_count && !writes_manifest; i++ )
+                writes_manifest = request.stages[i].kind != STAGE_TOUCH;
+            if( writes_manifest )
+            {
+                build->manifest_ns = build->start_ns;
+                for( int u = 0; u < build->unit_count; u++ )
+                {
+                    struct Unit* unit = &build->units[u];
+
+                    if( unit->manifest_mtime != unit->mtime )
+                        unit->status = unit->status == UNIT_UNCHANGED ? UNIT_TOUCHED : unit->status;
+                    unit->manifest_mtime = unit->mtime;
+                }
+                for( int i = 0; i < build->input_count; i++ )
+                    build->inputs[i].manifest_mtime = build->inputs[i].mtime;
+            }
+        }
 
         /* The result: the scripts that moved... */
         for( int id = 0; id < build->id_count; id++ )
