@@ -57,6 +57,8 @@ struct build_service
     size_t answer_cap;
     int in_answer;
     uint32_t next_id;
+    /** When the request in flight was written (jobs_now_ms). */
+    int64_t sent_ms;
     /** How it ended (its exit status; -1 while it runs or when unknown):
      *  3 is `tools stale` (devstore.h: the session's tools need a make). */
     int exit_code;
@@ -402,6 +404,7 @@ build_service_send(
         service->out_size = size;
         service->out_at = 0;
     }
+    service->sent_ms = jobs_now_ms();
     return build_service_flush(service);
 }
 

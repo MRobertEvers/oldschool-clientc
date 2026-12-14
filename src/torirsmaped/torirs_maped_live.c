@@ -1294,6 +1294,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
     }
     ToriRSMapEd_BufFree(&payload);
     jobs->reload_waiting = 1;
+    jobs->reload_sent_ms = jobs_now_ms();
     jobs->reload_deadline = time(NULL) + LIVE_RELOAD_TIMEOUT_S;
     jobs_live_broadcast_status(maped);
 }
@@ -1551,6 +1552,8 @@ live_fact(
         {
             uint32_t const named = jobs->pair_reloading;
             jobs->pair_reloading = 0;
+            TORIRS_LOG("torirsmaped: reload of generation %u answered (status %u) %lld ms after CTL_RELOAD\n",
+                (unsigned)named, (unsigned)status, (long long)(jobs_now_ms() - jobs->reload_sent_ms));
             if( named > 0 && status == 0 )
             {
                 char line[128];

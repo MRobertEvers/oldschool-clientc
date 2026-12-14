@@ -268,6 +268,8 @@ struct ToriRSMapEdJobs
      *  last read (FACT_LIVE_STATUS carries them). */
     uint32_t verify_generation;
     uint32_t verify_verdict;
+    /** When the reload in flight was sent (jobs_now_ms), for the log's split. */
+    int64_t reload_sent_ms;
     char verify_row[192];
     int64_t verify_read_ms;
     /** The generation a launch booted, until its HELLO makes it running. */
@@ -453,6 +455,7 @@ struct ToriRSMapEdJobs
 
 static void jobs_run_step_enter(struct ToriRSMapEd* maped, uint32_t step);
 static void jobs_build_changes_end(struct ToriRSMapEd* maped, int kept);
+static int64_t jobs_now_ms(void);
 /* torirs_maped_watch.c, later in this unit. */
 static void ToriRSMapEd_WatchNoteChanges(struct ToriRSMapEd* maped);
 static void live_line(struct ToriRSMapEd* maped, const char* line, uint32_t length);
@@ -1970,6 +1973,8 @@ build_native_service_poll(
     }
     native->running = 0;
     native->service_mode = 0;
+    TORIRS_LOG("torirsmaped: build service: request %u answered %lld ms after it was sent (the service's own %u ms)\n",
+        (unsigned)answer.id, (long long)(jobs_now_ms() - native->service->sent_ms), (unsigned)answer.total_ms);
     snprintf(line, sizeof(line), "maped-world-pair: build service: %s in %u ms (catch-up %u, compile %u, client %u, "
                                  "server %u, publish %u)",
         answer.outcome == DEVSTORE_BUILT       ? "built"
