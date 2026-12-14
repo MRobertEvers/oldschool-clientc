@@ -31,6 +31,12 @@ enum
     RSCACHE_DAT2_OVERLAY_ABSENT = 2,
 };
 
+/** The last sector of a group names the sector after it as its next (what
+ *  RSCache_Dat2DiskWriteArchive writes: a server output); clear, it names 0
+ *  (cachepack's exact finish: a client output). Readers never follow it; a
+ *  materialize must write it as the half's own build did. */
+#define RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT 1u
+
 struct RSCache_Dat2OverlayEntry
 {
     uint8_t index;
@@ -51,6 +57,8 @@ struct RSCache_Dat2Overlay
     char* base_dir;
     char* blobs_file;
     uint64_t blobs_bound;
+    /** RSCACHE_DAT2_OVERLAY_FLAG_*: how the half's packed form is laid out. */
+    uint32_t flags;
     int order_count;
     uint8_t order[256];
     int entry_count;

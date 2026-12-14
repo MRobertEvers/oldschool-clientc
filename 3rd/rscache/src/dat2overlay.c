@@ -191,7 +191,7 @@ RSCache_Dat2OverlayLoad(
         overlay_why(why, why_size, "%s does not read", path);
         return NULL;
     }
-    if( size < 4 + 4 + 4 + 4 + 4 + 8 + 4 + 4 + 4 || memcmp(data, OVERLAY_MAGIC, 4) != 0 )
+    if( size < 4 + 4 + 4 + 4 + 4 + 8 + 4 + 4 + 4 + 4 || memcmp(data, OVERLAY_MAGIC, 4) != 0 )
     {
         overlay_why(why, why_size, "%s is not an overlay file", path);
         RSCACHE_FREE(data);
@@ -217,10 +217,12 @@ RSCache_Dat2OverlayLoad(
     at = 12;
     overlay->base_path = overlay_take_string(data, size, &at);
     overlay->blobs_path = overlay->base_path ? overlay_take_string(data, size, &at) : NULL;
-    if( !overlay->blobs_path || at + 8 + 4 > size )
+    if( !overlay->blobs_path || at + 8 + 4 + 4 > size )
         goto bad;
     overlay->blobs_bound = le64(data + at);
     at += 8;
+    overlay->flags = le32(data + at);
+    at += 4;
     count = le32(data + at);
     at += 4;
     if( count > 256 || count > size - at )
@@ -328,7 +330,7 @@ RSCache_Dat2OverlayEncode(
     assert(overlay->order_count <= 256);
     base_len = strlen(overlay->base_path);
     blobs_len = strlen(overlay->blobs_path);
-    size = 4 + 4 + 4 + 4 + base_len + 4 + blobs_len + 8 + 4 + (size_t)overlay->order_count + 4 +
+    size = 4 + 4 + 4 + 4 + base_len + 4 + blobs_len + 8 + 4 + 4 + (size_t)overlay->order_count + 4 +
            (size_t)overlay->entry_count * OVERLAY_ENTRY_BYTES + 4;
     out = RSCACHE_CALLOC(1, size);
     assert(out);
@@ -344,6 +346,8 @@ RSCache_Dat2OverlayEncode(
     at += 4 + blobs_len;
     put64(out + at, overlay->blobs_bound);
     at += 8;
+    put32(out + at, overlay->flags);
+    at += 4;
     put32(out + at, (uint32_t)overlay->order_count);
     memcpy(out + at + 4, overlay->order, (size_t)overlay->order_count);
     at += 4 + (size_t)overlay->order_count;

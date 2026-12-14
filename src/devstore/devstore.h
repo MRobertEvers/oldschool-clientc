@@ -181,6 +181,8 @@ enum DevStore_Half
  *   u32    blobs path length, then the path (relative likewise)
  *   u64    blobs bytes this generation may read (everything it names lies
  *          below; what a later generation appended is not its)
+ *   u32    flags: 1 = a group's last sector names the sector after it as its
+ *          next (a server output's layout), clear = it names 0 (a client's)
  *   u32    table count, then that many u8 index ids: the order in which a
  *          materialize writes the half's indexes (the order its from-nothing
  *          build writes them, so the dat2 comes out byte-identical)

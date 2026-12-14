@@ -662,6 +662,53 @@ dw_order_from_layout(
     return 1;
 }
 
+/* How a packed cache's builder ended a group's sector chain: 1 when the last
+ * sector names the next one (RSCache_Dat2DiskWriteArchive), 0 when it names
+ * 0 (the exact finish). Read off the first reference table's chain. */
+static int
+dw_chain_last_next(const char* cache_dir)
+{
+    char path[1200];
+    size_t size = 0;
+    uint8_t* idx;
+    FILE* dat;
+    int answer = 0;
+
+    snprintf(path, sizeof(path), "%s/main_file_cache.idx255", cache_dir);
+    idx = dw_read_file(path, &size);
+    if( !idx )
+        return 0;
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", cache_dir);
+    dat = fopen(path, "rb");
+    for( size_t t = 0; dat && (t + 1) * 6 <= size; t++ )
+    {
+        uint32_t length = ((uint32_t)idx[t * 6] << 16) | ((uint32_t)idx[t * 6 + 1] << 8) | idx[t * 6 + 2];
+        uint32_t sector = ((uint32_t)idx[t * 6 + 3] << 16) | ((uint32_t)idx[t * 6 + 4] << 8) | idx[t * 6 + 5];
+        uint32_t parts;
+        uint8_t head[8];
+        uint32_t next;
+
+        if( sector == 0 || length == 0 )
+            continue;
+        parts = (length + SECTOR - 8 - 1) / (SECTOR - 8);
+        /* Follow the chain to its last sector. */
+        for( uint32_t k = 0; k < parts; k++ )
+        {
+            if( dw_seek(dat, (uint64_t)sector * SECTOR) != 0 || fread(head, 1, 8, dat) != 8 )
+                break;
+            next = ((uint32_t)head[4] << 16) | ((uint32_t)head[5] << 8) | head[6];
+            if( k + 1 == parts )
+                answer = next != 0;
+            sector = next;
+        }
+        break;
+    }
+    if( dat )
+        fclose(dat);
+    free(idx);
+    return answer;
+}
+
 static const char*
 dw_half_name(int half)
 {
@@ -771,6 +818,7 @@ DevStore_WriterBegin(
             prev->entries = NULL;
             memcpy(h->ov.order, prev->order, sizeof(prev->order));
             h->ov.order_count = prev->order_count;
+            h->ov.flags = prev->flags;
             RSCache_Dat2OverlayFree(prev);
             if( !dw_sides_from(w, (enum DevStore_Half)k, half_dir) )
             {
@@ -783,7 +831,10 @@ DevStore_WriterBegin(
         {
             h->ov.base_path = dw_strdup(base_dir);
             if( base_dir[0] )
+            {
                 dw_order_from_layout(base_dir, h->ov.order, &h->ov.order_count);
+                h->ov.flags = dw_chain_last_next(base_dir) ? RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT : 0;
+            }
         }
         h->ov.blobs_path = dw_strdup("../../../" DEVSTORE_BLOBS_FILE);
         if( h->ov.base_path[0] )
@@ -904,6 +955,8 @@ struct dw_out
 {
     FILE* dat;
     uint64_t sectors;
+    /* RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT: the last sector names the next. */
+    int last_next;
     struct dw_idx idx[256];
 };
 
@@ -932,7 +985,7 @@ dw_out_put(
 
         if( n > SECTOR - header )
             n = SECTOR - header;
-        next = done + n < size ? (uint32_t)o->sectors + 1u : 0u;
+        next = done + n < size || o->last_next ? (uint32_t)o->sectors + 1u : 0u;
         memset(s, 0, sizeof(s));
         if( wide )
         {
@@ -1059,6 +1112,7 @@ DevStore_Materialize(
         return 0;
     }
     setvbuf(o.dat, NULL, _IOFBF, 1 << 20);
+    o.last_next = (overlay->flags & RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT) != 0;
     ok = fwrite(zero, 1, SECTOR, o.dat) == SECTOR;
     o.sectors = 1;
     for( int i = 0; ok && i < overlay->order_count; i++ )
@@ -1162,6 +1216,7 @@ dw_import_half(
         return 0;
     }
     DevStore_WriterSetOrder(w, half, order, order_count);
+    h->ov.flags = dw_chain_last_next(cache_dir) ? RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT : 0;
     for( int t = 0; ok && t <= 255; t++ )
     {
         struct RSCache_ReferenceTable* rt =
