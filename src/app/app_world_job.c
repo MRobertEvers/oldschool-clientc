@@ -609,11 +609,12 @@ app_world_stage_device_cap(void)
 
 /*
  * A staged scene's CPU bytes an element (WorldRebuildStageCost), before the
- * session has staged one: measured 2026-12-14 on the web (WebGL2 os241tfa,
- * the Varrock recording 20261213-222318, five staged rebuilds): see
- * APP_WORLD_STAGE_SEED_WHY. A guess too low stages a scene the heap cannot
- * hold for the one rebuild before the first measurement; the margin covers
- * that much.
+ * session has staged one. Measured 2026-12-14 on the web (WebGL2 os241tfa,
+ * the Varrock recording 20261213-222318, threaded stages of ~29,700
+ * elements): 1,773 bytes an element (~50 MB a scene, tracked heap with both
+ * scenes resident less at the job's start). The seed is that and a sixth
+ * more; a guess too low could stage one scene the heap cannot hold before
+ * the first measurement, which the margin covers.
  */
 #define APP_WORLD_STAGE_SEED_BYTES_PER_ELEMENT 2048u
 
@@ -629,7 +630,7 @@ app_world_heap_tracked(void)
 }
 
 /* The allocator's break on the web (sbrk(0): what malloc has claimed of the
- * heap, holes included); 0 elsewhere. Reported, not decided on. */
+ * heap, holes and untracked blocks included); 0 elsewhere. */
 static uint64_t
 app_world_heap_break(void)
 {
@@ -656,7 +657,8 @@ struct AppWorldStageGpu
  * gate protects), on `estimate` static-pool elements for the new scene:
  *
  *   elements  live + estimate + headroom (side^2 + 4096) <= 131,072
- *   heap      tracked in use + estimate x bytes an element (measured from
+ *   heap      in use (tracked, or the web allocator's break when higher)
+ *             + estimate x bytes an element (measured from
  *             this session's staged rebuilds; the seed before)
  *             <= the page's reservation - 64 MB (128 MB in low memory)
  *   device    Android: GPU world filled + estimate x a record's filled bytes
@@ -691,7 +693,17 @@ app_world_stage_ask(
     ask->elements_estimate = estimate;
     ask->elements_headroom = app_world_stage_headroom(app);
     ask->elements_limit = app_world_stage_element_limit();
-    ask->heap_in_use = app_world_heap_tracked();
+    /* In use: the tracked heap, or on the web the allocator's break when it
+     * is higher -- everything malloc has claimed, what the tree does not track
+     * and the holes included (break less tracked measured 23-57 MB on the
+     * Varrock replay): the stage's blocks may land in the holes, so the break
+     * overstates, which is the safe side. */
+    {
+        uint64_t const tracked = app_world_heap_tracked();
+        uint64_t const brk = app_world_heap_break();
+
+        ask->heap_in_use = brk > tracked ? brk : tracked;
+    }
     ask->heap_budget = app_world_stage_heap_reservation();
     ask->heap_margin = app_world_stage_heap_margin();
     ask->heap_need = (uint64_t)(estimate > 0 ? estimate : 0) * per_element;
@@ -750,7 +762,8 @@ app_world_stage_say(
         "{\"zone\":\"%d,%d\",\"at\":\"%s\",\"outcome\":\"%s\",\"gate\":\"%s\",\"threaded\":%d,\"thread_why\":\"%s\","
         "\"low_memory\":%d,\"low_memory_why\":\"%.48s\",\"el_live\":%d,\"el_estimate\":%d,\"el_headroom\":%d,"
         "\"el_limit\":%d,\"heap_mb\":%.1f,\"heap_budget_mb\":%llu,\"heap_margin_mb\":%llu,\"heap_need_mb\":%.1f,"
-        "\"heap_b_per_el\":%u,\"heap_per_el\":\"%s\",\"heap_brk_mb\":%.1f,\"gpu_mb\":%.1f,\"gpu_need_max_mb\":%.1f,"
+        "\"heap_b_per_el\":%u,\"heap_per_el\":\"%s\",\"heap_tracked_mb\":%.1f,\"heap_brk_mb\":%.1f,\"gpu_mb\":%.1f,"
+        "\"gpu_need_max_mb\":%.1f,"
         "\"gpu_cap_mb\":%.1f,\"gpu_cap\":\"%s\",\"prebake\":\"%s\",\"device_cap_mb\":%llu}",
         job->zone_x, job->zone_z, at, v->gate == WORLD_REBUILD_STAGE_FITS ? "staged" : "in_place",
         WorldRebuildJob_StageGateName(v->gate), threaded, job->thread_why ? job->thread_why : "",
@@ -758,7 +771,8 @@ app_world_stage_say(
         ask->elements_live, ask->elements_estimate, ask->elements_headroom, ask->elements_limit,
         (double)ask->heap_in_use / 1048576.0, (unsigned long long)(ask->heap_budget >> 20),
         (unsigned long long)(ask->heap_margin >> 20), (double)ask->heap_need / 1048576.0, v->per_element,
-        v->measured ? "measured" : "seed", (double)app_world_heap_break() / 1048576.0,
+        v->measured ? "measured" : "seed", (double)app_world_heap_tracked() / 1048576.0,
+        (double)app_world_heap_break() / 1048576.0,
         (double)v->gpu.in_use / 1048576.0, (double)v->gpu.need_max / 1048576.0, (double)v->gpu.cap / 1048576.0,
         v->gpu.cap_from, v->gpu.prebake, (unsigned long long)(ask->device_cap >> 20));
     if( WorldBuilder_TimingOn() )

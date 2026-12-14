@@ -336,13 +336,14 @@ TORIRS_LONG_FRAME_LOG:
   room -- or, once a threaded conversation was abandoned, its reason: `lost
   its thread`, ...), `low_memory` and `low_memory_why`
   (TORIRS_LOW_MEMORY / _WHY). The elements gate: `el_live`, `el_estimate`,
-  `el_headroom`, `el_limit`. The heap gate: `heap_mb` (TRACKED heap in use:
-  the memory tree's process total), `heap_budget_mb` (the page's
+  `el_headroom`, `el_limit`. The heap gate: `heap_mb` (the heap in use it
+  decided on: `heap_tracked_mb`, the memory tree's process total, or on the
+  web `heap_brk_mb`, the allocator's break -- holes and untracked blocks
+  included -- when that is higher), `heap_budget_mb` (the page's
   reservation; 0: no fixed budget, not asked), `heap_margin_mb` (64, 128 in
   low memory), `heap_need_mb` (the second scene's CPU bytes:
   `el_estimate` x `heap_b_per_el`, which is `measured` from this session's
-  staged rebuilds or the `seed`), and `heap_brk_mb` (the allocator's break,
-  holes included; reported, not decided on). The GPU, reported and never
+  staged rebuilds or the `seed`). The GPU, reported and never
   refused on: `gpu_mb` (the drawn zones' filled bytes), `gpu_need_max_mb`
   (the stage if no zone were kept), `gpu_cap_mb` and `gpu_cap` (what set it:
   `lane_two_scenes`, `lane_low_memory`, `env` = TORIRS_GPU_WORLD_CAP_MB,

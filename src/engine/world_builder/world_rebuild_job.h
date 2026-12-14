@@ -341,8 +341,9 @@ WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job);
  *             build is not recoverable; it is an id space, not memory, so it
  *             is the same whatever the memory mode.
  *   heap      the heap's fixed budget (the web page's reservation; 0 where
- *             the heap is not a fixed reservation): the TRACKED heap in use
- *             (the memory tree's process total) + the estimated CPU bytes of
+ *             the heap is not a fixed reservation): the heap in use (the
+ *             memory tree's process total, or the web allocator's break when
+ *             higher) + the estimated CPU bytes of
  *             the second scene <= budget - margin. The margin covers what the
  *             tree does not track (the allocator's holes and headers, bare
  *             mallocs) and is larger in low memory mode. The absolute
