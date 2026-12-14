@@ -136,7 +136,10 @@ trspk_modelarena_release(struct TRSPK_ModelArena* arena);
  * preserving the rule that one slot never crosses a page boundary.  A compact
  * result may change live slots' vertex_base values; callers that cache those
  * bases (for example TRSPK_PoseTable) must rebuild the cache when did_compact
- * is true.  Allocated capacities are intentionally retained for reuse.
+ * is true.  Allocated capacities are intentionally retained for reuse.  A dead
+ * tail is reclaimed at once; interior holes only once they are a quarter of
+ * what the arena spans (or it spans a page or less): a compaction re-sends
+ * everything it moves, and only that (the moved spans are marked dirty).
  */
 struct TRSPK_ModelArenaGCResult
 trspk_modelarena_gc(struct TRSPK_ModelArena* arena);

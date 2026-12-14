@@ -44,7 +44,9 @@ move_vertices(
         return;
 
     trspk_vbo_move(vbo, dst, src, count);
-    trspk_vbo_set_dirty(vbo);
+    /* What moved, not the whole buffer: a compaction's upload is the
+     * relocated span, from the first hole to the new end. */
+    trspk_vbo_mark_dirty_range(vbo, dst, count);
 }
 
 static void
@@ -569,6 +571,18 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
         return result;
     }
 
+    /* A compaction moves every live slot past the first hole, and the
+     * renderer sends all of that to the GPU again: the static group of a
+     * loaded region is ~400,000 vertices, 13 MB uploaded in one frame (WebGL2,
+     * every loc change or pose-cache trim that left a hole: a 15-20 ms frame
+     * on a desktop). So the holes wait until they are worth it -- a quarter
+     * of what the arena spans -- or the arena is a page or less, where the
+     * upload is small anyway. Holes cost memory only until then: nothing
+     * draws from a dead range, and loads keep appending at the cursor. */
+    if( arena->write_cursor > TRSPK_PAGE_VERTICES &&
+        ((uint64_t)arena->write_cursor - arena->live_vertices) * 4u < (uint64_t)arena->write_cursor )
+        return result;
+
     struct TRSPK_ModelSlot** alive = (struct TRSPK_ModelSlot**)TRSPK_MALLOC(
         arena->slot_count * sizeof(struct TRSPK_ModelSlot*));
     assert(alive != NULL);
@@ -619,9 +633,7 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
     if( arena->vbo->vertex_count > write_cursor )
         arena->vbo->vertex_count = write_cursor;
 
-    if( result.did_compact )
-        trspk_vbo_set_dirty(arena->vbo);
-
+    /* Each move marked its own span dirty (move_vertices). */
     discard_reclaimed_slot_ranges(arena);
 
     return result;
