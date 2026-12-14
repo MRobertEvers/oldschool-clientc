@@ -88,8 +88,10 @@ if [ -n "${LIVE_E2E_SHOTS:-}" ]; then
     shots_env="TORIRSMAPED_PLAY_ENV_TORIRS_BMP_SERIES=$LIVE_E2E_SHOTS,${LIVE_E2E_SHOT_STEP:-500},${LIVE_E2E_SHOT_STEP:-500},${LIVE_E2E_SHOT_COUNT:-400}"
 fi
 # The play client headless (no window, no plugins) with the invalidation
-# trace on, so its log shows each RUN arriving.
-env $shots_env \
+# trace on, so its log shows each RUN arriving. The game server runs as a
+# session's does (`--dev`): no password checks, and a client that dies is
+# logged out at once.
+env $shots_env TORIRSSERVER_DEV=1 \
 TORIRSMAPED_LIVE_SERVER_BIN="$repo/src/$obj/torirsserver" \
 TORIRSMAPED_LIVE_JS5_BIN="$repo/src/$obj/js5_server" \
 TORIRSMAPED_LIVE_PLAY_BIN="$play_bin" \

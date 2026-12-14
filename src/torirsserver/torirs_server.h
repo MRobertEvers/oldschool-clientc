@@ -6276,6 +6276,18 @@ struct ToriRSServer
     int idle_logout_off;
 
     /**
+     * 1: a player whose connection closes asks to log out at once (an idle
+     * logout: a hold such as combat still defers it), instead of staying in
+     * the world for the no-connection ticks waiting for a reconnect. A
+     * development socket server sets it: an editor session's play client
+     * that was stopped or killed must read as offline (the Accounts panel's
+     * edits go offline, the next Submit starts the client again), not as a
+     * player online for another 30 s. Zero at construction (the reference's
+     * rule).
+     */
+    int logout_on_disconnect;
+
+    /**
      * The name this world gives the account server
      * (accountserver/account_server.h) when it asks for a character's lease:
      * TORIRSSERVER_WORLD, or "<host>:<port>". Set by torirs_server_main.c for

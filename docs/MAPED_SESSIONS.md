@@ -308,6 +308,15 @@ says so.
   computation of what will be made.
 - **"Not submitted"** in Changes is a file newer than the session's newest
   pair, not the Submit queue's pending list (which keeps squares only).
+- **A play client that stops or dies is logged out at once.** A session's
+  game server runs `--dev`, and a development world logs out a player whose
+  connection closed at its next logout phase (a hold such as combat still
+  defers it), where the reference keeps it in the world for the
+  no-connection ticks (30 s) waiting for a reconnect: the Accounts panel's
+  edits then go offline, and the next Submit starts the client again (the
+  editor server also never takes a killed client's lingering player for a
+  client online). The `editor` agent verb lists an exited play client too,
+  with its exit status.
 - **A crashed game server is restarted once**; a second death within a
   minute is reported and the server left down (Restart world brings it back).
 - **What the editor server starts ends with it**, however it ends: on Linux

@@ -640,6 +640,16 @@ jobs_play_observe(struct ToriRSMapEd* maped)
             || live_name_equal(jobs->player_rows[i].display, user) )
             found = &jobs->player_rows[i];
     }
+    /* The player our killed client left behind: the server keeps a player
+     * whose connection dropped in the world until it reconnects or the
+     * no-connection logout (the reference's rule, 50 ticks), so the list
+     * still names it. That is not a client online -- a RUN must start ours
+     * again -- so the same slot and generation as the client that exited
+     * keep the state EXITED; a new login (another slot or generation) is a
+     * client online. */
+    if( found && jobs->play_state == TORIRSMAPED_PLAY_EXITED && found->slot == jobs->play_slot
+        && found->generation == jobs->play_generation )
+        return 0;
     if( found )
     {
         int const relogged = jobs->play_state == TORIRSMAPED_PLAY_ONLINE

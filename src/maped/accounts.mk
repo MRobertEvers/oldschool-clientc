@@ -45,11 +45,13 @@ test-editor: test-accounts
 # in as the play account, edited online (cheats + the server's checkpoint),
 # a queued quest cheat flushed at its next login. Writes only under
 # $(OBJ_DIR)/tmp/live_accounts; OSRS-Content is read through a mirror.
-# LIVE_E2E_SERVER_OBJ names the objdir holding torirsserver/js5_server
-# (default build_opt); LIVE_E2E_PLAY_BIN the client (default src/torirs).
+# Its servers and play client are this make's, as maped-live-e2e-play's are
+# (it read src/build_opt/torirsserver, which a private objdir does not have).
 .PHONY: maped-live-e2e-accounts
-maped-live-e2e-accounts: torirsmaped torirsmapedctl
-	LIVE_E2E_OBJ=$(OBJ_DIR) sh maped/test/live_e2e/run_accounts.sh
+maped-live-e2e-accounts: torirsmaped torirsmapedctl torirsserver js5-server sscompile
+	$(MAKE) $(PLATFORM_TARGET)
+	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_SERVER_OBJ=$(OBJ_DIR) LIVE_E2E_PLAY_BIN=$(abspath $(PLATFORM_TARGET)) \
+		sh maped/test/live_e2e/run_accounts.sh
 
 # The panel, headless, against the real chrome model and an embedded
 # ToriRSMapEd with a lane over a fixture tree + live dir the test writes under

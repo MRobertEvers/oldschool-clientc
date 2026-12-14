@@ -334,8 +334,11 @@ verb_editor(struct AgentCtx* ctx)
         /* RUN's play client, while its process runs: who to drive next. Its
          * agent port is there once it listens (it was started with one when
          * this window has an agent port, torirs_maped_live.h). */
+        /* An exited one too, with its status and the line that says why:
+         * "no play" read as "never started" when the client had started
+         * and died (a swap proof in WSL, 2026-12-13). */
         if( live->play_state == TORIRSMAPED_PLAY_STARTING || live->play_state == TORIRSMAPED_PLAY_ONLINE
-            || live->play_state == TORIRSMAPED_PLAY_LOGGED_OUT )
+            || live->play_state == TORIRSMAPED_PLAY_LOGGED_OUT || live->play_state == TORIRSMAPED_PLAY_EXITED )
         {
             int port = ToriRSMapEd_PlayAgentPort();
             char port_file[AGENT_OP_TEXT];
@@ -354,6 +357,10 @@ verb_editor(struct AgentCtx* ctx)
             AgentJsonW_KInt(out, "pid", live->play_pid);
             if( live->play_account[0] )
                 AgentJsonW_KStr(out, "account", live->play_account);
+            if( live->play_state == TORIRSMAPED_PLAY_EXITED )
+                AgentJsonW_KInt(out, "exit", live->play_exit);
+            if( live->play_message[0] )
+                AgentJsonW_KStr(out, "message", live->play_message);
             if( port > 0 )
                 AgentJsonW_KInt(out, "port", port);
             if( port_file[0] )
