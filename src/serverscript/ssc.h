@@ -623,6 +623,21 @@ SSC_DeclareAt(
     const struct SSC_Decl* decl,
     int id);
 
+/** Forget the declaration at `id` (which must hold one) and anything compiled
+ *  there: a resident build re-declaring an edited file (ssc_build.c). */
+void
+SSC_Undeclare(struct SSC_Compiler* compiler, int id);
+
+/** Free what was compiled at `id`, leaving the slot empty (as a fresh
+ *  compiler's is) and its declaration as it was. */
+void
+SSC_ScriptRelease(struct SSC_Compiler* compiler, int id);
+
+/** Start the count of ambiguous bare names (and the cap on how many are
+ *  reported) afresh, as a new compiler would: once per resident build. */
+void
+SSC_ResetAmbiguousCount(struct SSC_Compiler* compiler);
+
 /** Grow the id table to at least `size` slots — the ids of retired scripts
  *  stay in the pack as empty slots rather than being reused. */
 int

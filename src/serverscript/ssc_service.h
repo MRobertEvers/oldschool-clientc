@@ -184,6 +184,12 @@ struct SSC_ServiceDependent
 struct SSC_ServiceResult
 {
     enum SSC_ServiceStatus status;
+    /** 1 for an open's result: `changed` is then EVERY script and `units`
+     *  every unit (the whole build, not a difference: the state the handle
+     *  opened on may be older or newer than what the caller holds, so compare
+     *  it with that), `head_changed` is 1 and `removed` is empty. 0 for a
+     *  build's: the lists are exactly what moved. */
+    int complete;
 
     /** What sscompile prints for the same build, stdout and stderr in order
      *  (compile errors as `<file>:<line>: <message>`, warnings, the summary
@@ -205,7 +211,10 @@ struct SSC_ServiceResult
     const struct SSC_ServiceUnitRows* units;
     /** The manifest's head rows (everything before the first `unit` row:
      *  `torirs-script-pack`, `config`, `generation`, `output`, `root`,
-     *  `exclude`, `input`), and whether they differ from the previous build's. */
+     *  `exclude`, `input`) followed by its `retired` rows (ascending by id;
+     *  the manifest text puts each among the `script` rows by its id), and
+     *  whether they differ from the previous build's: the group of the
+     *  manifest index that is not a unit's. */
     const char* head_text;
     size_t head_length;
     int head_changed;
@@ -243,8 +252,8 @@ struct SSC_ServiceResult
  * Open a handle on `config`: read the state in `config->state_dir`, walk the
  * tree (the one walk: every unit's and symbol input's size and mtime against
  * the state), load the symbol table, declare every unit, and compile what moved
- * since the state was saved (everything, the first time). `*out_result`
- * describes that compile against the saved state (borrowed, as above). Returns
+ * since the state was saved (everything, the first time). `*out_result` holds
+ * the whole build (`complete`; borrowed, as above). Returns
  * the handle, or NULL when the configuration is unusable or the tree does not
  * compile, with `*out_result` saying why (`*out_result` is then valid until
  * SSC_ServiceResultRelease).

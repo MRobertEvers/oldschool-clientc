@@ -5631,7 +5631,7 @@ endif
 # every pack build. That relink (-O3, LTO) cost more than an incremental
 # compile of the whole tree (docs/serverpack.md).
 SSC_BIN = $(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX)
-SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_main.c
+SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_service.c serverscript/ssc_main.c
 
 sscompile: $(SSC_BIN)
 
