@@ -398,6 +398,12 @@ struct WorldBuilder
      *  occluder marks locs make, leaving only the terrain's flat floors
      *  (rev 242). 0, WorldBuilder_New's default, is Client-TS's rule. */
     int loc_occluders_off;
+    /** ToriRS_FeatureTable::ground_decor_blocks_inactive for this build: 1
+     *  (Old School) a blockwalk ground decoration blocks whether or not it is
+     *  active; 0, WorldBuilder_New's default, is the 2004 rule (blockwalk and
+     *  active). world_collision.u.c, and the server's apply_loc_collision
+     *  through the same field. */
+    int ground_decor_blocks_inactive;
     struct ToriDraw_Scene* scene;
     struct VarPManager* varp;
 

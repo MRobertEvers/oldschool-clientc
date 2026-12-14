@@ -2628,6 +2628,7 @@ WorldBuilder_HotSwap(
     live->lowmem_level = staged->lowmem_level;
     live->lowmem_level_only = staged->lowmem_level_only;
     live->loc_occluders_off = staged->loc_occluders_off;
+    live->ground_decor_blocks_inactive = staged->ground_decor_blocks_inactive;
 
     /*
      * The elements. The old scene's static set goes first -- for view 0 that

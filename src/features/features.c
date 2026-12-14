@@ -47,6 +47,7 @@ static struct ToriRS_FeatureTable const k_features_lostcity = {
     /* Client-TS: 4500 cycles (see features.h). */
     .idle_logout_cycles = 0,
     .loc_occluders_off = 0,
+    .ground_decor_blocks_inactive = 0,
     .npc_light_uses_type_ambient_contrast = 0,
     .player_head_light_ambient = 0,
     .effects_monophonic = 1,
@@ -111,6 +112,8 @@ static struct ToriRS_FeatureTable const k_features_osrs = {
     .idle_logout_cycles = TORIRS_IDLE_LOGOUT_CYCLES_OSRS,
     /* Only the terrain's flat floors build occluders (see features.h). */
     .loc_occluders_off = 1,
+    /* Old School: interact type 1 alone blocks (deob class85.method6698). */
+    .ground_decor_blocks_inactive = 1,
     /* Rev 239 lights an npc's model with its type's own values: class405
      * (NPCComposition) calls method4670(ambient + 64, contrast + 850, -30, -50,
      * -30), ambient being opcode 100's field5124 (read through -1976973599)
@@ -175,6 +178,8 @@ static struct ToriRS_FeatureTable const k_features_server_routed = {
     /* xrsps is another client; what its occluder pass reads is unverified,
      * so it keeps the classic rule rather than inherit rev 242's. */
     .loc_occluders_off = 0,
+    /* xrsps: unverified, so the classic rule, as with the occluders. */
+    .ground_decor_blocks_inactive = 0,
     /* xrsps: NpcModelLoader applies type ambient/contrast; player chatheads
      * light with absolute ambient 128 + actor dir (PlayerChatheadFactory). */
     .npc_light_uses_type_ambient_contrast = 1,
@@ -246,6 +251,7 @@ static struct ToriRS_FeatureTable const k_features_osrs1 = {
     .painter_draw_distance = 0,
     .idle_logout_cycles = TORIRS_IDLE_LOGOUT_CYCLES_OSRS,
     .loc_occluders_off = 0,
+    .ground_decor_blocks_inactive = 0,
     .npc_light_uses_type_ambient_contrast = 1,
     .player_head_light_ambient = 0,
     .effects_monophonic = 0,
