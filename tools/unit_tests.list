@@ -370,7 +370,6 @@ test-tree-refresh
 test-trig-tables-share
 test-trspk-bake
 test-trspk-bake-profile
-test-trspk-batch32
 test-trspk-color-simd
 test-trspk-modelarena-index
 test-trspk-order-sort

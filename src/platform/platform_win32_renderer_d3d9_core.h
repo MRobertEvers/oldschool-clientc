@@ -29,7 +29,6 @@
 #include "core/trspk_atlas.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
-#include "core/trspk_batch16.h"
 #include "core/trspk_drawrangelist.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_anim_track.h"

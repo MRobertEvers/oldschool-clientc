@@ -1750,7 +1750,7 @@ endif
 .PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5b test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
 .PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
-.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-trspk-batch32 test-es3-index-pack
+.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-es3-index-pack
 .PHONY: check-gauntlet-contract test-poh-menagerie test-poh-league-hall test-poh-house-styles
 .PHONY: check-design-colours check-design-panel
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
@@ -7373,7 +7373,7 @@ test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/t
 # The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones, against a
 # fake back end: the after-frame budget, the frame-locked rule, a withheld
 # frame, the retained group's page pool, the stage decision's rules.
-# test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
+# test-trspk-modelarena-index links the same toridraw
 # objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
 # which an OPT=0 link needs (LTO dropped the calls at OPT=1).
 test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
@@ -7402,12 +7402,6 @@ test-trspk-bake-profile: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/torid
 		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_profile_test
-
-test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \
-		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
-	./$(OBJ_DIR)/trspk_batch32_test
 
 # The ES 3.0 painter's index packer. Header-only and GL-free, so it builds and
 # runs natively whatever lane the core it belongs to is linked into.

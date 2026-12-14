@@ -30,9 +30,9 @@
  * Every page holds TRSPK_PAGE_VERTICES vertices of the VBO's format, so a page
  * is one of a few fixed sizes (one per format), and a page given back fits the
  * next request for one exactly. That is what keeps a heap that cannot shrink
- * (the web's) from growing a hole at a time: a world build of 1.5M vertices
- * and the next one of 4.5M take the same pages, where one block each left a
- * 78 MB hole the 235 MB build could not use (2026-11-28, an iPhone killed at a
+ * (the web's) from growing a hole at a time: a buffer of 1.5M vertices and
+ * the next one of 4.5M take the same pages, where one block each left a 78 MB
+ * hole the 235 MB buffer could not use (2026-11-28, an iPhone killed at a
  * 1.3 GB heap with half of it free). See trspk_alloc.h's page hooks.
  *
  * A pose -- the vertices one reservation hands out -- never crosses a page:
@@ -84,43 +84,14 @@ struct TRSPK_VBO
     uint32_t page_table_capacity;
     /* Small: the whole storage, `capacity` vertices. NULL once paged. */
     uint8_t* small;
-    /* What this buffer is ("world build", "static models"), for the storage
+    /* What this buffer is ("zone scratch", "static models"), for the storage
      * hook. A string literal; NULL reads as "vbo". */
     char const* label;
-    /* TRANSIENT (a world build on a back end that keeps no CPU copy): a page
-     * is made only when a pose is placed in it, and given back once it has
-     * been uploaded (trspk_vbo_release_pages_below); a released page's slot
-     * stays NULL and its vertices live on the GPU alone. */
-    bool transient;
 };
-
-void
-trspk_vbo_set_transient(
-    struct TRSPK_VBO* vbo,
-    bool transient);
-
-/* Make the pages under [first, first + count) resident again (a pose baked
- * a second time into a released page: a re-bake after a GPU loss). */
-void
-trspk_vbo_materialize(
-    struct TRSPK_VBO* vbo,
-    uint32_t first,
-    uint32_t count);
-
-/* Give back every resident page below `page` (the caller has uploaded them);
- * returns how many. Only a transient VBO. */
-uint32_t
-trspk_vbo_release_pages_below(
-    struct TRSPK_VBO* vbo,
-    uint32_t page);
-
-/* Pages that hold CPU memory now. */
-uint32_t
-trspk_vbo_resident_pages(const struct TRSPK_VBO* vbo);
 
 /* Give back the pages past the one holding the last vertex (a compaction
  * lowered vertex_count): the storage shrinks to what the buffer holds, at
- * least one page. Returns how many went. Not a transient VBO. */
+ * least one page. Returns how many went. */
 uint32_t
 trspk_vbo_trim_pages(struct TRSPK_VBO* vbo);
 
@@ -158,17 +129,6 @@ trspk_vbo_is_paged(const struct TRSPK_VBO* vbo)
     return vbo->pages != NULL;
 }
 
-/** Whether vertex `index` has CPU storage: false only in a TRANSIENT VBO's
- *  page that was given back after its upload, or was never placed in. */
-static inline bool
-trspk_vbo_resident(
-    const struct TRSPK_VBO* vbo,
-    uint32_t index)
-{
-    assert(index < vbo->capacity);
-    return !vbo->pages || vbo->pages[index >> TRSPK_PAGE_SHIFT] != NULL;
-}
-
 /** Vertex `index`. */
 static inline void*
 trspk_vbo_at(
@@ -178,11 +138,6 @@ trspk_vbo_at(
     assert(index < vbo->capacity);
     if( !vbo->pages )
         return vbo->small + (size_t)index * vbo->stride;
-    /* Every read and write of a vertex comes through here, the uploads' too:
-     * a page given back after its upload holds no bytes, and NULL plus an
-     * offset is garbage on the web and a segfault on GLES3
-     * (logs/taskq/rebuild_bake_review3, finding 3). Made resident again
-     * first (trspk_vbo_materialize), or not touched. */
     assert(vbo->pages[index >> TRSPK_PAGE_SHIFT]);
     return vbo->pages[index >> TRSPK_PAGE_SHIFT] + (size_t)(index & TRSPK_PAGE_MASK) * vbo->stride;
 }
@@ -298,7 +253,7 @@ trspk_vbo_release(struct TRSPK_VBO* vbo);
 /* Room for `capacity` vertices without changing vertex_count. An empty VBO
  * takes fresh storage instead of copying its old contents. A deferred world
  * build reserves the size it is about to bake with it
- * (trspk_batch32_reserve_vertices). */
+ * (a zone's scratch, a retained group). */
 void
 trspk_vbo_reserve(
     struct TRSPK_VBO* vbo,
@@ -651,7 +606,7 @@ trspk_os241_write_common_vertex(
 }
 
 /** One PROJECTOR Post-TFA vertex at `vertex`: a model group's (its own
- *  slot) or a world build's projector face (two common slots, the run's).
+ *  slot) or a zone's projector face (two common slots, the run's).
  *  `projector` is the face's P, U, V in world space (nine floats), or NULL
  *  for a face with none; P is stored less the corner. `word` as above. Both
  *  renderers' writer. */
@@ -728,7 +683,7 @@ trspk_es3_os241_write_projector_vertex(
         vertex, x, y, z, rgba, trspk_es3_os241_bias_cell(depth_bias, cell), projector);
 }
 
-/** A world build's PROJECTOR run for `projector_faces` faces, appended after
+/** A zone's PROJECTOR run for `projector_faces` faces, appended after
  *  everything `vbo` (a build in the COMMON vertex) holds: three projector
  *  vertices a face, each two common slots, starting on an even slot so the
  *  buffer reads it at the projector stride from offset 0, and never crossing

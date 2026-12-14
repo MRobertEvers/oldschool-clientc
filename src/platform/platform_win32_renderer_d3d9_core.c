@@ -4726,7 +4726,7 @@ d3d9_bake_into_arena(
     if( face_count <= 0 || (uint32_t)face_count > UINT32_MAX / 3u )
         return UINT32_MAX;
     vertex_count = (uint32_t)face_count * 3u;
-    if( vertex_count > TRSPK_BATCH16_MAX_VERTICES )
+    if( vertex_count > TRSPK_POSE_MAX_VERTICES )
     {
         TORIRS_ERR("D3D9: model has %lu vertices and cannot fit a 16-bit TRSPK page\n",
             (unsigned long)vertex_count);
@@ -6377,7 +6377,7 @@ d3d9_zone_add(
     /* A model larger than one page is not a zone record (a record is placed
      * whole in one page of the zone's scratch): its draws bake it into the
      * arena. */
-    if( face_count <= 0 || (uint32_t)face_count > TRSPK_BATCH16_MAX_VERTICES / 3u )
+    if( face_count <= 0 || (uint32_t)face_count > TRSPK_POSE_MAX_VERTICES / 3u )
         return;
     trspk_zone_add(
         &renderer->bake,
