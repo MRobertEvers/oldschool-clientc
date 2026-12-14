@@ -149,6 +149,7 @@ SCRIPT = "server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2"
 NPC = "configs/torirs/thistle.npc"
 SPAWN = "server/scripts/torirs/thistle/thistle.spawn"
 SQUARE = "maps/torirs/m72_57.jm2"
+CLIENTSCRIPT = "scripts/torirs/torirs_fps_cap_index.cs2"
 
 
 def edit_kind(tree, kind, n):
@@ -261,6 +262,11 @@ def pipe(a, scratch):
         put_back_square(a.tree, a.world, made)
     check(answer.get("outcome") == "built",
           "pipe: a square's first copy answers within 300 s (%s, %.0f ms)" % (answer.get("outcome"), answer["ms"]))
+    # Its client half holds the square: on Windows a folder listing kept from
+    # the first build once answered for the edited maps list, and nothing of
+    # index 5 was built.
+    m = re.search(r"(\d+) client and", answer.get("message", ""))
+    check(m and int(m.group(1)) > 0, "pipe: the square's generation holds a client group (%s)" % answer.get("message", ""))
     if answer.get("outcome") == "timeout":
         s.log.close()
     else:
@@ -293,7 +299,8 @@ def sequence(a, scratch):
     """The editor's sequence d2 ran on the real path, each step verified:
     first build; nothing; one .rs2 edited; the same .rs2 edited back (the
     scripts-only scope); a spawn added; the spawn removed; one field of an
-    npc; a square the world copies for the first time, changed."""
+    npc; a square the world copies for the first time, changed; a
+    clientscript edited after that copy reloaded the layout."""
     session = os.path.join(scratch, "sequence")
     log = os.path.join(scratch, "sequence.log")
     shutil.rmtree(session, ignore_errors=True)
@@ -335,6 +342,15 @@ def sequence(a, scratch):
     step("an npc field", [NPC])
     made = copy_square(a.tree, "osrs243", a.world, "m50_50")
     step("a square's first copy, changed", made)
+    # The copy reloaded the layout (5_maps.pack moved): the clientscript
+    # compile's state, kept by the ctx pointer, must not be the closed one's.
+    cs2 = os.path.join(a.tree, CLIENTSCRIPT)
+    original_cs2 = read(cs2)
+    edit(a.tree, CLIENTSCRIPT, r"return\(5\);", "return(4);")
+    try:
+        step("a clientscript edit after the layout's reload", [CLIENTSCRIPT])
+    finally:
+        write(cs2, original_cs2)
     s.close()
     # Put the tree back for whatever runs next on it.
     put_back_square(a.tree, a.world, made)

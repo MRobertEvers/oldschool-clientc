@@ -427,6 +427,30 @@ listing_insert(const struct listing* l)
     return &g_listings[g_listing_count - 1];
 }
 
+/* Every listing forgotten: a build starts. The table is "each directory
+ * listed once per build"; a resident service (torirspack serve) runs many
+ * builds in one process, and a listing kept from the previous one answered
+ * a file edited since with its old size and mtime: a square's first copy
+ * (5_maps.pack edited) built nothing of index 5 (2026-12-14). */
+static void
+listings_drop(void)
+{
+    for( int i = 0; i < g_listing_count; i++ )
+    {
+        for( int k = 0; k < g_listings[i].count; k++ )
+            free(g_listings[i].entries[k].name);
+        free(g_listings[i].entries);
+        free(g_listings[i].dir);
+    }
+    free(g_listings);
+    free(g_listing_slots);
+    g_listings = NULL;
+    g_listing_slots = NULL;
+    g_listing_count = 0;
+    g_listing_capacity = 0;
+    g_listing_mask = 0;
+}
+
 static const struct listing*
 listing_of(const char* dir)
 {
@@ -844,6 +868,13 @@ file_info(
     *stamp = *found ? (uint64_t)info.st_mtim.tv_sec * 1000000000ull + (uint64_t)info.st_mtim.tv_nsec
                     : 0;
 #endif
+}
+
+/* Nothing held between builds: the stat snapshot lives only while a check
+ * fills and asks it (stat_snapshot_take .. stat_snapshot_drop). */
+static void
+listings_drop(void)
+{
 }
 #endif
 
@@ -2377,6 +2408,7 @@ cp_prevbuild_start(
     pb->tracking = cp_track_works();
     if( !pb->tracking )
         return;
+    listings_drop();
     if( previous_path && !cp_units_read(&pb->previous, previous_path) )
         printf("torirspack: no record of what the previous build read (%s): every group is "
                "built\n",
@@ -2398,6 +2430,8 @@ cp_prevbuild_start_units(
         cp_units_free(previous);
         return;
     }
+    /* A file the previous build listed may have been edited since. */
+    listings_drop();
     pb->previous = *previous;
     memset(previous, 0, sizeof(*previous));
     cp_track_open(&pb->session);
