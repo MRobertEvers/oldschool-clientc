@@ -42,7 +42,11 @@ the server's own):
                                   one's folder, its name without `.generated`
             stay / unmapped       `_unpack`
           The folder of every mapping home is spelled through
-          area_spellings.tsv, last and only here. A tree home keeps its path.
+          area_spellings.tsv, last and only here. A tree home keeps its path,
+          and a mapping home whose canonical folder the tree lacks, while the
+          tree has the same place under an old spelling (`areas/varrock` for
+          `areas/area_varrock`), goes to the tree's folder: never two folders
+          for one place (--folder-renames lists them for an explicit rename).
 
 Checks (each failure is printed with what it names; exit 1 when any):
   every record of the revision has exactly one line; every home's extension is
@@ -227,6 +231,37 @@ class Mapping:
         raise AssertionError(batch)
 
 
+def spelling_only(old, canon):
+    """`areas/varrock` -> `areas/area_varrock`: the same place, spelled
+    differently (not a merge into another folder)."""
+    return old.startswith("areas/") and not old.split("/", 1)[1].startswith("area_") and \
+        "/" not in old.split("/", 1)[1] and canon == "areas/area_" + old.split("/", 1)[1]
+
+
+def folder_renames(rev, mp, lines, path):
+    """Each tree folder under a spelling the table renames: old, canonical,
+    the records resolved into it, the script files it holds."""
+    root = "server/scripts/%s/" % rev.rev
+    count = collections.Counter()
+    for _, _, _, home, _ in lines:
+        if home.startswith(root):
+            rel = home[len(root):]
+            for old in mp.spell:
+                if rel.startswith(old + "/"):
+                    count[old] += 1
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("old_spelling\tcanonical\tspelling_only\tcanonical_in_tree\trecords\tscript_files\n")
+        for old in sorted(mp.spell):
+            if old not in rev.folders:
+                continue
+            scripts = 0
+            for dp, dn, fn in os.walk(os.path.join(rev.content, root, old)):
+                scripts += sum(1 for x in fn if x.endswith((".rs2", ".constant")))
+            f.write("%s\t%s\t%s\t%s\t%d\t%d\n" % (
+                old, mp.spell[old], "yes" if spelling_only(old, mp.spell[old]) else "no",
+                "yes" if mp.spell[old] in rev.folders else "no", count[old], scripts))
+
+
 def is_aspect(path, root):
     rel = path[len(root):]
     return rel.split("/")[0] in ASPECT_FOLDERS or bool(ASPECT_FILES.match(os.path.basename(rel)))
@@ -239,8 +274,20 @@ def resolve(rev, mp):
     notes = collections.Counter()
     used_override = set()
 
+    # A place the tree already has under an old spelling (`areas/varrock`)
+    # and not yet under the canonical one keeps the tree's folder: two folders
+    # for one place is worse than a non-canonical name, and renaming a folder
+    # moves its scripts too (a step of its own: folder_renames.tsv).
+    kept = {}
+    for old, canon in mp.spell.items():
+        if old in rev.folders and canon not in rev.folders and spelling_only(old, canon):
+            kept[canon] = old
+
     def mapped_home(folder, hfile):
         folder = mp.spell.get(folder, folder)
+        if folder in kept:
+            notes["mapping home in %s kept in the tree's %s (spelling only)" % (folder, kept[folder])] += 1
+            folder = kept[folder]
         return folder, root + folder + "/" + hfile
 
     def valid(folder, hfile, where):
@@ -323,10 +370,11 @@ def resolve(rev, mp):
                 if home.startswith(root):
                     rel = home[len(root):]
                     folder = rel.split("/configs/")[0] if "/configs/" in rel else os.path.dirname(rel)
-                    if folder in mp.spell and source.startswith("tree"):
+                    if folder in mp.spell and (source.startswith("tree") or folder in kept.values()):
                         # The tree's own folder keeps its spelling: renaming a
                         # folder moves its scripts too, which is not organize's.
-                        notes["tree folder %s kept (the spellings say %s)" % (folder, mp.spell[folder])] += 1
+                        if source.startswith("tree"):
+                            notes["tree folder %s kept (the spellings say %s)" % (folder, mp.spell[folder])] += 1
                     elif folder in mp.spell:
                         problems.append("%s [%s]: folder %s is a spelling of %s (%s)"
                                         % (t, name, folder, mp.spell[folder], source))
@@ -399,6 +447,7 @@ def main(argv):
     p.add_argument("--mapping", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "organize_data"),
                    help="the mapping folder, or `none` (every record keeps its tree home or stays)")
     p.add_argument("--out")
+    p.add_argument("--folder-renames", help="write the tree folders the spellings rename (TSV)")
     p.add_argument("--max-problems", type=int, default=40)
     args = ap.parse_args(argv)
     rev = Revision(args.content, args.rev)
@@ -407,6 +456,8 @@ def main(argv):
     lines, problems, notes = resolve(rev, mp)
     if args.out:
         write_resolved(args.out, lines)
+    if args.folder_renames:
+        folder_renames(rev, mp, lines, args.folder_renames)
     print(summary(lines, notes))
     for pr in problems[:args.max_problems]:
         print("organize_apply: " + pr)

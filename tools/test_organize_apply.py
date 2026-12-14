@@ -10,7 +10,9 @@ Each precedence rule decides one record, each check fires once:
   - a fallback home is taken only by a record that would stay in `_unpack`;
   - a record only generated files state goes beside the first one;
   - the folder of a mapping home is spelled through area_spellings.tsv; a tree
-    folder keeps its spelling (a note);
+    folder keeps its spelling (a note), and a mapping home whose canonical
+    folder the tree lacks while it has the same place under the old spelling
+    goes to the tree's folder (never a second folder for one place);
   - a mapping line with no folder or file name is not applied (a note);
   - checks: a home of another extension, an undeclared folder.
 
@@ -67,11 +69,11 @@ def tree(root):
     s = "server/scripts/rv/"
     write(os.path.join(c, "configs/rv/all.npc"), blocks(
         "ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc", "fb_npc",
-        "spelt_npc", "bad_npc"))
+        "spelt_npc", "bad_npc", "kept_npc"))
     write(os.path.join(c, "configs/rv/all.npc.compack"),
           "".join("%d=%s\n" % (i, n) for i, n in enumerate(
               ["ov_npc", "tree_npc", "two_npc", "ans_npc", "rule_npc", "stay_npc", "loose_npc",
-               "fb_npc", "spelt_npc", "bad_npc"])))
+               "fb_npc", "spelt_npc", "bad_npc", "kept_npc"])))
     write(os.path.join(c, s + "areas/area_a/configs/a.npc"), blocks("tree_npc", "two_npc", "ov_npc"))
     write(os.path.join(c, s + "doors/configs/doors.npc"), blocks("two_npc"))
     write(os.path.join(c, s + "areas/oldspell/configs/old.npc"), blocks("server_only_npc"))
@@ -98,7 +100,8 @@ def mapping(root, overrides_round=1, bad_type=False, undeclared=False):
         ["npc", "5", "stay_npc", "stay", "-", "low", "r"],
         ["npc", "7", "fb_npc", "stay", "-", "low", "r"],
         ["npc", "8", "spelt_npc", "areas/spelt" if not undeclared else "areas/nowhere", "configs/s.npc",
-         "high", "r"]])
+         "high", "r"],
+        ["npc", "10", "kept_npc", "areas/area_oldspell", "configs/k.npc", "high", "r"]])
     over = [["npc", "0", "ov_npc", "areas/area_b", "areas/area_c", "configs/c.npc", "why"]]
     tsv(os.path.join(m, "reconcile/overrides.tsv" if overrides_round == 1 else "reconcile/overrides3.tsv"),
         ["type", "id", "name", "old_home_folder", "new_home_folder", "new_home_file", "why"], over)
@@ -150,7 +153,10 @@ def main():
         check(t[("npc", "bad_npc")][1:] == ("_unpack", "unmapped") and
               "mapping line not applied (no folder or no file name): rule npc [bad_npc]" in text,
               "a mapping line with no folder is not applied, and said")
-        check(len(t) == 12 and t[("npc", "ov_npc")][0] == "0", "every record once, with its id")
+        check(t[("npc", "kept_npc")][1:] == (s + "areas/oldspell/configs/k.npc", "answer:0000") and
+              "mapping home in areas/area_oldspell kept in the tree's areas/oldspell" in text,
+              "a place the tree has under an old spelling only keeps the tree's folder (no second folder)")
+        check(len(t) == 13 and t[("npc", "ov_npc")][0] == "0", "every record once, with its id")
         rc, text, t = run(c, mapping(root, overrides_round=3), out)
         check(t[("npc", "ov_npc")][1:] == (s + "areas/area_a/configs/a.npc", "tree") and
               "override3 outside its round (answered in round 1): 1" in text,
