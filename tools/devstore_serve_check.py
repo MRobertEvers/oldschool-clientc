@@ -176,9 +176,10 @@ def verify(a, session, log):
 
 
 def copy_square(tree, rev, world, square):
-    """The editor's first copy of a square: its revision files into the
-    world's folder, then a tile line changed (a loc added is a .jl2 line; a
-    floor a .jm2 one: either moves the square)."""
+    """The editor's first copy of a square: its revision files (and its
+    folder's) into the world's folder, its line of the world's maps pack list
+    pointed there (the editor writes it itself), then a tile line changed (a
+    loc added is a .jl2 line; a floor a .jm2 one: either moves the square)."""
     made = []
     for ext in (".jm2", ".jl2", ".filepack"):
         src = os.path.join(tree, "maps", rev, square + ext)
@@ -186,6 +187,18 @@ def copy_square(tree, rev, world, square):
             dst = os.path.join(tree, "maps", world, square + ext)
             shutil.copyfile(src, dst)
             made.append("maps/%s/%s%s" % (world, square, ext))
+    folder = os.path.join(tree, "maps", rev, square)
+    if os.path.isdir(folder):
+        os.makedirs(os.path.join(tree, "maps", world, square), exist_ok=True)
+        for name in sorted(os.listdir(folder)):
+            shutil.copyfile(os.path.join(folder, name), os.path.join(tree, "maps", world, square, name))
+            made.append("maps/%s/%s/%s" % (world, square, name))
+    pack = os.path.join(tree, "pack", world, "5_maps.pack")
+    text = read(pack)
+    line = '= %s file("%s/%s")' % (square, rev, square)
+    if line in text:
+        write(pack, text.replace(line, '= %s file("%s/%s")' % (square, world, square), 1))
+        made.append("pack/%s/5_maps.pack" % world)
     path = os.path.join(tree, "maps", world, square + ".jm2")
     text = read(path)
     m = re.search(r"(?m)^0 0 0: (.*)$", text)
@@ -245,7 +258,12 @@ def sequence(a, scratch):
     s.close()
     # Put the tree back for whatever runs next on it.
     for rel in made:
-        os.remove(os.path.join(a.tree, rel))
+        if rel.startswith("pack/"):
+            path = os.path.join(a.tree, rel)
+            write(path, read(path).replace('file("%s/m50_50")' % a.world, 'file("osrs243/m50_50")', 1))
+        else:
+            os.remove(os.path.join(a.tree, rel))
+    shutil.rmtree(os.path.join(a.tree, "maps", a.world, "m50_50"), ignore_errors=True)
 
 
 def main():

@@ -1233,6 +1233,32 @@ verify_group_rows(
             rows++;
             continue;
         }
+        /* The index's reference table itself (versions, name hashes, sizes:
+         * what no group's bytes show, and what the master index's CRC
+         * covers). The client's: a server table lists the carried `inputs`
+         * group (above), whose entry is not compared. */
+        if( strcmp(half, "client") == 0 )
+        {
+            uint8_t* x = NULL;
+            uint8_t* y = NULL;
+            int xs = 0;
+            int ys = 0;
+            int differs;
+
+            e->store.get(e->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &x, &xs);
+            differs = a->store.get(a->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &y, &ys) != 1 ||
+                      xs != ys || memcmp(x, y, (size_t)xs) != 0;
+            free(x);
+            free(y);
+            if( differs )
+            {
+                if( rows < 64 )
+                    fprintf(out, "row %s idx%d reference table differs\n", half, t);
+                else
+                    more++;
+                rows++;
+            }
+        }
         for( int k = 0; k < n; k++ )
         {
             int id = et->ids[k];
