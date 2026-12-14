@@ -406,6 +406,18 @@ cs2_names_reverse(
     return false;
 }
 
+static void (*g_lookup_observer)(void* user, int table, const char* name, bool found, int id);
+static void* g_lookup_user;
+
+void
+RSCache_CS2_NamesObserveLookups(
+    void (*observer)(void* user, int table, const char* name, bool found, int id),
+    void* user)
+{
+    g_lookup_observer = observer;
+    g_lookup_user = user;
+}
+
 bool
 RSCache_CS2_NamesLookupId(
     const struct RSCache_CS2_Names* names,
@@ -413,11 +425,16 @@ RSCache_CS2_NamesLookupId(
     const char* name,
     int* out_id)
 {
+    bool found;
+
     if( table < 0 || table >= RSCACHE_CS2_NAMES_TABLE_COUNT )
         return false;
     assert(names);
     assert(name);
-    return cs2_names_reverse(names, table, name, out_id);
+    found = cs2_names_reverse(names, table, name, out_id);
+    if( g_lookup_observer )
+        g_lookup_observer(g_lookup_user, (int)table, name, found, found ? *out_id : -1);
+    return found;
 }
 
 bool

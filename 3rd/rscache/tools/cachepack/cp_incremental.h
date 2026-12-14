@@ -36,7 +36,139 @@ enum CP_Lookup
     /* 4 was cp_name_is_lane, with the lanes; not reused. */
     CP_LOOKUP_CONST_INT = 5,  /* cp_resolve_caret(^name) -> int */
     CP_LOOKUP_CONST_TEXT = 6, /* cp_value_constant_text(name) -> text */
+    CP_LOOKUP_ASSET_FIND = 7, /* cp_asset_name_find(asset, name) -> id */
+    CP_LOOKUP_ASSET_GET = 8,  /* cp_asset_name_get(asset, id) -> name */
 };
+
+/*
+ * The same recording for a caller of its own (torirspack's following build,
+ * cp_revconfig.c and the server gathering): the lookups the calls between
+ * begin and end make, each once, handed to `sink` at end with the digest of
+ * its answer. A later build asks cp_lookup_digest again; an equal digest is
+ * the same answer. Not nested, and not while the incremental packs record.
+ */
+typedef void (*CP_LookupSink)(
+    void* user,
+    int op,
+    int type,
+    int id,
+    const char* name,
+    uint64_t digest);
+
+void
+cp_lookups_capture_begin(struct CP_Ctx* ctx);
+
+/** Stop recording; every lookup recorded goes to `sink`. Returns 1 when the
+ *  calls minted a name (cp_name_ensure): what they did changes what later
+ *  calls see, so their result is never reused. */
+int
+cp_lookups_capture_end(
+    CP_LookupSink sink,
+    void* user);
+
+/** The digest of the lookup's answer now (unrecorded). */
+uint64_t
+cp_lookup_digest(
+    struct CP_Ctx* ctx,
+    int op,
+    int type,
+    int id,
+    const char* name);
+
+/*
+ * One config type's build in torirspack's following build (the client's
+ * configs index, the server's gathering), on this file's unit model: what the
+ * type read from the tree (the wrappers, cp_prevbuild.h), and what it asked
+ * of the build's memory, each as a pseudo-read cp_type_unit_same can ask
+ * again:
+ *
+ *   @W<ext>        the files of a kind the walk found for it (a record file
+ *                  made for another type, or a folder listed again, moves it
+ *                  only when its own list moved)
+ *   @L<op>:<type>:<id>:<name>   a name or constant lookup, and its answer
+ *                  (Copy to new adds a name no other type asked for)
+ *   @P<pack>       a name table it reads whole, hashed: its own names (every
+ *                  record's id is a lookup of them), an asset kind's it named
+ *                  (each model a lookup), its client names, the params'
+ *                  client names and ledger, the categories, the interface
+ *                  components
+ *   @records       the records the layout lists for it in this output (the
+ *                  caller compares it: cp_type_unit_records_same)
+ *   @M             it minted a name: never reused
+ *   @N             what it added to the build's counters (unresolved names,
+ *                  defaults, membership errors), replayed when reused
+ *   @K<entry>      a `[sources] client_keys` entry it used, replayed when
+ *                  reused, so the stale-entry check still sees every one
+ *
+ * Its own reads are the files its walk found and its `<type>.names`; every
+ * other read it made (a table loaded on first use, a register, a marker) is
+ * the index's, which every type of it depends on.
+ */
+struct CP_Read;
+struct CP_ReadSet;
+struct CP_Unit;
+struct RSCache_PackRevType;
+
+struct CP_TypeRecord
+{
+    struct CP_Ctx* ctx;
+    int type;
+    const struct RSCache_PackRevType* layout;
+    uint32_t output_bit;
+    struct CP_ReadSet* tracked;
+    struct CP_ReadSet* pseudo;
+    int unresolved;
+    int defaults;
+    uint8_t* hits;
+    /* Asked of its own names, of these assets' (record_lookup). */
+    int own_named;
+    uint64_t assets_named;
+};
+
+/** Begin recording type `type`'s build; `layout` (NULL: none) is its layout
+ *  type, whose records for `output_bit` it is checked against. */
+void
+cp_type_record_begin(
+    struct CP_TypeRecord* record,
+    struct CP_Ctx* ctx,
+    int type,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit);
+
+/** End: the type's own reads and pseudo-reads into `own`, the rest of what
+ *  it read into `other` (both made by the caller, empty). `membership` is
+ *  what the type added to a membership-error count of the caller's. */
+void
+cp_type_record_end(
+    struct CP_TypeRecord* record,
+    int membership,
+    struct CP_ReadSet* own,
+    struct CP_ReadSet* other);
+
+/** The checker cp_prevbuild_pseudo_checker takes (`user`: the CP_Ctx). */
+int
+cp_type_unit_same(
+    void* user,
+    const struct CP_Read* read);
+
+/** A type taken from the previous build: its counters and client-key entries
+ *  replayed into `ctx`; its membership errors returned. */
+int
+cp_type_unit_replay(
+    struct CP_Ctx* ctx,
+    const struct CP_Unit* previous);
+
+/** A name table's names and ids (and spellings), hashed. */
+uint64_t
+cp_names_pack_hash(const struct LC_Pack* pack);
+
+/** 1 when `previous` recorded the layout records `layout` lists for
+ *  `output_bit` now (@records). */
+int
+cp_type_unit_records_same(
+    const struct CP_Unit* previous,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit);
 
 /** Nonzero while a unit is being packed; the hooks test it before calling. */
 extern int g_cp_recording;
@@ -216,6 +348,10 @@ cp_client_captured(
     int* out_file,
     const uint8_t** out_data,
     uint32_t* out_size);
+
+/** The merges a client half kept for its server half (cp_pack.c), freed. */
+void
+cp_merge_stash_free(void);
 
 /** `pack --incremental --src S --out O [--base B]`. Returns 1 on success. */
 int

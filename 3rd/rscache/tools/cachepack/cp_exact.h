@@ -107,4 +107,16 @@ cp_exact_command(
     int argc,
     char** argv);
 
+/**
+ * fn(user, i) for every i in [0, count), on up to TORIRSPACK_THREADS threads
+ * (default: the processors, at most 32), this one among them; returns when all
+ * are done. `fn` must touch only what its `i` owns: the callers keep anything
+ * ordered (reads, writes, tables) on their own thread before and after.
+ */
+void
+cp_parallel_for(
+    int count,
+    void (*fn)(void* user, int i),
+    void* user);
+
 #endif

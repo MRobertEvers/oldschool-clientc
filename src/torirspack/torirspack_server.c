@@ -6,6 +6,7 @@
 #include "cachepack.h"
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_incremental.h"
+#include "cp_prevbuild.h"
 
 #include "archive.h"
 #include "dat2disk.h"
@@ -225,6 +226,11 @@ struct TorirsPack_Server
      * instead of gathering (NULL: gather). */
     const char* gathered_from;
     int gathered_reused;
+    /* TorirsPack_ServerGatheredTypes: the previous gathering, type by type. */
+    const char* gathered_types_from;
+    int gathered_common;
+    struct CP_ReadSet* gathered_common_reads;
+    int gathered_taken;
     /* TorirsPack_ServerReuseScripts: the previous server cache, and the inputs
      * whose bytes it vouched for (a script blob vouched for keeps its
      * previous compressed group). */
@@ -886,6 +892,77 @@ gathered_read(
     return ok;
 }
 
+/* `path` (TorirsPack_ServerGatheredWrite's), each type's lists into
+ * `saved[t]` (`present[t]` 1) for the types whose name and records flag are
+ * this output's. 1 read; 0: nothing kept. */
+static int
+gathered_read_types(
+    const struct TorirsPack_Server* server,
+    const char* path,
+    struct ts_type* saved,
+    uint8_t* present)
+{
+    char magic[8];
+    int type_count = 0;
+    FILE* f = fopen(path, "rb");
+    int ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 &&
+             fread(&type_count, sizeof(type_count), 1, f) == 1 &&
+             type_count == server->type_count;
+
+    for( int t = 0; ok && t < server->type_count; t++ )
+    {
+        uint32_t name_length = 0;
+        char name[256];
+        int32_t records = 0;
+
+        ok = fread(&name_length, sizeof(name_length), 1, f) == 1 && name_length < sizeof(name) &&
+             fread(name, 1, name_length, f) == name_length &&
+             fread(&records, sizeof(records), 1, f) == 1;
+        if( !ok )
+            break;
+        name[name_length] = '\0';
+        ok = strcmp(name, server->types[t].layout->name) == 0;
+        if( !ok || !records )
+            continue;
+        ok = gathered_read_list(f, &saved[t].bodies) && gathered_read_list(f, &saved[t].bands) &&
+             fread(&saved[t].has_default, sizeof(saved[t].has_default), 1, f) == 1 &&
+             fread(&saved[t].default_size, sizeof(saved[t].default_size), 1, f) == 1 &&
+             saved[t].default_size < 0x10000000u;
+        if( ok && saved[t].default_size )
+        {
+            saved[t].default_section = malloc(saved[t].default_size);
+            assert(saved[t].default_section);
+            ok = fread(saved[t].default_section, 1, saved[t].default_size, f) ==
+                 saved[t].default_size;
+        }
+        present[t] = (uint8_t)ok;
+    }
+    if( f )
+        fclose(f);
+    return ok;
+}
+
+void
+TorirsPack_ServerGatheredTypes(
+    struct TorirsPack_Server* server,
+    const char* path,
+    int common,
+    struct CP_ReadSet* common_reads)
+{
+    assert(server);
+    assert(common_reads);
+    server->gathered_types_from = path;
+    server->gathered_common = common;
+    server->gathered_common_reads = common_reads;
+}
+
+int
+TorirsPack_ServerGatheredTaken(const struct TorirsPack_Server* server)
+{
+    assert(server);
+    return server->gathered_taken;
+}
+
 void
 TorirsPack_ServerGathered(
     struct TorirsPack_Server* server,
@@ -912,6 +989,8 @@ TorirsPack_ServerCollect(
     int membership_errors = 0;
     int records = 0;
     int ok = 1;
+    struct ts_type* saved = NULL;
+    uint8_t* present = NULL;
 
     assert(server);
     assert(ctx);
@@ -985,16 +1064,85 @@ TorirsPack_ServerCollect(
     sink.band = sink_band;
     unresolved_before = ctx->warn_unresolved_name;
     cp_server_sink_set(&sink);
+    /* A following build whose gathering moved: the previous one type by
+     * type, each type taken when its own unit is the same (cp_incremental.h,
+     * CP_TypeRecord) and gathered and recorded otherwise. */
+    if( server->gathered_common_reads && ctx->prevbuild )
+    {
+        saved = calloc((size_t)server->type_count + 1, sizeof(*saved));
+        present = calloc((size_t)server->type_count + 1, 1);
+        assert(saved);
+        assert(present);
+        if( !server->gathered_common || !server->gathered_types_from ||
+            !gathered_read_types(server, server->gathered_types_from, saved, present) )
+            memset(present, 0, (size_t)server->type_count);
+    }
     printf("Gathering the server records from %s\n", ctx->srcdir);
     for( int t = 0; t < server->type_count && ok; t++ )
     {
         struct ts_type* type = &server->types[t];
         int total = 0;
+        int cp = cp_type_by_name(type->layout->name);
+        int before = membership_errors;
 
         if( !type->records )
             continue;
-        if( cp_server_pack_type(ctx, (enum CP_TypeId)cp_type_by_name(type->layout->name), "",
-                                &total, &membership_errors) < 0 )
+        if( saved )
+        {
+            const struct CP_Unit* u =
+                cp_prevbuild_previous_unit(ctx->prevbuild, CP_UNIT_GROUP, -2, cp);
+
+            if( present[t] && u && type->bodies.count == 0 && type->bands.count == 0 &&
+                !type->has_default && cp_type_unit_records_same(u, type->layout, server->bit) &&
+                cp_read_set_same(&u->reads) )
+            {
+                type->bodies = saved[t].bodies;
+                type->bands = saved[t].bands;
+                type->has_default = saved[t].has_default;
+                type->default_section = saved[t].default_section;
+                type->default_size = saved[t].default_size;
+                memset(&saved[t], 0, sizeof(saved[t]));
+                membership_errors += cp_type_unit_replay(ctx, u);
+                cp_prevbuild_unit_put(ctx->prevbuild, CP_UNIT_GROUP, -2, cp, &u->reads);
+                server->gathered_taken++;
+                records += type->bodies.count;
+                continue;
+            }
+        }
+        if( saved )
+        {
+            struct CP_TypeRecord record;
+            struct CP_ReadSet own;
+            struct CP_ReadSet other;
+            int others_before[64];
+            int moved = 0;
+
+            /* A type's half lands in its own lists only: kept to that, the
+             * lists of one type are its gathering alone. */
+            for( int k = 0; k < server->type_count && k < 64; k++ )
+                others_before[k] = server->types[k].bodies.count + server->types[k].bands.count;
+            memset(&own, 0, sizeof(own));
+            memset(&other, 0, sizeof(other));
+            cp_type_record_begin(&record, ctx, cp, type->layout, server->bit);
+            if( cp_server_pack_type(ctx, (enum CP_TypeId)cp, "", &total, &membership_errors) < 0 )
+            {
+                fprintf(stderr, "torirspack: %s: the server half did not pack (see above)\n",
+                        type->layout->name);
+                ok = 0;
+            }
+            cp_type_record_end(&record, membership_errors - before, &own, &other);
+            for( int k = 0; k < server->type_count && k < 64; k++ )
+                moved |= k != t && others_before[k] != server->types[k].bodies.count +
+                                                           server->types[k].bands.count;
+            assert(server->type_count <= 64);
+            assert(!moved);
+            for( int r = 0; r < other.count; r++ )
+                cp_read_set_add(server->gathered_common_reads, &other.reads[r]);
+            cp_prevbuild_unit_put(ctx->prevbuild, CP_UNIT_GROUP, -2, cp, &own);
+            cp_read_set_free(&own);
+            cp_read_set_free(&other);
+        }
+        else if( cp_server_pack_type(ctx, (enum CP_TypeId)cp, "", &total, &membership_errors) < 0 )
         {
             fprintf(stderr, "torirspack: %s: the server half did not pack (see above)\n",
                     type->layout->name);
@@ -1003,6 +1151,20 @@ TorirsPack_ServerCollect(
         records += type->bodies.count;
     }
     cp_server_sink_set(NULL);
+    if( saved )
+    {
+        for( int t = 0; t < server->type_count; t++ )
+        {
+            ts_list_free(&saved[t].bodies);
+            ts_list_free(&saved[t].bands);
+            free(saved[t].default_section);
+        }
+        free(saved);
+        free(present);
+    }
+    if( server->gathered_taken )
+        printf("torirspack: %d type(s) of the gathering taken from %s\n", server->gathered_taken,
+               server->gathered_types_from);
     if( !ok )
         return 0;
     printf("Gathered %d client body(ies); %d unresolved name(s), %d membership error(s)\n",

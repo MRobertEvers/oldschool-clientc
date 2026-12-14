@@ -27,15 +27,60 @@
  * below only polices rank 1, which is the hand-written layer where a repeat really
  * is ambiguous.
  */
+static unsigned merge_hash(const char* s);
+
+/* A name in `names` through its slots (index + 1, 0 empty): its index, or -1. */
+static int
+name_slot_find(char* const* names, const int* slots, unsigned mask, const char* key)
+{
+    unsigned at;
+
+    if( !slots )
+        return -1;
+    for( at = merge_hash(key) & mask; slots[at]; at = (at + 1u) & mask )
+    {
+        if( strcmp(names[slots[at] - 1], key) == 0 )
+            return slots[at] - 1;
+    }
+    return -1;
+}
+
+/* `names[count - 1]` just appended: into the slots, grown to keep them at most
+ * half full. */
+static void
+name_slot_add(char* const* names, int count, int** slots, unsigned* mask)
+{
+    if( !*slots || (unsigned)count * 2u > *mask + 1u )
+    {
+        unsigned capacity = *slots ? (*mask + 1u) * 2u : 64u;
+
+        free(*slots);
+        *slots = calloc(capacity, sizeof(**slots));
+        assert(*slots);
+        *mask = capacity - 1u;
+        for( int i = 0; i < count; i++ )
+        {
+            unsigned at = merge_hash(names[i]) & *mask;
+
+            while( (*slots)[at] )
+                at = (at + 1u) & *mask;
+            (*slots)[at] = i + 1;
+        }
+        return;
+    }
+    {
+        unsigned at = merge_hash(names[count - 1]) & *mask;
+
+        while( (*slots)[at] )
+            at = (at + 1u) & *mask;
+        (*slots)[at] = count;
+    }
+}
+
 static int
 key_is_multi(const struct CP_MergeSet* set, const char* key)
 {
-    for( int i = 0; i < set->multi_count; i++ )
-    {
-        if( strcmp(set->multi[i], key) == 0 )
-            return 1;
-    }
-    return 0;
+    return name_slot_find(set->multi, set->multi_slots, set->multi_mask, key) >= 0;
 }
 
 static void
@@ -54,17 +99,13 @@ remember_multi(struct CP_MergeSet* set, const char* key)
         set->multi_capacity = next;
     }
     set->multi[set->multi_count++] = strdup(key);
+    name_slot_add(set->multi, set->multi_count, &set->multi_slots, &set->multi_mask);
 }
 
 static int
 key_seen_rank0(const struct CP_MergeSet* set, const char* key)
 {
-    for( int i = 0; i < set->seen0_count; i++ )
-    {
-        if( strcmp(set->seen0[i], key) == 0 )
-            return 1;
-    }
-    return 0;
+    return name_slot_find(set->seen0, set->seen0_slots, set->seen0_mask, key) >= 0;
 }
 
 static void
@@ -83,6 +124,7 @@ remember_seen0(struct CP_MergeSet* set, const char* key)
         set->seen0_capacity = next;
     }
     set->seen0[set->seen0_count++] = strdup(key);
+    name_slot_add(set->seen0, set->seen0_count, &set->seen0_slots, &set->seen0_mask);
 }
 
 /** Learn the type's multi-valued keys from one rank-0 block, and record every
@@ -373,9 +415,11 @@ drop_lower_markers(
     int lower_markers = 0;
     int w = 0;
 
+    /* The rank first: rank 0 (the export, nearly every line) has nothing
+     * lower, and same_field is two table lookups a line. */
     for( int i = 0; i < rec->count; i++ )
     {
-        if( !same_field(set, rec->lines[i].key, key) || rec->lines[i].rank >= rank )
+        if( rec->lines[i].rank >= rank || !same_field(set, rec->lines[i].key, key) )
             continue;
         lower++;
         lower_markers += value_is_marker(rec->lines[i].value);
@@ -387,7 +431,7 @@ drop_lower_markers(
 
     for( int i = 0; i < rec->count; i++ )
     {
-        if( same_field(set, rec->lines[i].key, key) && rec->lines[i].rank < rank )
+        if( rec->lines[i].rank < rank && same_field(set, rec->lines[i].key, key) )
         {
             free(rec->lines[i].key);
             free(rec->lines[i].value);
@@ -783,5 +827,7 @@ cp_merge_free(struct CP_MergeSet* set)
     for( int i = 0; i < set->seen0_count; i++ )
         free(set->seen0[i]);
     free(set->seen0);
+    free(set->seen0_slots);
+    free(set->multi_slots);
     memset(set, 0, sizeof(*set));
 }

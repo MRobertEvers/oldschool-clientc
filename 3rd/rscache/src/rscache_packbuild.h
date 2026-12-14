@@ -163,6 +163,19 @@ RSCache_PackBuild(
     uint32_t* out_master_crc,
     struct RSCache_PackRevError* err);
 
+/**
+ * While set (NULL: none), every container RSCache_PackBuild encodes is the
+ * hook's: the same bytes RSCache_ArchiveEncode writes for (`data`, `size`,
+ * `compression`, no key), in RSCACHE_MALLOC'd memory, or NULL when it did not
+ * encode. torirspack's server output takes a container its previous build
+ * made of the same payload instead of compressing it again.
+ */
+void
+RSCache_PackBuildEncodeHook(
+    uint8_t* (*hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                     uint32_t* out_size),
+    void* user);
+
 /*
  * The file-backed source: bytes from files under `root`.
  *

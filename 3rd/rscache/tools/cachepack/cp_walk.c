@@ -121,6 +121,8 @@ cp_walk_tree(
 }
 
 static const struct CP_Walk* g_compare_walk;
+static void (*g_observer)(void* user, const char* ext, const char* const* paths, int count);
+static void* g_observer_user;
 
 static int
 compare(const void* a, const void* b)
@@ -172,7 +174,18 @@ cp_walk_find(
         if( strcmp(file->ext, ext) == 0 )
             out_paths[matched++] = file->path;
     }
+    if( g_observer )
+        g_observer(g_observer_user, ext, out_paths, matched);
     return matched;
+}
+
+void
+cp_walk_observe(
+    void (*observer)(void* user, const char* ext, const char* const* paths, int count),
+    void* user)
+{
+    g_observer = observer;
+    g_observer_user = user;
 }
 
 void

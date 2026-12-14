@@ -134,6 +134,12 @@ struct CP_MergeSet
     char** seen0;
     int seen0_count;
     int seen0_capacity;
+    /* `multi` and `seen0` by name: index + 1 per slot, a power of two (asked
+     * once per line of every block). */
+    int* multi_slots;
+    unsigned multi_mask;
+    int* seen0_slots;
+    unsigned seen0_mask;
 };
 
 /**

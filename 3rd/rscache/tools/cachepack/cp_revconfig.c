@@ -14,6 +14,7 @@
 #include "cache_edit.h"
 #include "filelist.h"
 #include "checksum.h"
+#include "cs2/cs2_names.h"
 #include "dat2disk.h"
 #include "reference_table.h"
 #include "rscache_packbuild.h"
@@ -520,6 +521,7 @@ cp_rev_close(struct CP_Ctx* ctx)
 {
     if( !ctx || !g_rv.open )
         return;
+    cp_merge_stash_free();
     if( ctx->cache_open )
         tool_dat2_close(&ctx->cache);
     ctx->cache_open = false;
@@ -585,6 +587,12 @@ struct rv_build
     /* The configs index was taken whole from the previous build: the
      * client-keys check has no hits to count (it passed on the same reads). */
     int configs_reused;
+    /* rv_prepare_configs made each type's unit (a following build's per-type
+     * reuse); rv_note_config_groups makes the raw groups'. */
+    int types_recorded;
+    /* This index is the client scripts' (it reads the stand-in's configs):
+     * each built group notes the config names its compile asked for. */
+    int scripts_index;
     int groups_whole;
     int groups_files;
 };
@@ -875,37 +883,17 @@ rv_widen_base(
 }
 
 /*
- * One config type: what RSCache_Dat2EditCommit writes for it in today's pack.
- * The records `cp_client_pack_type` stages, over the base group's records;
- * untouched when it stages none. The layout's record set for this output is
- * checked against it.
+ * ctx->client_roots for one type (pack_type reads them; the server's gathering
+ * after the client output reads the last type's, so a following build that
+ * takes that type sets them all the same).
  */
 static int
-rv_config_type(
+rv_client_roots(
     struct rv_build* b,
-    const struct RSCache_PackRevGroup* group,
-    struct RSCache_Dat2Edit* edit,
-    int* any_put)
+    const struct RSCache_PackRevGroup* group)
 {
     struct CP_Ctx* ctx = b->ctx;
     const struct RSCache_PackRevType* type = group->type;
-    struct rv_group* g = &b->groups[rv_slot(b, group)];
-    int t = cp_type_by_name(type->name);
-    int records = 0;
-    int failed = 0;
-    int puts;
-    int ok;
-    struct CP_Group base;
-    int have_base;
-    int capacity;
-
-    if( t < 0 )
-        return rv_fail(&b->pending, group->pack, group->line, "%s is not a config type cachepack "
-                                                              "encodes", type->name);
-    if( cp_type(t)->config_kind != (int)group->id )
-        return rv_fail(&b->pending, group->pack, group->line,
-                       "%s is config group %d in this cachepack, not %u", type->name,
-                       cp_type(t)->config_kind, group->id);
 
     /* The type's client tables beyond the export's: each one's folder holds
      * the bodies of the records it names (configs/torirs/<type>.names beside
@@ -1001,6 +989,44 @@ rv_config_type(
                      "%s", real);
         }
     }
+    return 1;
+}
+
+/*
+ * One config type: what RSCache_Dat2EditCommit writes for it in today's pack.
+ * The records `cp_client_pack_type` stages, over the base group's records;
+ * untouched when it stages none. The layout's record set for this output is
+ * checked against it.
+ */
+static int
+rv_config_type(
+    struct rv_build* b,
+    const struct RSCache_PackRevGroup* group,
+    struct RSCache_Dat2Edit* edit,
+    int* any_put)
+{
+    struct CP_Ctx* ctx = b->ctx;
+    const struct RSCache_PackRevType* type = group->type;
+    struct rv_group* g = &b->groups[rv_slot(b, group)];
+    int t = cp_type_by_name(type->name);
+    int records = 0;
+    int failed = 0;
+    int puts;
+    int ok;
+    struct CP_Group base;
+    int have_base;
+    int capacity;
+
+    if( t < 0 )
+        return rv_fail(&b->pending, group->pack, group->line, "%s is not a config type cachepack "
+                                                              "encodes", type->name);
+    if( cp_type(t)->config_kind != (int)group->id )
+        return rv_fail(&b->pending, group->pack, group->line,
+                       "%s is config group %d in this cachepack, not %u", type->name,
+                       cp_type(t)->config_kind, group->id);
+
+    if( !rv_client_roots(b, group) )
+        return 0;
     cp_client_capture_begin();
     ok = cp_client_pack_type(ctx, (enum CP_TypeId)t, edit, b->table_id, &records, &failed);
     puts = cp_client_capture_end();
@@ -1178,37 +1204,188 @@ rv_config_type(
     return 1;
 }
 
-/* Index 2: the types first (today's config commit), then the raw groups. */
+static uint64_t rv_group_line_hash(const struct RSCache_PackRevGroup* group);
+
+/*
+ * A following build's config type taken from the previous build: its group's
+ * container from the previous client output, its records put into the
+ * stand-in from those bytes (the scripts compile against what it holds, as
+ * after a fresh pack), its client-key entries and counters replayed. NULL
+ * when it is not taken (nothing changed yet: the caller packs it).
+ */
+static const struct CP_Unit*
+rv_take_type(
+    struct rv_build* b,
+    const struct RSCache_PackRevGroup* group,
+    struct RSCache_Dat2Edit* edit,
+    uint8_t** out_bytes,
+    uint32_t* out_size)
+{
+    struct CP_Ctx* ctx = b->ctx;
+    struct rv_group* g = &b->groups[rv_slot(b, group)];
+    const struct CP_Unit* u = cp_prevbuild_previous_group(ctx->prevbuild, (int32_t)group->id);
+    struct RSCache_FileList* files = NULL;
+    uint8_t* bytes;
+    uint32_t size = 0;
+
+    if( !u || u->file_count <= 0 || !u->file_ids ||
+        !cp_prevbuild_line_same(u, rv_group_line_hash(group)) ||
+        !cp_type_unit_records_same(u, group->type, b->bit) || !cp_read_set_same(&u->reads) )
+        return NULL;
+    bytes = cp_exact_previous_container(ctx, b->table_id, (int)group->id, &size);
+    if( !bytes )
+        return NULL;
+    if( ctx->rev_empty_base[0] )
+    {
+        uint32_t payload_size = 0;
+        uint8_t* payload = cp_exact_container_payload(bytes, size, &payload_size);
+
+        files = payload ? RSCache_FileListNewFromDecode((char*)payload, (int)payload_size,
+                                                        u->file_count)
+                        : NULL;
+        free(payload);
+        if( !files || files->file_count != u->file_count )
+        {
+            if( files )
+                RSCache_FileListFree(files);
+            free(bytes);
+            return NULL;
+        }
+        for( int k = 0; k < files->file_count; k++ )
+        {
+            bool put = RSCache_Dat2EditPutFile(edit, b->table_id, (int)group->id, u->file_ids[k],
+                                               (const uint8_t*)files->files[k],
+                                               (size_t)files->file_sizes[k]);
+
+            assert(put);
+            (void)put;
+        }
+        RSCache_FileListFree(files);
+    }
+    g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
+    assert(g->file_ids);
+    for( int k = 0; k < u->file_count; k++ )
+        g->file_ids[k] = (uint32_t)u->file_ids[k];
+    g->file_count = u->file_count;
+    cp_type_unit_replay(ctx, u);
+    *out_bytes = bytes;
+    *out_size = size;
+    return u;
+}
+
+/*
+ * Index 2: the types first (today's config commit), then the raw groups.
+ *
+ * A following build whose configs index moved (a record edited, Copy to new)
+ * takes each type whose own reads, walk, lookups and layout records are the
+ * same from the previous build (rv_take_type, cp_incremental.h's
+ * CP_TypeRecord), when the index's other reads are (its name tables and the
+ * listings of its record folders aside: what a type used of those is in its
+ * own unit); the others are packed and recorded. The fresh pack's order is
+ * kept: every type's records into the stand-in, its commit, the raw groups'
+ * syncs (the passes), and only then the taken groups' syncs, which move no
+ * pass.
+ */
 static int
 rv_prepare_configs(struct rv_build* b)
 {
-    struct RSCache_Dat2Edit* edit = RSCache_Dat2EditNew(b->ctx->cache.disk);
+    struct CP_Ctx* ctx = b->ctx;
+    struct CP_PrevBuild* pb = ctx->prevbuild;
+    struct RSCache_Dat2Edit* edit = RSCache_Dat2EditNew(ctx->cache.disk);
+    int n = b->index->group_count;
+    const struct CP_Unit** taken = calloc((size_t)n + 1, sizeof(*taken));
+    uint8_t** bytes = calloc((size_t)n + 1, sizeof(*bytes));
+    uint32_t* sizes = calloc((size_t)n + 1, sizeof(*sizes));
+    int per_type = pb && pb->tracking && !ctx->client_keys_write[0];
+    int common = per_type && cp_prevbuild_index_common_same(pb);
     int any_put = 0;
     int dirty = 0;
     int ok = 1;
+    int types_taken = 0;
+    int types_packed = 0;
 
     assert(edit);
+    assert(taken);
+    assert(bytes);
+    assert(sizes);
     if( !b->table )
     {
         RSCache_Dat2EditFree(edit);
+        free(taken);
+        free(bytes);
+        free(sizes);
         return rv_fail(&b->pending, b->config->path, 0,
                        "the base cache has no config reference table");
     }
-    printf("Packing configs from %s\n", b->ctx->srcdir);
-    for( int i = 0; ok && i < b->index->group_count; i++ )
+    printf("Packing configs from %s\n", ctx->srcdir);
+    for( int i = 0; ok && i < n; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        int t;
+
+        if( !(group->outputs & b->bit) || !group->type )
+            continue;
+        t = cp_type_by_name(group->type->name);
+        if( common && t >= 0 )
+            taken[i] = rv_take_type(b, group, edit, &bytes[i], &sizes[i]);
+        if( taken[i] )
+        {
+            /* Its first build put records: an exact build packs no type
+             * that puts none. */
+            any_put = 1;
+            types_taken++;
+            continue;
+        }
+        if( per_type && t >= 0 )
+        {
+            struct CP_TypeRecord record;
+            struct CP_ReadSet own;
+            struct CP_ReadSet other;
+            int* ids = NULL;
+
+            memset(&own, 0, sizeof(own));
+            memset(&other, 0, sizeof(other));
+            cp_type_record_begin(&record, ctx, t, group->type, b->bit);
+            ok = rv_config_type(b, group, edit, &any_put);
+            cp_type_record_end(&record, 0, &own, &other);
+            cp_prevbuild_index_add(pb, &other);
+            if( ok && g->file_ids )
+            {
+                ids = malloc(((size_t)g->file_count + 1) * sizeof(*ids));
+                assert(ids);
+                for( int k = 0; k < g->file_count; k++ )
+                    ids[k] = (int)g->file_ids[k];
+                cp_prevbuild_note_line(pb, (int32_t)group->id, rv_group_line_hash(group));
+                cp_prevbuild_group_built_own(pb, (int32_t)group->id, &own, ids, g->file_count);
+            }
+            free(ids);
+            cp_read_set_free(&own);
+            cp_read_set_free(&other);
+        }
+        else
+            ok = rv_config_type(b, group, edit, &any_put);
+        types_packed++;
+    }
+    /* The roots the last type leaves are the ones the server's gathering
+     * reads: set them for a taken last type as its pack would have. */
+    for( int i = n - 1; ok && i >= 0; i-- )
     {
         const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
 
-        if( (group->outputs & b->bit) && group->type )
-            ok = rv_config_type(b, group, edit, &any_put);
+        if( !(group->outputs & b->bit) || !group->type )
+            continue;
+        if( taken[i] )
+            ok = rv_client_roots(b, group);
+        break;
     }
-    if( ok && b->ctx->rev_empty_base[0] && !RSCache_Dat2EditCommit(edit, g_rv.base) )
+    if( ok && ctx->rev_empty_base[0] && !RSCache_Dat2EditCommit(edit, g_rv.base) )
         ok = rv_fail(&b->pending, g_rv.base, 0, "the config records did not write into the "
                                                 "empty stand-in cache");
     RSCache_Dat2EditFree(edit);
     if( any_put )
         b->passes++;
-    for( int i = 0; ok && i < b->index->group_count; i++ )
+    for( int i = 0; ok && i < n; i++ )
     {
         const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
 
@@ -1217,6 +1394,39 @@ rv_prepare_configs(struct rv_build* b)
     }
     if( dirty )
         b->passes++;
+    for( int i = 0; ok && i < n; i++ )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        int moved = 0;
+
+        if( !taken[i] )
+            continue;
+        g->whole = bytes[i];
+        g->whole_size = sizes[i];
+        bytes[i] = NULL;
+        if( !cp_reference_sync(ctx, b->table_id, (int)group->id, g->whole, (int)g->whole_size,
+                               taken[i]->file_ids, taken[i]->file_count, &moved) )
+        {
+            ok = rv_fail(&b->pending, group->pack, group->line,
+                         "%s: the reference entry did not update", group->name);
+            break;
+        }
+        g->ready = 1;
+        b->groups_whole++;
+        cp_exact_passthrough(b->table_id, (int)group->id);
+        cp_prevbuild_note_line(pb, (int32_t)group->id, rv_group_line_hash(group));
+        cp_prevbuild_group_reused(pb, taken[i]);
+    }
+    for( int i = 0; i < n; i++ )
+        free(bytes[i]);
+    free(bytes);
+    free(sizes);
+    free(taken);
+    b->types_recorded = per_type;
+    if( per_type && types_taken )
+        printf("  index %-3u %6d config type(s) taken from the previous build, %d packed\n",
+               b->index->id, types_taken, types_packed);
     return ok;
 }
 
@@ -1299,6 +1509,55 @@ rv_index_hash(const struct RSCache_PackRevIndex* index)
 /* Not a group: the unit that records the configs index's passes. */
 #define RV_PASSES_UNIT INT32_MAX
 
+/*
+ * Everything the client scripts' compile can ask of the configs in the
+ * stand-in (cp_decode.c, cs2_state_ready): the names of the types it names
+ * records by (cs2_seed_record_names), the params' groups (their value types)
+ * and the dbtables' (their columns), as they stand now. A record edit that
+ * moves none of it leaves every script's compile as it was
+ * (cp_prevbuild_stand_in_env).
+ */
+static uint64_t
+rv_stand_in_env(
+    struct rv_build* b,
+    int configs,
+    uint64_t* out_names)
+{
+    static const enum CP_TypeId k_named[] = {
+        CP_TYPE_INV, CP_TYPE_LOC,    CP_TYPE_NPC,    CP_TYPE_OBJ,  CP_TYPE_PARAM,
+        CP_TYPE_SEQ, CP_TYPE_STRUCT, CP_TYPE_VARBIT, CP_TYPE_VARP, CP_TYPE_VARC,
+    };
+    static const enum CP_TypeId k_read[] = { CP_TYPE_PARAM, CP_TYPE_DBTABLE };
+    struct CP_Ctx* ctx = b->ctx;
+    uint64_t env = 1469598103934665603ull;
+    uint64_t names = 1469598103934665603ull;
+
+    for( size_t i = 0; i < sizeof(k_named) / sizeof(k_named[0]); i++ )
+    {
+        uint64_t h = cp_names_pack_hash(&ctx->names.packs[k_named[i]]);
+
+        names = rv_fnv(names, &h, sizeof(h));
+    }
+    *out_names = names;
+    for( size_t i = 0; i < sizeof(k_read) / sizeof(k_read[0]); i++ )
+    {
+        struct RSCache_Dat2DiskArchive* raw =
+            configs == RSCACHE_DAT2_DISK_TABLE_ABSENT
+                ? NULL
+                : RSCache_Dat2DiskArchiveNewLoadRaw(ctx->cache.disk, configs,
+                                                    cp_type(k_read[i])->config_kind);
+        uint32_t size = raw ? (uint32_t)raw->data_size : 0xffffffffu;
+
+        env = rv_fnv(env, &size, sizeof(size));
+        if( raw )
+        {
+            env = rv_fnv(env, raw->data, (size_t)raw->data_size);
+            RSCache_Dat2DiskArchiveFree(raw);
+        }
+    }
+    return env;
+}
+
 /* After a configs index built fresh: each group's file ids (a record type's
  * records, a raw group's members), so a following build can take the index
  * whole (rv_reuse_configs). */
@@ -1316,6 +1575,9 @@ rv_note_config_groups(struct rv_build* b)
         int count = 0;
 
         if( !(group->outputs & b->bit) || !g->ready )
+            continue;
+        /* A type's unit is made as it is packed or taken (rv_prepare_configs). */
+        if( group->type && b->types_recorded )
             continue;
         if( g->file_ids )
         {
@@ -1383,8 +1645,14 @@ rv_reuse_configs(struct rv_build* b)
         if( !(group->outputs & b->bit) )
             continue;
         units[i] = cp_prevbuild_previous_group(ctx->prevbuild, (int32_t)group->id);
-        /* Each group's statement line as the previous build recorded it. */
+        /* Each group's statement line as the previous build recorded it, and
+         * a type's own reads (its record files, its walk, its lookups: in
+         * its unit since the types are reused one by one). */
         if( units[i] && !cp_prevbuild_line_same(units[i], rv_group_line_hash(group)) )
+            units[i] = NULL;
+        if( units[i] && group->type &&
+            (!cp_type_unit_records_same(units[i], group->type, b->bit) ||
+             !cp_read_set_same(&units[i]->reads)) )
             units[i] = NULL;
         bytes[i] = units[i] ? cp_exact_previous_container(ctx, b->table_id, (int)group->id,
                                                           &sizes[i])
@@ -1490,6 +1758,17 @@ rv_reuse_configs(struct rv_build* b)
         return rv_fail(&b->pending, b->config->path, 0,
                        "the previous build's configs index does not read back as its memo says");
     b->configs_reused = 1;
+    /* The last type's roots, as its pack leaves them for the gathering. */
+    for( int i = n - 1; i >= 0; i-- )
+    {
+        const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
+
+        if( !(group->outputs & b->bit) || !group->type )
+            continue;
+        if( !rv_client_roots(b, group) )
+            return 0;
+        break;
+    }
     printf("  index %-3u %6d config group(s) taken from the previous build\n", b->index->id,
            b->groups_whole);
     return 1;
@@ -1614,6 +1893,149 @@ rv_prepare_gamevals(struct rv_build* b)
     return 1;
 }
 
+/* Asset groups compressed side by side (cp_parallel_for), synced in order. */
+#define RV_ENCODE_BATCH 1024
+
+struct rv_encode_job
+{
+    const struct RSCache_PackRevGroup* group;
+    uint8_t* payload;
+    uint32_t payload_size;
+    int* ids;
+    int id_count;
+    uint32_t key[4];
+    int keyed;
+    uint8_t* whole;
+    uint32_t whole_size;
+};
+
+struct rv_encode_pending
+{
+    struct rv_encode_job* jobs;
+    int count;
+};
+
+static void
+rv_encode_one(
+    void* user,
+    int i)
+{
+    struct rv_encode_job* job = &((struct rv_encode_pending*)user)->jobs[i];
+
+    job->whole = rv_encode(job->payload, job->payload_size, job->keyed ? job->key : NULL,
+                           &job->whole_size);
+}
+
+static void
+rv_encode_drop(struct rv_encode_pending* pending)
+{
+    for( int i = 0; i < pending->count; i++ )
+    {
+        free(pending->jobs[i].payload);
+        free(pending->jobs[i].ids);
+        free(pending->jobs[i].whole);
+    }
+    pending->count = 0;
+    free(pending->jobs);
+    pending->jobs = NULL;
+}
+
+/* The queued groups compressed, then each synced and named in id order, as
+ * the one-at-a-time loop did. */
+static int
+rv_encode_flush(
+    struct rv_build* b,
+    struct rv_encode_pending* pending,
+    int* dirty)
+{
+    int ok = 1;
+
+    cp_parallel_for(pending->count, rv_encode_one, pending);
+    for( int i = 0; i < pending->count; i++ )
+    {
+        struct rv_encode_job* job = &pending->jobs[i];
+        const struct RSCache_PackRevGroup* group = job->group;
+        struct rv_group* g = &b->groups[rv_slot(b, group)];
+        int identifier;
+
+        if( ok && !job->whole )
+            ok = rv_fail(&b->pending, group->pack, group->line, "%s did not encode", group->name);
+        if( ok && !cp_reference_sync(b->ctx, b->table_id, (int)group->id, job->whole,
+                                     (int)job->whole_size, job->ids, job->id_count, dirty) )
+            ok = rv_fail(&b->pending, group->pack, group->line,
+                         "%s: the reference entry did not update", group->name);
+        if( ok )
+        {
+            g->whole = job->whole;
+            g->whole_size = job->whole_size;
+            job->whole = NULL;
+            g->ready = 1;
+            b->groups_whole++;
+            /* The name hash its line states (hashname/hashcode), else its name's. */
+            if( group->hash == RSCACHE_PACKLINE_HASH_CODE )
+                identifier = (int)group->hashcode;
+            else if( group->hash == RSCACHE_PACKLINE_HASH_NAME )
+                identifier = RSCache_ArchiveNameHashDat2(group->hashname);
+            else
+                identifier = RSCache_ArchiveNameHashDat2(group->name);
+            cp_reference_set_identifier(b->ctx, b->table_id, (int)group->id, identifier, dirty);
+        }
+        free(job->payload);
+        free(job->ids);
+        free(job->whole);
+        memset(job, 0, sizeof(*job));
+    }
+    pending->count = 0;
+    return ok;
+}
+
+/* A client script's compile asked the names for `name` in cs2 table `table`:
+ * a config's name, noted as `@c<table>:<name>` with the answer (id + 1, or 0). */
+static void
+rv_note_name(
+    void* user,
+    int table,
+    const char* name,
+    bool found,
+    int id)
+{
+    struct CP_ReadSet* names = user;
+    struct CP_Read read;
+    char path[1200];
+
+    if( !cp_cs2_config_table(table) )
+        return;
+    snprintf(path, sizeof(path), "@c%d:%s", table, name);
+    memset(&read, 0, sizeof(read));
+    read.path = path;
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.stamp = found ? (uint64_t)id + 1 : 0;
+    cp_read_set_add(names, &read);
+}
+
+/* Every config name a script's compile asked for answers as it did. */
+static int
+rv_names_same(
+    struct CP_Ctx* ctx,
+    const struct CP_Unit* previous)
+{
+    for( int i = 0; i < previous->reads.count; i++ )
+    {
+        const struct CP_Read* read = &previous->reads.reads[i];
+        int table = 0;
+        int at = 0;
+
+        if( strncmp(read->path, "@c", 2) != 0 )
+            continue;
+        if( sscanf(read->path + 2, "%d:%n", &table, &at) != 1 || at <= 0 )
+            return 0;
+        if( cp_cs2_lookup_now(ctx, table, read->path + 2 + at) != (int64_t)read->stamp )
+            return 0;
+    }
+    return 1;
+}
+
 /* An asset index: today's import of every pack line, in id order. */
 static int
 rv_prepare_assets(struct rv_build* b)
@@ -1623,6 +2045,11 @@ rv_prepare_assets(struct rv_build* b)
     int asset = -1;
     int dirty = 0;
     int ok = 1;
+    struct rv_encode_pending pending;
+
+    memset(&pending, 0, sizeof(pending));
+    pending.jobs = calloc(RV_ENCODE_BATCH, sizeof(*pending.jobs));
+    assert(pending.jobs);
 
     /* The asset whose table this index is; two on one table are told apart by
      * the pack file's name, which is the asset's. */
@@ -1639,8 +2066,11 @@ rv_prepare_assets(struct rv_build* b)
             asset = a;
     }
     if( asset < 0 )
+    {
+        free(pending.jobs);
         return rv_fail(&b->pending, b->config->path, 0,
                        "index %u is no asset kind cachepack imports", b->index->id);
+    }
     for( int i = 0; ok && i < b->index->group_count; i++ )
     {
         const struct RSCache_PackRevGroup* group = &b->index->groups[b->index->by_id[i]];
@@ -1667,10 +2097,22 @@ rv_prepare_assets(struct rv_build* b)
             const struct CP_Unit* previous =
                 cp_prevbuild_group_reusable(ctx->prevbuild, (int32_t)group->id);
             uint32_t size = 0;
+
+            /* The config names moved: a script is taken only when every name
+             * its compile asked for answers the same. */
+            if( previous && cp_prevbuild_stand_in_names_moved(ctx->prevbuild) &&
+                !rv_names_same(ctx, previous) )
+                previous = NULL;
             uint8_t* bytes = previous ? cp_exact_previous_container(ctx, b->table_id,
                                                                     (int)group->id, &size)
                                       : NULL;
 
+            if( bytes && !rv_encode_flush(b, &pending, &dirty) )
+            {
+                free(bytes);
+                ok = 0;
+                break;
+            }
             if( bytes )
             {
                 struct rv_group* g = &b->groups[rv_slot(b, group)];
@@ -1703,20 +2145,32 @@ rv_prepare_assets(struct rv_build* b)
         struct CP_ReadSet reads;
         char stem[1600];
 
+        struct CP_ReadSet names;
+
         memset(&reads, 0, sizeof(reads));
+        memset(&names, 0, sizeof(names));
         if( ctx->prevbuild )
             cp_track_open(&reads);
+        if( ctx->prevbuild && b->scripts_index )
+            RSCache_CS2_NamesObserveLookups(rv_note_name, &names);
         got = cp_asset_payload(ctx, (enum CP_AssetId)asset, (int)group->id, file, &payload,
                                &payload_size, &ids, &id_count);
+        if( ctx->prevbuild && b->scripts_index )
+            RSCache_CS2_NamesObserveLookups(NULL, NULL);
         if( ctx->prevbuild )
         {
             cp_track_close(&reads);
             cp_asset_path(ctx, cp_asset(asset), file, stem, sizeof(stem));
             if( got == CP_ASSET_PAYLOAD_OK && payload )
+            {
                 cp_prevbuild_group_built(ctx->prevbuild, (int32_t)group->id, stem, &reads, ids,
                                          id_count);
+                cp_prevbuild_unit_put(ctx->prevbuild, CP_UNIT_GROUP, (int32_t)b->table_id,
+                                      (int32_t)group->id, &names);
+            }
         }
         cp_read_set_free(&reads);
+        cp_read_set_free(&names);
         if( got != CP_ASSET_PAYLOAD_OK || !payload )
         {
             free(payload);
@@ -1734,21 +2188,29 @@ rv_prepare_assets(struct rv_build* b)
          * decrypts -- OS1 has 145 such squares in xteas.json. */
         if( key && (key[0] | key[1] | key[2] | key[3]) == 0 )
             key = NULL;
-        ok = rv_payload_group(b, group, payload, (uint32_t)payload_size, key, ids, id_count,
-                              &dirty);
-        free(payload);
-        free(ids);
-        if( !ok )
-            break;
-        /* The name hash its line states (hashname/hashcode), else its name's. */
-        if( group->hash == RSCACHE_PACKLINE_HASH_CODE )
-            identifier = (int)group->hashcode;
-        else if( group->hash == RSCACHE_PACKLINE_HASH_NAME )
-            identifier = RSCache_ArchiveNameHashDat2(group->hashname);
-        else
-            identifier = RSCache_ArchiveNameHashDat2(group->name);
-        cp_reference_set_identifier(ctx, b->table_id, (int)group->id, identifier, &dirty);
+        /* Compressed with the batch, side by side; the scripts' one at a time
+         * (a script's compile may read an earlier one back from the cache). */
+        {
+            struct rv_encode_job* job = &pending.jobs[pending.count++];
+
+            memset(job, 0, sizeof(*job));
+            job->group = group;
+            job->payload = payload;
+            job->payload_size = (uint32_t)payload_size;
+            job->ids = ids;
+            job->id_count = id_count;
+            if( key )
+            {
+                memcpy(job->key, key, sizeof(job->key));
+                job->keyed = 1;
+            }
+        }
+        if( pending.count == RV_ENCODE_BATCH || b->scripts_index )
+            ok = rv_encode_flush(b, &pending, &dirty);
     }
+    if( ok )
+        ok = rv_encode_flush(b, &pending, &dirty);
+    rv_encode_drop(&pending);
     if( ok && dirty )
         b->passes++;
     printf("  %-19s %6d archives\n", cp_asset(asset)->dir, b->groups_whole);
@@ -1785,9 +2247,23 @@ rv_index_format(
         b->table = RSCache_Dat2DiskReferenceTable(ctx->cache.disk, b->table_id);
     b->groups_whole = 0;
     b->groups_files = 0;
+    b->types_recorded = 0;
+    b->scripts_index = 0;
 
     if( ctx->prevbuild )
     {
+        if( b->table_id == configs )
+            cp_prevbuild_configs_table(ctx->prevbuild, b->table_id);
+        if( ctx->rev_empty_base[0] &&
+            b->table_id == RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT) )
+        {
+            uint64_t names = 0;
+            uint64_t env = rv_stand_in_env(b, configs, &names);
+
+            cp_prevbuild_stand_in_env(ctx->prevbuild, env, names);
+            cp_prevbuild_stand_in_lookups(ctx->prevbuild);
+            b->scripts_index = 1;
+        }
         cp_prevbuild_index_begin(ctx->prevbuild, b->table_id);
         cp_prevbuild_note_index(ctx->prevbuild, rv_index_hash(index));
     }

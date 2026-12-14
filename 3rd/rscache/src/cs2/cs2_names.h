@@ -142,6 +142,17 @@ RSCache_CS2_NamesLookupId(
     int* out_id);
 
 /**
+ * Every RSCache_CS2_NamesLookupId answer is handed to `observer` while one is
+ * set (NULL: none), found or not: a packer that reuses a compiled script while
+ * a name table moved notes which names the compile asked for
+ * (tools/cachepack, cp_revconfig.c).
+ */
+void
+RSCache_CS2_NamesObserveLookups(
+    void (*observer)(void* user, int table, const char* name, bool found, int id),
+    void* user);
+
+/**
  * Script name -> script id, under a required trigger.
  *
  * The trigger is not optional. A bare name identifies a script only *within* a
