@@ -238,9 +238,19 @@ same_as_reference(
     expected = read_file(path, &expected_length);
     if( !expected || length != expected_length || memcmp(text, expected, length) != 0 )
     {
+        FILE* f;
+
         ok = 0;
         if( expected )
             show_difference("pack.manifest", text, length, expected, expected_length);
+        /* Beside the reference's, for a diff by hand. */
+        snprintf(path, sizeof(path), "%s/handle.manifest", ref);
+        f = fopen(path, "wb");
+        if( f )
+        {
+            fwrite(text, 1, length, f);
+            fclose(f);
+        }
     }
     free(text);
     free(expected);
