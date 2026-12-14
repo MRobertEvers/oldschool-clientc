@@ -1671,6 +1671,8 @@ static struct
 {
     int tried;
     int have;
+    /* The memo described the previous cache (have: the cache opened). */
+    int memo_ok;
     struct cp_raw raw;
     struct exact_memo memo;
     uint64_t* through; /* (table << 32 | id) + 1, open addressing; 0 empty */
@@ -1684,17 +1686,20 @@ exact_previous_open(struct CP_Ctx* ctx)
     if( g_prev.tried )
         return g_prev.have;
     g_prev.tried = 1;
-    if( !ctx->exact_previous[0] || !ctx->exact_memo_in[0] )
+    if( !ctx->exact_previous[0] )
         return 0;
+    /* The previous cache opens without a memo too: its groups are what its
+     * build wrote (a record type packed record by record reads its previous
+     * group there); only the memo says how each was compressed. */
     cp_track_suspend();
-    if( exact_memo_read(&g_prev.memo, ctx->exact_memo_in, ctx->exact_previous) )
-    {
-        g_prev.have = raw_open(&g_prev.raw, ctx->exact_previous);
-        if( !g_prev.have )
-            exact_memo_free(&g_prev.memo);
-    }
-    cp_track_resume();
+    g_prev.memo_ok = ctx->exact_memo_in[0] && exact_memo_read(&g_prev.memo, ctx->exact_memo_in, ctx->exact_previous);
+    g_prev.have = raw_open(&g_prev.raw, ctx->exact_previous);
+    if( !g_prev.have && g_prev.memo_ok )
+        exact_memo_free(&g_prev.memo);
     if( !g_prev.have )
+        g_prev.memo_ok = 0;
+    cp_track_resume();
+    if( !g_prev.memo_ok )
         printf("  no memo of %s that matches it: every group is compressed\n",
                ctx->exact_previous);
     return g_prev.have;
@@ -1802,14 +1807,17 @@ cp_exact_previous_container(
     *out_size = 0;
     if( !exact_previous_open(ctx) )
         return NULL;
+    /* With no memo entry the bytes are taken unchecked: they are what the
+     * previous build wrote (its memo only lacks them: a build with no memo
+     * left the index alone). */
     entry = exact_memo_find(&g_prev.memo, table, id);
-    if( !entry )
-        return NULL;
     cp_track_suspend();
     bytes = raw_read(&g_prev.raw, table, id, out_size);
     cp_track_resume();
     if( !bytes )
         return NULL;
+    if( !entry )
+        return bytes;
     body = container_end(bytes, *out_size);
     if( !body || (uint32_t)RSCache_Crc32Buffer(bytes, body) != entry->final_crc )
     {
