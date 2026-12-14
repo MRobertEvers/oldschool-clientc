@@ -93,9 +93,11 @@ load_loc_configs(
         /* A world pair's server half, bound the way the server boots on one
          * (torirs_server_boot.c). */
         static struct ToriRSServerCache cache;
+        static int opened;
 
-        if( !ToriRSServer_ServCacheOpen(&cache, server_cache_dir) )
+        if( !opened && !ToriRSServer_ServCacheOpen(&cache, server_cache_dir) )
             exit(1);
+        opened = 1;
         ToriRSServer_ServPackOpenCache(&pack, &cache);
         if( ToriRSServer_SceneLocConfigsLoad(&pack) <= 0 )
         {
@@ -128,7 +130,6 @@ main(int argc, char** argv)
         printf("FAIL no cache at %s\n", cache_dir);
         return 1;
     }
-    load_loc_configs(cache_dir, argc > 2 ? argv[2] : NULL);
 
     for( size_t i = 0; i < sizeof(k_spots) / sizeof(k_spots[0]); i++ )
     {
@@ -139,6 +140,10 @@ main(int argc, char** argv)
         {
             int slot;
 
+            /* A square's collision is stamped when it is first built and kept
+             * while a window holds it: each era starts from nothing
+             * (ToriRSServer_SceneFree lets go of the squares and the records). */
+            load_loc_configs(cache_dir, argc > 2 ? argv[2] : NULL);
             ToriRSServer_SceneSetFeatures(era ? ToriRS_Features_OSRS() : ToriRS_Features_OSRS1());
             if( !ToriRSServer_SceneBuild(disk, s->x >> 3, s->z >> 3) )
             {
@@ -160,9 +165,9 @@ main(int argc, char** argv)
                 snprintf(msg, sizeof(msg), "%s: osrs1 leaves it walkable (blockwalk and active)", s->what);
                 CHECK(!floor_flag(s), msg);
             }
+            ToriRSServer_SceneFree();
         }
     }
-    ToriRSServer_SceneFree();
 
     if( g_fail )
     {
