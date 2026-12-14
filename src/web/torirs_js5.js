@@ -558,6 +558,13 @@
     /** The master index: the (CRC, version) of every reference table.
      *  Asked once per session and kept; a live reload's re-prime replaces it
      *  with the master it asked (#reprime). */
+    /** The master index as the page was handed it (the session service's
+     *  /boot-start asks its cache server): checking a stored reference table
+     *  then needs no socket. Taken only before anything asked for it. */
+    seedMaster(bytes) {
+      if (!this.masterPromise && bytes && bytes.length >= 5) { this.masterPromise = Promise.resolve(bytes); }
+    }
+
     masterIndex() {
       if (!this.masterPromise) {
         this.masterPromise = this.group(MASTER_ARCHIVE, MASTER_ARCHIVE).catch(err => {

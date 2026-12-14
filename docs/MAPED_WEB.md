@@ -68,27 +68,54 @@ module could not start; no WebGL2 is a note (the editor then draws in
 software). The page never asks the device-check question; a session's play tab
 shows it without waiting for the answer.
 
-What makes a second load fast (measured 2026-12-13 on a real GPU, localhost:
-first square 1.47 s -> 0.59 s warm, 3.07 s -> 2.5 s cold; docs in the WP wb
-report):
+### How fast it starts, and why
 
-- The service serves the page's files with an ETag and `no-cache` (a 304 on an
-  unchanged file) and gzipped (`.br`/`.gz` beside a file are used when the
-  build wrote them; otherwise the gzip is made once per file version, the big
-  ones when the service starts). The browser then keeps the module's compiled
-  code between loads.
-- index.html starts `WebAssembly.compileStreaming(fetch('torirs.wasm'))` and
-  preloads the boot's scripts before anything else; the boot INIs are fetched
-  together.
-- The client keeps the resident tables (clientscripts, interfaces, fonts) and
-  the built CS2 config store as derived records in the browser's database,
-  named by what they were made from (the groups' CRCs; the containers and the
-  module's ETag), so a later boot reads two records instead of 11,000 groups
-  and a build (`TORIRS_BOOT_KEEP=0` turns it off). A Submit that changed one
-  of those groups names another record.
-- `/s/<w>/boot-etags?root=script/plugins` lists the ETags of the boot's script
-  files: a stored copy whose ETag is listed is used without asking again (the
-  plugin loader reads them one after another).
+Page navigation to the editor's first square (2026-12-13, Chrome on a real
+GPU, the service in WSL; "200 ms" is `--test-network-latency-ms 200`: every
+HTTP answer and WebSocket chunk 200 ms each way, a normal remote link; the
+full table and timelines are in the WP wb report, BOOT.md):
+
+| first square, ms | localhost | 200 ms each way |
+|---|---|---|
+| warm (a second load) | 1076 (591 before part 2) | 2894 (5038 before; 10267 at the start) |
+| relaunch (same profile, new browser) | 1251 | 3256 (5093 before) |
+| cold, a manifest the service has seen booted | 4224 | 7535-8642 (27606 before) |
+| cold, the first boot of a manifest | 4511 | 19104 (27606 before) |
+| play tab, its first load | 6970 | 13216 (22695 before) |
+
+(Localhost numbers of this round were taken with the machine's load average
+at 24-27 from other work: the same build measured 0.59 s warm on a quiet
+machine.)
+
+Three mechanisms carry it:
+
+1. **A cached, compiled module.** The page names every file of its build by a
+   version (`name?v=<tag>`: the service writes the build's tags into the page,
+   `window.torirsAssetVersion`) and serves those names as immutable, so a
+   repeat load takes the scripts, the styles and `torirs.wasm` (gzipped, 3.3
+   MB) from the browser's cache with no request, and the browser keeps the
+   module's compiled code. The page itself revalidates each load: a new build
+   is a new page with new tags, never a mix of old and new files. index.html
+   starts the module's streaming compile before anything else.
+2. **Kept tables.** The client keeps the resident tables (clientscripts,
+   interfaces, fonts) and the built CS2 config store as derived records in the
+   browser's database, named by what they were made from (the groups' CRCs;
+   the containers and the module's ETag), so a later boot reads two records
+   instead of 11,000 groups and a half-second build (`TORIRS_BOOT_KEEP=0`
+   turns it off). A Submit that changed one of those groups names another.
+3. **One request before the module starts, and one wave after.**
+   `/s/<w>/boot-start` answers in one round trip what the boot used to ask
+   one after another: the manifest and its RevConfig INIs (with their ETags),
+   the ETags of the plugins' files (a stored copy that matches is used without
+   asking), whether the editor server answers, and the cache server's master
+   index (a warm boot checks its stored reference tables without opening a
+   socket). And `/s/<w>/boot-reads` keeps, per manifest, the cache groups and
+   files a boot had to fetch until its first scene (the page reports them):
+   the next boot that lacks them, in any browser, asks for all of them at once
+   while the module starts, instead of the ~50 reads the boot's loaders make
+   one after another (each learns what to read from the one before). The very
+   first boot of a manifest on a service still makes them one by one and
+   teaches the list.
 
 ## The editor's link
 
@@ -183,6 +210,9 @@ play client in new tabs. **Close** stops a session this service started.
 | Debugger (DAP) | Script panel | `/s/<w>/dap` WebSocket, one DAP message per frame; the service adds the session's token to `attach`/`launch` | the session's DAP port |
 | Language server (LSP) | Script panel | `/s/<w>/lsp` WebSocket, one LSP message per frame | `runescript-lsp --content-root <tree> --world <w>`, one per connection |
 | Boot files | the page | `/s/<w>/boot/<path>` | the repository's files (manifests, revconfigs) |
+| The boot's one request | the page (index.html) | `/s/<w>/boot-start?manifest=&root=` | boot files with ETags, script-folder ETags, kept boot reads, editor server and JS5 master |
+| Boot reads, learned | the page | `/s/<w>/boot-reads?key=<manifest>` (GET, POST) | `build/websession/boot_reads/<w>/` |
+| Script-folder ETags | the page | `/s/<w>/boot-etags?root=` | the repository's files |
 | The page | | `/s/<w>/<file>` | `build-web/<file>` |
 | Control | front page | `/api/revconfigs`, `/api/sessions[/<w>[/open\|close\|files\|changes]]` | |
 

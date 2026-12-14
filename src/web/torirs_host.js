@@ -364,9 +364,34 @@
    * (torirs_hostio.js readFile). Started here, in parallel with the boot
    * files, so it has answered long before the client reads a plugin.
    */
-  window.torirsBootEtags = fetch(`${bootUrl}-etags?root=script/plugins`, { cache: 'no-store' })
-    .then(r => (r.ok ? r.json() : null))
-    .catch(() => null);
+  /* index.html's one boot request (/boot-start) carries this listing, the
+   * boot's reads, the boot files and the editor server's answer; a page
+   * without it asks each on its own. */
+  const bootStart = window.torirsBootStart || null;
+  window.torirsBootEtags = bootStart
+    ? bootStart.then(j => (j ? j.etags : null))
+    : fetch(`${bootUrl}-etags?root=script/plugins`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+  /*
+   * The reads an earlier boot of this manifest had to ask the network for
+   * (torirs_hostio.js "THE BOOT'S READS"), as the session service keeps
+   * them: asked here, at once, and handed to the cache producer to fetch
+   * together while the module starts (heapReady). After this boot's first
+   * scene, its own list goes back (bootReadsReport). Keyed by the manifest:
+   * the editor and a play tab read different things. A server without the
+   * route answers 404 and nothing changes.
+   */
+  const bootReadsKey = (() => {
+    const a = readArgs();
+    const at = a.indexOf('--manifest');
+    return at >= 0 && at + 1 < a.length ? a[at + 1] : '';
+  })();
+  const bootReadsUrl = `${bootUrl}-reads?key=${encodeURIComponent(bootReadsKey)}`;
+  const bootReadsList = bootStart ? bootStart.then(j => (j ? j.reads : null))
+    : bootReadsKey
+      ? fetch(bootReadsUrl, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+      : Promise.resolve(null);
   /* io_server's origin, which is also where the dat1 proxy answers. Derived
    * from the one endpoint the page was given rather than configured again, so
    * all four routes are the same server by construction. */
@@ -597,6 +622,23 @@
      * that hands out files.
      */
     async fetch(path, optional) {
+      /* The page's /boot-start answer has this file (or knows it is not
+       * there): no request of its own. */
+      const started = bootStart ? await bootStart : null;
+      if (started && started.files && Object.prototype.hasOwnProperty.call(started.files, path)) {
+        const entry = started.files[path];
+        if (!entry) {
+          if (optional) { this.absent.push(path); } else { this.missing.push(path); }
+          return null;
+        }
+        const raw = atob(entry.b64);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+        await ToriRS_IDB.bootPut(path, bytes, entry.etag);
+        this.keep(path, bytes);
+        this.loaded.push(`${path} (with the boot)`);
+        return bytes;
+      }
       const cached = await ToriRS_IDB.bootGet(path);
       let bytes = null;
       let sawResponse = false;
@@ -986,8 +1028,15 @@
     let answer = null;
     let detail = '';
     try {
-      answer = await (editorEarlyPing || fetch(ping, { cache: 'no-store' }));
-      detail = (await answer.text()).trim();
+      const started = bootStart ? await bootStart : null;
+      if (started && started.maped) {
+        /* /boot-start asked the editor server already. */
+        answer = { status: started.maped.ok ? 200 : 502 };
+        detail = started.maped.detail;
+      } else {
+        answer = await (editorEarlyPing || fetch(ping, { cache: 'no-store' }));
+        detail = (await answer.text()).trim();
+      }
     } catch (err) {
       detail = String(err && err.message ? err.message : err);
     }
@@ -1179,7 +1228,8 @@
         .then(module => WebAssembly.instantiate(module, imports).then(instance => receive(instance, module)))
         .catch(err => {
           log(`torirs: the early compile of torirs.wasm failed (${err && err.message}); fetching it again`, true);
-          WebAssembly.instantiateStreaming(fetch('torirs.wasm', { credentials: 'same-origin' }), imports)
+          WebAssembly.instantiateStreaming(fetch(window.torirsAsset ? window.torirsAsset('torirs.wasm') : 'torirs.wasm',
+            { credentials: 'same-origin' }), imports)
             .then(out => receive(out.instance, out.module))
             .catch(err2 => {
               log(`torirs: torirs.wasm could not be instantiated -- ${err2 && err2.message}`, true);
@@ -1651,11 +1701,36 @@
      * are asked now, while the module starts, not a few round trips into
      * main(). The revision is the manifest's, known from here on. */
     if (params.get('js5_url')) {
-      try { js5Producer().masterIndex().catch(() => null); } catch (err) { /* the read itself will say */ }
+      const started = bootStart ? await bootStart : null;
+      const master = started && started.js5_master;
+      try {
+        if (master && master.revision === js5Revision()) {
+          /* Handed over with the boot: a warm boot checks what it holds
+           * without opening the socket at all. */
+          const raw = atob(master.b64);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+          js5Producer().seedMaster(bytes);
+        } else {
+          js5Producer().masterIndex().catch(() => null);
+        }
+      } catch (err) { /* the read itself will say */ }
     }
+    /* The groups and files an earlier boot of this manifest read, all asked
+     * now (the cache key is the manifest's, known from here on). */
+    bootReadsList.then(list => {
+      /* Not in a browser that already holds them: a boot here reached its
+       * first scene before (bootReadsReport), and asking for every listed
+       * group's presence would only make its reads queue behind the scans. */
+      if (bootReadsHeld()) { return; }
+      if (list && Module.torirsHostIO && typeof Module.torirsHostIO.prefetchBoot === 'function') {
+        const asked = Module.torirsHostIO.prefetchBoot(list);
+        if (asked) { log(`torirs: asked ${asked} boot read(s) ahead, as an earlier boot of this manifest made them`); }
+      }
+    });
     /* The editor server's ping too (editorDaemonBoot): one round trip that
      * main() used to wait for after the module was up. */
-    if (editorManifest && !editorView.socketUrl && args.indexOf('--maped') < 0) {
+    if (!bootStart && editorManifest && !editorView.socketUrl && args.indexOf('--maped') < 0) {
       editorEarlyPing = fetch(`${window.torirsMapedProxyBase}/ping?port=${editorPort}`, { cache: 'no-store' });
       editorEarlyPing.catch(() => null);
     }
@@ -2048,6 +2123,30 @@
       idb: window.ToriRS_IDB && window.ToriRS_IDB.writeStats ? window.ToriRS_IDB.writeStats() : null,
     };
   };
+
+  /* This boot's reads, given to the service once the first scene is in (or
+   * after a minute: a boot that never loads one still teaches what it read). */
+  let bootReadsReported = false;
+  const bootReadsMark = () => `torirs.boot_reads|${cacheKey}|${bootReadsKey}`;
+  function bootReadsHeld() {
+    try { return !!window.localStorage.getItem(bootReadsMark()); } catch (err) { return false; }
+  }
+  function bootReadsReport() {
+    try { window.localStorage.setItem(bootReadsMark(), String(Date.now())); } catch (err) { /* private mode */ }
+    if (bootReadsReported || !bootReadsKey || !Module.torirsHostIO ||
+        typeof Module.torirsHostIO.bootReadsTake !== 'function') { return; }
+    bootReadsReported = true;
+    const list = Module.torirsHostIO.bootReadsTake();
+    if (!list.cache.length && !list.files.length) { return; }
+    fetch(bootReadsUrl, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(list) }).catch(() => null);
+  }
+  try {
+    new PerformanceObserver((entries) => {
+      if (entries.getEntries().some(e => e.name === 'torirs:world_loaded')) { setTimeout(bootReadsReport, 1000); }
+    }).observe({ entryTypes: ['mark'] });
+  } catch (err) { /* no observer: the minute below */ }
+  setTimeout(bootReadsReport, 60000);
 
   Module.onRuntimeInitialized = () => {
     /* For a page that shows its own loading line (compat.html). */

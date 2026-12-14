@@ -57,6 +57,7 @@ import hmac
 import json
 import mimetypes
 import os
+import posixpath
 import re
 import secrets
 import signal
@@ -421,9 +422,18 @@ async def read_request(reader):
     return Request(method, target, version, headers, body)
 
 
+def asset_tag(etag):
+    """The short version a page names a file of its build by."""
+    return hashlib.sha1(etag.encode("utf-8")).hexdigest()[:12]
+
+
 # The most files one boot-etags answer lists (a listing cut short says so:
 # the page then asks for the rest one by one, as before).
 BOOT_ETAGS_MAX = 4000
+# The most groups and files a boot-reads list keeps (a first scene and the
+# boot's loaders read a few hundred groups).
+BOOT_READS_MAX = 8000
+BOOT_READS_FILES_MAX = 400
 
 
 class Response:
@@ -1255,7 +1265,10 @@ class Service:
             for r in out:
                 s = self.sessions.get(r["name"])
                 r["session"] = s.public() if s else Session(self, r["name"]).public()
-            return json_response({"content_root": norm_path(self.content_root), "revconfigs": out})
+            # content_git: whether the Changes route (git status) can say
+            # anything about this tree (a copy that is not a checkout has none).
+            return json_response({"content_root": norm_path(self.content_root), "revconfigs": out,
+                                  "content_git": self.content_is_git()})
         if path == "/api/sessions" and req.method == "GET":
             return json_response({"sessions": [s.public() for s in self.sessions.values()]})
         m = re.match(r"^/api/sessions/([^/]+)(?:/(open|close|state|play|files|changes|file|log|breakpoints))?$", path)
@@ -1351,6 +1364,18 @@ class Service:
             if with_text:
                 out["text"] = data.decode("utf-8", "replace")
         return json_response(out)
+
+    def content_is_git(self):
+        """The content tree is inside a git checkout (a .git folder or file
+        in it or above it)."""
+        at = os.path.realpath(self.content_root)
+        while True:
+            if os.path.exists(os.path.join(at, ".git")):
+                return True
+            up = os.path.dirname(at)
+            if up == at:
+                return False
+            at = up
 
     async def changes(self, world):
         """What the revconfig's own folders hold that git HEAD does not
@@ -1491,7 +1516,14 @@ class Service:
         accept = (req.headers.get("accept-encoding", "") if req else "").lower()
         compressible = ctype.startswith(("text/", "application/wasm", "application/json", "application/javascript",
                                          "image/svg")) and st.st_size >= 1024
-        headers = ["ETag: %s" % etag, "Cache-Control: no-cache"]
+        # A versioned name (`?v=<tag>`, the tag of this very file: the page
+        # wrote it, page_versioned) never changes: kept by the browser with no
+        # revalidation. Any other request, an old tag included, revalidates.
+        versioned = req is not None and req.q("v") == asset_tag(etag)
+        headers = ["ETag: %s" % etag,
+                   "Cache-Control: %s" % ("public, max-age=31536000, immutable" if versioned else "no-cache")]
+        if req is not None and root == self.web_root and path.endswith(".html"):
+            return self.page_versioned(req, path, etag, headers, accept)
         if compressible:
             headers.append("Vary: Accept-Encoding")
         if req is not None and etag in [t.strip() for t in req.headers.get("if-none-match", "").split(",")]:
@@ -1522,6 +1554,9 @@ class Service:
         return Response(200, body, ctype, headers)
 
     def boot_etags(self, roots):
+        return json_response(self.boot_etags_data(roots))
+
+    def boot_etags_data(self, roots):
         """The ETag of every boot file under each `root` (folders of the
         repository, as the boot route serves them): {"roots": [...], "files":
         {path: etag}}. A page holding a copy whose ETag is listed uses it
@@ -1545,7 +1580,7 @@ class Service:
                 for name in sorted(filenames):
                     if budget <= 0:
                         out["truncated"] = True
-                        return json_response(out)
+                        return out
                     try:
                         st = os.stat(os.path.join(dirpath, name))
                     except OSError:
@@ -1553,7 +1588,211 @@ class Service:
                     rel = os.path.relpath(os.path.join(dirpath, name), top).replace(os.sep, "/")
                     out["files"]["%s/%s" % (rel_root, rel)] = '"%x-%x"' % (st.st_mtime_ns, st.st_size)
                     budget -= 1
+        return out
+
+    def boot_reads_kept(self, s, key):
+        folder = os.path.join(self.state_dir, "boot_reads", s.world)
+        path = os.path.join(folder, hashlib.sha1(key.encode("utf-8")).hexdigest() + ".json")
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                kept = json.load(f)
+        except (OSError, ValueError):
+            kept = {"key": key, "cache": [], "files": []}
+        return folder, path, kept
+
+    async def boot_start(self, s, req):
+        """Everything a page's boot asks before the module can start, in ONE
+        answer (index.html asks it first thing): the boot files -- the
+        manifest named by `manifest` and the RevConfig INIs it names, each
+        with its ETag and bytes, or null when the repository has none -- the
+        ETags of the boot's script folders (`root`, as /boot-etags), the
+        boot's reads an earlier boot of this manifest made (/boot-reads), and
+        whether the session's editor server answers (/maped/ping). On a
+        remote link these were a chain of round trips before main(); the
+        page still revalidates nothing it was given here."""
+        manifest = req.q("manifest", "") or ""
+        out = {"files": {}, "etags": self.boot_etags_data(req.query.get("root", [])), "reads": None, "maped": None}
+        if manifest and len(manifest) < 400:
+            _, _, kept = self.boot_reads_kept(s, manifest)
+            out["reads"] = {"cache": kept.get("cache", []), "files": kept.get("files", [])}
+
+            def take(rel):
+                norm = posixpath.normpath(rel)
+                try:
+                    path = resolve_under(self.repo_root, norm)
+                except PathRefused:
+                    return None
+                if not os.path.isfile(path):
+                    out["files"][rel] = None
+                    return None
+                with open(path, "rb") as f:
+                    data = f.read()
+                st = os.stat(path)
+                out["files"][rel] = {"etag": '"%x-%x"' % (st.st_mtime_ns, st.st_size),
+                                     "b64": base64.b64encode(data).decode("ascii")}
+                return data
+
+            data = take(manifest)
+            if data is not None:
+                folder = manifest.rsplit("/", 1)[0] + "/" if "/" in manifest else ""
+                # The keys the page's boot.revconfigPaths reads: comments cut,
+                # any section; a cache INI's generated roles sibling too.
+                for raw in data.decode("utf-8", "replace").split("\n"):
+                    line = raw.split(";")[0].split("#")[0].strip()
+                    k, eq, v = line.partition("=")
+                    if not eq or k.strip() not in ("client_revconfig_ui", "client_revconfig"):
+                        continue
+                    rel = folder + v.strip()
+                    take(rel)
+                    if re.search(r"(^|/)client_revconfig_[^/]*\.ini$", v.strip()) and not v.strip().endswith("_ui.ini"):
+                        take(rel[:-4] + "_roles.gen.ini")
+        out["js5_master"] = await self.js5_master(s)
+        s.refresh()
+        if s.maped_port:
+            try:
+                r, w = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", s.maped_port), 5)
+                w.close()
+                out["maped"] = {"ok": True, "detail": "torirsmaped for %s through the session service" % s.world}
+            except (OSError, asyncio.TimeoutError):
+                out["maped"] = {"ok": False, "detail": "no editor server answers for %s" % s.world}
+        else:
+            out["maped"] = {"ok": False, "detail": "no editor server for %s: open the session first" % s.world}
         return json_response(out)
+
+    async def js5_master(self, s):
+        """The JS5 master index (255/255) the session's cache server serves,
+        base64, asked of it here on loopback: the page checks every stored
+        reference table against it before its first read (torirs_js5.js
+        referenceServed), and fetching it itself costs a socket, a handshake
+        and a request -- three round trips on a remote link before a warm boot
+        may read what it holds. None when the server cannot say."""
+        rev = self.world_revision(s.world)
+        try:
+            port = await self.js5_port(rev)
+        except OSError:
+            return None
+        number = int(re.sub(r"\D", "", rev) or 0)
+        if not port or not number:
+            return None
+        try:
+            r, w = await asyncio.wait_for(asyncio.open_connection("127.0.0.1", port), 5)
+        except (OSError, asyncio.TimeoutError):
+            return None
+        try:
+            w.write(bytes([15]) + number.to_bytes(4, "big") + bytes(16))
+            await w.drain()
+            status = await asyncio.wait_for(r.readexactly(1), 5)
+            if status[0] != 0:
+                return None
+            w.write(bytes([1, 255, 0, 255]))
+            await w.drain()
+            head = await asyncio.wait_for(r.readexactly(8), 5)
+            if head[0] != 255 or head[1:3] != b"\x00\xff":
+                return None
+            compressed = int.from_bytes(head[4:8], "big")
+            total = 5 + compressed + (0 if head[3] == 0 else 4)
+            container = bytearray(head[3:])
+            wire = 8
+            while len(container) < total:
+                if wire % 512 == 0:
+                    await asyncio.wait_for(r.readexactly(1), 5)  # the block marker
+                    wire += 1
+                take = min(total - len(container), 512 - (wire % 512))
+                container += await asyncio.wait_for(r.readexactly(take), 5)
+                wire += take
+            return {"revision": number, "b64": base64.b64encode(bytes(container)).decode("ascii")}
+        except (OSError, asyncio.TimeoutError, asyncio.IncompleteReadError):
+            return None
+        finally:
+            w.close()
+
+    def boot_reads(self, s, req):
+        """The groups and files a boot of one manifest had to fetch
+        (torirs_hostio.js "THE BOOT'S READS"): GET answers the list kept for
+        `key` (empty when none), POST merges a boot's own list into it. The
+        next boot of that manifest, in any browser, asks for all of them at
+        once instead of one round trip at a time. Kept per world and manifest
+        in build/websession/boot_reads/; only shapes are taken (integers,
+        relative paths), and the list is bounded."""
+        key = req.q("key", "") or ""
+        if not key or len(key) > 400:
+            return Response(400, "a key (the boot's manifest) is needed\n")
+        folder, path, kept = self.boot_reads_kept(s, key)
+        if req.method == "GET":
+            return json_response({"cache": kept.get("cache", []), "files": kept.get("files", [])})
+        if req.method != "POST":
+            return Response(405, "GET or POST\n")
+        try:
+            got = json.loads(req.body.decode("utf-8") or "{}")
+        except ValueError:
+            return Response(400, "a JSON object {cache: [[table, archive, flags]...], files: [path...]}\n")
+        cache = {tuple(e) for e in kept.get("cache", []) if isinstance(e, list) and len(e) == 3}
+        for e in got.get("cache", []) if isinstance(got, dict) else []:
+            if (isinstance(e, list) and len(e) == 3 and all(isinstance(v, int) for v in e)
+                    and 0 <= e[0] < 256 and 0 <= e[1] < (1 << 24) and 0 <= e[2] < (1 << 16)):
+                cache.add(tuple(e))
+        files = set(f for f in kept.get("files", []) if isinstance(f, str))
+        for f in got.get("files", []) if isinstance(got, dict) else []:
+            if isinstance(f, str) and 0 < len(f) < 300 and not f.startswith("/") and ".." not in f.split("/"):
+                files.add(f)
+        out = {"key": key, "cache": [list(e) for e in sorted(cache)][:BOOT_READS_MAX],
+               "files": sorted(files)[:BOOT_READS_FILES_MAX]}
+        os.makedirs(folder, exist_ok=True)
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(out, f)
+        os.replace(tmp, path)
+        return json_response({"cache": len(out["cache"]), "files": len(out["files"])})
+
+    def asset_versions(self):
+        """Each file of the web root by its tag: what a page of this build
+        names its scripts, styles and module by (page_versioned). Not the
+        pages themselves, and not ES modules, whose relative imports would not
+        carry the tag."""
+        out = {}
+        try:
+            names = os.listdir(self.web_root)
+        except OSError:
+            return out
+        for name in names:
+            if name.endswith((".html", ".mjs", ".br", ".gz", ".symbols")):
+                continue
+            try:
+                st = os.stat(os.path.join(self.web_root, name))
+            except OSError:
+                continue
+            if os.path.isfile(os.path.join(self.web_root, name)):
+                out[name] = asset_tag('"%x-%x"' % (st.st_mtime_ns, st.st_size))
+        return out
+
+    def page_versioned(self, req, path, etag, headers, accept):
+        """A page of the web root with its build's versions in it: the map
+        (window.torirsAssetVersion, for what the page loads by script) right
+        after <head>, and every src/href naming a file of the web root given
+        `?v=<tag>`. The page itself revalidates on every load (no-cache), so a
+        new build reaches the next load as a whole: new page, new tags, new
+        files; an unchanged build costs the page's 304 and nothing else."""
+        versions = self.asset_versions()
+        with open(path, "rb") as f:
+            raw = f.read().decode("utf-8", "replace")
+        tag = hashlib.sha1((etag + json.dumps(versions, sort_keys=True)).encode("utf-8")).hexdigest()[:20]
+        page_etag = '"p-%s"' % tag
+        headers = ["ETag: %s" % page_etag, "Cache-Control: no-cache", "Vary: Accept-Encoding"]
+        if page_etag in [t.strip() for t in req.headers.get("if-none-match", "").split(",")]:
+            return Response(304, b"", "text/html; charset=utf-8", headers)
+
+        def name(m):
+            v = versions.get(m.group(2))
+            return m.group(0) if not v else "%s%s?v=%s%s" % (m.group(1), m.group(2), v, m.group(3))
+
+        body = re.sub(r'(\s(?:src|href)=")([A-Za-z0-9_.\-]+)(")', name, raw)
+        body = re.sub(r"(<head[^>]*>)", lambda m: m.group(1) + "\n<script>window.torirsAssetVersion=%s;</script>"
+                      % json.dumps(versions, sort_keys=True), body, count=1, flags=re.I)
+        data = body.encode("utf-8")
+        if "gzip" in accept:
+            data = gzip.compress(data, 6)
+            headers.append("Content-Encoding: gzip")
+        return Response(200, data, "text/html; charset=utf-8", headers)
 
     async def gzipped(self, path, st):
         """The file gzipped, made once per (path, mtime, size) off the event
@@ -1579,6 +1818,10 @@ class Service:
             return await self.static_file(self.repo_root, rest[5:], req, boot=True)
         if rest == "boot-etags":
             return self.boot_etags(req.query.get("root", []))
+        if rest == "boot-reads":
+            return self.boot_reads(s, req)
+        if rest == "boot-start":
+            return await self.boot_start(s, req)
         if rest in ("io", "stats"):
             return Response(404, "no io_server here: a dat2 world fills its cache over JS5\n")
         return await self.static_file(self.web_root, rest or "index.html", req)
