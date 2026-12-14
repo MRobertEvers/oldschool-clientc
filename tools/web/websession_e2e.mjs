@@ -229,6 +229,15 @@ try {
 
   /* 3. An edit in the World view, then Save. */
   if (PARTS.includes('edit')) {
+    /* What Save wrote is read back two ways: the saved file's own bytes in
+     * the content tree (the file route: its SHA-1 before and after), which
+     * needs nothing of the tree, and the Changes route, which needs the tree
+     * to be a git checkout -- a copy that is not one has nothing to compare,
+     * and the check says so instead of failing for no reason. */
+    const squareFile = `maps/${WORLD}/m50_50.jm2`;
+    const fileState = async () => (await api(front, `/api/sessions/${WORLD}/file?path=${encodeURIComponent(squareFile)}`)).body;
+    const before = await fileState();
+    const tree = (await api(front, '/api/revconfigs')).body;
     const canvas = await editor.$('canvas');
     const box = await canvas.boundingBox();
     const at = { x: box.x + box.width * 0.25, y: box.y + box.height * 0.45 };
@@ -238,14 +247,24 @@ try {
     for (let i = 0; i < 10; i++) { await editor.mouse.click(at.x, at.y); await sleep(250); }
     await sleep(800);
     await editor.keyboard.press('Control+s');
-    let changes = null;
-    for (let i = 0; i < 20; i++) {
+    let after = before;
+    for (let i = 0; i < 20 && !(after && after.exists && (!before.exists || after.sha1 !== before.sha1)); i++) {
       await sleep(1000);
-      changes = (await api(front, `/api/sessions/${WORLD}/changes`)).body;
-      if (changes && changes.changes.some((c) => c.path.startsWith(`maps/${WORLD}/`))) { break; }
+      after = await fileState();
     }
-    const squares = changes ? changes.changes.filter((c) => c.path.startsWith(`maps/${WORLD}/`)) : [];
-    check(squares.length > 0, 'Save wrote the edited square into the content tree', squares.map((c) => `${c.state} ${c.path}`).join(', '));
+    const wrote = !!after && after.exists && (!before.exists || after.sha1 !== before.sha1);
+    const output = logs.editor.filter((l) => /Height|saved|Saving|nothing to save/.test(l)).slice(-3).join(' | ');
+    check(wrote, `Save wrote the edited square into the content tree (${squareFile})`,
+      wrote ? `${before.exists ? before.sha1.slice(0, 10) : 'new'} -> ${after.sha1.slice(0, 10)}, ${after.size} bytes`
+        : `the file did not change (${before.exists ? 'it was there before' : 'not there'}); the edit may have changed nothing: ${output}`);
+    if (tree && tree.content_git) {
+      const changes = (await api(front, `/api/sessions/${WORLD}/changes`)).body;
+      const squares = changes ? changes.changes.filter((c) => c.path.startsWith(`maps/${WORLD}/`)) : [];
+      check(squares.length > 0, 'the Changes route lists the saved square (git status of the content tree)',
+        squares.map((c) => `${c.state} ${c.path}`).join(', '));
+    } else {
+      console.log(`note: the content tree ${tree && tree.content_root} is not a git checkout: the Changes route is not checked`);
+    }
     await editor.screenshot({ path: path.join(OUT, 'ws_04_after_save.png') });
   }
 
