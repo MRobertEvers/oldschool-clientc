@@ -65,6 +65,7 @@
  */
 
 #include "app/app_internal.h"
+#include "telemetry/telemetry.h"
 #include "app/app_gameproto_exec.h"
 #include "game/rs_loc_tasks.h"
 #include "game/rs_server_state.h"
@@ -870,17 +871,36 @@ App_WorldViewLoadFinish(
     world = WorldviewRegistry_Get(&app->worldviews, view)->world;
     assert(world);
     assert(world->load_complete);
+    /* TORIRS_REBUILD_TIMING: the steps below, one line (rebuild_timing:
+     * view_finish). */
+    double t[5] = { 0 };
+    int const timing = WorldBuilder_TimingOn();
+    if( timing )
+        t[0] = WorldBuilder_TimingNowMs();
     /* Every loc in the new scene gets its LOC_ADD trigger. */
     app_client_triggers_world_loaded(app, world);
+    if( timing )
+        t[1] = WorldBuilder_TimingNowMs();
     /* Ground items still without a model and with no task waiting for one
      * (their loads gave up): asked for again, once per rebuild. */
     app_ground_stacks_sweep(app, world, view);
+    if( timing )
+        t[2] = WorldBuilder_TimingNowMs();
     /* The sequences its locs play that the build did not wait for. */
     loc_seq_bind_continuation(app, view);
+    if( timing )
+        t[3] = WorldBuilder_TimingNowMs();
     /* Server-driven only: an offline or editor load builds from text that
      * already holds its edits. */
     if( server_driven )
         loc_changes_carry_over(app, view);
+    if( timing )
+    {
+        t[4] = WorldBuilder_TimingNowMs();
+        TORI_TELEM_LINE(REBUILD_TIMING,
+            "rebuild_timing: view_finish view=%d loc_add=%.2fms ground_stacks=%.2fms seq_bind=%.2fms carry=%.2fms\n",
+            view, t[1] - t[0], t[2] - t[1], t[3] - t[2], t[4] - t[3]);
+    }
     /* The root's finish syncs its textures in its own tail. */
     if( view != WORLDVIEW_ROOT )
     {

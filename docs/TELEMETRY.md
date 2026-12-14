@@ -313,6 +313,13 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
 `TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
 sent whole, as before the keys -- the comparison arm.
 
+`TORIRS_ZONE_REUSE_CHECK=1` (behaviour, stderr) compares every keep against
+what would have been sent, aborts on a difference, and prints one `zone reuse
+check:` line per present. Under rebuild_timing each build prints `zone_facts:
+base=x,z kind= pool= safe=n/169 unsafe_large= unsafe_edge= missing_loc=
+missing_seq= missing_texture=`. `TORIRS_ZONE_FACTS_DEBUG=1` (stderr) names
+every mark.
+
 ## World rebuilds: why staged or not, and what it cost
 
 A background rebuild builds the next scene beside the drawn one (the stage)
