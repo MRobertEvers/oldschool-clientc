@@ -723,6 +723,9 @@ struct ServCacheReloadPlan
      *  master index is the same, so nothing holds the old folder open. */
     int client_moved;
     struct ClientDiff client;
+    /** The JS5 store of the rebuilt client cache, opened off the tick (NULL:
+     *  switched at the tick, as before). */
+    struct Js5ServerCache* js5;
     /** The squares the changed maps archives hold (heap, ServerWorld). */
     int square_count;
     int* xs;
@@ -738,6 +741,7 @@ plan_free(struct ServCacheReloadPlan* plan)
     ToriRSServer_ContentSpawnsStagedFree(plan->spawns);
     client_diff_free(&plan->client);
     DevStore_DeltaFree(&plan->delta);
+    ToriRSServer_SessionJs5Discard(plan->js5);
     ToriMem_Free(ToriMem_ServerWorld(), plan->xs);
     ToriMem_Free(ToriMem_ServerWorld(), plan->zs);
     snap_free(&plan->snap);
@@ -1261,6 +1265,11 @@ reload_plan(
         plan->square_count = delta->square_count;
     }
 
+    /* The JS5 store the clients will be served from, opened here rather
+     * than at the tick (its master is built over every reference table). */
+    if( plan->client_moved )
+        plan->js5 = ToriRSServer_SessionJs5Prepare(cache->client_dir);
+
     /* Each changed kind the way its reload will take it, before any is. */
     ToriRSServer_ServPackOpenCache(&plan->pack, cache);
     plan->pack_open = 1;
@@ -1759,8 +1768,13 @@ reload_apply(
     t = reload_now_ms();
     /* The JS5 store first, at this tick boundary: the CACHE_INVALIDATE below
      * goes to clients that, asking again, are served the new folder. */
-    if( (plan->client_moved && !ToriRSServer_SessionJs5Switch(plan->cache->client_dir)) ||
-        (!plan->client_moved && plan->client_changed && !ToriRSServer_SessionJs5Reload()) )
+    if( plan->js5 )
+    {
+        ToriRSServer_SessionJs5Take(plan->js5);
+        plan->js5 = NULL;
+    }
+    else if( (plan->client_moved && !ToriRSServer_SessionJs5Switch(plan->cache->client_dir)) ||
+             (!plan->client_moved && plan->client_changed && !ToriRSServer_SessionJs5Reload()) )
     {
         refuse(result, "the JS5 store does not re-validate on the rebuilt client cache %s",
                plan->cache->client_dir);

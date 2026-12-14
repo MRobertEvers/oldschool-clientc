@@ -464,6 +464,28 @@ Js5ServerCacheReloadFrom(
 }
 
 void
+Js5ServerCacheTake(
+    struct Js5ServerCache* cache,
+    struct Js5ServerCache* prepared)
+{
+    assert(cache);
+    assert(prepared);
+    assert(prepared->disk);
+    RSCache_Dat2DiskFree(cache->disk);
+    ToriMem_Free(ToriMem_ServerNet(), cache->master);
+    cache->disk = prepared->disk;
+    cache->master = prepared->master;
+    cache->master_size = prepared->master_size;
+    memcpy(cache->reference_crc, prepared->reference_crc, sizeof(cache->reference_crc));
+    memcpy(cache->reference_version, prepared->reference_version, sizeof(cache->reference_version));
+    memcpy(cache->reference_present, prepared->reference_present, sizeof(cache->reference_present));
+    cache->stamp = prepared->stamp;
+    cache->refresh_failures = 0u;
+    memcpy(cache->directory, prepared->directory, sizeof(cache->directory));
+    ToriMem_Free(ToriMem_ServerNet(), prepared);
+}
+
+void
 Js5ServerCacheFree(struct Js5ServerCache* cache)
 {
     if( !cache )

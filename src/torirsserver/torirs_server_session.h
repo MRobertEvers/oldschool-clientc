@@ -292,6 +292,23 @@ ToriRSServer_SessionJs5Reload(void);
 int
 ToriRSServer_SessionJs5Switch(const char* client_dir);
 
+/** The same switch with its slow half (opening `client_dir`'s store and
+ *  building its master) on any thread: Prepare returns the store to take, or
+ *  NULL when nothing is to be switched that way (no JS5 store runs, or
+ *  TORIRSSERVER_JS5_CACHE pins another; then Switch as before) or it does not
+ *  open; Take, at the tick, swaps it in. Free an untaken one with
+ *  ToriRSServer_SessionJs5Discard. */
+struct Js5ServerCache;
+
+struct Js5ServerCache*
+ToriRSServer_SessionJs5Prepare(const char* client_dir);
+
+void
+ToriRSServer_SessionJs5Take(struct Js5ServerCache* prepared);
+
+void
+ToriRSServer_SessionJs5Discard(struct Js5ServerCache* prepared);
+
 /**
  * The CRC of each reference table the JS5 store serves, as its master index
  * (255/255) states it: `crc[i]` for index i, 0 for an index it does not have.

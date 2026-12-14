@@ -463,6 +463,10 @@ jobs_verify_service(struct ToriRSMapEd* maped)
     argv[argc++] = cache_base;
     argv[argc++] = "--generation";
     argv[argc++] = number;
+#ifdef _WIN32
+    argv[argc++] = "--python";
+    argv[argc++] = "python";
+#endif
     argv[argc] = NULL;
     if( !jobs_process_start(argv, NULL, log_path, &process) )
     {

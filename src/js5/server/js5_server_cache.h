@@ -90,6 +90,17 @@ Js5ServerCacheReloadFrom(
     struct Js5ServerCache* cache,
     const char* cache_dir);
 
+/*
+ * The same switch in two halves, so the slow half runs off the thread that
+ * serves: `prepared` is a store Js5ServerCacheOpen made for the new directory
+ * (on any thread); Take moves its disk, master and tables into `cache` in
+ * place (a session keeps its pointer) and frees `prepared`. Never fails.
+ */
+void
+Js5ServerCacheTake(
+    struct Js5ServerCache* cache,
+    struct Js5ServerCache* prepared);
+
 /* Load an owned exact container. Local u16/u32 version trailers are removed. */
 enum Js5ServerCacheResult
 Js5ServerCacheLoad(

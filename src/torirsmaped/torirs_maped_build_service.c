@@ -346,6 +346,12 @@ build_service_ensure(
         argv[argc++] = "--floor";
         argv[argc++] = floor_text;
     }
+#ifdef _WIN32
+    /* The generators are python; `python3` on Windows can be the Store's
+     * alias, which never answers (a world-map regen sat 40 minutes on it). */
+    argv[argc++] = "--python";
+    argv[argc++] = "python";
+#endif
     argv[argc] = NULL;
     snprintf(logs, sizeof(logs), "%s/logs", lane->live_dir);
     jobs_mkdir(logs);
