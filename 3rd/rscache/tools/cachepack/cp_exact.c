@@ -41,6 +41,10 @@
 #define CP_EXACT_MASTER 255
 #define SECTOR 520
 
+/* What a memo of a generation (the development store's partial build) holds in
+ * place of the dat2's size: the generation's number with the top bit set. */
+#define EXACT_MEMO_GENERATION ((uint64_t)1 << 63)
+
 /* ------------------------------------------------------------------------ */
 /* 64-bit seeks: a dat2 grows past 2 GB, and `long` is 32 bits on Windows.   */
 /* ------------------------------------------------------------------------ */
@@ -1592,10 +1596,6 @@ exact_memo_read(
     exact_memo_index(m);
     return 1;
 }
-
-/* What a memo of a generation (the development store's partial build) holds in
- * place of the dat2's size: the generation's number with the top bit set. */
-#define EXACT_MEMO_GENERATION ((uint64_t)1 << 63)
 
 /* The previous build's client cache and its memo, opened on first use (the
  * asset stage's reuse, or the finish) and closed by the finish; and the
