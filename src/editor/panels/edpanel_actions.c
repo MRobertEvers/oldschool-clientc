@@ -1381,80 +1381,167 @@ edp_square_clear(
     return applied;
 }
 
+/** A square create on its way (edp_square_create_begin): what its answer
+ *  finishes. Slots: a caller chains one create per answer at most, so a
+ *  handful is the steady state. */
+#define EDP_SQUARE_CREATES_MAX 8
+
+struct edp_square_pending
+{
+    int used;
+    struct EditorUi* ui;
+    struct EditorHost_DocCreate request;
+    /** The spawns come along (the copy template, another square). */
+    int carry;
+    int from_x;
+    int from_z;
+    int to_x;
+    int to_z;
+    /** The create joined a stroke this opened (`joined`) and whether one was
+     *  open before it (`was_open`): the stroke stays open across the frames
+     *  until the answer, the spawns go into it, and then it ends. */
+    int joined;
+    int was_open;
+    Edp_SquareCreatedFn done;
+    unsigned char ctx[EDP_SQUARE_CTX_MAX];
+};
+
+static struct edp_square_pending g_square_creates[EDP_SQUARE_CREATES_MAX];
+
+/** The create was answered (its square is in the mirror when OK): the
+ *  spawns into the still open stroke, the stroke ended, then the caller's. */
+static void
+edp_square_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    int slot;
+    struct edp_square_pending pending;
+    int spawns = 0;
+
+    (void)editor;
+    (void)id;
+    memcpy(&slot, ctx, sizeof(slot));
+    assert(slot >= 0);
+    assert(slot < EDP_SQUARE_CREATES_MAX);
+    assert(g_square_creates[slot].used);
+    pending = g_square_creates[slot];
+    g_square_creates[slot].used = 0;
+    if( status == EDITOR_HOST_OK && pending.carry )
+    {
+        int capacity;
+        struct Editor_Cmd* commands = edp_scratch(&capacity);
+        int const count = edp_square_spawn_commands(pending.ui, pending.from_x, pending.from_z, pending.to_x,
+            pending.to_z, commands, capacity, NULL);
+        spawns = edp_apply(pending.ui, commands, count, "copy spawns");
+        if( spawns > 0 )
+            edp_spawns_note_added(pending.ui, commands, count);
+    }
+    if( pending.joined )
+    {
+        pending.ui->tools.stroke_open = pending.was_open;
+        if( !pending.was_open )
+            Editor_StrokeEnd(pending.ui->editor);
+    }
+    if( pending.done )
+        pending.done(pending.ui, &pending.request, status, spawns, pending.ctx);
+}
+
 enum EditorHost_Status
-edp_square_create(
+edp_square_create_begin(
     struct EditorUi* ui,
     const struct EditorHost_DocCreate* request,
     int with_spawns,
-    int* out_spawns)
+    Edp_SquareCreatedFn done,
+    const void* ctx,
+    int ctx_size)
 {
-    struct EditorHost_DocCreate create;
-    enum EditorHost_Status status;
+    struct edp_square_pending* pending = NULL;
     char storage[EDITOR_DOC_STORAGE_MAX];
     char bare[EDITOR_DOC_KEY_MAX];
     char verb[48];
-    int capacity;
-    struct Editor_Cmd* commands;
-    int from_x = -1;
-    int from_z = -1;
-    int to_x = -1;
-    int to_z = -1;
-    int was_open;
-    int joined;
-    int count;
+    enum EditorHost_Status status;
+    int slot = -1;
 
     assert(ui);
     assert(request);
-    assert(out_spawns);
     assert(ui->editor);
+    assert(ctx || ctx_size == 0);
+    assert(ctx_size >= 0);
+    assert(ctx_size <= EDP_SQUARE_CTX_MAX);
 
-    *out_spawns = 0;
-    if( !with_spawns || request->template_kind != EDITOR_DOC_TEMPLATE_COPY
-        || !Editor_DocSplitSquareKey(request->source_key, storage, bare)
-        || !Editor_SquareKeyParse(bare, &from_x, &from_z) || !Editor_SquareKeyParse(request->key, &to_x, &to_z)
-        || (from_x == to_x && from_z == to_z) )
-        /* Nothing to carry: no source, or the same square in another
-         * storage, whose spawn files (keyed by coordinates) it shares. */
-        return Editor_CreateSquare(ui->editor, request);
-
-    /* One undo step where the server lets a create join the client's stroke
-     * (TORIRSMAPED_CAP_DOC_CREATE_STROKE): the copy and the spawns it brought
-     * are undone together. An older server makes the square its own step and
-     * the spawns the step after it. */
-    create = *request;
-    /* The spawn documents of both squares, before the stroke: the capture
-     * reads the source's, the adds land in the destination's. */
-    edp_square_spawn_docs(ui, from_x, from_z);
-    edp_square_spawn_docs(ui, to_x, to_z);
-    was_open = ui->tools.stroke_open;
-    joined = (ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) != 0;
-    if( joined )
+    for( int i = 0; i < EDP_SQUARE_CREATES_MAX && slot < 0; i++ )
+        if( !g_square_creates[i].used )
+            slot = i;
+    if( slot < 0 )
+        return EDITOR_HOST_IO_ERROR; /* a caller issuing one per frame */
+    pending = &g_square_creates[slot];
+    memset(pending, 0, sizeof(*pending));
+    pending->used = 1;
+    pending->ui = ui;
+    pending->request = *request;
+    pending->done = done;
+    if( ctx_size > 0 )
+        memcpy(pending->ctx, ctx, (size_t)ctx_size);
+    pending->from_x = pending->from_z = pending->to_x = pending->to_z = -1;
+    /* Nothing to carry: no source, or the same square in another storage,
+     * whose spawn files (keyed by coordinates) it shares. */
+    pending->carry = with_spawns && request->template_kind == EDITOR_DOC_TEMPLATE_COPY
+                     && Editor_DocSplitSquareKey(request->source_key, storage, bare)
+                     && Editor_SquareKeyParse(bare, &pending->from_x, &pending->from_z)
+                     && Editor_SquareKeyParse(request->key, &pending->to_x, &pending->to_z)
+                     && !(pending->from_x == pending->to_x && pending->from_z == pending->to_z);
+    if( pending->carry )
     {
-        if( !was_open )
+        /* The spawn documents of both squares, asked before the stroke: the
+         * capture reads the source's, the adds land in the destination's
+         * (both in by the time the create is answered: they were asked
+         * first, and the server answers in order). One undo step where the
+         * server lets a create join the client's stroke
+         * (TORIRSMAPED_CAP_DOC_CREATE_STROKE): the stroke stays open across
+         * the frames until the create's answer, and its spawns go into it.
+         * An older server makes the square its own step and the spawns the
+         * step after it. */
+        edp_square_spawn_docs(ui, pending->from_x, pending->from_z);
+        edp_square_spawn_docs(ui, pending->to_x, pending->to_z);
+        pending->was_open = ui->tools.stroke_open;
+        pending->joined = (ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) != 0;
+        if( pending->joined )
         {
-            snprintf(verb, sizeof(verb), "copy square to %.24s", request->key);
-            Editor_StrokeBegin(ui->editor);
-            Editor_HistoryName(ui->editor, verb);
+            if( !pending->was_open )
+            {
+                snprintf(verb, sizeof(verb), "copy square to %.24s", request->key);
+                Editor_StrokeBegin(ui->editor);
+                Editor_HistoryName(ui->editor, verb);
+            }
+            ui->tools.stroke_open = 1;
+            pending->request.join_stroke = 1;
         }
-        ui->tools.stroke_open = 1;
-        create.join_stroke = 1;
     }
-    status = Editor_CreateSquare(ui->editor, &create);
-    if( status == EDITOR_HOST_OK )
+    status = Editor_CreateSquareBegin(ui->editor, &pending->request, edp_square_created, &slot, (int)sizeof(slot));
+    if( status != EDITOR_HOST_OK )
     {
-        commands = edp_scratch(&capacity);
-        count = edp_square_spawn_commands(ui, from_x, from_z, to_x, to_z, commands, capacity, NULL);
-        *out_spawns = edp_apply(ui, commands, count, "copy spawns");
-        if( *out_spawns > 0 )
-            edp_spawns_note_added(ui, commands, count);
-    }
-    if( joined )
-    {
-        ui->tools.stroke_open = was_open;
-        if( !was_open )
-            Editor_StrokeEnd(ui->editor);
+        /* Not queued: `done` does not run; the stroke this opened ends. */
+        if( pending->joined )
+        {
+            ui->tools.stroke_open = pending->was_open;
+            if( !pending->was_open )
+                Editor_StrokeEnd(ui->editor);
+        }
+        pending->used = 0;
     }
     return status;
+}
+
+int
+edp_square_creates_pending(void)
+{
+    int n = 0;
+    for( int i = 0; i < EDP_SQUARE_CREATES_MAX; i++ )
+        n += g_square_creates[i].used;
+    return n;
 }
 
 int

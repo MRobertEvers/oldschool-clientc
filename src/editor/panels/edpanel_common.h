@@ -555,22 +555,44 @@ edp_square_clear(
     int map_x,
     int map_z);
 
+/** What edp_square_create_begin runs when its create is answered (the square
+ *  in the mirror when `status` is OK): `spawns` the spawns it brought,
+ *  `ctx` the caller's bytes. Runs outside the fact drain: it may act. */
+typedef void (*Edp_SquareCreatedFn)(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx);
+
+#define EDP_SQUARE_CTX_MAX 512
+
 /**
- * A square copy that brings its spawns (New square's "Copy of ...", Copy
- * to..., a scratch square's Place): Editor_CreateSquare with `request`, then
+ * A square create, and a copy that brings its spawns (New square's "Copy of
+ * ...", Copy to..., a scratch square's Place), WITHOUT WAITING: DOC_CREATE
+ * with `request` joins the edit queue and this returns; when it is answered
  * -- `with_spawns`, the copy template, another square's coordinates -- every
- * spawn standing in the source added to the created square's edited spawn
- * file on the same local tiles (edp_square_spawn_commands). One undo step
- * where the server lets a create join a stroke
- * (TORIRSMAPED_CAP_DOC_CREATE_STROKE), else the create's step and the
- * spawns' after it. `*out_spawns` gets the spawns added. Needs ui->editor.
+ * spawn standing in the source is added to the created square's edited
+ * spawn file on the same local tiles (edp_square_spawn_commands), then
+ * `done` runs. One undo step where the server lets a create join a stroke
+ * (TORIRSMAPED_CAP_DOC_CREATE_STROKE): the stroke stays open across the
+ * frames until the answer (Undo takes the square and its spawns together);
+ * else the create's step and the spawns' after it. OK when queued; another
+ * status at once (and `done` does not run) when it was not. `ctx`
+ * (ctx_size <= EDP_SQUARE_CTX_MAX bytes) is copied. Needs ui->editor.
  */
 enum EditorHost_Status
-edp_square_create(
+edp_square_create_begin(
     struct EditorUi* ui,
     const struct EditorHost_DocCreate* request,
     int with_spawns,
-    int* out_spawns);
+    Edp_SquareCreatedFn done,
+    const void* ctx,
+    int ctx_size);
+
+/** Creates begun with edp_square_create_begin not answered yet. */
+int
+edp_square_creates_pending(void);
 
 /** A placed scratch square's slot emptied: edp_square_clear, and every row
  *  of the slot's edited spawn file with it (its spawns went to the placed

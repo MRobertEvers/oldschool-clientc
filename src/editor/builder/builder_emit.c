@@ -1511,6 +1511,14 @@ Builder_Detach(
         if( f != BUILDER_FILE_MODEL )
         {
             current = submit->current(submit->user_data, EDITOR_DOC_TEXT, key, &length);
+            if( !current && length == BUILDER_CURRENT_PENDING )
+            {
+                /* On its way: nothing of this regeneration is written now;
+                 * it runs again when the document is in. */
+                Builder_BufFree(&stripped);
+                worst = BUILDER_SYNC_REFUSED;
+                break;
+            }
             if( !current || !Builder_StripHeader(current, length, &stripped) )
             {
                 Builder_BufFree(&stripped);

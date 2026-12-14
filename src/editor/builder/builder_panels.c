@@ -1863,6 +1863,12 @@ bp_open(
     Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_MODEL, key, sizeof(key));
     if( self->services.submit.current )
         text = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT, key, &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        /* The model is on its way: the open runs again when it is in. */
+        bp_status(ui, self, "opening: its model is on its way from the editor server...");
+        return 0;
+    }
     if( text && length > 0 )
     {
         if( !Builder_ModelParseIni(self->model, text, length, error, sizeof(error))
@@ -1890,6 +1896,11 @@ bp_open(
         if( self->services.submit.current )
             script = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT,
                                                    script_key, &script_length);
+        if( !script && script_length == BUILDER_CURRENT_PENDING )
+        {
+            bp_status(ui, self, "opening: its script is on its way from the editor server...");
+            return 0;
+        }
         if( script && script_length > 0 && !Builder_HasHeader(script, script_length) )
         {
             self->read_only = 1;
@@ -2182,6 +2193,11 @@ bp_rename_op(
              self->model->name);
     snprintf(field, sizeof(field), "op%d", trigger->op);
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, doc_key, &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        bp_status(ui, self, "the record is on its way from the editor server; this runs when it is in");
+        return 0;
+    }
     if( !text || length == 0 )
     {
         bp_status(ui, self, "the cache record is not in configs/osrs243/all.<loc|npc>");
@@ -3659,6 +3675,11 @@ sp_open(
              subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, self->doc_key,
                                          &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        sp_status(ui, self, "the record is on its way from the editor server; this opens when it is in");
+        return 0;
+    }
     if( !text || length == 0 )
     {
         snprintf(line, sizeof(line), "no record %s", self->doc_key);
@@ -3744,6 +3765,11 @@ sp_apply(
     }
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, self->doc_key,
                                          &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        sp_status(ui, self, "the record is on its way from the editor server; this runs when it is in");
+        return 0;
+    }
     count = Builder_ShellCommands(self->doc_key, text ? text : "", length, &self->shell, NULL, 0);
     if( count == 0 )
     {
@@ -4128,7 +4154,7 @@ sp_activate(
             size_t length = 0;
             const char* text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG,
                                                              self->doc_key, &length);
-            if( text )
+            if( text && length != BUILDER_CURRENT_PENDING )
                 Builder_ShellParse(&self->shell, self->shell.subject, text, length);
         }
     }

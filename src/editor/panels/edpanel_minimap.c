@@ -811,10 +811,33 @@ Editor_Minimap_NewIconType(
             element);
         return -1;
     }
-    if( !Editor_Catalog_RecordName(ui, TORIRSMAPED_CATALOG_LOC, from_loc, name, sizeof(name)) )
+    /* The loc's name, asked as the action's own record (edp_ensure_record):
+     * on its way it is not a refusal -- the action runs again when it is in.
+     * (Editor_Catalog_RecordName answers "no name" while the first answer is
+     * on its way, which refused every first New icon type, 2026-12-13.) */
     {
-        snprintf(message, message_size, "New icon type refused: loc %d has no record name the catalog knows", from_loc);
-        return -1;
+        struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status const status =
+            ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
+                ? edp_ensure_record(ui, TORIRSMAPED_CATALOG_LOC, from_loc, "", &record)
+                : EDITOR_HOST_UNSUPPORTED;
+        name[0] = '\0';
+        if( status == EDITOR_HOST_OK && record.name && record.name[0] && strlen(record.name) < sizeof(name) )
+            snprintf(name, sizeof(name), "%s", record.name);
+        if( status != EDITOR_HOST_UNSUPPORTED )
+            Editor_HostCatalogRecordFree(&record);
+        if( status == EDITOR_HOST_BUSY )
+        {
+            snprintf(message, message_size, "New icon type: loc %d's record is still on its way from the editor server",
+                from_loc);
+            return -1;
+        }
+        if( !name[0] && !Editor_Catalog_RecordName(ui, TORIRSMAPED_CATALOG_LOC, from_loc, name, sizeof(name)) )
+        {
+            snprintf(message, message_size, "New icon type refused: loc %d has no record name the catalog knows",
+                from_loc);
+            return -1;
+        }
     }
     /* The copy is not waited for: its mapfunction= is set when it is made
      * (minimap_new_icon_made), an undo step of its own after the copy's. */
