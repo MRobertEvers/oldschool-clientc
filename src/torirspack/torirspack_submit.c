@@ -1424,6 +1424,13 @@ TorirsPack_Submit(
         build[n++] = "--scripts-dir";
         build[n++] = scripts;
         build[n] = NULL;
+        /* The command line, as make echoed it: what a log reader (and the
+         * live end to end) reads to see which generation it followed. */
+        printf("maped-world-pair: torirspack");
+        for( int i = 1; i < n; i++ )
+            printf(" %s", build[i]);
+        printf("\n");
+        fflush(stdout);
         rc = command(n, build);
         fflush(stdout);
         fflush(stderr);
