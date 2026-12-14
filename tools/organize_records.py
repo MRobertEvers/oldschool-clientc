@@ -20,9 +20,14 @@ revision's `_unpack/all.<type>` keeps only the records nobody organized).
                       the file convention inside configs/, how to propose one
   folder_map.tsv      LostCity's folders -> ours, with the conflicts
   lostcity_squares.tsv  x, z, LostCity area folder, count (from LostCity's maps)
-  batches/NNNN.jsonl  what the rules leave, ~250 records a batch, related records
-                      together, a few already-organized records mixed in unmarked
-  holdout_key.tsv     those mixed-in records' real homes (not for the agents)
+  batches/NNNN.jsonl  what the rules leave, ~250 records a batch, whole name
+                      families together, a few already-organized records mixed
+                      in unmarked; --keep-batches N keeps 0000..N-1 as they are
+                      and leaves their records out of the rest
+  answers/_folders.tsv  declared folders (proposals accepted, the square
+                      table's new areas, LostCity's areas and quests we lack)
+  --key PATH          the mixed-in records' real homes, written OUTSIDE <dir>
+                      (the agents must not read it)
   ANSWER_FORMAT.txt   what an answer file holds
 `validate` checks answer files against the batches and scores the held-out ones.
 
@@ -36,6 +41,7 @@ import json
 import os
 import re
 import sys
+import zlib
 
 COMMENT = ("//", ";", "#")
 REV = "osrs243"
@@ -95,6 +101,24 @@ def home_of(rel):
     return "/".join(parts[:-1]), parts[-1]
 
 
+# Per-aspect folders: homes only for a record with no area, quest or minigame
+# (the owner's Q3); a LostCity area never maps to one of them.
+ASPECT = ("doors", "ladders_stairs", "shop", "shop_universal")
+
+
+def canonical(folder):
+    """The convention's spelling of a folder: an area is `areas/area_<name>`."""
+    if folder.startswith("areas/"):
+        leaf = folder.split("/", 1)[1]
+        if not leaf.startswith("area_"):
+            return "areas/area_" + leaf
+    return folder
+
+
+def is_aspect(folder):
+    return folder.split("/")[0] in ASPECT
+
+
 def stem_of(name):
     s = re.sub(r"(_?\d+)+$", "", name)
     s = re.sub(r"_(f|m|male|female|left|right|open|closed|lit|unlit|full|empty|noted|cert)$", "", s)
@@ -144,6 +168,13 @@ class Tree:
                 self.folder_files[(folder, t)][file] += len(blocks)
                 for n, k, _ in blocks:
                     self.homes[t][n].add((folder, file))
+        self.all_folders = set()
+        for dp, dn, fn in os.walk(root):
+            rel = os.path.relpath(dp, root).replace(os.sep, "/")
+            if rel.startswith(("_unpack", "_explicit")) or "/configs" in "/" + rel or "/scripts" in "/" + rel:
+                continue
+            if "configs" in dn or "scripts" in dn:
+                self.all_folders.add("" if rel == "." else rel)
         self.models = {}
         mp = os.path.join(content, "pack", rev, "7_models.pack")
         if os.path.isfile(mp):
@@ -335,8 +366,12 @@ def lc_key(t, keys, lcd=None, models=None):
 # --------------------------------------------------------------- folders ---
 
 def folder_map(tree, lcd):
-    """LostCity folder -> our folder (by name, then by shared records)."""
-    ours = {f for (f, t) in tree.folder_files}
+    """LostCity folder -> our folder. An area maps to our `areas/area_<name>`
+    (the convention's spelling, existing or declared), a quest or minigame to
+    ours of the same path or leaf, anything else to the same path; never to a
+    per-aspect folder (shop/<town>, doors, ladders_stairs). Shared records that
+    live elsewhere with us are reported as the conflict, not followed."""
+    ours = tree.all_folders | {f for (f, t) in tree.folder_files}
     votes = collections.defaultdict(collections.Counter)
     for t in tree.export:
         lt = LOSTCITY_TYPES.get(t, t)
@@ -344,32 +379,47 @@ def folder_map(tree, lcd):
             for lf, _ in lcd["homes"][lt].get(n, []):
                 for of, _ in homes:
                     votes[lf][of] += 1
+
+    def strip(leaf):
+        return re.sub(r"^(area|areas|quest|game|minigame|skill)_", "", leaf)
     out = {}
     for lf in sorted(lcd["folders"]):
-        leaf = lf.split("/")[-1]
-        cands = [o for o in ours if o == lf]
-        how = "same path"
-        if not cands:
-            cands = [o for o in ours if o.split("/")[-1] == leaf]
-            how = "same leaf"
-        if not cands:
-            stripped = re.sub(r"^(area|quest|game|minigame|skill)_", "", leaf)
-            cands = [o for o in ours if re.sub(r"^(area|quest|game|minigame|skill)_", "", o.split("/")[-1]) == stripped]
-            how = "same leaf without prefix"
-        v = votes.get(lf)
-        top = v.most_common(1)[0] if v else None
-        conflict = ""
-        if len(cands) > 1:
-            conflict = "several of ours: " + " ".join(sorted(cands))
-        if top and cands and top[0] not in cands and top[1] >= 3:
-            conflict = (conflict + "; " if conflict else "") + "shared records say %s (%d)" % top
-        if len(cands) == 1:
-            out[lf] = (cands[0], how, conflict)
-        elif top and top[1] >= 3:
-            out[lf] = (top[0], "shared records (%d)" % top[1], conflict)
+        # LostCity spells some folders with `+` or a space (`ladders+stairs`,
+        # `drop tables`): ours use `_`.
+        norm = re.sub(r"[+ ]", "_", lf)
+        top = norm.split("/")[0]
+        leaf = norm.split("/")[-1]
+        if top == "areas":
+            of = canonical("areas/" + strip(leaf))
+            exists = of in ours or ("areas/" + strip(leaf)) in ours
+            how = "area: ours %s" % ("exists" if exists else "declared (new)")
+        elif norm in ours:
+            of, how = norm, "same path" if norm == lf else "same path, `_` for `+`/space"
         else:
-            out[lf] = (lf, "new (no folder of ours)", conflict)
+            same = sorted(o for o in ours if o.split("/")[0] == top and strip(o.split("/")[-1]) == strip(leaf))
+            if len(same) == 1:
+                of, how = same[0], "same %s, same name" % top
+            else:
+                of, how = norm, "declared (new)"
+        v = votes.get(lf)
+        conflict = ""
+        if v:
+            elsewhere = [(f, c) for f, c in v.most_common() if canonical(f) != of]
+            if elsewhere and elsewhere[0][1] >= 3:
+                conflict = "shared records live with us in %s (%d)%s" % (
+                    elsewhere[0][0], elsewhere[0][1], " (aspect folder: LostCity's home wins)"
+                    if is_aspect(elsewhere[0][0]) else "")
+        out[lf] = (of, how, conflict)
     return out
+
+
+def square_folder(area):
+    """The square table's area column as a home folder."""
+    if area.startswith(("areas/", "minigames/", "quests/")):
+        return canonical(area)
+    if area.startswith(("minigame_", "game_")):
+        return "minigames/" + area
+    return canonical("areas/" + area)
 
 
 def default_file(tree, folder, t):
@@ -395,30 +445,24 @@ class Evidence:
         self.sref = script_refs(tree, all_names)
         print("organize: record references ...", flush=True)
         self.rref = record_refs(tree)
-        # square -> area: the squares agent's high-confidence rows, else seeded
-        # from where organized records under areas/ are placed.
+        # square -> (area folder, confidence): the square table's high and
+        # medium rows (squares/squares.tsv); no row, no area.
         self.square_table = {}
         if squares_tsv and os.path.isfile(squares_tsv):
             with open(squares_tsv) as f:
                 for line in f:
                     p = line.rstrip("\n").split("\t")
-                    if len(p) >= 4 and p[0].isdigit() and p[3].lower().startswith("high"):
-                        self.square_table[(int(p[0]), int(p[1]))] = p[2]
-        self.seed = collections.defaultdict(collections.Counter)
-        for t in ("npc", "loc"):
-            for n, homes in tree.homes[t].items():
-                areas = {f for f, _ in homes if f.startswith("areas/")}
-                if len(areas) != 1:
-                    continue
-                a = areas.pop()
-                for sq, cnt in self.place[t].get(n, {}).items():
-                    self.seed[sq][a] += cnt
+                    if len(p) < 5 or not p[0].isdigit() or p[4] not in ("high", "medium") or p[3] in ("none", ""):
+                        continue
+                    self.square_table[(int(p[0]), int(p[1]))] = (square_folder(p[3]), p[4])
         self.family = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
         for t in tree.export:
-            for n, homes in tree.homes[t].items():
-                for f, _ in homes:
+            for n, homes in sorted(tree.homes[t].items()):
+                for f, _ in sorted(homes):
                     self.family[t][stem_of(n)][f] += 1
         self.fmap = folder_map(tree, lcd) if lcd else {}
+        # (type, stem) -> Counter(folder) of records earlier answers placed.
+        self.answered_family = {}
         self.lc_index = collections.defaultdict(lambda: collections.defaultdict(list))
         if lcd:
             for lt, byname in lcd["blocks"].items():
@@ -445,16 +489,9 @@ class Evidence:
         ours = self.fmap.get(lf, (lf, "", ""))[0]
         return ours, lfile, "lostcity %s match %s/%s" % (kind, lf, lfile)
 
-    def area_of(self, sq, exclude=None):
-        a = self.square_table.get(sq)
-        if a:
-            return a
-        c = self.seed.get(sq)
-        if not c:
-            return None
-        if exclude:
-            c = c - exclude
-        return c.most_common(1)[0][0] if c else None
+    def area_of(self, sq):
+        """(folder, confidence) of a square, or None."""
+        return self.square_table.get(sq)
 
     def r_placement(self, t, n, holdout=False):
         sq = self.place.get(t, {}).get(n)
@@ -462,14 +499,9 @@ class Evidence:
             return None
         areas = set()
         for s, cnt in sq.items():
-            excl = None
-            if holdout:
-                own = {f for f, _ in self.tree.homes[t].get(n, ()) if f.startswith("areas/")}
-                if len(own) == 1:
-                    excl = collections.Counter({next(iter(own)): cnt})
-            a = self.area_of(s, excl)
+            a = self.area_of(s)
             if a:
-                areas.add(a)
+                areas.add(a[0])
         if len(areas) == 1:
             return areas.pop(), None, "placed in %d square(s) of one area" % len(sq)
         return None
@@ -560,6 +592,11 @@ def build(args):
     out = args.out
     os.makedirs(os.path.join(out, "batches"), exist_ok=True)
     ev = Evidence(tree, lcd, args.squares)
+    answers_dir = os.path.join(out, "answers")
+    answered = read_answers(answers_dir)
+    for (t, n), (folder, _) in answered.items():
+        if folder != "stay":
+            ev.answered_family.setdefault((t, stem_of(n)), collections.Counter())[folder] += 1
 
     # LostCity's square facts.
     if lcd:
@@ -580,13 +617,13 @@ def build(args):
     lc_disagree = collections.Counter()
     for t in sorted(tree.export):
         for n in tree.organized_export(t):
-            actual = {f for f, _ in tree.homes[t][n]}
+            actual = {canonical(f) for f, _ in tree.homes[t][n]}
             res = apply_rules(ev, t, n, holdout=True)
             for rule, r in res.items():
                 if r:
                     a = acc[(rule, t)]
                     a[0] += 1
-                    if r[0] in actual:
+                    if canonical(r[0]) in actual:
                         a[1] += 1
                     elif rule == "lostcity_home":
                         lc_disagree["%s -> ours %s" % (r[0], " ".join(sorted(actual)))] += 1
@@ -666,26 +703,69 @@ def build(args):
     report.append("STAY in _unpack (no text, no evidence, no real data): %s, total %d"
                   % (dict(stays), sum(stays.values())))
 
-    # Batches.
-    priority = []
+    # Generic creatures, people and things: one definition standing in many
+    # areas. Counted here; their home is the taxonomy's shared folder.
+    report += generic_counts(tree, ev)
+
+    # Batches: the first `keep` files stay exactly as they are (answered or
+    # being answered); every other record of theirs is left out of the rest.
+    keep = args.keep_batches
+    kept = set()
+    for i in range(keep):
+        path = os.path.join(out, "batches", "%04d.jsonl" % i)
+        assert os.path.isfile(path), path
+        with open(path) as f:
+            for line in f:
+                d = json.loads(line)
+                kept.add((d["t"], d["n"]))
+    for path in glob.glob(os.path.join(out, "batches", "*.jsonl")):
+        if int(os.path.basename(path)[:4]) >= keep:
+            os.remove(path)
+    groups = collections.OrderedDict()
+    order = []
     for t in ("npc", "obj", "loc"):
-        recs = leftover.pop(t, [])
-        priority += sorted([d for d in recs if d.get("real")], key=batch_key)
-        priority += sorted([d for d in recs if not d.get("real")], key=batch_key)
+        recs = [d for d in leftover.pop(t, []) if (d["t"], d["n"]) not in kept]
+        order += sorted([d for d in recs if d.get("real")], key=batch_key)
+        order += sorted([d for d in recs if not d.get("real")], key=batch_key)
     for t in sorted(leftover):
-        priority += sorted(leftover[t], key=batch_key)
+        order += sorted([d for d in leftover[t] if (d["t"], d["n"]) not in kept], key=batch_key)
+    # Whole name families per batch where they fit: a family is split only
+    # when it is bigger than a batch.
+    for d in order:
+        key = (d["t"], bool(d.get("real")) if d["t"] in ("npc", "obj", "loc") else False, stem_of(d["n"]))
+        groups.setdefault(key, []).append(d)
+    batches = []
+    cur = []
+    for recs in groups.values():
+        if cur and len(cur) + len(recs) > BATCH:
+            batches.append(cur)
+            cur = []
+        while len(recs) > BATCH:
+            batches.append(recs[:BATCH])
+            recs = recs[BATCH:]
+        cur += recs
+    if cur:
+        batches.append(cur)
+
+    # The held-out key lives outside the agents' folder (--key).
+    key_rows = []
+    if os.path.isfile(args.key):
+        with open(args.key) as f:
+            next(f)
+            key_rows = [l.rstrip("\n").split("\t") for l in f if l.strip()]
+    key_rows = [r for r in key_rows if int(r[0]) < keep]
+    used = {(r[1], r[2]) for r in key_rows} | kept
     holdout_pool = []
-    for t in ("npc", "obj", "loc", "seq", "spotanim", "enum", "varp", "inv"):
-        for n in tree.organized_export(t)[::37]:
-            if len({f for f, _ in tree.homes[t][n]}) == 1:
-                holdout_pool.append((t, n))
-    hk = open(os.path.join(out, "holdout_key.tsv"), "w")
-    hk.write("batch\ttype\tname\thome_folder\thome_file\n")
-    nb = 0
+    for t in ("npc", "obj", "loc", "seq", "spotanim", "enum", "varp", "inv", "struct", "dbrow"):
+        names = [n for n in tree.organized_export(t) if (t, n) not in used
+                 and len({f for f, _ in tree.homes[t][n]}) == 1]
+        holdout_pool += [(t, n) for n in names[::7]]
+    # Interleave types so every batch gets a mix.
+    holdout_pool.sort(key=lambda tn: (zlib.crc32(tn[1].encode()) % 1000, tn[0], tn[1]))
     hi = 0
     batch_counts = collections.Counter()
-    for i in range(0, len(priority), BATCH):
-        part = priority[i:i + BATCH]
+    nb = keep
+    for part in batches:
         mixed = list(part)
         for _ in range(HOLDOUT_PER_BATCH):
             if hi >= len(holdout_pool):
@@ -694,25 +774,37 @@ def build(args):
             hi += 1
             res = apply_rules(ev, t, n, holdout=True)
             d = descriptor(tree, ev, t, n, res, holdout=True)
-            pos = (hi * 41) % (len(mixed) + 1)
-            mixed.insert(pos, d)
+            mixed.insert((hi * 41) % (len(mixed) + 1), d)
             f, file = sorted(tree.homes[t][n])[0]
-            hk.write("%04d\t%s\t%s\t%s\t%s\n" % (nb, t, n, f, file))
+            key_rows.append(["%04d" % nb, t, n, f, file])
         with open(os.path.join(out, "batches", "%04d.jsonl" % nb), "w") as f:
             for d in mixed:
                 f.write(json.dumps(d, separators=(",", ":")) + "\n")
         batch_counts[part[0]["t"]] += 1
         nb += 1
-    hk.close()
+    os.makedirs(os.path.dirname(os.path.abspath(args.key)), exist_ok=True)
+    with open(args.key, "w") as f:
+        f.write("batch\ttype\tname\thome_folder\thome_file\n")
+        for r in key_rows:
+            f.write("\t".join(r) + "\n")
+    rebuilt = [d for b in batches for d in b]
     report.append("")
-    report.append("BATCHES: %d files of up to %d records (+%d held-out each): %d records; first type per batch %s"
-                  % (nb, BATCH, HOLDOUT_PER_BATCH, len(priority), dict(batch_counts)))
-    by_type = collections.Counter(d["t"] for d in priority)
-    real = collections.Counter(d["t"] for d in priority if d.get("real"))
-    report.append("  per type: %s; with real data: %s" % (dict(by_type), dict(real)))
+    report.append("BATCHES: kept 0000-%04d (%d records); rebuilt %04d-%04d: %d files, %d records "
+                  "(+%d held-out each while the pool lasts: %d used); first type per batch %s"
+                  % (keep - 1, len(kept), keep, nb - 1, len(batches), len(rebuilt), HOLDOUT_PER_BATCH, hi,
+                     dict(batch_counts)))
+    by_type = collections.Counter(d["t"] for d in rebuilt)
+    real = collections.Counter(d["t"] for d in rebuilt if d.get("real"))
+    fam = collections.Counter(d["t"] for d in rebuilt if d.get("family_home"))
+    report.append("  per type: %s; with real data: %s; carrying family_home: %s"
+                  % (dict(by_type), dict(real), dict(fam)))
+    split = sum(1 for k, v in groups.items() if len(v) > BATCH)
+    report.append("  name families bigger than a batch (split): %d" % split)
+    registry = write_registry(tree, ev, out, args.squares)
+    report.append("  folder registry answers/_folders.tsv: %d declared folders" % len(registry))
     with open(os.path.join(out, "rules_report.txt"), "w") as f:
         f.write("\n".join(report) + "\n")
-    write_taxonomy(tree, os.path.join(out, "taxonomy.md"))
+    write_taxonomy(tree, os.path.join(out, "taxonomy.md"), registry)
     write_answer_format(os.path.join(out, "ANSWER_FORMAT.txt"))
     print("\n".join(report))
 
@@ -749,7 +841,7 @@ def descriptor(tree, ev, t, n, res, holdout=False):
         d["models"] = sorted(set(models))[:6]
     sq = ev.place.get(t, {}).get(n)
     if sq:
-        d["placed"] = ["%d_%d:%d%s" % (s[0], s[1], c, ("@" + ev.area_of(s)) if ev.area_of(s) else "")
+        d["placed"] = ["%d_%d:%d%s" % (s[0], s[1], c, ("@%s(%s)" % ev.area_of(s)) if ev.area_of(s) else "")
                        for s, c in sq.most_common(5)]
     sr = ev.sref.get(n)
     if sr:
@@ -757,7 +849,7 @@ def descriptor(tree, ev, t, n, res, holdout=False):
     users = ev.rref.get((t, n))
     if users:
         u = collections.Counter()
-        for ut, un in users:
+        for ut, un in sorted(users):
             h = sorted({f for f, _ in tree.homes[ut].get(un, ())})
             u["%s %s%s" % (ut, un, ("@" + h[0]) if h else "")] += 1
         d["used_by"] = [k for k, _ in u.most_common(5)]
@@ -781,6 +873,9 @@ def descriptor(tree, ev, t, n, res, holdout=False):
             kind = "display"
         if homes:
             d["lostcity"] = "%s: %s" % (kind, ", ".join(sorted({"%s/%s" % h for h in homes}))[:160])
+    fh = ev.answered_family.get((t, stem_of(n)))
+    if fh:
+        d["family_home"] = ", ".join("%s %d" % kv for kv in fh.most_common(3))
     if not holdout and real_data(tree, t, n):
         d["real"] = 1
     elif holdout and t == "npc":
@@ -791,11 +886,111 @@ def descriptor(tree, ev, t, n, res, holdout=False):
     return d
 
 
+def read_answers(answers_dir):
+    """(type, name) -> (folder, file) of every answer file NNNN.tsv."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(answers_dir, "[0-9][0-9][0-9][0-9].tsv"))):
+        with open(path, encoding="utf-8") as f:
+            for i, line in enumerate(f):
+                p = line.rstrip("\n").split("\t")
+                if i == 0 or len(p) < 5:
+                    continue
+                out[(p[0], p[2])] = (canonical(p[3]) if p[3] != "stay" else "stay", p[4])
+    return out
+
+
+# Folder names agents proposed independently that name an existing or
+# better-named folder: proposal -> the folder used.
+MERGE = {
+    "minigames/minigame_barbassault": "minigames/minigame_barbarianassault",
+    "minigames/game_gnomeball": "minigames/game_gnomeball",
+}
+
+
+def write_registry(tree, ev, out, squares_tsv):
+    """answers/_folders.tsv: every folder declared beyond the tree's own --
+    accepted proposals, the square table's new areas, LostCity's areas and
+    quests we lack -- so agents reuse a name instead of inventing one."""
+    ours = tree.all_folders
+    reg = collections.OrderedDict()
+
+    def add(folder, origin, what):
+        folder = MERGE.get(canonical(folder), canonical(folder))
+        plain = "areas/" + folder.split("/", 1)[1][5:] if folder.startswith("areas/area_") else None
+        if folder in ours:
+            return
+        note = ""
+        if plain and plain in ours:
+            note = " (same place as our %s, which merges into it)" % plain
+        if folder not in reg:
+            reg[folder] = (origin, what + note)
+    for path in sorted(glob.glob(os.path.join(out, "answers", "*.proposals.tsv"))):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                p = line.rstrip("\n").split("\t", 1)
+                if len(p) == 2 and "/" in p[0]:
+                    add(p[0].strip(), "proposed (%s)" % os.path.basename(path)[:4], p[1].strip())
+    if squares_tsv:
+        na = os.path.join(os.path.dirname(squares_tsv), "new_areas.tsv")
+        if os.path.isfile(na):
+            with open(na, encoding="utf-8") as f:
+                next(f)
+                for line in f:
+                    p = line.rstrip("\n").split("\t")
+                    if p and p[0]:
+                        add(square_folder(p[0]), "square table", p[3] if len(p) > 3 else "")
+    for lf, (of, how, _) in sorted(ev.fmap.items()):
+        if lf.split("/")[0] in ("areas", "quests", "minigames") and "declared" in how:
+            add(of, "LostCity %s" % lf, "translated from LostCity's folder")
+    path = os.path.join(out, "answers", "_folders.tsv")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("folder\torigin\twhat\n")
+        for folder, (origin, what) in reg.items():
+            f.write("%s\t%s\t%s\n" % (folder, origin, what))
+    return reg
+
+
+def generic_counts(tree, ev):
+    """Unorganized records that stand in many areas with one definition."""
+    lines = ["", "GENERIC records (one definition, many places), unorganized:"]
+    text_count = collections.defaultdict(collections.Counter)
+    for t in ("npc", "obj", "loc"):
+        for n, k in tree.export[t].items():
+            v = (k.get("name") or [""])[0]
+            if v and v != "null":
+                text_count[t][v.lower()] += 1
+    for t in ("npc", "loc"):
+        many = real = shared_name = 0
+        for n in tree.unorganized(t):
+            sq = ev.place.get(t, {}).get(n, {})
+            areas = {ev.area_of(s)[0] for s in sq if ev.area_of(s)}
+            v = (tree.export[t][n].get("name") or [""])[0].lower()
+            if len(areas) >= 2:
+                many += 1
+                if real_data(tree, t, n):
+                    real += 1
+            elif v and text_count[t][v] >= 5 and len(sq) >= 2:
+                shared_name += 1
+        lines.append("  %s: placed in >= 2 areas %d (with real data %d); a display name shared by >= 5 "
+                     "records and placed in >= 2 squares %d" % (t, many, real, shared_name))
+    users_many = 0
+    for n in tree.unorganized("obj"):
+        users = ev.rref.get(("obj", n), ())
+        homes = {f for ut, un in users for f, _ in tree.homes[ut].get(un, ())}
+        if len(homes) >= 2:
+            users_many += 1
+    lines.append("  obj: used by records of >= 2 homes %d (drop tables, shops, quests sharing it)" % users_many)
+    return lines
+
+
 # --------------------------------------------------------------- taxonomy ---
 
-def write_taxonomy(tree, path):
+def write_taxonomy(tree, path, registry):
     folders = collections.defaultdict(collections.Counter)
     files = collections.defaultdict(list)
+    for folder in tree.all_folders:
+        folders[folder]
     for (folder, t), fc in tree.folder_files.items():
         folders[folder][t] += sum(fc.values())
         files[folder] += ["%s (%d)" % (f, c) for f, c in fc.most_common(3)]
@@ -840,6 +1035,26 @@ def write_taxonomy(tree, path):
     for k in sorted(dups):
         lines.append("- %s" % " = ".join(dups[k]))
     lines.append("")
+    lines.append("PER-ASPECT FOLDERS (%s): homes ONLY for a record with no area, quest or minigame. A"
+                 % ", ".join(ASPECT))
+    lines.append("shop keeper, a door or a ladder that stands in an area or belongs to a quest goes THERE.")
+    lines.append("SKILL THINGS (trees, rocks, fishing spots, altars, ranges, anvils, farming patches) go to")
+    lines.append("their skill folder even when placed in an area.")
+    lines.append("")
+    lines.append("GENERIC creatures and people (one definition standing in many areas: cow, man, goblin,")
+    lines.append("guard, hill giant, hellhound) with real data (`real: 1`) go to `npc/configs/<family>.npc`")
+    lines.append("-- the npc folder already keeps per-family files (barbarian.npc, dark_wizard.npc,")
+    lines.append("highwayman.npc, skeleton_mage.npc ...): one file per family, named for the family. Without")
+    lines.append("real data they `stay`. A generic one that ALSO has a quest/area use keeps the specific home.")
+    lines.append("Generic objs (one item many features use: drop tables, shops) are proposed for")
+    lines.append("`general/configs/<family>.obj`, generic scenery locs for `general/configs/<family>.loc`:")
+    lines.append("not accepted yet, answer `stay` for those until they are.")
+    lines.append("")
+    lines.append("PROPOSED AND ACCEPTED (declared folders; also in answers/_folders.tsv): reuse these names.")
+    for folder, (origin, note) in registry.items():
+        lines.append("- %s -- %s [%s]" % (folder, note, origin))
+    lines.append("Merged: %s" % "; ".join("%s -> %s" % kv for kv in sorted(MERGE.items()) if kv[0] != kv[1]))
+    lines.append("")
     lines.append("| folder | what belongs there | records by type | files (records) |")
     lines.append("|---|---|---|---|")
     for folder in sorted(folders):
@@ -847,7 +1062,7 @@ def write_taxonomy(tree, path):
             continue
         c = folders[folder]
         lines.append("| %s | %s | %s | %s |" % (folder, what(folder),
-                                              ", ".join("%s %d" % kv for kv in c.most_common()),
+                                              ", ".join("%s %d" % kv for kv in c.most_common()) or "scripts only",
                                               "; ".join(files[folder][:4])))
     with open(path, "w") as f:
         f.write("\n".join(lines) + "\n")
@@ -885,19 +1100,22 @@ def validate(args):
     # for every area folder that exists under its other name.
     folders |= {"areas/area_" + f.split("/", 1)[1] for f in list(folders)
                 if f.startswith("areas/") and not f.split("/", 1)[1].startswith("area_")}
+    reg = os.path.join(out, "answers", "_folders.tsv")
+    if os.path.isfile(reg):
+        with open(reg, encoding="utf-8") as f:
+            next(f)
+            folders |= {l.split("\t")[0] for l in f if l.strip()}
     key = {}
-    with open(os.path.join(out, "holdout_key.tsv")) as f:
+    with open(args.key) as f:
         next(f)
         for line in f:
             b, t, n, folder, file = line.rstrip("\n").split("\t")
-            key[(b, t, n)] = folder
+            key[(b, t, n)] = MERGE.get(canonical(folder), canonical(folder))
     problems = []
     agree = total = 0
     answered_batches = 0
-    for ans in sorted(glob.glob(os.path.join(args.answers, "*.tsv"))):
+    for ans in sorted(glob.glob(os.path.join(args.answers, "[0-9][0-9][0-9][0-9].tsv"))):
         b = os.path.basename(ans)[:4]
-        if ans.endswith(".proposals.tsv"):
-            continue
         answered_batches += 1
         want = set()
         with open(os.path.join(out, "batches", "%s.jsonl" % b)) as f:
@@ -907,7 +1125,8 @@ def validate(args):
         proposed = set()
         prop = ans[:-4] + ".proposals.tsv"
         if os.path.isfile(prop):
-            proposed = {l.split("\t")[0] for l in open(prop) if l.strip()}
+            proposed = {MERGE.get(canonical(l.split("\t")[0]), canonical(l.split("\t")[0]))
+                        for l in open(prop) if l.strip()}
         seen = collections.Counter()
         fam = collections.defaultdict(set)
         with open(ans) as f:
@@ -922,6 +1141,7 @@ def validate(args):
                 seen[(t, n)] += 1
                 if (t, n) not in want:
                     problems.append("%s:%d: %s %s is not in batch %s" % (ans, n_line, t, n, b))
+                folder = MERGE.get(canonical(folder), canonical(folder)) if folder != "stay" else folder
                 if folder != "stay" and folder not in folders and folder not in proposed:
                     problems.append("%s:%d: %s: folder %s is neither in taxonomy.md nor proposed"
                                     % (ans, n_line, n, folder))
@@ -958,9 +1178,13 @@ def main(argv):
     p.add_argument("--rev", default=REV)
     p.add_argument("--lostcity")
     p.add_argument("--squares")
+    p.add_argument("--key", required=True, help="the held-out key's path, OUTSIDE the agents' folder")
+    p.add_argument("--keep-batches", type=int, default=0,
+                   help="keep batches 0000..N-1 exactly as they are; rebuild the rest")
     p = sub.add_parser("validate")
     p.add_argument("--out", required=True)
     p.add_argument("--answers", required=True)
+    p.add_argument("--key", required=True)
     args = ap.parse_args(argv)
     if args.cmd == "build":
         build(args)
