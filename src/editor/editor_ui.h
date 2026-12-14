@@ -1060,6 +1060,10 @@ struct EditorUi
         /** Runs a hotkey action again (set by Editor_HotkeyRun: this file's
          *  readers link without the hotkeys module). */
         int (*action_runner)(struct EditorUi* ui, int action);
+        /** The runner of the action that is waiting (action_runner when it
+         *  was remembered): an App-bound hotkey action (app_editor_hotkeys.c)
+         *  runs again through its own runner, not the editor's. */
+        int (*deferred_runner)(struct EditorUi* ui, int action);
     } edits_wait;
     /** The revconfig the server serves, for every module (Editor_UiTick
      *  files it from FACT_WORLD). */

@@ -268,8 +268,8 @@ edp_edits_tick(struct EditorUi* ui)
             ui->edits_wait.deferred_action_plus1 = 0;
             if( widget >= 0 )
                 ui->chrome->activated = widget; /* dispatched on the next frame, as a click is */
-            else if( action >= 0 && ui->edits_wait.action_runner )
-                (void)ui->edits_wait.action_runner(ui, action);
+            else if( action >= 0 && ui->edits_wait.deferred_runner )
+                (void)ui->edits_wait.deferred_runner(ui, action);
         }
     }
     if( ui->edits_wait.deferred_key[0] )
@@ -287,8 +287,8 @@ edp_edits_tick(struct EditorUi* ui)
                 Editor_UiStatus(ui, "The editor server cannot open the document that action needs; it did not run");
             else if( widget >= 0 )
                 ui->chrome->activated = widget; /* dispatched on the next frame, as a click is */
-            else if( action >= 0 && ui->edits_wait.action_runner )
-                (void)ui->edits_wait.action_runner(ui, action);
+            else if( action >= 0 && ui->edits_wait.deferred_runner )
+                (void)ui->edits_wait.deferred_runner(ui, action);
         }
     }
     {
@@ -387,6 +387,7 @@ edp_ensure_doc(
             ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
             ui->edits_wait.deferred_action_plus1 =
                 ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+            ui->edits_wait.deferred_runner = ui->edits_wait.action_runner;
             ui->edits_wait.deferred_kind = (int)kind;
             snprintf(ui->edits_wait.deferred_key, sizeof(ui->edits_wait.deferred_key), "%s", key);
             ui->edits_wait.deferred_ask = 0;
@@ -445,6 +446,7 @@ ask_busy(
     ui->edits_wait.deferred_widget_plus1 = ui->edits_wait.activating_widget_plus1;
     ui->edits_wait.deferred_action_plus1 =
         ui->edits_wait.activating_widget_plus1 ? 0 : ui->edits_wait.running_action_plus1;
+    ui->edits_wait.deferred_runner = ui->edits_wait.action_runner;
     ui->edits_wait.deferred_key[0] = '\0';
     return 1;
 }
