@@ -98,8 +98,77 @@ links_server_world(
     return RSCache_TreeRev(maped->content_dir, out, out_size);
 }
 
-/** The compile set and trigger index, read when the world changed or a save
- *  made them stale. */
+/** A text document this server holds with edits no save has taken (its text
+ *  is what the session compiles), or NULL: the tree's file is. */
+static const struct Editor_TextDoc*
+links_session_doc(
+    struct ToriRSMapEd* maped,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+
+    if( !Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, key, &handle) || !Editor_DocHandleLoaded(&handle) || !handle.text
+        || !Editor_DocHandleDirty(&handle) )
+        return NULL;
+    return handle.text;
+}
+
+/** ToriRSMapEd_LinksTextFn over the session's unsaved scripts. */
+static char*
+links_session_text(
+    void* ctx,
+    const char* rel)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    const struct Editor_TextDoc* doc;
+    char* text;
+
+    if( strncmp(rel, "server/scripts/", 15) != 0 )
+        return NULL;
+    snprintf(key, sizeof(key), "rs2:%s", rel + 15);
+    doc = links_session_doc(ctx, key);
+    if( !doc )
+        return NULL;
+    text = malloc(doc->length + 1);
+    assert(text);
+    if( doc->length > 0 )
+        memcpy(text, doc->text, doc->length);
+    text[doc->length] = '\0';
+    return text;
+}
+
+/** FNV-1a over every unsaved script and script list this server holds: the
+ *  set and index are read again when it moves (an edit, an Undo), not only
+ *  after a save. 0 when there is none. */
+static uint64_t
+links_session_hash(const struct ToriRSMapEd* maped)
+{
+    uint64_t hash = 1469598103934665603ull;
+    int any = 0;
+
+    for( int i = 0; i < maped->doc.text_count; i++ )
+    {
+        const struct Editor_TextDoc* doc = maped->doc.texts[i];
+        if( !doc->loaded || !doc->dirty
+            || (strncmp(doc->key, "rs2:", 4) != 0 && strncmp(doc->key, "sources:", 8) != 0) )
+            continue;
+        any = 1;
+        for( const char* k = doc->key; *k; k++ )
+        {
+            hash ^= (unsigned char)*k;
+            hash *= 1099511628211ull;
+        }
+        for( size_t b = 0; b < doc->length; b++ )
+        {
+            hash ^= (unsigned char)doc->text[b];
+            hash *= 1099511628211ull;
+        }
+    }
+    return any ? hash | 1 : 0;
+}
+
+/** The compile set and trigger index, read when the world changed, a save
+ *  made them stale, or the session's unsaved scripts moved. */
 static int
 links_server_ensure(
     struct ToriRSMapEd* maped,
@@ -107,21 +176,39 @@ links_server_ensure(
     size_t why_size)
 {
     char world[64];
+    char key[EDITOR_DOC_KEY_MAX];
+    const char* sources = NULL;
+    uint64_t const hash = links_session_hash(maped);
 
     if( !links_server_world(maped, world, sizeof(world)) || !world[0] )
     {
         snprintf(why, why_size, "no world is open and the tree names no revision");
         return 0;
     }
-    if( maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0 )
+    if( maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0
+        && maped->links_sources_hash == hash )
         return 1;
+    /* The world's list as this server holds it: an open scripts.sources with
+     * edits no save has taken (Make copy, then Undo) is what a following Make
+     * copy must plan against -- read from the tree, the undone arrow still
+     * said "already compiles its copy", and the copy was "opened", empty. */
+    snprintf(key, sizeof(key), "sources:%s", world);
+    {
+        const struct Editor_TextDoc* doc = links_session_doc(maped, key);
+        if( doc )
+            sources = doc->text ? doc->text : "";
+    }
     ToriRSMapEd_TriggerIndexFree(&maped->links_index);
     ToriRSMapEd_CompileSetFree(&maped->links_set);
     maped->links_loaded = 0;
     maped->links_stale = 0;
-    if( !ToriRSMapEd_CompileSetLoad(maped->content_dir, world, &maped->links_set, why, why_size) )
+    maped->links_sources_hash = hash;
+    if( !ToriRSMapEd_CompileSetLoadText(maped->content_dir, world, sources, &maped->links_set, why, why_size) )
         return 0;
-    ToriRSMapEd_TriggerIndexBuild(maped->content_dir, &maped->links_set, &maped->links_index);
+    /* The headers too (Add trigger, then Undo: the header is still in the
+     * file until a save, and "already there" opened it instead of adding). */
+    ToriRSMapEd_TriggerIndexBuildWith(maped->content_dir, &maped->links_set, links_session_text, maped,
+        &maped->links_index);
     snprintf(maped->links_world, sizeof(maped->links_world), "%s", world);
     maped->links_loaded = 1;
     return 1;

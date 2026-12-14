@@ -821,6 +821,10 @@ struct ToriRSMapEd
     int links_loaded;
     int links_stale;
     char links_world[64];
+    /** FNV-1a of the open scripts.sources document the set was read from (0:
+     *  read from the tree): an Undo of Make copy changes the list before any
+     *  save does. */
+    uint64_t links_sources_hash;
     /** The content-relative files the saves of the request in hand wrote or
      *  removed (save_doc and the v1 square and spawn saves note them, once
      *  each); catalog_saved hands them to ToriRSMapEdCatalog_RefreshPaths
