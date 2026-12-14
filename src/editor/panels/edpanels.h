@@ -1652,9 +1652,6 @@ struct Editor_LinksRequest
     /** Report what would happen and the command line; start and write
      *  nothing. */
     int dry_run;
-    /** Make copy: also restate the arrow in the world that lists this
-     *  world's folder. */
-    int restate;
     /** Open this row of several (-1: one opens, several are a picker). */
     int row;
 };

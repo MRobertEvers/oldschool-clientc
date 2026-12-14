@@ -192,8 +192,6 @@ links_reply(
     {
         AgentJsonW_KStr(out, "official", result->copy.official);
         AgentJsonW_KStr(out, "copy", result->copy.copy);
-        AgentJsonW_KStr(out, "arrow", result->copy.sources_text);
-        AgentJsonW_KStr(out, "restate_in", result->copy.restate_in);
     }
     AgentJsonW_Key(out, "rows");
     AgentJsonW_ArrBegin(out);
@@ -444,7 +442,6 @@ links_verb(
     const char* quest = NULL;
     const char* file = NULL;
     int dry_run = 0;
-    int restate = 0;
     int row = -1;
     int ok;
     enum AgentVerbResult verdict;
@@ -458,7 +455,7 @@ links_verb(
     }
     memset(&req, 0, sizeof(req));
     req.action = action;
-    if( Agent_ArgBool(ctx, "dry_run", &dry_run) < 0 || Agent_ArgBool(ctx, "restate", &restate) < 0
+    if( Agent_ArgBool(ctx, "dry_run", &dry_run) < 0
         || Agent_ArgString(ctx, "trigger", &trigger) < 0 || Agent_ArgString(ctx, "feature", &feature) < 0
         || Agent_ArgString(ctx, "quest", &quest) < 0 || Agent_ArgString(ctx, "file", &file) < 0
         || Agent_ArgInt(ctx, "row", &row) < 0 )
@@ -475,7 +472,6 @@ links_verb(
     }
     req.action = action;
     req.dry_run = dry_run;
-    req.restate = restate;
     req.trigger = trigger;
     req.feature = feature;
     req.quest = quest;
@@ -661,7 +657,7 @@ const struct AgentVerb g_agent_verbs_links[] = {
     { "what_is_here", "tile entity category dry_run", AGENT_VERB_EDITOR, verb_what_is_here,
         "A tile's zone and mapzone triggers, coordinate literals and spawn rows (the Triggers panel's Links list)." },
     { "open_quest", "dry_run", AGENT_VERB_EDITOR, verb_open_quest, "Open the active quest's script." },
-    { "make_copy", "entity tile category file restate dry_run", AGENT_VERB_EDITOR, verb_make_copy,
+    { "make_copy", "entity tile category file dry_run", AGENT_VERB_EDITOR, verb_make_copy,
         "Make this world's copy of an official .rs2 it compiles (under replaces/, with its arrow line)." },
     { "external_editor", "preset command test dry_run", AGENT_VERB_EDITOR, verb_external_editor,
         "The external editor's template and where it comes from; set a preset or command; test opens the README." },

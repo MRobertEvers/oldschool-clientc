@@ -1,0 +1,24 @@
+spelling_used	canonical_folder	records_0000_0050	note
+areas/varrock	areas/area_varrock	120	
+areas/lumbridge	areas/area_lumbridge	42	
+areas/draynor	areas/area_draynor	53	
+areas/port_sarim	areas/area_port_sarim	18	
+areas/rimmington	areas/area_rimmington	16	
+areas/barbarian_village	areas/area_barbarian_village	5	
+areas/heroes_guild	areas/area_heroes_guild	2	
+areas/edgeville	areas/area_edgeville	3	
+areas/entrana	areas/area_entrana	4	
+areas/monastery	areas/area_monastery	3	
+areas/karamja	areas/area_karamja	8	taxonomy SAME PLACE list
+areas/taverly/dungeon	areas/area_dungeon	3	LostCity areas/area_taverly/dungeon; folder_map gives areas/area_dungeon (reverses round 1 alias)
+areas/alkharid	areas/area_alkharid	0	
+areas/ardougne_east	areas/area_ardougne_east	0	
+areas/wilderness	areas/area_wilderness	0	
+areas/wizard_tower	areas/area_wizard_tower	0	
+trail	minigames/game_trail	36	taxonomy.md merged line: trail -> minigames/game_trail (reverses round 1)
+minigames/minigame_barbassault	minigames/minigame_barbarianassault	0	
+quests/quest_dogq	quests/quest_ruffsituation	47	
+quests/quest_crab	quests/quest_crabquest	13	
+quests/quest_impetuousimpulses	minigames/minigame_puropuro	9	
+bosses/boss_skotizo	minigames/minigame_skotizo	1	
+quests/quest_piratetreasure	quests/quest_piratestreasure	5	renamed by round 2 to follow dbrow quest_piratestreasure

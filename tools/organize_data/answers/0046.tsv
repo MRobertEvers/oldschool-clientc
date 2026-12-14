@@ -1,0 +1,253 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	55747	hw24_scarecrow_red_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55583	hw24_scarecrow_red_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55520	hw24_scarecrow_red_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55685	hw24_scarecrow_red_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55748	hw24_scarecrow_red_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55584	hw24_scarecrow_red_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55521	hw24_scarecrow_red_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55656	hw24_scarecrow_white_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55719	hw24_scarecrow_white_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55555	hw24_scarecrow_white_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55492	hw24_scarecrow_white_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55655	hw24_scarecrow_white_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55718	hw24_scarecrow_white_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55554	hw24_scarecrow_white_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55491	hw24_scarecrow_white_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55654	hw24_scarecrow_white_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55717	hw24_scarecrow_white_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55553	hw24_scarecrow_white_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55490	hw24_scarecrow_white_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55660	hw24_scarecrow_white_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55723	hw24_scarecrow_white_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55559	hw24_scarecrow_white_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55496	hw24_scarecrow_white_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55662	hw24_scarecrow_white_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55725	hw24_scarecrow_white_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55561	hw24_scarecrow_white_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55498	hw24_scarecrow_white_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55659	hw24_scarecrow_white_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55722	hw24_scarecrow_white_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55558	hw24_scarecrow_white_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55495	hw24_scarecrow_white_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55661	hw24_scarecrow_white_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55724	hw24_scarecrow_white_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55560	hw24_scarecrow_white_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55497	hw24_scarecrow_white_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55657	hw24_scarecrow_white_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+varp	3120	varp_ca_task_completed_4	interface_combat_achievements	configs/ca.varp	high	family varp_ca_task; ca scripts
+loc	55720	hw24_scarecrow_white_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55556	hw24_scarecrow_white_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55493	hw24_scarecrow_white_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55658	hw24_scarecrow_white_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55721	hw24_scarecrow_white_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55557	hw24_scarecrow_white_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55494	hw24_scarecrow_white_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55665	hw24_scarecrow_yellow_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55728	hw24_scarecrow_yellow_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55564	hw24_scarecrow_yellow_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55501	hw24_scarecrow_yellow_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55664	hw24_scarecrow_yellow_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55727	hw24_scarecrow_yellow_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55563	hw24_scarecrow_yellow_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55500	hw24_scarecrow_yellow_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55663	hw24_scarecrow_yellow_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55726	hw24_scarecrow_yellow_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55562	hw24_scarecrow_yellow_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55499	hw24_scarecrow_yellow_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55669	hw24_scarecrow_yellow_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55732	hw24_scarecrow_yellow_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55568	hw24_scarecrow_yellow_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55505	hw24_scarecrow_yellow_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55671	hw24_scarecrow_yellow_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55734	hw24_scarecrow_yellow_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55570	hw24_scarecrow_yellow_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55507	hw24_scarecrow_yellow_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55668	hw24_scarecrow_yellow_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55731	hw24_scarecrow_yellow_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55567	hw24_scarecrow_yellow_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55504	hw24_scarecrow_yellow_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55670	hw24_scarecrow_yellow_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55733	hw24_scarecrow_yellow_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55569	hw24_scarecrow_yellow_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55506	hw24_scarecrow_yellow_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	9562	prisonbarsdoor	doors	configs/doors.loc	medium	cell door; open variant owned by doors
+loc	55666	hw24_scarecrow_yellow_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55729	hw24_scarecrow_yellow_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55565	hw24_scarecrow_yellow_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55502	hw24_scarecrow_yellow_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55667	hw24_scarecrow_yellow_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55730	hw24_scarecrow_yellow_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55566	hw24_scarecrow_yellow_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55503	hw24_scarecrow_yellow_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	57726	hw25_scarecrow_vis	seasonal	configs/seasonal.loc	medium	stem hw25_ Halloween 2025 decorations
+loc	57728	hw25_spooky_painting_vis	seasonal	configs/seasonal.loc	medium	stem hw25_ Halloween 2025 decorations
+loc	11930	ice_column	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	210	ice_light	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	1114	ice_throne	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	556	icicle_large_down	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	554	icicle_large_up	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	557	icicle_small_floor	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	555	icicle_small_up	areas/area_taverly	configs/taverly.loc	medium	placed 44_155 ice cave square
+loc	6569	icthalarins_bakerymarket	quests/quest_icthlarin	configs/icthlarin.loc	medium	stem icthalarins_ quest stalls
+loc	6575	icthalarins_cart_with_dome_roof	quests/quest_icthlarin	configs/icthlarin.loc	medium	stem icthalarins_ quest stalls
+loc	6573	icthalarins_market	quests/quest_icthlarin	configs/icthlarin.loc	medium	stem icthalarins_ quest stalls
+loc	6607	icthalarins_suntrap1	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6608	icthalarins_suntrap2	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6609	icthalarins_suntrap3	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6610	icthalarins_suntrap4	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6611	icthalarins_suntrap5	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6612	icthalarins_suntrap6	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6613	icthalarins_suntrap7	quests/quest_icthlarin	configs/icthlarin.loc	high	stem icthalarins_; placed desert
+loc	6574	icthalarins_tea_stall	quests/quest_icthlarin	configs/icthlarin.loc	medium	stem icthalarins_ quest stalls
+loc	43	inactivefishspot	skill_fishing	configs/fishing.loc	medium	inactive fishing spot water
+loc	24967	inactivehopperlevers	general_use	configs/hopper.loc	medium	hopper controls; lostcity general_use hopper
+loc	37409	island_of_stone_cave_closed	stay	-	medium	island_of_stone cave; no placement or home
+loc	37410	island_of_stone_cave_open	stay	-	medium	island_of_stone cave; no placement or home
+loc	21304	iznot_spinning_wheel	skill_crafting	configs/spinning/spinning_wheels.loc	medium	spinning wheel; lostcity skill_crafting spinning
+loc	41013	jad_challenge_scoreboard	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	medium	placed 39_79 mor_ul_rek; jad challenge
+loc	966	jollyroger	areas/area_brimhaven	configs/brimhaven.loc	medium	placed brimhaven high
+loc	2546	w_ardougnedoubledoorl	areas/area_ardougne_west	configs/doors.loc	high	lostcity name ardougne_west doubledoors; placed there
+loc	1184	jungle1	areas/area_karamja	configs/karamja.loc	medium	jungle plant placed karamja high
+loc	1202	jungleflower	areas/area_varlamore	configs/varlamore.loc	medium	jungle flower placed varlamore high
+loc	1203	jungleorchid	general	configs/orchid.loc	medium	orchid in brimhaven, karamja, desert
+loc	21	junglestatue	areas/area_karamja	configs/karamja.loc	low	jungle statue near brimhaven square
+loc	1302	jungletree2	general	configs/jungle_tree.loc	medium	leafy jungle tree in many areas
+loc	7398	jungletree2_big	general	configs/jungle_tree.loc	medium	leafy jungle tree in many areas
+loc	7397	jungletree2_short	general	configs/jungle_tree.loc	medium	leafy jungle tree in many areas
+loc	23611	kalphite_chamber_egg_update	areas/area_kalphite	configs/kalphite_cocoon.loc	high	stem kalphite_chamber; placed kalphite
+loc	40422	kalphite_chamber_entrance_withrope_private	areas/area_kalphite	configs/kalphite.loc	medium	stem kalphite_chamber entrance
+loc	57328	kastori_vase_snake	areas/area_varlamore	configs/varlamore.loc	high	stem kastori_; placed varlamore
+loc	57322	kastori_waterwheel_left	areas/area_varlamore	configs/varlamore.loc	high	stem kastori_; placed varlamore
+loc	57323	kastori_waterwheel_right	areas/area_varlamore	configs/varlamore.loc	high	stem kastori_; placed varlamore
+loc	57321	kastori_waterwheel_centre	areas/area_varlamore	configs/varlamore.loc	high	stem kastori_; placed varlamore
+loc	24968	kebabpole	general	configs/kebab.loc	medium	kebab pole alkharid and desert
+loc	34497	kebos_farming_guild_bullrushes	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; placed kebos
+loc	7463	kore2_hos_wheat	areas/area_hosidius	configs/hosidius.loc	medium	stem hos; placed hosidius
+loc	7464	kore2_hos_wheat_corner	areas/area_hosidius	configs/hosidius.loc	medium	stem hos; placed hosidius
+loc	7465	kore2_hos_wheat_small	areas/area_hosidius	configs/hosidius.loc	medium	stem hos; placed hosidius
+loc	29726	kourend_portcullis	stay	-	medium	kourend portcullis; no placement
+loc	25932	kr_barpumps	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25823	kr_bathmirror	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25769	kr_cabinet	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25770	kr_cabinet2	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25821	kr_cabinet_bows	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25608	kr_cam_cabinet	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25609	kr_cam_cabinet2	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25602	kr_cam_cabinet_bows_white	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25646	kr_cam_cannon	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25654	kr_cam_charms	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25614	kr_cam_crystalball	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25651	kr_cam_hanging_bow	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25649	kr_cam_rack	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25798	kr_cannon	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25781	kr_cookingshelves	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25785	kr_rack	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+npc	12926	vmq2_guard_3	quests/quest_twilightspromise	configs/twilightspromise.npc	high	family vmq2_guard; quest script
+loc	25783	kr_rocking_chair	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25761	kr_seers_village_blacksmithtools	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25765	kr_seers_village_piano_b	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25699	kr_sin_cabinet	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25700	kr_sin_cabinet2	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25722	kr_sin_flourbarrel	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25731	kr_sin_grandfatherclock	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25772	kr_smashedchair	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25824	kr_spinningwheel	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	25817	kr_studydesk	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom; stem table
+loc	741	ladder_old_base	areas/area_desert	configs/desert.loc	medium	broken ladder placed desert high
+loc	60192	laguna_rockslide_muddy01	areas/area_varlamore	configs/varlamore.loc	low	laguna rockslide; Varlamore squares
+loc	60193	laguna_rockslide_muddy02	areas/area_varlamore	configs/varlamore.loc	low	laguna rockslide; Varlamore squares
+loc	60194	laguna_rockslide_muddy03	areas/area_varlamore	configs/varlamore.loc	low	laguna rockslide; Varlamore squares
+loc	60195	laguna_rockslide_muddy04	areas/area_varlamore	configs/varlamore.loc	low	laguna rockslide; Varlamore squares
+loc	702	largebone	general	configs/large_bone.loc	medium	large bone in several areas
+loc	703	largebone_burnt	general	configs/large_bone.loc	medium	large bone in several areas
+loc	406	largegrave	general	configs/grave.loc	medium	large grave in several areas
+loc	872	largesewerpipe	general	configs/sewer_pipe.loc	medium	sewer pipe in several areas
+loc	47989	lassar_armoury_ballista01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47772	lassar_armoury_ballista01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	47956	lassar_bath_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47959	lassar_bathpipes_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48268	lassar_door_closed_l_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	48280	lassar_door_closed_l_noop_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48269	lassar_door_closed_r_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	48281	lassar_door_closed_r_noop_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48293	lassar_door_open_l_alt_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48272	lassar_door_open_l_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	48284	lassar_door_open_l_noop_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48294	lassar_door_open_r_alt_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48273	lassar_door_open_r_noop	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	48285	lassar_door_open_r_noop_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	47962	lassar_lab_bellows01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47745	lassar_lab_bellows01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+varp	395	varp_slayer_target	skill_slayer	configs/slayer.varp	high	name slayer_target; slayer scripts
+loc	48192	lassar_mirror_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47957	lassar_mirror_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48193	lassar_screen_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47958	lassar_screen_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	47998	lassar_throne01_monument01_north	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47775	lassar_throne01_monument01_north_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48000	lassar_throne01_monument02_east	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47777	lassar_throne01_monument02_east_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48001	lassar_throne01_monument03_south	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47778	lassar_throne01_monument03_south_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	48003	lassar_throne01_monument04_west	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar_; placed lassar_undercity
+loc	47780	lassar_throne01_monument04_west_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar_ shadow variants
+loc	50019	lava_dragon_egg01	areas/area_wilderness	configs/wilderness.loc	medium	lava dragon isle egg; placed wilderness
+loc	43027	league03_multicannon_active	seasonal	configs/seasonal.loc	medium	stem league03_ multicannon
+loc	43028	league03_multicannon_broken	seasonal	configs/seasonal.loc	medium	stem league03_ multicannon
+loc	43030	league03_multicannon_stand	seasonal	configs/seasonal.loc	medium	stem league03_ multicannon
+loc	29400	league_6_rune01_shards01	minigames/minigame_chasm_of_fire	configs/yama.loc	low	league_6 yama; placed yamas lair
+loc	13621	league_6_yama_steppingstone	skill_agility	configs/agility.loc	medium	jump stone; enum shared with agility shortcuts
+loc	53242	legends_quest_cave_shortcut	skill_agility	configs/agility.loc	medium	crevice shortcut; same enum as shortcuts
+loc	47588	leviathan_scoreboard_op	bosses/boss_dt2	configs/dt2.loc	medium	leviathan scoreboard; stem table dt2
+loc	47589	leviathan_scoreboard_op_awakened	bosses/boss_dt2	configs/dt2.loc	medium	leviathan scoreboard; stem table dt2
+loc	2343	lightbrick_1x1	stay	-	medium	brick scenery, no area evidence
+loc	2344	lightbrick_1x3	stay	-	medium	brick scenery, no area evidence
+loc	2345	lightbrick_2x1	stay	-	medium	brick scenery, no area evidence
+loc	2346	lightbrick_2x2	stay	-	medium	brick scenery, no area evidence
+loc	32148	lithkren_necklace_enchanter	minigames/minigame_lithkren	configs/lithkren.loc	high	stem lithkren_; folder exists
+loc	32156	lithkren_vault_machine_notes	minigames/minigame_lithkren	configs/lithkren.loc	high	stem lithkren_; folder exists
+loc	32157	lithkren_vault_machine_notes_2	minigames/minigame_lithkren	configs/lithkren.loc	high	stem lithkren_; folder exists
+loc	32161	lithkren_vault_machine_notes_6	minigames/minigame_lithkren	configs/lithkren.loc	high	stem lithkren_; folder exists
+loc	30384	lizardman_cave_tunnel_east	areas/area_kebos_underground	configs/kebos_underground.loc	medium	lizardman cave placed kebos_underground
+loc	30382	lizardman_cave_tunnel_north	areas/area_kebos_underground	configs/kebos_underground.loc	medium	lizardman cave placed kebos_underground
+loc	30383	lizardman_cave_tunnel_south	areas/area_kebos_underground	configs/kebos_underground.loc	medium	lizardman cave placed kebos_underground
+loc	30385	lizardman_cave_tunnel_west	areas/area_kebos_underground	configs/kebos_underground.loc	medium	lizardman cave placed kebos_underground
+loc	309	logpile	general	configs/log_pile.loc	medium	log pile in several areas
+loc	37444	logpile_small	general	configs/log_pile.loc	medium	log pile in several areas
+loc	8328	bittercap_2_diseased	skill_farming	configs/farming.loc	high	mushroom patch loc uses it
+loc	221	longsternl+bust	stay	-	medium	no placement, refs or stem
+loc	222	longsternr+bust	stay	-	medium	no placement, refs or stem
+loc	2518	loosepanel	stay	-	medium	no placement, refs or stem
+loc	6950	lost_tribe_collapsing_roof_location	quests/quest_losttribe	configs/losttribe.loc	high	stem lost_tribe_; quest folder
+loc	15834	lotr_entrance_door_blocked	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	15833	lotr_entrance_door_unblocked	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	15568	lotr_living_area_small_table	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20558	lotr_ruins_floor_edge_jump_01	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20559	lotr_ruins_floor_edge_jump_02	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20560	lotr_ruins_floor_edge_jump_03	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20561	lotr_ruins_floor_edge_jump_04	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20562	lotr_ruins_floor_edge_jump_05	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20563	lotr_ruins_floor_edge_jump_06	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20564	lotr_ruins_floor_edge_jump_07	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20565	lotr_ruins_floor_edge_jump_08	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20566	lotr_ruins_floor_edge_jump_09	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20567	lotr_ruins_floor_edge_jump_10	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20568	lotr_ruins_floor_edge_jump_11	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20569	lotr_ruins_floor_edge_jump_12	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	18982	lotr_ruins_wall_cage_roof_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	15825	lotr_trackbuffer	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	20402	lotr_trackbuffer_mirrored	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	20571	lotr_trap_hanging_log	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	20572	lotr_trap_hanging_log_lvl1	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20573	lotr_trap_hanging_log_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	high	stem lotr_; placed tarn_razorlor
+loc	20574	lotr_trap_hanging_log_lvl3	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	stem lotr_; stem table
+loc	28525	lovakengj_small_table	areas/area_lovakengj	configs/lovakengj.loc	medium	stem lovakengj_; table
+loc	53289	luc2_church_roof	stay	-	medium	luc2 family has no identifiable home
+loc	53614	luc2_gt_giant_skull_bottom_air_noop	stay	-	medium	luc2 family has no identifiable home
+loc	53613	luc2_gt_giant_skull_bottom_earth_noop	stay	-	medium	luc2 family has no identifiable home
+loc	53612	luc2_gt_giant_skull_bottom_fire_noop	stay	-	medium	luc2 family has no identifiable home
+loc	53639	luc2_herb_statue_rubble	stay	-	medium	luc2 family has no identifiable home
+loc	53942	luc2_mov_resource_room_tunnel	stay	-	medium	luc2 family has no identifiable home
+loc	53822	luc2_stone_of_jas_noname_noop	stay	-	medium	luc2 family has no identifiable home
+loc	53821	luc2_stone_of_jas_noname_noop_energy	stay	-	medium	luc2 family has no identifiable home

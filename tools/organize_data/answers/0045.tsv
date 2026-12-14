@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	24711	grim_basement_smashedchair	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24808	grim_basement_wall_drain	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24712	grim_broken_cart_wheel	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	15521	grim_grandpiano_stool	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24876	grim_mouse_drop_bones	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24799	grim_mouse_hole_mid	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24880	grim_wall_jump_invisible	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24674	grim_witch_house_bathmirror	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24680	grim_witch_house_mirror	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	24677	grim_witch_house_witchescharms	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	15519	grim_witchmousehole	quests/quest_grimtales	configs/grimtales.loc	medium	stem grim_; witch house, mouse holes
+loc	60112	grimstone_cannonballs_noop	areas/area_northern_ocean_underground	configs/northern_ocean_underground.loc	medium	placed 45_163 square table
+loc	59552	grimstone_cave_wall_upper_crevice	areas/area_northern_ocean_underground	configs/northern_ocean_underground.loc	medium	placed 45_163 square table
+loc	42406	groundcover_log_1x1	general	configs/hollow_log.loc	medium	scenery log in many areas
+loc	42407	groundcover_log_2x1	general	configs/hollow_log.loc	medium	scenery log in many areas
+loc	385	groupofdesertbaskets	general	configs/basket.loc	medium	placed alkharid, desert, seers
+loc	38841	hallowed_final_chest_barrier_active	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hallowed_; sepulchre stem table
+loc	38840	hallowed_final_chest_barrier_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hallowed_; sepulchre stem table
+loc	38790	hallowed_noticeboard	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; placed 37_93 with hs_
+loc	38803	hallowed_treasure_prayer_barrier_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hallowed_; sepulchre stem table
+loc	38804	hallowed_treasure_prayer_barrier_ready	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hallowed_; sepulchre stem table
+loc	30430	mahogany_tree_3_dead	skill_farming	configs/farming.loc	high	hardwood patch locs use it; Clear/Guide ops
+loc	430	hammock	general	configs/hammock.loc	medium	hammock scenery in several areas
+loc	9508	hammock_swinging	general	configs/hammock.loc	medium	hammock scenery in several areas
+loc	972	hanging_arrows	general	configs/hanging_goods.loc	medium	hanging shop goods across areas
+loc	971	hanging_bow_and_arrow	general	configs/hanging_goods.loc	medium	hanging shop goods across areas
+loc	975	hanging_dragonhide	general	configs/hanging_goods.loc	medium	hanging shop goods across areas
+loc	973	hanging_javelin	general	configs/hanging_goods.loc	medium	hanging shop goods across areas
+loc	974	hanging_studded_leather	general	configs/hanging_goods.loc	medium	hanging shop goods across areas
+loc	967	hangingshipwheel	general	configs/ship_wheel.loc	medium	hanging wheel in many areas
+loc	3652	harmless_cave_filler_left	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless_; island cave
+loc	3752	harmless_cave_filler_right	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless_; island cave
+loc	6705	harmless_dungeon_mushrooms_coldtop	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; placed mos_leharmless
+loc	6706	harmless_dungeon_mushrooms_long	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; placed mos_leharmless
+loc	15463	hatstand_mahogany	general_use	configs/hat_stand.loc	medium	lostcity general_use hat_stand; many areas
+loc	8714	hay_bale_stack	general	configs/haystack.loc	medium	haystack scenery family, many areas
+loc	8716	hay_bale_stack_thin	general	configs/haystack.loc	medium	haystack scenery family, many areas
+loc	1116	hedge	general	configs/hedge.loc	medium	hedge in many areas
+loc	29718	hidey_hole_noticeboard	minigames/game_gamesroom/general	configs/boardgames.loc	low	lostcity boardgames noticeboard; display match
+loc	710	hole_in_wall	stay	-	medium	no placement, refs or stem
+loc	1334	hollowlog	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1336	hollowlog_snow	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1370	hollowlog_swamp	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1338	hollowlog_verysmall	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1378	hollowlog_wilderness	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1335	hollowlogsmaller	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1337	hollowlogsmaller_snow	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1379	hollowlogsmaller_wilderness	general	configs/hollow_log.loc	medium	hollow logs in many areas
+loc	1322	hollowtree	general	configs/hollow_tree.loc	medium	hollow tree in many areas
+loc	24960	hopper	general_use	configs/hopper.loc	medium	hopper family; lostcity general_use hopper
+loc	24961	hopper1	general_use	configs/hopper.loc	medium	hopper family; lostcity general_use hopper
+loc	2484	hopperlevers6	general_use	configs/hopper.loc	medium	hopper family; lostcity general_use hopper
+loc	27543	hos_pots	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; placed hosidius
+loc	6945	hos_stall_bread	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; placed hosidius
+loc	38551	hs_lobby_rubble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38552	hs_lobby_rubble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38553	hs_lobby_rubble_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38554	hs_lobby_rubble_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+obj	20919	raids_vial_elder_3	skill_herblore	configs/herblore.obj	high	potion family; enum used by herblore
+loc	38558	hs_npt1_rubble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38559	hs_npt1_rubble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38560	hs_npt1_rubble_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38561	hs_npt1_rubble_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38566	hs_npt2_rubble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38567	hs_npt2_rubble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38568	hs_npt2_rubble_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38569	hs_npt2_rubble_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38570	hs_npt3_rubble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38571	hs_npt3_rubble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38572	hs_npt3_rubble_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	38573	hs_npt3_rubble_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ rubble; squares of hallowed noticeboard
+loc	55207	huey_p2_barrier_retracted	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; boss_hueycoatl stem table
+loc	55198	huey_scoreboard	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; boss_hueycoatl stem table
+loc	51661	hunterguild_stack_hay01_bale01	general	configs/haystack.loc	medium	haystack scenery family, many areas
+loc	19216	hunting_deadfall_setting	skill_hunter	configs/hunter.loc	medium	stem hunting_; deadfall and polar hunting
+loc	19691	hunting_polar_steps_down	skill_hunter	configs/hunter.loc	medium	stem hunting_; deadfall and polar hunting
+loc	19690	hunting_polar_steps_upwards	skill_hunter	configs/hunter.loc	medium	stem hunting_; deadfall and polar hunting
+loc	19434	hunting_polar_tunnel	skill_hunter	configs/hunter.loc	medium	stem hunting_; deadfall and polar hunting
+loc	55647	hw24_scarecrow_beige_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55710	hw24_scarecrow_beige_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55546	hw24_scarecrow_beige_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55483	hw24_scarecrow_beige_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55646	hw24_scarecrow_beige_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55709	hw24_scarecrow_beige_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55545	hw24_scarecrow_beige_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55482	hw24_scarecrow_beige_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55645	hw24_scarecrow_beige_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55708	hw24_scarecrow_beige_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55544	hw24_scarecrow_beige_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55481	hw24_scarecrow_beige_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55651	hw24_scarecrow_beige_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55714	hw24_scarecrow_beige_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55550	hw24_scarecrow_beige_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55487	hw24_scarecrow_beige_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55653	hw24_scarecrow_beige_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+obj	2015	vodka	skill_cooking	configs/gnome_cooking/gnome_products.obj	high	lostcity cocktails.obj; cooking scripts
+loc	55716	hw24_scarecrow_beige_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55552	hw24_scarecrow_beige_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55489	hw24_scarecrow_beige_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55650	hw24_scarecrow_beige_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55713	hw24_scarecrow_beige_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55549	hw24_scarecrow_beige_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55486	hw24_scarecrow_beige_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55652	hw24_scarecrow_beige_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55715	hw24_scarecrow_beige_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55551	hw24_scarecrow_beige_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55488	hw24_scarecrow_beige_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55648	hw24_scarecrow_beige_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55711	hw24_scarecrow_beige_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55547	hw24_scarecrow_beige_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55484	hw24_scarecrow_beige_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55649	hw24_scarecrow_beige_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55712	hw24_scarecrow_beige_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55548	hw24_scarecrow_beige_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55485	hw24_scarecrow_beige_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55692	hw24_scarecrow_darkgreen_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55755	hw24_scarecrow_darkgreen_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55591	hw24_scarecrow_darkgreen_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55528	hw24_scarecrow_darkgreen_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55691	hw24_scarecrow_darkgreen_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55754	hw24_scarecrow_darkgreen_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55590	hw24_scarecrow_darkgreen_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55527	hw24_scarecrow_darkgreen_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55690	hw24_scarecrow_darkgreen_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55753	hw24_scarecrow_darkgreen_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55589	hw24_scarecrow_darkgreen_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55526	hw24_scarecrow_darkgreen_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55696	hw24_scarecrow_darkgreen_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55759	hw24_scarecrow_darkgreen_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55595	hw24_scarecrow_darkgreen_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55532	hw24_scarecrow_darkgreen_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55698	hw24_scarecrow_darkgreen_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+varp	601	varp_deal_var	quests/quest_rumdeal	configs/rumdeal.varp	medium	deal varbits: barrel, hopper, pirate
+loc	55761	hw24_scarecrow_darkgreen_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55597	hw24_scarecrow_darkgreen_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55534	hw24_scarecrow_darkgreen_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55695	hw24_scarecrow_darkgreen_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55758	hw24_scarecrow_darkgreen_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55594	hw24_scarecrow_darkgreen_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55531	hw24_scarecrow_darkgreen_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55697	hw24_scarecrow_darkgreen_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55760	hw24_scarecrow_darkgreen_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55596	hw24_scarecrow_darkgreen_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55533	hw24_scarecrow_darkgreen_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55693	hw24_scarecrow_darkgreen_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55756	hw24_scarecrow_darkgreen_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55592	hw24_scarecrow_darkgreen_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55529	hw24_scarecrow_darkgreen_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55694	hw24_scarecrow_darkgreen_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55757	hw24_scarecrow_darkgreen_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55593	hw24_scarecrow_darkgreen_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55530	hw24_scarecrow_darkgreen_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55644	hw24_scarecrow_headless_noop	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55674	hw24_scarecrow_orange_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55737	hw24_scarecrow_orange_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55573	hw24_scarecrow_orange_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55510	hw24_scarecrow_orange_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55673	hw24_scarecrow_orange_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55736	hw24_scarecrow_orange_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55572	hw24_scarecrow_orange_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55509	hw24_scarecrow_orange_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55672	hw24_scarecrow_orange_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55735	hw24_scarecrow_orange_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55571	hw24_scarecrow_orange_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55508	hw24_scarecrow_orange_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55678	hw24_scarecrow_orange_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55741	hw24_scarecrow_orange_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55577	hw24_scarecrow_orange_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55514	hw24_scarecrow_orange_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+obj	22550	wild_cave_bow_charged	minigames/minigame_revcaves	configs/revcaves.obj	high	stem wild_cave; revcaves scripts
+loc	55680	hw24_scarecrow_orange_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55743	hw24_scarecrow_orange_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55579	hw24_scarecrow_orange_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55516	hw24_scarecrow_orange_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55677	hw24_scarecrow_orange_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55740	hw24_scarecrow_orange_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55576	hw24_scarecrow_orange_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55513	hw24_scarecrow_orange_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55679	hw24_scarecrow_orange_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55742	hw24_scarecrow_orange_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55578	hw24_scarecrow_orange_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55515	hw24_scarecrow_orange_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55675	hw24_scarecrow_orange_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55738	hw24_scarecrow_orange_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55574	hw24_scarecrow_orange_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55511	hw24_scarecrow_orange_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55676	hw24_scarecrow_orange_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55739	hw24_scarecrow_orange_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55575	hw24_scarecrow_orange_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55512	hw24_scarecrow_orange_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55701	hw24_scarecrow_powdergrey_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55764	hw24_scarecrow_powdergrey_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55600	hw24_scarecrow_powdergrey_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55537	hw24_scarecrow_powdergrey_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55700	hw24_scarecrow_powdergrey_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55763	hw24_scarecrow_powdergrey_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55599	hw24_scarecrow_powdergrey_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55536	hw24_scarecrow_powdergrey_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55699	hw24_scarecrow_powdergrey_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55762	hw24_scarecrow_powdergrey_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55598	hw24_scarecrow_powdergrey_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55535	hw24_scarecrow_powdergrey_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55705	hw24_scarecrow_powdergrey_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55768	hw24_scarecrow_powdergrey_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55604	hw24_scarecrow_powdergrey_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55541	hw24_scarecrow_powdergrey_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+obj	32625	cargo_crate_platebodies_port_khazard	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+loc	55707	hw24_scarecrow_powdergrey_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55770	hw24_scarecrow_powdergrey_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55606	hw24_scarecrow_powdergrey_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55543	hw24_scarecrow_powdergrey_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55704	hw24_scarecrow_powdergrey_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55767	hw24_scarecrow_powdergrey_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55603	hw24_scarecrow_powdergrey_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55540	hw24_scarecrow_powdergrey_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55706	hw24_scarecrow_powdergrey_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55769	hw24_scarecrow_powdergrey_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55605	hw24_scarecrow_powdergrey_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55542	hw24_scarecrow_powdergrey_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55702	hw24_scarecrow_powdergrey_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55765	hw24_scarecrow_powdergrey_woo_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55601	hw24_scarecrow_powdergrey_woo_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55538	hw24_scarecrow_powdergrey_woo_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55703	hw24_scarecrow_powdergrey_yay	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55766	hw24_scarecrow_powdergrey_yay_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55602	hw24_scarecrow_powdergrey_yay_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55539	hw24_scarecrow_powdergrey_yay_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55683	hw24_scarecrow_red_derp	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55746	hw24_scarecrow_red_derp_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55582	hw24_scarecrow_red_derp_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55519	hw24_scarecrow_red_derp_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55682	hw24_scarecrow_red_evil	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55745	hw24_scarecrow_red_evil_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55581	hw24_scarecrow_red_evil_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55518	hw24_scarecrow_red_evil_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55681	hw24_scarecrow_red_ew	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55744	hw24_scarecrow_red_ew_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55580	hw24_scarecrow_red_ew_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55517	hw24_scarecrow_red_ew_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55687	hw24_scarecrow_red_grr	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55750	hw24_scarecrow_red_grr_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55586	hw24_scarecrow_red_grr_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55523	hw24_scarecrow_red_grr_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55689	hw24_scarecrow_red_meh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55752	hw24_scarecrow_red_meh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55588	hw24_scarecrow_red_meh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55525	hw24_scarecrow_red_meh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55686	hw24_scarecrow_red_oh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55749	hw24_scarecrow_red_oh_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55585	hw24_scarecrow_red_oh_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55522	hw24_scarecrow_red_oh_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55688	hw24_scarecrow_red_sad	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55751	hw24_scarecrow_red_sad_crows	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55587	hw24_scarecrow_red_sad_crows_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55524	hw24_scarecrow_red_sad_poh	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows
+loc	55684	hw24_scarecrow_red_woo	seasonal	configs/seasonal.loc	medium	stem hw24_ Halloween 2024 scarecrows

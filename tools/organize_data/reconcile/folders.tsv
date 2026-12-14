@@ -1,0 +1,115 @@
+folder	what it is	records	merges / proposals
+areas/area_abyss	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_ancient_cavern	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_ape_atoll	square table	1	_folders.tsv (square table)
+areas/area_ardent_ocean_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_ardougne_underground	square table	3	_folders.tsv (square table)
+areas/area_asgarnia_ice_cave	square table	3	_folders.tsv (square table)
+areas/area_braindeath_island	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_burgh_de_rott	square table	12	_folders.tsv (square table)
+areas/area_cam_torum	square table	64	_folders.tsv (square table)
+areas/area_camdozaal	square table	4	_folders.tsv (square table)
+areas/area_castle_drakan	Castle Drakan area: its venators, sanguidae and crows.	23	proposal 0002; _folders.tsv (proposed (0002))
+areas/area_clan_hall	Clan Hall: the 23 clan_hall_* bankers, gardeners and bartender variants share one stem.	23	proposal 0028
+areas/area_corsair_cove	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_daeyalt_mine	Daeyalt Mine (dmine_ npcs placed 57_152) has no area folder.	17	proposal 0004; _folders.tsv (proposed (0004))
+areas/area_darkmeyer	Darkmeyer, the vampyre city (darkm_ npcs, 56_52 square) has no area folder.	71	proposal 0003; proposal 0004; _folders.tsv (proposed (0003))
+areas/area_deepfin_point	Deepfin Point: 15 deepfin_* dwarves, divers, Brikka and Durrik (its shop already exists as shop/deepfin_point).	14	proposal 0028
+areas/area_desert_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_digsite	square table	2	_folders.tsv (square table)
+areas/area_dwarven_mines	square table	2	_folders.tsv (square table)
+areas/area_eagles_peak	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_falador	Falador town and farm: falador_* and fai_* people, guards, wildlife and the farm animals share this stem and placement.	71	proposal 0006; proposal 0007; proposal 0008; _folders.tsv (proposed (0006))
+areas/area_feldip_hills	square table	3	_folders.tsv (square table)
+areas/area_feldip_underground	square table	3	_folders.tsv (square table)
+areas/area_ferox_enclave	Ferox Enclave Wilderness hub: the six wildy_hub_* npcs (acolytes, banker, Ferox, Sigismund, Camarst) share one stem and square 48_56.	6	proposal 0026
+areas/area_fossil_island	Fossil Island: roughly seventy fossil_* npcs (camp, pools, tar monsters, puffer fish, zygomites) share one stem and placement.	48	proposal 0007; _folders.tsv (proposed (0007))
+areas/area_fremennik_isles	square table	14	_folders.tsv (square table)
+areas/area_fremennik_slayer_cave	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_ghorrock_prison	square table	1	_folders.tsv (square table)
+areas/area_great_conch	Great Conch island: the great_conch_hermit_crab and shell npcs (5 records).	6	proposal 0008; _folders.tsv (proposed (0008))
+areas/area_harmony_island	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_hosidius	square table	50	_folders.tsv (square table)
+areas/area_isle_of_souls	square table	5	_folders.tsv (square table)
+areas/area_kebos	square table	33	_folders.tsv (square table)
+areas/area_kebos_underground	square table	7	_folders.tsv (square table)
+areas/area_kourend_underground	square table	36	_folders.tsv (square table)
+areas/area_lassar_undercity	square table	1	_folders.tsv (square table)
+areas/area_last_man_standing	square table	10	_folders.tsv (square table)
+areas/area_lovakengj	square table	27	_folders.tsv (square table)
+areas/area_lunar_isle	square table	24	_folders.tsv (square table)
+areas/area_meiyerditch	square table	6	_folders.tsv (square table)
+areas/area_menaphos	square table	4	_folders.tsv (square table)
+areas/area_misthalin_underground	square table	9	_folders.tsv (square table)
+areas/area_mole_hole	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_mor_ul_rek	square table	32	_folders.tsv (square table)
+areas/area_morytania_underground	square table	3	_folders.tsv (square table)
+areas/area_mos_leharmless	Mos Le Harmless island fauna: the harmless_island_* animals (5 records), placed on the island squares.	7	proposal 0008; _folders.tsv (proposed (0008))
+areas/area_myths_guild	Myths' Guild: the myths_guild_* npcs (dog, Freja, Primula, Lutwidge, Ellen, adventurer) share one stem and the 38_44 square (6 records).	7	proposal 0014
+areas/area_neypotzli	square table	3	_folders.tsv (square table)
+areas/area_northern_ocean_underground	square table	1	_folders.tsv (square table)
+areas/area_ourania_altar	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_piscarilius	square table	47	_folders.tsv (square table)
+areas/area_piscatoris	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_port_khazard	square table	1	_folders.tsv (square table)
+areas/area_port_phasmatys	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_port_roberts	Port Roberts: seven port_roberts_* npcs (bar patron, bartender, jail and market guards) share one stem.	20	proposal 0017; proposal 0034
+areas/area_red_rock	Red Rock (Sailing port): red_rock_* captain, engineer, sailors and workers (10 records) share one stem.	10	proposal 0035
+areas/area_rellekka	square table	5	_folders.tsv (square table)
+areas/area_shrouded_ocean_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_slayer_tower	square table	1	_folders.tsv (square table)
+areas/area_slepe	Slepe: about 50 slepe_* npcs (children, poor and posh villagers, sisters, lector, boatman) share one stem and the 57_51 to 58_52 squares.	55	proposal 0020
+areas/area_stranglewood	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_stronghold_underground	square table	1	_folders.tsv (square table)
+areas/area_sunset_ocean_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_tarn_razorlor	square table	36	_folders.tsv (square table)
+areas/area_tirannwn	square table	10	_folders.tsv (square table)
+areas/area_tolnas_rift	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_tree_gnome_village	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_trollheim	square table	1	_folders.tsv (square table)
+areas/area_unquiet_ocean_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_vampyrium	square table	11	_folders.tsv (square table)
+areas/area_varlamore_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_waterbirth_island	square table	11	_folders.tsv (square table)
+areas/area_western_ocean_underground	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_witchaven	square table	0	_folders.tsv (square table) [unused after reconcile]
+areas/area_woodcutting_guild	square table	4	_folders.tsv (square table)
+areas/area_wyrmscraig	Wyrmscraig settlement: ten wyrmscraig_* villagers, nobles, shopkeepers and wyrmlings share one stem.	10	proposal 0040
+areas/area_yamas_lair	square table	0	_folders.tsv (square table) [unused after reconcile]
+bosses/boss_abyssal_sire	The Abyssal Sire boss: its npcs and arena.	16	proposal 0000; _folders.tsv (proposed (0000))
+bosses/boss_hueycoatl	The Hueycoatl boss: twelve huey_* records (head phases, tail, body part, pet, seers) share one stem.	24	proposal 0009; proposal 0032
+bosses/boss_royal_titans	Royal Titans boss: Branda, Eldric, their inactive forms, elemental summons and pets (8 records, stems rt_, rtbranda_, rteldric_).	8	proposal 0018
+minigames/game_gamesroom/boardgames_draughts	LostCity minigames/game_gamesroom/boardgames_draughts	0	_folders.tsv (LostCity minigames/game_gamesroom/boardg) [unused after reconcile]
+minigames/game_gamesroom/boardgames_runelink	LostCity minigames/game_gamesroom/boardgames_runelink	0	_folders.tsv (LostCity minigames/game_gamesroom/boardg) [unused after reconcile]
+minigames/game_gamesroom/general	LostCity minigames/game_gamesroom/general	0	_folders.tsv (LostCity minigames/game_gamesroom/genera) [unused after reconcile]
+minigames/minigame_barbarianassault	Barbarian Assault minigame: its npcs, penance monsters and helpers.	61	proposal 0001; _folders.tsv (proposed (0001))
+minigames/minigame_clancup	Clan Cup event: boss copies used in the clan cup arenas.	14	proposal 0002; _folders.tsv (proposed (0002))
+minigames/minigame_deadman	Deadman mode content (deadman_ npcs: guards, bankers, breach bosses) has no folder.	185	proposal 0003; proposal 0004; _folders.tsv (proposed (0003))
+minigames/minigame_dom	Doom of Mokhaiotl boss encounter (dom_ npcs) has no folder.	12	proposal 0004; _folders.tsv (proposed (0004))
+minigames/minigame_ent_totems	The ent_totems_* family (spirit animals, ents, destinations, site variants) is one self-contained feature of 60+ records.	70	proposal 0006; _folders.tsv (proposed (0006))
+minigames/minigame_gotr	Guardians of the Rift minigame: gotr_* guardians, barriers, abyssal npcs (26 records).	25	proposal 0008; _folders.tsv (proposed (0008))
+minigames/minigame_mastering_mixology	The Mastering Mixology minigame: mm_lab_supervisor and mm_lab_tech npcs (8 records) share one stem.	8	proposal 0033
+minigames/minigame_pvptutorial	The PvP tutorial (Pete Kayer): 75 pvptut_* npcs (tutor, bosses, sparring partners) are one self-contained feature.	75	proposal 0035
+minigames/minigame_rat_pits	Rat Pits minigame: the twelve pitrat_* pit rats (Ardougne, Keldagrim, Port Sarim, Varrock pits) share one stem and no folder.	12	proposal 0015
+minigames/minigame_roguesden	Rogues' Den minigame: roguesden_* guards, mazemaster and trader (5 records).	5	proposal 0035
+minigames/minigame_soul_wars	Soul Wars minigame on the Isle of Souls: soul_wars_* avatars, souls, barricades and tutorial npcs (about 28 records here).	32	proposal 0021; proposal 0022
+minigames/minigame_tempoross	Tempoross minigame: tempoross_* boss, pool, lobby and island npcs (about 24 records here).	44	proposal 0022; proposal 0038
+minigames/minigame_volcanic_mine	The Volcanic Mine minigame: fossil_mining_boulder_* variants and the lava beast are its records (10).	11	proposal 0007; _folders.tsv (proposed (0007))
+quests/quest_aluftaloft	Aluft Aloft quest: its gnome cast and helpers.	22	proposal 0000; _folders.tsv (proposed (0000))
+quests/quest_birdsandthewasps	The baw_* family (Farmer Bea, bee dealer, honey buzzards, wasp swarms; 15 records) belongs to the quest named by dbrow quest_birdsandthewasps.	15	proposal 0027
+quests/quest_bloodmoonrises	The Blood Moon Rises: all myq6_ records (cast, cutscene copies, Vampyrium and Castle Drakan fight); dbrow quest_bloodmoonrises.	322	proposal 0033; proposal 0034
+quests/quest_championschallenge	Champions' Challenge miniquest: its champion npcs.	17	proposal 0002; _folders.tsv (proposed (0002))
+quests/quest_crabquest	Crab quest (crab_ cutscene crabs, flotsam): was proposed as quests/quest_crab; dbrow quest_crabquest names it.	13	quests/quest_crab (0028), renamed after dbrow quest_crabquest
+quests/quest_curseoftheemptylord	The Curse of the Empty Lord miniquest: the secret_ghost and secret_ghost_* Mysterious ghosts (14 records here), used by dbrow miniquest_curseoftheemptylord.	14	proposal 0037
+quests/quest_generalsshadow	General's Shadow miniquest: the shadow_maj_* npcs (bouncer, ghost, Khazard, scout, Sin Seer; 7 records) with a miniquest dbrow ref.	7	proposal 0019
+quests/quest_graveyard	The Graveyard quest: graveyard_ echo guards, Raeun and the chained sailors (raeun_*), feast cutscene.	51	proposal 0032
+quests/quest_ruffsituation	A Ruff Situation quest (dogs, Talia, the shelter): merges quests/quest_dogq; dbrow quest_ruffsituation names it.	77	proposal 0029; proposal 0032; quests/quest_dogq (0028)
+quests/quest_writingsonthewall	Writing on the Wall quest: the wotw_* cast (Betty, Hudson, soldiers, villagers; 16 records here), used by dbrow quest_writingsonthewall.	16	proposal 0040
+minigames/game_trail	MERGED AWAY into trail	0	do not create
+areas/area_dungeon	MERGED AWAY into areas/taverly/dungeon	0	do not create
+quests/quest_dogq	MERGED AWAY into quests/quest_ruffsituation	0	do not create
+quests/quest_crab	MERGED AWAY into quests/quest_crabquest	0	do not create
+quests/quest_impetuousimpulses	MERGED AWAY into minigames/minigame_puropuro	0	do not create
+areas/karamja	MERGED AWAY into areas/area_karamja (taxonomy lists both)	0	do not create
+bosses/boss_skotizo	MERGED AWAY into minigames/minigame_skotizo (existing twin)	0	do not create
+areas/area_heroes_guild	MERGED AWAY into areas/heroes_guild (existing)	0	do not create

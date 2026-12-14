@@ -4547,16 +4547,19 @@ ToriRSServer_ContentLoad(
     struct timespec constants_from;
     clock_gettime(CLOCK_MONOTONIC, &constants_from);
     g_constant_files = 0;
-    if( g_names_rev[0] )
+    if( g_names_rev[0] || g_boot_world[0] )
     {
-        /* A revision's constants are the `.constant` lines of the list its
-         * scripts were compiled from (pack/<rev>/scripts.sources), nothing
-         * else of the tree's. */
+        /* A world's constants are the `.constant` lines of the list its
+         * scripts were compiled from (pack/<world>/scripts.sources: it names
+         * every file the world builds), nothing else of the tree's. */
         char list[1024];
         char raw[1024];
         FILE* in;
 
-        names_path(list, sizeof(list), dir, "pack", "scripts.sources");
+        if( g_names_rev[0] )
+            names_path(list, sizeof(list), dir, "pack", "scripts.sources");
+        else
+            snprintf(list, sizeof(list), "%s/pack/%s/scripts.sources", dir, g_boot_world);
         in = fopen(list, "rb");
         while( in && fgets(raw, sizeof(raw), in) )
         {
@@ -4573,37 +4576,10 @@ ToriRSServer_ContentLoad(
     }
     else
     {
+        /* The tree itself (no world): every constant under server/scripts
+         * but a revision's or a world's own folder. */
         snprintf(path, sizeof(path), "%s/server/scripts", dir);
         walk_configs(path, ".constant", load_constant_config);
-        /* A world's own script folders (server/scripts/torirs/, marked
-         * `.revision`, so the walk above does not enter them) are the
-         * directory lines of its list after the first, as sscompile reads
-         * them (pack/<world>/scripts.sources). */
-        if( g_boot_world[0] )
-        {
-            char list[1024];
-            char raw[1024];
-            int dirs = 0;
-            FILE* in;
-
-            snprintf(list, sizeof(list), "%s/pack/%s/scripts.sources", dir, g_boot_world);
-            in = fopen(list, "rb");
-            while( in && fgets(raw, sizeof(raw), in) )
-            {
-                char* line = ToriRSServer_ContentCleanLine(raw);
-                size_t length = strlen(line);
-
-                if( line[0] == ';' || length == 0 || line[length - 1] != '/' ||
-                    strstr(line, " -> ") )
-                    continue;
-                if( dirs++ == 0 )
-                    continue;
-                snprintf(path, sizeof(path), "%s/%.*s", dir, (int)(length - 1), line);
-                walk_configs(path, ".constant", load_constant_config);
-            }
-            if( in )
-                fclose(in);
-        }
     }
     {
         /* Said with its time: the walk for them was most of a Windows boot

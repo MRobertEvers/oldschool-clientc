@@ -242,9 +242,10 @@ Editor_HostDocPath(
  * new quest (`<root>/quests/quest_<name>/`), a shop
  * (`<root>/shop/edited/<key>/`), the edited spawns
  * (`<root>/areas/edited/configs/`): the folder the world being edited
- * compiles and packs, and that no world reads unless it lists it
- * (pack/<world>/scripts.sources, [sources] spawns). The bare server/scripts
- * is never the answer: no world lists it.
+ * compiles and packs, and that no world reads unless its lists name the file
+ * (pack/<world>/scripts.sources, spawns.sources; a save that makes a file
+ * names it in the open revconfig's list). The bare server/scripts is never
+ * the answer: no world lists it.
  *
  *   a world (Editor_AllocActiveWorld)    its own folder, "torirs"
  *   a labelled revision (a pack          that revision's folder, the pack
@@ -275,6 +276,31 @@ Editor_HostTreeRevision(
     const char* content_dir,
     char* out,
     size_t out_size);
+
+/* ---- a world's lists ------------------------------------------------------- */
+
+/** Which of a world's lists names a file the editor makes, by its path from
+ *  the content root: "scripts.sources" (a server/scripts .rs2, .constant or
+ *  .dbtable), "spawns.sources" (a .spawn), or NULL. A local host's save adds
+ *  the file's line to the open revconfig's pack/<world>/<list> when it makes
+ *  the file and takes it out when it removes it. */
+const char*
+Editor_HostListFor(const char* rel);
+
+/** A list's text (one path per line, sorted; `//`, `;`, `#` comment lines
+ *  kept) with `add` put in its sorted place (under `add_note`, a comment line,
+ *  when given) and `remove` taken out with the `// official-hash` note above
+ *  it. Either may be NULL; `add` already listed is not added twice. 1 and a
+ *  new buffer in `out` (ToriMem_Editor) when the text changed, 0 when not. */
+int
+Editor_HostListTextEdit(
+    const char* text,
+    size_t length,
+    const char* add,
+    const char* add_note,
+    const char* remove,
+    char** out,
+    size_t* out_length);
 
 struct EditorHost
 {

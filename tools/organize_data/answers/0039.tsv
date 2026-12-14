@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	15750	vampyrium_aranei_death_helper_3op	areas/area_vampyrium	configs/vampyrium.npc	medium	stem vampyrium_
+npc	15754	vampyrium_aranei_forest_guide_east	areas/area_vampyrium	configs/vampyrium.npc	medium	stem vampyrium_
+npc	15752	vampyrium_aranei_forest_guide_west	areas/area_vampyrium	configs/vampyrium.npc	medium	stem vampyrium_
+npc	12161	vardorvis_pet_head	bosses/boss_dt2	configs/dt2.npc	medium	Vardorvis is a Desert Treasure II boss
+npc	13220	varlamore_banker_e_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13221	varlamore_banker_e_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13222	varlamore_banker_e_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13223	varlamore_banker_e_4	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13216	varlamore_banker_n_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13217	varlamore_banker_n_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13218	varlamore_banker_n_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13219	varlamore_banker_n_4	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13212	varlamore_banker_s_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13213	varlamore_banker_s_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13214	varlamore_banker_s_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker; placed 25_48
+npc	13215	varlamore_banker_s_4	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13224	varlamore_banker_w_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13225	varlamore_banker_w_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13226	varlamore_banker_w_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	13227	varlamore_banker_w_4	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_banker
+npc	14540	varlamore_bees	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	14541	varlamore_bees_low_wander	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13178	varlamore_citizen_normal_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13179	varlamore_citizen_normal_m_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13180	varlamore_citizen_normal_m_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13181	varlamore_citizen_normal_m_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13182	varlamore_citizen_normal_m_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13183	varlamore_citizen_normal_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13184	varlamore_citizen_normal_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13185	varlamore_citizen_normal_f_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13186	varlamore_citizen_normal_f_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13187	varlamore_citizen_normal_f_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13164	varlamore_citizen_poor_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13165	varlamore_citizen_poor_m_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13166	varlamore_citizen_poor_m_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13167	varlamore_citizen_poor_m_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13168	varlamore_citizen_poor_m_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13169	varlamore_citizen_poor_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13170	varlamore_citizen_poor_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13171	varlamore_citizen_poor_f_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13172	varlamore_citizen_poor_f_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13173	varlamore_citizen_poor_f_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13192	varlamore_citizen_rich_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13193	varlamore_citizen_rich_m_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13194	varlamore_citizen_rich_m_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13195	varlamore_citizen_rich_m_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13196	varlamore_citizen_rich_m_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13197	varlamore_citizen_rich_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13198	varlamore_citizen_rich_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13199	varlamore_citizen_rich_f_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13200	varlamore_citizen_rich_f_4	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13201	varlamore_citizen_rich_f_5	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; script area_varlamore
+npc	13877	varlamore_cleaner	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13878	varlamore_cleaner_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13881	varlamore_cleaner_inside	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13882	varlamore_cleaner_inside_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13879	varlamore_cleaner_outside	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13880	varlamore_cleaner_outside_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; placed 22_46
+npc	13310	varlamore_dodgy_character	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13311	varlamore_dodgy_character_met	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_
+npc	13252	varlamore_fisher_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13253	varlamore_fisher_m_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13254	varlamore_fisher_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13255	varlamore_fisher_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13007	varlamore_flies	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; placed varlamore and tlati
+npc	13008	varlamore_flies_low_wander	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; placed varlamore and tlati
+npc	13971	varlamore_salvager_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13972	varlamore_salvager_m_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13973	varlamore_salvager_m_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13975	varlamore_salvager_f_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; salvager siblings placed
+npc	13976	varlamore_salvager_f_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; salvager siblings placed
+npc	13977	varlamore_salvager_f_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; salvager siblings placed
+npc	7477	varlamore_sun_knight	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; Knight of Varlamore
+npc	8716	varlamore_sun_knight_parent	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; placed kingstown conflicts
+npc	13312	varlamore_thieving_house_owner_1	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13313	varlamore_thieving_house_owner_2	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13314	varlamore_thieving_house_owner_3	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13316	varlamore_thieving_house_urchin_b	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13317	varlamore_thieving_house_urchin_c	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13318	varlamore_thieving_house_urchin_d	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13306	varlamore_thieving_street_urchin_a	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13307	varlamore_thieving_street_urchin_b	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13308	varlamore_thieving_street_urchin_c	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13309	varlamore_thieving_street_urchin_d	skill_thieving	configs/thieving.npc	medium	stem varlamore_thieving; thieving house activity
+npc	13206	varlamore_tourist_m_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13207	varlamore_tourist_m_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; tourist family
+npc	13208	varlamore_tourist_m_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; tourist family
+npc	13209	varlamore_tourist_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13210	varlamore_tourist_f_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; tourist family
+npc	13211	varlamore_tourist_f_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; tourist family
+npc	13256	varlamore_worker_m_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; worker family
+npc	13257	varlamore_worker_m_2	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; worker family
+npc	13258	varlamore_worker_m_3	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; worker family
+npc	13259	varlamore_worker_f_1	areas/area_varlamore	configs/varlamore.npc	medium	stem varlamore_; worker family
+npc	13260	varlamore_worker_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13261	varlamore_worker_f_3	areas/area_varlamore	configs/varlamore.npc	high	stem varlamore_; placed area_varlamore
+npc	13983	varlamore_wyrm_agility_worker	skill_agility	configs/agility.npc	medium	wyrm agility course construction worker
+npc	16816	varrock_sani	areas/varrock	configs/varrock.npc	medium	stem varrock_
+npc	15394	vatrachos_dwarf	areas/area_varlamore	configs/varlamore.npc	medium	placed 29_46 beside stonecutter squares
+npc	1012	vc_gambler_rich2	stay	-	medium	generic Gamer; no placement
+npc	1014	vc_gambler_rich4	stay	-	medium	generic Gamer; placements disagree
+npc	1016	vc_gambler_woman2	stay	-	medium	generic Gamer; placements disagree
+npc	10726	veos_vis	quests/quest_xmarksthespot	configs/xmarksthespot.npc	high	Veos scripts xmarksthespot; veos_sarim owner
+npc	10727	veos_vis_amulet	quests/quest_xmarksthespot	configs/xmarksthespot.npc	high	Veos scripts xmarksthespot; veos_sarim owner
+npc	8484	veos_visible	quests/quest_xmarksthespot	configs/xmarksthespot.npc	high	used by veos_sarim in xmarksthespot
+npc	8630	veos_visible_travel	quests/quest_xmarksthespot	configs/xmarksthespot.npc	high	follows owner quest_xmarksthespot
+npc	10854	verzik_web_npc_hard	minigames/minigame_tob	configs/tob_verzik.npc	medium	stem verzik_; existing tob_verzik.npc
+npc	13974	viking_ant_hambling_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; seated Fremennik cast
+npc	8402	viking_askelladen_norockop	quests/quest_viking	configs/quest_viking.npc	high	stem viking_; LostCity quest_viking
+npc	9263	viking_brundt_child	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; LostCity quest_viking
+npc	7205	viking_dagganoth_cave_ferryman_1op	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Jarvald ferryman
+npc	5937	viking_dagganoth_cave_ferryman_island	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Jarvald ferryman
+npc	3947	viking_fish_monger	quests/quest_viking	configs/quest_viking.npc	high	stem viking_; LostCity quest_viking; script
+npc	5526	viking_frem_diary	areas/area_rellekka	configs/rellekka.npc	medium	Thorodin diary master placed rellekka
+npc	9260	viking_heckler_2_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Fremennik hecklers
+npc	9261	viking_heckler_3_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Fremennik hecklers
+npc	9262	viking_heckler_4_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Fremennik hecklers
+npc	9259	viking_heckler_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Fremennik hecklers
+npc	9264	viking_longhall_barkeep_noop	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; longhall barkeep
+npc	802	viking_olaf	quests/quest_viking	configs/quest_viking.npc	high	stem viking_; LostCity quest_viking; script
+npc	9274	viking_olaf_cutscene	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Olaf the Bard
+npc	3895	viking_peer	quests/quest_viking	configs/quest_viking.npc	high	stem viking_; LostCity quest_viking; script
+npc	9275	viking_reveller_3_cutscene	quests/quest_viking	configs/quest_viking.npc	medium	stem viking_; Fremennik reveller
+npc	3894	viking_sigmund	quests/quest_viking	configs/quest_viking.npc	high	stem viking_; LostCity quest_viking; script
+npc	9273	vikingexile_agnar_cutscene	quests/quest_fremennikexiles	configs/fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9268	vikingexile_brundt_child_collect	quests/quest_fremennikexiles	configs/fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9265	vikingexile_brundt_cutscene	quests/quest_fremennikexiles	configs/fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	13346	vm_prayer_uncerter	areas/area_varlamore	configs/varlamore.npc	medium	placed area_varlamore; Virilis
+npc	6786	vmq1_bag_guard_varrock	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	6787	vmq1_bandit_1_varrock	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	6788	vmq1_bandit_2_varrock	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	6789	vmq1_bandit_3_varrock	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	6790	vmq1_bandit_4_varrock	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	12696	vmq1_guard_10_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12695	vmq1_guard_10_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12669	vmq1_guard_1_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12670	vmq1_guard_1_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12668	vmq1_guard_1_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12672	vmq1_guard_2_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12673	vmq1_guard_2_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12671	vmq1_guard_2_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12675	vmq1_guard_3_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+loc	16521	asc_troll_mountain_climbrock_1	areas/area_trollheim	configs/trollheim.loc	medium	placed area_trollheim; climb rocks
+npc	12676	vmq1_guard_3_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12674	vmq1_guard_3_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12678	vmq1_guard_4_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12679	vmq1_guard_4_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12677	vmq1_guard_4_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12681	vmq1_guard_5_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12682	vmq1_guard_5_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12680	vmq1_guard_5_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12684	vmq1_guard_6_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12685	vmq1_guard_6_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12683	vmq1_guard_6_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+loc	1519	openthickpoordoor	doors	configs/doors.loc	medium	door family used by thickpoordoor; no area
+npc	12687	vmq1_guard_7_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12686	vmq1_guard_7_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12690	vmq1_guard_8_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12691	vmq1_guard_8_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12689	vmq1_guard_8_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12693	vmq1_guard_9_marked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12694	vmq1_guard_9_noop	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12692	vmq1_guard_9_unmarked	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; marked guard mechanic
+npc	12650	vmq1_itzla_vis	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	12646	vmq1_noah_vis	quests/quest_childrenofthesun	configs/childrenofthesun.npc	medium	stem vmq1_; first Varlamore quest
+npc	13398	vmq2_guard_inner	quests/quest_twilightspromise	configs/twilightspromise.npc	medium	stem vmq2_; second Varlamore quest
+npc	11184	tobquest_bloat	quests/quest_nightatthetheatre	configs/nightatthetheatre.npc	high	real; single script quest_nightatthetheatre
+npc	12896	vmq2_itzla_vis	quests/quest_twilightspromise	configs/twilightspromise.npc	high	stem vmq2_; scripts twilightspromise
+npc	12885	vmq2_quetzal_keeper_fortis	quests/quest_twilightspromise	configs/twilightspromise.npc	medium	stem vmq2_; scripts twilightspromise
+npc	13383	vmq2_servius_teomat_injured	quests/quest_twilightspromise	configs/twilightspromise.npc	medium	stem vmq2_; second Varlamore quest
+npc	13719	vmq3_ennius_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13716	vmq3_forebearer_fides_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13726	vmq3_forebearer_vulcan	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13727	vmq3_forebearer_vulcan_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13718	vmq3_furia_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13693	vmq3_itzla_cultist_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13692	vmq3_itzla_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13697	vmq3_kualti_battleaxe	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	10859	verzik_nylocas_ranged_hard	minigames/minigame_tob	configs/tob_verzik.npc	high	real; stem verzik_; script minigame_tob
+npc	13698	vmq3_kualti_hasta	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13699	vmq3_kualti_longsword	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13696	vmq3_kualti_warhammer	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13717	vmq3_metzli_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13703	vmq3_recruit_3_joined	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13705	vmq3_recruit_4_joined	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	14473	vmq3_temple_cultist_pedestal_vis	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13769	vmq3_tower_twilight_pickpocket_variant_3	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	13695	vmq3_zyanyi_arkan_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3_; third Varlamore quest
+npc	14336	vmq4_attala_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14339	vmq4_attala_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+varp	905	varp_myarm_quest	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	high	used by varbit_myarm varbits
+npc	14299	vmq4_captain_vibia_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14298	vmq4_captain_vibia_unarmed_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14301	vmq4_captain_vibia_visible	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14304	vmq4_captain_vibia_walk_away	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14455	vmq4_crypt_assault_ambient_defender_injured_f	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14456	vmq4_crypt_assault_ambient_defender_injured_m	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14333	vmq4_crypt_ennius_noops	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14328	vmq4_crypt_furia_captured	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14334	vmq4_ennius_civilian_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14335	vmq4_ennius_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14410	vmq4_ennius_dead_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+varp	4505	varp_settings_varp_ehc_mobile_2	player	configs/osm_hotkeys.varp	high	osm hotkey varbits; family player
+npc	14324	vmq4_furia_civilian_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14325	vmq4_furia_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14327	vmq4_furia_cs_alt	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14326	vmq4_furia_cs_knife	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14330	vmq4_furia_prisoner_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14347	vmq4_highlord_katlo_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14348	vmq4_highlord_katlo_cs_2	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14346	vmq4_highlord_katlo_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14278	vmq4_itzla_combat_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14286	vmq4_itzla_palace_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14245	vmq4_janus_basement_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14241	vmq4_janus_house_janus	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14246	vmq4_janus_house_janus_dead_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14247	vmq4_janus_house_janus_dead_vis_size1	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14242	vmq4_janus_house_janus_sack	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14244	vmq4_janus_house_unconscious_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14366	vmq4_keystone_chamber_boss_magic_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14365	vmq4_keystone_chamber_boss_ranged_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14372	vmq4_kualti_battleaxe	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14369	vmq4_kualti_flail	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14371	vmq4_kualti_hasta	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14370	vmq4_kualti_longsword	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14368	vmq4_kualti_scimitar	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14367	vmq4_kualti_warhammer	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14323	vmq4_metzli_boss_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14320	vmq4_metzli_cs_nostaff	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14321	vmq4_metzli_cs_nostaff_dead	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14322	vmq4_metzli_nostaff_dead	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14316	vmq4_moki_metzli_fight_defeated_noops	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14317	vmq4_moki_metzli_fight_defeated_noops_alt	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14315	vmq4_moki_metzli_fight_started_noops	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14289	vmq4_queen_crypt	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14292	vmq4_queen_crypt_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14290	vmq4_queen_crypt_done	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14287	vmq4_queen_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14288	vmq4_queen_cs_2	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14373	vmq4_queen_cutscene	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14296	vmq4_queen_palace_throne_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14294	vmq4_queen_palace_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14297	vmq4_queen_walk_away	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14307	vmq4_servius_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14374	vmq4_servius_cutscene	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14267	vmq4_temple_guard_boss_fight_dummy	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14266	vmq4_temple_guard_boss_patrol	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14269	vmq4_temple_guard_prisoner_cutscene	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14265	vmq4_temple_guard_stairs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14343	vmq4_teumo_cs	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14344	vmq4_teumo_cs_2	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14342	vmq4_teumo_wife_vis	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14305	vmq4_vibia_crypt	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14306	vmq4_vibia_crypt_done	quests/quest_finaldawn	configs/finaldawn.npc	medium	stem vmq4_; fourth Varlamore quest
+npc	14183	voice_of_yama_1op	minigames/minigame_chasm_of_fire	configs/yama.npc	medium	Voice of Yama; existing yama.npc
+npc	14184	voice_of_yama_2op	minigames/minigame_chasm_of_fire	configs/yama.npc	medium	Voice of Yama; existing yama.npc

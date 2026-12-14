@@ -1,0 +1,252 @@
+type	id	name	old_home_folder	new_home_folder	new_home_file	why
+loc	15045	piratetreasure_bar	quests/quest_piratetreasure	quests/quest_piratestreasure	configs/piratestreasure.loc	P1 twin folder: dbrow quest_piratestreasure (redbeard_frank) names the quest; proposal 0047 spelling quest_piratetreasure
+loc	15046	piratetreasure_warehouse_shelves	quests/quest_piratetreasure	quests/quest_piratestreasure	configs/piratestreasure.loc	P1 twin folder: dbrow quest_piratestreasure (redbeard_frank) names the quest; proposal 0047 spelling quest_piratetreasure
+loc	15047	piratetreasure_warehouse_shelves2	quests/quest_piratetreasure	quests/quest_piratestreasure	configs/piratestreasure.loc	P1 twin folder: dbrow quest_piratestreasure (redbeard_frank) names the quest; proposal 0047 spelling quest_piratetreasure
+loc	15048	piratetreasure_warehouse_shelves3	quests/quest_piratetreasure	quests/quest_piratestreasure	configs/piratestreasure.loc	P1 twin folder: dbrow quest_piratestreasure (redbeard_frank) names the quest; proposal 0047 spelling quest_piratetreasure
+loc	15049	piratetreasure_warehouse_shelves4	quests/quest_piratetreasure	quests/quest_piratestreasure	configs/piratestreasure.loc	P1 twin folder: dbrow quest_piratestreasure (redbeard_frank) names the quest; proposal 0047 spelling quest_piratetreasure
+obj	20919	raids_vial_elder_3	skill_herblore	minigames/minigame_cox	configs/cox.obj	P1/P11 R23 raids_vial_* family one home (6 of 8 already in CoX)
+loc	24322	canafis_inn_barstool	areas/area_canifis	general	configs/canafis.loc	P10 shared scenery (canafis: 3 areas, area_canifis 8 of 16 known)
+loc	24323	canafis_inn_barstool_tall	areas/area_canifis	general	configs/canafis.loc	P10 shared scenery (canafis: 3 areas, area_canifis 8 of 16 known)
+loc	22796	dorgesh_mushroom1	areas/dorgeshkaan	general	configs/dorgesh.loc	P10 shared scenery (dorgesh_: 3 areas, area_dorgeshkaan 51 of 219 known)
+loc	22797	dorgesh_mushroom2	areas/dorgeshkaan	general	configs/dorgesh.loc	P10 shared scenery (dorgesh_: 3 areas, area_dorgeshkaan 51 of 219 known)
+loc	22802	dorgesh_mushroom_floor4	areas/dorgeshkaan	general	configs/dorgesh.loc	P10 shared scenery (dorgesh_: 3 areas, area_dorgeshkaan 51 of 219 known)
+loc	22803	dorgesh_mushroom_floor5	areas/dorgeshkaan	general	configs/dorgesh.loc	P10 shared scenery (dorgesh_: 3 areas, area_dorgeshkaan 51 of 219 known)
+loc	2134	fai_varrock_staff_rack	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2304	fai_varrock_market_02	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2305	fai_varrock_market_03	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2306	fai_varrock_market_04	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2493	fai_varrock_mirror	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2569	fai_varrock_windmill_millsail	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2574	fai_varrock_windmill_base_flour	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	2784	fai_varrock_cabinet_swords	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	3024	fai_varrock_stepladders	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	3633	fai_varrock_cart	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	3644	fai_varrock_foodtrough	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7135	fai_varrock_red_mushrooms	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7137	fai_varrock_cannon	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7419	fai_varrock_posh_cabinet	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7420	fai_varrock_posh_cabinet2	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7424	fai_varrock_posh_dresser	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7425	fai_varrock_posh_mirror	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7427	fai_varrock_posh_bathscreen1	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7434	fai_varrock_posh_grandfather_clock	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7445	fai_varrock_grand_pianob	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	7483	fai_varrock_shanty_cookingpot	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	41605	fai_varrock_boxes_noop	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	42428	fai_varrock_posh_grandfather_clock_notick	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	49471	fai_varrock_apothecary_cabinet_alt	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	49472	fai_varrock_apothecary_cabinet_two_alt	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	57646	fai_varrock_staff_rack_alt01	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	57649	fai_varrock_staff_rack_02_alt01	areas/varrock	general	configs/fai_varrock.loc	P10 shared scenery (fai_varrock: 15 areas, area_varrock 221 of 1109 known)
+loc	27543	hos_pots	areas/area_hosidius	general	configs/hos.loc	P10 shared scenery (hos_: 3 areas, area_hosidius 2 of 4 known)
+loc	27709	piscarilius_pots_01	areas/area_piscarilius	general	configs/piscarilius.loc	P10 shared scenery (piscarilius: 3 areas, area_piscarilius 2 of 7 known)
+loc	34788	runetemple_standingstone_old	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34789	runetemple_standingstone_glow	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34790	runetemple_standingstone_glow_air	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34791	runetemple_standingstone_glow_water	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34792	runetemple_standingstone_glow_fire	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34793	runetemple_standingstone_glow_body	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34794	runetemple_standingstone_glow_law	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34795	runetemple_pillar_old1	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34796	runetemple_pillar_old2	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34798	runetemple_pillar_old4	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34800	runetemple_pillar_old1_grass	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34801	runetemple_pillar_old2_grass	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34802	runetemple_pillar_old4_grass	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34803	runetemple_rubble1	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34804	runetemple_rubble2	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	34805	runetemple_rubble3	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43512	runetemple_pillar02_blood01	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43513	runetemple_pillar02_blood02	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43515	runetemple_pillar02_blood04	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43517	runetemple_rubble02_blood01	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43518	runetemple_rubble02_blood02	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	43519	runetemple_rubble02_blood03	skill_runecraft	general	configs/runetemple.loc	P10 shared scenery (runetemple ruins: 22 locs, 11 areas, top area_yanille 14 of 66 known)
+loc	9522	sarim_anchor	areas/port_sarim	general	configs/sarim.loc	P10 shared scenery (sarim: 7 areas, area_port_sarim 18 of 42 known)
+loc	9525	sarim_cart	areas/port_sarim	general	configs/sarim.loc	P10 shared scenery (sarim: 7 areas, area_port_sarim 18 of 42 known)
+loc	9532	sarim_picnicbench	areas/port_sarim	general	configs/sarim.loc	P10 shared scenery (sarim: 7 areas, area_port_sarim 18 of 42 known)
+loc	9536	sarim_boxes	areas/port_sarim	general	configs/sarim.loc	P10 shared scenery (sarim: 7 areas, area_port_sarim 18 of 42 known)
+loc	29719	shayzien_massive_ballista	areas/area_shayzien	general	configs/shayzien.loc	P10 shared scenery (shayzien: 3 areas, area_shayzien 7 of 14 known)
+loc	19171	biohazardlooserailing	areas/area_seers	areas/area_combat_training	configs/combat_training.loc	P11 placement_high area_combat_training and sibling biohazarddummy script folder beat a display-name-only LostCity match
+loc	52601	fortis_door_l_reverse_open	doors	areas/area_varlamore	configs/varlamore.loc	P4 follows round-1 R26: fortis_ stem 15/18 in area_varlamore; twin only left it in doors
+loc	27062	max_rockslide	stay	minigames/minigame_warriorsguild	configs/warriorsguild.loc	P8 area fallback: placed 44_55 minigame_warriorsguild (medium)
+loc	5494	favour_standing_torch	stay	areas/area_misthalin_underground	configs/misthalin_underground.loc	P8 area fallback: placed 49_150:9 area_misthalin_underground (medium)
+loc	22541	goblin_cavewall_stalagmite	stay	areas/area_lostcity	configs/lostcity.loc	P8 area fallback: placed 50_149:5 area_lostcity (medium)
+loc	1149	tk1_fairyhouse	stay	areas/area_gnome	configs/gnome_restaurant.loc	P8 area fallback: tk1_/tk_ siblings placed in area_gnome
+loc	33584	arcquest_hunting_tree_stump_noop	stay	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	P8 data: 24 arcquest_ siblings script folder quest_ascentofarceuus
+loc	50088	dov_hunting_treestump_op	stay	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	P8 data: 28 dov_ siblings script folder quest_defenderofvarrock; 59 dov npcs there
+loc	50089	dov_hunting_treestump_noop	stay	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	P8 data: 28 dov_ siblings script folder quest_defenderofvarrock; 59 dov npcs there
+loc	25393	observatory_telescope	stay	quests/quest_itgronigen	configs/itgronigen.loc	P8 data: 31 qip_obs siblings script folder quest_itgronigen; dbrow quest_observatory
+loc	25438	qip_obs_tele_gear_upper	stay	quests/quest_itgronigen	configs/itgronigen.loc	P8 data: 31 qip_obs siblings script folder quest_itgronigen; dbrow quest_observatory
+loc	25439	qip_obs_tele_gear_upper2	stay	quests/quest_itgronigen	configs/itgronigen.loc	P8 data: 31 qip_obs siblings script folder quest_itgronigen; dbrow quest_observatory
+loc	23066	surok_tunnel_small_table	stay	quests/quest_whatliesbelow	configs/whatliesbelow.loc	P8 data: 32 surok_ siblings script folder quest_whatliesbelow
+loc	41759	magictraining_telescope_mahogany_active	stay	minigames/minigame_mta	configs/mta.loc	P8 data: 4 magictraining npcs in minigame_mta; sibling telescope placed there
+loc	41451	bim_rubble_1	stay	quests/quest_belowicemountain	configs/belowicemountain.loc	P8 data: 58 bim_ siblings script folder quest_belowicemountain
+loc	41453	bim_rubble_2	stay	quests/quest_belowicemountain	configs/belowicemountain.loc	P8 data: 58 bim_ siblings script folder quest_belowicemountain
+loc	41457	bim_supply_cart	stay	quests/quest_belowicemountain	configs/belowicemountain.loc	P8 data: 58 bim_ siblings script folder quest_belowicemountain
+loc	53289	luc2_church_roof	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53612	luc2_gt_giant_skull_bottom_fire_noop	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53613	luc2_gt_giant_skull_bottom_earth_noop	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53614	luc2_gt_giant_skull_bottom_air_noop	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53639	luc2_herb_statue_rubble	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53821	luc2_stone_of_jas_noname_noop_energy	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53822	luc2_stone_of_jas_noname_noop	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	53942	luc2_mov_resource_room_tunnel	stay	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	P8 data: 73 luc2_ siblings carry script folder quest_whileguthixsleeps
+loc	20955	ntk_obelisk	stay	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	P8 data: 75 ntk_ siblings script folder minigame_pyramidplunder
+loc	21127	peng_jump_stone_clickzone_01_5	stay	skill_agility	configs/agility.loc	P8 data: 8 peng_jump_stone siblings script folder skill_agility (P11)
+loc	16499	barrack_obstical_net	stay	macro_drill_demon	configs/macro_drill_demon.loc	P8 data: barrack_ siblings script folder macro_drill_demon
+loc	589	crystalball_table	stay	skill_construction	configs/construction.loc	P8 data: dbrow crystalball_hotspot script folder skill_construction
+loc	60767	cowboss_scoreboard	stay	quests/quest_idesofmilk	configs/idesofmilk.loc	P8 data: dbrow quest_idesofmilk names cowboss_farmer; cowboss npcs in that quest
+loc	60768	cowboss_scoreboard_uber	stay	quests/quest_idesofmilk	configs/idesofmilk.loc	P8 data: dbrow quest_idesofmilk names cowboss_farmer; cowboss npcs in that quest
+loc	60015	crown_jewel_cave_entrance	stay	sailing	configs/sailing_boats.loc	P8 data: dbrow sailing_dock_the_crown_jewel script folder sailing; crown jewel is a sailing dock
+loc	60016	crown_jewel_cave_entrance_closed	stay	sailing	configs/sailing_boats.loc	P8 data: dbrow sailing_dock_the_crown_jewel script folder sailing; crown jewel is a sailing dock
+loc	49924	scar_ventriculus_stepping_stone_with_op	stay	quests/quest_deserttreasureii	configs/deserttreasureii.loc	P8 data: dt2_scar_maze_closed used_by scar_ventriculus; same squares 31_100
+loc	11313	toms_fever_cannon_broken	stay	quests/quest_cabinfever	configs/cabinfever.loc	P8 data: fever_* cannon/ship siblings and dbrow quest_cabinfever (fever_teach); toms_fever_ is the same ship
+loc	11314	toms_fever_cannon_missing_barrel	stay	quests/quest_cabinfever	configs/cabinfever.loc	P8 data: fever_* cannon/ship siblings and dbrow quest_cabinfever (fever_teach); toms_fever_ is the same ship
+loc	8840	mourning_stocks	stay	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	P8 data: mourning_ siblings: 87 script refs part II vs 49 part I (majority only)
+loc	12240	chickenquest_bones_small_01	stay	quests/quest_recipefordisaster	configs/recipefordisaster.loc	P8 data: npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD
+loc	12241	chickenquest_bones_small_02	stay	quests/quest_recipefordisaster	configs/recipefordisaster.loc	P8 data: npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD
+loc	12242	chickenquest_bones_small_03	stay	quests/quest_recipefordisaster	configs/recipefordisaster.loc	P8 data: npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD
+loc	12253	chickenquest_chamber_entrance	stay	quests/quest_recipefordisaster	configs/recipefordisaster.loc	P8 data: npc chickenquest_evil_chicken and obj brulee_mixture_supreme script folder RFD
+loc	45249	pottery_tomb01_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45250	pottery_tomb01_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45251	pottery_tomb02_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45252	pottery_tomb02_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45253	pottery_tomb03_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45254	pottery_tomb03_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45255	pottery_tomb04_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45256	pottery_tomb04_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45257	pottery_tomb05_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45258	pottery_tomb05_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45259	pottery_tomb06_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45260	pottery_tomb06_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45261	pottery_tomb07_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45262	pottery_tomb07_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45263	pottery_tomb08_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45264	pottery_tomb08_sunken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45265	pottery_tomb08_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	45266	pottery_tomb08_broken02	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46104	pottery_lobby01_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46105	pottery_lobby01_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46106	pottery_lobby02_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46107	pottery_lobby02_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46108	pottery_lobby03_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46109	pottery_lobby03_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46110	pottery_lobby04_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46111	pottery_lobby04_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46112	pottery_lobby05_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46113	pottery_lobby05_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46114	pottery_lobby06_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46115	pottery_lobby06_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46116	pottery_lobby07_broken01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46117	pottery_lobby07_default01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46118	pottery_lobby01_cluster01	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	46119	pottery_lobby01_cluster02	stay	minigames/minigame_toa	configs/toa.loc	P8 data: seq pottery_tomb_bobbing01 is used_by loc toa_zebak_pottery08_sunken01
+loc	1407	whippingplant	stay	areas/draynor	configs/draynor_manor.loc	P8 data: seq/spotanim whippingplant_attack script folder areas/draynor
+loc	50584	mah3_blockedtunnel	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50585	mah3_tunnel_exit	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50586	mah3_tunnel_rubble_unbreakable	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50587	mah3_tunnel_rubble_mine_1	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50588	mah3_rubble_1_north	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50589	mah3_rubble_1_south	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50590	mah3_rubble_1_west	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50591	mah3_rubble_1_east	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50592	mah3_rubble_1_north_east	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50593	mah3_rubble_1_north_south	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50594	mah3_rubble_1_north_west	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50595	mah3_rubble_1_east_south	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50596	mah3_rubble_1_east_west	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50597	mah3_rubble_1_south_west	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50598	mah3_tunnel_rubble_mine_2	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50599	mah3_rubble_2_north	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50600	mah3_rubble_2_east	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50601	mah3_rubble_2_south	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50602	mah3_rubble_2_west	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50603	mah3_tunnel_rubble_mine_3	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50604	mah3_tunnel_rubble_mine_collapse	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	50605	mah3_falling_impassable_rubble	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	55779	mah3_unblockedtunnel	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	55780	mah3_falling_impassable_rubble_fallen	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	55781	mah3_tunnel_rubble_1	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	55782	mah3_tunnel_rubble_2	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	55783	mah3_tunnel_rubble_3	stay	quests/quest_curseofarrav	configs/curseofarrav.loc	P8 data: seqs coa_* used_by mah3_* locs; mah3_fort_tapestry1 script folder quest_curseofarrav
+loc	2703	anatracks2	stay	quests/quest_desertrescue	configs/desertrescue.loc	P8 data: sibling anatracks1 script folder quest_desertrescue
+loc	1811	sliced_web	stay	general_use	configs/hopper.loc	P8 data: sibling bigweb scripts general_use; web scenery shared
+loc	11401	bigweb_slashed_shape1	stay	general_use	configs/hopper.loc	P8 data: sibling bigweb scripts general_use; web scenery shared
+loc	37409	island_of_stone_cave_closed	stay	quests/quest_fremennikexiles	configs/fremennikexiles.loc	P8 data: sibling island_of_stone_cave script folder quest_fremennikexiles
+loc	37410	island_of_stone_cave_open	stay	quests/quest_fremennikexiles	configs/fremennikexiles.loc	P8 data: sibling island_of_stone_cave script folder quest_fremennikexiles
+loc	42857	nex_scoreboard_noop	stay	areas/area_godwars	configs/godwars.loc	P8 data: sibling nex_scoreboard script folder and placement area_godwars
+loc	11423	plague_grill_vis	stay	quests/quest_elena	configs/elena.loc	P8 data: sibling plague_grill script folder quest_elena
+loc	20854	ga_cave_out_instance	stay	quests/quest_gettingahead	configs/gettingahead.loc	P8 data: siblings ga_cave, ga_cave_out script folder quest_gettingahead
+loc	56419	soc_log_noop	stay	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	P8 data: siblings soc_log, soc_log_op script folder quest_shadowsofcustodia
+obj	22779	23_teleport_battlefront	stay	general	configs/23.obj	P8 general fallback: no reference or area evidence for 23; shared scenery/item
+obj	22039	ablenkian_escape	stay	general	configs/ablenkian_escape.obj	P8 general fallback: no reference or area evidence for ablenkian_escape; shared scenery/item
+loc	58204	pirate_leaning_anchor	stay	general	configs/anchor.loc	P8 general fallback: no reference or area evidence for anchor; shared scenery/item
+loc	630	bakerymarket	stay	general	configs/bakerymarket.loc	P8 general fallback: no reference or area evidence for bakerymarket; shared scenery/item
+loc	47450	bh_crane	stay	general	configs/bh_harbour.loc	P8 general fallback: no reference or area evidence for bh_harbour; shared scenery/item
+loc	47451	bh_portcullis	stay	general	configs/bh_harbour.loc	P8 general fallback: no reference or area evidence for bh_harbour; shared scenery/item
+loc	12579	cave_bolder1	stay	general	configs/boulder.loc	P8 general fallback: no reference or area evidence for boulder; shared scenery/item
+loc	2343	lightbrick_1x1	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2344	lightbrick_1x3	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2345	lightbrick_2x1	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2346	lightbrick_2x2	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2347	darkbrick_1x1	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2348	darkbrick_1x3	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	2349	darkbrick_2x2	stay	general	configs/brick.loc	P8 general fallback: no reference or area evidence for brick; shared scenery/item
+loc	60011	brittle_isle_cave	stay	general	configs/brittle_isle_cave.loc	P8 general fallback: no reference or area evidence for brittle_isle_cave; shared scenery/item
+loc	1613	broken_timber1	stay	general	configs/broken_timber.loc	P8 general fallback: no reference or area evidence for broken_timber; shared scenery/item
+loc	1614	broken_timber2	stay	general	configs/broken_timber.loc	P8 general fallback: no reference or area evidence for broken_timber; shared scenery/item
+loc	711	crystal_cluster_1	stay	general	configs/crystal_cluster.loc	P8 general fallback: no reference or area evidence for crystal_cluster; shared scenery/item
+loc	712	crystal_cluster_2	stay	general	configs/crystal_cluster.loc	P8 general fallback: no reference or area evidence for crystal_cluster; shared scenery/item
+loc	713	crystal_cluster_3	stay	general	configs/crystal_cluster.loc	P8 general fallback: no reference or area evidence for crystal_cluster; shared scenery/item
+loc	8844	crystal_wall_maindoor	stay	general	configs/crystal_wall.loc	P8 general fallback: no reference or area evidence for crystal_wall; shared scenery/item
+loc	8845	crystal_wall_maindoorl	stay	general	configs/crystal_wall.loc	P8 general fallback: no reference or area evidence for crystal_wall; shared scenery/item
+loc	3196	damagedarmour1_dusty	stay	general	configs/damagedarmour.loc	P8 general fallback: no reference or area evidence for damagedarmour; shared scenery/item
+loc	1725	dungeondoor	stay	general	configs/dungeondoor.loc	P8 general fallback: no reference or area evidence for dungeondoor; shared scenery/item
+loc	221	longsternl+bust	stay	general	configs/figurehead.loc	P8 general fallback: no reference or area evidence for figurehead; shared scenery/item
+loc	222	longsternr+bust	stay	general	configs/figurehead.loc	P8 general fallback: no reference or area evidence for figurehead; shared scenery/item
+loc	254	stern+bust	stay	general	configs/figurehead.loc	P8 general fallback: no reference or area evidence for figurehead; shared scenery/item
+loc	6915	goblin_cavewall_anotherhole2	stay	general	configs/goblin_cavewall.loc	P8 general fallback: no reference or area evidence for goblin_cavewall; shared scenery/item
+loc	402	tombgravestone	stay	general	configs/gravestone.loc	P8 general fallback: no reference or area evidence for gravestone; shared scenery/item
+loc	403	biggravestone	stay	general	configs/gravestone.loc	P8 general fallback: no reference or area evidence for gravestone; shared scenery/item
+loc	44551	greybox_rubble_default01	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	44552	greybox_rubble_dark01	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	47385	greybox_storage_rack01	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	47386	greybox_storage_rack02	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	47388	greybox_storage_cabinet01	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	47389	greybox_storage_cabinet02	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	47393	greybox_utility_sink01	stay	general	configs/greybox.loc	P8 general fallback: no reference or area evidence for greybox; shared scenery/item
+loc	710	hole_in_wall	stay	general	configs/hole_in_wall.loc	P8 general fallback: no reference or area evidence for hole_in_wall; shared scenery/item
+loc	2518	loosepanel	stay	general	configs/loosepanel.loc	P8 general fallback: no reference or area evidence for loosepanel; shared scenery/item
+loc	162	madmachine1	stay	general	configs/madmachine.loc	P8 general fallback: no reference or area evidence for madmachine; shared scenery/item
+loc	163	madmachine2	stay	general	configs/madmachine.loc	P8 general fallback: no reference or area evidence for madmachine; shared scenery/item
+loc	164	madmachine3	stay	general	configs/madmachine.loc	P8 general fallback: no reference or area evidence for madmachine; shared scenery/item
+loc	27063	max_rockslide1	stay	general	configs/max_log.loc	P8 general fallback: no reference or area evidence for max_log; shared scenery/item
+loc	27065	max_lograft	stay	general	configs/max_log.loc	P8 general fallback: no reference or area evidence for max_log; shared scenery/item
+loc	1320	mossbranch1	stay	general	configs/mossbranch.loc	P8 general fallback: no reference or area evidence for mossbranch; shared scenery/item
+loc	1321	mossbranch2	stay	general	configs/mossbranch.loc	P8 general fallback: no reference or area evidence for mossbranch; shared scenery/item
+loc	310	mudpatch	stay	general	configs/mudpatch.loc	P8 general fallback: no reference or area evidence for mudpatch; shared scenery/item
+loc	10795	overhang3rock	stay	general	configs/overhang3rock.loc	P8 general fallback: no reference or area evidence for overhang3rock; shared scenery/item
+loc	29726	kourend_portcullis	stay	general	configs/portcullis.loc	P8 general fallback: no reference or area evidence for portcullis; shared scenery/item
+loc	58283	rocko_prison_file_cabinet01	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58284	rocko_prison_file_cabinet_closed01	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58285	rocko_prison_rubble01	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58286	rocko_prison_rubble02	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58287	rocko_prison_spoil_heap01	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58302	rocko_anchor_bottom	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58303	rocko_anchor_middle	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	58304	rocko_anchor_middle2	stay	general	configs/rocko.loc	P8 general fallback: no reference or area evidence for rocko; shared scenery/item
+loc	955	spookypicture	stay	general	configs/spookypicture.loc	P8 general fallback: no reference or area evidence for spookypicture; shared scenery/item
+loc	47319	spotlight_museum01_orange01	stay	general	configs/spotlight.loc	P8 general fallback: no reference or area evidence for spotlight; shared scenery/item
+loc	6404	4d_standing_torch	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6406	4d_standing_torch1_unlit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6408	4d_standing_torch2_unlit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6410	4d_standing_torch3_unlit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6412	4d_standing_torch4_unlit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6413	4d_standing_torch1_lit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6414	4d_standing_torch2_lit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6415	4d_standing_torch3_lit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	6416	4d_standing_torch4_lit	stay	general	configs/standing_torch.loc	P8 general fallback: no reference or area evidence for standing_torch; shared scenery/item
+loc	585	statue_saradomin	stay	general	configs/statue_saradomin.loc	P8 general fallback: no reference or area evidence for statue_saradomin; shared scenery/item
+loc	586	statue_saradomin2	stay	general	configs/statue_saradomin.loc	P8 general fallback: no reference or area evidence for statue_saradomin; shared scenery/item
+loc	62053	wallkit_jovkai01_door02	stay	general	configs/wallkit_jovkai.loc	P8 general fallback: no reference or area evidence for wallkit_jovkai; shared scenery/item

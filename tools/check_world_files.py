@@ -11,18 +11,34 @@ build reads the OLD bytes and the edit silently does not appear: every build
 that does not regenerate the pack first (`torirspack build` by hand, the
 committed-pack server caches) would ship it.
 
+And a world's lists name every file it builds (the owner's ruling "Revconfigs
+spell out EVERY FILE ALWAYS"; tools/revconfig_lists.py): pack/<world>/
+scripts.sources and spawns.sources hold one path per line, sorted, each once,
+each a file that exists, no folder line and no `<official> -> <copy>` line, and
+a file under the world's own server/scripts/<world>/ that no list names is
+reported "in no revconfig" (unless the list says `// unlisted: <path> <why>`).
+
 Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
 
     python3 tools/check_world_files.py --content OSRS-Content/osrs-content [world ...]
 
 Exit 1, naming each stale line, when any is found; with no worlds named,
-every world under pack/ that has a folder of its own (configs/<w>/.revision).
+every world under pack/ that has a folder of its own (configs/<w>/.revision)
+for the asset lines, and every world under pack/ with a pack revconfig for the
+lists.
 """
 
 import argparse
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import revconfig_lists  # noqa: E402
+
+# The lists the readers take today (configs.sources joins them with the
+# record readers).
+LISTS = ["scripts.sources", "spawns.sources"]
 
 # Index -> the kind folder a world's own files of it live in
 # (tools/pack_revconfig_init.py WORLD_KIND_DIRS, the generator's rule).
@@ -84,10 +100,15 @@ def main(argv):
     problems = []
     for w in worlds:
         problems += check_world(args.content, w)
-    for p in problems:
+    listed = args.worlds or sorted(
+        w for w in os.listdir(os.path.join(args.content, "pack"))
+        if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w)))
+    list_problems = revconfig_lists.check(args.content, listed, LISTS)
+    for p in problems + list_problems:
         print("check_world_files: " + p)
-    print("check_world_files: %d world(s), %d stale line(s)" % (len(worlds), len(problems)))
-    return 1 if problems else 0
+    print("check_world_files: %d world(s), %d stale line(s); %d world(s)' lists, %d problem(s)"
+          % (len(worlds), len(problems), len(listed), len(list_problems)))
+    return 1 if problems or list_problems else 0
 
 
 if __name__ == "__main__":

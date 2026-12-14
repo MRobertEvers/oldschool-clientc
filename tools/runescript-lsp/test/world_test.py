@@ -275,7 +275,8 @@ def main():
 
 
 def edit_case(binary, content_root):
-    """An arrow added to scripts.sources moves the answer, with no restart."""
+    """The copy named in scripts.sources in place of the official file moves
+    the answer, with no restart."""
     print("\nediting scripts.sources (scratch tree)")
     scratch = tempfile.mkdtemp(prefix="rslsp_world_")
     try:
@@ -314,8 +315,8 @@ def edit_case(binary, content_root):
         sources = session.path("pack/torirs/scripts.sources")
         with open(sources, encoding="utf-8") as handle:
             original = handle.read()
-        with open(sources, "a", encoding="utf-8") as handle:
-            handle.write(f"{TANNER} -> {TANNER_TORIRS}\n")
+        with open(sources, "w", encoding="utf-8") as handle:
+            handle.write(original.replace(f"{TANNER}\n", f"{TANNER_TORIRS}\n"))
         started = time.time()
         session.server.notify("workspace/didChangeWatchedFiles", {
             "changes": [{"uri": file_uri(sources), "type": 2}],
@@ -323,15 +324,14 @@ def edit_case(binary, content_root):
         files = rs2_files(session.definition(uri, "[opnpc1,tanner]", offset=9))
         seconds = time.time() - started
         check(files == [os.path.normcase(os.path.normpath(copy))],
-              f"after an arrow line and didChangeWatchedFiles: the copy (re-index {seconds:.2f} s)",
+              f"after the copy's line and didChangeWatchedFiles: the copy (re-index {seconds:.2f} s)",
               str(files))
         diagnostics = session.diagnostics(uri) or []
         check(len(diagnostics) == 1 and TANNER_TORIRS in diagnostics[0]["message"],
               "the open official file now names the copy", json.dumps(diagnostics)[:300])
 
         # A client that watches nothing: the stamp check notices on its own.
-        # The copy goes too: under server/scripts/torirs/ the folder line
-        # would compile it beside the official file, as sscompile would.
+        # The official file's line back, the copy gone.
         with open(sources, "w", encoding="utf-8") as handle:
             handle.write(original)
         os.remove(copy)

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	51541	shelf_imcando01_tavern01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	9710	newbie_door3	tutorial	configs/tutorial.loc	high	stem newbie_door; placed Tutorial Island
+loc	51542	shelf_imcando01_tavern02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	2486	shipspray1	minigames/game_trawler	configs/trawler.loc	medium	trawler spray; LostCity trawler loc
+loc	2487	shipspray2	minigames/game_trawler	configs/trawler.loc	medium	trawler spray; LostCity trawler loc
+loc	34943	sink2_noop	general_use	configs/water_sources.loc	medium	sink; LostCity water sources
+loc	27257	slayer_cave_exit_right	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	27258	slayer_cave_exit_left	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	26712	slayer_cave_passage_dark	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	26717	slayer_cave_sack_1	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	26720	slayer_cave_steppable_roots_1	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	26721	slayer_cave_steppable_roots_2	skill_slayer	configs/slayer.loc	medium	stem slayer_cave_; slayer dungeon scenery
+loc	30195	slayer_tower_basement_rack	areas/area_slayer_tower	configs/slayer_tower.loc	medium	stem slayer_tower; placed Slayer Tower
+loc	23499	slice_level_exit_02	quests/quest_anothersliceofham	configs/slice_tunnel.loc	medium	stem slice_level; tunnel family
+loc	23500	slice_level_exit_blank_02	quests/quest_anothersliceofham	configs/slice_tunnel.loc	medium	stem slice_level; tunnel family
+loc	1811	sliced_web	stay	-	low	sliced web, no placement or refs
+loc	32619	slp_church_belltower	areas/area_slepe	configs/slepe.loc	high	stem slp_; placed Slepe squares
+loc	32635	slp_churchorgan	areas/area_slepe	configs/slepe.loc	high	stem slp_; placed Slepe squares
+loc	32629	slp_large_grave	areas/area_slepe	configs/slepe.loc	high	stem slp_; placed Slepe squares
+loc	32739	slp_stove	areas/area_slepe	configs/slepe.loc	high	stem slp_; placed Slepe squares
+loc	32634	slp_tablet	areas/area_slepe	configs/slepe.loc	medium	stem slp_; placed underground
+loc	18243	slug2_anchor	quests/quest_theslugmenace	configs/theslugmenace.loc	high	stem slug2_; placed Witchaven
+loc	18172	slug2_hammock_swinging	quests/quest_theslugmenace	configs/theslugmenace.loc	high	stem slug2_; placed Witchaven
+loc	1173	smallfern	general	configs/fern.loc	medium	fern placed in many areas
+loc	400	smallgrave	areas/area_mortmyre	configs/mortmyre.loc	medium	gravestone placed Mort Myre
+loc	1089	smashedchair	general	configs/smashedchair.loc	medium	smashed chair in many areas
+loc	56419	soc_log_noop	stay	-	low	soc_ stem unresolved; plank
+loc	35885	sote_cannon	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35886	sote_cannon_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35890	sote_catapult_burning	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35891	sote_catapult_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35796	sote_chemical_cabinet	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35877	sote_elf_village_range	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35802	sote_fishing_net_full	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	2119	slayer_stairs_lv2	areas/area_slayer_tower	configs/slayer_tower.loc	high	stem slayer_stairs; placed Slayer Tower
+loc	35803	sote_fishing_net_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35915	sote_grave_novis	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35862	sote_hunting_mushrooms1_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35861	sote_hunting_mushrooms1_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35872	sote_lletya_sack_full	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35846	sote_orb_cave_entry	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35847	sote_orb_cave_entry_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35845	sote_orb_cave_exit	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35843	sote_stepping_stone_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35844	sote_stepping_stone_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35896	sote_temple_hole	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35898	sote_temple_hole_in_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35899	sote_temple_hole_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35437	sote_warped_library_ladder_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35438	sote_warped_library_ladder_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35840	sote_well_cave_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	35841	sote_well_cave_exit	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; used by sote locs
+loc	61994	sotfa_cave_entrance_escape	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61993	sotfa_cave_entrance_noop	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61992	sotfa_cave_entrance_op	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61949	sotfa_forest_ropeswing_tree	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61951	sotfa_forest_ropeswing_tree_body	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61950	sotfa_forest_ropeswing_tree_norope	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	61971	sotfa_nylocas_cave_entry	quests/quest_sinsofthefather	configs/sinsofthefather.loc	high	stem sotfa_; placed Sins of Father squares
+loc	46577	sotn_hunting_boulder1_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46576	sotn_hunting_boulder1_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46579	sotn_hunting_boulder2_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46578	sotn_hunting_boulder2_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46583	sotn_hunting_treestump_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46582	sotn_hunting_treestump_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	46599	sotn_muspah_escape	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	high	stem sotn_; used by sotn locs
+loc	40448	soul_wars_scoreboard	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; placed Isle of Souls
+obj	24629	2dosedivinebattlemage	skill_herblore	configs/herblore.obj	medium	divine potion; herblore product
+loc	14003	soulbane_warning_sign_none	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soulbane_; used by soulbane multi
+loc	23549	spikes_few	general	configs/spikes.loc	medium	spikes in many areas
+loc	23550	spikes_many	general	configs/spikes.loc	medium	spikes in many areas
+loc	53225	spikes_many_noblockrange	general	configs/spikes.loc	medium	spikes in many areas
+loc	56964	spinningwheel_2	skill_crafting	configs/crafting.loc	high	spinning wheel; LostCity crafting spinning
+loc	55330	spinningwheel_quetzacali	skill_crafting	configs/crafting.loc	high	spinning wheel; LostCity crafting spinning
+loc	387	spookybookshelves	areas/area_ardougne_west	configs/ardougne_west.loc	medium	bookshelves placed Ardougne West high
+loc	955	spookypicture	stay	-	low	spooky picture, unknown square
+loc	47319	spotlight_museum01_orange01	stay	-	low	museum spotlight, unknown dungeon square
+loc	12575	stagamite_large	general	configs/stalagmite.loc	medium	stalagmite placed in many areas
+loc	12576	stagamite_small	general	configs/stalagmite.loc	medium	stalagmite placed in many areas
+loc	12568	stagamite_small_grey	general	configs/stalagmite.loc	medium	stalagmite placed in many areas
+loc	6403	stagamite_small_vdarkbrown	general	configs/stalagmite.loc	medium	stalagmite placed in many areas
+loc	3825	stalagmite_large_dusty	general	configs/stalagmite.loc	medium	stalagmite placed in many areas
+loc	54569	stalagmite_snow01_spike01	areas/area_tapoyauik	configs/tapoyauik.loc	low	snow icicles share squares with tapo_ rubble
+loc	54570	stalagmite_snow01_spike02	areas/area_tapoyauik	configs/tapoyauik.loc	low	snow icicles share squares with tapo_ rubble
+loc	54571	stalagmite_snow01_spike03	areas/area_tapoyauik	configs/tapoyauik.loc	low	snow icicles share squares with tapo_ rubble
+loc	48166	stand_hat01_lassar01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed Lassar Undercity
+loc	47922	stand_hat01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar shadow variant
+loc	568	statue_dwarfminer	areas/area_falador	configs/falador.loc	medium	dwarf miner statue placed Falador
+loc	562	statue_femalewarrior	general	configs/warrior_statue.loc	medium	warrior statue in four areas
+loc	34969	statue_king_waterfall_quest_cutscene	quests/quest_waterfall	configs/quest_waterfall.loc	high	Baxtorian statue; LostCity waterfall loc
+loc	34967	statue_king_waterfall_quest_statue	quests/quest_waterfall	configs/quest_waterfall.loc	high	Baxtorian statue; LostCity waterfall loc
+loc	566	statue_malewarrior	general	configs/warrior_statue.loc	medium	warrior statue in four areas
+loc	585	statue_saradomin	stay	-	low	Saradomin statue, one unknown square
+loc	586	statue_saradomin2	stay	-	low	Saradomin statue, one unknown square
+loc	252	steeringwheel	general	configs/ship_wheel.loc	medium	ship's wheel in several squares
+loc	17390	stepladder	general	configs/stepladder.loc	medium	stepladder in five areas
+loc	254	stern+bust	stay	-	low	figurehead, no placement or refs
+loc	648	stocks	general	configs/stocks.loc	medium	stocks in three areas, many scripts
+loc	51850	stonecutter_rockslide3	areas/area_varlamore	configs/varlamore.loc	medium	stem stonecutter; placed Varlamore
+loc	51851	stonecutter_rockslide4	areas/area_varlamore	configs/varlamore.loc	medium	stem stonecutter; placed Varlamore
+obj	30140	3dosegoading	skill_herblore	configs/herblore.obj	medium	goading potion; herblore product
+loc	48589	strangler_cave_entry	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler_; Stranglewood cave
+loc	48717	stranglewood_mountain	areas/area_stranglewood	configs/stranglewood.loc	high	stem stranglewood; named mountain cave
+loc	14415	studydesk_mahogany	general	configs/studydesk.loc	medium	study desk in Varrock and Falador
+loc	1190	sunflower	general	configs/flower.loc	medium	sunflowers and tulips in many areas
+loc	1191	sunflowers	general	configs/flower.loc	medium	sunflowers and tulips in many areas
+loc	23066	surok_tunnel_small_table	stay	-	low	surok tunnel table, one unknown square
+loc	40738	sw_bones_large_ribcage	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem sw_; Isle of Souls squares
+loc	40736	sw_dungeon_entrance	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem sw_; Isle of Souls squares
+loc	40733	sw_potterywheel_fixed	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem sw_; Isle of Souls squares
+loc	40735	sw_spinningwheel_fixed	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem sw_; Isle of Souls squares
+loc	11424	swamp_moss_covered_rock_1	general	configs/moss_rock.loc	medium	mossy rock in Mort Myre and Kebos
+loc	11425	swamp_moss_covered_rock_2	general	configs/moss_rock.loc	medium	mossy rock in Mort Myre and Kebos
+loc	12564	swamp_rock1	skill_mining	configs/mining.loc	medium	elemental rock with Mine op
+loc	12565	swamp_rock2	skill_mining	configs/mining.loc	medium	elemental rock with Mine op
+loc	12566	swamp_rock3	skill_mining	configs/mining.loc	medium	elemental rock with Mine op
+loc	12567	swamp_rock_noore	skill_mining	configs/mining.loc	medium	elemental rock with Mine op
+loc	33640	swampbubbles_nosuck	general	configs/swamp_bubbles.loc	medium	swamp bubbles in several areas
+loc	965	swordfishl	general	configs/swordfish.loc	medium	stuffed swordfish in three areas
+loc	964	swordfishr	general	configs/swordfish.loc	medium	stuffed swordfish in three areas
+loc	34962	tall_reeds_noop	areas/area_prifddinas	configs/prifddinas.loc	medium	tall reeds placed only Prifddinas
+loc	1027	tanningline	skill_crafting	configs/tanning.loc	medium	tanning equipment; crafting skill things
+loc	1030	tanningmangel_a	skill_crafting	configs/tanning.loc	medium	tanning equipment; crafting skill things
+loc	1031	tanningmangel_b	skill_crafting	configs/tanning.loc	medium	tanning equipment; crafting skill things
+loc	1028	tanningvat	skill_crafting	configs/tanning.loc	medium	tanning equipment; crafting skill things
+loc	1029	tanningvat2	skill_crafting	configs/tanning.loc	medium	tanning equipment; crafting skill things
+loc	54673	tapo_rubble_1	areas/area_tapoyauik	configs/tapoyauik.loc	medium	stem tapo_; placed 26_150
+loc	54674	tapo_rubble_2	areas/area_tapoyauik	configs/tapoyauik.loc	medium	stem tapo_; placed 26_150
+loc	54536	tapoyauik_traverse_stone_ledge	areas/area_tapoyauik	configs/tapoyauik.loc	medium	stem tapoyauik_; ledge multiloc
+loc	54537	tapoyauik_traverse_stone_ledge_noop	areas/area_tapoyauik	configs/tapoyauik.loc	medium	stem tapoyauik_; ledge multiloc
+loc	41326	tempoross_lobby_pass	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+loc	40998	tempoross_mast_bottom_tethered	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+loc	40999	tempoross_mast_bottom_untethered	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+obj	2050	unfinished_wizard_blizzard1	skill_cooking	configs/gnome_cooking/gnome_products.obj	high	LostCity gnome cocktails; skill_cooking scripts
+loc	41234	tempoross_ship_mast	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+loc	41235	tempoross_ship_mast_broken	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+loc	41333	tempoross_signature_loc	minigames/minigame_tempoross	configs/tempoross.loc	high	stem tempoross_; ruling tempoross
+loc	46337	tgod_garden_blocks_noop	quests/quest_gardenofdeath	configs/gardenofdeath.loc	high	stem tgod_garden; used by garden locs
+loc	46342	tgod_garden_vase_noop	quests/quest_gardenofdeath	configs/gardenofdeath.loc	high	stem tgod_garden; used by garden locs
+loc	1174	thistle	general	configs/thistle.loc	medium	thistle in many areas
+loc	3000	timberdefence_edgel_new	general	configs/timber_defence.loc	medium	timber defence in many areas
+loc	3046	timberdefence_edger_new	general	configs/timber_defence.loc	medium	timber defence in many areas
+loc	1864	timberdefence_new	general	configs/timber_defence.loc	medium	timber defence in many areas
+loc	27431	tithe_sack_of_fruit_empty	skill_farming	configs/farming.loc	medium	tithe farm fruit sacks
+loc	27432	tithe_sack_of_fruit	skill_farming	configs/farming.loc	medium	tithe farm fruit sacks
+loc	1149	tk1_fairyhouse	stay	-	low	tk1 fairy house, no placement or refs
+loc	56957	tlati_beehive01_full01	areas/area_tlati	configs/tlati.loc	medium	stem tlati_; placed Varlamore
+loc	57523	tlati_stump_default01	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	57524	tlati_stump_default02	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	57525	tlati_stump_default02_3x3	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	57526	tlati_stump_rock01	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	57527	tlati_stump_rock02	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	46150	toa_lobby_rubble01_stone01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	46151	toa_lobby_rubble01_stone02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	46152	toa_lobby_rubble01_stone03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45267	toa_pottery_group01_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45268	toa_pottery_group01_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45269	toa_pottery_group02_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45271	toa_pottery_group02_het01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45270	toa_pottery_group02_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45272	toa_pottery_group03_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45274	toa_pottery_group03_het01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45273	toa_pottery_group03_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45275	toa_pottery_group04_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45276	toa_pottery_group05_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45277	toa_pottery_group06_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+varp	1076	varp_slayer_rewards_unlocks	interface_slayer	configs/slayer_rewards.varp	high	slayer rewards varp; interface_slayer script
+loc	45278	toa_pottery_group07_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45279	toa_pottery_single01_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45282	toa_pottery_single01_het01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45283	toa_pottery_single01_het02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45280	toa_pottery_single01_scabaras01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45281	toa_pottery_single01_scabaras02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45284	toa_pottery_single02_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45285	toa_pottery_single03_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45286	toa_pottery_single04_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45287	toa_pottery_single05_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45288	toa_pottery_single06_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	46077	toa_sack_full	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	46072	toa_scoreboard_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44993	toa_vault_pottery01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44994	toa_vault_pottery02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44995	toa_vault_pottery03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44953	toa_vault_rubble01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44954	toa_vault_rubble02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	44942	toa_vault_scoreboard	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45526	toa_zebak_pottery01_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45528	toa_zebak_pottery08_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	45529	toa_zebak_pottery08_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; stem table toa
+loc	32958	tob_bloat_table	minigames/minigame_tob	configs/tob.loc	high	stem tob_; Theatre of Blood
+loc	32988	tob_scoreboard_noop	minigames/minigame_tob	configs/tob.loc	high	stem tob_; Theatre of Blood
+loc	32667	tob_surface_bankbooth_closed	minigames/minigame_tob	configs/tob.loc	medium	stem tob_surface; closed bank booth
+loc	402	tombgravestone	stay	-	low	old tombstone, no placement
+loc	11313	toms_fever_cannon_broken	stay	-	low	toms_fever cannon, no home found
+loc	11314	toms_fever_cannon_missing_barrel	stay	-	low	toms_fever cannon, no home found
+loc	56785	tonali_rubble02_brick01	areas/area_varlamore	configs/varlamore.loc	medium	stem tonali_; Tonali cavern bricks
+loc	56788	tonali_rubble02_brick02	areas/area_varlamore	configs/varlamore.loc	medium	stem tonali_; Tonali cavern bricks
+loc	51524	tool_broom01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando01; placed Cam Torum
+loc	58418	tortugan_eggs	quests/quest_troubledtortugans	configs/troubledtortugans.loc	high	stem tortugan_; stem table
+loc	58419	tortugan_eggs02	quests/quest_troubledtortugans	configs/troubledtortugans.loc	high	stem tortugan_; stem table
+loc	57939	tortugan_stall_empty	quests/quest_troubledtortugans	configs/troubledtortugans.loc	high	stem tortugan_; stem table
+loc	57955	tortugan_telescope	quests/quest_troubledtortugans	configs/troubledtortugans.loc	high	stem tortugan_; stem table
+loc	43803	tote_agility_shortcut_bottom	quests/quest_templeoftheeye	configs/templeoftheeye.loc	high	stem tote_; placed 37_88 and 37_89
+loc	43780	tote_stone	quests/quest_templeoftheeye	configs/templeoftheeye.loc	high	stem tote_; placed 37_88 and 37_89
+loc	18892	tourtrap_qip_rockslide1	quests/quest_desertrescue	configs/desertrescue.loc	high	stem tourtrap_; Tourist Trap quest
+loc	18893	tourtrap_qip_rockslide2	quests/quest_desertrescue	configs/desertrescue.loc	high	stem tourtrap_; Tourist Trap quest
+loc	18894	tourtrap_qip_rockslide3	quests/quest_desertrescue	configs/desertrescue.loc	high	stem tourtrap_; Tourist Trap quest
+loc	18895	tourtrap_qip_rockslide4	quests/quest_desertrescue	configs/desertrescue.loc	high	stem tourtrap_; Tourist Trap quest
+loc	18946	tourtrap_qip_trackbuffer	quests/quest_desertrescue	configs/desertrescue.loc	high	stem tourtrap_; Tourist Trap quest
+loc	29949	tox_rubble1	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed Quidamortem high
+loc	29950	tox_rubble2	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed Quidamortem high
+loc	29951	tox_rubble3	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed Quidamortem high
+loc	29952	tox_rubble4	areas/area_quidamortem	configs/quidamortem.loc	high	stem tox_; placed Quidamortem high
+loc	636	trackbuffer	general	configs/track_buffer.loc	medium	buffers in Seers and mines
+loc	48175	training_rack01_default01	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; placed Lassar Undercity
+loc	47931	training_rack01_default01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar shadow variant
+loc	23639	tree_forropeswing1	skill_agility	configs/agility.loc	medium	rope swing branches; agility scripts
+loc	58575	tree_pine_default01_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	58576	tree_pine_default02_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	58577	tree_pine_default03_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	58578	tree_pine_default04_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	58579	tree_pine_default05_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	58580	tree_pine_default06_stump	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	23638	tree_ropeswing4_norope	skill_agility	configs/agility.loc	medium	rope swing branches; agility scripts
+loc	9661	treestump_modelled	skill_woodcutting	configs/woodcutting.loc	high	tree stumps; LostCity woodcutting stumps
+loc	5010	trollromance_piste_tunnel_top	quests/quest_troll_love	configs/quest_troll_love.loc	high	stem trollromance_; quest tunnel
+loc	60663	trr_diving_bell_crane	quests/quest_redreef	configs/redreef.loc	high	stem trr_; ruling redreef
+loc	58447	tt_hunting_monument_noop	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58448	tt_hunting_monument_noop_flower	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58446	tt_hunting_monument_op	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58469	tt_hunting_rocks_01_noop	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58468	tt_hunting_rocks_01_op	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58472	tt_hunting_rocks_02_noop	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	58471	tt_hunting_rocks_02_op	quests/quest_troubledtortugans	configs/troubledtortugans.loc	medium	stem tt_hunting; Tortugan hunter tracks
+loc	1194	tulips	general	configs/flower.loc	medium	sunflowers and tulips in many areas
+loc	37729	tut2_telescope	tutorial	configs/tutorial.loc	high	stem tut2_; placed Tutorial Island
+loc	56588	twilight_mirror_default01	quests/quest_twilightspromise	configs/twilightspromise.loc	medium	stem twilight_; stem table
+loc	903	unimountedhead	general	configs/mounted_head.loc	medium	unicorn head in several areas
+loc	61120	vampyrium_stepping_stone_nocleared	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium_; used by shortcut loc
+loc	55098	varlamore_telescope	areas/area_varlamore	configs/varlamore.loc	high	stem varlamore_; placed Varlamore
+loc	16471	varrock_diary_bellows	areas/varrock	configs/varrock.loc	medium	stem varrock_diary; thin evidence
+loc	10295	vc_bar	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	10315	vc_sack_full	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	10306	vc_sack_full_dwarf	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	10286	vc_sack_full_warehouse	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	10314	vc_sacks2	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	10305	vc_sacks2_dwarf	quests/quest_ratcatchers	configs/ratcatchers.loc	low	stem vc_; stem table only
+loc	41438	viking_fence_stile	quests/quest_viking	configs/viking.loc	high	stem viking_; placed Rellekka
+loc	37392	viking_sandpit_noop	quests/quest_viking	configs/viking.loc	medium	stem viking_sandpit; used by viking sandpit
+loc	37391	viking_sandpit_op	quests/quest_viking	configs/viking.loc	medium	stem viking_sandpit; used by viking sandpit
+loc	37399	vikingexile_boxes_noop	quests/quest_fremennikexiles	configs/fremennikexiles.loc	medium	stem vikingexile_; Fremennik Exiles
+loc	37398	vikingexile_boxes_op	quests/quest_fremennikexiles	configs/fremennikexiles.loc	medium	stem vikingexile_; Fremennik Exiles
+loc	37396	vikingexile_rocks_noop	quests/quest_fremennikexiles	configs/fremennikexiles.loc	medium	stem vikingexile_; Fremennik Exiles
+loc	37395	vikingexile_rocks_op	quests/quest_fremennikexiles	configs/fremennikexiles.loc	medium	stem vikingexile_; Fremennik Exiles
+loc	56645	vmq4_crypt_door_out_of_moki	quests/quest_finaldawn	configs/finaldawn.loc	high	stem vmq4_; ruling finaldawn
+loc	56717	vmq4_crypt_stepstone	quests/quest_finaldawn	configs/finaldawn.loc	high	stem vmq4_; ruling finaldawn

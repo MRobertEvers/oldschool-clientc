@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	16694	lobby_alliance_druid_1	stay	-	low	no placement or refs; unclear stem
+npc	16695	lobby_alliance_druid_2	stay	-	low	no placement or refs; unclear stem
+npc	8758	lord_iorwerth_vis	quests/quest_regicide	configs/quest_regicide.npc	medium	LostCity regicide counterpart
+npc	5323	lost_tribe_sigmund_ham_there	quests/quest_losttribe	configs/losttribe.npc	high	stem lost_tribe; used_by sigmund
+npc	5322	lost_tribe_sigmund_there	quests/quest_losttribe	configs/losttribe.npc	high	stem lost_tribe; used_by sigmund
+npc	6472	lotr_terror_dog_statue_cut	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	medium	stem lotr; Tarn Razorlor lair
+obj	32505	cargo_crate_gems_civitas_illa_fortis	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+npc	6475	lotr_tran_razorlor	areas/area_tarn_razorlor	configs/tarn_razorlor.npc	high	stem lotr; name Tarn Razorlor
+npc	8547	lovakengj_thirus_post_diary	areas/area_lovakengj	configs/lovakengj.npc	high	stem lovakengj; used_by thirus
+npc	8546	lovakengj_thirus_pre_diary	areas/area_lovakengj	configs/lovakengj.npc	high	stem lovakengj; used_by thirus
+npc	16347	lowerniel_drakan_animation_test	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	Drakan vampyre; myq6 models
+npc	778	lunar_moon_dream_lady	areas/area_lunar_isle	configs/lunar_isle.npc	medium	stem lunar_moon
+npc	777	lunar_moon_dream_man	areas/area_lunar_isle	configs/lunar_isle.npc	medium	stem lunar_moon
+npc	3837	lunar_moonclan_baba_yaga	areas/area_lunar_isle	configs/lunar_isle.npc	medium	stem lunar; shop/lunar_isle script
+npc	3850	lunar_moonclan_monk_watering	areas/area_lunar_isle	configs/lunar_isle.npc	medium	stem lunar_moonclan; moon clan
+npc	3873	lunar_pirate_generic_pirate_9	areas/area_lunar_isle	configs/lunar_isle.npc	high	stem lunar; placed area_lunar_isle
+npc	2666	lyra	skill_farming	configs/farming.npc	medium	farming scripts; payment gardener
+npc	1053	mac	stay	-	medium	max cape giver; no home evident
+npc	3235	macro_beekeeper	stay	-	medium	no beekeeper macro folder
+npc	10444	macro_beekeeper_bees	stay	-	medium	no beekeeper macro folder
+npc	6747	macro_beekeeper_invitation	macro_invite	configs/macro_invite.npc	medium	stem macro invitation
+npc	12552	macro_countcheck_underwater	macro_count_check	configs/macro_count_check.npc	high	stem macro_countcheck; Count Check
+npc	13443	macro_frog_prin_a	macro_frog	configs/macro_frog.npc	high	stem macro_frog
+npc	13444	macro_frog_prin_b	macro_frog	configs/macro_frog.npc	high	stem macro_frog
+npc	13445	macro_frog_prin_he	macro_frog	configs/macro_frog.npc	high	stem macro_frog
+npc	5441	macro_giles_underwater	macro_certer	configs/macro_certer.npc	medium	Giles certer event underwater
+npc	6745	macro_gravedigger	stay	-	medium	no gravedigger macro folder
+npc	6746	macro_gravedigger_invitation	macro_invite	configs/macro_invite.npc	medium	stem macro invitation
+npc	376	macro_highwayman_underwater	macro_rick_turpentine	configs/macro_rick_turpentine.npc	high	Rick Turpentine macro event
+npc	314	macro_jekyll_underwater	macro_jekyll	configs/macro_jekyll.npc	high	stem macro_jekyll
+npc	5440	macro_miles_underwater	macro_certer	configs/macro_certer.npc	medium	Miles certer event underwater
+npc	5439	macro_niles_underwater	macro_certer	configs/macro_certer.npc	medium	Niles certer event underwater
+npc	16305	mad_angel	stay	-	medium	unknown content; nothing points anywhere
+npc	16307	mad_angel_anim	stay	-	medium	unknown content; nothing points anywhere
+npc	16311	mad_angel_anim_quest	stay	-	medium	unknown content; nothing points anywhere
+npc	16314	mad_angel_cathedral_vis	stay	-	medium	unknown content; nothing points anywhere
+npc	16315	mad_angel_cathedral_vis_quest	stay	-	medium	unknown content; nothing points anywhere
+npc	16308	mad_angel_dead	stay	-	medium	unknown content; nothing points anywhere
+npc	16312	mad_angel_dead_quest	stay	-	medium	unknown content; nothing points anywhere
+npc	16306	mad_angel_initial	stay	-	medium	unknown content; nothing points anywhere
+npc	16310	mad_angel_initial_quest	stay	-	medium	unknown content; nothing points anywhere
+npc	16317	mad_angel_pet	stay	-	medium	unknown content; nothing points anywhere
+npc	16309	mad_angel_quest	stay	-	medium	unknown content; nothing points anywhere
+npc	13808	mag_lucas_vis	stay	-	low	unknown stem mag; no placement
+npc	13809	mag_renata_vis	stay	-	low	unknown stem mag; no placement
+npc	13810	mag_vincens_vis	stay	-	low	unknown stem mag; no placement
+npc	14206	magic_hunter_wizard_dwarf	stay	-	low	no placement or refs
+npc	7512	magictraining_pizazz_hat	minigames/minigame_mta	configs/mta.npc	high	stem magictraining; Pizazz Hat MTA
+npc	16844	maris	stay	-	medium	single unnamed person; no evidence
+npc	5832	martin_the_master_farmer	quests/quest_fairytale1	configs/fairytale1.npc	medium	fairytale dbrows; also pickpocket target
+npc	16832	mba_mudfoot_rocks_combat	stay	-	low	stem mba unidentified
+npc	16831	mba_mudfoot_spear_combat	stay	-	low	stem mba unidentified
+npc	16830	mba_mudfoot_spear_vis	stay	-	low	stem mba unidentified
+npc	16829	mba_mudfoot_vis	stay	-	low	stem mba unidentified
+npc	16840	mba_outlaw_magic_combat	stay	-	low	stem mba unidentified
+npc	16839	mba_outlaw_magic_vis	stay	-	low	stem mba unidentified
+npc	16843	mba_outlaw_melee_combat	stay	-	low	stem mba unidentified
+npc	16842	mba_outlaw_melee_vis	stay	-	low	stem mba unidentified
+npc	16837	mba_outlaw_ranged_combat	stay	-	low	stem mba unidentified
+npc	16836	mba_outlaw_ranged_noop_vis	stay	-	low	stem mba unidentified
+npc	16835	mba_outlaw_ranged_vis	stay	-	low	stem mba unidentified
+npc	1372	mdaughter_ancientrock_guard	quests/quest_mountaindaughter	configs/quest_mountaindaughter.npc	high	stem mdaughter; placed 43_57
+npc	1371	mdaughter_rockslide_guard	quests/quest_mountaindaughter	configs/quest_mountaindaughter.npc	high	stem mdaughter; placed 43_57
+npc	14953	menaphos_archaeologist	areas/area_menaphos	configs/menaphos.npc	medium	stem menaphos
+npc	14954	menaphos_archaeologist2	areas/area_menaphos	configs/menaphos.npc	medium	stem menaphos
+npc	14955	menaphos_archaeologist3	areas/area_menaphos	configs/menaphos.npc	medium	stem menaphos
+npc	14230	menaphos_faaid	areas/area_menaphos	configs/menaphos.npc	medium	stem menaphos
+npc	11814	messenger_1	stay	-	medium	generic messenger; no placement
+npc	11815	messenger_2	stay	-	medium	generic messenger; no placement
+npc	11816	messenger_3	stay	-	medium	generic messenger; no placement
+npc	11817	messenger_4	stay	-	medium	generic messenger; no placement
+npc	15638	minion_imp_chathead	stay	-	medium	chathead imp; no evidence
+npc	7727	minnow_fisherman_locked	skill_fishing	configs/fishing.npc	medium	Kylie Minnow minnow fishing
+npc	7728	minnow_fisherman_unlocked	skill_fishing	configs/fishing.npc	medium	Kylie Minnow minnow fishing
+npc	15386	minotaurs_rest_beastmaster	stay	-	low	placed square unknown; no refs
+npc	5447	misc_advisor_ghrim_1op	areas/area_miscellania	configs/miscellania.npc	high	LostCity miscellania; Advisor Ghrim
+npc	5448	misc_advisor_ghrim_2ops	areas/area_miscellania	configs/miscellania.npc	high	Advisor Ghrim family; miscellania
+npc	769	misc_etc_man_3	areas/area_miscellania	configs/miscellania.npc	high	placed miscellania; LostCity agrees
+npc	3688	misc_fish_monger	areas/area_miscellania	configs/miscellania.npc	high	placed miscellania; LostCity agrees
+npc	3689	misc_veg_monger	areas/area_miscellania	configs/miscellania.npc	high	placed miscellania; LostCity agrees
+npc	7638	mistmyst_killer_background_vis	quests/quest_misthalinmystery	configs/misthalinmystery.npc	high	stem mistmyst; used_by quest npc
+npc	7640	mistmyst_mirror_fixed	quests/quest_misthalinmystery	configs/misthalinmystery.npc	high	stem mistmyst; used_by mirror
+npc	13931	mistrock_banker_1	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13932	mistrock_banker_2	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13936	mistrock_citizen_m_1	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13937	mistrock_citizen_m_2	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13938	mistrock_citizen_m_3	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13939	mistrock_citizen_m_4	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13940	mistrock_citizen_f_1	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13941	mistrock_citizen_f_2	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13942	mistrock_citizen_f_3	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13943	mistrock_citizen_f_4	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13956	mistrock_overseer	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13948	mistrock_worker_m_1	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13949	mistrock_worker_m_2	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13950	mistrock_worker_f_1	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13951	mistrock_worker_f_2	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13954	mistrock_worker_f_1_pickaxe	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13955	mistrock_worker_f_2_pickaxe	areas/area_varlamore	configs/varlamore.npc	high	stem mistrock; placed area_varlamore
+npc	13952	mistrock_worker_m_1_pickaxe	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	13953	mistrock_worker_m_2_pickaxe	areas/area_varlamore	configs/varlamore.npc	medium	stem mistrock; family placed varlamore
+npc	7117	mm2_lost	quests/quest_monkeymadnessii	configs/monkeymadnessii.npc	medium	stem mm2; Kineer
+npc	7108	mm2_nieve_waiting_vis	quests/quest_monkeymadnessii	configs/monkeymadnessii.npc	high	stem mm2; used_by nieve waiting
+npc	13920	mm_lab_supervisor_1op	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; Supervisor Lalo rewards
+npc	13921	mm_lab_supervisor_2op	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; Supervisor Lalo rewards
+npc	13922	mm_lab_tech_01	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	13923	mm_lab_tech_02	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	13924	mm_lab_tech_03	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	13925	mm_lab_tech_04	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	13926	mm_lab_tech_05	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	13927	mm_lab_tech_06	minigames/minigame_mastering_mixology	configs/mastering_mixology.npc	medium	stem mm_lab; lab tech
+npc	16638	moia_pet	stay	-	medium	pet; no placement or refs
+npc	16357	mole_giant_bandos	bosses/boss_giantmole	configs/giantmole.npc	medium	stem mole_giant; Giant Mole variant
+npc	16356	mole_giant_guthix	bosses/boss_giantmole	configs/giantmole.npc	medium	stem mole_giant; Giant Mole variant
+npc	16355	mole_giant_saradomin	bosses/boss_giantmole	configs/giantmole.npc	medium	stem mole_giant; Giant Mole variant
+npc	16354	mole_giant_zamorak	bosses/boss_giantmole	configs/giantmole.npc	medium	stem mole_giant; Giant Mole variant
+npc	1291	mort_man	quests/quest_mortton	configs/quest_mortton.npc	high	Mort'ton local; LostCity quest_mortton
+npc	1295	mort_man2	quests/quest_mortton	configs/quest_mortton.npc	high	Mort'ton local; LostCity quest_mortton
+npc	1292	mort_woman	quests/quest_mortton	configs/quest_mortton.npc	high	Mort'ton local; LostCity quest_mortton
+npc	1296	mort_woman2	quests/quest_mortton	configs/quest_mortton.npc	high	Mort'ton local; LostCity quest_mortton
+npc	16294	mortimer_cutscene	stay	-	low	slayer master cutscene copy; no refs
+npc	9149	morvran_prif	areas/area_prifddinas	configs/prifddinas.npc	medium	placed prifddinas; stem prif
+npc	8679	morytania_boot_samaritan	stay	-	low	no placement or refs
+npc	9235	mourner_hideout_head_mourner	quests/quest_mourningsendpartii	configs/mend2.npc	high	stem mourner_hideout; mourning's end scripts
+npc	1117	mourner_hideout_slave_guard	quests/quest_mourningsendpartii	configs/mend2.npc	medium	stem mourner_hideout; same square
+npc	1148	mourner_slave_no_tools	quests/quest_mourningsendpartii	configs/mend2.npc	medium	hideout slave; same square as head
+npc	1143	mourner_slave_spade	quests/quest_mourningsendpartii	configs/mend2.npc	medium	hideout slave; same square as head
+npc	5310	mournertwb	areas/area_ardougne_west	configs/mourner.npc	high	LostCity ardougne_west mourner; elena scripts
+npc	9232	mournerwatchtower	areas/area_ardougne_west	configs/mourner.npc	high	LostCity ardougne_west mourner
+npc	5302	mourning_elf_kid_1	areas/area_tirannwn	configs/tirannwn.npc	medium	placed tirannwn
+npc	5303	mourning_elf_kid_2	areas/area_tirannwn	configs/tirannwn.npc	medium	placed tirannwn
+npc	5300	mourning_town_elf_4	areas/area_tirannwn	configs/tirannwn.npc	medium	placed tirannwn; Lletya pickpocket elf
+npc	9234	mourning_town_elf_5	areas/area_tirannwn	configs/tirannwn.npc	medium	placed tirannwn; stem mourning_town_elf
+npc	4218	murderguard	quests/quest_murder	configs/quest_murder.npc	high	murder scripts; LostCity quest_murder
+npc	16319	muriel	stay	-	low	no placement or refs
+npc	758	myarm_flies_base	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	stem myarm; used_by myarm_flies
+npc	756	myarm_jagbakoba	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	stem myarm; Jagbakoba
+npc	755	myarm_murcaily	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	high	stem myarm; Murcaily
+npc	15778	myq3_citizen_male_old_1_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Meiyerditch citizen
+npc	15776	myq3_citizen_male_old_1_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Meiyerditch citizen
+npc	15779	myq3_citizen_male_old_2_post_myq6	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Meiyerditch citizen
+npc	15777	myq3_citizen_male_old_2_vis	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Meiyerditch citizen
+npc	3701	myq3_human_juvenile_male_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3704	myq3_human_juvenile_female_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3702	myq3_human_juvinate_male_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3703	myq3_human_juvinate_male_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3705	myq3_human_juvinate_female_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3706	myq3_human_juvinate_female_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Former Vampyre
+npc	3778	myq3_sarius_guile_cutscene	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	stem myq3; Sarius Guile
+npc	8316	myq4_andiess	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; placed 56_150 hideout
+npc	8228	myq4_andiess_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; used_by myq4_andiess
+npc	8211	myq4_citizen	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Meiyerditch citizen
+npc	8235	myq4_citizen_2	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Meiyerditch citizen
+npc	8236	myq4_citizen_9	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Meiyerditch citizen
+npc	8237	myq4_citizen_11	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Meiyerditch citizen
+npc	8320	myq4_citizen_1	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Meiyerditch citizen
+npc	8207	myq4_garth_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; cutscene copy
+npc	15834	myq4_harpert_vis	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; used_by myq4_harpert
+npc	8232	myq4_kael_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Kael Forshaw
+npc	8233	myq4_kael_hurt	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Kael Forshaw
+npc	8230	myq4_kael_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; used_by myq4_kael
+npc	8310	myq4_magic_mercenary	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; mercenary placed 57_50
+npc	8315	myq4_mekritus	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; placed 56_150
+npc	8226	myq4_mekritus_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; used_by myq4_mekritus
+npc	8308	myq4_melee_mercenary	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; mercenary placed 57_50
+npc	8309	myq4_ranged_mercenary	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; mercenary placed 57_50
+npc	8217	myq4_safalaan_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Safalaan Hallow
+npc	8218	myq4_safalaan_hurt	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Safalaan Hallow
+npc	8208	myq4_stranger_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; cutscene copy
+npc	8223	myq4_vertida_combat_cutscene	quests/quest_tasteofhope	configs/tasteofhope.npc	medium	stem myq4; Vertida cutscene
+npc	8313	myq4_vertida_new_hideout	quests/quest_tasteofhope	configs/tasteofhope.npc	high	stem myq4; tasteofhope script
+npc	8220	myq4_vertida_visible	quests/quest_tasteofhope	configs/tasteofhope.npc	high	stem myq4; tasteofhope scripts
+npc	9530	myq5_ivan_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; used_by ivan variants
+npc	8000	shayzienquest_lizardman_boss	quests/quest_taleoftherighteous	configs/taleoftherighteous.npc	high	real data; single script folder
+npc	9531	myq5_ivan_child_blisterwood	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; blisterwood
+npc	15835	myq5_ivan_child_blisterwood_alt	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; blisterwood
+npc	9532	myq5_ivan_child_blisterwood_trade	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; blisterwood
+npc	5049	myq5_ivan_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; placed 56_150
+npc	9543	myq5_kael_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Kael child
+npc	9594	myq5_maria_vis	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; used_by myq5_maria
+npc	15837	myq5_prisoner_vis	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; used_by prisoner
+npc	8285	myq5_radigad_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; placed 56_150
+npc	9537	myq5_safalaan_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Safalaan child
+npc	9538	myq5_safalaan_child_noop	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Safalaan child
+npc	9491	myq5_slepe_thief_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Slepe thief
+npc	9522	myq5_veliaf_child_blisterwood	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Veliaf child
+npc	9521	myq5_veliaf_child_collect	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Veliaf child
+npc	9523	myq5_veliaf_child_flail	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Veliaf child
+npc	1034	myq5_veliaf_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; placed 56_150
+npc	9547	myq5_vertida_child	quests/quest_sinsofthefather	configs/sinsofthefather.npc	medium	stem myq5; Vertida child
+npc	16010	myq6_aranei_m1	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+obj	2625	rune_platelegs_trim	skill_combat	configs/melee/trails.obj	high	LostCity trails.obj; trail rewards
+npc	16011	myq6_aranei_m2	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16012	myq6_aranei_m3	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16013	myq6_aranei_m4	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16015	myq6_aranei_m5	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16016	myq6_aranei_m6	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16017	myq6_aranei_f1	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16018	myq6_aranei_f2	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16019	myq6_aranei_f3	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16020	myq6_aranei_f4	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16021	myq6_aranei_f5	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16022	myq6_aranei_f6	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16096	myq6_aranei_ballista_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16058	myq6_aranei_f1_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16044	myq6_aranei_f1_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16088	myq6_aranei_f1_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16075	myq6_aranei_f1_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16059	myq6_aranei_f2_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+loc	4728	mm_climbing_rope_bottom_eastern_warehouse	quests/quest_mm	configs/quest_mm.loc	high	stem mm; LostCity quest_mm; ape atoll
+npc	16095	myq6_aranei_f2_casting_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16045	myq6_aranei_f2_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16089	myq6_aranei_f2_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16076	myq6_aranei_f2_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16060	myq6_aranei_f3_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16046	myq6_aranei_f3_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16090	myq6_aranei_f3_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16077	myq6_aranei_f3_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16061	myq6_aranei_f4_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16047	myq6_aranei_f4_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16049	myq6_aranei_f4_cutscene_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16048	myq6_aranei_f4_cutscene_size2_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16091	myq6_aranei_f4_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16078	myq6_aranei_f4_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16079	myq6_aranei_f4_weapon_cutscene_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16062	myq6_aranei_f5_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16050	myq6_aranei_f5_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+loc	12230	mole_rope_02	bosses/boss_giantmole	configs/giantmole.loc	medium	script boss_giantmole; placed mole hole
+npc	16092	myq6_aranei_f5_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16080	myq6_aranei_f5_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16063	myq6_aranei_f6_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16051	myq6_aranei_f6_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16093	myq6_aranei_f6_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16081	myq6_aranei_f6_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16052	myq6_aranei_m1_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16036	myq6_aranei_m1_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16037	myq6_aranei_m1_cutscene_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16082	myq6_aranei_m1_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16064	myq6_aranei_m1_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16065	myq6_aranei_m1_weapon_cutscene_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16053	myq6_aranei_m2_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16038	myq6_aranei_m2_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16083	myq6_aranei_m2_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16066	myq6_aranei_m2_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16067	myq6_aranei_m2_weapon_cutscene_size3_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+obj	127	3dosestatrestore	skill_herblore	configs/brewing/potions.obj	high	LostCity potions.obj; restore potion
+npc	16054	myq6_aranei_m3_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16039	myq6_aranei_m3_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16084	myq6_aranei_m3_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16068	myq6_aranei_m3_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16069	myq6_aranei_m3_weapon_cutscene_passthru_all	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16055	myq6_aranei_m4_anon	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16040	myq6_aranei_m4_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16097	myq6_aranei_m4_cutscene_memory	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16085	myq6_aranei_m4_maintain_spell_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
+npc	16070	myq6_aranei_m4_weapon_cutscene	quests/quest_bloodmoonrises	configs/bloodmoonrises.npc	medium	stem myq6; aranei family
