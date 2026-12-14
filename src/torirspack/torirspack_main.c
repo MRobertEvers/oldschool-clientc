@@ -1526,6 +1526,16 @@ write_server(
     build_phase("server: the input manifest");
     ok = ok && (!s->carried.sources.scripts[0] ||
                 TorirsPack_ServerScripts(server, s->carried.sources.scripts));
+    /* The service's compiler said which scripts moved: the scripts index
+     * packs those and inherits the rest. */
+    if( ok && g_res.resident && s->gen_partial )
+    {
+        const int32_t* ids = NULL;
+        int count = 0;
+
+        if( TorirsPack_SubmitScriptsMoved(&ids, &count) )
+            TorirsPack_ServerScriptsMoved(server, ids, count);
+    }
     if( ok && s->carried.sources.spawns[0] )
         ok = TorirsPack_MapSpawnsAdd(server, &s->config, output, &s->carried.sources, &spawns);
     else if( ok && layout_lists_group(&s->config, output, TORIRS_MAPSPAWNS_GROUP) )

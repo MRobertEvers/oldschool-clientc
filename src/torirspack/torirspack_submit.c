@@ -13,6 +13,7 @@
 
 #include "../devstore/devstore.h"
 
+#include "../serverscript/ssc_service.h"
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
@@ -1611,6 +1612,324 @@ submit_keep_stamps(
     fclose(out);
 }
 
+/* ---- the resident compiler (the build service's) ------------------------------
+ *
+ * `torirspack serve` keeps the script compiler open (src/serverscript/
+ * ssc_service.h): a Submit compiles the listed files in this process, writes
+ * the outputs that moved into the scripts folder (the blobs of the scripts
+ * that changed, scripts.info, script.dbg, scripts.pack and pack.manifest when
+ * they changed), and tells the build which script ids moved, so the scripts
+ * index packs those and inherits the rest. Opened once with the service; its
+ * state is saved with the service's snapshots and at its close.
+ */
+static struct
+{
+    struct SSC_Service* handle;
+    char key[SUBMIT_PATH * 2];
+    char scripts[SUBMIT_PATH];
+    /* The outputs on disk are the handle's build (a build since its open
+     * wrote what moved; an open that compiled anything wrote them whole). */
+    int outputs_current;
+    /* The last build's moved scripts, for the pack build (ids ascending). */
+    int32_t* moved;
+    int moved_count;
+    int moved_known;
+    /* The open compiled something no pack build has packed yet: every
+     * script may have moved for the next one. */
+    int open_unpacked;
+} g_ssc;
+
+static int
+submit_write_bytes(
+    const char* path,
+    const void* bytes,
+    size_t size)
+{
+    char fresh[SUBMIT_PATH + 8];
+    FILE* out;
+    int ok;
+
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    out = fopen(fresh, "wb");
+    ok = out && (size == 0 || fwrite(bytes, 1, size, out) == size);
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    if( ok )
+    {
+        remove(path);
+        ok = rename(fresh, path) == 0;
+    }
+    if( !ok )
+        remove(fresh);
+    return ok;
+}
+
+/* The handle's build into the scripts folder, what `result` says moved. */
+static int
+submit_compiler_write(
+    const struct SSC_ServiceResult* result)
+{
+    char path[SUBMIT_PATH + 64];
+    int ok = 1;
+
+    for( int i = 0; ok && i < result->changed_count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/blobs/%d", g_ssc.scripts, (int)result->changed[i].id);
+        ok = submit_write_bytes(path, result->changed[i].bytes, result->changed[i].length);
+    }
+    for( int i = 0; ok && i < result->removed_count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/blobs/%d", g_ssc.scripts, (int)result->removed[i].id);
+        remove(path);
+    }
+    if( ok && result->info_changed )
+    {
+        uint8_t info[8];
+        uint32_t count = (uint32_t)result->entry_count;
+        uint32_t version = (uint32_t)result->compiler_version;
+
+        info[0] = (uint8_t)(count >> 24);
+        info[1] = (uint8_t)(count >> 16);
+        info[2] = (uint8_t)(count >> 8);
+        info[3] = (uint8_t)count;
+        info[4] = (uint8_t)(version >> 24);
+        info[5] = (uint8_t)(version >> 16);
+        info[6] = (uint8_t)(version >> 8);
+        info[7] = (uint8_t)version;
+        snprintf(path, sizeof(path), "%s/scripts.info", g_ssc.scripts);
+        ok = submit_write_bytes(path, info, sizeof(info));
+    }
+    if( ok && result->dbg_changed )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceDbgText(g_ssc.handle, &length);
+
+        snprintf(path, sizeof(path), "%s/script.dbg", g_ssc.scripts);
+        ok = submit_write_bytes(path, text, length);
+        free(text);
+    }
+    if( ok && (result->changed_count || result->removed_count) )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceScriptsPackText(g_ssc.handle, &length);
+        size_t old_length = 0;
+        char* old;
+
+        /* scripts.pack is a layout file: rewritten only when a script came
+         * or went, so the build keeps its layout otherwise. */
+        snprintf(path, sizeof(path), "%s/scripts.pack", g_ssc.scripts);
+        old = submit_read_whole(path, &old_length);
+        if( !old || old_length != length || memcmp(old, text, length) != 0 )
+            ok = submit_write_bytes(path, text, length);
+        free(old);
+        free(text);
+    }
+    if( ok && (result->unit_count || result->head_changed) )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceManifestText(g_ssc.handle, &length);
+
+        snprintf(path, sizeof(path), "%s/pack.manifest", g_ssc.scripts);
+        ok = submit_write_bytes(path, text, length);
+        free(text);
+    }
+    return ok;
+}
+
+static void
+submit_compiler_say(const struct SSC_ServiceResult* result)
+{
+    if( result->diagnostics_length )
+        fwrite(result->diagnostics, 1, result->diagnostics_length, stdout);
+    for( int i = 0; i < result->dependent_count; i++ )
+        printf("maped-world-pair: compiled as well: %s (%s)\n", result->dependents[i].path,
+            result->dependents[i].why);
+}
+
+void
+TorirsPack_SubmitCompilerClose(int save)
+{
+    char why[512] = "";
+
+    if( !g_ssc.handle )
+        return;
+    if( save && !SSC_ServiceSave(g_ssc.handle, 0, why, sizeof(why)) )
+        printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
+    SSC_ServiceClose(g_ssc.handle);
+    free(g_ssc.moved);
+    memset(&g_ssc, 0, sizeof(g_ssc));
+}
+
+void
+TorirsPack_SubmitCompilerSave(void)
+{
+    char why[512] = "";
+
+    if( g_ssc.handle && !SSC_ServiceSave(g_ssc.handle, 0, why, sizeof(why)) )
+        printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
+}
+
+int
+TorirsPack_SubmitCompilerOpen(
+    const char* content,
+    const char* world,
+    const char* scripts,
+    const char* sscompile,
+    const char* self)
+{
+    struct submit_world layout;
+    char sources[SUBMIT_PATH];
+    char why[1024];
+    int moved = 0;
+
+    if( !submit_world_layout(content, world, &layout, why, sizeof(why)) )
+        return 0;
+    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    if( !submit_mkdirs(scripts) )
+        return 0;
+    return submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, NULL, 0, 0,
+               &moved) == 0;
+}
+
+int
+TorirsPack_SubmitScriptsMoved(
+    const int32_t** out_ids,
+    int* out_count)
+{
+    assert(out_ids);
+    assert(out_count);
+    *out_ids = g_ssc.moved;
+    *out_count = g_ssc.moved_count;
+    return g_ssc.moved_known;
+}
+
+/*
+ * Compile through the resident handle (opened on the first call, or again
+ * when the world's configuration is another): `listed` are the trusted list's
+ * paths (NULL: none, a catch-up). 0 built, 1 a compile error (said), 2 the
+ * compiler did not open or the outputs did not write. `*out_moved` 0 when no
+ * script, unit row, script.dbg or info moved.
+ */
+static int
+submit_compile_resident(
+    const char* content,
+    const char* sources,
+    const char* scripts,
+    const char* rev,
+    const struct submit_world* layout,
+    const char* sscompile,
+    const char* self,
+    const char* const* listed,
+    int listed_count,
+    int catch_up,
+    int* out_moved)
+{
+    char key[SUBMIT_PATH * 2];
+    const struct SSC_ServiceResult* result = NULL;
+    double started = submit_now();
+
+    *out_moved = 1;
+    free(g_ssc.moved);
+    g_ssc.moved = NULL;
+    g_ssc.moved_count = 0;
+    g_ssc.moved_known = 0;
+    snprintf(key, sizeof(key), "%s|%s|%s|%s", content, sources, scripts, sscompile);
+    if( g_ssc.handle && strcmp(g_ssc.key, key) != 0 )
+        TorirsPack_SubmitCompilerClose(1);
+    if( !g_ssc.handle )
+    {
+        char packs[2 + SUBMIT_ROOTS][SUBMIT_PATH];
+        const char* pack_list[2 + SUBMIT_ROOTS];
+        int pack_count = 0;
+        struct SSC_ServiceConfig config;
+
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, rev);
+        pack_list[pack_count] = packs[pack_count];
+        pack_count++;
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/configs/%s", content, rev);
+        pack_list[pack_count] = packs[pack_count];
+        pack_count++;
+        for( int r = 0; r < layout->root_count; r++ )
+        {
+            snprintf(packs[pack_count], sizeof(packs[0]), "%s/%s", content, layout->roots[r]);
+            pack_list[pack_count] = packs[pack_count];
+            pack_count++;
+        }
+        memset(&config, 0, sizeof(config));
+        config.content_root = content;
+        config.sources_list = sources;
+        config.packs = pack_list;
+        config.pack_count = pack_count;
+        config.state_dir = scripts;
+        config.identity_file = sscompile;
+        config.argv0 = self;
+        snprintf(g_ssc.scripts, sizeof(g_ssc.scripts), "%s", scripts);
+        g_ssc.handle = SSC_ServiceOpen(&config, 0, &result);
+        if( !g_ssc.handle )
+        {
+            if( result )
+            {
+                submit_compiler_say(result);
+                SSC_ServiceResultRelease(result);
+            }
+            printf("maped-world-pair: the script compiler did not open\n");
+            memset(&g_ssc, 0, sizeof(g_ssc));
+            return 2;
+        }
+        snprintf(g_ssc.key, sizeof(g_ssc.key), "%s", key);
+        submit_compiler_say(result);
+        /* The open compiled what moved since its state: the folder's outputs
+         * are written whole once, and this build packs every script. */
+        if( result->compiled_count > 0 || !g_ssc.outputs_current )
+        {
+            char why[512] = "";
+
+            if( !SSC_ServiceSave(g_ssc.handle, SSC_SERVICE_SAVE_OUTPUTS, why, sizeof(why)) )
+            {
+                printf("maped-world-pair: the compiled scripts were not written: %s\n", why);
+                TorirsPack_SubmitCompilerClose(0);
+                return 2;
+            }
+        }
+        g_ssc.outputs_current = 1;
+        g_ssc.open_unpacked = result->compiled_count > 0;
+        printf("maped-world-pair: the script compiler opened in %.2f s (%d unit(s) compiled)\n",
+            submit_now() - started, result->compiled_count);
+        started = submit_now();
+    }
+    result = SSC_ServiceBuild(g_ssc.handle, listed, listed_count, NULL, 0, catch_up ? SSC_SERVICE_CATCH_UP : 0);
+    submit_compiler_say(result);
+    if( result->status != SSC_SERVICE_OK )
+    {
+        printf("maped-world-pair: the scripts did not compile\n");
+        return result->status == SSC_SERVICE_COMPILE_ERROR ? 1 : 2;
+    }
+    if( !submit_compiler_write(result) )
+    {
+        printf("maped-world-pair: the compiled scripts were not written into %s\n", scripts);
+        TorirsPack_SubmitCompilerClose(0);
+        return 2;
+    }
+    *out_moved = result->changed_count || result->removed_count || result->unit_count || result->head_changed ||
+                 result->info_changed || result->dbg_changed || g_ssc.open_unpacked;
+    /* The ids the pack build packs again (the rest are the previous
+     * generation's); unknown after an open that compiled (packed whole). */
+    if( !result->complete && !g_ssc.open_unpacked )
+    {
+        g_ssc.moved = malloc(((size_t)result->changed_count + (size_t)result->removed_count + 1) * sizeof(int32_t));
+        assert(g_ssc.moved);
+        for( int i = 0; i < result->changed_count; i++ )
+            g_ssc.moved[g_ssc.moved_count++] = result->changed[i].id;
+        for( int i = 0; i < result->removed_count; i++ )
+            g_ssc.moved[g_ssc.moved_count++] = result->removed[i].id;
+        g_ssc.moved_known = 1;
+    }
+    printf("maped-world-pair: scripts compiled in this process in %.3f s: %d unit(s), %d script(s) changed, "
+           "%d removed\n",
+        submit_now() - started, result->compiled_count, result->changed_count, result->removed_count);
+    return 0;
+}
+
 int
 TorirsPack_Submit(
     int argc,
@@ -1922,7 +2241,27 @@ TorirsPack_Submit(
         printf("maped-world-pair: cannot make %s\n", scripts);
         return 1;
     }
-    rc = trusted_scripts_same ? 0 : submit_run(&ssc_args, NULL);
+    if( resident )
+    {
+        /* The service's compiler: the listed files (it reads those it
+         * compiles from and ignores the rest), or (no trusted list) a
+         * catch-up. */
+        int count = 0;
+        const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
+        int moved = 1;
+
+        rc = submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, listed, count,
+            !trusted, &moved);
+        trusted_scripts_same = rc == 0 && trusted && !moved;
+    }
+    else
+    {
+        free(g_ssc.moved);
+        g_ssc.moved = NULL;
+        g_ssc.moved_count = 0;
+        g_ssc.moved_known = resident && trusted_scripts_same;
+        rc = trusted_scripts_same ? 0 : submit_run(&ssc_args, NULL);
+    }
     av_free(&ssc_args);
     if( rc != 0 )
     {
@@ -2116,6 +2455,9 @@ TorirsPack_Submit(
     /* The stamps this generation was built under: the next Submit's "no
      * change" asks them (written before the editor server publishes it). */
     submit_keep_stamps(pair_out, session, content, world, repo, cache_base, sscompile, self, sources, began);
+    /* What the compiler's open compiled is packed now. */
+    if( resident )
+        g_ssc.open_unpacked = 0;
     printf("maped-world-pair: pair built in %.2f s; the Submit's build took %.2f s\n", submit_now() - mark,
         submit_now() - started);
     return 0;

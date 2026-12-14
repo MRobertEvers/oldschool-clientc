@@ -222,6 +222,15 @@ TorirsPack_ServerTake(
 void
 TorirsPack_HeldFree(struct TorirsPack_Held* held);
 
+/** The script ids the compiler changed or removed in this build (the build
+ *  service's): every other script's group of the scripts index is the
+ *  previous generation's, inherited, not read. Copied. */
+void
+TorirsPack_ServerScriptsMoved(
+    struct TorirsPack_Server* server,
+    const int32_t* ids,
+    int count);
+
 /**
  * Say that `type`'s group holds two-section records (a config type): its
  * files are the gathered records. Every other type of the output is a name

@@ -10913,10 +10913,21 @@ TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h co
 
 torirspack: $(TORIRSPACK_BIN)
 
-$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a
+# The script compiler kept resident (src/serverscript/ssc_service.h): the
+# build service compiles a Submit's scripts in its own process. Built with the
+# compiler's own flags into one relocatable object; rscache's name ids come
+# from the packer's library (its unity holds them).
+TORIRSPACK_SSC_OBJ = $(OBJ_DIR)/torirspack_ssc.o
+TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_nameids.c,$(SSC_SERVICE_SRCS))
+
+$(TORIRSPACK_SSC_OBJ): $(TORIRSPACK_SSC_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h)
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(SSC_CFLAGS) -r -nostdlib -o $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_SSC_SRCS)
+
+$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a $(TORIRSPACK_SSC_OBJ)
 	@mkdir -p $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_HOOK) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
-		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
 		$(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,

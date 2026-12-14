@@ -235,6 +235,11 @@ struct TorirsPack_Server
     /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
      * `names`, `inputs`, `engine_ids` and the mapspawns index's two.
      * Borrowed. */
+    /* The scripts that moved (TorirsPack_ServerScriptsMoved), ascending; the
+     * scripts index inherits every other script's group. */
+    int scripts_moved_known;
+    int32_t* scripts_moved;
+    int scripts_moved_count;
     /* The types' lists hold the previous build's gathering (a server kept
      * between builds, TorirsPack_ServerReset): it is neither read back nor,
      * for a type taken whole, copied. */
@@ -409,6 +414,7 @@ TorirsPack_ServerFree(struct TorirsPack_Server* server)
         ts_type_files_free(&server->types[t]);
     }
     free(server->types);
+    free(server->scripts_moved);
     free(server->client_id_groups);
     free(server->register_groups);
     free(server->scripts_dir);
@@ -459,6 +465,10 @@ TorirsPack_ServerReset(struct TorirsPack_Server* server)
     server->reuse_disk = NULL;
     server->reuse_tried = 0;
     server->scripts_reused = 0;
+    free(server->scripts_moved);
+    server->scripts_moved = NULL;
+    server->scripts_moved_count = 0;
+    server->scripts_moved_known = 0;
     for( int t = 0; t < server->type_count; t++ )
     {
         struct ts_type* type = &server->types[t];
@@ -2177,17 +2187,58 @@ ts_time(const char* what)
     last = t;
 }
 
-/* A records group of a type neither gathered nor laid out again: the previous
- * generation's (RSCache_PackSource.inherit). */
+static int
+id32_order(
+    const void* a,
+    const void* b)
+{
+    int32_t x = *(const int32_t*)a;
+    int32_t y = *(const int32_t*)b;
+
+    return x < y ? -1 : x > y;
+}
+
+void
+TorirsPack_ServerScriptsMoved(
+    struct TorirsPack_Server* server,
+    const int32_t* ids,
+    int count)
+{
+    assert(server);
+    assert(ids || count == 0);
+    free(server->scripts_moved);
+    server->scripts_moved = malloc(((size_t)count + 1) * sizeof(int32_t));
+    assert(server->scripts_moved);
+    if( count )
+        memcpy(server->scripts_moved, ids, (size_t)count * sizeof(int32_t));
+    qsort(server->scripts_moved, (size_t)count, sizeof(int32_t), id32_order);
+    server->scripts_moved_count = count;
+    server->scripts_moved_known = 1;
+}
+
+/* A records group of a type neither gathered nor laid out again, a script the
+ * compiler did not change: the previous generation's
+ * (RSCache_PackSource.inherit). */
 static int
 src_inherit(
     void* ctx,
     const struct RSCache_PackBuildRef* ref)
 {
     struct TorirsPack_Server* server = ((struct ts_source*)ctx)->server;
-    struct ts_type* t = ts_type_of_group(server, ref->group);
+    struct ts_type* t;
 
-    return t && t->records && t->clean && t->built && server->previous_disk;
+    if( !server->previous_disk )
+        return 0;
+    if( server->scripts_index && ref->index == server->scripts_index )
+    {
+        int32_t id = (int32_t)ref->group->id;
+
+        return server->scripts_moved_known &&
+               !bsearch(&id, server->scripts_moved, (size_t)server->scripts_moved_count, sizeof(int32_t),
+                        id32_order);
+    }
+    t = ts_type_of_group(server, ref->group);
+    return t && t->records && t->clean && t->built;
 }
 
 static void
@@ -2353,7 +2404,7 @@ TorirsPack_ServerBuild(
     source.open_group = src_open_group;
     source.group = src_whole;
     source.file = src_file;
-    if( server->lists_held )
+    if( server->lists_held || server->scripts_moved_known )
         source.inherit = src_inherit;
     memset(&options, 0, sizeof(options));
     options.ctx = server;

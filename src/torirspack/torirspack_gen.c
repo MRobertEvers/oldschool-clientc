@@ -12,6 +12,7 @@
  */
 #include "torirspack_gen.h"
 #include "torirspack_devstore.h"
+#include "torirspack_submit.h"
 
 #include "../devstore/devstore_write.h"
 
@@ -634,6 +635,7 @@ gen_build(
                 snprintf(path, sizeof(path), "%s/journal", state);
                 remove(path);
                 g_journal.builds_since_snapshot = 0;
+                TorirsPack_SubmitCompilerSave();
             }
         }
     }
@@ -928,6 +930,38 @@ TorirsPack_Serve(
 
         snprintf(state, sizeof(state), "%s/%s/state", g.session, DEVSTORE_DIR);
         gen_journal_recover(state, DevStore_Current(g.session));
+        /* The script compiler, opened now on its saved state (not by the
+         * first Submit that edits a script). */
+        {
+            char scripts[GEN_PATH + 64];
+            char sscompile[GEN_PATH + 32];
+            double t0 = gen_now_ms();
+
+            gen_mkdir(g.session);
+            snprintf(scripts, sizeof(scripts), "%s/%s", g.session, DEVSTORE_DIR);
+            gen_mkdir(scripts);
+            gen_mkdir(state);
+            snprintf(scripts, sizeof(scripts), "%s/scripts", state);
+            if( g.sscompile[0] )
+                snprintf(sscompile, sizeof(sscompile), "%s", g.sscompile);
+            else
+            {
+                const char* slash = strrchr(g.self, '/');
+                const char* back = strrchr(g.self, '\\');
+
+                if( back && (!slash || back > slash) )
+                    slash = back;
+#ifdef _WIN32
+                snprintf(sscompile, sizeof(sscompile), "%.*ssscompile.exe", slash ? (int)(slash - g.self + 1) : 0,
+                         g.self);
+#else
+                snprintf(sscompile, sizeof(sscompile), "%.*ssscompile", slash ? (int)(slash - g.self + 1) : 0,
+                         g.self);
+#endif
+            }
+            if( TorirsPack_SubmitCompilerOpen(g.content, g.world, scripts, sscompile, g.self) )
+                fprintf(stderr, "torirspack serve: the script compiler is open (%.0f ms)\n", gen_now_ms() - t0);
+        }
     }
     pthread_mutex_init(&g_queue.lock, NULL);
     pthread_cond_init(&g_queue.ready, NULL);
@@ -987,6 +1021,7 @@ TorirsPack_Serve(
         free(block);
     }
     pthread_join(reader, NULL);
+    TorirsPack_SubmitCompilerClose(1);
     return 0;
 }
 
