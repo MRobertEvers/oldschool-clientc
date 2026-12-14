@@ -467,17 +467,38 @@ test_budget(void)
         f.bake.zones->scratch->vertex_count);
     trspk_bake_host_frame_begin(false);
 
-    /* The clock: one zone a frame whatever its size, a second only if it
-     * fits what is left. 1 us a vertex, 18 ms a zone, against a slice. */
+    /* The clock: a zone over the slice is baked a part a frame (THE CHUNKED
+     * BAKE) and sent whole, once, when its last record is baked. 1 us a
+     * vertex, 18 ms a zone, against a slice. */
     drop_window(&f, 10, 10, 4, 1u);
     stage_open(&f, false);
     send_window(&f, 20, 20, 2, 2u, 20, 300u);
-    (void)frame(&f, 0u);
-    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 1, "a zone over the slice is still taken, alone (%d)",
-        zones_in(&f, TRSPK_ZONE_UPLOADED));
+    {
+        int const uploads = f.uploads;
+        int frames = 1;
+        uint64_t const t0 = f.now;
+        (void)frame(&f, 0u);
+        CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 0 && f.uploads == uploads,
+            "a zone over the slice is not baked whole in one frame (%d)", zones_in(&f, TRSPK_ZONE_UPLOADED));
+        CHECK(f.bake.zones->baking != TRSPK_ZONE_CAP && f.bake.zones->baking_next > 0u &&
+                  f.bake.zones->baking_next < 20u,
+            "it is under way, a part baked (%u of 20 records)", f.bake.zones->baking_next);
+        CHECK(f.now - t0 <= (uint64_t)f.prep.prep_target_us + 4096u + 900u,
+            "the frame's bake kept to its slice, a clock read and a record past it at most (%llu us)",
+            (unsigned long long)(f.now - t0));
+        while( zones_in(&f, TRSPK_ZONE_UPLOADED) == 0 && frames < 20 )
+        {
+            (void)frame(&f, 0u);
+            frames++;
+        }
+        CHECK(frames > 1 && zones_in(&f, TRSPK_ZONE_UPLOADED) >= 1, "baked over %d frames", frames);
+        CHECK(f.uploads == uploads + zones_in(&f, TRSPK_ZONE_UPLOADED), "one upload a zone, when it is whole");
+        CHECK(f.bake.zones->zones_chunked >= 1u, "counted as chunked (%u)", f.bake.zones->zones_chunked);
+    }
     f.sixteenths_us_per_vertex = 1u; /* now 1.1 ms a zone */
     (void)frame(&f, 0u);
-    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) >= 2, "a cheaper zone next frame");
+    (void)frame(&f, 0u);
+    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) >= 3, "cheaper zones, several a frame");
     stage_close(&f);
     fake_free(&f);
 }
@@ -564,19 +585,39 @@ test_drop_frames_in_flight(void)
         /* Again, later: the old buffer is ready now. */
         while( f.bake.frame_serial < drawn + TRSPK_BAKE_FRAMES_IN_FLIGHT )
             (void)frame(&f, 0u);
-        trspk_zone_drop(&f.bake, 5, 5, 2u);
+        /* The zone it replaces dropped after the present, as the drops of a
+         * window that left are (the free list then holds what the present's
+         * cap keeps: the old buffer). */
         send_zone(&f, 5, 5, 3u, 10, 100u);
         trspk_zone_present(&f.bake, 5, 5, 1);
+        trspk_zone_drop(&f.bake, 5, 5, 2u);
         (void)frame(&f, 0u);
-        CHECK(f.bake.zones->zones[0].buffer == buffer, "after the wait the dropped buffer is reused");
+        {
+            uint32_t now_buffer = 0u;
+            for( uint32_t z = 0u; z < f.bake.zones->high; z++ )
+                if( f.bake.zones->zones[z].presented )
+                    now_buffer = f.bake.zones->zones[z].buffer;
+            CHECK(now_buffer == buffer, "after the wait the dropped buffer is reused");
+        }
         CHECK(f.bake.zones->buffers_reused >= 1u, "counted as reused");
     }
-    /* The quiet period: the spare goes. */
+    /* The quiet period: the spare stays, for the next rebuild. Idle for
+     * long: it goes. */
     {
-        int const deleted = f.buffers_deleted;
+        int deleted;
+        uint32_t free_count;
+        for( int i = 0; i < 8; i++ )
+            (void)frame(&f, 0u);
+        deleted = f.buffers_deleted;
+        free_count = f.bake.zones->free_count;
         for( uint32_t i = 0u; i < TRSPK_BAKE_POOL_QUIET_FRAMES + 8u; i++ )
             (void)frame(&f, 0u);
-        CHECK(f.buffers_deleted > deleted, "spare buffers go after the quiet period");
+        CHECK(free_count > 0u && f.buffers_deleted == deleted && f.bake.zones->free_count == free_count,
+            "a free buffer outlasts the quiet period (%u free, %d deleted)", f.bake.zones->free_count,
+            f.buffers_deleted - deleted);
+        for( uint32_t i = 0u; i < TRSPK_ZONE_IDLE_RELEASE_FRAMES; i++ )
+            (void)frame(&f, 0u);
+        CHECK(f.buffers_deleted > deleted, "free buffers go when idle for long");
         CHECK(f.bake.zones->free_count == 0u, "none left (%u)", f.bake.zones->free_count);
     }
     fake_free(&f);
@@ -2145,6 +2186,394 @@ test_buffers_bounded(void)
     fake_free(&f);
 }
 
+
+/* ---- THE CHUNKED BAKE ------------------------------------------------------ */
+
+/* One frame-locked zone of 100 records of 4,500 vertices (450,000): past the
+ * in-place count and its overrun (262,144 + 65,536), so it is baked over two
+ * frames. Returns the records baked in the first. */
+static uint32_t
+chunk_first_frame(
+    struct Fake* f,
+    uint64_t clock_jump)
+{
+    fake_init(f, true);
+    trspk_bake_host_frame_begin(true);
+    send_zone(f, 9, 9, 1u, 100, 1500u);
+    trspk_zone_present(&f->bake, 9, 9, 1);
+    f->now += clock_jump; /* the wall clock is not the plan's */
+    (void)frame(f, 0u);
+    return f->bake.zones->baking_next;
+}
+
+static void
+test_chunked_locked(void)
+{
+    static struct Fake f;
+    static struct Fake g;
+    struct TRSPK_ZoneTable const* table;
+    uint32_t first;
+    int held;
+    printf("TEST: chunked bake, frame locked -- a zone past a frame's count is split by counts and sent whole once\n");
+    first = chunk_first_frame(&f, 0u);
+    table = f.bake.zones;
+    /* 72 records are 324,000 < 327,680: the 73rd starts and runs over. */
+    CHECK(first == 73u, "the first frame bakes 73 records: the count and its overrun, by counts (%u)", first);
+    CHECK(table->baking == 0u && zones_in(&f, TRSPK_ZONE_QUEUED) == 1, "the zone is under way, still queued");
+    CHECK(f.uploads == 0 && f.buffers_made == 0, "no buffer and no upload before it is whole");
+    CHECK(f.records_baked == 73, "the lane baked each record once (%d)", f.records_baked);
+    held = frame(&f, 0u);
+    CHECK(held == 100, "every record still held in the frame it completes (drawn from the next)");
+    CHECK(f.uploads == 1 && f.records_baked == 100, "the rest the next frame, one upload (%d, %d)", f.uploads,
+        f.records_baked);
+    CHECK(table->zones_chunked == 1u && table->baking == TRSPK_ZONE_CAP, "counted as chunked, none under way");
+    {
+        uint32_t last_end = 0u;
+        bool ordered = true;
+        for( uint32_t i = 0u; i < table->zones[0].record_count; i++ )
+        {
+            struct TRSPK_ZoneRecord const* r = trspk_zone_record(table, table->zones[0].records[i]);
+            if( r->vertex_base == UINT32_MAX || r->vertex_base < last_end )
+                ordered = false;
+            else
+                last_end = r->vertex_base + r->vertex_count;
+        }
+        CHECK(ordered, "the records placed one after another across the two frames");
+        CHECK(table->zones[0].used_vertices == f.bake.zones->scratch->vertex_count &&
+                  last_end <= table->zones[0].used_vertices,
+            "the upload is the whole zone");
+    }
+    CHECK(frame(&f, 0u) == 0, "drawn once up");
+    /* Another run, its wall clock elsewhere: the same split. */
+    CHECK(chunk_first_frame(&g, 987654321u) == first, "the split is a function of counts, not the clock");
+    fake_free(&f);
+    fake_free(&g);
+    /* A zone that ends within the overrun is not split: 60 records (270,000)
+     * from a fresh count of 262,144. */
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    send_zone(&f, 9, 9, 1u, 60, 1500u);
+    trspk_zone_present(&f.bake, 9, 9, 1);
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == 1 && f.bake.zones->zones_chunked == 0u, "a zone within the overrun is baked whole, as before");
+    fake_free(&f);
+}
+
+static void
+test_chunked_dropped(void)
+{
+    struct Fake f;
+    int callbacks;
+    int made;
+    printf("TEST: chunked bake -- a zone dropped part way is given up, nothing leaks, the next starts clean\n");
+    (void)chunk_first_frame(&f, 0u);
+    stage_open(&f, true);
+    send_zone(&f, 30, 30, 2u, 4, 100u);
+    callbacks = f.dropped_callbacks;
+    made = f.buffers_made;
+    trspk_zone_drop(&f.bake, 9, 9, 1u);
+    CHECK(f.dropped_callbacks == callbacks + 1, "the lane hears it (what it keyed by the baked records goes)");
+    CHECK(f.bake.zones->baking == TRSPK_ZONE_CAP && f.bake.zones->bakes_abandoned == 1u, "the bake is given up");
+    CHECK(f.bake.zones->live_records == 4u, "its records went (%u left: the other zone's)", f.bake.zones->live_records);
+    (void)frame(&f, 0u);
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == 1 && f.buffers_made == made + 1, "the next zone baked and sent alone (%d uploads)", f.uploads);
+    CHECK(f.bake.zones->scratch->vertex_count == 4u * 300u, "from a clean scratch (%u)",
+        f.bake.zones->scratch->vertex_count);
+    stage_close(&f);
+    fake_free(&f);
+}
+
+static void
+test_chunked_gpu_reset(void)
+{
+    struct Fake f;
+    int baked;
+    printf("TEST: chunked bake -- a GPU reset part way bakes the zone again from its first record\n");
+    (void)chunk_first_frame(&f, 0u);
+    baked = f.records_baked;
+    trspk_bake_gpu_reset(&f.bake);
+    CHECK(f.bake.zones->baking == TRSPK_ZONE_CAP, "the bake under way is given up");
+    CHECK(zones_in(&f, TRSPK_ZONE_QUEUED) == 1, "the zone is queued");
+    while( trspk_bake_world_pending(&f.bake) && f.bake.frame_serial < 20u )
+        (void)frame(&f, 0u);
+    CHECK(f.records_baked == baked + 100, "every record baked again (%d)", f.records_baked - baked);
+    CHECK(f.uploads == 1, "one upload (%d)", f.uploads);
+    fake_free(&f);
+}
+
+static void
+test_chunked_kept(void)
+{
+    struct Fake f;
+    struct ToriDraw_ZoneKeepEntry keep[100];
+    int callbacks;
+    int baked;
+    printf("TEST: chunked bake -- a zone kept part way starts again from its first record\n");
+    (void)chunk_first_frame(&f, 0u);
+    trspk_zone_world_clear(&f.bake, false);
+    memset(keep, 0, sizeof(keep));
+    for( int i = 0; i < 100; i++ )
+    {
+        keep[i].element_id = 500000 + i;
+        keep[i].face_count = 1500;
+    }
+    callbacks = f.dropped_callbacks;
+    baked = f.records_baked;
+    trspk_zone_keep(&f.bake, 9, 9, 1u, keep, 100);
+    CHECK(f.dropped_callbacks == callbacks + 1 && f.bake.zones->baking == TRSPK_ZONE_CAP,
+        "given up, the lane told");
+    trspk_zone_present(&f.bake, 9, 9, 1);
+    while( trspk_bake_world_pending(&f.bake) && f.bake.frame_serial < 20u )
+        (void)frame(&f, 0u);
+    CHECK(f.records_baked == baked + 100 && f.uploads == 1, "baked whole again under the new ids (%d)",
+        f.records_baked - baked);
+    CHECK(trspk_zone_find(f.bake.zones, 500042, 0, 0) >= 0, "drawn by the new ids");
+    fake_free(&f);
+}
+
+static void
+test_chunked_refused(void)
+{
+    struct Fake f;
+    printf("TEST: chunked bake -- a refused buffer keeps the baked zone; its upload is asked again, not its bake\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    send_zone(&f, 9, 9, 1u, 10, 100u);
+    trspk_zone_present(&f.bake, 9, 9, 1);
+    f.refuse_buffers = true;
+    (void)frame(&f, 0u);
+    CHECK(f.records_baked == 10 && f.uploads == 0 && f.bake.zones->baking == 0u, "baked, not sent");
+    f.refuse_buffers = false;
+    (void)frame(&f, 0u);
+    CHECK(f.records_baked == 10 && f.uploads == 1 && !trspk_bake_world_pending(&f.bake),
+        "sent the next frame, not baked again (%d)", f.records_baked);
+    fake_free(&f);
+}
+
+/* ---- THE BUFFERS: the pool -------------------------------------------------- */
+
+/* Up, presented, a few frames drawn. */
+static void
+settle(struct Fake* f)
+{
+    for( int i = 0; i < 40 && trspk_bake_world_pending(&f->bake); i++ )
+        (void)frame(f, 0u);
+    for( int i = 0; i < 2 * (int)TRSPK_BAKE_FRAMES_IN_FLIGHT; i++ )
+        (void)frame(f, 0u);
+}
+
+/* The class of the buffer the presented zone holds (one zone presented). */
+static uint32_t
+presented_class(struct Fake const* f)
+{
+    for( uint32_t z = 0u; z < f->bake.zones->high; z++ )
+        if( f->bake.zones->zones[z].presented && f->bake.zones->zones[z].buffer )
+            return f->bake.zones->zones[z].buffer_vertices;
+    return 0u;
+}
+
+/* A one-zone window at (x, z) presented, up and drawn; the free list's cap
+ * left at the keep bytes (these tests are about classes, not the cap). */
+static void
+present_alone(
+    struct Fake* f,
+    int x,
+    int z)
+{
+    trspk_zone_present(&f->bake, x, z, 1);
+    f->bake.zones->need_vertices[0] = UINT64_MAX;
+    f->bake.zones->need_vertices[1] = UINT64_MAX;
+    trspk_zone_free_cap_update(&f->bake);
+    settle(f);
+}
+
+static void
+test_pool_classes(void)
+{
+    struct Fake f;
+    int made;
+    printf("TEST: the pool -- a free buffer a class up is taken, two classes up is not; one in flight never\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    /* 1,200 vertices: class 1,280. Up, drawn, then off the window and
+     * dropped: free. */
+    send_zone(&f, 1, 1, 1u, 4, 100u);
+    present_alone(&f, 1, 1);
+    CHECK(presented_class(&f) == 1280u, "class 1,280 (%u)", presented_class(&f));
+    present_alone(&f, 50, 50);
+    trspk_zone_drop(&f.bake, 1, 1, 1u);
+    settle(&f);
+    CHECK(f.bake.zones->free_count == 1u, "on the free list");
+    /* 900 vertices (class 1,024): the 1,280 one class up is taken. */
+    made = f.buffers_made;
+    send_zone(&f, 2, 2, 2u, 3, 100u);
+    present_alone(&f, 2, 2);
+    CHECK(f.buffers_made == made && f.bake.zones->buffers_reused_up == 1u && f.bake.zones->free_count == 0u,
+        "a class up is reused (%u up)", f.bake.zones->buffers_reused_up);
+    CHECK(presented_class(&f) == 1280u, "the zone holds the buffer's own class (%u)", presented_class(&f));
+    /* 1,500 vertices (1,536): the free 1,280 is smaller, not taken. */
+    present_alone(&f, 60, 60);
+    trspk_zone_drop(&f.bake, 2, 2, 2u);
+    settle(&f);
+    send_zone(&f, 3, 3, 3u, 5, 100u);
+    present_alone(&f, 3, 3);
+    CHECK(f.buffers_made == made + 1 && f.bake.zones->free_count == 1u, "a smaller class is not taken");
+    present_alone(&f, 70, 70);
+    trspk_zone_drop(&f.bake, 3, 3, 3u);
+    settle(&f);
+    CHECK(f.bake.zones->free_count == 2u, "1,280 and 1,536 free (%u)", f.bake.zones->free_count);
+    /* 999 vertices (1,024): the 1,280 (one up), not the 1,536 (two up). */
+    made = f.buffers_made;
+    send_zone(&f, 4, 4, 4u, 3, 111u);
+    present_alone(&f, 4, 4);
+    CHECK(f.buffers_made == made && presented_class(&f) == 1280u, "the one class up is taken (%u)",
+        presented_class(&f));
+    send_zone(&f, 5, 5, 5u, 3, 111u);
+    present_alone(&f, 5, 5);
+    CHECK(f.buffers_made == made + 1 && presented_class(&f) == 1024u,
+        "two classes up is not: a new one (%d made, class %u)", f.buffers_made - made, presented_class(&f));
+    /* In flight: the zone drawn this frame, dropped, is not taken by the
+     * next zone baked in the frames after (its class, free otherwise). */
+    {
+        uint32_t buffer = 0u;
+        for( uint32_t z = 0u; z < f.bake.zones->high; z++ )
+            if( f.bake.zones->zones[z].presented )
+                buffer = f.bake.zones->zones[z].buffer;
+        made = f.buffers_made;
+        (void)frame(&f, 0u);
+        send_zone(&f, 6, 6, 6u, 3, 111u);
+        trspk_zone_present(&f.bake, 6, 6, 1);
+        trspk_zone_drop(&f.bake, 5, 5, 5u);
+        (void)frame(&f, 0u);
+        CHECK(f.buffers_made == made + 1, "a buffer a frame in flight may read is not reused");
+        for( uint32_t z = 0u; z < f.bake.zones->high; z++ )
+            if( f.bake.zones->zones[z].presented )
+                CHECK(f.bake.zones->zones[z].buffer != buffer, "a new one");
+    }
+    fake_free(&f);
+}
+
+/* Staged walk rebuilds of uneven zones, the window moving three columns: a
+ * rebuild after the first takes its new zones' buffers off the free list
+ * (mostly), across a quiet period between rebuilds too; the free list keeps
+ * to its cap. */
+static uint32_t
+pool_walk(
+    struct Fake* f,
+    bool low_memory,
+    uint32_t quiet_frames,
+    uint32_t* out_made_last,
+    uint32_t* out_reused_last)
+{
+    uint32_t seed = 777u;
+    uint32_t made_before = 0u;
+    uint32_t reused_before = 0u;
+    struct TRSPK_BakeBackend backend = f->bake.backend;
+    struct TRSPK_BakeCaps caps = f->bake.caps;
+    trspk_bake_pool_release(&f->bake);
+    trspk_bake_free(&f->bake);
+    caps.low_memory = low_memory;
+    backend.ctx = f;
+    trspk_bake_init(&f->bake, &f->prep, &backend, caps);
+    trspk_bake_host_frame_begin(true);
+    for( int rebuild = 0; rebuild < 8; rebuild++ )
+    {
+        int const bx = rebuild * 3;
+        made_before = f->bake.zones->buffers_made;
+        reused_before = f->bake.zones->buffers_reused;
+        if( rebuild > 0 )
+            stage_open(f, false);
+        for( int z = 0; z < 13; z++ )
+            for( int x = 0; x < 13; x++ )
+            {
+                /* A zone's size is its coordinate's; each coordinate is sent
+                 * once (the window only moves east), under tag 1. */
+                uint32_t const h = (uint32_t)((bx + x) * 7919 + z * 104729) * 2654435761u;
+                int const records = 1 + (int)((h >> 16) % 40u);
+                uint32_t const faces = 50u + (h >> 8) % 550u;
+                if( rebuild > 0 && x < 10 )
+                    keep_zone(f, bx + x, z, 1u, records, faces, 0);
+                else
+                    send_zone(f, bx + x, z, 1u, records, faces);
+            }
+        (void)seed;
+        for( int i = 0; i < 400 && !trspk_zone_pending_uploaded(f->bake.zones); i++ )
+            (void)frame(f, 0u);
+        if( rebuild > 0 )
+        {
+            /* The columns that left the window. */
+            for( int x = bx - 3; x < bx; x++ )
+                for( int z = 0; z < 13; z++ )
+                    trspk_zone_drop(&f->bake, x, z, 1u);
+            stage_close(f);
+        }
+        trspk_zone_present(&f->bake, bx, 0, 13);
+        settle(f);
+        CHECK(f->bake.zones->free_vertices <= f->bake.zones->free_vertices_cap,
+            "rebuild %d: the free list within its cap (%llu of %llu)", rebuild,
+            (unsigned long long)f->bake.zones->free_vertices, (unsigned long long)f->bake.zones->free_vertices_cap);
+        CHECK(f->bake.zones->free_vertices_cap * 16u <= (low_memory ? TRSPK_ZONE_FREE_KEEP_BYTES_LOW
+                                                                     : TRSPK_ZONE_FREE_KEEP_BYTES),
+            "rebuild %d: the cap within the keep bytes", rebuild);
+        for( uint32_t i = 0u; i < quiet_frames; i++ )
+            (void)frame(f, 0u);
+    }
+    *out_made_last = f->bake.zones->buffers_made - made_before;
+    *out_reused_last = f->bake.zones->buffers_reused - reused_before;
+    return f->bake.zones->free_count;
+}
+
+static void
+test_pool_walk(void)
+{
+    static struct Fake f;
+    uint32_t made;
+    uint32_t reused;
+    printf("TEST: the pool over walk rebuilds -- new zones take the last walk's dropped buffers, quiet or not\n");
+    fake_init(&f, true);
+    (void)pool_walk(&f, false, 0u, &made, &reused);
+    printf("   back to back: last rebuild made %u, reused %u (%u up in all)\n", made, reused,
+        f.bake.zones->buffers_reused_up);
+    CHECK(reused > made, "most of a rebuild's buffers are reused (%u reused, %u made)", reused, made);
+    (void)pool_walk(&f, false, TRSPK_BAKE_POOL_QUIET_FRAMES + 10u, &made, &reused);
+    printf("   a quiet period between: last rebuild made %u, reused %u\n", made, reused);
+    CHECK(reused > made, "across the quiet period too (%u reused, %u made)", reused, made);
+    (void)pool_walk(&f, true, 0u, &made, &reused);
+    printf("   low memory: last rebuild made %u, reused %u, cap %llu KB\n", made, reused,
+        (unsigned long long)(f.bake.zones->free_vertices_cap * 16u >> 10));
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
+/* Past the lane's GPU cap a new buffer is paid for out of the free list. */
+static void
+test_pool_gpu_cap(void)
+{
+    struct Fake f;
+    printf("TEST: the pool -- a new buffer past the lane's GPU cap deletes free buffers first\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    /* Two 2,048-vertex zones up, then dropped: 4,096 free. */
+    send_window(&f, 0, 0, 2, 1u, 1, 682u);
+    trspk_zone_present(&f.bake, 0, 0, 1);
+    settle(&f);
+    trspk_zone_present(&f.bake, 40, 40, 1);
+    drop_window(&f, 0, 0, 2, 1u);
+    settle(&f);
+    CHECK(f.bake.zones->free_count == 4u, "four free (%u)", f.bake.zones->free_count);
+    /* The cap: what the table holds now and one more 4,096 class. */
+    f.bake.caps.gpu_world_cap_bytes = (f.bake.zones->buffer_vertices + 2048u) * 16u;
+    send_zone(&f, 41, 41, 2u, 1, 1365u); /* 4,095 vertices: class 4,096, nothing free fits */
+    trspk_zone_present(&f.bake, 41, 41, 1);
+    settle(&f);
+    CHECK(f.bake.zones->buffer_vertices * 16u <= f.bake.caps.gpu_world_cap_bytes,
+        "within the cap (%llu of %llu)", (unsigned long long)(f.bake.zones->buffer_vertices * 16u),
+        (unsigned long long)f.bake.caps.gpu_world_cap_bytes);
+    CHECK(f.bake.zones->free_count < 4u, "paid for out of the free list (%u left)", f.bake.zones->free_count);
+    fake_free(&f);
+}
+
 int
 main(void)
 {
@@ -2173,6 +2602,14 @@ main(void)
     test_scene_prepared_waits_for_the_events();
     test_largest_window();
     test_buffers_bounded();
+    test_chunked_locked();
+    test_chunked_dropped();
+    test_chunked_gpu_reset();
+    test_chunked_kept();
+    test_chunked_refused();
+    test_pool_classes();
+    test_pool_walk();
+    test_pool_gpu_cap();
     if( g_failures )
     {
         printf("trspk_zone_test: %d FAILED\n", g_failures);

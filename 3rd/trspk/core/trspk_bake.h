@@ -128,6 +128,9 @@ struct TRSPK_BakeCaps
     uint64_t gpu_world_cap_bytes;
     /* The zone scratch's vertex: the lane's world vertex. */
     enum TRSPK_VertexFormat zone_format;
+    /* The player's low memory mode (TORIRS_LOW_MEMORY): the zones' free list
+     * keeps less (TRSPK_ZONE_FREE_KEEP_BYTES_LOW). */
+    bool low_memory;
 };
 
 /* The world vertex pages a scene may take (the largest seen, Falador's 67,
@@ -161,8 +164,9 @@ trspk_bake_gpu_cap_bytes(
 #define TRSPK_BAKE_POSE_PAGE_MAX 96u
 /* Spare page buffers the pool keeps at most. */
 #define TRSPK_BAKE_SPARE_MAX 96u
-/* 600 frame steps: 5 s at 120 Hz, 10 s at 60 Hz -- the pool's and the zones'
- * free lists' quiet period. */
+/* 600 frame steps: 5 s at 120 Hz, 10 s at 60 Hz -- the page pool's quiet
+ * period (the zones' free list keeps its cap through it: trspk_zone.h THE
+ * BUFFERS). */
 #define TRSPK_BAKE_POOL_QUIET_FRAMES 600u
 
 /* A spare buffer and the frame step from which it may be written. */
@@ -257,6 +261,14 @@ struct TRSPK_BakeBackend
  * every time. */
 #define TRSPK_BAKE_LOCKED_VERTICES (3u * 65536u)
 #define TRSPK_BAKE_LOCKED_INPLACE_VERTICES (4u * 65536u)
+/* Frame locked, the most a frame's last zone may run over the count before
+ * the rest of it waits for the next frame (THE CHUNKED BAKE, trspk_zone.h): a
+ * page of vertices. A zone that ends within it is baked as it was when a zone
+ * was never split. */
+#define TRSPK_BAKE_LOCKED_OVERRUN_VERTICES 65536u
+/* Unlocked, the vertices baked between two reads of the clock; between
+ * them the time is the measured rate's estimate. */
+#define TRSPK_BAKE_CLOCK_VERTICES 4096u
 
 struct TRSPK_Bake
 {
@@ -403,8 +415,10 @@ trspk_bake_frame(
  *           clock's, so nothing the scheduler decides may read a clock: the
  *           bake takes TRSPK_BAKE_LOCKED_VERTICES a frame
  *           (TRSPK_BAKE_LOCKED_INPLACE_VERTICES while the presented window
- *           has holes), every frame that baked something uploads it, and two
- *           runs hold back, draw and pick the same records on the same frames.
+ *           has holes), a record at a time, the last zone running over by
+ *           at most TRSPK_BAKE_LOCKED_OVERRUN_VERTICES; a zone whose last
+ *           record is baked is uploaded that frame; and two runs hold back,
+ *           draw and pick the same records on the same frames.
  *   end     a frame that did not reach the renderer's after-frame step (render
  *           skipped, held, hidden) steps the scheduler that baked last, so a
  *           withheld frame still bakes. `can_upload`: there is a surface.
