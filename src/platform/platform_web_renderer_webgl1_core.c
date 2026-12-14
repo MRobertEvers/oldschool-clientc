@@ -334,6 +334,8 @@ es2_state_reset(struct TRSPK_Renderer_ES2* renderer)
     renderer->stream_buffer = 0u;
     renderer->stream_byte_offset = 0u;
     renderer->stream_layout = ES2_STREAM_NONE;
+    /* The zone origin's constant is sent again at the first world bind. */
+    renderer->zone_origin_set = false;
 }
 
 /* ---- programs --------------------------------------------------------------- */
@@ -432,6 +434,9 @@ es2_link_program(
         glBindAttribLocation(program->id, ES2_ATTRIB_TEXINFO, "a_texinfo");
     if( has_mask_attribute )
         glBindAttribLocation(program->id, ES2_ATTRIB_MASK_TEXCOORD, "a_mask_texcoord");
+    /* The world programs' zone origin (es2_shaders.h); a name a program does
+     * not declare binds nothing. */
+    glBindAttribLocation(program->id, ES2_ATTRIB_ZONE_ORIGIN, "a_zone_origin");
     glLinkProgram(program->id);
     glDeleteShader(vertex_shader);
     glDeleteShader(fragment_shader);
@@ -1419,6 +1424,9 @@ es2_batch_detach(
     if( element_id < 0 )
         return;
     trspk_world_build_detach(&renderer->build, element_id);
+    /* A zone's record of it is drawn no more (core/trspk_zone.h: a runtime
+     * change hides its record; the replacement is drawn the retained way). */
+    trspk_zone_hide(&renderer->bake, element_id);
     trspk_pose_table_remove_element(&renderer->batch_poses, element_id);
     trspk_pose_table_remove_element(&renderer->stage_batch_poses, element_id);
     index = (uint32_t)ToriDraw_ElementIndexOfRaw(element_id);
@@ -1667,8 +1675,9 @@ es2_binding_cpu_source(
     assert(out_vbo);
     assert(out_triangles);
     /* Not the world build's pages: they are drawn from the GPU, and a page
-     * whose upload is done holds no CPU copy (trspk_batch16_release_uploaded). */
-    assert(binding != ES2_STATIC_PAGE_BINDING);
+     * whose upload is done holds no CPU copy (trspk_batch16_release_uploaded).
+     * Nor a zone's: a zone keeps no CPU copy (core/trspk_zone.h). */
+    assert(!es2_binding_is_world(binding));
     if( binding < TRSPK_VBO_GROUP_COUNT )
     {
         *out_vbo = renderer->groups[binding].vbo_cpu;
@@ -1825,6 +1834,16 @@ es2_world_clear(
     TORI_TELEM_EVENT(WEB_EVENTS, 
         "gpu_world_clear", "{\"renderer\":\"webgl1\",\"batch\":%d,\"all\":%d,\"reset\":%d,\"drawn\":%d}",
         batch_id, clear_all ? 1 : 0, scene_reset ? 1 : 0, renderer->build.world.batch_id);
+    /* Zoned, the world build is empty and stays so: the scene drops zones
+     * one by one (ZONE_DROP), and a scene reset drops them all here. Its
+     * BATCH3D_CLEAR(clear_all) still clears the retained models (the
+     * dispatch). */
+    if( renderer->bake.zones )
+    {
+        if( scene_reset )
+            trspk_zone_drop_all(&renderer->bake);
+        return;
+    }
     /* The stage goes with a cancelled rebuild (its own id) or a whole-scene
      * reset; view 0's static pool cleared for the swap leaves it. */
     if( trspk_world_build_clear_hits_stage(&renderer->build, batch_id, scene_reset) )
@@ -1994,6 +2013,33 @@ es2_bake_stage_prepared(
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     struct TRSPK_WorldSlot* stage = &renderer->build.stage;
+    /* Zoned: the pending window's zones are up (core/trspk_zone.h); there
+     * is no stage build to describe. Said once a window by the module. */
+    if( renderer->bake.zones )
+    {
+        struct TRSPK_ZoneTable const* table = renderer->bake.zones;
+        uint32_t zones = 0u;
+        uint64_t vertices = 0u;
+        for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
+            if( table->zones[z].pending )
+            {
+                zones++;
+                vertices += table->zones[z].used_vertices;
+            }
+        TORI_TELEM_EVENT(WEB_EVENTS,
+            "gpu_stage_prepared",
+            "{\"renderer\":\"webgl1\",\"zones\":%u,\"vertices\":%llu,\"frames\":%u}",
+            zones,
+            (unsigned long long)vertices,
+            table->since_begun ? renderer->bake.frame_serial - table->since_first_frame : 0u);
+        if( renderer->rebuild_log )
+            es2_telem_line("es2_zone: stage id=%d prepared zones=%u vertices=%llu pool_mb=%llu",
+                batch_id,
+                zones,
+                (unsigned long long)vertices,
+                (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
+        return;
+    }
     if( !renderer->stage_prepared_said )
         TORI_TELEM_EVENT(WEB_EVENTS, 
             "gpu_stage_prepared",
@@ -2113,13 +2159,16 @@ es2_bake_buffer_create(
         return 0u;
     }
     renderer->pool_create_failed = false;
-    TORI_TELEM_EVENT(
-        WEB_EVENTS,
-        "gpu_world_alloc",
-        "{\"renderer\":\"webgl1\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,\"pool_bytes\":%llu}",
-        (unsigned long long)bytes,
-        vertices,
-        (unsigned long long)trspk_bake_pool_bytes(&renderer->bake) + bytes);
+    /* Zoned, every world buffer is a zone's: the window's telemetry says
+     * them (gpu_zone_window), not one line each. */
+    if( !renderer->bake.zones )
+        TORI_TELEM_EVENT(
+            WEB_EVENTS,
+            "gpu_world_alloc",
+            "{\"renderer\":\"webgl1\",\"ok\":1,\"bytes\":%llu,\"vertices\":%u,\"pool_bytes\":%llu}",
+            (unsigned long long)bytes,
+            vertices,
+            (unsigned long long)trspk_bake_pool_bytes(&renderer->bake) + bytes);
     return buffer;
 }
 
@@ -2139,6 +2188,236 @@ es2_bake_buffer_delete(
     if( renderer->stream_buffer == name )
         renderer->stream_buffer = 0u;
     glDeleteBuffers(1, &name);
+}
+
+/* ---- THE ZONED WORLD's back end (core/trspk_zone.h) ------------------------ */
+
+/* One record of a zone into the scratch, by the composing renderer's bake
+ * (es2_zone_set_bake), at its zone-local position. */
+static void
+es2_bake_zone_record(
+    void* ctx,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    /* Both world renderers name their bake at their Init. */
+    assert(renderer->zone_record_bake);
+    renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
+}
+
+/* A zone's scratch into its buffer, whole, from offset 0: vertex i at byte
+ * i * 16, a glBufferSubData a scratch page (es2_buffer_sub_vbo), all in this
+ * one call. The scratch kept every record inside one ES2_VBO_PAGE page, so
+ * the buffer's pages are what a draw addresses with U16 indices. Nothing
+ * without a context: the zone stays queued and is baked again when there is
+ * one. */
+static bool
+es2_bake_zone_upload(
+    void* ctx,
+    uint32_t buffer,
+    const struct TRSPK_VBO* vbo,
+    uint32_t vertices)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    if( !renderer->gl_context )
+        return false;
+    assert(vbo->stride == sizeof(struct TRSPK_VertexGLES2V16));
+    es2_bind_array_buffer(renderer, (GLuint)buffer);
+    es2_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, 0u, vertices);
+    return es2_check_error("zone upload");
+}
+
+static void
+es2_bake_zone_dropped(
+    void* ctx,
+    uint32_t zone)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    if( renderer->zone_dropped )
+        renderer->zone_dropped(renderer, zone);
+}
+
+/* The black box: one line a window presented ("present": its zones, those up,
+ * those sent for it, the uploads and bytes of those, frames from the first
+ * ZONE_BEGIN) and one when it is whole ("whole": the uploads after the
+ * present, frames from it). */
+static void
+es2_bake_zone_window(
+    void* ctx,
+    char const* what,
+    const struct TRSPK_ZoneWindowStats* stats)
+{
+    struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
+    TORI_TELEM_EVENT(WEB_EVENTS,
+        "gpu_zone_window",
+        "{\"renderer\":\"webgl1\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
+        "\"uploaded\":%u,\"fresh\":%u,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
+        what,
+        stats->base_x,
+        stats->base_z,
+        stats->size,
+        stats->zones,
+        stats->uploaded,
+        stats->fresh,
+        stats->uploads,
+        (unsigned long long)stats->bytes,
+        stats->frames,
+        (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
+    if( renderer->rebuild_log )
+        es2_telem_line("es2_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u uploads=%u kb=%llu frames=%u",
+            what,
+            stats->base_x,
+            stats->base_z,
+            stats->size,
+            stats->zones,
+            stats->uploaded,
+            stats->fresh,
+            stats->uploads,
+            (unsigned long long)(stats->bytes >> 10),
+            stats->frames);
+}
+
+void
+es2_zone_set_bake(
+    struct TRSPK_Renderer_ES2* renderer,
+    ES2ZoneRecordBake bake,
+    ES2ZoneDropped dropped)
+{
+    assert(renderer);
+    assert(bake);
+    renderer->zone_record_bake = bake;
+    renderer->zone_dropped = dropped;
+}
+
+void
+es2_zone_command(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand* command)
+{
+    struct ToriRS_RenderCommand_Zone const* zone;
+    assert(renderer);
+    assert(command);
+    zone = &command->u.zone;
+    if( command->kind == TORIRSRC_ZONE_BEGIN )
+        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else if( command->kind == TORIRSRC_ZONE_END )
+        trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
+    else if( command->kind == TORIRSRC_ZONE_DROP )
+        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else
+    {
+        assert(command->kind == TORIRSRC_WORLD_PRESENT);
+        trspk_zone_present(&renderer->bake, zone->zone_x, zone->zone_z, zone->size_zones);
+        /* A zone kept from the window before is placed at a new origin now:
+         * the constant is sent again at the next bind. */
+        renderer->zone_origin_set = false;
+    }
+}
+
+void
+es2_zone_add(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_Batch* command,
+    bool animated)
+{
+    int face_count;
+    assert(renderer);
+    assert(command);
+    /* A zoned lane is sent no other add (ToriDraw_SceneSetZoneCommands). */
+    assert(command->zoned);
+    if( command->element_id < 0 || command->model.kind == TORIDRAWMK_NONE )
+        return;
+    face_count = trspk_toridraw_face_count(command->model);
+    /* An empty model is no record; one past a page was never a world pose
+     * here (Batch16 refused it, and a zone's page cannot hold it): its draws
+     * bake it into the arena, as they always did. */
+    if( face_count <= 0 || (uint32_t)face_count > TRSPK_POSE_MAX_VERTICES / 3u )
+        return;
+    trspk_zone_add(
+        &renderer->bake,
+        command->zone_x,
+        command->zone_z,
+        command->element_id,
+        animated ? es2_clampi(command->anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1) : 0,
+        command->pose_id >= 0 ? command->pose_id : 0,
+        (uint32_t)face_count * 3u,
+        command->model,
+        &command->world_position);
+}
+
+bool
+es2_zone_place(
+    struct TRSPK_Renderer_ES2* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_binding,
+    uint32_t* out_page_base,
+    uint32_t* out_local_base,
+    uint32_t* out_vertex_count)
+{
+    struct TRSPK_ZoneRecord const* record;
+    int r;
+    assert(renderer);
+    assert(out_binding);
+    assert(out_page_base);
+    assert(out_local_base);
+    assert(out_vertex_count);
+    r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
+    if( r < 0 )
+        return false;
+    record = trspk_zone_record(renderer->bake.zones, r);
+    /* Found and not held (trspk_bake_hold): its zone is up, and a record a
+     * draw resolves to was baked (a hidden one never is, and stays hidden). */
+    assert(record->vertex_base != UINT32_MAX);
+    *out_binding = ES2_ZONE_BINDING + record->zone;
+    *out_page_base = record->vertex_base & ~(ES2_VBO_PAGE - 1u);
+    *out_local_base = record->vertex_base - *out_page_base;
+    *out_vertex_count = record->vertex_count;
+    /* Inside one page: what a U16 index from the page's start reaches. */
+    assert(*out_local_base + record->vertex_count <= ES2_VBO_PAGE);
+    return true;
+}
+
+bool
+es2_zone_record_bake_v16(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking;
+    assert(renderer);
+    (void)zone;
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    return es2_bake_pose_vertices(
+        renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
+}
+
+/* The constant ES2_ATTRIB_ZONE_ORIGIN for a draw from `binding`: its zone's
+ * origin less the presented window's base, zero for any other binding. Only
+ * sent when it changes. */
+static void
+es2_zone_origin_apply(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t binding)
+{
+    int x = 0;
+    int z = 0;
+    if( es2_binding_is_zone(binding) )
+        trspk_zone_origin(renderer->bake.zones, binding - ES2_ZONE_BINDING, &x, &z);
+    if( renderer->zone_origin_set && renderer->zone_origin_x == x && renderer->zone_origin_z == z )
+        return;
+    glVertexAttrib4f(ES2_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 1.0f);
+    renderer->zone_origin_x = x;
+    renderer->zone_origin_z = z;
+    renderer->zone_origin_set = true;
 }
 
 static void
@@ -2161,6 +2440,10 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
     backend.buffer_create = es2_bake_buffer_create;
     backend.buffer_delete = es2_bake_buffer_delete;
+    backend.zone_bake = es2_bake_zone_record;
+    backend.zone_upload = es2_bake_zone_upload;
+    backend.zone_dropped = es2_bake_zone_dropped;
+    backend.zone_window = es2_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
     caps.arena_pages = ES2_ARENA_PAGES;
     caps.stage_prebake = !renderer->low_memory;
@@ -2176,6 +2459,11 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     /* u8x4 not normalised is read as float: converted in the shader on
      * ANGLE's D3D11 (VERTEX_CONVERT_GPU), never on the CPU. */
     caps.layout = "16B s16x4 un8x4 s16x2 STATIC";
+    /* The static world is zones (core/trspk_zone.h): a buffer each, baked
+     * zone-local in the 16-byte vertex, addressed a 64K page at a time as the
+     * world build's pages were, the window presented the only swap. */
+    caps.zoned = true;
+    caps.zone_format = TRSPK_VERTEX_FORMAT_GLES2_V16;
     trspk_bake_init(&renderer->bake, &renderer->build, &backend, caps);
 }
 
@@ -2820,10 +3108,20 @@ es2_bind_stream(struct TRSPK_Renderer_ES2* renderer, uint32_t binding, uint32_t 
         buffer = renderer->frame_stream_vbo;
         base_vertex += renderer->frame_stream_gpu_base;
     }
+    else if( es2_binding_is_zone(binding) )
+    {
+        /* A zone's own buffer (core/trspk_zone.h); `page_base` is the page's
+         * first vertex in it, from which its U16 indices count. */
+        buffer = (GLuint)trspk_zone_get(renderer->bake.zones, binding - ES2_ZONE_BINDING)->buffer;
+    }
     else
         return false;
     if( !buffer )
         return false;
+    /* Where this binding's vertices are placed: a zone's origin, else 0. Set
+     * whether or not the pointers move: a zone kept across a present keeps
+     * its buffer and offset but not its origin. */
+    es2_zone_origin_apply(renderer, binding);
     byte_offset = base_vertex * sizeof(struct TRSPK_VertexGLES2V16);
     assert(byte_offset <= (uint64_t)INT32_MAX);
     if( renderer->stream_layout == ES2_STREAM_WORLD && renderer->stream_buffer == buffer &&
@@ -3115,7 +3413,9 @@ es2_sequence_push_array(
         return;
     /* A world build's range is drawn from its page, which is where its arena
      * is bound (es2_bind_stream). A range never crosses a page: a chunk holds
-     * at most 65,535 vertices, so the last of each page is never one. */
+     * at most 65,535 vertices, so the last of each page is never one. A
+     * zone's range is drawn from its buffer's start (page_base 0): an array
+     * draw reads no index, so nothing limits its first vertex to a page. */
     if( binding == ES2_STATIC_PAGE_BINDING )
     {
         page_base = first & ~(ES2_VBO_PAGE - 1u);
@@ -3948,17 +4248,23 @@ es2_init_gl(
      * es2_bake_upload), and a stage is not reported prepared until its
      * part has gone up. Chunks given back after their upload are baked again
      * from their records (the event below), as both paths keep no CPU copy. */
-    if( renderer->static_page_count > 0u )
+    if( renderer->static_page_count > 0u ||
+        (renderer->bake.zones && trspk_zone_gpu_bytes(renderer->bake.zones, 1u) > 0u) )
     {
         es2_mark_static_batches_dirty(renderer);
         /* What the old context held is gone: nothing of it is drawn until it
          * is up again, and the scene hears a stage it was told is prepared
-         * is not any more (TRSPK_BAKE_EV_GPU_RESET). */
+         * is not any more (TRSPK_BAKE_EV_GPU_RESET). Every zone is baked
+         * again from its records (a zone keeps no CPU copy). */
         trspk_bake_event(&renderer->bake, TRSPK_BAKE_EV_GPU_RESET);
     }
     /* Both world passes can hold a staged world build beside the drawn one
      * (TORIRSRC_BATCH3D_STAGE_BEGIN / _SWAP in render/torirs_render.h). */
     ToriDraw_SceneSetBatchStaging(scene, true);
+    /* And its static world is ZONES (core/trspk_zone.h): the scene sends it
+     * ZONE_BEGIN .. WORLD_PRESENT and never a world batch. */
+    ToriDraw_SceneSetZoneCommands(scene, true);
+    renderer->zone_origin_set = false;
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es2_name, world_pass);
     return true;
 
@@ -4122,6 +4428,15 @@ es2_frame_census_end(struct TRSPK_Renderer_ES2* renderer)
     c = &renderer->census;
     world = &renderer->build.world;
     whole = world->drawable && world->record_count > 0u && world->unbaked == 0u;
+    /* Zoned: a presented window, whole and up, with something in it. */
+    if( renderer->bake.zones )
+    {
+        struct TRSPK_ZoneTable const* table = renderer->bake.zones;
+        bool any = false;
+        for( uint32_t z = 0u; z < TRSPK_ZONE_CAP && !any; z++ )
+            any = table->zones[z].presented && table->zones[z].used_vertices > 0u;
+        whole = any && !trspk_bake_world_pending(&renderer->bake) && trspk_zone_window_whole(table);
+    }
     /* A whole build that a world pass drew none of, frame after frame. */
     if( trspk_world_watch_frame(&renderer->world_watch, c->passes_3d > 0u, c->hold > 0u, whole, c->world) )
     {

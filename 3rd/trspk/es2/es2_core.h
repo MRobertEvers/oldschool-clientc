@@ -154,7 +154,32 @@
  * the painter path's per-frame ordered stream. */
 #define ES2_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
 #define ES2_FRAME_STREAM_BINDING (TRSPK_VBO_GROUP_COUNT + 1u)
-#define ES2_BINDING_COUNT (TRSPK_VBO_GROUP_COUNT + 2u)
+/*
+ * THE ZONED WORLD (core/trspk_zone.h): zone slot z's own buffer is binding
+ * ES2_ZONE_BINDING + z. It is addressed as the world build's pages were: in
+ * ES2_VBO_PAGE-vertex pages, the attributes pointed at the page's first vertex
+ * (es2_bind_stream's page_base, here a vertex of the ZONE's buffer) and the
+ * indices U16 and page-local. A record never crosses a page of its zone: the
+ * zone's scratch places each one inside a page (trspk_vbo_place), and the
+ * upload lays the scratch into the buffer vertex for vertex. The draw adds the
+ * zone's origin to every vertex (ES2_ATTRIB_ZONE_ORIGIN). A zone binding is a
+ * world binding (es2_binding_is_world): drawn and counted as the world.
+ */
+#define ES2_ZONE_BINDING (TRSPK_VBO_GROUP_COUNT + 2u)
+#define ES2_BINDING_COUNT (ES2_ZONE_BINDING + TRSPK_ZONE_CAP)
+
+static inline bool
+es2_binding_is_zone(uint32_t binding)
+{
+    return binding >= ES2_ZONE_BINDING && binding < ES2_BINDING_COUNT;
+}
+
+/* The static world's: the world build's page buffer or a zone's buffer. */
+static inline bool
+es2_binding_is_world(uint32_t binding)
+{
+    return binding == ES2_STATIC_PAGE_BINDING || es2_binding_is_zone(binding);
+}
 /* The painter path's frame stream: a ~40k-vertex world at 16 bytes. */
 #define ES2_FRAME_STREAM_INIT_BYTES (49152u * 16u)
 /* A batch pose locates its Batch16 ENTRY: the batch slot and the entry's
@@ -172,6 +197,13 @@
 #define ES2_ATTRIB_COLOR 2u
 #define ES2_ATTRIB_TEXINFO 3u
 #define ES2_ATTRIB_MASK_TEXCOORD 3u
+/* The ZONED WORLD's placement (core/trspk_zone.h): a zone's origin less the
+ * presented window's base, added to every vertex of the world programs
+ * (es2_shaders.h, a_zone_origin). Never enabled as an array: a constant
+ * attribute (context state, glVertexAttrib4f) that es2_bind_stream sets for
+ * the binding it points the world attributes at -- the zone's origin for a
+ * zone's buffer, zero for every other one. ES 2.0 guarantees 8 attributes. */
+#define ES2_ATTRIB_ZONE_ORIGIN 4u
 
 /*
  * The frame's draw sequence.
@@ -829,6 +861,18 @@ struct TRSPK_Renderer_ES2
     struct TRSPK_Bake bake;
     /* The path drawing this frame (es2_world_prefill says): its record bake. */
     void (*world_record_bake)(struct TRSPK_Renderer_ES2* renderer, struct TRSPK_WorldSlot* slot, int record);
+    /* THE ZONED WORLD (core/trspk_zone.h): the world path's record bake into
+     * a zone's scratch, and its forgetting of what it keyed by a zone's
+     * records (the depth path's materials; NULL for none), set by the
+     * composing renderer at its Init (es2_zone_set_bake). zone_origin_*:
+     * what the constant ES2_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set:
+     * known; es2_state_reset forgets it). */
+    void (*zone_record_bake)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone, int record,
+        struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
+    void (*zone_dropped)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone);
+    int zone_origin_x;
+    int zone_origin_z;
+    bool zone_origin_set;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (es2_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
@@ -1413,6 +1457,65 @@ es2_world_prefill(
     struct TRSPK_Renderer_ES2* renderer,
     uint64_t render_start_us,
     ES2WorldRecordBake bake);
+
+/*
+ * THE ZONED WORLD (core/trspk_zone.h): both world paths' static world. The
+ * composing renderer names its record bake -- the 16-byte vertex, at the
+ * record's zone-local position, into the scratch it is handed -- and what it
+ * forgets when a zone goes, once, at its Init; dispatches ZONE_BEGIN / _END /
+ * _DROP / WORLD_PRESENT to es2_zone_command and a zoned add to es2_zone_add;
+ * and places a static draw with es2_zone_place before its other paths. The
+ * bake, the upload into the zone's buffer, the hold and the present are the
+ * shared module's. The world build of this lane stays empty.
+ */
+typedef void (*ES2ZoneRecordBake)(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
+typedef void (*ES2ZoneDropped)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone);
+
+void
+es2_zone_set_bake(
+    struct TRSPK_Renderer_ES2* renderer,
+    ES2ZoneRecordBake bake,
+    ES2ZoneDropped dropped);
+void
+es2_zone_command(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand* command);
+void
+es2_zone_add(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_Batch* command,
+    bool animated);
+/** A static draw of (element, track, pose) from a presented zone: true with
+ *  the zone's binding, the record's PAGE in the zone's buffer (its first
+ *  vertex, a multiple of ES2_VBO_PAGE), the record's first vertex in that
+ *  page, and its vertex count; false when no zone holds it (the other paths).
+ *  Asked after trspk_bake_hold, which held it if its zone is not up. */
+bool
+es2_zone_place(
+    struct TRSPK_Renderer_ES2* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t* out_binding,
+    uint32_t* out_page_base,
+    uint32_t* out_local_base,
+    uint32_t* out_vertex_count);
+/** The record bake into a zone (the painter's; the depth path wraps it).
+ *  False when the model gave no faces. */
+bool
+es2_zone_record_bake_v16(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base);
 
 /** ANIM_LOAD: the track is announced, not baked (trspk_anim_track_announce). */
 void
