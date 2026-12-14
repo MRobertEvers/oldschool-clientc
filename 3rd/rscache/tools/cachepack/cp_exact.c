@@ -12,6 +12,7 @@
 #include "compression.h"
 #include "container_exact.h"
 #include "dat2disk.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "xtea_config.h"
 #include "../../../xteas/xteas.h"
@@ -89,6 +90,10 @@ struct cp_raw
 #endif
     uint8_t* idx[256];
     uint64_t idx_size[256];
+    /* A generation of the development store (dat2overlay.h) has no dat2 to
+     * map: its groups are read through the dat2 reader instead, and `map`
+     * and `idx` stay empty. */
+    struct RSCache_Dat2Disk* disk;
 };
 
 static void
@@ -107,6 +112,7 @@ raw_close(struct cp_raw* r)
 #endif
     for( int t = 0; t < 256; t++ )
         free(r->idx[t]);
+    RSCache_Dat2DiskFree(r->disk);
     memset(r, 0, sizeof(*r));
 }
 
@@ -164,6 +170,17 @@ raw_open(
 
     memset(r, 0, sizeof(*r));
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
+    {
+        FILE* probe = fopen(path, "rb");
+
+        if( probe )
+            fclose(probe);
+        else if( RSCache_Dat2OverlayPresent(dir) )
+        {
+            r->disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+            return r->disk != NULL;
+        }
+    }
     if( !raw_map(r, path) )
     {
         raw_close(r);
@@ -206,6 +223,16 @@ raw_read(
 
     assert(out_size);
     *out_size = 0;
+    if( r->disk )
+    {
+        uint8_t* data = NULL;
+        int size = 0;
+
+        if( r->disk->store.get(r->disk->store.user, table, group, &data, &size) != 1 )
+            return NULL;
+        *out_size = (uint32_t)size;
+        return data;
+    }
     if( !r->idx[table] || (uint64_t)(group + 1) * 6u > r->idx_size[table] )
         return NULL;
     memcpy(entry, r->idx[table] + (uint64_t)group * 6u, 6);

@@ -137,6 +137,29 @@ cp_track_works(void);
 int
 cp_read_same(const struct CP_Read* read);
 
+/**
+ * Trust a list of the files that changed (the development store's build,
+ * src/devstore/devstore.h): while it is installed, a file read whose path is
+ * not in `paths`, and a folder read that holds none of them directly, is the
+ * same without asking the file system; the listed paths and their folders are
+ * asked as before. This is what makes a following build cost what the change
+ * costs: a world's 300,000 reads are not stat'ed. Paths are compared in
+ * cp_path_canonical's form. `count` 0 (or `paths` NULL) removes the list.
+ */
+void
+cp_prevbuild_trust_changed(
+    const char* const* paths,
+    int count);
+
+/** `path` made absolute against the working folder, `\\` turned to `/`, and
+ *  `.`, `..` and repeated separators collapsed, into `out`. 1, or 0 when it
+ *  does not fit. */
+int
+cp_path_canonical(
+    const char* path,
+    char* out,
+    size_t out_size);
+
 /** What the file system says of file `path` now, as a read would note it
  *  (`out->path` is left NULL: the caller names it). */
 void

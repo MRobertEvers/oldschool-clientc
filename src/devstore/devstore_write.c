@@ -723,6 +723,7 @@ DevStore_WriterBegin(
     }
     w->parent = parent;
     w->generation = current + 1;
+    dw_mkdir(session_dir);
     if( !dw_mkdir(w->store) )
     {
         dw_why(why, why_size, "cannot create %s", w->store);
