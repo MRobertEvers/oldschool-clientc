@@ -1802,6 +1802,9 @@ build_native_tools_start(struct build_native* native)
     free(native->path_env);
     native->path_env = jobs_lane_path_env(&native->lane);
     extra_env[0] = native->path_env;
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->lane.live_dir);
+    jobs_mkdir(native->lane.live_dir);
+    jobs_mkdir(native->log_path);
     snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
     if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
         return 0;

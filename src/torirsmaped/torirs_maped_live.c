@@ -3683,6 +3683,14 @@ ToriRSMapEd_BindLiveFromEnv(
     }
     ToriRSMapEd_SetBuildRunner(maped, &runner);
     ToriRSMapEd_SetLiveLink(maped, &link);
+    /* A lane outside a session (the live e2e's) with a development store:
+     * its builds are told what changed, as a session's are. */
+    if( maped->jobs->store && maped->writable && !maped->changes )
+    {
+        maped->changes = ToriRSMapEdChangeSet_New();
+        if( !maped->watch )
+            ToriRSMapEd_WatchStart(maped);
+    }
     if( ToriRSMapEd_LaneTakesMapInstances(&lane) )
         maped->capabilities |= TORIRSMAPED_CAP_MAP_INSTANCE;
     else
