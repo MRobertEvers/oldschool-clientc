@@ -333,9 +333,118 @@ test_the_swap_waits_only_for_the_renderer_and_never_past_a_forced_swap(void)
     TEST_ASSERT(strcmp(WorldRebuildJob_SwapName(WORLD_REBUILD_SWAP_FORCED_WINDOW), "forced_window") == 0, "names");
 }
 
+/* The decision's inputs for a dense region (Varrock, the recording of
+ * 2026-12-13) on a phone's 512 MB reservation: 29,314 elements live, about
+ * as many staged, a 104-tile scene's headroom. */
+static struct WorldRebuildStageAsk
+a_varrock_ask(void)
+{
+    struct WorldRebuildStageAsk ask;
+
+    memset(&ask, 0, sizeof(ask));
+    ask.elements_live = 29314;
+    ask.elements_estimate = 29275;
+    ask.elements_headroom = 104 * 104 + 4096;
+    ask.elements_limit = 131072;
+    ask.heap_in_use = 212ull << 20;
+    ask.heap_budget = 512ull << 20;
+    ask.heap_margin = 64ull << 20;
+    ask.heap_need = 60ull << 20;
+    return ask;
+}
+
+static void
+test_the_stage_decision_is_on_what_is_measured(void)
+{
+    struct WorldRebuildStageAsk ask;
+
+    printf("TEST: the stage decision, gate by gate, on measured memory\n");
+    ask = a_varrock_ask();
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
+        "the phone's Varrock rebuild stages: 73,501 of 131,072 elements, 212 + 60 MB of 512 - 64");
+    ask.elements_limit = 65536;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_ELEMENTS,
+        "the old low-memory bound of 65,536 elements is what refused it (73,501)");
+
+    ask = a_varrock_ask();
+    ask.elements_live = 131072 - 29275 - 14912;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "the id space exactly full fits");
+    ask.elements_live++;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_ELEMENTS, "one more slot does not");
+
+    ask = a_varrock_ask();
+    ask.heap_in_use = (512ull - 64ull - 60ull) << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "the heap exactly to its margin fits");
+    ask.heap_in_use += 1u;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP, "a byte into the margin does not");
+    ask.heap_margin = 128ull << 20;
+    ask.heap_in_use = 212ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
+        "low memory's larger margin still stages the phone's rebuild (212 + 60 <= 384)");
+    ask.heap_in_use = 330ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP,
+        "...and refuses it once the heap is fuller (330 + 60 > 384)");
+    ask.heap_budget = 0u;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS,
+        "no fixed heap budget (native): the heap gate is not asked");
+    ask.heap_budget = 64ull << 20;
+    ask.heap_margin = 64ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_HEAP,
+        "a budget no larger than its margin holds no stage");
+
+    ask = a_varrock_ask();
+    ask.heap_budget = 0u;
+    ask.device_cap = 256ull << 20;
+    ask.device_in_use = 57ull << 20;
+    ask.device_need = 57ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_FITS, "a 2 GB device stages two 57 MB scenes");
+    ask.device_in_use = 200ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_DEVICE,
+        "...not past an eighth of its memory");
+    ask.device_in_use = 0u;
+    ask.device_need = 300ull << 20;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_DEVICE,
+        "a need larger than the cap alone is refused (no wrap)");
+
+    ask = a_varrock_ask();
+    ask.config_off = 1;
+    ask.elements_live = 1000000;
+    TEST_ASSERT(WorldRebuildJob_StageDecide(&ask) == WORLD_REBUILD_STAGE_GATE_CONFIG,
+        "[memory] world_stage_mb=0 is named first, before any measurement");
+    TEST_ASSERT(strcmp(WorldRebuildJob_StageGateName(WORLD_REBUILD_STAGE_GATE_HEAP), "heap") == 0, "names");
+    TEST_ASSERT(strcmp(WorldRebuildJob_StageGateName(WORLD_REBUILD_STAGE_FITS), "fits") == 0, "names");
+}
+
+static void
+test_the_stage_cost_is_learnt_from_staged_rebuilds(void)
+{
+    struct WorldRebuildStageCost cost;
+    int measured = -1;
+
+    printf("TEST: a staged scene's CPU bytes an element, measured, largest of the last few\n");
+    memset(&cost, 0, sizeof(cost));
+    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == 2000u && !measured,
+        "nothing measured: the seed, said to be one");
+    WorldRebuildJob_StageCostNote(&cost, 200u << 20, 260u << 20, 30000);
+    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == (60u << 20) / 30000u && measured,
+        "one staged rebuild: its growth over its elements");
+    WorldRebuildJob_StageCostNote(&cost, 200u << 20, 220u << 20, 30000);
+    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == (60u << 20) / 30000u,
+        "a cheaper one does not lower it: the largest kept");
+    WorldRebuildJob_StageCostNote(&cost, 300u << 20, 250u << 20, 30000);
+    WorldRebuildJob_StageCostNote(&cost, 300u << 20, 400u << 20, 0);
+    TEST_ASSERT(cost.count == 2, "a heap that fell, or nothing staged, teaches nothing");
+    for( int i = 0; i < WORLD_REBUILD_STAGE_COST_KEPT; i++ )
+        WorldRebuildJob_StageCostNote(&cost, 0u, 10000u, 10);
+    TEST_ASSERT(WorldRebuildJob_StageCostPerElement(&cost, 2000u, &measured) == 1000u,
+        "the oldest are forgotten once the last few are cheaper");
+}
+
 int
 main(void)
 {
+    test_the_stage_decision_is_on_what_is_measured();
+    test_the_stage_cost_is_learnt_from_staged_rebuilds();
     test_a_reset_job_is_idle_and_blocking();
     test_the_wanted_rule();
     test_begin_records_the_zone_and_clears_the_last_job();

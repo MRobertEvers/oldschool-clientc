@@ -56,6 +56,14 @@ enum
     WORLD_REBUILD_JOB_STAGE = 2,
 };
 
+/* How the last job ended (WorldRebuildJob::ended). */
+enum
+{
+    WORLD_REBUILD_JOB_ENDED_NOT = 0,
+    WORLD_REBUILD_JOB_ENDED_COMMITTED = 1,
+    WORLD_REBUILD_JOB_ENDED_CANCELLED = 2,
+};
+
 /* The square list a job keeps: (mapx, mapz) pairs. */
 #define WORLD_REBUILD_JOB_MAX_CHUNKS 64
 /* The instance grid a job keeps: PKT_MAP_REBUILD_ZONES descriptors. */
@@ -129,6 +137,18 @@ struct WorldRebuildJob
     int build_units;
     /* Frames the job waited for the renderer's staged batch. */
     int prep_frames;
+    /** The last stage decision (WorldRebuildJob_StageDecide's gate), and why
+     *  the job is not threaded ("" when it is); the per-rebuild summary reads
+     *  them (main_long_frame.c). Static strings. */
+    int stage_gate;
+    char const* thread_why;
+    /** The tracked heap (the memory tree's process total) at the job's start,
+     *  and just before the commit freed the old scene: the stage's cost. */
+    uint64_t heap_at_start;
+    uint64_t heap_both;
+    /** How the last job ended (WORLD_REBUILD_JOB_ENDED_*): kept while idle,
+     *  for the summary of its frames after the present. */
+    int ended;
     /** The job listed in the pending index as the rebuild of the root view
      *  (RS_PENDING_KIND_REBUILD), from its start to its commit or cancel, so a
      *  continuation waits on it by name (PT_APP_CONTINUATION_AWAIT_VIEW_REBUILT). The
@@ -307,6 +327,103 @@ WorldRebuildJob_SwapName(enum WorldRebuildSwap swap);
 /** The staging scene cannot be held beside the live one. */
 void
 WorldRebuildJob_MarkCrowded(struct WorldRebuildJob* job);
+
+/*
+ * THE STAGE DECISION: may the next scene be built beside the drawn one (the
+ * background stage), or must the commit build it in place (one long frame)?
+ * Asked on what is MEASURED, each gate protecting one thing, in this order:
+ *
+ *   config    [memory] world_stage_mb=0: the revision never holds two scenes
+ *             (a 64 MB client). A statement, not a measurement.
+ *   elements  the scene's element id space (TORIDRAW_SCENE_MAX_ELEMENTS):
+ *             live + the stage's estimate + the headroom one build unit and
+ *             the live scene's spawns need <= the limit. Running out mid-
+ *             build is not recoverable; it is an id space, not memory, so it
+ *             is the same whatever the memory mode.
+ *   heap      the heap's fixed budget (the web page's reservation; 0 where
+ *             the heap is not a fixed reservation): the TRACKED heap in use
+ *             (the memory tree's process total) + the estimated CPU bytes of
+ *             the second scene <= budget - margin. The margin covers what the
+ *             tree does not track (the allocator's holes and headers, bare
+ *             mallocs) and is larger in low memory mode. The absolute
+ *             protection against growing the heap past what was reserved.
+ *   device    a device that states its memory and has no fixed heap
+ *             (Android): the world bytes two scenes hold <= the device's
+ *             share (heap and GPU are one RAM there).
+ *
+ * The GPU's cap is NOT a gate: kept zones cost nothing and the renderer
+ * bounds the stage's prebake by the cap itself, zone by zone
+ * (trspk_bake.h, THE STAGE); what does not fit is baked after the present.
+ * Pure: the caller measures, this compares.
+ */
+enum WorldRebuildStageGate
+{
+    WORLD_REBUILD_STAGE_FITS = 0,
+    WORLD_REBUILD_STAGE_GATE_CONFIG,
+    WORLD_REBUILD_STAGE_GATE_ELEMENTS,
+    WORLD_REBUILD_STAGE_GATE_HEAP,
+    WORLD_REBUILD_STAGE_GATE_DEVICE,
+};
+
+struct WorldRebuildStageAsk
+{
+    /** [memory] world_stage_mb=0. */
+    int config_off;
+    int elements_live;
+    int elements_estimate;
+    int elements_headroom;
+    int elements_limit;
+    /** Tracked heap in use (the memory tree's process total). */
+    uint64_t heap_in_use;
+    /** The heap's fixed budget; 0: none (the heap gate is not asked). */
+    uint64_t heap_budget;
+    uint64_t heap_margin;
+    /** The second scene's estimated CPU bytes. */
+    uint64_t heap_need;
+    /** The device's rule; `device_cap` 0: none (not asked). */
+    uint64_t device_in_use;
+    uint64_t device_need;
+    uint64_t device_cap;
+};
+
+enum WorldRebuildStageGate
+WorldRebuildJob_StageDecide(struct WorldRebuildStageAsk const* ask);
+
+/** "fits", "config", "elements", "heap", "device": the reports' name. */
+char const*
+WorldRebuildJob_StageGateName(enum WorldRebuildStageGate gate);
+
+/*
+ * The CPU bytes a staged scene costs, per element, as the session measured
+ * it: the tracked heap just before the commit freed the old scene less the
+ * tracked heap at the job's start (the second scene's elements, models,
+ * world and whatever its gather made resident), over the staged scene's
+ * elements. The decision uses the largest of the last few measured, or
+ * `seed` before any (a figure measured offline; app_world_job.c says where).
+ */
+#define WORLD_REBUILD_STAGE_COST_KEPT 4
+
+struct WorldRebuildStageCost
+{
+    uint32_t per_element[WORLD_REBUILD_STAGE_COST_KEPT];
+    int count;
+    int next;
+};
+
+void
+WorldRebuildJob_StageCostNote(
+    struct WorldRebuildStageCost* cost,
+    uint64_t heap_start,
+    uint64_t heap_both,
+    int elements);
+
+/** Bytes an element, the largest kept; `seed` with none. `*out_measured`: 1
+ *  when it is a measurement. */
+uint32_t
+WorldRebuildJob_StageCostPerElement(
+    struct WorldRebuildStageCost const* cost,
+    uint32_t seed,
+    int* out_measured);
 
 /**
  * Copy `live`'s values for the staging build. The copy shares `live`'s type

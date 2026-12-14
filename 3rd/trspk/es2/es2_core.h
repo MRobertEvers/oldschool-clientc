@@ -790,9 +790,9 @@ struct TRSPK_Renderer_ES2
     struct TRSPK_AnimTracks anim_tracks;
     /* TORIRS_REBUILD_TIMING: the zones' present / whole / prepared lines. */
     bool rebuild_log;
-    /* TORIRS_LOW_MEMORY: no stage prebake (a pending window is baked after
-     * its present), the static group shrunk when it empties, the pose cache
-     * at its low cap. */
+    /* TORIRS_LOW_MEMORY: the smaller GPU world cap (which bounds the stage's
+     * prebake), the static group shrunk when it empties, the pose cache at
+     * its low cap. */
     bool low_memory;
 
     /* Reused scratch makes each model one U16-chain append. */

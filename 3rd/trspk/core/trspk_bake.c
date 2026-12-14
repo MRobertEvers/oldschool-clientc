@@ -433,30 +433,12 @@ trspk_bake_hold(
 }
 
 uint64_t
-trspk_bake_stage_heap_bytes(
-    uint64_t estimate,
-    uint64_t record_bytes)
-{
-    return estimate * record_bytes;
-}
-
-uint64_t
 trspk_bake_gpu_cap_bytes(
     uint32_t vertex_bytes,
     bool low_memory)
 {
     uint64_t const page_bytes = (uint64_t)TRSPK_PAGE_VERTICES * vertex_bytes;
     return (low_memory ? TRSPK_BAKE_SCENE_PAGE_CAP + 16u : 2u * TRSPK_BAKE_SCENE_PAGE_CAP) * page_bytes;
-}
-
-bool
-trspk_bake_stage_cap_fits(
-    uint64_t in_use,
-    uint64_t need,
-    uint64_t cap)
-{
-    assert(cap > 0u);
-    return need <= cap && in_use <= cap - need;
 }
 
 uint64_t
@@ -467,29 +449,62 @@ trspk_bake_device_world_cap_bytes(uint64_t device_bytes)
     return device_bytes / TRSPK_BAKE_DEVICE_WORLD_SHARE;
 }
 
-bool
-trspk_bake_stage_fits(
-    uint64_t heap_in_use,
-    uint64_t reservation,
-    uint64_t stage_heap_bytes)
-{
-    if( reservation == 0u )
-        return true;
-    if( reservation <= TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES )
-        return false;
-    return heap_in_use + stage_heap_bytes <= reservation - TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES;
-}
-
 /* ---- the after-frame step ------------------------------------------------- */
 
 /* Zone `z` may be baked now: queued, and drawn or to be drawn -- presented, or
  * (on a lane that prebakes) waiting for a window. */
+/* A pending (not yet presented) zone's prebake keeps the zones' buffers
+ * within caps.gpu_world_cap_bytes: the buffers the table's zones hold (not
+ * its free list's: a new buffer deletes free ones of as many bytes first,
+ * trspk_zone_buffer_take) and this zone's size class. A kept zone is never
+ * baked and costs nothing. 0: no cap. */
+static bool
+trspk_bake_zone_prebake_fits(
+    struct TRSPK_Bake const* bake,
+    struct TRSPK_Zone const* zone)
+{
+    struct TRSPK_ZoneTable const* table = bake->zones;
+    uint64_t held;
+    uint64_t need;
+    if( bake->caps.gpu_world_cap_bytes == 0u )
+        return true;
+    held = (table->buffer_vertices - table->free_vertices) * bake->caps.vertex_bytes;
+    need = (uint64_t)trspk_zone_class_vertices(
+               (uint32_t)(zone->record_vertices > UINT32_MAX ? UINT32_MAX : zone->record_vertices)) *
+           bake->caps.vertex_bytes;
+    return held + need <= bake->caps.gpu_world_cap_bytes;
+}
+
 static bool
 trspk_bake_zone_bakeable(
     struct TRSPK_Bake const* bake,
     struct TRSPK_Zone const* zone)
 {
-    return zone->state == TRSPK_ZONE_QUEUED && (zone->presented || bake->caps.stage_prebake);
+    if( zone->state != TRSPK_ZONE_QUEUED )
+        return false;
+    if( zone->presented )
+        return true;
+    return bake->caps.stage_prebake && trspk_bake_zone_prebake_fits(bake, zone);
+}
+
+/* The stage's prebake has stopped at the GPU cap: a pending zone is still
+ * queued and none of them fits (trspk_bake_zone_prebake_fits). The rest is
+ * baked after the present, on the replace path. */
+static bool
+trspk_bake_stage_capped(struct TRSPK_Bake const* bake)
+{
+    struct TRSPK_ZoneTable const* table = bake->zones;
+    bool any = false;
+    for( uint32_t z = 0u; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* zone = &table->zones[z];
+        if( !zone->pending || zone->presented || zone->state != TRSPK_ZONE_QUEUED )
+            continue;
+        if( trspk_bake_zone_prebake_fits(bake, zone) )
+            return false;
+        any = true;
+    }
+    return any;
 }
 
 /* The next zone to bake: one a draw was held on, then the presented window's
@@ -620,8 +635,9 @@ trspk_bake_zone_bake(
 }
 
 /* The pending window, to the job's swap: prepared once every zone of it is
- * up -- or, on a lane that does not prebake (low memory), as soon as the
- * scene has sent it all: it is baked after the present instead. "Sent" is
+ * up -- or once the prebake has stopped at the GPU cap with zones left
+ * (trspk_bake_stage_capped), or on a lane that does not prebake, as soon as
+ * the scene has sent it all: what is left is baked after the present. "Sent" is
  * taken as of a frame step BEFORE this one: the frame the scene says "sent",
  * its last zones may still be on their way to this renderer. */
 static void
@@ -635,7 +651,8 @@ trspk_bake_stage_report(
     {
         int const stage_id = ToriDraw_SceneStageId(scene);
         bool const whole = bake->caps.stage_prebake && trspk_zone_pending_uploaded(bake->zones);
-        if( whole || !bake->caps.stage_prebake )
+        bool const capped = bake->caps.stage_prebake && !whole && trspk_bake_stage_capped(bake);
+        if( whole || capped || !bake->caps.stage_prebake )
         {
             int received = 0;
             for( uint32_t z = 0u; z < bake->zones->high; z++ )
@@ -648,7 +665,8 @@ trspk_bake_stage_report(
                 bake->stage_prepared_said = true;
                 if( bake->backend.stage_prepared )
                     bake->backend.stage_prepared(bake->backend.ctx, stage_id);
-                trspk_bake_prof_event(bake, whole ? "prepared" : "prepared_unbaked", 0u, 0u);
+                trspk_bake_prof_event(
+                    bake, whole ? "prepared" : capped ? "prepared_capped" : "prepared_unbaked", 0u, 0u);
             }
         }
     }

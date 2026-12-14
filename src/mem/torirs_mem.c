@@ -2924,6 +2924,19 @@ ToriMem_Rollup(struct ToriMem_Rollup* out)
     spin_unlock(&s_registry_lock);
 }
 
+intptr_t
+ToriMem_LiveTotal(void)
+{
+    intptr_t total = 0;
+
+    start_process();
+    spin_lock(&s_registry_lock);
+    for( struct ToriMem_Group const* g = s_registry; g; g = g->reg_next )
+        total += __atomic_load_n(&g->live_bytes, __ATOMIC_RELAXED);
+    spin_unlock(&s_registry_lock);
+    return total;
+}
+
 /* A growing text buffer for ToriMem_TreeJson; bare malloc, like the dump's
  * own node array: the string leaves through a page that frees it with _free. */
 struct tree_json

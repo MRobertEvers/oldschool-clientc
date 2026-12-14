@@ -62,7 +62,7 @@
 #include "xtea_config.h"
 
 #if defined(TORIRS_PLATFORM_WEB)
-#include <malloc.h>
+#include <unistd.h>
 #endif
 
 extern uint64_t
@@ -485,31 +485,52 @@ app_world_stage_headroom(struct App const* app)
 }
 
 /*
- * The element slots two scenes may take together. The scene holds
- * TORIDRAW_SCENE_MAX_ELEMENTS (131,072), room for two dense regions (~25,500
- * each); under TORIRS_LOW_MEMORY a staging build keeps the old bound of
- * 65,536, so a dense region there is still built in place rather than held
- * twice -- the second scene's models are what a 2 GB tablet cannot spare.
- * Nothing on Android sets TORIRS_LOW_MEMORY: a phone is held to what its
- * memory allows by the device's cap instead (app_world_stage_device_cap).
+ * The element slots two scenes may take together: the scene's whole id space
+ * (TORIDRAW_SCENE_MAX_ELEMENTS, 131,072), in every memory mode. Until
+ * 2026-12-14 low memory mode kept a bound of 65,536 here as a proxy for "the
+ * second scene's models are what a 2 GB tablet cannot spare"; it refused 4 of
+ * 5 walk rebuilds on a phone with 300 MB of its heap free (73,501 > 65,536).
+ * Memory is now asked as memory (app_world_stage_decide); this gate protects
+ * only the id space.
  */
-#define APP_WORLD_STAGE_LOW_MEMORY_ELEMENTS 65536
-
 static int
 app_world_stage_element_limit(void)
 {
-    static int limit = -1;
-    if( limit < 0 )
-    {
-        char const* low_memory = torirs_env_low_memory();
-        limit = low_memory && low_memory[0] == '1' ? APP_WORLD_STAGE_LOW_MEMORY_ELEMENTS
-                                                   : TORIDRAW_SCENE_MAX_ELEMENTS;
-    }
-    return limit;
+    return TORIDRAW_SCENE_MAX_ELEMENTS;
 }
 
 /*
- * The heap a staged build may grow into: the page's reservation on the web
+ * LOW MEMORY MODE (TORIRS_LOW_MEMORY=1): the player's explicit choice -- the
+ * web page's device check or Account page, or the Android app's setting
+ * (LowMemorySetting.java sets it, 1 or 0, before the native start) -- or, when
+ * nobody chose, the web page's safety net after a session here died of
+ * memory. Being a phone never sets it. What it changes on this side: the
+ * heap margin below (larger), and the renderers' GPU cap (one scene and 16
+ * pages instead of two scenes: trspk_bake_gpu_cap_bytes), which bounds the
+ * stage's prebake. It does not change the element bound or whether a stage
+ * may be prebaked at all.
+ */
+static int
+app_world_low_memory(void)
+{
+    static int on = -1;
+    if( on < 0 )
+    {
+        char const* value = torirs_env_low_memory();
+        on = value && value[0] == '1';
+    }
+    return on;
+}
+
+static char const*
+app_world_low_memory_why(void)
+{
+    char const* why = getenv("TORIRS_LOW_MEMORY_WHY");
+    return why && why[0] ? why : (app_world_low_memory() ? "set" : "unset");
+}
+
+/*
+ * The heap's fixed budget: the page's reservation on the web
  * (TORIRS_HEAP_RESERVE_MB), where growing past it copies the whole heap on
  * Safari and a tablet's tab is killed inside the peak; 0 elsewhere, where the
  * heap is not a fixed reservation (native: the OS's; Android: the device's
@@ -528,13 +549,28 @@ app_world_stage_heap_reservation(void)
 }
 
 /*
- * The world bytes two scenes may hold together on a device that has to say
- * how much memory it has: Android, where nothing sets TORIRS_LOW_MEMORY, no
- * heap is reserved, the GLES3 lane keeps the desktop's GPU cap of two scenes
- * and GLES2 none -- a dense region was staged on a 2 GB tablet as on a
- * desktop (logs/taskq/rebuild_bake_review3, finding 1). An eighth of the
- * memory the device reports, a 2 GB device's when it reports nothing
- * (trspk_bake_device_world_cap_bytes). 0 elsewhere: no device rule.
+ * What the heap gate keeps free of the budget beside the tracked heap and the
+ * second scene: what the memory tree does not track -- the allocator's
+ * headers and holes, the page's and libraries' bare mallocs. 64 MB
+ * (TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES), 128 MB in low memory mode: the player
+ * said this device has little to spare.
+ */
+static uint64_t
+app_world_stage_heap_margin(void)
+{
+    return app_world_low_memory() ? 2u * TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES : TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES;
+}
+
+/*
+ * THE DEVICE'S RULE (Android): the world bytes two scenes may hold together
+ * on a device that says how much memory it has and has no fixed heap -- an
+ * eighth of it, a 2 GB device's when it reports nothing
+ * (trspk_bake_device_world_cap_bytes; logs/taskq/rebuild_bake_review3,
+ * finding 1). Heap and GPU are one RAM there, so this is Android's absolute
+ * protection, asked in the GPU world's bytes (the drawn window's, and the
+ * stage's upper bound). Whatever the player's low-memory setting says: that
+ * setting chooses the lane's GPU cap, which bounds the prebake, and the
+ * margin; the device's rule is the device's. 0 elsewhere: no device rule.
  */
 static uint64_t
 app_world_stage_device_cap(void)
@@ -556,74 +592,197 @@ app_world_stage_device_cap(void)
 #endif
 }
 
-/* Bytes malloc has handed out (the web heap's in-use count, mallinfo). */
+/*
+ * A staged scene's CPU bytes an element (WorldRebuildStageCost), before the
+ * session has staged one: measured 2026-12-14 on the web (WebGL2 os241tfa,
+ * the Varrock recording 20261213-222318, five staged rebuilds): see
+ * APP_WORLD_STAGE_SEED_WHY. A guess too low stages a scene the heap cannot
+ * hold for the one rebuild before the first measurement; the margin covers
+ * that much.
+ */
+#define APP_WORLD_STAGE_SEED_BYTES_PER_ELEMENT 2048u
+
+static struct WorldRebuildStageCost s_stage_cost;
+
+/* The tracked heap in use: the memory tree's process total (every platform;
+ * one walk of the group registry, no allocator walk). */
 static uint64_t
-app_world_heap_in_use(void)
+app_world_heap_tracked(void)
+{
+    intptr_t const live = ToriMem_LiveTotal();
+    return live > 0 ? (uint64_t)live : 0u;
+}
+
+/* The allocator's break on the web (sbrk(0): what malloc has claimed of the
+ * heap, holes included); 0 elsewhere. Reported, not decided on. */
+static uint64_t
+app_world_heap_break(void)
 {
 #if defined(TORIRS_PLATFORM_WEB)
-    struct mallinfo const info = mallinfo();
-    return (uint64_t)(unsigned)info.uordblks;
+    return (uint64_t)(uintptr_t)sbrk(0);
 #else
     return 0u;
 #endif
 }
 
+/* What the GPU side of a decision says: not a gate (the renderer bounds the
+ * prebake by its cap), reported. */
+struct AppWorldStageGpu
+{
+    uint64_t in_use;   /* the drawn window's filled bytes */
+    uint64_t need_max; /* the stage's upper bound: every zone new */
+    uint64_t cap;      /* the lane's; 0 none */
+    char const* cap_from;
+    char const* prebake; /* whole | part | unknown */
+};
+
 /*
- * Whether a staging build of about `estimate` records fits. Against a CAP on
- * the two scenes' world bytes -- the renderer's GPU cap where it says one
- * (trspk_bake_gpu_cap_bytes), the device's on Android
- * (app_world_stage_device_cap), the smaller when both say -- its world bytes
- * in use (what the drawn window's zones filled, the renderer's word:
- * ToriDraw_SceneStageGpu) plus estimate x bytes a record. Otherwise the heap,
- * in use + that <= reservation - 64 MB (trspk_bake_stage_fits). Asked before
- * anything of the stage is allocated; refused, the commit builds in place
- * behind the loading box. A renderer that has not had a whole build yet has
- * said no record size: nothing to estimate, staged.
+ * THE STAGE DECISION (WorldRebuildJob_StageDecide has the rule and what each
+ * gate protects), on `estimate` static-pool elements for the new scene:
+ *
+ *   elements  live + estimate + headroom (side^2 + 4096) <= 131,072
+ *   heap      tracked in use + estimate x bytes an element (measured from
+ *             this session's staged rebuilds; the seed before)
+ *             <= the page's reservation - 64 MB (128 MB in low memory)
+ *   device    Android: GPU world filled + estimate x a record's filled bytes
+ *             <= device memory / 8
+ *
+ * The GPU's cap is reported (`gpu`), never refused on: the renderer prebakes
+ * the stage's NEW zones (kept zones cost nothing) while the zones' buffers
+ * stay within the cap, and bakes the rest after the present
+ * (trspk_bake.h THE STAGE). Before the stage has keyed its zones nothing says
+ * which will be kept; `need_max` assumes none is.
  */
-static int
-app_world_stage_heap_fits(
+static enum WorldRebuildStageGate
+app_world_stage_ask(
     struct App* app,
     int estimate,
-    uint64_t* out_in_use,
-    uint64_t* out_need,
-    uint64_t* out_cap)
+    struct WorldRebuildStageAsk* ask,
+    struct AppWorldStageGpu* gpu,
+    uint32_t* out_per_element,
+    int* out_measured)
 {
-    uint64_t const reservation = app_world_stage_heap_reservation();
     uint64_t const record_bytes = ToriDraw_SceneStageRecordBytes(app->scene);
-    uint64_t const device_cap = app_world_stage_device_cap();
-    uint64_t gpu_in_use;
-    uint64_t gpu_cap;
-    uint64_t cap;
-    assert(out_in_use);
-    assert(out_need);
-    assert(out_cap);
-    *out_in_use = 0u;
-    *out_need = 0u;
-    *out_cap = reservation;
-    /* [memory] world_stage_mb=0: no stage fits, whatever the caps below say
-     * -- every path that asks this builds in place. */
-    if( app->revconfig_profile.memory.world_stage_mb == 0 )
-        return 0;
-    if( record_bytes == 0u || estimate <= 0 )
-        return 1;
-    ToriDraw_SceneStageGpu(app->scene, &gpu_in_use, &gpu_cap);
-    cap = gpu_cap;
-    if( device_cap > 0u && (cap == 0u || device_cap < cap) )
-        cap = device_cap;
-    if( cap > 0u )
+    uint32_t per_element;
+
+    assert(ask);
+    assert(gpu);
+    memset(ask, 0, sizeof(*ask));
+    memset(gpu, 0, sizeof(*gpu));
+    per_element = WorldRebuildJob_StageCostPerElement(&s_stage_cost, APP_WORLD_STAGE_SEED_BYTES_PER_ELEMENT, out_measured);
+    *out_per_element = per_element;
+    ask->config_off = app->revconfig_profile.memory.world_stage_mb == 0;
+    ask->elements_live = ToriDraw_SceneElementLiveCount(app->scene);
+    ask->elements_estimate = estimate;
+    ask->elements_headroom = app_world_stage_headroom(app);
+    ask->elements_limit = app_world_stage_element_limit();
+    ask->heap_in_use = app_world_heap_tracked();
+    ask->heap_budget = app_world_stage_heap_reservation();
+    ask->heap_margin = app_world_stage_heap_margin();
+    ask->heap_need = (uint64_t)(estimate > 0 ? estimate : 0) * per_element;
+    ToriDraw_SceneStageGpu(app->scene, &gpu->in_use, &gpu->cap);
+    gpu->need_max = (uint64_t)(estimate > 0 ? estimate : 0) * record_bytes;
+    gpu->cap_from = gpu->cap == 0u                       ? "none"
+                    : getenv("TORIRS_GPU_WORLD_CAP_MB") ? "env"
+                    : app_world_low_memory()            ? "lane_low_memory"
+                                                        : "lane_two_scenes";
+    gpu->prebake = record_bytes == 0u                       ? "unknown"
+                   : gpu->cap == 0u                         ? "whole"
+                   : gpu->in_use + gpu->need_max <= gpu->cap ? "whole"
+                                                             : "part";
+    ask->device_cap = app_world_stage_device_cap();
+    if( ask->device_cap > 0u )
     {
-        *out_in_use = gpu_in_use;
-        *out_need = (uint64_t)estimate * record_bytes;
-        *out_cap = cap;
-        return trspk_bake_stage_cap_fits(gpu_in_use, *out_need, cap);
+        ask->device_in_use = gpu->in_use;
+        ask->device_need = gpu->need_max;
     }
-    if( reservation == 0u )
-        return 1;
-    *out_in_use = app_world_heap_in_use();
-    *out_need = trspk_bake_stage_heap_bytes((uint64_t)estimate, record_bytes);
-    return trspk_bake_stage_fits(*out_in_use, reservation, *out_need);
+    return WorldRebuildJob_StageDecide(ask);
 }
 
+/* What a decision says: one world_job_stage event, and a log line when it
+ * refuses. Records the gate on the job. */
+struct AppWorldStageVerdict
+{
+    enum WorldRebuildStageGate gate;
+    struct WorldRebuildStageAsk ask;
+    struct AppWorldStageGpu gpu;
+    uint32_t per_element;
+    int measured;
+};
+
+static void
+app_world_stage_verdict(
+    struct App* app,
+    int estimate,
+    struct AppWorldStageVerdict* v)
+{
+    v->gate = app_world_stage_ask(app, estimate, &v->ask, &v->gpu, &v->per_element, &v->measured);
+    app->world_job.stage_gate = (int)v->gate;
+}
+
+static void
+app_world_stage_say(
+    struct App* app,
+    struct AppWorldStageVerdict const* v,
+    char const* at,
+    int threaded)
+{
+    struct WorldRebuildJob const* job = &app->world_job;
+    struct WorldRebuildStageAsk const* ask = &v->ask;
+
+    TORI_TELEM_EVENT(WEB_EVENTS,
+        "world_job_stage",
+        "{\"zone\":\"%d,%d\",\"at\":\"%s\",\"outcome\":\"%s\",\"gate\":\"%s\",\"threaded\":%d,\"thread_why\":\"%s\","
+        "\"low_memory\":%d,\"low_memory_why\":\"%.48s\",\"el_live\":%d,\"el_estimate\":%d,\"el_headroom\":%d,"
+        "\"el_limit\":%d,\"heap_mb\":%.1f,\"heap_budget_mb\":%llu,\"heap_margin_mb\":%llu,\"heap_need_mb\":%.1f,"
+        "\"heap_b_per_el\":%u,\"heap_per_el\":\"%s\",\"heap_brk_mb\":%.1f,\"gpu_mb\":%.1f,\"gpu_need_max_mb\":%.1f,"
+        "\"gpu_cap_mb\":%.1f,\"gpu_cap\":\"%s\",\"prebake\":\"%s\",\"device_cap_mb\":%llu}",
+        job->zone_x, job->zone_z, at, v->gate == WORLD_REBUILD_STAGE_FITS ? "staged" : "in_place",
+        WorldRebuildJob_StageGateName(v->gate), threaded, job->thread_why ? job->thread_why : "",
+        app_world_low_memory(), app_world_low_memory_why(),
+        ask->elements_live, ask->elements_estimate, ask->elements_headroom, ask->elements_limit,
+        (double)ask->heap_in_use / 1048576.0, (unsigned long long)(ask->heap_budget >> 20),
+        (unsigned long long)(ask->heap_margin >> 20), (double)ask->heap_need / 1048576.0, v->per_element,
+        v->measured ? "measured" : "seed", (double)app_world_heap_break() / 1048576.0,
+        (double)v->gpu.in_use / 1048576.0, (double)v->gpu.need_max / 1048576.0, (double)v->gpu.cap / 1048576.0,
+        v->gpu.cap_from, v->gpu.prebake, (unsigned long long)(ask->device_cap >> 20));
+    if( WorldBuilder_TimingOn() )
+        TORI_TELEM_LINE(REBUILD_TIMING,
+            "world_job: zone %d,%d stage at %s: %s (%s) elements=%d+%d+%d/%d heap=%.1f+%.1f/%llu-%lluMB "
+            "gpu=%.1f+%.1f/%.1fMB prebake=%s\n",
+            job->zone_x, job->zone_z, at, v->gate == WORLD_REBUILD_STAGE_FITS ? "staged" : "in_place",
+            WorldRebuildJob_StageGateName(v->gate), ask->elements_live, ask->elements_estimate,
+            ask->elements_headroom, ask->elements_limit, (double)ask->heap_in_use / 1048576.0,
+            (double)ask->heap_need / 1048576.0, (unsigned long long)(ask->heap_budget >> 20),
+            (unsigned long long)(ask->heap_margin >> 20), (double)v->gpu.in_use / 1048576.0,
+            (double)v->gpu.need_max / 1048576.0, (double)v->gpu.cap / 1048576.0, v->gpu.prebake);
+    if( v->gate == WORLD_REBUILD_STAGE_FITS )
+        return;
+    TORIRS_LOG(
+        "world_job: zone %d,%d built in place (%s, at %s): elements %d live + ~%d + %d headroom of %d; "
+        "heap %llu MB tracked + ~%llu MB of %llu - %llu MB; device %llu + %llu of %llu MB\n",
+        job->zone_x, job->zone_z, WorldRebuildJob_StageGateName(v->gate), at, ask->elements_live,
+        ask->elements_estimate, ask->elements_headroom, ask->elements_limit,
+        (unsigned long long)(ask->heap_in_use >> 20), (unsigned long long)(ask->heap_need >> 20),
+        (unsigned long long)(ask->heap_budget >> 20), (unsigned long long)(ask->heap_margin >> 20),
+        (unsigned long long)(ask->device_in_use >> 20), (unsigned long long)(ask->device_need >> 20),
+        (unsigned long long)(ask->device_cap >> 20));
+}
+
+/* Ask and say: 1, staged. */
+static int
+app_world_stage_decide(
+    struct App* app,
+    int estimate,
+    char const* at,
+    int threaded)
+{
+    struct AppWorldStageVerdict v;
+
+    app_world_stage_verdict(app, estimate, &v);
+    app_world_stage_say(app, &v, at, threaded);
+    return v.gate == WORLD_REBUILD_STAGE_FITS;
+}
 
 /*
  * The scenes this session has built, by zone: how many records each was
@@ -671,32 +830,17 @@ app_world_size_note(
     s_world_sizes_next = (s_world_sizes_next + 1) % APP_WORLD_SIZES_KEPT;
 }
 
-/* Whether the job could stage now -- app_world_rebuild_stage_fits's two
- * bounds, asked quietly at the job's start, on the larger of the scene it
- * replaces and, for a zone built before this session, that build's size. A
- * job that could not is built in place at its commit, from records on this
- * thread: the threaded implementation would only add its conversation in
- * front of that build, so such a job is never threaded. */
+/* The new scene's size, as a decision guesses it: the larger of the scene it
+ * replaces and, for a zone built before this session, that build's size
+ * (GATHERED cannot say it; BUILT can, app_world_rebuild_stage_fits). */
 static int
-app_world_stage_would_fit(struct App* app)
+app_world_stage_estimate(struct App* app)
 {
-    struct WorldRebuildJob const* job;
-    int replaced;
-    int known;
-    int estimate;
-    uint64_t in_use;
-    uint64_t need;
-    uint64_t cap;
+    struct WorldRebuildJob const* job = &app->world_job;
+    int const replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+    int const known = job->have_zones || job->zone_x < 0 ? 0 : app_world_size_known(job->zone_x, job->zone_z);
 
-    assert(app);
-    job = &app->world_job;
-    replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
-    known = job->have_zones || job->zone_x < 0 ? 0 : app_world_size_known(job->zone_x, job->zone_z);
-    estimate = known > replaced ? known : replaced;
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-        app_world_stage_element_limit() )
-        return 0;
-    return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
+    return known > replaced ? known : replaced;
 }
 
 /* The commit will build in place. */
@@ -706,12 +850,19 @@ app_world_job_mark_crowded(struct App* app)
     WorldRebuildJob_MarkCrowded(&app->world_job);
 }
 
+/* Mid-build: the id space has no room left for a unit (the elements gate,
+ * asked again between units). Said as the job's gate when it has none. */
 static int
 app_world_stage_crowded(struct App* app)
 {
+    int crowded;
+
     assert(app);
-    return app_world_stage_element_limit() - ToriDraw_SceneElementLiveCount(app->scene) <
-           app_world_stage_headroom(app);
+    crowded = app_world_stage_element_limit() - ToriDraw_SceneElementLiveCount(app->scene) <
+              app_world_stage_headroom(app);
+    if( crowded && app->world_job.stage_gate == WORLD_REBUILD_STAGE_FITS )
+        app->world_job.stage_gate = WORLD_REBUILD_STAGE_GATE_ELEMENTS;
+    return crowded;
 }
 
 /*
@@ -1354,11 +1505,6 @@ app_world_rebuild_read_element(
     el->anim_seq_id = rec.anim_seq_id;
     el->anim_frame = rec.anim_frame;
     el->anim_cycle = rec.anim_cycle;
-    /* The model's content hash the worker took (its zone's key is made of
-     * it, toridraw_zone_key.c): after every change above, which it outlives
-     * only while the model is unchanged. */
-    if( hnd.kind != TORIDRAWMK_NONE && rec.content_hash != 0u )
-        ToriDraw_SceneElementSetContentHash(scene, id, rec.content_hash);
 }
 
 /* The staging World and builder, as a staging build had them: a World of the
@@ -1390,97 +1536,20 @@ app_world_rebuild_stage_open(struct App* app)
     WorldPaint_Reset(job->stage_builder->paint);
 }
 
-/* Whether the staging scene may be held beside the live one: the checks a
- * staging build made at its begin (app_world_job_stage_begin's), on the
- * larger of the inline build's guess (the scene it replaces) and the real
- * size BUILT counts -- never a stage the inline build would refuse, and no
- * reading of parts for one that will not fit (the reading would stop part
+/* Whether the staging scene may be held beside the live one, asked again
+ * once BUILT says how large it really is (the threaded implementation): the
+ * decision of the job's start (app_world_stage_decide) on the larger of its
+ * guess and the real size -- never a stage the inline build would refuse, and
+ * no reading of parts for one that will not fit (the reading would stop part
  * way, app_world_stage_crowded). 0: built in place. */
 static int
 app_world_rebuild_stage_fits(
     struct App* app,
     int built_elements)
 {
-    struct WorldRebuildJob* job = &app->world_job;
-    int const replaced = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
-    int const estimate = built_elements > replaced ? built_elements : replaced;
-    uint64_t in_use;
-    uint64_t need;
-    uint64_t cap;
+    int const guess = app_world_stage_estimate(app);
 
-    TORI_TELEM_EVENT(WEB_EVENTS, 
-        "world_job_stage",
-        "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
-        job->zone_x,
-        job->zone_z,
-        ToriDraw_SceneElementLiveCount(app->scene),
-        estimate,
-        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-                app_world_stage_element_limit()
-            ? 1
-            : 0);
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-        app_world_stage_element_limit() )
-    {
-        if( WorldBuilder_TimingOn() )
-            TORI_TELEM_LINE(REBUILD_TIMING, 
-                "world_job: zone %d,%d built in place: %d elements live, ~%d more\n",
-                job->zone_x,
-                job->zone_z,
-                ToriDraw_SceneElementLiveCount(app->scene),
-                estimate);
-        TORIRS_LOG(
-            "world_job: zone %d,%d built in place: %d elements live, ~%d more for a staging scene, "
-            "%d free a unit needs, of %d\n",
-            job->zone_x,
-            job->zone_z,
-            ToriDraw_SceneElementLiveCount(app->scene),
-            estimate,
-            app_world_stage_headroom(app),
-            app_world_stage_element_limit());
-        return 0;
-    }
-    /* The revision's word first: [memory] world_stage_mb=0 never holds a
-     * second scene beside the first (a 64 MB client: a staged region doubled
-     * the scene group). Any other value leaves it to the renderer's, the
-     * device's and the page's caps below (app_world_stage_heap_fits). */
-    if( app->revconfig_profile.memory.world_stage_mb == 0 )
-    {
-        TORIRS_LOG("world_job: zone %d,%d built in place: [memory] world_stage_mb=0\n",
-            job->zone_x, job->zone_z);
-        return 0;
-    }
-    if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
-    {
-        if( WorldBuilder_TimingOn() )
-            TORI_TELEM_LINE(REBUILD_TIMING, 
-                "world_job: zone %d,%d built in place: %llu MB in use, cap %llu MB, ~%d records need ~%llu MB\n",
-                job->zone_x,
-                job->zone_z,
-                (unsigned long long)(in_use >> 20),
-                (unsigned long long)(cap >> 20),
-                estimate,
-                (unsigned long long)(need >> 20));
-        TORIRS_LOG(
-            "world_job: zone %d,%d built in place: %llu MB in use (reservation, GPU or device cap %llu MB), "
-            "a staging build of ~%d records needs ~%llu MB more\n",
-            job->zone_x,
-            job->zone_z,
-            (unsigned long long)(in_use >> 20),
-            (unsigned long long)(cap >> 20),
-            estimate,
-            (unsigned long long)(need >> 20));
-        TORI_TELEM_EVENT(WEB_EVENTS, 
-            "world_job_stage_refused",
-            "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
-            job->zone_x,
-            job->zone_z,
-            (unsigned long long)(in_use >> 20),
-            (unsigned long long)(cap >> 20),
-            (unsigned long long)(need >> 20));
-        return 0;
-    }
-    return 1;
+    return app_world_stage_decide(app, built_elements > guess ? built_elements : guess, "built", 1);
 }
 
 /* The worker is answering: time the client spends parked counts as waiting. */
@@ -1571,6 +1640,8 @@ app_world_rebuild_abandon(
     struct WorldRebuildJob* job = &self->app->world_job;
 
     job->thread_abandoned = 1;
+    /* The summary's word for why this rebuild did not end threaded. */
+    job->thread_why = why;
     app_wr_mark(self, "abandoned", -1);
     TORIRS_LOG("world_job: zone %d,%d: the conversation %s; the rebuild starts again inline\n",
         job->zone_x, job->zone_z, why);
@@ -2240,73 +2311,15 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
 {
     struct WorldRebuildJob* job = &app->world_job;
     struct TaskWorker_Inline_WorldRebuild* task;
-    int estimate;
 
     WorldRebuildJob_StageBegin(job);
 
-    /* The new scene will be about the size of the one it replaces. */
-    estimate = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
-    /* [memory] world_stage_mb=0: never a second scene beside the first, as
-     * app_world_rebuild_stage_fits decides for the worker's build. */
-    if( app->revconfig_profile.memory.world_stage_mb == 0 )
+    /* The decision again, now the gather has made the new scene's assets
+     * resident (app_world_stage_decide): refused, the commit builds in place. */
+    if( !app_world_stage_decide(app, app_world_stage_estimate(app), "gathered", 0) )
     {
-        TORIRS_LOG("world_job: zone %d,%d built in place: [memory] world_stage_mb=0\n",
-            job->zone_x, job->zone_z);
         app_world_job_mark_crowded(app);
         return;
-    }
-    TORI_TELEM_EVENT(WEB_EVENTS, 
-        "world_job_stage",
-        "{\"zone_x\":%d,\"zone_z\":%d,\"live_elements\":%d,\"estimate\":%d,\"crowded\":%d}",
-        job->zone_x,
-        job->zone_z,
-        ToriDraw_SceneElementLiveCount(app->scene),
-        estimate,
-        ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-                app_world_stage_element_limit()
-            ? 1
-            : 0);
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-        app_world_stage_element_limit() )
-    {
-        TORIRS_LOG(
-            "world_job: zone %d,%d built in place: %d elements live, ~%d more for a staging scene, "
-            "%d free a unit needs, of %d\n",
-            job->zone_x,
-            job->zone_z,
-            ToriDraw_SceneElementLiveCount(app->scene),
-            estimate,
-            app_world_stage_headroom(app),
-            app_world_stage_element_limit());
-        app_world_job_mark_crowded(app);
-        return;
-    }
-    {
-        uint64_t in_use;
-        uint64_t need;
-        uint64_t cap;
-        if( !app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap) )
-        {
-            TORIRS_LOG(
-                "world_job: zone %d,%d built in place: %llu MB in use (reservation, GPU or device cap %llu MB), "
-                "a staging build of ~%d records needs ~%llu MB more\n",
-                job->zone_x,
-                job->zone_z,
-                (unsigned long long)(in_use >> 20),
-                (unsigned long long)(cap >> 20),
-                estimate,
-                (unsigned long long)(need >> 20));
-            TORI_TELEM_EVENT(WEB_EVENTS, 
-                "world_job_stage_refused",
-                "{\"zone_x\":%d,\"zone_z\":%d,\"heap_mb\":%llu,\"reserve_mb\":%llu,\"need_mb\":%llu}",
-                job->zone_x,
-                job->zone_z,
-                (unsigned long long)(in_use >> 20),
-                (unsigned long long)(cap >> 20),
-                (unsigned long long)(need >> 20));
-            app_world_job_mark_crowded(app);
-            return;
-        }
     }
 
     job->stage_world = World_New();
@@ -2621,9 +2634,14 @@ app_world_job_end(
  * the Client Settings Worker thread toggle (App_WorkerThreadAllowed).
  */
 static size_t
-app_world_rebuild_threaded(struct App* app)
+app_world_rebuild_threaded(
+    struct App* app,
+    char const** out_why)
 {
     static int forced = -2;
+    size_t reserved;
+
+    assert(out_why);
     if( forced == -2 )
     {
         char const* value = getenv("TORIRS_WORLD_JOB_THREADED");
@@ -2631,10 +2649,19 @@ app_world_rebuild_threaded(struct App* app)
     }
     /* The worker's runner reads a dat2 store (taskworker_threaded_runner.c):
      * a dat1 cache's rebuild is the inline implementation's. */
-    if( forced == 0 || !app->workers || !App_WorkerThreadAllowed(app) ||
-        app->cfg.cache_kind == APP_CACHE_DAT1 )
+    *out_why = forced == 0                       ? "disabled_env"
+               : !app->workers                   ? "no_worker_service"
+               : !App_WorkerThreadAllowed(app)   ? "disabled_setting"
+               : app->cfg.cache_kind == APP_CACHE_DAT1 ? "unsupported_dat1"
+                                                 : "";
+    if( (*out_why)[0] )
         return 0;
-    return TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
+    /* Refused admission: no worker thread on this platform, frame-locked, a
+     * worker lost this session, or no room at the row's figure. */
+    reserved = TaskWorker_ClientReserve(app->workers, TASKWORKER_KIND_WORLD_REBUILD);
+    if( reserved == 0 )
+        *out_why = "not_admitted";
+    return reserved;
 }
 
 void
@@ -2676,7 +2703,21 @@ App_WorldJobStart(
     /* The job's root on the deferred queue (the background runner): through
      * the threaded implementation when a conversation opened now would get a
      * worker thread, else the inline one (live v3's). */
-    if( app_world_stage_would_fit(app) && (reserved = app_world_rebuild_threaded(app)) > 0 )
+    job->heap_at_start = app_world_heap_tracked();
+    {
+        struct AppWorldStageVerdict verdict;
+        char const* why = "would_not_fit";
+
+        /* A job that could not stage is built in place at its commit, from
+         * records on this thread: the threaded implementation would only add
+         * its conversation in front of that build, so such a job is never
+         * threaded. */
+        app_world_stage_verdict(app, app_world_stage_estimate(app), &verdict);
+        reserved = verdict.gate == WORLD_REBUILD_STAGE_FITS ? app_world_rebuild_threaded(app, &why) : 0;
+        job->thread_why = reserved > 0 ? "" : why;
+        app_world_stage_say(app, &verdict, "start", reserved > 0);
+    }
+    if( reserved > 0 )
     {
         client = TaskWorker_Threaded_WorldRebuild_Create(app, reserved);
         ToriRS_TaskJob_Start(
@@ -2896,10 +2937,17 @@ app_world_job_commit(struct App* app)
     if( swapped )
         varps_moved = app_world_job_varps_reresolve(app, &varps_replaced);
     t_varps = TaskRunner_Now(&app->background_runner);
+    /* Both scenes are resident here, the most this rebuild held: what the
+     * stage cost the tracked heap since the job's start, for the next
+     * decision's estimate (WorldRebuildStageCost) and the summary. */
+    job->heap_both = app_world_heap_tracked();
     /* The old scene (the swap left it on the staging side) and everything
      * that kept the job's own: one scene resident from here on. */
     app_world_job_stage_free(app);
-    /* Its size, for the next visit's plan (app_world_stage_would_fit). */
+    if( swapped )
+        WorldRebuildJob_StageCostNote(&s_stage_cost, job->heap_at_start, job->heap_both,
+            ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
+    /* Its size, for the next visit's plan (app_world_stage_estimate). */
     if( !job->have_zones && job->zone_x >= 0 )
         app_world_size_note(job->zone_x, job->zone_z, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     t_done = TaskRunner_Now(&app->background_runner);

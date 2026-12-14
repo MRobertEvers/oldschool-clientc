@@ -1923,7 +1923,9 @@ es3_bake_caps(const struct TRSPK_Renderer_ES3* renderer)
 {
     struct TRSPK_BakeCaps caps;
     memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = !renderer->low_memory;
+    /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
+     * cap there), zone by zone (trspk_bake.h THE STAGE). */
+    caps.stage_prebake = true;
     caps.vertex_bytes = renderer->vertex_size;
     caps.page_vertex_bytes = renderer->group_vertex_size;
     caps.layout = es3_bake_layout(renderer->vertex_format);

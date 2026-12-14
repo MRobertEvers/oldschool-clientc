@@ -62,18 +62,24 @@
  *   frame after. A stage presented prepared is drawn at once.
  *
  *   THE STAGE. A background rebuild sends the next window's zones beside the
- *   drawn one, a few a frame (ToriDraw_SceneStageStep). With
- *   caps.stage_prebake they are baked and uploaded as they come; once the
- *   scene has sent them all and every one is up, the module says "prepared"
- *   (ToriDraw_SceneStageMarkPrepared), which the job's swap waits for. Without
- *   it (TORIRS_LOW_MEMORY on the web lanes) nothing of the stage is baked before
- *   its present: "prepared" is said as soon as every zone has arrived, so the
- *   swap does not wait for a bake that is never coming, and the window is
- *   baked after its present on the replace path. Whether a stage fits at all
- *   is the job's, asked before anything of it is sent: two windows' filled
- *   bytes against the GPU cap the lane says (ToriDraw_SceneSetStageGpu,
- *   caps.gpu_world_cap_bytes), the device's cap on a phone, or the heap
- *   (trspk_bake_stage_fits).
+ *   drawn one, a few a frame (ToriDraw_SceneStageStep); a zone the renderer
+ *   already holds under its key is KEPT, not sent, and costs nothing. With
+ *   caps.stage_prebake (every lane, low memory too) the sent zones are baked
+ *   and uploaded as they come, while the zones' buffers stay within
+ *   caps.gpu_world_cap_bytes: the buffers the zones hold (the drawn window's
+ *   and the stage's so far, not the free list's) and the next zone's size
+ *   class (trspk_bake_zone_prebake_fits). Once the scene has sent them all
+ *   and every one is up, the module says "prepared" (whole)
+ *   (ToriDraw_SceneStageMarkPrepared), which the job's swap waits for; if the
+ *   prebake stopped at the cap with zones left, it says "prepared" unbaked at
+ *   once, and those are baked after the present on the replace path (the
+ *   drawn window's zones the new one does not keep go at the present and
+ *   give their room). Without stage_prebake nothing of the stage is baked
+ *   before its present: "prepared" is said as soon as every zone has arrived.
+ *   Whether a stage is held at all is the job's, asked on measured memory
+ *   before anything of it is sent (WorldRebuildJob_StageDecide: the element
+ *   id space, the heap's budget, a device's rule); the GPU cap is this
+ *   module's, zone by zone.
  *
  * HOW A RENDERER USES IT
  *
@@ -100,8 +106,8 @@ struct ToriDraw_Scene;
 /* What changes the plan; the renderer's to say, at init. */
 struct TRSPK_BakeCaps
 {
-    /* A pending window's zones are baked and uploaded before its present
-     * (false: TORIRS_LOW_MEMORY on WebGL2 / WebGL1 -- baked after it). */
+    /* A pending window's zones are baked and uploaded before its present,
+     * within gpu_world_cap_bytes (false: baked after it). */
     bool stage_prebake;
     /* Bytes a vertex of a zone takes on the GPU: the zones' bytes, what a
      * stage's record costs (ToriDraw_SceneSetStageRecordBytes), the profile's
@@ -114,10 +120,9 @@ struct TRSPK_BakeCaps
     /* The zone vertex's attribute formats and the buffer's usage hint, for
      * the bake profile (a static string, e.g. "f32x3 un8x4 ... STATIC"). */
     char const* layout;
-    /* The GPU world bytes two windows may fill together (the drawn and a
-     * stage): the job's stage decision is in these bytes
-     * (ToriDraw_SceneStageGpu, trspk_bake_gpu_cap_bytes). 0: no GPU cap, the
-     * heap decides (GL3 and D3D9, which never held the world only on the
+    /* The zones' GPU buffer bytes a stage's prebake may take the table to
+     * (trspk_bake_gpu_cap_bytes; the job reports it, ToriDraw_SceneStageGpu).
+     * 0: no GPU cap (GL3 and D3D9, which never held the world only on the
      * GPU). */
     uint64_t gpu_world_cap_bytes;
     /* The zone scratch's vertex: the lane's world vertex. */
@@ -126,8 +131,11 @@ struct TRSPK_BakeCaps
 
 /* The world vertex pages a scene may take (the largest seen, Falador's 67,
  * plus a fifth: logs/taskq/bake_design/NOTES.md 6.4), and the GPU cap that
- * gives: two scenes on a desktop, one scene and sixteen pages spare on a
- * low-memory device. */
+ * gives: two of the largest scenes (normal: any rebuild's drawn and next
+ * window prebake whole), or in low memory mode (the player's choice,
+ * TORIRS_LOW_MEMORY) the largest scene and sixteen pages -- what one build
+ * held before zones and a little more: a dense rebuild prebakes what fits
+ * and bakes the rest after its present. */
 #define TRSPK_BAKE_SCENE_PAGE_CAP 80u
 
 uint64_t
@@ -407,30 +415,12 @@ void
 trspk_bake_host_frame_end(bool can_upload);
 
 /*
- * Whether a stage fits the heap beside everything already in it
- * (logs/taskq/rebuild_bake_review):
- *
- *   heap_in_use + estimate x record_bytes  <=  reservation - 64 MB
- *
- * `record_bytes` is what one record of the presented window filled
- * (ToriDraw_SceneStageRecordBytes), `estimate` the records the stage will
- * hold (about the scene it replaces). `reservation` 0: no limit -- a host
- * whose heap is not a fixed reservation (native) is not asked; Android is
- * held to the device's cap instead (trspk_bake_device_world_cap_bytes).
- * Pure, for the job to ask before anything of the stage is sent.
+ * The heap margin a background stage leaves of a fixed heap budget (the web
+ * page's reservation) beside the tracked heap and the second scene's
+ * estimate: what the memory tree does not track (WorldRebuildJob_StageDecide,
+ * app_world_job.c; twice this in low memory mode).
  */
 #define TRSPK_BAKE_STAGE_HEAP_MARGIN_BYTES (64ull << 20)
-
-/*
- * A cap on the world bytes two windows may fill together -- the drawn one
- * (`in_use`) and a stage of `need` -- whether the GPU's (caps.
- * gpu_world_cap_bytes) or the device's (below). Pure.
- */
-bool
-trspk_bake_stage_cap_fits(
-    uint64_t in_use,
-    uint64_t need,
-    uint64_t cap);
 
 /*
  * THE DEVICE'S CAP (a phone: logs/taskq/rebuild_bake_review3, finding 1). A
@@ -453,16 +443,5 @@ trspk_bake_stage_cap_fits(
 
 uint64_t
 trspk_bake_device_world_cap_bytes(uint64_t device_bytes);
-
-uint64_t
-trspk_bake_stage_heap_bytes(
-    uint64_t estimate,
-    uint64_t record_bytes);
-
-bool
-trspk_bake_stage_fits(
-    uint64_t heap_in_use,
-    uint64_t reservation,
-    uint64_t stage_heap_bytes);
 
 #endif

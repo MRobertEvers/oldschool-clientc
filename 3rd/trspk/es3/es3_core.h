@@ -1017,8 +1017,8 @@ struct TRSPK_Renderer_ES3
     /* TORIRS_REBUILD_TIMING: the es3_zone and es3_pool lines (a window
      * presented, whole, a stage prepared, the pool's buffers). */
     bool rebuild_log;
-    /* TORIRS_LOW_MEMORY: no stage prebake (a pending window is baked after
-     * its present), and the smaller GPU world cap. */
+    /* TORIRS_LOW_MEMORY: the smaller GPU world cap, which bounds the stage's
+     * prebake. */
     bool low_memory;
 
     /* Reused scratch makes each model one U16-chain append. */

@@ -514,60 +514,114 @@ test_pose_pages_never_written_in_flight(void)
     fake_free(&f);
 }
 
+/* The pending (not presented) zones uploaded, and still queued. */
 static void
-test_stage_heap_rule(void)
+count_pending(
+    struct Fake const* f,
+    int* out_up,
+    int* out_queued)
 {
-    uint64_t const mb = 1ull << 20;
-    printf("TEST: a stage the heap reservation cannot hold is refused before anything of it is sent\n");
-    /* No reservation (native, Android): always. */
-    CHECK(trspk_bake_stage_fits(4000u * mb, 0u, 4000u * mb), "refused without a reservation");
-    /* 768 MB reserved: in use + need <= 768 - 64. */
-    CHECK(trspk_bake_stage_fits(600u * mb, 768u * mb, 104u * mb), "704 MB of 704 refused");
-    CHECK(!trspk_bake_stage_fits(600u * mb, 768u * mb, 105u * mb), "705 MB of 704 allowed");
-    CHECK(!trspk_bake_stage_fits(0u, 64u * mb, 1u), "a reservation inside the margin allowed");
-    CHECK(trspk_bake_stage_heap_bytes(25000u, 5200u) == 25000ull * 5200u, "no headroom: %llu",
-        (unsigned long long)trspk_bake_stage_heap_bytes(25000u, 5200u));
+    struct TRSPK_ZoneTable const* table = f->bake.zones;
+    *out_up = 0;
+    *out_queued = 0;
+    for( uint32_t z = 0u; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* zone = &table->zones[z];
+        if( !zone->pending || zone->presented )
+            continue;
+        *out_up += zone->state == TRSPK_ZONE_UPLOADED ? 1 : 0;
+        *out_queued += zone->state == TRSPK_ZONE_QUEUED ? 1 : 0;
+    }
+}
+
+/* The stage's prebake stays within the lane's GPU cap, zone by zone: the
+ * zones' buffers (the drawn window's and the stage's so far, not the free
+ * list's) and the next zone's size class. What does not fit waits for the
+ * present, when the drawn zones the new window does not keep give their room. */
+static void
+test_prebake_within_gpu_cap(void)
+{
+    struct Fake f;
+    uint64_t const zone_bytes = (uint64_t)trspk_zone_class_vertices(3u * 90u) * 52u;
+    int up;
+    int queued;
+    printf("TEST: a stage's prebake keeps the zones' buffers within the GPU cap; the rest bakes after the present\n");
+    /* Room for the drawn 2x2 window and two more zones. */
+    fake_init(&f, 6u * zone_bytes);
+    trspk_bake_host_frame_begin(true);
+    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
+    for( int i = 0; i < 4; i++ )
+        (void)frame(&f, 0u);
+    CHECK(f.bake.zones->buffer_vertices * 52u == 4u * zone_bytes, "the drawn window holds four zones' buffers");
+    /* The next window, one column over: four new zones, none presented. */
+    {
+        struct ToriDraw_ModelHandle model;
+        struct ToriDraw_Position position;
+        memset(&model, 0, sizeof(model));
+        memset(&position, 0, sizeof(position));
+        for( int z = 0; z < 2; z++ )
+            for( int x = 2; x < 4; x++ )
+            {
+                trspk_zone_begin(&f.bake, x, z, 2u);
+                for( int i = 0; i < 3; i++ )
+                    trspk_zone_add(&f.bake, x, z, 900000 + (x * 64 + z) * 64 + i, 0, 0, 90u, model, &position);
+                trspk_zone_end(&f.bake, x, z);
+            }
+    }
+    for( int i = 0; i < 8; i++ )
+        (void)frame(&f, 0u);
+    count_pending(&f, &up, &queued);
+    CHECK(up == 2 && queued == 2, "two of the four prebaked within the cap (up %d, queued %d)", up, queued);
+    CHECK(f.bake.zones->buffer_vertices * 52u - f.bake.zones->free_vertices * 52u <= 6u * zone_bytes,
+        "the zones' buffers past the cap");
+    /* Presented: the old window's zones go, and the rest is baked. */
+    trspk_zone_present(&f.bake, 2, 0, 2);
+    for( int i = 0; i < 8; i++ )
+        (void)frame(&f, 0u);
+    {
+        struct TRSPK_ZoneTable const* table = f.bake.zones;
+        int presented_up = 0;
+        for( uint32_t z = 0u; z < table->high; z++ )
+            presented_up += table->zones[z].presented && table->zones[z].state == TRSPK_ZONE_UPLOADED ? 1 : 0;
+        CHECK(presented_up == 4, "the window was not made whole after its present (%d up)", presented_up);
+    }
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+
+    /* No cap (GL3, D3D9): the stage prebakes whole. */
+    fake_init(&f, 0u);
+    trspk_bake_host_frame_begin(true);
+    window_in_place(&f, 0, 0, 2, 1u, 3, 30u);
+    {
+        struct ToriDraw_ModelHandle model;
+        struct ToriDraw_Position position;
+        memset(&model, 0, sizeof(model));
+        memset(&position, 0, sizeof(position));
+        for( int x = 2; x < 4; x++ )
+        {
+            trspk_zone_begin(&f.bake, x, 0, 2u);
+            trspk_zone_add(&f.bake, x, 0, 950000 + x, 0, 0, 90u, model, &position);
+            trspk_zone_end(&f.bake, x, 0);
+        }
+    }
+    for( int i = 0; i < 8; i++ )
+        (void)frame(&f, 0u);
+    count_pending(&f, &up, &queued);
+    CHECK(up == 2 && queued == 0, "without a cap the stage was not prebaked whole (up %d, queued %d)", up, queued);
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
 }
 
 static void
-test_device_cap_decides_staging(void)
+test_device_cap(void)
 {
     static uint64_t const mib = 1ull << 20;
     static uint64_t const gib = 1ull << 30;
-    static uint64_t const scenes[4] = { 41, 167, 257, 477 };
-    static struct
-    {
-        uint64_t device_gib; /* 0: the device says nothing */
-        bool fits[4];
-    } const rows[] = {
-        { 0, { true, false, false, false } },
-        { 2, { true, false, false, false } },
-        { 3, { true, true, false, false } },
-        { 4, { true, true, false, false } },
-        { 6, { true, true, true, false } },
-        { 8, { true, true, true, true } },
-        { 12, { true, true, true, true } },
-    };
-    printf("TEST: the device's cap: a phone stages two scenes only within an eighth of its memory\n");
+    printf("TEST: the device's cap: an eighth of what the device reports, a 2 GB device's when it reports nothing\n");
     CHECK(trspk_bake_device_world_cap_bytes(0u) == trspk_bake_device_world_cap_bytes(2u * gib),
         "a device that reports nothing is not taken for a 2 GB one");
     CHECK(trspk_bake_device_world_cap_bytes(2u * gib) == 256u * mib, "a 2 GB device's cap is not 256 MiB");
-    for( size_t r = 0; r < sizeof(rows) / sizeof(rows[0]); r++ )
-    {
-        uint64_t const cap = trspk_bake_device_world_cap_bytes(rows[r].device_gib * gib);
-        for( int i = 0; i < 4; i++ )
-        {
-            bool const fits = trspk_bake_stage_cap_fits(scenes[i] * mib, scenes[i] * mib, cap);
-            CHECK(fits == rows[r].fits[i], "device %llu GiB (cap %llu MiB), two %llu MiB scenes: %s, want %s",
-                (unsigned long long)rows[r].device_gib, (unsigned long long)(cap / mib),
-                (unsigned long long)scenes[i], fits ? "staged" : "in place", rows[r].fits[i] ? "staged" : "in place");
-        }
-    }
-    CHECK(trspk_bake_stage_cap_fits(128u * mib, 128u * mib, 256u * mib), "exactly the cap was refused");
-    CHECK(!trspk_bake_stage_cap_fits(128u * mib, 128u * mib + 1u, 256u * mib), "one byte over the cap was staged");
-    CHECK(!trspk_bake_stage_cap_fits(477u * mib, 1u, 256u * mib), "a drawn scene over the cap let a stage in");
-    CHECK(!trspk_bake_stage_cap_fits(0u, 477u * mib, 256u * mib), "a stage over the cap alone was staged");
-    CHECK(!trspk_bake_stage_cap_fits(UINT64_MAX - 1u, 2u, 256u * mib), "the sum wrapped");
+    CHECK(trspk_bake_device_world_cap_bytes(8u * gib) == 1024u * mib, "an 8 GB device's cap is not 1 GiB");
 }
 
 /* The job's GPU figures: the zones' filled bytes, against the lane's cap -- or
@@ -608,8 +662,8 @@ main(void)
     test_frame_locked_reads_no_clock();
     test_withheld_frame_bakes();
     test_pose_pages_never_written_in_flight();
-    test_stage_heap_rule();
-    test_device_cap_decides_staging();
+    test_prebake_within_gpu_cap();
+    test_device_cap();
     test_stage_gpu_cap();
 #if TORIRS_BAKE_PROFILING
     /* Every report one JSON object, and the in-place windows' captures closed

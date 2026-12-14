@@ -1729,7 +1729,9 @@ es2_bake_init(struct TRSPK_Renderer_ES2* renderer)
     backend.zone_dropped = es2_bake_zone_dropped;
     backend.zone_window = es2_bake_zone_window;
     memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = !renderer->low_memory;
+    /* Low memory too: the prebake keeps within gpu_world_cap_bytes (the low
+     * cap there), zone by zone (trspk_bake.h THE STAGE). */
+    caps.stage_prebake = true;
     caps.vertex_bytes = (uint32_t)sizeof(struct TRSPK_VertexGLES2V16);
     /* NO CPU COPY, on both paths: nothing reads a baked vertex back (the
      * scroll is the tile's, es2_shaders.h; the painter indexes a zone's
