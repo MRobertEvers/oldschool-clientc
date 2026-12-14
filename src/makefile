@@ -2523,6 +2523,16 @@ WB_TEST_SRCS = engine/world_builder/test/world_builder_test_unit.c \
 	engine/world_builder/test/world_builder_test_cache.c \
 	engine/world_builder/test/world_builder_test_main.c
 
+# The zone reuse rules' facts (engine/world_builder/world_zone_facts.u.c), from
+# real builds of a synthetic map: the edge ring, two windows' overlap, a large
+# loc, a model not resident, a wide contoured model, build options, instance
+# templates -- judged as the scene judges a keep.
+.PHONY: test-zone-facts
+test-zone-facts: $(OBJ_DIR) $(WB_TEST_OBJS)
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/engine/world_builder -o $(OBJ_DIR)/zone_facts_test \
+		engine/world_builder/test/zone_facts_test.c $(WB_TEST_OBJS) $(LDFLAGS)
+	./$(OBJ_DIR)/zone_facts_test
+
 test-world-builder: $(OBJ_DIR) $(WB_TEST_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/painters -I$(SRC_DIR)/engine/world_builder \
 		-I$(SRC_DIR)/engine/world_builder/test -I$(SRC_DIR)/world \
