@@ -28,6 +28,7 @@
 #include "ssc_service.h"
 #include "devstore/devstore_scripts.h"
 
+#include "archive.h"
 #include "checksum.h"
 #include "dat2disk.h"
 #include "reference_table.h"
