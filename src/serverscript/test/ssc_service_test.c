@@ -69,6 +69,7 @@ static char g_scripts[800];
 static char g_pack[800];
 static char g_state[800];
 static char g_cli[800];   /* sscompile's own folder, step to step */
+static char g_sources[900]; /* a script list (sscompile --sources), or "" for --src */
 static int g_step;
 static time_t g_clock;
 
@@ -168,7 +169,10 @@ config_for(
 {
     memset(config, 0, sizeof(*config));
     config->content_root = g_content;
-    config->src = g_scripts;
+    if( g_sources[0] )
+        config->sources_list = g_sources;
+    else
+        config->src = g_scripts;
     packs[0] = g_pack;
     config->packs = packs;
     config->pack_count = 1;
@@ -1023,6 +1027,104 @@ run_sequence(void)
     SSC_ServiceClose(service);
 }
 
+
+/*
+ * A world's script list (`--sources`): its first folder is the source root, a
+ * later one is the world's own, whose `.constant` files are part of the
+ * configuration (sscompile hashes their stamps into its key, so an edit of one
+ * is a new configuration to it: every unit compiles again and every revision
+ * starts over). And the list itself, gaining a folder.
+ */
+static void
+run_sources_sequence(void)
+{
+    char world[900];
+    char world2[900];
+    char list_dir[900];
+    const char* packs[1];
+    struct SSC_ServiceConfig config;
+    const struct SSC_ServiceResult* result;
+    struct SSC_Service* service;
+
+    for( int i = 0; i < g_group_count; i++ )
+        free(g_groups[i].bytes);
+    g_group_count = 0;
+    snprintf(g_content, sizeof(g_content), "%s/content2", g_root);
+    snprintf(g_scripts, sizeof(g_scripts), "%s/base", g_content);
+    snprintf(g_pack, sizeof(g_pack), "%s/pack", g_content);
+    snprintf(g_state, sizeof(g_state), "%s/state2", g_root);
+    snprintf(g_cli, sizeof(g_cli), "%s/cli2", g_root);
+    snprintf(world, sizeof(world), "%s/world", g_content);
+    snprintf(world2, sizeof(world2), "%s/world2", g_content);
+    snprintf(list_dir, sizeof(list_dir), "%s/pack/w", g_content);
+    snprintf(g_sources, sizeof(g_sources), "%s/scripts.sources", list_dir);
+    make_dir(g_content);
+    make_dir(g_scripts);
+    make_dir(g_pack);
+    make_dir(list_dir);
+    make_dir(world);
+    make_dir(world2);
+    make_dir(g_state);
+    write_text(g_pack, "obj.pack", "995=coins\n");
+    write_text(list_dir, "scripts.sources", "base/\nworld/\n");
+    write_text(g_scripts, "base.rs2",
+               "[proc,base_one]()(int)\n"
+               "return(2);\n");
+    write_text(world, "w.constant", "^w_value = 3\n");
+    write_text(world, "w.rs2",
+               "[proc,w_use]()(int)\n"
+               "return(calc(^w_value + ~base_one));\n");
+    write_text(world2, "x.rs2",
+               "[proc,x_new]()(int)\n"
+               "return(~w_use);\n");
+
+    printf("a world's script list\n");
+    config_for(&config, g_state, packs);
+    service = SSC_ServiceOpen(&config, 0, &result);
+    CHECK(service != NULL);
+    if( !service )
+    {
+        printf("%.*s", (int)result->diagnostics_length, result->diagnostics);
+        SSC_ServiceResultRelease(result);
+        return;
+    }
+    CHECK(result->compiled_count == 2);
+    publish(result);
+    CHECK(same_as_reference(service, "open on a script list"));
+    {
+        const char* changed[] = { "world/w.constant" };
+
+        write_text(world, "w.constant", "^w_value = 4\n");
+        result = build(service, changed, 1, 0, "a world folder's constant (a new configuration)");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result_changes(result, "[proc,w_use]") == 'c');
+        CHECK(result->head_changed == 1);
+        CHECK(same_as_reference(service, "a world folder's constant"));
+    }
+    {
+        const char* changed[] = { "pack/w/scripts.sources" };
+
+        write_text(list_dir, "scripts.sources", "base/\nworld/\nworld2/\n");
+        result = build(service, changed, 1, 0, "the list gains a folder");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result_changes(result, "[proc,x_new]") == 'a');
+        CHECK(same_as_reference(service, "the list gains a folder"));
+    }
+    {
+        const char* changed[] = { "base/base.rs2" };
+
+        write_text(g_scripts, "base.rs2",
+                   "[proc,base_one]()(int)\n"
+                   "return(5);\n");
+        result = build(service, changed, 1, 0, "then a body, as before");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result->compiled_count == 1);
+        CHECK(same_as_reference(service, "then a body"));
+    }
+    SSC_ServiceClose(service);
+    g_sources[0] = '\0';
+}
+
 /* --bench: a real world, timed. */
 static int
 bench(
@@ -1192,6 +1294,7 @@ main(int argc, char** argv)
     snprintf(g_state, sizeof(g_state), "%s/state", g_root);
     snprintf(g_cli, sizeof(g_cli), "%s/cli", g_root);
     run_sequence();
+    run_sources_sequence();
     printf("ssc_service: %d checks, %d failed (under %s)\n", g_checks, g_failures, g_root);
     ToriMem_Shutdown();
     return g_failures ? 1 : 0;

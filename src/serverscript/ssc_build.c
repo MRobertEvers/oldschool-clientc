@@ -5604,10 +5604,6 @@ service_build(
         }
 
         /* ...and why the unlisted units compiled. */
-        for( int u = 0; u < build->unit_count; u++ )
-        {
-            (void)u;
-        }
         for( int i = 0; i < request.stage_count; i++ )
         {
             struct Stage* stage = &request.stages[i];
