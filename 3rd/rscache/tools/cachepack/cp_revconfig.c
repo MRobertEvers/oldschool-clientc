@@ -2323,7 +2323,22 @@ rv_gen_skip(
      * is this one, and its own reuse asks the stand-in's environment. */
     if( cp_prevbuild_table_reads_stand_in(pb, b->table_id) &&
         !(b->ctx->gen_skipped & ((uint64_t)1 << configs)) )
-        return 0;
+    {
+        /* The configs were processed: the index stays the previous one only
+         * when what its compile sees of them did not move (the names of
+         * the types it names, the params' and dbtables' groups). A record
+         * field edit moves neither. */
+        uint64_t env_before = 0;
+        uint64_t names_before = 0;
+        uint64_t names = 0;
+        uint64_t env;
+
+        if( !cp_prevbuild_stand_in_stamps(pb, b->table_id, &env_before, &names_before) )
+            return 0;
+        env = rv_stand_in_env(b, configs, &names);
+        if( env != env_before || names != names_before )
+            return 0;
+    }
     /* The configs index is processed when any stand-in reader is touched. */
     if( b->table_id == configs )
     {

@@ -151,6 +151,11 @@ cp_prevbuild_trust_changed(
     const char* const* paths,
     int count);
 
+/** The trusted list as installed (canonical paths), `*out_count` of them;
+ *  NULL with 0 when none is. */
+const char* const*
+cp_prevbuild_trusted_paths(int* out_count);
+
 /** `path` made absolute against the working folder, `\\` turned to `/`, and
  *  `.`, `..` and repeated separators collapsed, into `out`. 1, or 0 when it
  *  does not fit. */
@@ -418,6 +423,16 @@ int
 cp_prevbuild_table_reads_stand_in(
     const struct CP_PrevBuild* pb,
     int32_t table);
+
+/** What the previous build's index `table` stated of the stand-in it compiled
+ *  against (`@stand-env`, `@stand-names`): 1 with both, 0 when it stated
+ *  none. */
+int
+cp_prevbuild_stand_in_stamps(
+    const struct CP_PrevBuild* pb,
+    int32_t table,
+    uint64_t* out_env,
+    uint64_t* out_names);
 
 /** Index `table`'s units carry over whole from the previous build (an index
  *  left to the previous generation). */

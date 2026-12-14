@@ -346,6 +346,13 @@ TorirsPack_ServerGatheredWrite(
  * lists, at the same id. `*out_master_crc` is the server cache's own. 1, or 0
  * with `err`.
  */
+/** The development store's partial build: the indexes in `mask` (one bit per
+ *  index id) are not written; the previous generation's stand. */
+void
+TorirsPack_ServerSkipIndexes(
+    struct TorirsPack_Server* server,
+    uint64_t mask);
+
 int
 TorirsPack_ServerBuild(
     struct TorirsPack_Server* server,

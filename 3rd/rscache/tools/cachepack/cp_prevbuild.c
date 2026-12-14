@@ -1609,6 +1609,14 @@ cp_prevbuild_trust_changed(
     g_trust.on = 1;
 }
 
+const char* const*
+cp_prevbuild_trusted_paths(int* out_count)
+{
+    assert(out_count);
+    *out_count = g_trust.on ? g_trust.count : 0;
+    return g_trust.on ? (const char* const*)g_trust.paths : NULL;
+}
+
 /* 1 when the trusted list says `read` cannot have moved. */
 static int
 trusted_same(const struct CP_Read* read)
@@ -3301,6 +3309,36 @@ cp_prevbuild_table_reads_stand_in(
     assert(pb);
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     return previous && set_has(&previous->reads, CP_READ_FILE, "@stand-in");
+}
+
+int
+cp_prevbuild_stand_in_stamps(
+    const struct CP_PrevBuild* pb,
+    int32_t table,
+    uint64_t* out_env,
+    uint64_t* out_names)
+{
+    const struct CP_Unit* previous;
+    int have = 0;
+
+    assert(pb);
+    assert(out_env);
+    assert(out_names);
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    for( int i = 0; previous && i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@stand-env") == 0 )
+        {
+            *out_env = previous->reads.reads[i].stamp;
+            have |= 1;
+        }
+        if( strcmp(previous->reads.reads[i].path, "@stand-names") == 0 )
+        {
+            *out_names = previous->reads.reads[i].stamp;
+            have |= 2;
+        }
+    }
+    return have == 3;
 }
 
 void

@@ -263,6 +263,14 @@ struct Session
     struct CP_PrevBuild* prevbuild;
     char gathered_in[1200];
     char gathered_out[1200];
+    /* The development store's partial build (--generation with a previous
+     * generation): what the trusted changed list says did not move. The
+     * scripts (no rs2 file listed, no name block moved: --scripts-unchanged)
+     * carry the previous server's input manifest and scripts index; the
+     * spawns (no .spawn listed) their index. */
+    int gen_partial;
+    int gen_scripts_unchanged;
+    int gen_spawns_unchanged;
 };
 
 /* One load, with this server's policy; then the carried lines and the pin
@@ -853,6 +861,50 @@ build_phase(const char* what)
     last = t;
 }
 
+/* The previous server's `inputs` group files into `record` (its manifest and
+ * its scripts manifest, as stored). 1, or 0 when it has none. */
+static int
+carry_inputs(
+    const char* previous_server,
+    struct BuildRecord* record)
+{
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(previous_server);
+    struct TorirsPack_GroupFiles files;
+    int index = 0;
+    int group = 0;
+    int ok = 0;
+
+    if( !disk )
+        return 0;
+    if( TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_INPUTS, &index, &group) &&
+        TorirsPack_GroupFilesLoad(disk, index, group, &files) )
+    {
+        int manifest = TorirsPack_GroupFilesFind(&files, TORIRSPACK_INPUTS_FILE_MANIFEST);
+        int scripts = TorirsPack_GroupFilesFind(&files, TORIRSPACK_INPUTS_FILE_SCRIPTS);
+
+        if( manifest >= 0 )
+        {
+            free(record->scripts_manifest);
+            record->scripts_manifest = NULL;
+            record->manifest = malloc(files.sizes[manifest] + 1);
+            assert(record->manifest);
+            memcpy(record->manifest, files.data[manifest], files.sizes[manifest]);
+            record->manifest_size = files.sizes[manifest];
+            if( scripts >= 0 )
+            {
+                record->scripts_manifest = malloc(files.sizes[scripts] + 1);
+                assert(record->scripts_manifest);
+                memcpy(record->scripts_manifest, files.data[scripts], files.sizes[scripts]);
+                record->scripts_manifest_size = files.sizes[scripts];
+            }
+            ok = 1;
+        }
+        TorirsPack_GroupFilesFree(&files);
+    }
+    RSCache_Dat2DiskFree(disk);
+    return ok;
+}
+
 static int
 write_server_record(
     struct Session* s,
@@ -880,6 +932,12 @@ write_server_record(
         if( !record->scripts_manifest )
             return 0;
     }
+    /* Nothing the scripts read moved and the store's build trusts that: the
+     * previous generation's input manifest stands (a generation is checked
+     * by the verifier, not by its inputs; devstore.h), and is not walked. */
+    if( s->gen_partial && s->gen_scripts_unchanged && s->previous_server &&
+        carry_inputs(s->previous_server, record) )
+        goto names;
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
                                     &record->stat_text, &record->stat_size, &record->inputs);
@@ -904,6 +962,7 @@ write_server_record(
         record->scripts_manifest = stored;
         record->scripts_manifest_size = stored_size;
     }
+names:
     memset(&names, 0, sizeof(names));
     if( s->carried.sources.names_revision )
         snprintf(names.rev, sizeof(names.rev), "%s", s->carried.sources.rev);
@@ -1318,6 +1377,19 @@ write_server(
         if( s->gathered_out[0] )
             RSCache_PackBuildEncodeHook(server_memo_encode, &memo_out);
         build_phase("server: scripts reused, memo read");
+        /* The store's partial build writes the indexes that moved alone. */
+        if( s->gen_partial )
+        {
+            uint64_t skip = 0;
+
+            if( s->gen_scripts_unchanged )
+                skip |= (uint64_t)1 << 33;
+            if( s->gen_spawns_unchanged )
+                skip |= (uint64_t)1 << 34;
+            if( TorirsPack_ServerGatheredReused(server) )
+                skip |= (uint64_t)1 << 2;
+            TorirsPack_ServerSkipIndexes(server, skip);
+        }
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
         RSCache_PackBuildEncodeHook(NULL, NULL);
         build_phase("server: the cache built");
@@ -1332,7 +1404,7 @@ write_server(
         if( ok )
             printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
                    out_dir, crc);
-        if( ok )
+        if( ok && record.stat_text )
         {
             char path[1200];
             FILE* out;
@@ -1500,6 +1572,7 @@ torirspack_command(
      * an index nothing changed is not written at all. */
     const char* gen_session = NULL;
     const char* gen_client_base = "";
+    int gen_scripts_unchanged = 0;
     struct DevStore_Writer* gen_writer = NULL;
     struct DevStore_Delta gen_delta;
     struct Session session;
@@ -1607,6 +1680,8 @@ torirspack_command(
             gen_session = argv[++i];
         else if( strcmp(argv[i], "--client-base") == 0 && i + 1 < argc )
             gen_client_base = argv[++i];
+        else if( strcmp(argv[i], "--scripts-unchanged") == 0 )
+            gen_scripts_unchanged = 1;
         else
         {
             usage();
@@ -1870,6 +1945,22 @@ torirspack_command(
             }
             ctx.gen_partial = previous_client && current != DEVSTORE_GEN_NONE;
             ctx.gen_number = DevStore_WriterGeneration(gen_writer);
+            session.gen_partial = ctx.gen_partial && previous_server;
+            session.gen_scripts_unchanged = gen_scripts_unchanged;
+            /* No spawn list in the trusted list: the spawns index stands. */
+            {
+                int count = 0;
+                const char* const* listed = cp_prevbuild_trusted_paths(&count);
+
+                session.gen_spawns_unchanged = listed != NULL;
+                for( int k = 0; k < count; k++ )
+                {
+                    size_t n = strlen(listed[k]);
+
+                    if( n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0 )
+                        session.gen_spawns_unchanged = 0;
+                }
+            }
         }
         if( tracking )
         {
@@ -2102,8 +2193,8 @@ torirspack_command(
 
             if( ok )
             {
-                ok = DevStore_WriterTakeHalf(gen_writer, DEVSTORE_HALF_SERVER, server_out, 0, &gen_delta, why,
-                                             sizeof(why));
+                ok = DevStore_WriterTakeHalf(gen_writer, DEVSTORE_HALF_SERVER, server_out, session.gen_partial,
+                                             &gen_delta, why, sizeof(why));
                 if( !ok )
                     fprintf(stderr, "torirspack: the generation's server half: %s\n", why);
             }
