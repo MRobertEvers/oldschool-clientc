@@ -343,6 +343,18 @@ ToriRSMapEd_CompileSetLoad(
     char* why,
     size_t why_size)
 {
+    return ToriRSMapEd_CompileSetLoadText(content_dir, world, NULL, out, why, why_size);
+}
+
+int
+ToriRSMapEd_CompileSetLoadText(
+    const char* content_dir,
+    const char* world,
+    const char* sources_text,
+    struct ToriRSMapEdCompileSet* out,
+    char* why,
+    size_t why_size)
+{
     char rel[300];
     char value[2048];
     char* text;
@@ -378,7 +390,7 @@ ToriRSMapEd_CompileSetLoad(
             out->spawn_root_count++;
 
     snprintf(rel, sizeof(rel), "pack/%s/scripts.sources", world);
-    text = links_read(content_dir, rel, NULL);
+    text = sources_text ? links_strdup(sources_text) : links_read(content_dir, rel, NULL);
     if( !text )
     {
         snprintf(why, why_size, "world %s has no %s", world, rel);
@@ -572,13 +584,27 @@ ToriRSMapEd_TriggerIndexBuild(
     const struct ToriRSMapEdCompileSet* set,
     struct ToriRSMapEdTriggerIndex* out)
 {
+    return ToriRSMapEd_TriggerIndexBuildWith(content_dir, set, NULL, NULL, out);
+}
+
+int
+ToriRSMapEd_TriggerIndexBuildWith(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    ToriRSMapEd_LinksTextFn session_text,
+    void* ctx,
+    struct ToriRSMapEdTriggerIndex* out)
+{
     assert(content_dir);
     assert(set);
     assert(out);
     memset(out, 0, sizeof(*out));
     for( int f = 0; f < set->file_count; f++ )
     {
-        char* text = links_read(content_dir, set->files[f], NULL);
+        char* text = session_text ? session_text(ctx, set->files[f]) : NULL;
+        if( !text )
+            text = links_read(content_dir, set->files[f], NULL);
+
         if( !text )
             continue;
         index_text(out, text, f);

@@ -820,6 +820,17 @@ struct ToriRSMapEd
     int links_loaded;
     int links_stale;
     char links_world[64];
+    /** FNV-1a of the open scripts.sources document the set was read from (0:
+     *  read from the tree): an Undo of Make copy changes the list before any
+     *  save does. */
+    uint64_t links_sources_hash;
+    /** The set and index over the tree with the session's unsaved scripts in
+     *  it (links_server_ensure): answered from while there are any, built at
+     *  `links_session_revision` of the tree's state. */
+    struct ToriRSMapEdCompileSet links_session_set;
+    struct ToriRSMapEdTriggerIndex links_session_index;
+    int links_session_on;
+    uint32_t links_session_revision;
     /** The links' saved state in a session (<session>/catalog/links.bin,
      *  torirs_maped_links_wire.c): its path ("" outside a session), the
      *  background build that validates it and follows edits, and a counter

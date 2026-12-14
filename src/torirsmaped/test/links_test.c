@@ -511,6 +511,8 @@ test_make_copy(const char* scratch)
     const struct ToriRSMapEdLink* hit;
     int n;
     const char* official = "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2";
+    char* sources_before = NULL;
+    long sources_size = 0;
 
     snprintf(root, sizeof(root), "%s/copy", scratch);
     mkdir(root, 0755);
@@ -540,12 +542,35 @@ test_make_copy(const char* scratch)
         snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
         CHECK(copy_file(from, path), "copied byte for byte");
         snprintf(path, sizeof(path), "%s/pack/torirs/scripts.sources", root);
+        f = fopen(path, "rb");
+        assert(f);
+        fseek(f, 0, SEEK_END);
+        sources_size = ftell(f);
+        sources_before = calloc(1, (size_t)sources_size + 1);
+        assert(sources_before);
+        fseek(f, 0, SEEK_SET);
+        CHECK(fread(sources_before, 1, (size_t)sources_size, f) == (size_t)sources_size, "scripts.sources read");
+        fclose(f);
         f = fopen(path, "ab");
         assert(f);
         fputs(plan.sources_text, f);
         fclose(f);
     }
     ToriRSMapEd_CompileSetFree(&set);
+    {
+        /* Make copy, then Undo, not saved: the session's scripts.sources is
+         * the one before the copy (the tree still has the arrow until a
+         * save), and a Make copy plans the copy again, not "already". */
+        struct ToriRSMapEdCompileSet undone;
+        struct ToriRSMapEdCopyPlan again;
+        CHECK(ToriRSMapEd_CompileSetLoadText(root, "torirs", sources_before, &undone, why, sizeof(why)),
+            "torirs's set over the session's scripts.sources");
+        CHECK(ToriRSMapEd_LinksPlanCopy(root, &undone, official, &again) == TORIRSMAPED_COPY_OK
+                  && strcmp(again.copy, plan.copy) == 0,
+            "after an unsaved Undo, Make copy plans %s again (status %d)", again.copy, (int)again.status);
+        ToriRSMapEd_CompileSetFree(&undone);
+        free(sources_before);
+    }
     CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set again");
     ToriRSMapEd_TriggerIndexBuild(root, &set, &index);
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "tanner", NULL, rows, ROWS);

@@ -181,6 +181,34 @@ agent_write_camera(
     AgentJsonW_ObjEnd(out);
 }
 
+/** The History panel's rows as data, newest first (the panel lists only the
+ *  rows it has room for): `count` groups, `applied` of them applied, and the
+ *  newest rows' text with "undone " before the redo tail's. A test checks an
+ *  edit took the place of the step undone last, by label, not by a count. */
+static void
+agent_write_history(
+    struct AgentJsonWriter* out,
+    const struct Editor_History* history)
+{
+    char name[EDITOR_HISTORY_LABEL_MAX + 64];
+    char row[EDITOR_HISTORY_LABEL_MAX + 80];
+
+    AgentJsonW_Key(out, "history");
+    AgentJsonW_ObjBegin(out);
+    AgentJsonW_KInt(out, "count", history->count);
+    AgentJsonW_KInt(out, "applied", history->applied);
+    AgentJsonW_Key(out, "rows");
+    AgentJsonW_ArrBegin(out);
+    for( int g = history->count - 1; g >= 0 && g >= history->count - 16; g-- )
+    {
+        Editor_HistoryGroupName(&history->groups[g], name, (int)sizeof(name));
+        snprintf(row, sizeof(row), "%s%s", g >= history->applied ? "undone " : "", name);
+        AgentJsonW_Str(out, row);
+    }
+    AgentJsonW_ArrEnd(out);
+    AgentJsonW_ObjEnd(out);
+}
+
 static enum AgentVerbResult
 verb_editor(struct AgentCtx* ctx)
 {
@@ -226,6 +254,18 @@ verb_editor(struct AgentCtx* ctx)
     AgentJsonW_KStr(out, "world_kind", Editor_AllocWorldKindName(Editor_AllocActiveWorldKind()));
     /* Open documents with edits no save has taken yet. */
     AgentJsonW_KInt(out, "unsaved", Editor_DocUnsavedCount(&App_MapEditor(app)->session->doc));
+    agent_write_history(out, Editor_GetHistory(App_MapEditor(app)->session));
+    {
+        /* What Save all writes, as (kind, key): the documents behind
+         * `unsaved`, opened in this window or not. */
+        struct Editor_DocRef refs[32];
+        int const n = Editor_DocUnsavedList(&App_MapEditor(app)->session->doc, refs, 32);
+        AgentJsonW_Key(out, "unsaved_docs");
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < n && i < 32; i++ )
+            AgentJsonW_Str(out, refs[i].key);
+        AgentJsonW_ArrEnd(out);
+    }
 
     AgentJsonW_Key(out, "squares_open");
     AgentJsonW_ArrBegin(out);

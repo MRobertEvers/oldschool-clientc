@@ -98,6 +98,76 @@ links_server_world(
     return RSCache_TreeRev(maped->content_dir, out, out_size);
 }
 
+/** A text document this server holds with edits no save has taken (its text
+ *  is what the session compiles), or NULL: the tree's file is. */
+static const struct Editor_TextDoc*
+links_session_doc(
+    struct ToriRSMapEd* maped,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+
+    if( !Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, key, &handle) || !Editor_DocHandleLoaded(&handle) || !handle.text
+        || !Editor_DocHandleDirty(&handle) )
+        return NULL;
+    return handle.text;
+}
+
+/** ToriRSMapEd_LinksTextFn over the session's unsaved scripts. */
+static char*
+links_session_text(
+    void* ctx,
+    const char* rel)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    const struct Editor_TextDoc* doc;
+    char* text;
+
+    if( strncmp(rel, "server/scripts/", 15) != 0 )
+        return NULL;
+    snprintf(key, sizeof(key), "rs2:%s", rel + 15);
+    doc = links_session_doc(ctx, key);
+    if( !doc )
+        return NULL;
+    text = malloc(doc->length + 1);
+    assert(text);
+    if( doc->length > 0 )
+        memcpy(text, doc->text, doc->length);
+    text[doc->length] = '\0';
+    return text;
+}
+
+/** FNV-1a over every unsaved script and script list this server holds: the
+ *  set and index are read again when it moves (an edit, an Undo), not only
+ *  after a save. 0 when there is none. */
+static uint64_t
+links_session_hash(const struct ToriRSMapEd* maped)
+{
+    uint64_t hash = 1469598103934665603ull;
+    int any = 0;
+
+    for( int i = 0; i < maped->doc.text_count; i++ )
+    {
+        const struct Editor_TextDoc* doc = maped->doc.texts[i];
+        if( !doc->loaded || !doc->dirty
+            || (strncmp(doc->key, "rs2:", 4) != 0 && strncmp(doc->key, "sources:", 8) != 0) )
+            continue;
+        any = 1;
+        for( const char* k = doc->key; *k; k++ )
+        {
+            hash ^= (unsigned char)*k;
+            hash *= 1099511628211ull;
+        }
+        for( size_t b = 0; b < doc->length; b++ )
+        {
+            hash ^= (unsigned char)doc->text[b];
+            hash *= 1099511628211ull;
+        }
+    }
+    return any ? hash | 1 : 0;
+}
+
+
 /* ---- the links' state: saved, validated and rebuilt in the background ------ */
 
 /** A build of the links' state on a worker thread: the validation of a
@@ -301,6 +371,20 @@ ToriRSMapEd_LinksClose(struct ToriRSMapEd* maped)
 
 /** The compile set and trigger index, read when the world changed or an edit
  *  made them stale. A loaded state being validated answers meanwhile. */
+/** The set and index the links answer from: the session's when it holds
+ *  unsaved scripts, else the tree's. */
+static const struct ToriRSMapEdCompileSet*
+links_set(const struct ToriRSMapEd* maped)
+{
+    return maped->links_session_on ? &maped->links_session_set : &maped->links_state.set;
+}
+
+static const struct ToriRSMapEdTriggerIndex*
+links_index(const struct ToriRSMapEd* maped)
+{
+    return maped->links_session_on ? &maped->links_session_index : &maped->links_state.index;
+}
+
 static int
 links_server_ensure(
     struct ToriRSMapEd* maped,
@@ -308,19 +392,19 @@ links_server_ensure(
     size_t why_size)
 {
     char world[64];
+    char key[EDITOR_DOC_KEY_MAX];
+    const char* sources = NULL;
+    uint64_t const hash = links_session_hash(maped);
 
     if( !links_server_world(maped, world, sizeof(world)) || !world[0] )
     {
         snprintf(why, why_size, "no world is open and the tree names no revision");
         return 0;
     }
-    if( maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0 )
-        return 1;
     /* Stale or none: what a build in flight brings may be enough. */
-    if( maped->links_job )
+    if( !(maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0) && maped->links_job )
         (void)links_job_join(maped, 1);
-    if( maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0 )
-        return 1;
+    if( !(maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0) )
     {
         struct ToriRSMapEdLinksState next;
         int const same = maped->links_loaded && strcmp(maped->links_world, world) == 0;
@@ -346,6 +430,48 @@ links_server_ensure(
                 TORIRS_ERR("torirsmaped: links: could not save %s: %s\n", maped->links_path, save_why);
         }
     }
+    /* The world's scripts as this server holds them: an open scripts.sources
+     * or .rs2 with edits no save has taken (Make copy or Add trigger, then
+     * Undo) is what a following Make copy or Add trigger must plan against --
+     * read from the tree, the undone arrow still said "already compiles its
+     * copy" and the copy was "opened", empty. Built over the tree's state,
+     * again when either moves. */
+    if( hash == 0 )
+    {
+        if( maped->links_session_on )
+        {
+            ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
+            ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+            maped->links_session_on = 0;
+        }
+        maped->links_sources_hash = 0;
+        return 1;
+    }
+    if( maped->links_session_on && maped->links_sources_hash == hash
+        && maped->links_session_revision == maped->links_revision )
+        return 1;
+    if( maped->links_session_on )
+    {
+        ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
+        ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+        maped->links_session_on = 0;
+    }
+    snprintf(key, sizeof(key), "sources:%s", world);
+    {
+        const struct Editor_TextDoc* doc = links_session_doc(maped, key);
+        if( doc )
+            sources = doc->text ? doc->text : "";
+    }
+    if( !ToriRSMapEd_CompileSetLoadText(maped->content_dir, world, sources, &maped->links_session_set, why, why_size) )
+    {
+        ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+        return 0;
+    }
+    ToriRSMapEd_TriggerIndexBuildWith(maped->content_dir, &maped->links_session_set, links_session_text, maped,
+        &maped->links_session_index);
+    maped->links_session_on = 1;
+    maped->links_sources_hash = hash;
+    maped->links_session_revision = maped->links_revision;
     return 1;
 }
 
@@ -452,7 +578,7 @@ handle_links(
     rows = ToriMem_Calloc(ToriMem_Editor(), TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*rows));
     assert(rows);
     if( query.op == TORIRSMAPED_LINKS_OP_TILE )
-        n = ToriRSMapEd_LinksTile(maped->content_dir, &maped->links_state.set, &maped->links_state.index, query.x, query.z,
+        n = ToriRSMapEd_LinksTile(maped->content_dir, links_set(maped), links_index(maped), query.x, query.z,
             query.level, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     else if( query.op == TORIRSMAPED_LINKS_OP_CONFIG )
         n = links_server_config(maped, &query, rows);
@@ -461,7 +587,7 @@ handle_links(
         n = ToriRSMapEd_LinksSpawnsIndexed(&maped->links_state, query.type, query.name, query.has_tile ? query.x : -1,
             query.z, query.level, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     else if( query.name[0] )
-        n = ToriRSMapEd_LinksForEntity(&maped->links_state.set, &maped->links_state.index, query.type, query.name,
+        n = ToriRSMapEd_LinksForEntity(links_set(maped), links_index(maped), query.type, query.name,
             query.category[0] ? query.category : NULL, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     ToriRSMapEd_PutU32(&out, EDITOR_HOST_OK);
     ToriRSMapEd_PutString(&out, maped->links_world);
@@ -474,7 +600,7 @@ handle_links(
         struct ToriRSMapEdAddPlan plan;
         int rule;
         memset(&plan, 0, sizeof(plan));
-        rule = ToriRSMapEd_LinksPlanAdd(maped->content_dir, &maped->links_state.set, &maped->links_state.index, query.type,
+        rule = ToriRSMapEd_LinksPlanAdd(maped->content_dir, links_set(maped), links_index(maped), query.type,
             query.name, query.category[0] ? query.category : NULL, query.trigger, query.feature[0] ? query.feature : NULL,
             query.quest[0] ? query.quest : NULL, &plan);
         ToriRSMapEd_PutU32(&out, (uint32_t)rule);
@@ -503,7 +629,7 @@ handle_links(
         {
             char path[sizeof(maped->content_dir) + TORIRSMAPED_LINKS_PATH_MAX + 8];
             FILE* file;
-            (void)ToriRSMapEd_LinksPlanCopy(maped->content_dir, &maped->links_state.set, official, &copy);
+            (void)ToriRSMapEd_LinksPlanCopy(maped->content_dir, links_set(maped), official, &copy);
             snprintf(path, sizeof(path), "%s/%s", maped->content_dir, official);
             file = fopen(path, "rb");
             if( file )

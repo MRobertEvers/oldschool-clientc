@@ -87,6 +87,18 @@ ToriRSMapEd_CompileSetLoad(
     char* why,
     size_t why_size);
 
+/** The same, with the world's scripts.sources given as `sources_text` (the
+ *  editor server's open document, edits not saved yet) instead of read from
+ *  the tree; NULL reads the tree's. */
+int
+ToriRSMapEd_CompileSetLoadText(
+    const char* content_dir,
+    const char* world,
+    const char* sources_text,
+    struct ToriRSMapEdCompileSet* out,
+    char* why,
+    size_t why_size);
+
 /** NULL-tolerant. */
 void
 ToriRSMapEd_CompileSetFree(struct ToriRSMapEdCompileSet* set);
@@ -135,6 +147,20 @@ int
 ToriRSMapEd_TriggerIndexBuild(
     const char* content_dir,
     const struct ToriRSMapEdCompileSet* set,
+    struct ToriRSMapEdTriggerIndex* out);
+
+/** A file's text as the editor server's session holds it (malloc'd, the
+ *  caller frees), or NULL to read it from the tree. */
+typedef char* (*ToriRSMapEd_LinksTextFn)(void* ctx, const char* rel);
+
+/** The same, each file read through `session_text` first: a header an Undo
+ *  took back and no save has written is not listed. */
+int
+ToriRSMapEd_TriggerIndexBuildWith(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    ToriRSMapEd_LinksTextFn session_text,
+    void* ctx,
     struct ToriRSMapEdTriggerIndex* out);
 
 void
