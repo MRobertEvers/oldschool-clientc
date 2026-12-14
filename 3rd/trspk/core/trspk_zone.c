@@ -102,6 +102,56 @@ trspk_zone_queue_remove(
     }
 }
 
+/* Record `r` off its element's chain (a few records long at most): it names
+ * no element. */
+static void
+trspk_zone_record_unlink(
+    struct TRSPK_ZoneTable* table,
+    int r)
+{
+    struct TRSPK_ZoneRecord* record = &table->records[r];
+    int* link;
+    if( record->element_id < 0 )
+        return;
+    link = &table->element_head[record->element_id];
+    while( *link != r )
+    {
+        assert(*link >= 0);
+        link = &table->records[*link].next;
+    }
+    *link = record->next;
+    record->next = -1;
+    record->element_id = -1;
+}
+
+/* Record `r` names element index `index` (it names none). */
+static void
+trspk_zone_record_link(
+    struct TRSPK_ZoneTable* table,
+    int r,
+    int index)
+{
+    struct TRSPK_ZoneRecord* record = &table->records[r];
+    assert(index >= 0);
+    assert(record->element_id < 0);
+    if( (uint32_t)index >= table->element_cap )
+    {
+        uint32_t cap = table->element_cap ? table->element_cap : 4096u;
+        int* grown;
+        while( cap <= (uint32_t)index )
+            cap *= 2u;
+        grown = (int*)TRSPK_REALLOC(table->element_head, (size_t)cap * sizeof(*grown));
+        assert(grown);
+        for( uint32_t i = table->element_cap; i < cap; i++ )
+            grown[i] = -1;
+        table->element_head = grown;
+        table->element_cap = cap;
+    }
+    record->element_id = index;
+    record->next = table->element_head[index];
+    table->element_head[index] = r;
+}
+
 /* ---- the buffers ---------------------------------------------------------- */
 
 static bool
@@ -237,16 +287,8 @@ trspk_zone_release(
     {
         int const r = zone->records[i];
         struct TRSPK_ZoneRecord* record = &table->records[r];
-        int* link = &table->element_head[record->element_id];
-        /* Unlinked from its element's chain (a few records long at most). */
-        while( *link != r )
-        {
-            assert(*link >= 0);
-            link = &table->records[*link].next;
-        }
-        *link = record->next;
+        trspk_zone_record_unlink(table, r);
         record->next = table->free_record;
-        record->element_id = -1;
         table->free_record = r;
         assert(table->live_records > 0u);
         table->live_records--;
@@ -268,6 +310,7 @@ trspk_zone_release(
     zone->used_vertices = 0u;
     zone->pending = false;
     zone->presented = false;
+    zone->kept = false;
     zone->wanted = false;
     zone->drawn = false;
     while( table->high > 0u && table->zones[table->high - 1u].state == TRSPK_ZONE_FREE )
@@ -306,6 +349,7 @@ trspk_zone_begin(
     zone->key = key;
     zone->pending = true;
     zone->presented = false;
+    zone->kept = false;
     zone->wanted = false;
     zone->drawn = false;
     zone->serial = table->serial++;
@@ -372,19 +416,6 @@ trspk_zone_add(
     assert(zone->zone_z == zone_z);
     (void)zone_x; /* read by the asserts alone under NDEBUG */
     (void)zone_z;
-    if( (uint32_t)index >= table->element_cap )
-    {
-        uint32_t cap = table->element_cap ? table->element_cap : 4096u;
-        int* grown;
-        while( cap <= (uint32_t)index )
-            cap *= 2u;
-        grown = (int*)TRSPK_REALLOC(table->element_head, (size_t)cap * sizeof(*grown));
-        assert(grown);
-        for( uint32_t i = table->element_cap; i < cap; i++ )
-            grown[i] = -1;
-        table->element_head = grown;
-        table->element_cap = cap;
-    }
     r = trspk_zone_record_in(table, table->open, index, anim_index, pose_id);
     if( r >= 0 )
     {
@@ -422,13 +453,12 @@ trspk_zone_add(
         }
         zone->records[zone->record_count++] = r;
         record = &table->records[r];
-        record->element_id = index;
+        record->element_id = -1;
         record->anim_index = anim_index;
         record->pose_id = pose_id;
         record->zone = table->open;
         record->hidden = false;
-        record->next = table->element_head[index];
-        table->element_head[index] = r;
+        trspk_zone_record_link(table, r, index);
         table->live_records++;
     }
     record->vertex_count = vertex_count;
@@ -501,6 +531,143 @@ trspk_zone_drop_all(struct TRSPK_Bake* bake)
     table->since_bytes = 0u;
     /* Nothing is presented: nothing is being replaced. */
     trspk_bake_set_world_pending(bake, false);
+}
+
+/* A kept zone the present draws holds a record the new scene draws that was
+ * never baked (hidden before its zone's bake, and not hidden again by the
+ * hides that came with the keep: the adoption's ANIM_LOADs). */
+static bool
+trspk_zone_kept_unbaked(
+    struct TRSPK_ZoneTable const* table,
+    struct TRSPK_Zone const* zone)
+{
+    if( zone->state != TRSPK_ZONE_UPLOADED )
+        return false;
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+    {
+        struct TRSPK_ZoneRecord const* record = &table->records[zone->records[i]];
+        if( !record->hidden && record->vertex_base == UINT32_MAX )
+            return true;
+    }
+    return false;
+}
+
+/* Zone `z`, kept, baked again (trspk_zone_kept_unbaked). Its buffer goes as
+ * a dropped zone's does, and what the lane keyed by its records with it. */
+static void
+trspk_zone_requeue(
+    struct TRSPK_Bake* bake,
+    uint32_t z)
+{
+    struct TRSPK_ZoneTable* table = bake->zones;
+    struct TRSPK_Zone* zone = &table->zones[z];
+    assert(zone->state == TRSPK_ZONE_UPLOADED);
+    if( bake->backend.zone_dropped )
+        bake->backend.zone_dropped(bake->backend.ctx, z);
+    if( zone->buffer )
+        trspk_zone_buffer_release(bake,
+            zone->buffer,
+            zone->buffer_vertices,
+            zone->drawn ? zone->drawn_frame + TRSPK_BAKE_FRAMES_IN_FLIGHT : bake->frame_serial);
+    zone->buffer = 0u;
+    zone->buffer_vertices = 0u;
+    zone->used_vertices = 0u;
+    zone->drawn = false;
+    for( uint32_t i = 0u; i < zone->record_count; i++ )
+        table->records[zone->records[i]].vertex_base = UINT32_MAX;
+    zone->state = TRSPK_ZONE_QUEUED;
+    assert(table->queue_count < TRSPK_ZONE_CAP);
+    table->queue[table->queue_count++] = z;
+    table->zones_requeued++;
+}
+
+void
+trspk_zone_keep(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint64_t key,
+    const struct ToriDraw_ZoneKeepEntry* keep,
+    int keep_count)
+{
+    struct TRSPK_ZoneTable* table;
+    struct TRSPK_Zone* zone;
+    uint32_t z;
+    uint32_t i = 0u;
+    assert(bake);
+    assert(keep_count >= 0);
+    assert(keep || keep_count == 0);
+    table = bake->zones;
+    assert(table->open == TRSPK_ZONE_CAP);
+    z = trspk_zone_lookup(table, zone_x, zone_z, key);
+    /* The scene keeps only a zone it sent this renderer, ended. */
+    assert(z < TRSPK_ZONE_CAP);
+    zone = &table->zones[z];
+    assert(zone->state == TRSPK_ZONE_QUEUED || zone->state == TRSPK_ZONE_UPLOADED);
+    for( int n = 0; n < keep_count; n++ )
+    {
+        struct ToriDraw_ZoneKeepEntry const* entry = &keep[n];
+        struct TRSPK_ZoneRecord* record;
+        int r;
+        /* Not an add a lane takes as a record (trspk_zone_record_fits): it
+         * was not one when the zone was sent either. */
+        if( !trspk_zone_record_fits(entry->face_count) )
+            continue;
+        /* Equal keys: the same records in the same order. */
+        assert(i < zone->record_count);
+        r = zone->records[i++];
+        record = &table->records[r];
+        assert(record->vertex_count == (uint32_t)entry->face_count * 3u);
+        trspk_zone_record_unlink(table, r);
+        if( entry->element_id < 0 )
+        {
+            /* No element is this record now: drawn no more, and never baked
+             * again (its model went with its element). */
+            record->hidden = true;
+            continue;
+        }
+        trspk_zone_record_link(table, r, ToriDraw_ElementIndexOfRaw(entry->element_id));
+        record->model = entry->model;
+        /* The new scene's element is as built: the old one's hides go (the
+         * present bakes the zone again if it draws one never baked). */
+        record->hidden = false;
+    }
+    assert(i == zone->record_count);
+    /* The window to come's, begun last at its coordinate. */
+    zone->serial = table->serial++;
+    zone->pending = true;
+    zone->kept = true;
+    zone->wanted = false;
+    table->active_frame = bake->frame_serial;
+}
+
+void
+trspk_zone_world_clear(
+    struct TRSPK_Bake* bake,
+    bool scene_reset)
+{
+    struct TRSPK_ZoneTable* table;
+    assert(bake);
+    if( scene_reset )
+    {
+        trspk_zone_drop_all(bake);
+        return;
+    }
+    table = bake->zones;
+    /* The drawn window's elements are gone (a pending window's are the next
+     * scene's): its records name none, are found by no draw and baked no
+     * more, until a ZONE_KEEP names the new ones or a ZONE_DROP takes them. */
+    for( uint32_t z = 0u; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* zone = &table->zones[z];
+        if( zone->state == TRSPK_ZONE_FREE || zone->pending )
+            continue;
+        for( uint32_t i = 0u; i < zone->record_count; i++ )
+        {
+            trspk_zone_record_unlink(table, zone->records[i]);
+            table->records[zone->records[i]].hidden = true;
+        }
+    }
 }
 
 bool
@@ -580,34 +747,36 @@ trspk_zone_present(
     for( uint32_t z = 0u; z < table->high; z++ )
     {
         struct TRSPK_Zone* zone = &table->zones[z];
-        bool const kept = zone->presented && !zone->pending;
         if( zone->state == TRSPK_ZONE_FREE )
             continue;
         zone->presented = trspk_zone_in_window(table, zone) &&
                           latest[(zone->zone_x - base_zone_x) + (zone->zone_z - base_zone_z) * size_zones] == z;
+        if( zone->presented && zone->kept && trspk_zone_kept_unbaked(table, zone) )
+            trspk_zone_requeue(bake, z);
         if( zone->presented )
         {
             stats.zones++;
             stats.uploaded += zone->state == TRSPK_ZONE_UPLOADED ? 1u : 0u;
-            stats.fresh += zone->pending ? 1u : 0u;
-            /* Kept from the window before: its runtime hides were that
-             * scene's, and the scene presenting it sends its own again. A
-             * record hidden before its zone was baked was never baked (its
-             * model may have gone with the change that hid it): it stays. */
-            if( kept )
-                for( uint32_t i = 0u; i < zone->record_count; i++ )
-                    if( table->records[zone->records[i]].vertex_base != UINT32_MAX )
-                        table->records[zone->records[i]].hidden = false;
+            /* Kept (ZONE_KEEP: its hides went there), or sent for it. */
+            if( zone->kept )
+            {
+                stats.kept++;
+                stats.kept_bytes += (uint64_t)zone->used_vertices * bake->caps.vertex_bytes;
+            }
+            else
+                stats.fresh += zone->pending ? 1u : 0u;
         }
-        /* Sent for this window: part of it now. A zone sent for another
-         * (a stage the build in place presenting now did not cancel) is
-         * still that window's. */
+        /* Sent or kept for this window: part of it now. A zone sent for
+         * another (a stage the build in place presenting now did not cancel)
+         * is still that window's. */
         zone->pending = zone->pending && !zone->presented;
+        zone->kept = false;
     }
     TRSPK_FREE(latest);
     stats.uploads = table->since_uploads;
     stats.bytes = table->since_bytes;
     stats.frames = table->since_begun ? bake->frame_serial - table->since_first_frame : 0u;
+    stats.key_us = scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u;
     table->since_begun = false;
     table->since_uploads = 0u;
     table->since_bytes = 0u;
@@ -671,23 +840,6 @@ trspk_zone_find(
         return r;
     }
     return -1;
-}
-
-bool
-trspk_zone_element_elsewhere(
-    struct TRSPK_ZoneTable const* table,
-    int element_id,
-    uint32_t zone)
-{
-    int index;
-    assert(table);
-    index = ToriDraw_ElementIndexOfRaw(element_id);
-    if( index < 0 || (uint32_t)index >= table->element_cap )
-        return false;
-    for( int r = table->element_head[index]; r >= 0; r = table->records[r].next )
-        if( table->records[r].zone != zone )
-            return true;
-    return false;
 }
 
 void

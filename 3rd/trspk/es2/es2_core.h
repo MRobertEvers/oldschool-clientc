@@ -905,6 +905,9 @@ struct ES2ModelPlacement
      *  which is NOT ::face_count * 3 on the painter path (there face_count is
      *  the post-cull sorted count). Zero when the model is not a zone's. */
     uint32_t record_vertex_count;
+    /** A zone's record: its index in the zone table (what the depth path's
+     *  zone materials are keyed by), -1 when not a zone's record. */
+    int zone_record;
     uint32_t local_base;
     uint32_t absolute_base;
     int face_count;
@@ -1264,8 +1267,9 @@ es2_zone_add(
     const struct ToriRS_RenderCommand_Batch* command);
 /** WORLD_CLEAR: view 0's static pool was cleared -- the retained per-element
  *  models go (the pose table, the announced tracks, the static group's
- *  storage); with `scene_reset` every zone too. The depth path's per-pose
- *  materials are its own to forget. */
+ *  storage), the drawn zones' records are unbound from its elements, and
+ *  with `scene_reset` every zone goes too (trspk_zone_world_clear). The depth
+ *  path's per-pose materials are its own to forget. */
 void
 es2_world_clear(
     struct TRSPK_Renderer_ES2* renderer,
@@ -1273,8 +1277,9 @@ es2_world_clear(
 /** A static draw of (element, track, pose) from a presented zone: true with
  *  the zone's binding, the record's PAGE in the zone's buffer (its first
  *  vertex, a multiple of ES2_VBO_PAGE), the record's first vertex in that
- *  page, and its vertex count; false when no zone holds it (the other paths).
- *  Asked after trspk_bake_hold, which held it if its zone is not up. */
+ *  page, its vertex count and the record itself; false when no zone holds it
+ *  (the other paths). Asked after trspk_bake_hold, which held it if its zone
+ *  is not up. */
 bool
 es2_zone_place(
     struct TRSPK_Renderer_ES2* renderer,
@@ -1284,7 +1289,8 @@ es2_zone_place(
     uint32_t* out_binding,
     uint32_t* out_page_base,
     uint32_t* out_local_base,
-    uint32_t* out_vertex_count);
+    uint32_t* out_vertex_count,
+    int* out_record);
 /** The record bake into a zone (the painter's; the depth path wraps it).
  *  False when the model gave no faces. */
 bool

@@ -744,7 +744,7 @@ es3_os235_zone_record_bake(
     (void)zone;
     baking = trspk_zone_record(renderer->bake.zones, record);
     (void)es3_os235_bake_pose(renderer, vbo, triangles, vertex_base, baking->model, &baking->position);
-    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    es3_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
 /* An announced track's pose for this draw (es3_track_pose_model), baked into

@@ -1134,6 +1134,9 @@ struct ES3ModelPlacement
      *  the post-cull sorted count). Zero when the model is not a zone's
      *  record. */
     uint32_t record_vertex_count;
+    /** A zone's record: its index in the zone table (what the depth path's
+     *  zone materials are keyed by), -1 when not a zone's record. */
+    int zone_record;
     uint32_t chunk_base;
     uint32_t absolute_base;
     int face_count;
@@ -1443,16 +1446,12 @@ es3_zbuffer_track_dropped(
 void
 es3_zbuffer_zone_pose_baked(
     struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle);
 void
 es3_zbuffer_zone_pose_projector(
     struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     uint32_t count,
     uint32_t binding,
     uint32_t first,
@@ -1742,9 +1741,11 @@ es3_apply_animation(
 
 /*
  * WORLD_CLEAR: view 0's static pool was cleared. Its retained per-element
- * models go (the pose table, the announced tracks, the static group); with
- * `scene_reset` every zone too (trspk_zone_drop_all). The depth path's zone
- * materials go with their zones (es3_zbuffer_zone_dropped).
+ * models go (the pose table, the announced tracks, the static group); the
+ * drawn zones' records are unbound from its elements, and with `scene_reset`
+ * every zone goes too (trspk_zone_world_clear). The depth path's zone
+ * materials, keyed by zone record, go with their zones
+ * (es3_zbuffer_zone_dropped).
  */
 void
 es3_world_clear(
@@ -1755,8 +1756,9 @@ es3_world_clear(
  * THE STATIC WORLD, AS ZONES (core/trspk_zone.h). The composing renderer
  * names its record bake -- its vertex, at the record's zone-local position,
  * into the scratch it is handed -- and what it forgets when a zone goes,
- * once, at its Init; dispatches ZONE_BEGIN / _END / _DROP / WORLD_PRESENT to
- * es3_zone_command and BATCH3D_MODEL_ADD to es3_zone_add; places a static
+ * once, at its Init; dispatches ZONE_BEGIN / _END / _DROP / _KEEP /
+ * WORLD_PRESENT to es3_zone_command and BATCH3D_MODEL_ADD to es3_zone_add;
+ * places a static
  * draw with es3_zone_place before its other paths; and calls trspk_bake_frame
  * once the frame is drawn. The bake, the upload into the zone's buffer, the
  * hold and the present are the shared module's.
@@ -1784,9 +1786,10 @@ es3_zone_add(
     struct TRSPK_Renderer_ES3* renderer,
     const struct ToriRS_RenderCommand_Batch* command);
 /** A static draw of (element, track, pose) from a presented zone: true with
- *  the zone's binding, the record's first vertex in the zone's buffer and its
- *  vertex count; false when no zone holds it (the other paths). Asked after
- *  trspk_bake_hold, which held it if its zone is not up. */
+ *  the zone's binding, the record's first vertex in the zone's buffer, its
+ *  vertex count and the record itself; false when no zone holds it (the
+ *  other paths). Asked after trspk_bake_hold, which held it if its zone is
+ *  not up. */
 bool
 es3_zone_place(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1795,7 +1798,8 @@ es3_zone_place(
     int pose_id,
     uint32_t* out_binding,
     uint32_t* out_vertex_base,
-    uint32_t* out_vertex_count);
+    uint32_t* out_vertex_count,
+    int* out_record);
 /** The os1 record bake into a zone (the painter's; the depth path wraps it). */
 void
 es3_zone_record_bake_os1(

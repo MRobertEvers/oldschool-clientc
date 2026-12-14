@@ -983,14 +983,13 @@ d3d9_zbuffer_model_material(
                 &world->dynamic_material, renderer, command->model) )
             material = &world->dynamic_material;
     }
+    else if( d3d9_binding_is_zone(placement->binding) )
+        /* A zone's record: classified by record, whoever its element is now
+         * (a kept zone's records are re-bound to the next scene's). */
+        material = d3d9_material_table_get(&world->zone_materials, placement->zone_record, 0, 0);
     else
         material = d3d9_material_table_get(
-            d3d9_binding_is_zone(placement->binding)
-                ? &world->zone_materials
-                : &world->materials,
-            command->element_id,
-            placement->anim_index,
-            placement->pose_id);
+            &world->materials, command->element_id, placement->anim_index, placement->pose_id);
     if( !material && d3d9_material_pose_set(
             &world->dynamic_material, renderer, command->model) )
         material = &world->dynamic_material;
@@ -1171,23 +1170,23 @@ d3d9_zbuffer_track_dropped(
 /* ---- the static world's zones (core/trspk_zone.h) ------------------------------
  *
  * A zone's records are classified as they are baked, into the zones' table
- * (d3d9_zbuffer_model_material reads it for a zone binding), keyed by
- * element: two live zones never hold one element, the scene allocating the
- * next scene's elements beside the drawn one's. A zone that goes takes its
+ * (d3d9_zbuffer_model_material reads it for a zone binding), keyed by RECORD
+ * (its index in the zone table, anim 0 pose 0), never by element: a kept
+ * zone's records are re-bound to the next scene's elements (trspk_zone_keep)
+ * and keep their classes. A zone that goes, or is baked again, takes its
  * records' classes with it. */
 
 void
 d3d9_zbuffer_zone_pose_baked(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle)
 {
     struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
     if( !world )
         return;
-    (void)d3d9_material_table_set(&world->zone_materials, renderer, element_id, anim_index, pose_id, handle);
+    assert(record >= 0);
+    (void)d3d9_material_table_set(&world->zone_materials, renderer, record, 0, 0, handle);
 }
 
 void
@@ -1201,11 +1200,5 @@ d3d9_zbuffer_zone_dropped(
         return;
     z = trspk_zone_get(renderer->bake.zones, zone);
     for( uint32_t i = 0u; i < z->record_count; i++ )
-    {
-        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
-        /* A record left hidden by a removed element: its index may be a
-         * later scene's element now, whose class is its own zone's. */
-        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
-            d3d9_material_table_remove_element(&world->zone_materials, element);
-    }
+        d3d9_material_table_remove_element(&world->zone_materials, z->records[i]);
 }

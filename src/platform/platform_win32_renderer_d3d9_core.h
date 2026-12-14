@@ -518,6 +518,9 @@ struct D3D9ModelPlacement
     int sorted_face_count;
     int anim_index;
     int pose_id;
+    /** A zone's record: its index in the zone table (what the depth path's
+     *  zone materials are keyed by), -1 when not a zone's record. */
+    int zone_record;
     bool dynamic;
     /** Whether the scene's bench holds THIS model's projection. Always on
      *  the painter path; on the depth path only when the pick needed it, so
@@ -650,9 +653,7 @@ d3d9_zbuffer_track_dropped(
 void
 d3d9_zbuffer_zone_pose_baked(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle);
 void
 d3d9_zbuffer_zone_dropped(

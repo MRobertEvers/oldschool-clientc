@@ -70,8 +70,33 @@
  *   Runtime changes do not go through zones: a door opening or a loc removed
  *   HIDES its record (trspk_zone_hide: every lane's MODEL_UNLOAD, ANIM_LOAD
  *   and retained bake) and the replacement is drawn on the retained
- *   per-element path. A WORLD_PRESENT clears the hides of the zones it keeps
- *   from the previous window.
+ *   per-element path.
+ *
+ *   REUSE. A zone is keyed by its content (toridraw_zone_key.c). A rebuild
+ *   sends only the zones that are new or changed; a zone the next window has
+ *   at the same coordinate under the same key is KEPT (trspk_zone_keep): no
+ *   bake, no upload. Its records are found by the new scene's element ids:
+ *
+ *     - WORLD_CLEAR (view 0's static pool cleared, trspk_zone_world_clear)
+ *       UNBINDS the drawn window's records: they name no element and are
+ *       found by no draw and baked no more (hidden) -- their elements, and
+ *       their models, are gone.
+ *     - ZONE_KEEP re-binds them, record i to the i-th element it names
+ *       (equal keys: the same elements in the same order), with the new
+ *       element's model (a GPU loss bakes the zone again from it). The new
+ *       elements are as built, so the old hides go; the adoption's
+ *       ANIM_LOADs and the loc changes carried over hide again after it. A
+ *       record that names no element (removed or changed since its zone was
+ *       keyed) stays hidden. A record the new scene draws that was never
+ *       baked (hidden before its zone's bake) bakes the zone again.
+ *     - Whatever a lane keeps per zone record (the depth pass's face classes,
+ *       a Post-TFA record's projector run, D3D9's triangle configs) is keyed
+ *       by the RECORD (its index in the table, or the zone), never by
+ *       element: it survives the re-binding untouched.
+ *
+ *   A kept zone is part of the window to come (pending) and begun last at its
+ *   coordinate; the present draws it with the window's new zones. Zones the
+ *   window does not keep are dropped after it.
  *
  *   Frame locked (trspk_bake.h), what is baked when is a count of vertices:
  *   the same zones are held, baked, uploaded and drawn on the same frames on
@@ -100,18 +125,21 @@
  *                      0. False when the GPU refused: the zone is baked again
  *                      on a later frame.
  *        zone_dropped  optional: zone `zone`'s records are about to go (a
- *                      ZONE_DROP, a scene reset): forget what was keyed by
- *                      them. The buffer is the module's; do not delete it.
+ *                      ZONE_DROP, a scene reset) or to be baked again (a kept
+ *                      zone's, trspk_zone_keep): forget what was keyed by
+ *                      them -- by record, never by element. The buffer is the
+ *                      module's; do not delete it.
  *        zone_window   optional, telemetry: a window was presented ("present")
  *                      or became whole ("whole"), with its counts.
  *
  *   3. Events. ZONE_BEGIN -> trspk_zone_begin; BATCH3D_MODEL_ADD ->
  *      trspk_zone_add with the command's model, element, faces * 3 and its
- *      world_position (already zone-local); ZONE_END -> trspk_zone_end;
- *      ZONE_DROP -> trspk_zone_drop; WORLD_PRESENT -> trspk_zone_present;
- *      WORLD_CLEAR with scene_reset -> trspk_zone_drop_all. Every runtime
- *      change of an element (MODEL_UNLOAD, ANIM_LOAD, a retained bake) calls
- *      trspk_zone_hide.
+ *      world_position (already zone-local), for a model that
+ *      trspk_zone_record_fits; ZONE_END -> trspk_zone_end; ZONE_DROP ->
+ *      trspk_zone_drop; ZONE_KEEP -> trspk_zone_keep; WORLD_PRESENT ->
+ *      trspk_zone_present; WORLD_CLEAR -> trspk_zone_world_clear. Every
+ *      runtime change of an element (MODEL_UNLOAD, ANIM_LOAD, a retained
+ *      bake) calls trspk_zone_hide.
  *
  *   4. Draw. trspk_bake_hold first. Then the placement: trspk_zone_find gives
  *      the record a draw resolves to (a presented zone's, not hidden), or -1
@@ -128,19 +156,9 @@
  *      prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:
  *      every zone is baked again from its records (a zone keeps no CPU copy).
  *
- * WHAT IS NOT HERE YET:
- *
- *   - Reuse. Every rebuild sends every zone of the new window under a fresh
- *     placeholder key. To keep a zone, the scene sends no ZONE_BEGIN for a
- *     coordinate and key the renderer still holds and no ZONE_DROP for it;
- *     trspk_zone_present already draws a live zone that was uploaded for an
- *     earlier window (its `presented` is set again, its hides cleared). The
- *     catch is identity: a draw names its record by ELEMENT id, and a kept
- *     zone's records carry the element ids of the scene that sent them. The
- *     scene must keep those elements (and ids) for a kept zone, or the draw
- *     must name (zone, ordinal) -- trspk_zone_find is the one place to change.
- *   - The worker's zone parts: the scene groups elements by zone itself
- *     (toridraw_scene.c, td_zone_*), from each element's position.
+ * The world rebuild's worker hashes the elements it builds and sends the
+ * hashes with them (taskworker_world_rebuild.c); the scene groups elements by
+ * zone itself (toridraw_scene.c, td_zone_*) and keys each zone from them.
  */
 
 #include "trspk_triangles.h"
@@ -202,8 +220,11 @@ struct TRSPK_Zone
     int zone_x;
     int zone_z;
     uint64_t key;
-    /* Begun since the last WORLD_PRESENT: part of the window to come. */
+    /* Begun or kept since the last WORLD_PRESENT: part of the window to
+     * come. */
     bool pending;
+    /* Kept (trspk_zone_keep) since the last WORLD_PRESENT. */
+    bool kept;
     /* Drawn: in the presented window. */
     bool presented;
     /* A draw was held on it since the last bake: it is baked first. */
@@ -243,8 +264,11 @@ struct TRSPK_ZoneWindowStats
     /* Live zones in the window, and of them those on the GPU now. */
     uint32_t zones;
     uint32_t uploaded;
-    /* Of them, those begun since the previous present (sent for it). */
+    /* Of them, those begun since the previous present (sent for it), and
+     * those kept for it (ZONE_KEEP) and the bytes their buffers hold. */
     uint32_t fresh;
+    uint32_t kept;
+    uint64_t kept_bytes;
     /* Uploads and their bytes of the zones sent for this window, before it
      * was presented ("present"), or of its zones after it ("whole"). */
     uint32_t uploads;
@@ -252,6 +276,9 @@ struct TRSPK_ZoneWindowStats
     /* Frame steps from the first ZONE_BEGIN after the previous present to
      * this present ("present"), or from this present to whole ("whole"). */
     uint32_t frames;
+    /* Microseconds the scene spent keying this window's zones
+     * (ToriDraw_SceneZoneKeyUs; 0 unmeasured). */
+    uint64_t key_us;
 };
 
 struct TRSPK_ZoneTable
@@ -312,6 +339,8 @@ struct TRSPK_ZoneTable
      * reused and deleted, bytes uploaded, and the most buffer vertices the
      * table ever held at once (its zones' and its free list's). */
     uint32_t zones_baked;
+    /* Kept zones baked again (a record never baked: trspk_zone_keep). */
+    uint32_t zones_requeued;
     uint32_t buffers_made;
     uint32_t buffers_reused;
     uint32_t buffers_deleted;
@@ -335,6 +364,14 @@ trspk_zone_table_free(struct TRSPK_ZoneTable* table);
  * is reused for a zone of the same class. */
 uint32_t
 trspk_zone_class_vertices(uint32_t vertices);
+
+/* An add with a model of `face_count` faces is a zone record on every lane:
+ * one at all, and one placed whole in a page of the scratch. */
+static inline bool
+trspk_zone_record_fits(int face_count)
+{
+    return face_count > 0 && (uint32_t)face_count <= TRSPK_POSE_MAX_VERTICES / 3u;
+}
 
 /* ---- the commands (render/torirs_render.h) ------------------------------ */
 
@@ -377,6 +414,26 @@ trspk_zone_drop(
 void
 trspk_zone_drop_all(struct TRSPK_Bake* bake);
 
+/* ZONE_KEEP: zone (zone_x, zone_z, key), which the renderer holds, is the
+ * window to come's; its records re-bound to the elements `keep` names
+ * (render/torirs_render.h). */
+void
+trspk_zone_keep(
+    struct TRSPK_Bake* bake,
+    int zone_x,
+    int zone_z,
+    uint64_t key,
+    const struct ToriDraw_ZoneKeepEntry* keep,
+    int keep_count);
+
+/* WORLD_CLEAR: with `scene_reset` every zone goes (trspk_zone_drop_all);
+ * without, the drawn window's records are unbound from the elements cleared
+ * (they await a ZONE_KEEP or a ZONE_DROP). */
+void
+trspk_zone_world_clear(
+    struct TRSPK_Bake* bake,
+    bool scene_reset);
+
 void
 trspk_zone_present(
     struct TRSPK_Bake* bake,
@@ -417,15 +474,6 @@ trspk_zone_get(
 {
     return &table->zones[zone];
 }
-
-/* Another zone than `zone` holds a record of the element's index (a lane
- * forgetting what it keyed by element when `zone` goes keeps it then: the
- * index was freed and given to an element of a later scene). */
-bool
-trspk_zone_element_elsewhere(
-    struct TRSPK_ZoneTable const* table,
-    int element_id,
-    uint32_t zone);
 
 /* Where zone `zone`'s vertices are placed in the presented scene: its origin
  * less the window's base, in scene units. */

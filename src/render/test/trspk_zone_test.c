@@ -621,46 +621,158 @@ test_held_record(void)
     fake_free(&f);
 }
 
+/* ZONE_KEEP of zone (x, z) under `key`: its `records` records re-bound to the
+ * elements element_of(x, z, i) + `id_offset` (the next scene's ids), each of
+ * `faces` faces. */
+static void
+keep_zone(
+    struct Fake* f,
+    int x,
+    int z,
+    uint64_t key,
+    int records,
+    uint32_t faces,
+    int id_offset)
+{
+    struct ToriDraw_ZoneKeepEntry keep[64];
+    assert(records <= 64);
+    memset(keep, 0, sizeof(keep));
+    for( int i = 0; i < records; i++ )
+    {
+        keep[i].element_id = element_of(x, z, i) + id_offset;
+        keep[i].face_count = (int)faces;
+    }
+    trspk_zone_keep(&f->bake, x, z, key, keep, records);
+}
+
+#define NEXT_IDS 300000
+
 static void
 test_kept_zone_and_hides(void)
 {
     struct Fake f;
     struct TRSPK_ZoneTable const* table;
-    int buffers;
-    printf("TEST: a present keeps a zone uploaded for an earlier window; hides, and their clearing\n");
+    int uploads;
+    printf("TEST: a rebuild keeps zones: unbound at the clear, re-bound by ZONE_KEEP; hides go with the old scene\n");
     fake_init(&f, true);
     trspk_bake_host_frame_begin(true);
     table = f.bake.zones;
     send_window(&f, 0, 0, 2, 1u, 3, 30u);
     trspk_zone_present(&f.bake, 0, 0, 2);
     (void)frame(&f, 0u);
-    /* A runtime change hides one record. */
+    /* A runtime change (a door opened) hides one record of a zone the next
+     * window keeps. */
     trspk_zone_hide(&f.bake, element_of(1, 0, 1));
     CHECK(trspk_zone_find(table, element_of(1, 0, 1), 0, 0) < 0, "a hidden record is not drawn from its zone");
     CHECK(!trspk_bake_hold(&f.bake, element_of(1, 0, 1), 0, 0), "and is not held: the lane draws it elsewhere");
-    /* The next window shares column 1: its zones are kept, nothing sent for
-     * them; column 2 is new; column 0 is dropped. */
-    buffers = f.uploads;
+    /* The clear: the old scene's elements are gone; their ids are found in no
+     * zone (an id the next scene reuses must not draw an old record). */
+    trspk_zone_world_clear(&f.bake, false);
+    CHECK(trspk_zone_find(table, element_of(1, 1, 0), 0, 0) < 0, "an unbound record names no element");
+    CHECK(!trspk_bake_hold(&f.bake, element_of(1, 1, 0), 0, 0), "nor holds a draw");
+    /* The next window shares column 1: its zones are kept, re-bound to the
+     * next scene's ids; column 2 is new; column 0 is dropped after the
+     * present. */
+    uploads = f.uploads;
     for( int z = 0; z < 2; z++ )
         send_zone(&f, 2, z, 2u, 3, 30u);
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == uploads + 2, "only the new zones are baked (%d)", f.uploads - uploads);
+    for( int z = 0; z < 2; z++ )
+        keep_zone(&f, 1, z, 1u, 3, 30u, NEXT_IDS);
+    /* The adoption's ANIM_LOAD of a kept loc hides its record again. */
+    trspk_zone_hide(&f.bake, element_of(1, 1, 2) + NEXT_IDS);
+    trspk_zone_present(&f.bake, 1, 0, 2);
     for( int z = 0; z < 2; z++ )
         trspk_zone_drop(&f.bake, 0, z, 1u);
-    (void)frame(&f, 0u);
-    CHECK(f.uploads == buffers + 2, "only the new zones are baked (%d)", f.uploads - buffers);
-    trspk_zone_present(&f.bake, 1, 0, 2);
     CHECK(!trspk_bake_world_pending(&f.bake), "kept zones are up: the window is whole at once");
-    CHECK(f.last_present.zones == 4u && f.last_present.fresh == 2u, "4 zones, 2 sent for it (%u %u)",
-        f.last_present.zones, f.last_present.fresh);
-    CHECK(trspk_zone_find(table, element_of(1, 0, 1), 0, 0) >= 0, "the kept zone's hide is cleared by the present");
+    CHECK(f.last_present.zones == 4u && f.last_present.fresh == 2u && f.last_present.kept == 2u,
+        "4 zones: 2 sent for it, 2 kept (%u %u %u)", f.last_present.zones, f.last_present.fresh,
+        f.last_present.kept);
+    CHECK(f.last_present.kept_bytes == 2u * 3u * 90u * 16u, "the kept bytes (%llu)",
+        (unsigned long long)f.last_present.kept_bytes);
+    CHECK(f.last_present.uploads == 2u, "the uploads for it (%u)", f.last_present.uploads);
+    CHECK(f.uploads == uploads + 2, "nothing baked for the kept zones (%d)", f.uploads - uploads);
+    CHECK(trspk_zone_find(table, element_of(1, 0, 1), 0, 0) < 0, "the old id is found nowhere");
+    CHECK(trspk_zone_find(table, element_of(1, 0, 1) + NEXT_IDS, 0, 0) >= 0,
+        "the door the old scene opened is closed again in the new one: its hide went with the old scene");
+    CHECK(trspk_zone_find(table, element_of(1, 1, 2) + NEXT_IDS, 0, 0) < 0, "a hide after the keep holds");
     CHECK(trspk_zone_find(table, element_of(2, 1, 2), 0, 0) >= 0, "a new zone is drawn");
     {
         int ox;
         int oz;
-        int const r = trspk_zone_find(table, element_of(1, 1, 0), 0, 0);
+        int const r = trspk_zone_find(table, element_of(1, 1, 0) + NEXT_IDS, 0, 0);
+        CHECK(r >= 0, "a kept record is found by its new element");
         trspk_zone_origin(table, trspk_zone_record(table, r)->zone, &ox, &oz);
         CHECK(ox == 0 && oz == 1024, "a kept zone moves with the base: no vertex rewritten (%d, %d)", ox, oz);
     }
     CHECK(frame(&f, 0u) == 0, "nothing held");
+    CHECK(table->zones_requeued == 0u, "no kept zone baked again");
+    fake_free(&f);
+}
+
+static void
+test_keep_rebinds(void)
+{
+    struct Fake f;
+    struct TRSPK_ZoneTable const* table;
+    struct ToriDraw_ZoneKeepEntry keep[4];
+    int baked;
+    printf("TEST: ZONE_KEEP -- records in order, the face filter, gone elements, a record never baked\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    table = f.bake.zones;
+    /* A zone whose record 1 was hidden before its bake (an ANIM_LOAD in the
+     * frame it arrived): baked without it. */
+    send_zone(&f, 5, 5, 7u, 3, 20u);
+    trspk_zone_present(&f.bake, 5, 5, 1);
+    trspk_zone_hide(&f.bake, element_of(5, 5, 1));
+    (void)frame(&f, 0u);
+    CHECK(trspk_zone_record(table, table->zones[0].records[1])->vertex_base == UINT32_MAX, "never baked");
+    /* The next scene keeps it: the entries are what the scene sent, the
+     * filtered ones too (a model too large or empty was no record). */
+    trspk_zone_world_clear(&f.bake, false);
+    memset(keep, 0, sizeof(keep));
+    keep[0].element_id = 1001;
+    keep[0].face_count = 20;
+    keep[1].element_id = 1002;
+    keep[1].face_count = 0; /* no record: skipped */
+    keep[2].element_id = 1003;
+    keep[2].face_count = 20;
+    keep[3].element_id = -1; /* removed since it was keyed */
+    keep[3].face_count = 20;
+    trspk_zone_keep(&f.bake, 5, 5, 7u, keep, 4);
+    CHECK(trspk_zone_record(table, table->zones[0].records[0])->element_id == 1001, "record 0 is entry 0's");
+    CHECK(trspk_zone_record(table, table->zones[0].records[1])->element_id == 1003, "record 1 is entry 2's");
+    CHECK(trspk_zone_record(table, table->zones[0].records[2])->hidden, "a record with no element stays hidden");
+    baked = f.records_baked;
+    trspk_zone_present(&f.bake, 5, 5, 1);
+    CHECK(table->zones_requeued == 1u, "the record the new scene draws was never baked: the zone is baked again");
+    CHECK(trspk_bake_world_pending(&f.bake), "on the replace path until it is up");
+    (void)frame(&f, 0u);
+    CHECK(f.records_baked == baked + 2, "both drawn records baked (%d)", f.records_baked - baked);
+    CHECK(trspk_zone_find(table, 1003, 0, 0) >= 0 && trspk_zone_find(table, 1001, 0, 0) >= 0, "drawn");
+    CHECK(!trspk_bake_world_pending(&f.bake), "whole");
+    /* Kept again with its record hidden again before the present (the
+     * adoption's ANIM_LOAD): nothing to bake. */
+    trspk_zone_world_clear(&f.bake, false);
+    keep[0].element_id = 2001;
+    keep[2].element_id = 2003;
+    trspk_zone_keep(&f.bake, 5, 5, 7u, keep, 4);
+    trspk_zone_hide(&f.bake, 2003);
+    trspk_zone_present(&f.bake, 5, 5, 1);
+    CHECK(table->zones_requeued == 1u, "not baked again");
+    CHECK(!trspk_bake_world_pending(&f.bake), "whole at once");
+    /* A GPU loss with a kept zone: baked again from its re-bound records. */
+    baked = f.records_baked;
+    trspk_bake_gpu_reset(&f.bake);
+    CHECK(trspk_bake_world_pending(&f.bake), "a GPU loss queues every zone");
+    (void)frame(&f, 0u);
+    CHECK(f.records_baked == baked + 1, "the kept zone baked again, its hidden records not (%d)",
+        f.records_baked - baked);
+    CHECK(trspk_zone_find(table, 2001, 0, 0) >= 0, "by the new scene's ids");
+    trspk_zone_drop(&f.bake, 5, 5, 7u);
+    CHECK(table->live_records == 0u && table->high == 0u, "nothing left in the table");
     fake_free(&f);
 }
 
@@ -714,9 +826,6 @@ test_stage_survives_in_place(void)
     CHECK(!ToriDraw_SceneStagePrepared(f.scene), "not on the frame step the scene says sent");
     (void)frame(&f, 0u);
     CHECK(ToriDraw_SceneStagePrepared(f.scene), "on the next");
-    CHECK(trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 1u) == false ||
-              trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 0u) == false,
-        "an element of one zone only is nowhere else");
     stage_close(&f);
     fake_free(&f);
 }
@@ -856,6 +965,7 @@ struct Feed
     int zone_begins;
     int zone_ends;
     int zone_drops;
+    int zone_keeps;
     int presents;
     int adds;
     int model_loads;
@@ -898,6 +1008,12 @@ feed(
             out->zone_drops++;
             trspk_zone_drop(&f->bake, ev->zone.x, ev->zone.z, ev->zone.key);
             break;
+        case TORIDRAW_EVENT_ZONE_KEEP:
+            /* As torirs_frame.c translates it. */
+            out->zone_keeps++;
+            trspk_zone_keep(&f->bake, ev->zone.x, ev->zone.z, ev->zone.key,
+                ToriDraw_SceneZoneKeepEntries(f->scene, ev), ev->zone.keep_count);
+            break;
         case TORIDRAW_EVENT_WORLD_PRESENT:
             out->presents++;
             out->present_x = ev->zone.x;
@@ -930,10 +1046,11 @@ feed(
             trspk_zone_hide(&f->bake, ev->element_id);
             break;
         case TORIDRAW_EVENT_SCENE_RESET:
-            trspk_zone_drop_all(&f->bake);
+            trspk_zone_world_clear(&f->bake, true);
             break;
         case TORIDRAW_EVENT_WORLD_CLEAR:
             out->world_clears++;
+            trspk_zone_world_clear(&f->bake, false);
             break;
         default:
             break;
@@ -1100,7 +1217,11 @@ test_scene_staged(void)
     ToriDraw_SceneAdoptPool(f.scene, FAKE_STAGE_POOL, TORIDRAW_SCENE_POOL_STATIC);
     ToriDraw_SceneSetDeferredPool(f.scene, -1);
     feed(&f, &fed);
-    CHECK(fed.zone_drops == 169, "the drawn window's zones dropped (%d)", fed.zone_drops);
+    /* The two windows overlap in 12 x 13 zones; those with no element in
+     * either scene are equal (empty) and kept. */
+    CHECK(fed.zone_drops + fed.zone_keeps == 169, "the drawn window's zones dropped or kept (%d + %d)", fed.zone_drops,
+        fed.zone_keeps);
+    CHECK(fed.zone_keeps > 0, "the overlap's empty zones kept (%d)", fed.zone_keeps);
     CHECK(fed.zone_begins == 0, "nothing left to send");
     CHECK(fed.model_loads == 2, "the changed elements go the per-element way (%d)", fed.model_loads);
     CHECK(fed.presents == 1 && fed.present_x == 401 && fed.present_z == 400, "the new window presented");
@@ -1232,6 +1353,404 @@ test_scene_world_events_past_the_cap(void)
     fake_free(&f);
 }
 
+/* ---- the content keys and the reuse, through the scene --------------------- */
+
+#include "toridraw_alloc.h"
+
+/* The world's content: an element every third tile east and fifth tile north,
+ * its first face coloured by its world tile (and `salt`: another world, an
+ * instance's other content, at the same coordinates). */
+#define WORLD_STEP_X 3
+#define WORLD_STEP_Z 5
+
+static int
+world_colour(
+    int wx,
+    int wz,
+    int salt)
+{
+    return (wx * 7 + wz * 13 + salt * 101) & 0x7fff;
+}
+
+/* An element of `pool` at scene position (x, z), a two-face model whose
+ * faces' colours say `colour`. */
+static int
+scene_element_coloured(
+    struct Fake* f,
+    int pool,
+    int x,
+    int z,
+    int colour)
+{
+    struct ToriDraw_ModelHandle handle;
+    struct ToriDraw_Model* model;
+    int const id = ToriDraw_SceneElementAddPool(f->scene, pool);
+    assert(id >= 0);
+    model = ToriDraw_ModelNew(3, 2, 0);
+    model->face_colors_c = (hsl16_t*)TORIDRAW_MALLOC(2u * sizeof(hsl16_t));
+    assert(model->face_colors_c);
+    model->face_colors_c[0] = (hsl16_t)colour;
+    model->face_colors_c[1] = (hsl16_t)(colour ^ 0x55);
+    memset(&handle, 0, sizeof(handle));
+    handle.kind = TORIDRAWMK_MODEL;
+    handle.u.model.model = model;
+    ToriDraw_SceneElementSetModel(f->scene, id, handle);
+    ToriDraw_SceneElementSetPosition(f->scene, id, x, -200, z, 0);
+    return id;
+}
+
+/* The world's elements inside the 104-tile window from (base_x, base_z), into
+ * `pool`; `ids` (n of them) in the order made, `tiles` their world tiles. */
+static int
+world_build(
+    struct Fake* f,
+    int pool,
+    int base_x,
+    int base_z,
+    int salt,
+    int* ids,
+    int* tiles,
+    int cap)
+{
+    int n = 0;
+    for( int wx = (base_x + WORLD_STEP_X - 1) / WORLD_STEP_X * WORLD_STEP_X; wx < base_x + 104; wx += WORLD_STEP_X )
+        for( int wz = (base_z + WORLD_STEP_Z - 1) / WORLD_STEP_Z * WORLD_STEP_Z; wz < base_z + 104; wz += WORLD_STEP_Z )
+        {
+            assert(n < cap);
+            ids[n] = scene_element_coloured(
+                f, pool, (wx - base_x) * 128 + 64, (wz - base_z) * 128 + 64, world_colour(wx, wz, salt));
+            if( tiles )
+                tiles[n] = wx * 65536 + wz;
+            n++;
+        }
+    return n;
+}
+
+/* A build in place of the world at (base_x, base_z), as world_builder.c does
+ * it: the pool cleared, the window set, the elements made inside the bracket. */
+static int
+world_build_in_place(
+    struct Fake* f,
+    int base_x,
+    int base_z,
+    int salt,
+    int* ids,
+    int cap)
+{
+    int n;
+    ToriDraw_SceneClearPool(f->scene, TORIDRAW_SCENE_POOL_STATIC);
+    ToriDraw_SceneSetZoneWindow(f->scene, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, 104);
+    ToriDraw_SceneWorldBegin(f->scene);
+    n = world_build(f, TORIDRAW_SCENE_POOL_STATIC, base_x, base_z, salt, ids, NULL, cap);
+    ToriDraw_SceneWorldEnd(f->scene);
+    return n;
+}
+
+/* The key the renderer holds for zone (x, z) drawn, 0 none. */
+static uint64_t
+drawn_key(
+    struct Fake* f,
+    int x,
+    int z)
+{
+    for( int i = 0; i < f->scene->zones_sent_count; i++ )
+    {
+        struct ToriDraw_ZoneSent const* sent = &f->scene->zones_sent[i];
+        if( sent->x == x && sent->z == z && sent->presented && !sent->staged && !sent->retiring )
+            return sent->key;
+    }
+    return 0u;
+}
+
+/* The table's books balance: each live record in one zone, and every zone's
+ * records counted. */
+static bool
+table_consistent(struct Fake* f)
+{
+    struct TRSPK_ZoneTable const* table = f->bake.zones;
+    uint32_t records = 0u;
+    uint32_t live = 0u;
+    for( uint32_t z = 0u; z < table->high; z++ )
+        if( table->zones[z].state != TRSPK_ZONE_FREE )
+        {
+            live++;
+            records += table->zones[z].record_count;
+        }
+    for( uint32_t z = table->high; z < TRSPK_ZONE_CAP; z++ )
+        if( table->zones[z].state != TRSPK_ZONE_FREE )
+            return false;
+    /* And the scene's books are the renderer's: every zone it holds, the
+     * scene sent and has not dropped. */
+    return records == table->live_records && (int)live == f->scene->zones_sent_count;
+}
+
+static void
+until_whole(struct Fake* f)
+{
+    for( int i = 0; i < 100 && trspk_bake_world_pending(&f->bake); i++ )
+        (void)frame(f, 0u);
+}
+
+static void
+test_scene_keys(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    static int ids[4000];
+    static uint64_t keys[13][13];
+    int n;
+    int uploads;
+    int kept_overlap = 0;
+    printf("TEST: scene, content keys -- the same content keys the same, wherever the window and whoever built it\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    n = world_build_in_place(&f, 3200, 3200, 0, ids, 4000);
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 169 && fed.zone_keeps == 0, "a first build sends every zone (%d %d)", fed.zone_begins,
+        fed.zone_keeps);
+    until_whole(&f);
+    for( int z = 0; z < 13; z++ )
+        for( int x = 0; x < 13; x++ )
+        {
+            keys[x][z] = drawn_key(&f, 400 + x, 400 + z);
+            CHECK(keys[x][z] != 0u, "zone %d,%d keyed", 400 + x, 400 + z);
+        }
+    /* The same content built again (new elements, new ids, the same
+     * order): every zone kept, nothing baked. */
+    uploads = f.uploads;
+    n = world_build_in_place(&f, 3200, 3200, 0, ids, 4000);
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 0 && fed.zone_keeps == 169 && fed.zone_drops == 0,
+        "the same scene again: every zone kept (%d begun, %d kept, %d dropped)", fed.zone_begins, fed.zone_keeps,
+        fed.zone_drops);
+    CHECK(fed.world_clears == 1, "after the clear's WORLD_CLEAR");
+    CHECK(!trspk_bake_world_pending(&f.bake), "whole at once");
+    (void)frame(&f, 0u);
+    CHECK(f.uploads == uploads, "nothing baked or uploaded (%d)", f.uploads - uploads);
+    for( int z = 0; z < 13; z++ )
+        for( int x = 0; x < 13; x++ )
+            CHECK(drawn_key(&f, 400 + x, 400 + z) == keys[x][z], "zone %d,%d: the same key", 400 + x, 400 + z);
+    for( int i = 0; i < n; i++ )
+        CHECK(drawn_at(&f, ids[i]), "element %d of the rebuilt scene drawn from its kept zone", ids[i]);
+    /* Overlapping windows: one zone east. The overlap's content is the same,
+     * and so are its keys; the column that left goes, the new one is sent. */
+    uploads = f.uploads;
+    n = world_build_in_place(&f, 3208, 3200, 0, ids, 4000);
+    feed(&f, &fed);
+    for( int z = 0; z < 13; z++ )
+        for( int x = 1; x < 13; x++ )
+            if( drawn_key(&f, 400 + x, 400 + z) == keys[x][z] )
+                kept_overlap++;
+    CHECK(kept_overlap == 12 * 13, "the overlap's keys are the same in the moved window (%d of 156)", kept_overlap);
+    CHECK(fed.zone_keeps == 156 && fed.zone_begins == 13 && fed.zone_drops == 13,
+        "156 kept, 13 sent, 13 dropped (%d %d %d)", fed.zone_keeps, fed.zone_begins, fed.zone_drops);
+    until_whole(&f);
+    CHECK(f.uploads == uploads + 13, "only the new column baked (%d)", f.uploads - uploads);
+    for( int i = 0; i < n; i++ )
+        CHECK(drawn_at(&f, ids[i]), "element %d of the moved window drawn where the scene has it", ids[i]);
+    CHECK(table_consistent(&f), "the zone table balances");
+    /* One element's colour changed (a multiloc resolved otherwise, a
+     * neighbour's light): its zone alone is sent again; the old one goes after
+     * the present. */
+    {
+        int const changed_x = 3208 + 8 * 6 + 1; /* in zone 407 */
+        uint64_t const before = drawn_key(&f, 407, 406);
+        int found = 0;
+        ToriDraw_SceneClearPool(f.scene, TORIDRAW_SCENE_POOL_STATIC);
+        ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3208, 3200, 104);
+        ToriDraw_SceneWorldBegin(f.scene);
+        for( int wx = (3208 + WORLD_STEP_X - 1) / WORLD_STEP_X * WORLD_STEP_X; wx < 3208 + 104; wx += WORLD_STEP_X )
+            for( int wz = (3200 + WORLD_STEP_Z - 1) / WORLD_STEP_Z * WORLD_STEP_Z; wz < 3200 + 104; wz += WORLD_STEP_Z )
+            {
+                bool const change = wx >= changed_x && wx < changed_x + 3 && wz >= 3248 && wz < 3256 && !found;
+                found += change ? 1 : 0;
+                (void)scene_element_coloured(&f, TORIDRAW_SCENE_POOL_STATIC, (wx - 3208) * 128 + 64,
+                    (wz - 3200) * 128 + 64, world_colour(wx, wz, 0) ^ (change ? 0x100 : 0));
+            }
+        ToriDraw_SceneWorldEnd(f.scene);
+        feed(&f, &fed);
+        CHECK(found == 1, "one element changed");
+        CHECK(fed.zone_begins == 1 && fed.zone_keeps == 168 && fed.zone_drops == 1,
+            "the changed zone sent, the rest kept, its old one dropped (%d %d %d)", fed.zone_begins, fed.zone_keeps,
+            fed.zone_drops);
+        CHECK(drawn_key(&f, 407, 406) != before && drawn_key(&f, 407, 406) != 0u, "under another key");
+        until_whole(&f);
+    }
+    /* Another world at the same coordinates (an instance's other content):
+     * nothing of it is the drawn one's but what is truly equal -- here the
+     * zones with no element (none). */
+    n = world_build_in_place(&f, 3208, 3200, 1, ids, 4000);
+    feed(&f, &fed);
+    CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "other content at the same coordinates is never kept (%d %d)",
+        fed.zone_keeps, fed.zone_begins);
+    until_whole(&f);
+    for( int i = 0; i < n; i++ )
+        CHECK(drawn_at(&f, ids[i]), "element %d of the other world drawn", ids[i]);
+    CHECK(table_consistent(&f), "the zone table balances");
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
+/* A staged rebuild over an overlapping window, as the world job runs it: the
+ * steps send only the new or changed zones, the swap keeps the rest; a door
+ * the old scene opened is closed in the new one; a cancelled stage leaves the
+ * kept zones alone; a teleport away and back leaves nothing stale. */
+static void
+test_scene_reuse_staged(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    static int live[4000];
+    static int staged[4000];
+    static int tiles[4000];
+    int n_live;
+    int n_staged;
+    int begins = 0;
+    int door_old = -1;
+    int door_new = -1;
+    int changed = -1;
+    printf("TEST: scene, staged reuse -- only new zones staged, kept zones re-bound at the swap, hides do not leak\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    n_live = world_build_in_place(&f, 3200, 3200, 0, live, 4000);
+    feed(&f, &fed);
+    until_whole(&f);
+    /* The next scene, one zone east, built in the deferred pool. */
+    ToriDraw_SceneSetDeferredPool(f.scene, FAKE_STAGE_POOL);
+    n_staged = world_build(&f, FAKE_STAGE_POOL, 3208, 3200, 0, staged, tiles, 4000);
+    ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3208, 3200, 104);
+    ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
+    while( !ToriDraw_SceneStageStep(f.scene, 40) )
+    {
+        feed(&f, &fed);
+        begins += fed.zone_begins;
+        CHECK(fed.zone_keeps == 0, "nothing kept before the swap");
+        (void)frame(&f, 0u);
+    }
+    feed(&f, &fed);
+    begins += fed.zone_begins;
+    CHECK(begins == 13, "only the new column is staged (%d)", begins);
+    (void)frame(&f, 0u);
+    (void)frame(&f, 0u);
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "prepared, the kept zones counted as ready");
+    /* A door the drawn scene opens in a zone the next one keeps: its record is
+     * hidden, the open door drawn the per-element way. */
+    for( int i = 0; i < n_live && door_old < 0; i++ )
+    {
+        struct ToriDraw_SceneElement const* element = ToriDraw_SceneElementGet(f.scene, live[i]);
+        if( element->world_position.x / 1024 == 5 && element->world_position.z / 1024 == 5 )
+            door_old = live[i];
+    }
+    for( int i = 0; i < n_staged && door_new < 0; i++ )
+        if( tiles[i] / 65536 / 8 == 405 && tiles[i] % 65536 / 8 == 405 )
+            door_new = staged[i];
+    assert(door_old >= 0);
+    assert(door_new >= 0);
+    {
+        struct ToriDraw_ModelHandle open;
+        memset(&open, 0, sizeof(open));
+        open.kind = TORIDRAWMK_MODEL;
+        open.u.model.model = ToriDraw_ModelNew(3, 4, 0);
+        ToriDraw_SceneElementSetModel(f.scene, door_old, open);
+    }
+    feed(&f, &fed);
+    CHECK(trspk_zone_find(f.bake.zones, door_old, 0, 0) < 0, "the opened door's zone record is hidden");
+    /* A staged element of a kept zone changed after its zone's keep was
+     * decided (a varp the stage read late): its record is drawn no more, it
+     * goes the per-element way. */
+    for( int i = 0; i < n_staged && changed < 0; i++ )
+        if( tiles[i] / 65536 / 8 == 406 && tiles[i] % 65536 / 8 == 404 )
+            changed = staged[i];
+    assert(changed >= 0);
+    {
+        struct ToriDraw_ModelHandle other;
+        memset(&other, 0, sizeof(other));
+        other.kind = TORIDRAWMK_MODEL;
+        other.u.model.model = ToriDraw_ModelNew(3, 2, 0);
+        ToriDraw_SceneElementSetModel(f.scene, changed, other);
+    }
+    /* The swap, as WorldBuilder_HotSwap does it. */
+    ToriDraw_SceneClearPoolDeferFree(f.scene, TORIDRAW_SCENE_POOL_STATIC);
+    ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3208, 3200, 104);
+    ToriDraw_SceneAdoptPool(f.scene, FAKE_STAGE_POOL, TORIDRAW_SCENE_POOL_STATIC);
+    ToriDraw_SceneSetDeferredPool(f.scene, -1);
+    feed(&f, &fed);
+    CHECK(fed.zone_keeps == 156 && fed.zone_drops == 13 && fed.zone_begins == 0,
+        "the swap keeps the overlap and drops the column that left (%d %d %d)", fed.zone_keeps, fed.zone_drops,
+        fed.zone_begins);
+    CHECK(fed.model_loads == 1, "the changed element goes the per-element way (%d)", fed.model_loads);
+    CHECK(f.last_present.kept == 156u && f.last_present.fresh == 13u, "the present's counts (%u kept, %u fresh)",
+        f.last_present.kept, f.last_present.fresh);
+    CHECK(!trspk_bake_world_pending(&f.bake), "prepared: swapped in whole");
+    for( int i = 0; i < n_staged; i++ )
+        if( staged[i] != changed )
+            CHECK(drawn_at(&f, staged[i]), "adopted element %d drawn where the scene has it", staged[i]);
+    CHECK(trspk_zone_find(f.bake.zones, changed, 0, 0) < 0, "the changed element is not drawn from its kept zone");
+    CHECK(drawn_at(&f, door_new), "the door is closed in the new scene: its kept record drawn again");
+    /* The carry-over opens it again (App_WorldLoadFinish's loc changes): hidden
+     * again, after the present. */
+    {
+        struct ToriDraw_ModelHandle open;
+        memset(&open, 0, sizeof(open));
+        open.kind = TORIDRAWMK_MODEL;
+        open.u.model.model = ToriDraw_ModelNew(3, 4, 0);
+        ToriDraw_SceneElementSetModel(f.scene, door_new, open);
+    }
+    feed(&f, &fed);
+    CHECK(trspk_zone_find(f.bake.zones, door_new, 0, 0) < 0, "re-applied: hidden again");
+    CHECK(frame(&f, 0u) == 0, "nothing held");
+    CHECK(table_consistent(&f), "the zone table balances");
+    /* A stage cancelled mid-way: its sent zones go, the drawn ones stay. */
+    {
+        static int next[4000];
+        int sent;
+        ToriDraw_SceneSetDeferredPool(f.scene, FAKE_STAGE_POOL);
+        (void)world_build(&f, FAKE_STAGE_POOL, 3216, 3200, 0, next, NULL, 4000);
+        ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3216, 3200, 104);
+        ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
+        for( int i = 0; i < 1000 && !ToriDraw_SceneStageStep(f.scene, 40); i++ )
+        {
+        }
+        feed(&f, &fed);
+        sent = fed.zone_begins;
+        ToriDraw_SceneClearPool(f.scene, FAKE_STAGE_POOL);
+        ToriDraw_SceneSetDeferredPool(f.scene, -1);
+        feed(&f, &fed);
+        CHECK(sent == 13 && fed.zone_drops == sent && fed.zone_keeps == 0,
+            "a cancelled stage's zones are dropped, no keep sent (%d of %d)", fed.zone_drops, sent);
+        for( int i = 0; i < n_staged; i++ )
+            if( staged[i] != changed && staged[i] != door_new )
+                CHECK(drawn_at(&f, staged[i]), "the drawn element %d stays drawn", staged[i]);
+        CHECK(table_consistent(&f), "the zone table balances");
+    }
+    /* A teleport far away, then back: nothing kept either way (the first
+     * window's zones went with the teleport), nothing stale left. */
+    {
+        uint32_t high;
+        (void)world_build_in_place(&f, 6400, 6400, 0, live, 4000);
+        feed(&f, &fed);
+        CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169 && fed.zone_drops == 169, "away: no overlap (%d %d %d)",
+            fed.zone_keeps, fed.zone_begins, fed.zone_drops);
+        until_whole(&f);
+        n_live = world_build_in_place(&f, 3208, 3200, 0, live, 4000);
+        feed(&f, &fed);
+        CHECK(fed.zone_keeps == 0 && fed.zone_begins == 169, "back: every zone sent again (%d %d)", fed.zone_keeps,
+            fed.zone_begins);
+        until_whole(&f);
+        for( int i = 0; i < n_live; i++ )
+            CHECK(drawn_at(&f, live[i]), "element %d drawn after the round trip", live[i]);
+        high = f.bake.zones->high;
+        CHECK(high <= 169u + 169u, "the table holds no stale zone (%u slots)", high);
+        CHECK(table_consistent(&f), "the zone table balances");
+        CHECK(f.bake.zones->free_count <= TRSPK_ZONE_FREE_MAX &&
+                  f.bake.zones->free_vertices <= f.bake.zones->free_vertices_cap,
+            "the free list is held to a window (%llu of %llu)", (unsigned long long)f.bake.zones->free_vertices,
+            (unsigned long long)f.bake.zones->free_vertices_cap);
+    }
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
 /* The largest window a scene sends (TORIDRAW_ZONE_WINDOW_MAX_SIDE: 64 zones,
  * a 512-tile editor or offline load) in place, and a staged 13 x 13 beside
  * it: the table holds both (TRSPK_ZONE_CAP), the present picks the window's
@@ -1346,6 +1865,7 @@ main(void)
     test_drop_frames_in_flight();
     test_held_record();
     test_kept_zone_and_hides();
+    test_keep_rebinds();
     test_newest_wins();
     test_stage_survives_in_place();
     test_low_memory();
@@ -1357,6 +1877,8 @@ main(void)
     test_scene_replay_before_any_world();
     test_scene_no_renderer();
     test_scene_world_events_past_the_cap();
+    test_scene_keys();
+    test_scene_reuse_staged();
     test_largest_window();
     test_buffers_bounded();
     if( g_failures )

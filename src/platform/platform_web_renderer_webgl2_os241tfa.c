@@ -973,8 +973,8 @@ es3_os241_zone_record_bake(
     baking = trspk_zone_record(renderer->bake.zones, record);
     projector_faces = es3_os241_bake_record(renderer, vbo, triangles, vertex_base, baking->model, &baking->position,
         &run_slot, &rank);
-    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
-    es3_zbuffer_zone_pose_projector(renderer, baking->element_id, baking->anim_index, baking->pose_id,
+    es3_zbuffer_zone_pose_baked(renderer, record, baking->model);
+    es3_zbuffer_zone_pose_projector(renderer, record,
         projector_faces,
         projector_faces ? ES3_ZONE_PROJECTOR_BINDING + zone : 0u,
         projector_faces ? run_slot / TRSPK_ES3_OS241_PROJECTOR_SLOTS : 0u,

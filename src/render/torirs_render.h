@@ -69,8 +69,8 @@ enum ToriRS_RenderCommandKind
      * scene is a 13 x 13 window of them.
      *
      *   ZONE_BEGIN(zone_x, zone_z, key)   open a zone. `key` is its content
-     *                                     key, carried end to end (nothing
-     *                                     compares it yet). The
+     *                                     key (toridraw_zone_key.c: what its
+     *                                     records bake to, never 0). The
      *                                     BATCH3D_MODEL_ADDs that follow, up to
      *                                     its ZONE_END, are its records: each
      *                                     names the zone (zone_x / zone_z), and
@@ -89,20 +89,40 @@ enum ToriRS_RenderCommandKind
      *                                     WORLD_PRESENT two zones of one
      *                                     coordinate can be live (the drawn
      *                                     scene's and the next one's).
+     *   ZONE_KEEP(zone_x, zone_z, key,    a zone the renderer holds, under that
+     *     keep, keep_count)               key, is the window to come's too: it
+     *                                     is not sent again. `keep` names its
+     *                                     records' elements now, in the order
+     *                                     its adds came (equal keys: the same
+     *                                     elements in the same order); an
+     *                                     entry whose face_count the adds would
+     *                                     not have made a record of is skipped,
+     *                                     one with element_id -1 is a record
+     *                                     drawn no more. Its runtime hides go:
+     *                                     the new scene's elements are as
+     *                                     built (hides after it are theirs).
+     *                                     Ids and models only: nothing baked or
+     *                                     uploaded (a zone with a record never
+     *                                     baked -- hidden before its bake -- is
+     *                                     baked again). Begun-last for the
+     *                                     present.
      *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
      *     base_zone_z, size_zones)        that window (of each coordinate the
-     *                                     live zone begun last). The only
-     *                                     swap. Runtime hides inside zones
-     *                                     kept from the previous window are
-     *                                     cleared by it.
+     *                                     live zone begun or kept last). The
+     *                                     only swap. Zones the window does not
+     *                                     keep are dropped after it.
      *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared (a
      *                                     rebuild, or with scene_reset the
      *                                     whole scene): every RETAINED
      *                                     per-element model of it goes -- the
      *                                     pose table, the announced tracks, the
-     *                                     retained group. Zones go by their own
-     *                                     ZONE_DROP; with scene_reset every zone
-     *                                     goes too, pending or drawn, unnamed.
+     *                                     retained group -- and the drawn
+     *                                     zones' records name no element any
+     *                                     more (their elements are gone; a
+     *                                     ZONE_KEEP names the new ones). Zones
+     *                                     go by their own ZONE_DROP; with
+     *                                     scene_reset every zone goes too,
+     *                                     pending or drawn, unnamed.
      *
      * Zones begun since the last WORLD_PRESENT are the PENDING window. A
      * build in place sends its window's zones and presents them at once: it
@@ -113,6 +133,12 @@ enum ToriRS_RenderCommandKind
      * is uploaded" (ToriDraw_SceneStageMarkPrepared), the job's swap waits on
      * it, and the adoption presents them. A window presented before its zones
      * are up takes the replace path.
+     *
+     * A rebuild sends only the zones that are new or changed: a zone of the
+     * next window that the renderer holds at its coordinate under the same
+     * key is kept (ZONE_KEEP, at the adoption or a build in place's END,
+     * before the present), not begun again. A stage's "prepared" counts its
+     * kept zones as ready.
      *
      * Only view 0's static pool is zoned. A world-entity view's scenery (a
      * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every
@@ -126,6 +152,7 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_ZONE_BEGIN,
     TORIRSRC_ZONE_END,
     TORIRSRC_ZONE_DROP,
+    TORIRSRC_ZONE_KEEP,
     TORIRSRC_WORLD_PRESENT,
     TORIRSRC_WORLD_CLEAR,
 
@@ -255,15 +282,18 @@ struct ToriRS_RenderCommand_Batch
     int zone_z;
 };
 
-/* ZONE_BEGIN / ZONE_END / ZONE_DROP (zone_x, zone_z: the zone; key: its
- * content key) and WORLD_PRESENT (zone_x, zone_z: the window's south-west
- * zone; size_zones: its side). */
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP / ZONE_KEEP (zone_x, zone_z: the zone;
+ * key: its content key; ZONE_KEEP's keep[keep_count]: its records' elements,
+ * the scene's until the frame ends) and WORLD_PRESENT (zone_x, zone_z: the
+ * window's south-west zone; size_zones: its side). */
 struct ToriRS_RenderCommand_Zone
 {
     int zone_x;
     int zone_z;
     uint64_t key;
     int size_zones;
+    const struct ToriDraw_ZoneKeepEntry* keep;
+    int keep_count;
 };
 
 /* WORLD_CLEAR: scene_reset, every zone goes as well (the whole scene was

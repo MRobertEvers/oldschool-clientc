@@ -1046,12 +1046,13 @@ es3_zbuffer_material(
         if( es3_material_pose_set(&world->dynamic_material, renderer, command->model) )
             material = &world->dynamic_material;
     }
+    else if( es3_binding_is_zone(placement->binding) )
+        /* A zone's record: classified by record, whoever its element is now
+         * (a kept zone's records are re-bound to the next scene's). */
+        material = es3_material_table_get(&world->zone_materials, placement->zone_record, 0, 0);
     else
         material = es3_material_table_get(
-            es3_binding_is_zone(placement->binding) ? &world->zone_materials : &world->materials,
-            command->element_id,
-            placement->anim_index,
-            placement->pose_id);
+            &world->materials, command->element_id, placement->anim_index, placement->pose_id);
     if( !material &&
         es3_material_pose_set(&world->dynamic_material, renderer, command->model) )
         material = &world->dynamic_material;
@@ -1332,30 +1333,27 @@ es3_zbuffer_track_dropped(
  *
  * A zone's records are classified as they are baked, into the zone table
  * (zone_materials: es3_zbuffer_material picks it for a zone's binding),
- * keyed by element: two live elements never share an index,
- * the scene allocating the next scene's elements beside the drawn one's. A
- * zone that goes takes its records' classes with it, but for an index another
- * zone holds too (a removed element's hidden record, its index reused). */
+ * keyed by RECORD (its index in the zone table, anim 0 pose 0), never by
+ * element: a kept zone's records are re-bound to the next scene's elements
+ * (trspk_zone_keep) and keep their classes. A zone that goes, or is baked
+ * again, takes its records' classes with it. */
 
 void
 es3_zbuffer_zone_pose_baked(
     struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle)
 {
     struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
     assert(world);
-    (void)es3_material_table_set(&world->zone_materials, renderer, element_id, anim_index, pose_id, handle);
+    assert(record >= 0);
+    (void)es3_material_table_set(&world->zone_materials, renderer, record, 0, 0, handle);
 }
 
 void
 es3_zbuffer_zone_pose_projector(
     struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     uint32_t count,
     uint32_t binding,
     uint32_t first,
@@ -1371,7 +1369,7 @@ es3_zbuffer_zone_pose_projector(
     }
     assert(rank);
     assert(es3_binding_is_zone_projector(binding));
-    pose = (struct ES3MaterialPose*)es3_material_table_get(&world->zone_materials, element_id, anim_index, pose_id);
+    pose = (struct ES3MaterialPose*)es3_material_table_get(&world->zone_materials, record, 0, 0);
     /* Just classified (es3_zbuffer_zone_pose_baked). */
     assert(pose);
     assert(!pose->projector_rank);
@@ -1390,13 +1388,7 @@ es3_zbuffer_zone_dropped(
     struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
     assert(world);
     for( uint32_t i = 0u; i < z->record_count; i++ )
-    {
-        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
-        /* A record left hidden by a removed element: its index may be a
-         * later scene's element now, whose class is its own zone's. */
-        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
-            es3_material_table_remove_element(&world->zone_materials, element);
-    }
+        es3_material_table_remove_element(&world->zone_materials, z->records[i]);
     world->trim_pending = true;
 }
 
@@ -1412,7 +1404,7 @@ es3_zbuffer_zone_record_bake(
 {
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
     es3_zone_record_bake_os1(renderer, zone, record, vbo, triangles, vertex_base);
-    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    es3_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
 void
@@ -1841,6 +1833,7 @@ es3_zbuffer_place_begin(
         pose_id >= command->animation->frame_count )
         pose_id = 0;
     placement.binding = TRSPK_VBO_GROUP_STATIC;
+    placement.zone_record = -1;
     placement.chunk_base = 0u;
     placement.absolute_base = 0u;
     placement.face_count = face_count;
@@ -1866,14 +1859,16 @@ es3_zbuffer_place_zone(
     uint32_t binding;
     uint32_t vertex_base;
     uint32_t vertex_count;
+    int record;
 
     assert(placement);
     assert(out_vertex_base);
     /* A zone's record (core/trspk_zone.h): its zone's binding, indices from
      * the zone's buffer, the zone's origin added as it is bound. */
     if( !es3_zone_place(renderer, command->element_id, placement->anim_index, placement->pose_id, &binding,
-            &vertex_base, &vertex_count) )
+            &vertex_base, &vertex_count, &record) )
         return false;
+    placement->zone_record = record;
     renderer->stat_static_page += 1.0;
     placement->binding = binding;
     placement->record_vertex_count = vertex_count;
@@ -2165,6 +2160,7 @@ es3_zbuffer_dispatch_retained(
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         es3_zone_command(renderer, command);
         break;

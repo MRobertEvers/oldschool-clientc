@@ -1497,7 +1497,7 @@ es2_bake_zone_window(
 {
     struct TRSPK_Renderer_ES2* renderer = (struct TRSPK_Renderer_ES2*)ctx;
     if( renderer->rebuild_log )
-        es2_telem_line("es2_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u uploads=%u kb=%llu frames=%u",
+        es2_telem_line("es2_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u",
             what,
             stats->base_x,
             stats->base_z,
@@ -1505,6 +1505,9 @@ es2_bake_zone_window(
             stats->zones,
             stats->uploaded,
             stats->fresh,
+            stats->kept,
+            (unsigned long long)(stats->kept_bytes >> 10),
+            (unsigned long long)stats->key_us,
             stats->uploads,
             (unsigned long long)(stats->bytes >> 10),
             stats->frames);
@@ -1537,6 +1540,8 @@ es2_zone_command(
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else if( command->kind == TORIRSRC_ZONE_KEEP )
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);
@@ -1562,8 +1567,8 @@ es2_zone_add(
     face_count = trspk_toridraw_face_count(command->model);
     /* An empty model is no record; one past a page was never a world pose
      * here (a zone's page cannot hold it): its draws bake it into the arena,
-     * as they always did. */
-    if( face_count <= 0 || (uint32_t)face_count > TRSPK_POSE_MAX_VERTICES / 3u )
+     * as they always did (the rule a ZONE_KEEP applies too). */
+    if( !trspk_zone_record_fits(face_count) )
         return;
     trspk_zone_add(
         &renderer->bake,
@@ -1583,10 +1588,11 @@ es2_world_clear(
     bool scene_reset)
 {
     assert(renderer);
-    /* The scene drops a rebuild's zones one by one (ZONE_DROP); a scene reset
-     * drops them all here, unnamed. */
-    if( scene_reset )
-        trspk_zone_drop_all(&renderer->bake);
+    /* The scene drops a rebuild's zones one by one (ZONE_DROP) and the next
+     * window keeps what it has (ZONE_KEEP): the drawn zones' records are
+     * unbound from the elements cleared. A scene reset drops them all here,
+     * unnamed. */
+    trspk_zone_world_clear(&renderer->bake, scene_reset);
     /* The retained models went with view 0's static pool. */
     trspk_pose_table_clear(&renderer->poses);
     trspk_anim_track_forget_all(&renderer->anim_tracks);
@@ -1602,7 +1608,8 @@ es2_zone_place(
     uint32_t* out_binding,
     uint32_t* out_page_base,
     uint32_t* out_local_base,
-    uint32_t* out_vertex_count)
+    uint32_t* out_vertex_count,
+    int* out_record)
 {
     struct TRSPK_ZoneRecord const* record;
     int r;
@@ -1611,6 +1618,7 @@ es2_zone_place(
     assert(out_page_base);
     assert(out_local_base);
     assert(out_vertex_count);
+    assert(out_record);
     r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
     if( r < 0 )
         return false;
@@ -1622,6 +1630,7 @@ es2_zone_place(
     *out_page_base = record->vertex_base & ~(ES2_VBO_PAGE - 1u);
     *out_local_base = record->vertex_base - *out_page_base;
     *out_vertex_count = record->vertex_count;
+    *out_record = r;
     /* Inside one page: what a U16 index from the page's start reaches. */
     assert(*out_local_base + record->vertex_count <= ES2_VBO_PAGE);
     return true;

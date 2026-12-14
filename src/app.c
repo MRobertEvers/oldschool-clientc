@@ -869,6 +869,15 @@ App_Init(
             TORIDRAW_SCENE_SMALL | TORIDRAW_SCENE_DEPTH_16K | TORIDRAW_SCENE_MODEL_ZBUFFER, tier);
     }
     assert(app->scene);
+    /* The zones' keying is timed for the rebuild telemetry (world_emit,
+     * gpu_zone_window key_us); nothing decides by it. */
+    ToriDraw_SceneSetClock(app->scene, PlatformWindow_TicksUs);
+    /* TORIRS_ZONE_REUSE=0: every rebuild sends its window whole (a picture or
+     * a cost to compare with the build before zones were kept). */
+    {
+        char const* reuse = getenv("TORIRS_ZONE_REUSE");
+        ToriDraw_SceneSetZoneReuse(app->scene, !(reuse && reuse[0] == '0'));
+    }
     /* Once each, not once a frame: the outline/shadow LRU inside a renderer is
      * only worth having if it survives the frame that filled it. */
     app->soft = ToriPlatform_Renderer_Soft3D_New();

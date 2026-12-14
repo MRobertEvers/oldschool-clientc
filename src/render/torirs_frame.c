@@ -175,12 +175,14 @@ frame_translate_scene_event(
     case TORIDRAW_EVENT_ZONE_MODEL_ADD:
         assert(scene);
         /* Removed, or made dynamic, since the zone was sent: the zone keeps no
-         * record of it. */
-        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
-            return false;
-        element = ToriDraw_SceneElementGet(scene, ev->element_id);
+         * record of it, and is no longer what its key says (never kept). */
+        element = ToriDraw_SceneElementIsLive(scene, ev->element_id) ? ToriDraw_SceneElementGet(scene, ev->element_id)
+                                                                      : NULL;
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
+        {
+            ToriDraw_SceneZoneAddLost(scene, ev->zone.x, ev->zone.z, ev->zone.key);
             return false;
+        }
         out->kind = TORIRSRC_BATCH3D_MODEL_ADD;
         out->u.batch.element_id = ev->element_id;
         out->u.batch.model = element->model;
@@ -227,15 +229,25 @@ frame_translate_scene_event(
     case TORIDRAW_EVENT_ZONE_BEGIN:
     case TORIDRAW_EVENT_ZONE_END:
     case TORIDRAW_EVENT_ZONE_DROP:
+    case TORIDRAW_EVENT_ZONE_KEEP:
     case TORIDRAW_EVENT_WORLD_PRESENT:
         out->kind = ev->kind == TORIDRAW_EVENT_ZONE_BEGIN ? TORIRSRC_ZONE_BEGIN
                     : ev->kind == TORIDRAW_EVENT_ZONE_END ? TORIRSRC_ZONE_END
                     : ev->kind == TORIDRAW_EVENT_ZONE_DROP ? TORIRSRC_ZONE_DROP
+                    : ev->kind == TORIDRAW_EVENT_ZONE_KEEP ? TORIRSRC_ZONE_KEEP
                                                           : TORIRSRC_WORLD_PRESENT;
         out->u.zone.zone_x = ev->zone.x;
         out->u.zone.zone_z = ev->zone.z;
         out->u.zone.key = ev->zone.key;
         out->u.zone.size_zones = ev->zone.size;
+        out->u.zone.keep = NULL;
+        out->u.zone.keep_count = 0;
+        if( ev->kind == TORIDRAW_EVENT_ZONE_KEEP )
+        {
+            assert(scene);
+            out->u.zone.keep = ToriDraw_SceneZoneKeepEntries(scene, ev);
+            out->u.zone.keep_count = ev->zone.keep_count;
+        }
         return true;
     default:
         return false;
@@ -256,10 +268,14 @@ static struct
     int zones;
     int drops;
     int adds;
-} s_world_emit = { 0, 0, 0 };
+    int kept;
+    int rebinds;
+} s_world_emit = { 0, 0, 0, 0, 0 };
 
 static void
-frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
+frame_note_world_command(
+    struct ToriDraw_Scene* scene,
+    struct ToriRS_RenderCommand const* cmd)
 {
     switch( cmd->kind )
     {
@@ -272,20 +288,31 @@ frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
     case TORIRSRC_ZONE_DROP:
         s_world_emit.drops++;
         return;
+    case TORIRSRC_ZONE_KEEP:
+        s_world_emit.kept++;
+        s_world_emit.rebinds += cmd->u.zone.keep_count;
+        return;
     case TORIRSRC_WORLD_PRESENT:
+        /* The drops a present makes (the zones it did not keep) follow it:
+         * they are counted into the next line. */
         TORI_TELEM_EVENT(WEB_EVENTS,
             "world_emit",
             "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%d,"
-            "\"drops\":%d}",
+            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"key_us\":%llu}",
             cmd->u.zone.zone_x,
             cmd->u.zone.zone_z,
             cmd->u.zone.size_zones,
             s_world_emit.zones,
             s_world_emit.adds,
-            s_world_emit.drops);
+            s_world_emit.drops,
+            s_world_emit.kept,
+            s_world_emit.rebinds,
+            (unsigned long long)(scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u));
         s_world_emit.zones = 0;
         s_world_emit.drops = 0;
         s_world_emit.adds = 0;
+        s_world_emit.kept = 0;
+        s_world_emit.rebinds = 0;
         return;
     case TORIRSRC_WORLD_CLEAR:
         TORI_TELEM_EVENT(WEB_EVENTS,
@@ -317,7 +344,7 @@ frame_take_scene_event(
         struct ToriDraw_Event const* ev = &eq->events[frame->event_index++];
         if( frame_translate_scene_event(frame->scene, ev, out) )
         {
-            frame_note_world_command(out);
+            frame_note_world_command(frame->scene, out);
             return true;
         }
     }

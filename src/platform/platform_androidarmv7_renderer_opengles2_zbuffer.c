@@ -990,12 +990,13 @@ es2_zbuffer_emit_model(
         if( es2_material_pose_set(&world->dynamic_material, renderer, command->model) )
             material = &world->dynamic_material;
     }
+    else if( es2_binding_is_zone(placement->binding) )
+        /* A zone's record: classified by record, whoever its element is now
+         * (a kept zone's records are re-bound to the next scene's). */
+        material = es2_material_table_get(&world->zone_materials, placement->zone_record, 0, 0);
     else
         material = es2_material_table_get(
-            es2_binding_is_zone(placement->binding) ? &world->zone_materials : &world->materials,
-            command->element_id,
-            placement->anim_index,
-            placement->pose_id);
+            &world->materials, command->element_id, placement->anim_index, placement->pose_id);
     if( !material &&
         es2_material_pose_set(&world->dynamic_material, renderer, command->model) )
         material = &world->dynamic_material;
@@ -1174,11 +1175,11 @@ es2_zbuffer_track_dropped(
 /* ---- the static world (core/trspk_zone.h) --------------------------------------
  *
  * A zone's records are classified as they are baked, into zone_materials
- * (es2_zbuffer_emit_model reads it for a zone's binding), keyed by element:
- * two live elements never share an index, the scene allocating the next
- * scene's elements beside the drawn one's. A zone that goes takes its
- * records' classes with it, but for an index another zone holds too (a
- * removed element's hidden record, its index reused). */
+ * (es2_zbuffer_emit_model reads it for a zone's binding), keyed by RECORD
+ * (its index in the zone table, anim 0 pose 0), never by element: a kept
+ * zone's records are re-bound to the next scene's elements (trspk_zone_keep)
+ * and keep their classes. A zone that goes, or is baked again, takes its
+ * records' classes with it. */
 
 /* The depth path's zone record bake: the 16-byte vertex, then classified. */
 static void
@@ -1194,8 +1195,7 @@ es2z_zone_record_bake(
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
     assert(world);
     if( es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base) )
-        (void)es2_material_table_set(&world->zone_materials, renderer, baking->element_id,
-            baking->anim_index, baking->pose_id, baking->model);
+        (void)es2_material_table_set(&world->zone_materials, renderer, record, 0, 0, baking->model);
 }
 
 static void
@@ -1207,13 +1207,7 @@ es2z_zone_dropped(
     struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
     assert(world);
     for( uint32_t i = 0u; i < z->record_count; i++ )
-    {
-        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
-        /* A record left hidden by a removed element: its index may be a
-         * later scene's element now, whose class is its own zone's. */
-        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
-            es2_material_table_remove_element(&world->zone_materials, element);
-    }
+        es2_material_table_remove_element(&world->zone_materials, z->records[i]);
 }
 
 void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base_bytes)
@@ -1447,6 +1441,7 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     es2_chain_capture(renderer, command);
 #endif
     placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -1574,7 +1569,7 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     /* A zone's record (core/trspk_zone.h): a page of its zone's buffer, the
      * zone's origin added as it is bound; classified in zone_materials. */
     else if( !es2_zone_place(renderer, command->element_id, anim_index, pose_id, &binding,
-                 &page_base, &vertex_base, &placement.record_vertex_count) &&
+                 &page_base, &vertex_base, &placement.record_vertex_count, &placement.zone_record) &&
              !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
@@ -1793,6 +1788,7 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         es2_zone_command(renderer, command);
         break;

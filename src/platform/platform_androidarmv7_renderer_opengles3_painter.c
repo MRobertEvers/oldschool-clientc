@@ -477,6 +477,7 @@ es3p_draw_model(
     es3_chain_capture(renderer, command);
 #endif
     placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -618,7 +619,7 @@ es3p_draw_model(
     /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, the
      * zone's origin added by the binding (es3_bind_stream_os1). */
     if( es3_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base,
-            &placement.record_vertex_count) )
+            &placement.record_vertex_count, &placement.zone_record) )
     {
         renderer->stat_static_page += 1.0;
         chunk_base = vertex_base;
@@ -960,6 +961,7 @@ es3p_dispatch(
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         es3_zone_command(renderer, command);
         break;

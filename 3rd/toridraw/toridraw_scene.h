@@ -609,12 +609,15 @@ ToriDraw_SceneSetZoneWindow(
 /**
  * Open a stage for the deferred pool `pool`, whose window is set
  * (ToriDraw_SceneSetZoneWindow): its zones are planned, nearest the window's
- * centre first, and ToriDraw_SceneStageStep sends them a few at a time --
- * ZONE_BEGIN, the adds, ZONE_END each -- so the renderer bakes and uploads the
- * next scene over the frames before the swap. ToriDraw_SceneAdoptPool sends
- * what is left and presents the window. Clearing `pool` before the adoption
- * cancels the stage: every zone sent for it is dropped. Requires
- * ToriDraw_SceneStageSupported; one stage at a time.
+ * centre first, and ToriDraw_SceneStageStep keys and sends them a few at a
+ * time -- ZONE_BEGIN, the adds, ZONE_END each -- so the renderer bakes and
+ * uploads the next scene over the frames before the swap. A zone the renderer
+ * already holds at its coordinate under the same content key
+ * (toridraw_zone_key.c) is not sent: ToriDraw_SceneAdoptPool keeps it
+ * (ZONE_KEEP), sends what is left and presents the window. Clearing `pool`
+ * before the adoption cancels the stage: every zone sent for it is dropped,
+ * and nothing is kept. Requires ToriDraw_SceneStageSupported; one stage at a
+ * time.
  */
 void
 ToriDraw_SceneStageBegin(
@@ -622,9 +625,10 @@ ToriDraw_SceneStageBegin(
     int pool);
 
 /**
- * Send the stage's next zones, whole ones, until `max_adds` adds have gone
- * (at least one zone a step, however large). 1: every zone has been sent; it
- * may be called again, and sends nothing more.
+ * Key the stage's next zones and send the ones the renderer does not hold,
+ * whole ones, until `max_adds` records have been keyed (sent or kept; at
+ * least one zone a step, however large). 1: every zone has been sent; it may
+ * be called again, and sends nothing more.
  */
 bool
 ToriDraw_SceneStageStep(
@@ -720,6 +724,66 @@ ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
  *  word (ToriDraw_SceneSetWorldPending) is the answer from here. */
 void
 ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene);
+
+/**
+ * The element's model content hash (toridraw_zone_key.c): taken the first
+ * time a zone keys it, and again after any change to its model
+ * (model_revision). The element must hold a full model.
+ */
+uint64_t
+ToriDraw_SceneElementContentHash(
+    struct ToriDraw_Scene* scene,
+    int element_id);
+
+/** The element's content hash as whoever built its model took it (the world
+ *  rebuild's worker): good until its model changes. */
+void
+ToriDraw_SceneElementSetContentHash(
+    struct ToriDraw_Scene* scene,
+    int element_id,
+    uint64_t hash);
+
+/** The clock the zones' keying is timed by, for the telemetry
+ *  (ToriDraw_SceneZoneKeyUs); NULL: not timed. Never read for a decision. */
+void
+ToriDraw_SceneSetClock(
+    struct ToriDraw_Scene* scene,
+    uint64_t (*clock_us)(void));
+
+/** Whether a window keeps the zones the renderer holds under its keys (on
+ *  unless told: TORIRS_ZONE_REUSE=0 sends every window whole, for a
+ *  comparison with the build before reuse). */
+void
+ToriDraw_SceneSetZoneReuse(
+    struct ToriDraw_Scene* scene,
+    bool on);
+
+/** Microseconds the window presented last spent keying its zones (0 with no
+ *  clock). */
+uint64_t
+ToriDraw_SceneZoneKeyUs(const struct ToriDraw_Scene* scene);
+
+/**
+ * A ZONE_KEEP event's records (render/torirs_render.h), as of now: an entry
+ * whose element went, or took another model, since the event was queued
+ * names no element any more (-1). Good until ToriDraw_SceneFrameEnd.
+ */
+struct ToriDraw_ZoneKeepEntry*
+ToriDraw_SceneZoneKeepEntries(
+    struct ToriDraw_Scene* scene,
+    const struct ToriDraw_Event* event);
+
+/**
+ * A ZONE_MODEL_ADD of zone (x, z, key) did not reach the renderer (its
+ * element went before the event was read): that zone's records are not its
+ * key's, and it is never kept.
+ */
+void
+ToriDraw_SceneZoneAddLost(
+    struct ToriDraw_Scene* scene,
+    int x,
+    int z,
+    uint64_t key);
 
 /**
  * The retained renderer's GPU world bytes in use (what its zones filled) and

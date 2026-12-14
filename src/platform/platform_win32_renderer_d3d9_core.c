@@ -5352,13 +5352,15 @@ d3d9_zone_place(
     int anim_index,
     int pose_id,
     uint32_t* out_binding,
-    uint32_t* out_vertex_base)
+    uint32_t* out_vertex_base,
+    int* out_record)
 {
     struct TRSPK_ZoneRecord const* record;
     int r;
     assert(renderer);
     assert(out_binding);
     assert(out_vertex_base);
+    assert(out_record);
     r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
     if( r < 0 )
         return false;
@@ -5368,6 +5370,7 @@ d3d9_zone_place(
     assert(record->vertex_base != UINT32_MAX);
     *out_binding = D3D9_ZONE_BINDING_BASE + record->zone;
     *out_vertex_base = record->vertex_base;
+    *out_record = r;
     return true;
 }
 
@@ -5393,6 +5396,7 @@ d3d9_model_place(
     uint32_t binding;
     uint32_t group;
     uint32_t index_count;
+    int zone_record = -1;
 
     dynamic = command->dynamic || command->element_id < 0;
     anim_index = d3d9_clampi(command->anim_index, 0, TRSPK_POSE_TRACK_COUNT - 1);
@@ -5412,7 +5416,7 @@ d3d9_model_place(
     {
         vertex_base = d3d9_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     }
-    else if( d3d9_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base) )
+    else if( d3d9_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base, &zone_record) )
     {
         /* A presented zone's record (core/trspk_zone.h): its page of the
          * zone's buffer and its base in it; d3d9_draw_range adds the zone's
@@ -5489,6 +5493,7 @@ d3d9_model_place(
     placement->sorted_face_count = sorted_face_count;
     placement->anim_index = anim_index;
     placement->pose_id = pose_id;
+    placement->zone_record = zone_record;
     placement->dynamic = dynamic;
     placement->projected_in_scene = projected_in_scene;
     return true;
@@ -6354,6 +6359,8 @@ d3d9_zone_command(
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else if( command->kind == TORIRSRC_ZONE_KEEP )
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);
@@ -6376,8 +6383,8 @@ d3d9_zone_add(
     face_count = trspk_toridraw_face_count(command->model);
     /* A model larger than one page is not a zone record (a record is placed
      * whole in one page of the zone's scratch): its draws bake it into the
-     * arena. */
-    if( face_count <= 0 || (uint32_t)face_count > TRSPK_POSE_MAX_VERTICES / 3u )
+     * arena (the rule a ZONE_KEEP applies too). */
+    if( !trspk_zone_record_fits(face_count) )
         return;
     trspk_zone_add(
         &renderer->bake,
@@ -6395,7 +6402,8 @@ d3d9_zone_add(
  * (the pose table, the announced tracks, the static group's pages:
  * trspk_modelarena_release, the next region is made of them); with
  * scene_reset every zone too. Otherwise the scene drops zones one by one
- * (ZONE_DROP). */
+ * (ZONE_DROP) and the next window keeps what it has (ZONE_KEEP): the drawn
+ * zones' records are unbound from the elements cleared. */
 static void
 d3d9_world_clear(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -6405,8 +6413,7 @@ d3d9_world_clear(
     assert(command);
     if( renderer->device )
         IDirect3DDevice9_SetStreamSource(renderer->device, 0u, NULL, 0u, 0u);
-    if( command->scene_reset )
-        trspk_zone_drop_all(&renderer->bake);
+    trspk_zone_world_clear(&renderer->bake, command->scene_reset);
     trspk_pose_table_clear(&renderer->poses);
     trspk_anim_track_forget_all(&renderer->anim_tracks);
     if( renderer->groups[TRSPK_VBO_GROUP_STATIC].arena )
@@ -6556,8 +6563,7 @@ d3d9_bake_zone_record(
     struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
     (void)zone;
     if( d3d9_bake_pose_vertices(renderer, vbo, triangles, vertex_base, baking->model, &baking->position) )
-        d3d9_zbuffer_zone_pose_baked(
-            renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+        d3d9_zbuffer_zone_pose_baked(renderer, record, baking->model);
 }
 
 /* The scratch's [0, vertices) into the zone's buffer, from offset 0, one
@@ -6631,7 +6637,7 @@ d3d9_bake_zone_window(
     if( !renderer->rebuild_log )
         return;
     TORI_TELEM_LINE(REBUILD_TIMING,
-        "d3d9_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u uploads=%u kb=%llu frames=%u gpu_mb=%llu\n",
+        "d3d9_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u gpu_mb=%llu\n",
         what,
         stats->base_x,
         stats->base_z,
@@ -6639,6 +6645,9 @@ d3d9_bake_zone_window(
         stats->zones,
         stats->uploaded,
         stats->fresh,
+        stats->kept,
+        (unsigned long long)(stats->kept_bytes >> 10),
+        (unsigned long long)stats->key_us,
         stats->uploads,
         (unsigned long long)(stats->bytes >> 10),
         stats->frames,
@@ -6830,6 +6839,7 @@ d3d9_dispatch(
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         d3d9_zone_command(renderer, command);
         break;

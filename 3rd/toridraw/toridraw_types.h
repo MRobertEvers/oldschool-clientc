@@ -917,6 +917,10 @@ enum ToriDraw_EventKind
     TORIDRAW_EVENT_ZONE_END,
     TORIDRAW_EVENT_ZONE_DROP,
     TORIDRAW_EVENT_WORLD_PRESENT,
+    /* A zone the renderer holds, kept for the window to come: its records are
+     * the elements named by the event's keep entries, in order (zone.x, z,
+     * key; keep_first / keep_count into ToriDraw_SceneZoneKeepEntries). */
+    TORIDRAW_EVENT_ZONE_KEEP,
 };
 
 /* A zone (TRSPK's 8 x 8 tiles, by WORLD zone coordinate) as a scene event
@@ -931,7 +935,21 @@ struct ToriDraw_EventZone
     int size;
     int origin_x;
     int origin_z;
+    int keep_first;
+    int keep_count;
     uint64_t key;
+};
+
+/* One record of a kept zone (TORIDRAW_EVENT_ZONE_KEEP, render/torirs_render.h
+ * ZONE_KEEP), in the order the zone's records were sent: the element that is
+ * that record now (-1: none -- removed or changed since its zone was keyed;
+ * the record is drawn no more), its model then, and the face count it was
+ * keyed with (what says whether a renderer took it as a record). */
+struct ToriDraw_ZoneKeepEntry
+{
+    int element_id;
+    int face_count;
+    struct ToriDraw_ModelHandle model;
 };
 
 /* A scene's window of zones for one pool: its south-west tile (a multiple
@@ -954,6 +972,14 @@ struct ToriDraw_ZoneSent
     uint64_t key;
     bool presented;
     bool staged;
+    /* The drawn window's, its elements cleared (view 0's static pool's
+     * clear): kept by the next window that has it (ZONE_KEEP), or dropped
+     * after its present. */
+    bool retiring;
+    /* An add of it was lost on its way (its element went before the event
+     * was read): the renderer's records are not its key's, and it is never
+     * kept. */
+    bool lost_add;
 };
 
 struct ToriDraw_Event
@@ -1023,7 +1049,12 @@ struct ToriDraw_SceneElement
     /* The pose tracks: see the pose note below. */
     const void* posed_track;
     const void* posed_track2;
+    /** Its model's content hash (ToriDraw_ModelContentHash, the zones' keys),
+     *  0 not taken; good while model_revision is content_revision. A worker
+     *  that built the element sends it with it (taskworker_world_rebuild.c). */
+    uint64_t content_hash;
     struct ToriDraw_Position world_position;
+    uint32_t content_revision;
     int scene_id;
     /** Which allocation of this id the element is: scene_id is recycled,
      *  this never repeats within a scene (ToriDraw_SceneElementSerial). Zero
@@ -1429,8 +1460,19 @@ struct ToriDraw_Scene
      *  (ToriDraw_SceneSetStageGpu); cap 0: no GPU cap, the heap decides. */
     uint64_t stage_gpu_in_use;
     uint64_t stage_gpu_cap;
-    /** The placeholder content key's build serial: one a window sent. */
-    uint32_t zone_serial;
+    /** The kept zones' records of this frame's ZONE_KEEP events (their
+     *  keep_first / keep_count), emptied with the event queue. */
+    struct ToriDraw_ZoneKeepEntry* zone_keep_entries;
+    int zone_keep_count;
+    int zone_keep_cap;
+    /** The clock the keying is timed by (ToriDraw_SceneSetClock), NULL none:
+     *  microseconds spent keying since the last present, and at it. */
+    uint64_t (*clock_us)(void);
+    uint64_t zone_key_us;
+    uint64_t zone_key_us_presented;
+    /** No zone is kept: every window is sent whole (ToriDraw_SceneSetZoneReuse;
+     *  a comparison against a build that had no reuse). */
+    bool zone_reuse_off;
     /** The windows (ToriDraw_SceneSetZoneWindow): view 0's static pool's, and
      *  the staged pool's. */
     struct ToriDraw_ZoneWindow zone_window_live;

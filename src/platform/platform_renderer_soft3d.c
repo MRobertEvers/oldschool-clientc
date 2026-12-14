@@ -2247,6 +2247,7 @@ ToriPlatform_Renderer_Soft3D_Execute(
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
     case TORIRSRC_WORLD_CLEAR:
     case TORIRSRC_TEX_BEGIN:

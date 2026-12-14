@@ -4056,10 +4056,11 @@ gl3_bake_zone_upload(
     return true;
 }
 
-/* Zone `zone`'s records are about to go: what was keyed by them goes too --
- * the depth pass's face classes (by element, but for an index another zone
- * holds too: a removed element's hidden record, its index reused by the next
- * scene) and a Post-TFA record's projector run. */
+/* Zone `zone`'s records are about to go, or to be baked again: a Post-TFA
+ * record's projector run goes (keyed by record), and the depth pass's face
+ * classes of the elements its records still name (that cache is keyed by
+ * element and classifies again on the next draw; a record unbound at a
+ * WORLD_CLEAR names none, its element's classes went there). */
 static void
 gl3_bake_zone_dropped(
     void* ctx,
@@ -4071,7 +4072,7 @@ gl3_bake_zone_dropped(
     for( uint32_t i = 0u; i < z->record_count; i++ )
     {
         int const element = trspk_zone_record(table, z->records[i])->element_id;
-        if( !trspk_zone_element_elsewhere(table, element, zone) )
+        if( element >= 0 )
             GL3ZB_ForgetElement(renderer, element);
         gl3_zone_projector_drop(renderer, z->records[i]);
     }
@@ -4090,7 +4091,7 @@ gl3_bake_zone_window(
     if( !renderer->dbg_timing.on )
         return;
     TORI_TELEM_LINE(REBUILD_TIMING,
-        "gl3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u uploads=%u kb=%llu frames=%u "
+        "gl3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u "
         "gpu_mb=%llu\n",
         what,
         stats->base_x,
@@ -4099,6 +4100,9 @@ gl3_bake_zone_window(
         stats->zones,
         stats->uploaded,
         stats->fresh,
+        stats->kept,
+        (unsigned long long)(stats->kept_bytes >> 10),
+        (unsigned long long)stats->key_us,
         stats->uploads,
         (unsigned long long)(stats->bytes >> 10),
         stats->frames,
@@ -4171,8 +4175,8 @@ gl3_ev_zone_add(
         return;
     face_count = trspk_toridraw_face_count(batch->model);
     /* An empty model is no record; one past a record's page cannot be placed
-     * whole in the scratch. */
-    if( face_count <= 0 || (uint32_t)face_count * 3u > TRSPK_POSE_MAX_VERTICES )
+     * whole in the scratch (the rule a ZONE_KEEP applies too). */
+    if( !trspk_zone_record_fits(face_count) )
         return;
     trspk_zone_add(
         &renderer->bake,
@@ -4188,7 +4192,7 @@ gl3_ev_zone_add(
         renderer->dbg_timing.record_ticks += SDL_GetPerformanceCounter() - t0;
 }
 
-/* ZONE_BEGIN / _END / _DROP and WORLD_PRESENT (render/torirs_render.h). */
+/* ZONE_BEGIN / _END / _DROP / _KEEP and WORLD_PRESENT (render/torirs_render.h). */
 static void
 gl3_ev_zone(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -4201,6 +4205,8 @@ gl3_ev_zone(
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else if( command->kind == TORIRSRC_ZONE_KEEP )
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);
@@ -4318,16 +4324,29 @@ gl3_zone_projector_drop(
  * WORLD_CLEAR (render/torirs_render.h): view 0's static pool was cleared, so
  * its retained per-element models go -- the pose table, the announced tracks,
  * the retained group's pages. With scene_reset every zone goes too; otherwise
- * the scene drops zones by their own ZONE_DROP.
+ * the scene drops zones by their own ZONE_DROP, and the next window keeps
+ * what it has: the drawn zones' records are unbound from the elements cleared
+ * (trspk_zone_world_clear), and those elements' face classes go first (that
+ * cache is keyed by element: an id is the next scene's to reuse).
  */
 static void
 gl3_ev_world_clear(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
     struct ToriRS_RenderCommand* command)
 {
+    struct TRSPK_ZoneTable const* table = renderer->bake.zones;
     assert(command->kind == TORIRSRC_WORLD_CLEAR);
-    if( command->u.world_clear.scene_reset )
-        trspk_zone_drop_all(&renderer->bake);
+    if( !command->u.world_clear.scene_reset )
+        for( uint32_t z = 0u; z < table->high; z++ )
+        {
+            struct TRSPK_Zone const* zone = trspk_zone_get(table, z);
+            if( zone->state == TRSPK_ZONE_FREE || zone->pending )
+                continue;
+            for( uint32_t i = 0u; i < zone->record_count; i++ )
+                if( trspk_zone_record(table, zone->records[i])->element_id >= 0 )
+                    GL3ZB_ForgetElement(renderer, trspk_zone_record(table, zone->records[i])->element_id);
+        }
+    trspk_zone_world_clear(&renderer->bake, command->u.world_clear.scene_reset);
 
     trspk_pose_table_clear(&renderer->poses);
     trspk_anim_track_forget_all(&renderer->anim_tracks);
@@ -6002,6 +6021,7 @@ gl3_dispatch(
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         gl3_ev_zone(renderer, command);
         break;

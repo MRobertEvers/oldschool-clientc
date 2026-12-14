@@ -460,6 +460,7 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     es2_chain_capture(renderer, command);
 #endif
     placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -600,7 +601,7 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     /* A zone's record (core/trspk_zone.h): drawn from a page of its zone's
      * buffer, the zone's origin added by the binding (es2_bind_stream). */
     if( !es2_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &page_base,
-            &vertex_base, &placement.record_vertex_count) &&
+            &vertex_base, &placement.record_vertex_count, &placement.zone_record) &&
         !trspk_pose_table_get(
             &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
@@ -903,6 +904,7 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
         es2_zone_command(renderer, command);
         break;

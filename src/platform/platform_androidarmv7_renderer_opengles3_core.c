@@ -1424,9 +1424,10 @@ es3_world_clear(
     bool scene_reset)
 {
     assert(renderer);
-    /* The zones go one by one (ZONE_DROP); a scene reset drops them all. */
-    if( scene_reset )
-        trspk_zone_drop_all(&renderer->bake);
+    /* The zones go one by one (ZONE_DROP) and are kept by the next window
+     * (ZONE_KEEP): the drawn ones' records are unbound from the elements
+     * cleared; a scene reset drops them all. */
+    trspk_zone_world_clear(&renderer->bake, scene_reset);
     /* The retained models of view 0's static pool went with it. */
     trspk_pose_table_clear(&renderer->poses);
     trspk_anim_track_forget_all(&renderer->anim_tracks);
@@ -1633,7 +1634,7 @@ es3_bake_zone_window(
     es3_pool_note(
         "gpu_zone_window",
         "{\"renderer\":\"gles3\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
-        "\"uploaded\":%u,\"fresh\":%u,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
+        "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"key_us\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
         what,
         stats->base_x,
         stats->base_z,
@@ -1641,12 +1642,15 @@ es3_bake_zone_window(
         stats->zones,
         stats->uploaded,
         stats->fresh,
+        stats->kept,
+        (unsigned long long)stats->kept_bytes,
+        (unsigned long long)stats->key_us,
         stats->uploads,
         (unsigned long long)stats->bytes,
         stats->frames,
         (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
     if( renderer->rebuild_log )
-        es3_telem_line("es3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u uploads=%u kb=%llu frames=%u",
+        es3_telem_line("es3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu key_us=%llu uploads=%u kb=%llu frames=%u",
             what,
             stats->base_x,
             stats->base_z,
@@ -1654,6 +1658,9 @@ es3_bake_zone_window(
             stats->zones,
             stats->uploaded,
             stats->fresh,
+            stats->kept,
+            (unsigned long long)(stats->kept_bytes >> 10),
+            (unsigned long long)stats->key_us,
             stats->uploads,
             (unsigned long long)(stats->bytes >> 10),
             stats->frames);
@@ -1686,6 +1693,8 @@ es3_zone_command(
         trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
     else if( command->kind == TORIRSRC_ZONE_DROP )
         trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->key);
+    else if( command->kind == TORIRSRC_ZONE_KEEP )
+        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->key, zone->keep, zone->keep_count);
     else
     {
         assert(command->kind == TORIRSRC_WORLD_PRESENT);
@@ -1707,8 +1716,8 @@ es3_zone_add(
         return;
     face_count = trspk_toridraw_face_count(command->model);
     /* An empty model is no record; one past a record's page cannot be placed
-     * whole in the scratch. */
-    if( face_count <= 0 || (uint32_t)face_count * 3u > TRSPK_POSE_MAX_VERTICES )
+     * whole in the scratch (the rule a ZONE_KEEP applies too). */
+    if( !trspk_zone_record_fits(face_count) )
         return;
     trspk_zone_add(
         &renderer->bake,
@@ -1730,7 +1739,8 @@ es3_zone_place(
     int pose_id,
     uint32_t* out_binding,
     uint32_t* out_vertex_base,
-    uint32_t* out_vertex_count)
+    uint32_t* out_vertex_count,
+    int* out_record)
 {
     struct TRSPK_ZoneRecord const* record;
     int r;
@@ -1738,6 +1748,7 @@ es3_zone_place(
     assert(out_binding);
     assert(out_vertex_base);
     assert(out_vertex_count);
+    assert(out_record);
     r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
     if( r < 0 )
         return false;
@@ -1748,6 +1759,7 @@ es3_zone_place(
     *out_binding = ES3_ZONE_BINDING + record->zone;
     *out_vertex_base = record->vertex_base;
     *out_vertex_count = record->vertex_count;
+    *out_record = r;
     return true;
 }
 
