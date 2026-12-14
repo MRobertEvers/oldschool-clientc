@@ -140,9 +140,10 @@ main(int argc, char** argv)
         {
             int slot;
 
-            /* A square's collision is stamped when it is first built and kept
-             * while a window holds it: each era starts from nothing
-             * (ToriRSServer_SceneFree lets go of the squares and the records). */
+            /* A square's collision is stamped when it is first built and the
+             * store keeps it after its window lets go (its linger): each era
+             * starts from nothing (SceneFree releases the window and the
+             * records, SquaresDropUnheld the squares). */
             load_loc_configs(cache_dir, argc > 2 ? argv[2] : NULL);
             ToriRSServer_SceneSetFeatures(era ? ToriRS_Features_OSRS() : ToriRS_Features_OSRS1());
             if( !ToriRSServer_SceneBuild(disk, s->x >> 3, s->z >> 3) )
@@ -166,6 +167,7 @@ main(int argc, char** argv)
                 CHECK(!floor_flag(s), msg);
             }
             ToriRSServer_SceneFree();
+            ToriRSServer_SceneSquaresDropUnheld();
         }
     }
 
