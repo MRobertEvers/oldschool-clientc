@@ -580,6 +580,51 @@ bool
 ToriDraw_SceneBatchStagingSupported(const struct ToriDraw_Scene* scene);
 
 /**
+ * THE ZONED STATIC WORLD (render/torirs_render.h, TORIRSRC_ZONE_BEGIN): a
+ * renderer that takes it says so here, beside ToriDraw_SceneSetBatchStaging
+ * (the WebGL2 lane; 3rd/trspk/core/trspk_zone.h says how a lane converts).
+ * From then on view 0's static world goes to it as ZONES -- the elements
+ * grouped by the 8 x 8-tile zone their position is in, ZONE_BEGIN, the adds
+ * (zone-local), ZONE_END a zone, nearest the window's centre first -- and
+ * WORLD_PRESENT, never BATCH_BEGIN / END / STAGE_BEGIN / SWAP:
+ *
+ *   a build in place (ToriDraw_SceneBatchBegin .. End, a non-staged
+ *   adoption, a renderer switch's replay): the window's zones and the
+ *   present, at the END, the drawn zones dropped at the BEGIN;
+ *   a staged build (ToriDraw_SceneStageBatchBegin / _Step): the zones, whole
+ *   ones a step; the adoption sends what is left, then the present, after
+ *   the clear of view 0's static pool dropped the drawn zones;
+ *   a cancel (the staged pool cleared): the zones sent for it dropped.
+ *
+ * An element of a stage changed after its zone was sent is hidden at once
+ * (MODEL_UNLOAD) and loaded the per-element way at the adoption. A renderer
+ * switch (ToriDraw_SceneStageBatchForget) turns it off until the next says.
+ */
+void
+ToriDraw_SceneSetZoneCommands(
+    struct ToriDraw_Scene* scene,
+    bool supported);
+
+bool
+ToriDraw_SceneZoneCommands(const struct ToriDraw_Scene* scene);
+
+/**
+ * The window of zones `pool`'s static world is sent in: the scene's base tile
+ * (a multiple of 8) and its side in tiles. View 0's static pool's
+ * (TORIDRAW_SCENE_POOL_STATIC) is the drawn scene's, set by whoever builds or
+ * swaps one in (world_builder); any other pool's is the staged scene's, set
+ * before ToriDraw_SceneStageBatchBegin. Set whether or not zones are on, so a
+ * renderer switched to later finds it.
+ */
+void
+ToriDraw_SceneSetZoneWindow(
+    struct ToriDraw_Scene* scene,
+    int pool,
+    int base_tile_x,
+    int base_tile_z,
+    int size_tiles);
+
+/**
  * Open a staged batch for the deferred pool `pool`: BATCH_STAGE_BEGIN with a
  * fresh batch id. ToriDraw_SceneStageBatchStep then sends the pool's elements
  * into it a few at a time, so the renderer can prepare the next scene over
@@ -644,6 +689,12 @@ ToriDraw_SceneStageBatchSent(const struct ToriDraw_Scene* scene);
 /** 1: a stage is open -- begun, and not yet swapped in, cleared or forgotten. */
 bool
 ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene);
+
+/** The open stage's batch id (what ToriDraw_SceneStageBatchMarkPrepared
+ *  names), -1 with none open. A zoned renderer, which is never sent the
+ *  stage's BATCH3D_STAGE_BEGIN, reads it here. */
+int
+ToriDraw_SceneStageBatchId(const struct ToriDraw_Scene* scene);
 
 /**
  * What a staged build would cost the renderer's heap, per record: its CPU

@@ -7383,6 +7383,17 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
 
+# The zoned static world (3rd/trspk/core/trspk_zone.h) against a fake back end:
+# the table, the queue under the budget, prepared and present, the buffers'
+# frames in flight, held records, kept zones and hides, a GPU loss,
+# determinism.
+.PHONY: test-trspk-zone
+test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_zone_test $(TORIMEM_SRCS) \
+		render/test/trspk_zone_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/trspk_zone_test
+
 # The same tests in a BAKE_PROFILING build (the telemetry source bake_profile):
 # its reports, every test's, byte for byte against the ones the profile made
 # before the port (render/test/trspk_bake_profile_golden.txt).

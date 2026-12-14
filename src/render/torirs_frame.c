@@ -194,6 +194,15 @@ frame_translate_scene_event(
         out->u.batch.pose_id = ev->pose_id;
         out->u.batch.model = element->model;
         out->u.batch.world_position = element->world_position;
+        /* A zone's add: placed relative to its zone's origin. */
+        if( ev->zone.zoned )
+        {
+            out->u.batch.zoned = true;
+            out->u.batch.zone_x = ev->zone.x;
+            out->u.batch.zone_z = ev->zone.z;
+            out->u.batch.world_position.x -= ev->zone.origin_x;
+            out->u.batch.world_position.z -= ev->zone.origin_z;
+        }
         return true;
     case TORIDRAW_EVENT_BATCH_ANIM_ADD:
         assert(scene);
@@ -255,6 +264,19 @@ frame_translate_scene_event(
         out->kind = TORIRSRC_BATCH3D_SWAP;
         out->u.batch.batch_id = ev->batch_id;
         return true;
+    case TORIDRAW_EVENT_ZONE_BEGIN:
+    case TORIDRAW_EVENT_ZONE_END:
+    case TORIDRAW_EVENT_ZONE_DROP:
+    case TORIDRAW_EVENT_WORLD_PRESENT:
+        out->kind = ev->kind == TORIDRAW_EVENT_ZONE_BEGIN ? TORIRSRC_ZONE_BEGIN
+                    : ev->kind == TORIDRAW_EVENT_ZONE_END ? TORIRSRC_ZONE_END
+                    : ev->kind == TORIDRAW_EVENT_ZONE_DROP ? TORIRSRC_ZONE_DROP
+                                                          : TORIRSRC_WORLD_PRESENT;
+        out->u.zone.zone_x = ev->zone.x;
+        out->u.zone.zone_z = ev->zone.z;
+        out->u.zone.key = ev->zone.key;
+        out->u.zone.size_zones = ev->zone.size;
+        return true;
     default:
         return false;
     }
@@ -273,7 +295,12 @@ static struct
 {
     int batch_id;
     int adds;
-} s_world_emit = { -1, 0 };
+    /* The zoned world's, since the last WORLD_PRESENT: zones begun and
+     * dropped, and their adds (one world_emit line a present, not a zone). */
+    int zones;
+    int drops;
+    int zone_adds;
+} s_world_emit = { -1, 0, 0, 0, 0 };
 
 static void
 frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
@@ -289,7 +316,33 @@ frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
         break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
     case TORIRSRC_BATCH3D_ANIM_ADD:
-        s_world_emit.adds++;
+        if( cmd->u.batch.zoned )
+            s_world_emit.zone_adds++;
+        else
+            s_world_emit.adds++;
+        return;
+    case TORIRSRC_ZONE_BEGIN:
+        s_world_emit.zones++;
+        return;
+    case TORIRSRC_ZONE_DROP:
+        s_world_emit.drops++;
+        return;
+    case TORIRSRC_ZONE_END:
+        return;
+    case TORIRSRC_WORLD_PRESENT:
+        TORI_TELEM_EVENT(WEB_EVENTS,
+            "world_emit",
+            "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%d,"
+            "\"drops\":%d}",
+            cmd->u.zone.zone_x,
+            cmd->u.zone.zone_z,
+            cmd->u.zone.size_zones,
+            s_world_emit.zones,
+            s_world_emit.zone_adds,
+            s_world_emit.drops);
+        s_world_emit.zones = 0;
+        s_world_emit.drops = 0;
+        s_world_emit.zone_adds = 0;
         return;
     case TORIRSRC_BATCH3D_END:
         what = "end";

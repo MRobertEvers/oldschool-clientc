@@ -112,9 +112,16 @@
  * no later than the slot's last upload (TRSPK_WorldSlot::uploaded_seq): the
  * module counts, the back end only uploads "what is dirty", in whatever
  * storage it has (one buffer, or pages).
+ *
+ * A ZONED lane (caps.zoned, WebGL2 first) has no world build at all: its
+ * static world is a set of immutable zones, each in a buffer of its own, and
+ * the window presented is the only swap. Its records, holds, bakes, uploads,
+ * prepared and replace path are this module's too -- trspk_zone.h has the
+ * rules and the contract a lane converts by.
  */
 
 #include "trspk_world_build.h"
+#include "trspk_zone.h"
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -183,6 +190,12 @@ struct TRSPK_BakeCaps
      * free_after_upload the job's stage decision is in these bytes
      * (ToriDraw_SceneStageGpu), not the heap. trspk_bake_gpu_cap_bytes. */
     uint64_t gpu_world_cap_bytes;
+    /* THE ZONED WORLD (trspk_zone.h): the lane takes ZONE_* commands, its
+     * static world is zones, and its world build stays empty. Needs
+     * buffer_create, buffer_delete, zone_bake and zone_upload, and
+     * `zone_format`, the scratch's vertex. */
+    bool zoned;
+    enum TRSPK_VertexFormat zone_format;
 };
 
 /* The world vertex pages a scene may take (the largest seen, Falador's 67,
@@ -377,6 +390,24 @@ struct TRSPK_BakeBackend
      * Without them the lane keeps one buffer per build, no pool. */
     uint32_t (*buffer_create)(void* ctx, uint32_t vertices, bool arena);
     void (*buffer_delete)(void* ctx, uint32_t buffer);
+    /* THE ZONED WORLD (caps.zoned; trspk_zone.h says what each must do):
+     * bake one record of a zone into the scratch, send the scratch into a
+     * zone's buffer, and -- optional -- hear that a zone's records go and
+     * that a window was presented or became whole. */
+    void (*zone_bake)(
+        void* ctx,
+        uint32_t zone,
+        int record,
+        struct TRSPK_VBO* vbo,
+        struct TRSPK_Triangles* triangles,
+        uint32_t vertex_base);
+    bool (*zone_upload)(
+        void* ctx,
+        uint32_t buffer,
+        const struct TRSPK_VBO* vbo,
+        uint32_t vertices);
+    void (*zone_dropped)(void* ctx, uint32_t zone);
+    void (*zone_window)(void* ctx, char const* what, const struct TRSPK_ZoneWindowStats* stats);
 };
 
 /* Frame steps a buffer drawn from may still be read by the GPU after its
@@ -432,6 +463,8 @@ struct TRSPK_Bake
     /* THE GPU POOL, with backend.buffer_create. */
     bool pooled;
     struct TRSPK_BakePool pool;
+    /* THE ZONED WORLD (caps.zoned), NULL on every other lane. */
+    struct TRSPK_ZoneTable* zones;
 };
 
 /* THE GPU POOL's arena, in this back end's unit. */
@@ -497,6 +530,13 @@ trspk_bake_release_retired(struct TRSPK_Bake* bake);
 /* The drawn build is on the replace path: draw no world. */
 bool
 trspk_bake_world_pending(struct TRSPK_Bake const* bake);
+
+/* The replace path's switch, for the zoned world (trspk_zone.c): `pending`
+ * true draws no world and tells the scene so (ToriDraw_SceneSetWorldPending). */
+void
+trspk_bake_set_world_pending(
+    struct TRSPK_Bake* bake,
+    bool pending);
 
 /* The back end's upload of the drawn build (backend.upload, side WORLD): `ok`
  * false when the GPU refused its buffer. Asked before the world pass, which

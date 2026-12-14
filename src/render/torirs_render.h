@@ -97,6 +97,58 @@ enum ToriRS_RenderCommandKind
      */
     TORIRSRC_BATCH3D_STAGE_BEGIN,
     TORIRSRC_BATCH3D_SWAP,
+    /*
+     * THE ZONED STATIC WORLD (2026-12-13), for a lane that says it takes it
+     * (ToriDraw_SceneSetZoneCommands; the WebGL2 lane, on
+     * 3rd/trspk/core/trspk_zone.h, which says how a lane converts). Such a
+     * lane is never sent BATCH3D_BEGIN / END / STAGE_BEGIN / SWAP: its static
+     * world is a set of ZONES, 8 x 8 tiles on every level, each named by its
+     * WORLD zone coordinate (world tile >> 3). A 104-tile scene is a 13 x 13
+     * window of them.
+     *
+     *   ZONE_BEGIN(zone_x, zone_z, key)   open a zone. `key` is its content
+     *                                     key, carried end to end (nothing
+     *                                     compares it yet). The
+     *                                     BATCH3D_MODEL_ADD / _ANIM_ADD that
+     *                                     follow, up to its ZONE_END, are its
+     *                                     records: their payloads are as ever,
+     *                                     `zoned` is set, zone_x / zone_z name
+     *                                     it, and world_position is relative to
+     *                                     the ZONE'S ORIGIN (its south-west
+     *                                     corner, level 0 height), not the
+     *                                     scene base.
+     *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
+     *                                     may bake it and upload it. It is
+     *                                     never written again.
+     *   ZONE_DROP(zone_x, zone_z, key)    the zone will not be drawn again;
+     *                                     its GPU buffer goes back to a pool
+     *                                     once no frame in flight draws from
+     *                                     it. `key` says which one: until a
+     *                                     WORLD_PRESENT two zones of one
+     *                                     coordinate can be live (the drawn
+     *                                     scene's and the next one's).
+     *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
+     *     base_zone_z, size_zones)        that window (the live zone of each
+     *                                     coordinate). The only swap. Runtime
+     *                                     hides inside zones kept from the
+     *                                     previous window are cleared by it.
+     *
+     * Zones begun since the last WORLD_PRESENT are the PENDING window: while
+     * they are sent from a background rebuild (ToriDraw_SceneStageBatchBegin
+     * and _Step, a few zones at a time, nearest the scene's centre first) the
+     * renderer reports "every pending zone is uploaded" exactly as a stage
+     * reports prepared (ToriDraw_SceneStageBatchMarkPrepared), and the job's
+     * swap waits on it as before. A window presented before its zones are up
+     * takes the replace path, as an unprepared SWAP does.
+     *
+     * Runtime changes do not go through zones: a changed or removed element
+     * hides its record (MODEL_UNLOAD, ANIM_LOAD, a MODEL_LOAD's bake) and is
+     * drawn on the retained per-element path, as ever.
+     */
+    TORIRSRC_ZONE_BEGIN,
+    TORIRSRC_ZONE_END,
+    TORIRSRC_ZONE_DROP,
+    TORIRSRC_WORLD_PRESENT,
 
     /* --- BATCHING (2D) --- */
     TORIRSRC_TEX_BEGIN,
@@ -226,6 +278,22 @@ struct ToriRS_RenderCommand_Batch
     int anim_index;
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position world_position;
+    /* An add inside a ZONE_BEGIN .. ZONE_END (a zoned lane's only kind):
+     * the zone it belongs to, and world_position is relative to its origin. */
+    bool zoned;
+    int zone_x;
+    int zone_z;
+};
+
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP (zone_x, zone_z: the zone; key: its
+ * content key) and WORLD_PRESENT (zone_x, zone_z: the window's south-west
+ * zone; size_zones: its side). */
+struct ToriRS_RenderCommand_Zone
+{
+    int zone_x;
+    int zone_z;
+    uint64_t key;
+    int size_zones;
 };
 
 struct ToriRS_RenderCommand_TexLoad
@@ -403,6 +471,7 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_ModelLoad model_load;
         struct ToriRS_RenderCommand_AnimLoad anim_load;
         struct ToriRS_RenderCommand_Batch batch;
+        struct ToriRS_RenderCommand_Zone zone;
         struct ToriRS_RenderCommand_TexLoad tex_load;
         struct ToriRS_RenderCommand_SpriteLoad sprite_load;
         struct ToriRS_RenderCommand_FontLoad font_load;

@@ -2005,6 +2005,12 @@ TaskWorker_Threaded_WorldRebuild_Run(
      */
     if( !job->stage_crowded && ToriDraw_SceneBatchStagingSupported(app->scene) )
     {
+        /* A zoned renderer is sent the new scene as its window's zones. */
+        ToriDraw_SceneSetZoneWindow(app->scene,
+            job->stage_builder->static_pool,
+            job->stage_world->_base_tile_x,
+            job->stage_world->_base_tile_z,
+            job->stage_world->_scene_size);
         ToriDraw_SceneStageBatchBegin(app->scene, job->stage_builder->static_pool);
         /* Open: a live renderer switch forgets the stage
          * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */
@@ -2207,6 +2213,12 @@ TaskWorker_Inline_WorldRebuild_Run(
     if( self->done && !job->stage_crowded &&
         ToriDraw_SceneBatchStagingSupported(self->app->scene) )
     {
+        /* A zoned renderer is sent the new scene as its window's zones. */
+        ToriDraw_SceneSetZoneWindow(self->app->scene,
+            job->stage_builder->static_pool,
+            job->stage_world->_base_tile_x,
+            job->stage_world->_base_tile_z,
+            job->stage_world->_scene_size);
         ToriDraw_SceneStageBatchBegin(self->app->scene, job->stage_builder->static_pool);
         /* Open: a live renderer switch forgets the stage
          * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */

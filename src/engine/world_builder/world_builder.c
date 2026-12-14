@@ -862,6 +862,14 @@ world_builder_batch_begin(struct WorldBuilder* builder)
     assert(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return 0;
+    /* The window a renderer that takes zones is sent this scene's static
+     * world in (ToriDraw_SceneSetZoneCommands): zones are named by world
+     * coordinate, from the scene's base. */
+    ToriDraw_SceneSetZoneWindow(builder->scene,
+        builder->static_pool,
+        builder->world->_base_tile_x,
+        builder->world->_base_tile_z,
+        builder->world->_scene_size);
     ToriDraw_SceneBatchBegin(builder->scene);
     return 1;
 }
@@ -2649,6 +2657,13 @@ WorldBuilder_HotSwap(
      * of the swap's frame. */
     ToriDraw_SceneClearPoolDeferFree(live->scene, live->static_pool);
     t_clear = wb_timing_on() ? wb_now_ms() : 0.0;
+    /* The live pool's zone window is the new scene's from here (the world's
+     * base swapped above): the adoption presents it to a zoned renderer. */
+    ToriDraw_SceneSetZoneWindow(live->scene,
+        live->static_pool,
+        live->world->_base_tile_x,
+        live->world->_base_tile_z,
+        live->world->_scene_size);
     ToriDraw_SceneAdoptPool(live->scene, staged->static_pool, live->static_pool);
     t_adopt = wb_timing_on() ? wb_now_ms() : 0.0;
 

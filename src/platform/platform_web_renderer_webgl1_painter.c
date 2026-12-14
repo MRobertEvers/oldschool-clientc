@@ -940,6 +940,13 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_BATCH3D_SWAP:
         es2_world_swap(renderer, command->u.batch.batch_id);
         break;
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_WORLD_PRESENT:
+        /* Sent only to a lane that takes zones (ToriDraw_SceneSetZoneCommands). */
+        assert(0 && "zone command to a lane that does not take zones");
+        break;
     case TORIRSRC_BATCH3D_CLEAR:
         es2_world_clear(
             renderer, command->u.batch.batch_id, command->u.batch.clear_all,

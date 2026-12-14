@@ -858,6 +858,10 @@ struct ToriDraw_Sound
 
 #define TORIDRAW_SCENE_INVALID_BATCH_ID (-1)
 #define TORIDRAW_SCENE_INVALID_ELEMENT_ID (-1)
+/* A zone of the zoned static world (ToriDraw_SceneSetZoneCommands): its side
+ * in tiles and in scene units -- TRSPK_ZONE_TILES / _UNITS. */
+#define TORIDRAW_ZONE_TILES 8
+#define TORIDRAW_ZONE_UNITS (TORIDRAW_ZONE_TILES * 128)
 /* Twice the element space: a whole-scene replay (ToriDraw_SceneAdoptPool,
  * ToriDraw_SceneReemitRendererLoads) emits an event or more per element in
  * one frame, and an event past the cap is dropped. The queue grows on
@@ -905,6 +909,49 @@ enum ToriDraw_EventKind
      * said it can hold two (ToriDraw_SceneSetBatchStaging). */
     TORIDRAW_EVENT_BATCH_STAGE_BEGIN,
     TORIDRAW_EVENT_BATCH_SWAP,
+    /* The zoned static world (ToriDraw_SceneSetZoneCommands): the zone in
+     * the event's `zone`; a BATCH_MODEL_ADD between a ZONE_BEGIN and its
+     * ZONE_END is that zone's (zone.zoned). render/torirs_render.h has the
+     * contract. Emitted only to a scene whose renderer said it takes zones. */
+    TORIDRAW_EVENT_ZONE_BEGIN,
+    TORIDRAW_EVENT_ZONE_END,
+    TORIDRAW_EVENT_ZONE_DROP,
+    TORIDRAW_EVENT_WORLD_PRESENT,
+};
+
+/* A zone (TRSPK's 8 x 8 tiles, by WORLD zone coordinate) as a scene event
+ * names it. ZONE_*: x, z, key; WORLD_PRESENT: x, z the window's south-west
+ * zone and size its side; a zoned BATCH_MODEL_ADD: x, z and origin_x/_z, the
+ * zone's south-west corner in scene units (the add's world position is the
+ * element's less it). */
+struct ToriDraw_EventZone
+{
+    bool zoned;
+    int x;
+    int z;
+    int size;
+    int origin_x;
+    int origin_z;
+    uint64_t key;
+};
+
+/* A scene's window of zones for one pool: its south-west tile (a multiple
+ * of 8) and its side in tiles. */
+struct ToriDraw_ZoneWindow
+{
+    bool set;
+    int base_tile_x;
+    int base_tile_z;
+    int size_tiles;
+};
+
+/* A zone the renderer holds, as the scene sent it. */
+struct ToriDraw_ZoneSent
+{
+    int x;
+    int z;
+    uint64_t key;
+    bool presented;
 };
 
 struct ToriDraw_Event
@@ -924,6 +971,7 @@ struct ToriDraw_Event
     struct ToriDraw_Sound* sound;
     int sound_id;
     struct ToriDraw_Position world_position;
+    struct ToriDraw_EventZone zone;
 };
 
 struct ToriDraw_EventQueue
@@ -1393,6 +1441,24 @@ struct ToriDraw_Scene
      *  second scene's arenas at rest and makes them ahead of a stage. */
     uint64_t stage_pool_cap;
     bool stage_pool_keep;
+    /** THE ZONED STATIC WORLD (ToriDraw_SceneSetZoneCommands): the renderer
+     *  takes view 0's static world as ZONE_BEGIN .. ZONE_END per zone and
+     *  WORLD_PRESENT, never a batch. */
+    bool zone_commands;
+    /** The placeholder content key's build serial: one a window sent. */
+    uint32_t zone_serial;
+    /** The windows (ToriDraw_SceneSetZoneWindow): view 0's static pool's, and
+     *  the staged pool's. */
+    struct ToriDraw_ZoneWindow zone_window_live;
+    struct ToriDraw_ZoneWindow zone_window_stage;
+    /** The zones the renderer holds, as this scene sent them: presented
+     *  (the live window's) or pending (sent for the window to come). */
+    struct ToriDraw_ZoneSent* zones_sent;
+    int zones_sent_count;
+    int zones_sent_cap;
+    /** The staged pool's zones in sending order (ToriDraw_SceneStageBatchBegin
+     *  plans them, _Step sends them, the adoption sends what is left). */
+    struct ToriDraw_ZonePlan* stage_zone_plan;
     /** Models of cleared elements whose free was deferred
      *  (ToriDraw_SceneClearPoolDeferFree), freed a few at a time by
      *  ToriDraw_SceneGraveyardDrain. */
