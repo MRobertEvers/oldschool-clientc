@@ -189,8 +189,9 @@ show_difference(
             (int)(strcspn(a + line, "\n")), a + line, (int)(strcspn(b + line, "\n")), b + line);
 }
 
-/* The manifest with its revision columns blanked: a unit row's fifth field and
- * a script row's fourth (what `--full` renumbers; see same_as_reference). */
+/* The manifest with its revision and mtime columns blanked: a unit row's
+ * mtime and revision, an input row's mtime, a script row's revision (what a
+ * `--full` build states afresh; see same_as_reference). */
 static char*
 mask_revisions(
     const char* text,
@@ -206,14 +207,19 @@ mask_revisions(
         const char* line = text + at;
         const char* end = memchr(line, '\n', length - at);
         size_t line_length = end ? (size_t)(end - line) + 1 : length - at;
-        int blank = strncmp(line, "unit ", 5) == 0 ? 4 : strncmp(line, "script ", 7) == 0 ? 3 : -1;
+        int unit = strncmp(line, "unit ", 5) == 0;
+        int input = strncmp(line, "input ", 6) == 0;
+        int script = strncmp(line, "script ", 7) == 0;
         int field = 0;
 
         for( size_t i = 0; i < line_length; i++ )
         {
+            int blank;
+
             if( line[i] == ' ' )
                 field++;
-            if( field == blank && line[i] != ' ' )
+            blank = (unit && (field == 2 || field == 4)) || (input && field == 2) || (script && field == 3);
+            if( blank && line[i] != ' ' )
                 continue;
             out[used++] = line[i];
         }
@@ -345,9 +351,11 @@ run_sscompile(
  *      is): everything equal, the revisions and the generation included;
  *   2. `sscompile --full` on the handle's saved state: every unit compiled
  *      from its source, the ids kept, nothing reused. Every script, script.dbg
- *      and scripts.pack equal, and the manifest but for its revision columns
- *      (a full build counts every unit it compiled again as a revision; that
- *      is sscompile's rule, not a difference in what was compiled).
+ *      and scripts.pack equal, and the manifest but for its revision and mtime
+ *      columns (a full build counts every unit it compiled again as a
+ *      revision and states every mtime as of now, where a build that only
+ *      found touched files keeps the manifest it had: sscompile's rules, not
+ *      a difference in what was compiled).
  */
 static int
 same_as_reference(
