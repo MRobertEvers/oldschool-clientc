@@ -2309,6 +2309,19 @@ rv_prepare_assets(struct rv_build* b)
                 b->groups_whole++;
                 b->groups_inherited++;
                 cp_prevbuild_group_reused(ctx->prevbuild, previous);
+                /* The table's own format as a build from nothing gives it:
+                 * that build writes this group's entry (a pass) and names it
+                 * (every asset group is named, below). An index whose every
+                 * group is inherited (its statements moved, nothing it packs
+                 * did: a catch-up after a pack list changed) was otherwise
+                 * version 1 and unnamed, the empty table's. */
+                {
+                    struct RSCache_ReferenceTable* table = cp_reference_ensure(ctx, b->table_id);
+
+                    assert(table);
+                    table->flags |= RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
+                }
+                dirty = 1;
                 continue;
             }
             uint8_t* bytes = previous ? cp_exact_previous_container(ctx, b->table_id,

@@ -22,8 +22,10 @@ under <scratch>, through the service's own stdin/stdout (src/devstore/devstore.h
      byte for byte the same (`torirspack verify`, ok), and a file edited and
      NOT listed must be caught (mismatch);
   5. the editor's sequence, verified after every step;
-  6. files reverted outside the editor between sessions and written again
-     with the bytes an older generation was built from are built (reverted).
+  6. a catch-up after content (a maps pack list among it) was pulled while no
+     editor ran is a build from nothing (pulled); files reverted outside the
+     editor between sessions and written again with the bytes an older
+     generation was built from are built (reverted).
 
 Exit 0 when every check passes. Prints `CHECK ok|FAIL <what>` lines and a
 summary line `devstore-serve: N checks, F failed`.
@@ -318,6 +320,10 @@ def reverted(a, scratch):
         gen_b = s.current()
         check(caught.get("outcome") == "built" and "square 50 50" in delta_text(session, gen_b),
               "reverted: the next session's catch-up builds generation %d without the copy" % gen_b)
+        # The catch-up processed every asset index (their pack list moved)
+        # and inherited their groups: their tables are a build from nothing's.
+        rc, verdict = verify(a, session, log)
+        check(verdict == "ok", "reverted: the catch-up's generation %d is a build from nothing (%s)" % (gen_b, verdict))
         # The same files again, byte for byte as at generation A.
         again = copy_square(a.tree, "osrs243", a.world, "m50_50")
         answer = s.ask(again)
@@ -332,6 +338,34 @@ def reverted(a, scratch):
         check(verdict == "ok", "reverted: generation %d is a build from nothing (%s)" % (gen_c, verdict))
     finally:
         put_back_square(a.tree, a.world, made)
+
+
+def pulled(a, scratch):
+    """The common case of a catch-up: content pulled (or checked out) while no
+    editor ran, a maps pack list among what moved, and the editor opened: a
+    fresh service's catch-up. Every asset index's statements moved, so every
+    one is processed and its groups inherited; a table so made was once
+    version 1 and unnamed where a build from nothing's is version 2, named."""
+    session = os.path.join(scratch, "pulled")
+    log = os.path.join(scratch, "pulled.log")
+    shutil.rmtree(session, ignore_errors=True)
+    if os.path.exists(log):
+        os.remove(log)
+    s = Service(a, session, log)
+    s.ask([])
+    s.close()
+    made = copy_square(a.tree, "osrs243", a.world, "m50_50")  # what the pull brought
+    try:
+        s = Service(a, session, log)
+        caught = s.ask([], flags=CATCH_UP)
+        s.close()
+        check(caught.get("outcome") == "built" and "square 50 50" in delta_text(session, s.current()),
+              "pulled: the catch-up builds generation %d with the pulled square" % s.current())
+        rc, verdict = verify(a, session, log)
+        check(verdict == "ok", "pulled: generation %d is a build from nothing (%s)" % (s.current(), verdict))
+    finally:
+        put_back_square(a.tree, a.world, made)
+        time.sleep(2.1)
 
 
 def sync_tree(source, tree):
@@ -427,7 +461,8 @@ def main():
     ap.add_argument("--scratch", required=True)
     ap.add_argument("--python", default="python3")
     ap.add_argument("--only", default="", help="sequence: the editor's sequence alone; pipe: a generator "
-                    "under a service whose stdin is a pipe; reverted: files reverted between sessions")
+                    "under a service whose stdin is a pipe; pulled: a catch-up after content was pulled; reverted: files "
+                    "reverted between sessions; catch-up: both")
     ap.add_argument("--sync-from", default="", help="first make --tree a copy of this content tree (no rsync)")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
@@ -455,8 +490,13 @@ def main():
         time.sleep(2.1)
         subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
 
-    if a.only in ("sequence", "pipe", "reverted"):
-        {"sequence": sequence, "pipe": pipe, "reverted": reverted}[a.only](a, scratch)
+    if a.only in ("sequence", "pipe", "reverted", "pulled"):
+        {"sequence": sequence, "pipe": pipe, "reverted": reverted, "pulled": pulled}[a.only](a, scratch)
+        print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
+        return 1 if failed else 0
+    if a.only == "catch-up":
+        pulled(a, scratch)
+        reverted(a, scratch)
         print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
         return 1 if failed else 0
 
@@ -523,7 +563,9 @@ def main():
 
     # 5. The editor's sequence, verified after every step.
     sequence(a, scratch)
-    # 6. Files reverted between sessions, then written again.
+    # 6. Content pulled while no editor ran; files reverted between sessions,
+    #    then written again.
+    pulled(a, scratch)
     reverted(a, scratch)
     print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
     return 1 if failed else 0
