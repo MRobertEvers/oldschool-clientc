@@ -44,7 +44,8 @@
 /** Bump when any cat_parse_* changes what it records for the same bytes, or
  *  the merge changes what it builds from the same contributions: a saved
  *  index from before is then rebuilt rather than trusted. */
-#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-13a"
+/* b: mtimes are the listing's full resolution on Windows (TRDir), were whole seconds. */
+#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-13b"
 #define CAT_PERSIST_FILE "index.bin"
 /** git's racy margin: whole-second file systems, 2 s on FAT/exFAT. */
 #define CAT_RACY_NS 2000000000LL
@@ -1767,4 +1768,81 @@ ToriRSMapEdCatalog_VerifyNow(
     ToriMem_Free(ToriMem_Editor(), persist->verify_dump);
     persist->verify_dump = NULL;
     return differ;
+}
+
+/* ---- old sessions' saved indexes ------------------------------------------------ */
+
+int
+ToriRSMapEdCatalog_PruneSessions(
+    const char* sessions_dir,
+    const char* own_dir,
+    int days)
+{
+    struct TRDirList list;
+    struct TRDirEntry entry;
+    int64_t const now = cat_wall_ns();
+    int64_t const age = (int64_t)days * 24 * 3600 * 1000000000LL;
+    int removed = 0;
+
+    assert(sessions_dir);
+    assert(own_dir);
+    assert(days > 0);
+    if( !TRDir_Open(&list, sessions_dir) )
+        return 0;
+    while( TRDir_Next(&list, &entry) )
+    {
+        static const char* const stamps[] = { "ports.ini", "session.lock", "session.json", "catalog/index.bin",
+            "catalog/links.bin" };
+        static const char* const saved[] = { "catalog/index.bin", "catalog/links.bin" };
+        char dir[CAT_PATH_MAX * 2];
+        int64_t newest = 0;
+        int64_t bytes = 0;
+        int live = 0;
+        int had = 0;
+
+        if( entry.name[0] == '.' || entry.is_dir == 0 )
+            continue;
+        snprintf(dir, sizeof(dir), "%s/%s", sessions_dir, entry.name);
+        if( strcmp(dir, own_dir) == 0 )
+            continue;
+        /* When the folder was last opened: its files' newest mtime. A
+         * session that is open (session.json) is never touched. */
+        for( size_t i = 0; i < sizeof(stamps) / sizeof(stamps[0]); i++ )
+        {
+            char path[CAT_PATH_MAX * 3];
+            int64_t size;
+            int64_t mtime;
+            int is_dir;
+            snprintf(path, sizeof(path), "%s/%s", dir, stamps[i]);
+            if( !TRDir_Stat(path, &size, &mtime, &is_dir) )
+                continue;
+            if( strcmp(stamps[i], "session.json") == 0 )
+                live = 1;
+            if( mtime > newest )
+                newest = mtime;
+        }
+        if( live || newest == 0 || now - newest < age )
+            continue;
+        for( size_t i = 0; i < sizeof(saved) / sizeof(saved[0]); i++ )
+        {
+            char path[CAT_PATH_MAX * 3];
+            int64_t size;
+            int64_t mtime;
+            int is_dir;
+            snprintf(path, sizeof(path), "%s/%s", dir, saved[i]);
+            if( TRDir_Stat(path, &size, &mtime, &is_dir) && !is_dir && remove(path) == 0 )
+            {
+                bytes += size;
+                had = 1;
+            }
+        }
+        if( had )
+        {
+            removed++;
+            TORIRS_REPORT("torirsmaped: catalog: removed the saved index of %s (%.1f MB; not opened for %lld days)\n",
+                entry.name, (double)bytes / 1048576.0, (long long)((now - newest) / (24LL * 3600 * 1000000000LL)));
+        }
+    }
+    TRDir_Close(&list);
+    return removed;
 }
