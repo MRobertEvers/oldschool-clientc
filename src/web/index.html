@@ -36,6 +36,30 @@
 <link rel="preload" href="torirs.js" as="script">
 <link rel="modulepreload" href="maped_wire.mjs">
 <script>
+/* A file of this build by its versioned name: the session service writes
+ * window.torirsAssetVersion into this page (one tag per file of build-web/)
+ * and serves `name?v=<tag>` as immutable, so a repeat load takes the whole
+ * set from the browser's cache with no round trip, and a new build -- a new
+ * page, new tags -- never mixes with the old one. Without a map (another
+ * server) the plain name, revalidated as before. */
+window.torirsAsset = function (name) {
+  const v = window.torirsAssetVersion && window.torirsAssetVersion[name];
+  return v ? `${name}?v=${v}` : name;
+};
+/* What the boot asks before the module can start -- the boot files, the
+ * ETags of its script folders, the reads an earlier boot of this manifest
+ * made, whether the editor server answers -- in ONE request to the session
+ * service (/boot-start), made here, first (torirs_host.js takes it). */
+(function () {
+  const q = new URLSearchParams(window.location.search);
+  let argv = q.getAll('arg');
+  if (!argv.length && q.get('args')) { argv = q.get('args').split(','); }
+  const at = argv.indexOf('--manifest');
+  if (at < 0 || at + 1 >= argv.length || !window.torirsAssetVersion) { return; }
+  window.torirsBootStart = fetch(`boot-start?manifest=${encodeURIComponent(argv[at + 1])}&root=script/plugins`,
+    { credentials: 'same-origin', cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null);
+})();
 /* The module, downloaded and compiled while the page and the boot files load
  * (torirs_host.js Module.instantiateWasm instantiates it). Streaming: the
  * compile runs as the bytes arrive, off the main thread, and the browser
@@ -48,7 +72,7 @@
   if (new URLSearchParams(window.location.search).get('compat') === '1') { return; }
   const at = (window.performance && performance.mark) ? (n) => performance.mark(n) : () => {};
   at('torirs:wasm_fetch');
-  const fetched = fetch('torirs.wasm', { credentials: 'same-origin' });
+  const fetched = fetch(window.torirsAsset('torirs.wasm'), { credentials: 'same-origin' });
   window.torirsWasm = {
     tag: fetched.then(r => r.headers.get('ETag') || r.headers.get('Last-Modified') || '').catch(() => ''),
     module: WebAssembly.compileStreaming(fetched).then(m => { at('torirs:wasm_compiled'); return m; }),
@@ -1074,7 +1098,7 @@ if (!window.torirsCompatLeaving) Promise.resolve().then(() => {
   window.torirsDeviceChoice = choice;
   const add = (src, onload) => {
     const script = document.createElement('script');
-    script.src = src;
+    script.src = window.torirsAsset(src);
     script.async = false;
     if (onload) { script.onload = onload; }
     document.body.appendChild(script);

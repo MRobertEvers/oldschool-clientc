@@ -53,6 +53,11 @@
    *  per failed attempt up to the ceiling. */
   const RECONNECT_FIRST_MS = 250;
   const RECONNECT_MAX_MS = 5000;
+  /** How long one step of a connection attempt -- the socket opening, the
+   *  handshake's answer -- may take before it is given up and tried again.
+   *  A connect once hung 29 s before the browser reported it (2026-12-13);
+   *  a healthy one takes a round trip. */
+  const CONNECT_STEP_TIMEOUT_MS = 2000;
 
   /** The master index: archive 255 addresses the reference tables, and 255/255
    *  is the index OF those tables. */
@@ -380,7 +385,14 @@
       socket.binaryType = 'arraybuffer';
       this.socket = socket;
 
-      await new Promise((resolve, reject) => {
+      const step = (what, body) => new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          try { socket.close(); } catch (err) { /* already gone */ }
+          reject(new Error(`the JS5 server at ${url} did not ${what} in ${CONNECT_STEP_TIMEOUT_MS} ms`));
+        }, CONNECT_STEP_TIMEOUT_MS);
+        body(value => { clearTimeout(timer); resolve(value); }, err => { clearTimeout(timer); reject(err); });
+      });
+      await step('open', (resolve, reject) => {
         socket.onopen = resolve;
         socket.onerror = () => reject(new Error(`cannot reach the JS5 server at ${url}`));
       });
@@ -391,7 +403,7 @@
        * to the reassembler -- rather than teaching the reassembler about a
        * state it sees exactly once.
        */
-      const status = await new Promise((resolve, reject) => {
+      const status = await step('answer the handshake', (resolve, reject) => {
         socket.onmessage = ev => resolve(new Uint8Array(ev.data)[0]);
         socket.onclose = () => reject(new Error('the JS5 server closed during the handshake'));
         socket.send(this.#handshake());
@@ -558,6 +570,13 @@
     /** The master index: the (CRC, version) of every reference table.
      *  Asked once per session and kept; a live reload's re-prime replaces it
      *  with the master it asked (#reprime). */
+    /** The master index as the page was handed it (the session service's
+     *  /boot-start asks its cache server): checking a stored reference table
+     *  then needs no socket. Taken only before anything asked for it. */
+    seedMaster(bytes) {
+      if (!this.masterPromise && bytes && bytes.length >= 5) { this.masterPromise = Promise.resolve(bytes); }
+    }
+
     masterIndex() {
       if (!this.masterPromise) {
         this.masterPromise = this.group(MASTER_ARCHIVE, MASTER_ARCHIVE).catch(err => {

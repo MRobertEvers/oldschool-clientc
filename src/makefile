@@ -264,12 +264,40 @@ ifneq ($(ANDROID_ABI),armeabi-v7a)
 $(error HELPER_PROFILE is the ARMv7 run-time helpers: ANDROID_ABI=armeabi-v7a)
 endif
 endif
+# A web build never shares an object folder with a native one. The two make
+# objects of the same names (rscache_unity.o, miniz.o, ...) in different
+# formats, and one folder for both linked wasm objects into the native
+# servers `make web` builds first, or native ones into the module (four
+# packages hit it, 2026-12-13). So PLATFORM=web takes `<base>_web` whatever
+# PLATFORM_OBJ_BASE says, unless the base already names the web (build_web,
+# build_webjs); the stamp below refuses any other mix.
+ifeq ($(PLATFORM),web)
+ifeq ($(findstring web,$(PLATFORM_OBJ_BASE)),)
+override PLATFORM_OBJ_BASE := $(PLATFORM_OBJ_BASE)_web
+endif
+endif
 ifeq ($(OPT),1)
 OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = -O3
 else
 OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
+endif
+
+# Which platform an object folder's objects were built for: written when the
+# folder is made (or, for a folder made before the stamp existed, by the
+# first build that uses it), and a build for another platform is refused in
+# one sentence instead of a linker error about a file format.
+OBJ_DIR_STAMP = $(OBJ_DIR)/.built_for
+ifneq ($(wildcard $(OBJ_DIR_STAMP)),)
+OBJ_DIR_BUILT_FOR := $(strip $(file <$(OBJ_DIR_STAMP)))
+ifneq ($(OBJ_DIR_BUILT_FOR),$(PLATFORM))
+ifeq ($(filter clean%,$(MAKECMDGOALS)),)
+$(error src/$(OBJ_DIR)/ holds objects built for PLATFORM=$(OBJ_DIR_BUILT_FOR) and this build is PLATFORM=$(PLATFORM): give it another PLATFORM_OBJ_BASE, or delete the folder)
+endif
+endif
+else ifneq ($(wildcard $(OBJ_DIR)/.),)
+$(shell echo $(PLATFORM) > $(OBJ_DIR_STAMP))
 endif
 
 # What OPT=1 adds beyond -O3. These were not in this makefile: the XP profiling
@@ -1949,6 +1977,7 @@ release:
 
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
+	echo $(PLATFORM) > $(OBJ_DIR_STAMP)
 
 # Debug and release share ./torirs; .last_flavor records which flavor linked
 # it so switching flavors forces a relink even when all objects are current.
@@ -2126,14 +2155,16 @@ endif
 # processes every request is signed (service/service_auth.h). js5_server is
 # the JS5 half alone, which its tests drive. Always native, even from a web
 # build.
+# PLATFORM=native: the servers are this machine's programs even when the
+# make that wants them is a web build's (`make PLATFORM=web web`).
 .PHONY: servers
 servers:
-	$(MAKE) io-server
-	$(MAKE) website-server
-	$(MAKE) js5-server
-	$(MAKE) account-server
-	$(MAKE) hiscores-server
-	$(MAKE) torirsd
+	$(MAKE) PLATFORM=native io-server
+	$(MAKE) PLATFORM=native website-server
+	$(MAKE) PLATFORM=native js5-server
+	$(MAKE) PLATFORM=native account-server
+	$(MAKE) PLATFORM=native hiscores-server
+	$(MAKE) PLATFORM=native torirsd
 	@echo "servers: src/build/io_server, src/build/website_server, src/$(OBJ_DIR)/js5_server, src/$(OBJ_DIR)/account_server, src/$(OBJ_DIR)/hiscores_server and src/$(OBJ_DIR)/torirsd"
 
 # What every server links to reach and answer the others: the HTTP server, the
