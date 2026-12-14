@@ -332,6 +332,25 @@ cp_rev_open(
             line[n] = '\0';
             if( n == 0 || line[0] == ';' || (line[0] == '/' && line[1] == '/') )
                 continue;
+            {
+                char* eq = strstr(line, " = ");
+
+                if( !eq )
+                {
+                    fclose(f);
+                    return rv_fail(err, ctx->client_keys_path, ctx->client_key_count + 1,
+                                   "`%s` names no cache value: each entry is `<type> <key> "
+                                   "<record> = <the cache's value>`",
+                                   line);
+                }
+                *eq = '\0';
+                ctx->client_key_values =
+                    realloc(ctx->client_key_values,
+                            (size_t)(ctx->client_key_count + 1) * sizeof(*ctx->client_key_values));
+                assert(ctx->client_key_values);
+                ctx->client_key_values[ctx->client_key_count] = strdup(eq + 3);
+                assert(ctx->client_key_values[ctx->client_key_count]);
+            }
             ctx->client_keys = realloc(ctx->client_keys, (size_t)(ctx->client_key_count + 1) *
                                                             sizeof(*ctx->client_keys));
             assert(ctx->client_keys);

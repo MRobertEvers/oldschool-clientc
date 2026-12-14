@@ -4,9 +4,11 @@
 Two tiny caches are packed here from text (no Jagex cache is read), and the
 dump is held to its form and its three proofs:
 
-  1. a full dump states exactly the keys the cache states, in the agreed form
-     (blocks only, no `key=default`, LF, id order), and a second run writes the
-     same bytes;
+  1. a full dump states every key of the type, in the agreed form (blocks
+     only, the cache's values, `key=default` where it states nothing, LF, id
+     order: the export's block without its header), the server fields from the
+     revision's table (`pack/<rev>/<type>.serverfields`) when it has one, and a
+     second run writes the same bytes;
   2. a cache whose records are all unchanged, unpacked against the previous
      one, writes nothing: no new records, no `.merge`, no `.removed` (a cache
      against ITSELF is refused outright: nothing could be learned from it);
@@ -67,6 +69,30 @@ def block(keys, name, stated):
         else:
             out.append(key + "=default")
     return "\n".join(out) + "\n\n"
+
+
+def dump_block(keys, name, stated, table=()):
+    """The dump's form of a record (docs/UNPACK.md): the export's block, a
+    table's params in place of `param=default` and its other fields at the end,
+    in the unpack's reading order (cp_unpack.c reorder: name/desc, then
+    model/shape/head, then recol/retex, then the rest as they came)."""
+    lines = block(keys, name, stated).rstrip("\n").split("\n")[1:]
+    params = [l for l in table if l.startswith("param=")]
+    if params and "param=default" in lines:
+        at = lines.index("param=default")
+        lines[at:at + 1] = params
+    lines += [l for l in table if not l.startswith("param=")]
+
+    def rank(l):
+        if l.startswith(("name=", "desc=")):
+            return 0
+        if l.startswith(("model", "shape", "head")):
+            return 1
+        if l.startswith(("recol", "retex")):
+            return 2
+        return 3
+    lines = sorted(lines, key=rank)
+    return "[%s]\n" % name + "\n".join(lines) + "\n\n"
 
 
 def write(path, text):
@@ -162,20 +188,34 @@ def main():
         # ---- 1. the full dump: its form, and twice = identical
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump of osrs242")
         dump = os.path.join(root, "server", "scripts", "osrs242", "_unpack", "all.npc")
-        want = ("[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n"
-                "[pu_b]\nname=Beta\nmodel1=101\nvislevel=12\n\n")
+        keys = keys_of(cp, "osrs242")
+        A = {"name": "Alpha", "model1": "100", "size": "1", "op1": "Talk-to"}
+        B = {"name": "Beta", "model1": "101", "vislevel": "12"}
+        want = dump_block(keys, "pu_a", A) + dump_block(keys, "pu_b", B)
         got = read(dump) if os.path.exists(dump) else ""
         check(got == want, "the dump states exactly the cache's keys, blocks only, LF, id order")
         if got != want:
             print("got:\n" + got)
-        check("default" not in got and "\r" not in got and not got.startswith("//"),
-              "no key=default line, no CR, no header")
+        check("\r" not in got and not got.startswith("//"), "no CR, no header")
         check(unpack_files(root, "osrs242") == ["all.npc"], "a full dump writes all.npc alone")
         check(read(os.path.join(root, "configs", "osrs242", "all.npc.compack")) == table_242,
               "a table that names every id is not rewritten")
         first = snapshot(root)
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump again")
         check(snapshot(root) == first, "unpacking twice writes identical files")
+
+        # ---- 1b. the revision's server-field table: every block states its lines
+        t_root = os.path.join(work, "table")
+        shutil.copytree(pristine, t_root)
+        write(os.path.join(t_root, "pack", "osrs242", "npc.serverfields"),
+              "// the table\nhitpoints=10\nparam=attackrate,4\n")
+        run(cp, ["unpack", "osrs242", prev_cache, "--src", t_root], "full dump with a table")
+        t_got = read(os.path.join(t_root, "server", "scripts", "osrs242", "_unpack", "all.npc"))
+        table = ("param=attackrate,4", "hitpoints=10")
+        t_want = dump_block(keys, "pu_a", A, table) + dump_block(keys, "pu_b", B, table)
+        check(t_got == t_want, "a table's params join the param map, its other fields end the block")
+        if t_got != t_want:
+            print("got:\n" + t_got)
 
         # ---- 2. unchanged records: nothing new, no merge file; itself: refused
         same_cache = os.path.join(work, "cache_same")
@@ -204,13 +244,12 @@ def main():
         check(unpack_files(cmp_root, "osrs243") == ["all.npc", "all.npc.merge"],
               "the new revision's _unpack holds all.npc and all.npc.merge only")
         new_text = read(os.path.join(d, "all.npc")) if os.path.exists(os.path.join(d, "all.npc")) else ""
-        check(new_text == "[npc_2]\nname=Gamma\nmodel1=102\nop2=Attack\n\n",
+        check(new_text == dump_block(keys, "npc_2", {"name": "Gamma", "model1": "102", "op2": "Attack"}),
               "all.npc is exactly the added record, under its placeholder name")
         merge_path = os.path.join(d, "all.npc.merge")
         merge = read(merge_path) if os.path.exists(merge_path) else ""
-        check(merge == ("// --------\n"
-                        "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Trade\n\n"
-                        "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n"),
+        check(merge == ("// --------\n" + dump_block(keys, "pu_a", dict(A, op1="Trade")) +
+                        dump_block(keys, "pu_a", A)),
               ".merge is exactly the changed record: new block, then old block")
         table_243 = os.path.join(cmp_root, "configs", "osrs243", "all.npc.compack")
         lines = [l for l in read(table_243).splitlines() if l and not l.startswith("//")] \
@@ -267,7 +306,7 @@ def main():
             "full dump with --organized")
         org_dump = os.path.join(org_root, "server", "scripts", "osrs242", "_unpack", "all.npc")
         check(os.path.exists(org_dump) and
-              read(org_dump) == "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n",
+              read(org_dump) == dump_block(keys, "pu_a", A),
               "--organized: a record a listed file states is left out")
         write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
               "[pu_a]\nname=Alpha\n\n")

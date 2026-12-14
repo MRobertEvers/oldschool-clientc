@@ -185,6 +185,26 @@ unpack_record(
     return 1;
 }
 
+/* The order file's header: which records have a row (cp_order.h). */
+static void
+order_header(
+    FILE* out,
+    enum CP_TypeId type_id)
+{
+    const char* name = cp_type(type_id)->name;
+
+    if( cp_order_full_rows(type_id) )
+        fprintf(out,
+                "// The stored opcode order of every %s record, by id: the opcodes the cache\n"
+                "// stated, in the order it stored them. Grammar: cp_order.h.\n\n",
+                name);
+    else
+        fprintf(out,
+                "// The stored opcode order of each %s record whose cache bytes are not what\n"
+                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
+                name, name);
+}
+
 /*
  * What pack writes for record `id`: its text, as pack reads it, encoded.
  * Returns the size, or 0.
@@ -362,10 +382,7 @@ unpack_type(
             fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
             exit(1);
         }
-        fprintf(order_out,
-                "// The stored opcode order of each %s record whose cache bytes are not what\n"
-                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
-                type->name, type->name);
+        order_header(order_out, type_id);
         order_buffer = malloc(64 * 1024);
         assert(order_buffer);
     }
@@ -665,27 +682,149 @@ cp_unpack_run(
 /** Drop every line that says the record does not state the key (`key=default`):
  *  the dump holds what the cache states and nothing else. `key=empty` (a list
  *  stated with no entries) is a statement and stays. */
-static void
-strip_unstated(struct CP_Lines* lines)
+/*
+ * A revision's server-field table: `pack/<rev>/<type>.serverfields`, one
+ * `key=value` line per server field of the type (`param=<name>,<value>` for a
+ * field the register spells as a param), the value every record of the dump
+ * states. It is the one-shot generator's common values (the retired
+ * server_fields.generated.<type>): a record whose server fields are all the
+ * table's is fully described by the dump; one that differs lives in a home.
+ * No file: the server fields are `key=default`, as the export wrote them.
+ */
+struct ServerTable
 {
-    int w = 0;
+    int loaded;
+    int present;
+    struct CP_Lines lines;
+};
+
+static struct ServerTable g_server_tables[CP_TYPE_COUNT];
+
+static const struct CP_Lines*
+server_table(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id)
+{
+    struct ServerTable* table = &g_server_tables[type_id];
+    char path[1400];
+    char line[4096];
+    FILE* in;
+
+    if( table->loaded )
+        return table->present ? &table->lines : NULL;
+    table->loaded = 1;
+    cp_lines_init(&table->lines);
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.serverfields", ctx->srcdir, ctx->rev_name,
+             cp_type(type_id)->name);
+    in = fopen(path, "rb");
+    if( !in )
+        return NULL;
+    table->present = 1;
+    while( fgets(line, sizeof(line), in) )
+    {
+        size_t n = strcspn(line, "\r\n");
+
+        line[n] = '\0';
+        if( n == 0 || line[0] == ';' || line[0] == '#' || (line[0] == '/' && line[1] == '/') )
+            continue;
+        if( !strchr(line, '=') )
+        {
+            fprintf(stderr, "cachepack: %s: `%s` is not `key=value`\n", path, line);
+            exit(1);
+        }
+        cp_lines_addf(&table->lines, "%s", line);
+    }
+    fclose(in);
+    return &table->lines;
+}
+
+static int
+line_is_param(const char* line)
+{
+    return strncmp(line, "param=", 6) == 0;
+}
+
+/* Is param `name` (the part of `param=<name>,...` before the comma) stated
+ * in `lines`? */
+static int
+lines_state_param(
+    const struct CP_Lines* lines,
+    const char* table_line)
+{
+    const char* name = table_line + 6;
+    size_t length = strcspn(name, ",");
 
     for( int i = 0; i < lines->count; i++ )
     {
-        const char* eq = strchr(lines->lines[i], '=');
+        const char* value = lines->lines[i] + 6;
 
-        if( eq && cp_value_is_default(eq + 1) )
-        {
-            free(lines->lines[i]);
-            continue;
-        }
-        lines->lines[w++] = lines->lines[i];
+        if( line_is_param(lines->lines[i]) && strncmp(value, name, length) == 0 &&
+            value[length] == ',' )
+            return 1;
     }
-    lines->count = w;
+    return 0;
 }
 
-/** A record's dump block lines: what the decoder says, unstated keys dropped,
- *  in the unpack's reading order (reorder). */
+/*
+ * The server fields of a dump block: the table's lines (server_table), or
+ * `key=default` for each when the revision has no table. A table param joins
+ * the record's param map where its params are (it replaces a `param=default`
+ * marker), and never overrides a param the cache stores.
+ */
+static void
+add_server_fields(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    struct CP_Lines* lines)
+{
+    const struct CP_Lines* table = server_table(ctx, type_id);
+    struct CP_Lines out;
+    int params_at = -1;
+    int params_written = 0;
+
+    if( !table )
+    {
+        cp_keys_add_server_defaults(ctx, cp_type(type_id), cp_ctx_fields(ctx, type_id), lines);
+        return;
+    }
+    cp_lines_init(&out);
+    for( int i = 0; i < lines->count; i++ )
+    {
+        if( line_is_param(lines->lines[i]) )
+            params_at = i;
+    }
+    for( int i = 0; i < lines->count; i++ )
+    {
+        int marker = line_is_param(lines->lines[i]) && cp_value_is_default(lines->lines[i] + 6);
+
+        if( !marker )
+            cp_lines_addf(&out, "%s", lines->lines[i]);
+        if( i != params_at )
+            continue;
+        for( int t = 0; t < table->count; t++ )
+        {
+            if( !line_is_param(table->lines[t]) || lines_state_param(lines, table->lines[t]) )
+                continue;
+            cp_lines_addf(&out, "%s", table->lines[t]);
+            params_written++;
+        }
+        if( marker && !params_written )
+            cp_lines_addf(&out, "%s", lines->lines[i]);
+    }
+    for( int t = 0; t < table->count; t++ )
+    {
+        if( !line_is_param(table->lines[t]) )
+            cp_lines_addf(&out, "%s", table->lines[t]);
+    }
+    cp_lines_clear(lines);
+    for( int i = 0; i < out.count; i++ )
+        cp_lines_addf(lines, "%s", out.lines[i]);
+    cp_lines_free(&out);
+}
+
+/** A record's dump block lines: every key of the type, as the export wrote
+ *  them (`key=default` where the cache states nothing), the server fields
+ *  from the revision's table, in the unpack's reading order (reorder). */
 static int
 dump_lines(
     struct CP_Ctx* ctx,
@@ -695,10 +834,23 @@ dump_lines(
     int size,
     struct CP_Lines* lines)
 {
+    const struct CP_Type* type = cp_type(type_id);
+    char where[32];
+
     cp_lines_clear(lines);
-    if( !cp_type(type_id)->unpack(ctx, id, record, size, lines) )
+    if( !type->unpack(ctx, id, record, size, lines) )
         return 0;
-    strip_unstated(lines);
+    add_server_fields(ctx, type_id, lines);
+    /* Every key stated, client and server: a block with an absent field is
+     * not written (the table must state every server field of the type). */
+    snprintf(where, sizeof(where), "id %d", id);
+    if( !cp_keys_check_lines_full(ctx, type, cp_ctx_fields(ctx, type_id), where, lines) )
+    {
+        fprintf(stderr, "cachepack: %s %d: the dump block does not state every field (is "
+                        "pack/%s/%s.serverfields missing one?)\n",
+                type->name, id, ctx->rev_name, type->name);
+        return 0;
+    }
     reorder(lines);
     return 1;
 }
@@ -1201,10 +1353,7 @@ dump_type(
             *strrchr(dir, '/') = '\0';
             ensure_dir_p(dir);
         }
-        fprintf(dump_file_out(&order),
-                "// The stored opcode order of each %s record whose cache bytes are not what\n"
-                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
-                type->name, type->name);
+        order_header(dump_file_out(&order), type_id);
         order_buffer = malloc(64 * 1024);
         assert(order_buffer);
     }
