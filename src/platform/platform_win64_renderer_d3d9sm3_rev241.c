@@ -42,7 +42,7 @@ enum
 _Static_assert(
     D3D9_VS_TEXTURE_SCROLL_REGISTER == 5u, "rev241.hlsl reads the scroll from c5");
 /* The core re-sends these translated by a zone's origin (d3d9_draw_range):
- * the zoned world's vertices are zone-local (core/trspk_zone.h). */
+ * the static world's vertices are zone-local (core/trspk_zone.h). */
 _Static_assert(D3D9_VS_VIEW_PROJ_REGISTER == D3D9SM3_C_VIEW_PROJ, "the core's view-projection register");
 _Static_assert(D3D9_VS_PROJECTOR_REGISTER == D3D9SM3_C_PROJECTOR, "the core's projector register");
 
