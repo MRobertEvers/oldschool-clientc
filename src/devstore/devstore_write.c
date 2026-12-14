@@ -55,6 +55,31 @@ dw_strdup(const char* s)
     return out;
 }
 
+/* `path` absolute: a generation names its base from its own folder, so a
+ * base given relative to the working folder is made absolute first. */
+static char*
+dw_absolute(const char* path)
+{
+    char cwd[2048];
+    size_t n;
+    char* out;
+
+    if( !path[0] || path[0] == '/' || path[0] == '\\' || (path[1] == ':') )
+        return dw_strdup(path);
+#ifdef _WIN32
+    if( !_getcwd(cwd, sizeof(cwd)) )
+        return dw_strdup(path);
+#else
+    if( !getcwd(cwd, sizeof(cwd)) )
+        return dw_strdup(path);
+#endif
+    n = strlen(cwd) + 1 + strlen(path) + 1;
+    out = malloc(n);
+    assert(out);
+    snprintf(out, n, "%s/%s", cwd, path);
+    return out;
+}
+
 static int
 dw_mkdir(const char* path)
 {
@@ -829,7 +854,7 @@ DevStore_WriterBegin(
         }
         else
         {
-            h->ov.base_path = dw_strdup(base_dir);
+            h->ov.base_path = dw_absolute(base_dir);
             if( base_dir[0] )
             {
                 dw_order_from_layout(base_dir, h->ov.order, &h->ov.order_count);

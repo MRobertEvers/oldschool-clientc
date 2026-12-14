@@ -450,7 +450,9 @@ main(
         struct RSCache_Dat2Overlay* ov = RSCache_Dat2OverlayLoad(path, why, sizeof(why));
 
         CHECK(ov && ov->entry_count == 1, "the second session's generation holds its one change, not the base");
-        CHECK(ov && strcmp(ov->base_dir, base) == 0, "it reads the shared base in place");
+        CHECK(ov && strlen(ov->base_dir) >= strlen(base) &&
+                  strcmp(ov->base_dir + strlen(ov->base_dir) - strlen(base), base) == 0,
+              "it reads the shared base in place");
         RSCache_Dat2OverlayFree(ov);
     }
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(path);
