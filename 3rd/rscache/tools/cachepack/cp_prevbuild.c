@@ -891,6 +891,17 @@ describe(
     g_busy--;
 }
 
+void
+cp_read_describe_file(
+    const char* path,
+    struct CP_Read* out)
+{
+    assert(path);
+    assert(out);
+    memset(out, 0, sizeof(*out));
+    describe(out, CP_READ_FILE, path, 1);
+}
+
 static uint32_t
 read_key(
     int kind,
@@ -2313,6 +2324,58 @@ cp_prevbuild_unit_carry(
 }
 
 int
+cp_prevbuild_reads_unchanged(
+    const char* units_path,
+    char* why,
+    size_t why_size)
+{
+    struct CP_Units units;
+    int same = 1;
+
+    assert(units_path);
+    assert(why);
+    why[0] = '\0';
+    memset(&units, 0, sizeof(units));
+    if( !cp_units_read(&units, units_path) )
+    {
+        snprintf(why, why_size, "%s does not read", units_path);
+        return 0;
+    }
+#ifndef _WIN32
+    stat_snapshot_take(&units);
+#else
+    listing_prefetch_reads(&units);
+    g_listing_dirs = 1;
+#endif
+    for( int i = 0; same && i < units.count; i++ )
+    {
+        const struct CP_ReadSet* reads = &units.units[i].reads;
+
+        for( int r = 0; same && r < reads->count; r++ )
+        {
+            const struct CP_Read* read = &reads->reads[r];
+
+            /* A pseudo-read is an answer of the build's memory, made from
+             * what the files above say: it moves only when one of them does. */
+            if( read->path[0] == '@' )
+                continue;
+            if( !cp_read_same(read) )
+            {
+                snprintf(why, why_size, "%s moved", read->path);
+                same = 0;
+            }
+        }
+    }
+#ifndef _WIN32
+    stat_snapshot_drop();
+#else
+    g_listing_dirs = 0;
+#endif
+    cp_units_free(&units);
+    return same;
+}
+
+int
 cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 {
     assert(pb);
@@ -2332,9 +2395,12 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
         if( u->kind != CP_UNIT_SESSION && u->table >= 0 &&
             !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
         {
-#ifndef _WIN32
-            stat_snapshot_drop();
-#else
+            /* The build asks each group's reads again, one at a time: from
+             * the answers just taken side by side (a loc edit's following
+             * build spent 2 s of 8 asking them again; package p7). They are
+             * the file system as the build began, as a fresh stat would be
+             * a moment later; cp_prevbuild_end drops them. */
+#ifdef _WIN32
             g_listing_dirs = 0;
 #endif
             return 0;
@@ -2522,6 +2588,10 @@ cp_prevbuild_end(
     assert(pb);
     if( pb->tracking && path )
         ok = cp_units_write(&pb->current, path);
+#ifndef _WIN32
+    /* Its answers name the previous units' paths. */
+    stat_snapshot_drop();
+#endif
     cp_units_free(&pb->previous);
     cp_units_free(&pb->current);
     cp_read_set_free(&pb->session);

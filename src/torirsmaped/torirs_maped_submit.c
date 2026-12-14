@@ -613,6 +613,16 @@ jobs_submit_run_ended(
         jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_CANCELLED, TORIRSMAPED_SUBMIT_OUTCOME_NONE);
         return;
     }
+    if( status == EDITOR_HOST_OK && step == TORIRSMAPED_RUN_STEP_DONE && jobs->build_no_change )
+    {
+        jobs->build_no_change = 0;
+        snprintf(job->message, sizeof(job->message),
+            "Submit #%u (%s) changed nothing in %s: nothing any step reads moved since generation %u; "
+            "nothing was built or reloaded",
+            (unsigned)job->id, ToriRSMapEd_SubmitScopeName(job->scope), took, (unsigned)jobs->pair_built);
+        jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_DONE, TORIRSMAPED_SUBMIT_NO_CHANGE);
+        return;
+    }
     if( status == EDITOR_HOST_OK && step == TORIRSMAPED_RUN_STEP_DONE )
     {
         jobs_submit_counts_text(counts, what, sizeof(what));

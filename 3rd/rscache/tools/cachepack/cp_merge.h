@@ -219,6 +219,24 @@ cp_merge_add(
     int rank,
     const char* origin);
 
+/** What a merge learns from one rank-0 block (the keys it states, and states
+ *  more than once), into `set` (cp_records.c indexes the export with it). */
+void
+cp_merge_learn(
+    struct CP_MergeSet* set,
+    const struct CP_Config* block);
+
+/** `set` as if it had merged an export stating these keys, these of them more
+ *  than once in a block: a merge of some of its blocks then treats each key
+ *  as the merge of all of them would (cp_records.h). */
+void
+cp_merge_seed(
+    struct CP_MergeSet* set,
+    char* const* seen0,
+    int seen0_count,
+    char* const* multi,
+    int multi_count);
+
 /** The merged record named `debugname`, or NULL. */
 const struct CP_MergedRecord*
 cp_merge_find(

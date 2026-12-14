@@ -1465,6 +1465,44 @@ TorirsPackInputsStat_Hint(
     return 0;
 }
 
+int
+TorirsPackInputsStat_Holds(
+    const struct TorirsPackInputsStat* hints,
+    const char* content_dir,
+    int index)
+{
+    const struct TorirsPackInputsStatEntry* entry;
+    char path[4096];
+    struct stat info;
+
+    assert(hints);
+    assert(content_dir);
+    assert(index >= 0);
+    assert(index < hints->count);
+    entry = &hints->entries[index];
+    if( entry->mtime < 0 || entry->mtime + TORIRS_PACK_INPUTS_RACY_NS >= hints->built )
+        return 0;
+    /* The compiled scripts are named whole (they are outside the tree). */
+    if( entry->path[0] == '/' || (entry->path[0] && entry->path[1] == ':') )
+        snprintf(path, sizeof(path), "%s", entry->path);
+    else
+        snprintf(path, sizeof(path), "%s/%s", content_dir, entry->path);
+    if( stat(path, &info) != 0 )
+        return 0;
+    return (long long)info.st_size == entry->size && TorirsPackInputs_FileMtime(path, &info) == entry->mtime;
+}
+
+const char*
+TorirsPackInputsStat_Path(
+    const struct TorirsPackInputsStat* hints,
+    int index)
+{
+    assert(hints);
+    assert(index >= 0);
+    assert(index < hints->count);
+    return hints->entries[index].path;
+}
+
 void
 TorirsPackInputsStat_Free(struct TorirsPackInputsStat* stat)
 {

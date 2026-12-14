@@ -246,6 +246,10 @@ struct ToriRSMapEdJobs
     uint32_t pair_running;
     /** The generation the build in flight writes (0 none). */
     uint32_t pair_building;
+    /** The build in flight said nothing any step reads moved since the
+     *  generation it follows (`torirspack submit`'s "no change"): it
+     *  published nothing, and nothing is reloaded. */
+    int build_no_change;
     /** The generation a launch booted, until its HELLO makes it running. */
     uint32_t pair_launching;
     /** The generation the reload in flight names. */
@@ -2524,6 +2528,8 @@ jobs_build_sink_line(
     }
     if( !jobs->build_first_error[0] && build_line_is_diagnostic(line) )
         snprintf(jobs->build_first_error, sizeof(jobs->build_first_error), "%s", line);
+    if( strncmp(line, "maped-world-pair: no change", 27) == 0 )
+        jobs->build_no_change = 1;
 
     memset(&payload, 0, sizeof(payload));
     ToriRSMapEd_PutU32(&payload, maped->jobs->build_what);
@@ -3047,6 +3053,7 @@ jobs_build_start(
         return status;
 
     jobs->building = 1;
+    jobs->build_no_change = 0;
     jobs->build_what = what;
     jobs->build_for_run = for_run;
     /* The unbuilt squares this build has (every one is pending); a save
@@ -3171,6 +3178,32 @@ jobs_build_finished(
     uint32_t const generation = jobs->pair_building;
 
     jobs->building = 0;
+    /* Nothing moved since the generation the build followed: no generation
+     * was published (its number is not used again), the world keeps the one
+     * it runs, and nothing is reloaded. */
+    if( status == EDITOR_HOST_OK && jobs->build_no_change && generation > 0 )
+    {
+        char line[160];
+#if TORIRSMAPED_JOBS_NATIVE
+        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+        jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
+        (void)jobs_remove_tree(path);
+#endif
+        jobs->pair_building = 0;
+        jobs_pair_sweep(jobs);
+        jobs_run_scratch_remove(maped);
+        jobs_build_send_done(maped, what, status, 1);
+        snprintf(line, sizeof(line), "world pair: no change since generation %u; nothing built or reloaded",
+            (unsigned)jobs->pair_built);
+        live_line(maped, line, (uint32_t)strlen(line));
+        if( for_run )
+        {
+            static const uint32_t none[4] = { 0, 0, 0, 0 };
+            jobs_run_finish(maped, EDITOR_HOST_OK, TORIRSMAPED_RUN_STEP_DONE, line, none, NULL, 0);
+        }
+        return;
+    }
+    jobs->build_no_change = 0;
     /* A world's generation: built, or its folder gone (the lane keeps the
      * one it had). */
     jobs_pair_end(jobs, status == EDITOR_HOST_OK);

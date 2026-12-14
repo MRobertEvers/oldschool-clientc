@@ -1,6 +1,7 @@
 #include "cp_merge.h"
 
 #include "cachepack.h"
+#include "cp_records.h"
 #include "rscache_register.h"
 
 #include <assert.h>
@@ -146,6 +147,31 @@ learn_arity(struct CP_MergeSet* set, const struct CP_Config* block)
             }
         }
     }
+}
+
+void
+cp_merge_learn(
+    struct CP_MergeSet* set,
+    const struct CP_Config* block)
+{
+    assert(set);
+    assert(block);
+    learn_arity(set, block);
+}
+
+void
+cp_merge_seed(
+    struct CP_MergeSet* set,
+    char* const* seen0,
+    int seen0_count,
+    char* const* multi,
+    int multi_count)
+{
+    assert(set);
+    for( int i = 0; i < seen0_count; i++ )
+        remember_seen0(set, seen0[i]);
+    for( int i = 0; i < multi_count; i++ )
+        remember_multi(set, multi[i]);
 }
 
 /** `param=<name>,<value>` addresses one entry of a map; the name selects it. */
@@ -701,7 +727,10 @@ cp_merge_add(
             {
                 /* Rank 0 has no opinion on this key, so the authored layer is
                  * the only authority on its arity and this repeat is a list.
-                 * Remember it, so the rest of the record behaves the same way. */
+                 * Remember it, so the rest of the record behaves the same way.
+                 * Every record merged after it does too: a type whose merge
+                 * learns one is never packed record by record (cp_records.h). */
+                cp_records_note_rank_multi();
                 remember_multi(set, key);
                 if( !push_line(rec, key, value, rank, origin) )
                     return 0;

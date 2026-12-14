@@ -134,6 +134,13 @@ cp_track_works(void);
 int
 cp_read_same(const struct CP_Read* read);
 
+/** What the file system says of file `path` now, as a read would note it
+ *  (`out->path` is left NULL: the caller names it). */
+void
+cp_read_describe_file(
+    const char* path,
+    struct CP_Read* out);
+
 /** Every read of `set` the same (an empty set is). */
 int
 cp_read_set_same(const struct CP_ReadSet* set);
@@ -369,6 +376,15 @@ cp_prevbuild_group_built(
     const struct CP_ReadSet* reads,
     const int* file_ids,
     int file_count);
+
+/** Outside a build (torirspack submit's "no change"): 1 when every file and
+ *  folder read the build whose units are at `units_path` (`<state>.reads`)
+ *  noted is the same now, under the racy rule; else 0 and `why`. */
+int
+cp_prevbuild_reads_unchanged(
+    const char* units_path,
+    char* why,
+    size_t why_size);
 
 /** After cp_prevbuild_session_end: 1 when every read the previous build
  *  recorded (the session, each index's, each group's) is the same, so its

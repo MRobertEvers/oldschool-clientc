@@ -93,6 +93,7 @@
 #include "cp_exact.h"
 #include "cp_incremental.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 #include "cp_revconfig.h"
 #include "dat2disk.h"
 #include "rscache_alloc.h"
@@ -1614,6 +1615,17 @@ torirspack_command(
             snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
         cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
         tracking = prevbuild.tracking;
+        /* Each config type's files and records as this build read them
+         * (`<state>.records`), so the next packs only the records that moved
+         * (cachepack/cp_records.h). */
+        if( tracking )
+        {
+            char previous_records[1200];
+
+            snprintf(previous_records, sizeof(previous_records), "%s.records",
+                     previous_state ? previous_state : "");
+            cp_records_start(previous_state && !verify_content ? previous_records : NULL);
+        }
         if( !tracking )
             printf("torirspack: this build cannot see what it reads (no --wrap at link): "
                    "nothing is taken from a previous build\n");
@@ -1694,6 +1706,7 @@ torirspack_command(
         {
             printf("torirspack: the content tree is inside an output folder: nothing is taken "
                    "from a previous build\n");
+            cp_records_end(NULL);
             cp_prevbuild_end(&prevbuild, NULL);
             tracking = 0;
             session.prevbuild = NULL;
@@ -1939,6 +1952,16 @@ torirspack_command(
         {
             printf("torirspack: %ld asset group(s) taken from the previous build, %ld built\n",
                    prevbuild.reused, prevbuild.built);
+            {
+                char records[1300];
+
+                snprintf(records, sizeof(records), "%s.records", state_path);
+                if( !cp_records_end(ok ? records : NULL) )
+                {
+                    fprintf(stderr, "torirspack: cannot write %s\n", records);
+                    ok = 0;
+                }
+            }
             if( !cp_prevbuild_end(&prevbuild, ok ? units_path : NULL) )
             {
                 fprintf(stderr, "torirspack: cannot write %s\n", units_path);
@@ -1968,7 +1991,10 @@ torirspack_command(
         }
     }
     if( tracking )
+    {
+        cp_records_end(NULL);
         cp_prevbuild_end(&prevbuild, NULL);
+    }
     else
         printf("torirspack: %s checks\n", path);
     session_free(&session);

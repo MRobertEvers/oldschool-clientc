@@ -7,6 +7,7 @@
 #include "cp_membership.h"
 #include "cp_merge.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 #include "cp_register.h"
 #include "cp_walk.h"
 #include "tool_posix_compat.h"
@@ -391,7 +392,10 @@ client_keys_check(
                                 sizeof(*ctx->client_keys), ck_compare);
             }
             if( found )
+            {
                 ctx->client_key_hits[found - ctx->client_keys] = 1;
+                cp_records_note_hit(block->debugname, *found);
+            }
             if( verdict == CP_CLIENT_KEY_REDUNDANT )
             {
                 fprintf(stderr,
@@ -1783,7 +1787,10 @@ defaults_note(
         missing++;
     }
     if( missing )
+    {
         tally->records++;
+        cp_records_note_default();
+    }
     if( stated == 0 )
         tally->silent++;
 }
@@ -2058,6 +2065,7 @@ pack_server_type(
         int stated;
         int id = 0;
 
+        cp_records_current(type_id, rec->debugname);
         RSCache_BandRecordFree(&record);
         stated = server_band_build(ctx, &fields, rec, tally, &record);
         /* Before the skip: a record that states no band field at all relies on a
@@ -2179,6 +2187,7 @@ pack_server_type(
         stats->server_bytes += (int)framed;
         stats->server_fields += stated;
     }
+    cp_records_current(type_id, NULL);
     /* No `[default]` block is still written, as an empty band, so the server
      * can tell "the tree states no defaults" from "this pack has none". */
     if( !defaults_written )
@@ -2886,6 +2895,7 @@ pack_server_records_in(
         int id = 0;
         uint32_t size;
 
+        cp_records_current(type_id, rec->debugname);
         if( record_is_defaults_block(rec) )
             continue;
         if( !resolve_id(ctx, type_id, rec->debugname, &id) )
@@ -2932,6 +2942,7 @@ pack_server_records_in(
         bodies[count].size = size;
         count++;
     }
+    cp_records_current(type_id, NULL);
     free(buffer);
 
     if( g_server_sink )
@@ -3057,9 +3068,9 @@ pack_server_records(
 }
 
 static void merge_stash_put(enum CP_TypeId type, const char* const* found, int found_count,
-                            struct CP_MergeSet* merged);
+                            int delta, struct CP_MergeSet* merged);
 static int merge_stash_take(enum CP_TypeId type, const char* const* found, int found_count,
-                            struct CP_MergeSet* out);
+                            int delta, struct CP_MergeSet* out);
 
 static int
 pack_type(
@@ -3113,6 +3124,11 @@ pack_type(
         return 1;
     }
 
+    /* A following build may pack only the records that moved (cp_records.h):
+     * `delta` says this half does. */
+    int delta = cp_records_type_begin(ctx, type_id, found, found_count, server_dir == NULL);
+
+pack_again:
     /*
      * Merge every layer into one record set, then split it in two.
      *
@@ -3132,13 +3148,15 @@ pack_type(
     memset(&merged, 0, sizeof(merged));
     merged.keys = type->keys;
     merged.fields = cp_ctx_fields(ctx, type_id);
+    if( delta )
+        cp_records_seed(type_id, &merged);
     for( int i = 0; i < found_count && ok; i++ )
     {
         struct CP_ConfigFile layer;
 
         /* A file that does not load is every statement in it gone; the pack
          * that skipped it was green while 16,383 npcs lost their fields. */
-        if( !cp_config_file_load(&layer, found[i]) )
+        if( !cp_records_load(type_id, delta, i, found[i], &layer) )
         {
             fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
                     found[i]);
@@ -3176,6 +3194,16 @@ pack_type(
             cp_config_file_free(&export_layer);
         cp_merge_free(&merged);
         return 0;
+    }
+    if( delta && cp_records_unsafe(type_id) )
+    {
+        if( export_kept )
+            cp_config_file_free(&export_layer);
+        memset(&export_layer, 0, sizeof(export_layer));
+        export_kept = 0;
+        cp_merge_free(&merged);
+        delta = 0;
+        goto pack_again;
     }
     if( found_count > 1 )
         printf("  %-11s %d record(s), %d overlaid by %d file(s)\n", type->name, merged.count,
@@ -3224,12 +3252,14 @@ pack_type(
         assert(cp_merge_rank_for(0, found[0]) == 0);
         pure.keys = type->keys;
         pure.fields = cp_ctx_fields(ctx, type_id);
+        if( delta )
+            cp_records_seed(type_id, &pure);
         if( export_kept )
         {
             layer = export_layer;
             export_kept = 0;
         }
-        else if( !cp_config_file_load(&layer, found[0]) )
+        else if( !cp_records_load(type_id, delta, 0, found[0], &layer) )
         {
             fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
                     found[0]);
@@ -3265,7 +3295,7 @@ pack_type(
                 }
                 if( !under )
                     continue;
-                if( !cp_config_file_load(&world[world_count], found[i]) )
+                if( !cp_records_load(type_id, delta, i, found[i], &world[world_count]) )
                 {
                     fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
                             found[i]);
@@ -3359,6 +3389,8 @@ pack_type(
         int id = 0;
         uint32_t size;
 
+        /* Its lookups of its own type's names are noted against it. */
+        cp_records_current(type_id, rec->debugname);
         if( ctx->client_pure )
         {
             /* The export's records, and not its `[default]` block. Which ids the
@@ -3420,6 +3452,7 @@ pack_type(
         client_ids[client_id_count++] = id;
     }
 
+    cp_records_current(type_id, NULL);
     free(buffer);
     cp_merge_free(&pure);
     if( pure_skipped )
@@ -3442,9 +3475,13 @@ pack_type(
     /* The client half's merge is the server half's (cp_server_pack_type merges
      * the same files at the same ranks): kept for it. */
     if( !server_dir )
-        merge_stash_put(type_id, found, found_count, &merged);
+        merge_stash_put(type_id, found, found_count, delta, &merged);
     else
         cp_merge_free(&merged);
+    /* The client-key entries the records not packed again used. */
+    if( delta && !server_dir )
+        cp_records_replay_hits(ctx, type_id);
+    cp_records_type_end(ctx, type_id);
 
     printf("  %-11s %6d records, %d bytes%s\n", type->name, stats->records, stats->bytes,
            stats->failed ? " (with failures)" : "");
@@ -3479,6 +3516,9 @@ static struct
 {
     int present;
     uint64_t files;
+    /* The planned records alone (cp_records.h): taken only by a half that
+     * packs them alone too. */
+    int delta;
     struct CP_MergeSet set;
 } g_merge_stash[CP_TYPE_COUNT];
 
@@ -3507,6 +3547,7 @@ merge_stash_put(
     enum CP_TypeId type,
     const char* const* found,
     int found_count,
+    int delta,
     struct CP_MergeSet* merged)
 {
     assert(type >= 0);
@@ -3514,6 +3555,7 @@ merge_stash_put(
     if( g_merge_stash[type].present )
         cp_merge_free(&g_merge_stash[type].set);
     g_merge_stash[type].set = *merged;
+    g_merge_stash[type].delta = delta;
     g_merge_stash[type].files = merge_stash_files(found, found_count);
     g_merge_stash[type].present = 1;
     memset(merged, 0, sizeof(*merged));
@@ -3524,12 +3566,14 @@ merge_stash_take(
     enum CP_TypeId type,
     const char* const* found,
     int found_count,
+    int delta,
     struct CP_MergeSet* out)
 {
     assert(type >= 0);
     assert(type < CP_TYPE_COUNT);
     if( !g_merge_stash[type].present ||
-        g_merge_stash[type].files != merge_stash_files(found, found_count) )
+        g_merge_stash[type].files != merge_stash_files(found, found_count) ||
+        g_merge_stash[type].delta != delta )
         return 0;
     *out = g_merge_stash[type].set;
     memset(&g_merge_stash[type], 0, sizeof(g_merge_stash[type]));
@@ -3871,24 +3915,31 @@ cp_server_pack_type(
     if( found_count <= 0 )
         return 0;
 
+    int delta = cp_records_type_begin(ctx, i, found, found_count, 0);
+    int merge_count;
+
+server_again:
     memset(&merged, 0, sizeof(merged));
     merged.keys = type->keys;
     merged.fields = cp_ctx_fields(ctx, (enum CP_TypeId)i);
     memset(&stats, 0, sizeof(stats));
+    merge_count = found_count;
     /* The client half merged these files already in this run: its merge,
      * and the files noted as read here too (a following build's units). */
-    if( merge_stash_take(i, found, found_count, &merged) )
+    if( merge_stash_take(i, found, found_count, delta, &merged) )
     {
         for( int f = 0; f < found_count; f++ )
             cp_track_note(CP_READ_FILE, found[f]);
-        found_count = 0;
+        merge_count = 0;
     }
-    for( int f = 0; f < found_count && ok; f++ )
+    else if( delta )
+        cp_records_seed(i, &merged);
+    for( int f = 0; f < merge_count && ok; f++ )
     {
         struct CP_ConfigFile layer;
 
         /* As the full pack: a file that does not load fails the type. */
-        if( !cp_config_file_load(&layer, found[f]) )
+        if( !cp_records_load(i, delta, f, found[f], &layer) )
         {
             fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
                     found[f]);
@@ -3898,6 +3949,15 @@ cp_server_pack_type(
         ok = cp_merge_add(&merged, &layer, cp_merge_rank_for(f, found[f]), found[f]);
         cp_config_file_free(&layer);
     }
+    if( ok && delta && cp_records_unsafe(i) )
+    {
+        cp_merge_free(&merged);
+        delta = 0;
+        goto server_again;
+    }
+    /* The records not gathered again that leave a field to a default. */
+    if( ok && delta )
+        cp_records_replay_defaults(ctx, i);
     /*
      * The same gate the full pack runs, from the same files. No cache is
      * opened here, and the server side never asks for one: `<ns>.server` names
@@ -3926,6 +3986,7 @@ cp_server_pack_type(
     *membership_errors += stats.membership_errors;
     routing_free(&routing);
     cp_merge_free(&merged);
+    cp_records_type_end(ctx, i);
     *server_total += stats.server_records;
     return 1;
 }

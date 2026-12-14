@@ -10,6 +10,7 @@
 #include "cache_write.h"
 #include "cp_assets.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 #include "cp_walk.h"
 #include "dat2disk.h"
 #include "rscache_packrevconfig.h"
@@ -718,6 +719,10 @@ cp_lookup_note(
     uint32_t slot;
     struct Lookup* lookup;
 
+    /* A record's encoding asking for another record of its type by name: its
+     * bytes hold that record's id (cp_records.h plans it with it). */
+    if( op == CP_LOOKUP_NAME_FIND || op == CP_LOOKUP_NAME_ALLOC || op == CP_LOOKUP_NAME_GET )
+        cp_records_note_own_lookup(type, id, op == CP_LOOKUP_NAME_GET ? NULL : name);
     if( !g_cp_recording || !g_unit )
         return;
     key = lookup_key(op, type, id, name) | 1; /* 0 marks an empty slot */
