@@ -279,6 +279,10 @@ struct DevStore_Writer
     uint32_t parent;
     FILE* blobs;
     uint64_t blobs_end;
+    /* 1 when the stream stands at blobs_end after a write: the next write
+     * needs no seek (a seek drops stdio's buffer: on Windows a WriteFile per
+     * group of a large import). */
+    int blobs_at_end;
     struct dw_half half[2];
 };
 
@@ -380,6 +384,7 @@ dw_blob_read(
     uint8_t* bytes = malloc(size ? size : 1);
 
     assert(bytes);
+    w->blobs_at_end = 0;
     if( dw_seek(w->blobs, offset) != 0 || fread(bytes, 1, size, w->blobs) != size )
     {
         free(bytes);
@@ -494,9 +499,11 @@ DevStore_WriterPut(
         dw_entry_drop(h, index, group);
         return 1;
     }
-    if( dw_seek(writer->blobs, writer->blobs_end) != 0 ||
-        fwrite(bytes, 1, size, writer->blobs) != size )
+    if( !writer->blobs_at_end && dw_seek(writer->blobs, writer->blobs_end) != 0 )
         return 0;
+    if( fwrite(bytes, 1, size, writer->blobs) != size )
+        return 0;
+    writer->blobs_at_end = 1;
     e = dw_entry_set(h, index, group);
     e->kind = RSCACHE_DAT2_OVERLAY_BYTES;
     e->offset = writer->blobs_end;
@@ -813,6 +820,8 @@ DevStore_WriterBegin(
 
     snprintf(path, sizeof(path), "%s/%s", w->store, DEVSTORE_BLOBS_FILE);
     w->blobs = fopen(path, "a+b");
+    if( w->blobs )
+        setvbuf(w->blobs, NULL, _IOFBF, 1 << 20);
     if( !w->blobs || !dw_seek_end(w->blobs, &w->blobs_end) )
     {
         dw_why(why, why_size, "cannot open %s", path);

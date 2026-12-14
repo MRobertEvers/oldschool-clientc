@@ -51,6 +51,8 @@ struct gen_session
     char cache_base[GEN_PATH];
     char sscompile[GEN_PATH];
     char python[GEN_PATH];
+    /* This program, for the build's own tool checks. */
+    char self[GEN_PATH];
     uint32_t floor;
 };
 
@@ -173,10 +175,10 @@ gen_build(
     double mark;
     uint32_t current = DevStore_Current(g->session);
     char state[GEN_PATH];
-    char out[GEN_PATH + 16];
-    char prev[GEN_PATH + 16];
-    char scripts[GEN_PATH + 16];
-    char probe[GEN_PATH + 64];
+    char out[GEN_PATH + 32];
+    char prev[GEN_PATH + 32];
+    char scripts[GEN_PATH + 32];
+    char probe[GEN_PATH + 96];
     char** trusted = NULL;
     int trusted_count = 0;
     int from_base;
@@ -251,7 +253,7 @@ gen_build(
         char* argv[32];
         int n = 0;
 
-        argv[n++] = "torirspack";
+        argv[n++] = (char*)g->self;
         argv[n++] = "submit";
         argv[n++] = "--content";
         argv[n++] = (char*)g->content;
@@ -323,7 +325,7 @@ gen_build(
     /* The generation: where the pair moved against the current one. */
     mark = gen_now_ms();
     {
-        char why[1024] = "";
+        char why[400] = "";
         struct DevStore_Writer* w =
             DevStore_WriterBegin(g->session, current, g->cache_base, "", why, sizeof(why));
         struct DevStore_Delta delta;
@@ -407,6 +409,7 @@ gen_options(
     const char** changed)
 {
     memset(g, 0, sizeof(*g));
+    snprintf(g->self, sizeof(g->self), "%s", argv[0]);
     for( int i = 2; i < argc; i++ )
     {
         const char* v = i + 1 < argc ? argv[i + 1] : NULL;
@@ -612,7 +615,7 @@ TorirsPack_Serve(
     struct gen_session g;
     pthread_t reader;
     char stamp[GEN_PATH + 64];
-    char why[1400];
+    char why[480];
     int proto;
     FILE* out;
 
