@@ -282,16 +282,21 @@ are unchanged; the page now also tells the client's self-meter what it posted.
 ## The static world's windows
 
 A rebuild's static world reaches a GPU renderer as zones (render/torirs_render.h,
-3rd/trspk/core/trspk_zone.h); a zone the renderer holds under the same content
-key is kept, not sent again. Two sides say one line each a window presented:
+3rd/trspk/core/trspk_zone.h); a zone the renderer holds at a coordinate of the
+next window is kept, not sent again, when the reuse rules over the two builds'
+inputs allow it (WorldZoneFacts_Reusable, as RuneLite's canReuse; no content
+hash since 49f4a09dc9). Two sides say one line each a window presented:
 
 - **The scene's** (`world_emit`, web_events; src/render/torirs_frame.c), what
   the frame handed the renderer since the previous present: `zones` begun,
   `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
-  zones' records re-bound to the new scene's elements) and `key_us` (the
-  scene's time keying the window's zones, on whichever thread keyed them;
-  0 with no clock), `keep_fallbacks` (a stage's keeps whose drawn zone went
-  before the adoption, sent after all). A present's own drops (the zones the window did not keep)
+  zones' records re-bound to the new scene's elements), `keep_fallbacks`
+  (zones the rules would have kept and were sent after all: a stage's keep
+  whose drawn zone went before the adoption, or one whose records did not
+  match the drawn zone's), `rule_refused` (zones held at a coordinate of the
+  next window that the reuse rule refused, or had no facts to judge) and
+  `dirty_refused` (refused as dirty -- a varp re-placed a multiloc about it --
+  or an add lost). A present's own drops (the zones the window did not keep)
   follow it and are counted into the next line. `what: clear | reset` on a
   WORLD_CLEAR.
 - **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1, the GLES3 lane's
@@ -299,7 +304,7 @@ key is kept, not sent again. Two sides say one line each a window presented:
   rebuild_timing), `what: present` then `what: whole`: `zones` in the window,
   `uploaded` (on the GPU at the present), `fresh` (sent for it), `kept` and
   `kept_bytes` (kept, and the bytes their buffers hold: nothing baked or
-  uploaded for them; `kept_kb` in the lines), `key_us` (as above), `uploads`
+  uploaded for them; `kept_kb` in the lines), `uploads`
   and `bytes` (the zones uploaded for it before the present, or after it for
   "whole"), `frames` (from the first ZONE_BEGIN after the previous present
   to the present, or from the present to whole). A stage's
