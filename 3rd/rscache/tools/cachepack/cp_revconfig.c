@@ -2321,7 +2321,7 @@ rv_gen_skip(
     /* An index that compiles against the stand-in's configs depends on them:
      * when the configs index was processed (its records may have moved), so
      * is this one, and its own reuse asks the stand-in's environment. */
-    if( cp_prevbuild_table_reads_stand_in(pb, b->table_id) &&
+    if( b->table_id != configs && cp_prevbuild_table_reads_stand_in(pb, b->table_id) &&
         !(b->ctx->gen_skipped & ((uint64_t)1 << configs)) )
     {
         /* The configs were processed: the index stays the previous one only
