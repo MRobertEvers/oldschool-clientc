@@ -27,8 +27,15 @@
 #include <stdio.h>
 #include <string.h>
 
-/** How long a link verb waits for the server's answer. */
-#define AGENT_LINKS_TIMEOUT_MS 60000
+/** A backstop only. A link question is failed by the link itself, a minute
+ *  after the server last answered anything of this window's (a request
+ *  behind others is not late while those are being answered:
+ *  editor_host_remote.c pending_check_deadlines), and the verb then answers
+ *  that. A fixed minute from the ask failed the first make_copy of a slow
+ *  session (every request delayed 1.5 s, the links built first, a -j32
+ *  build alongside) at 60.02 s while its answer was on its way and landed
+ *  (test_verb_waits, 2026-12-14). */
+#define AGENT_LINKS_TIMEOUT_MS (10 * 60 * 1000)
 
 /** The link verb waiting for its answer: one at a time (the panel asks one
  *  question at a time too). `links` asks three in turn and keeps each

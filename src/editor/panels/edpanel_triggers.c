@@ -3057,6 +3057,8 @@ Editor_Triggers_Subject(
 
 /** The rows one link action keeps (the picker, What is here). */
 #define LINKS_ROWS_MAX TORIRSMAPED_LINKS_ROWS_MAX
+/** How long a links question may take (Editor_Links_Ask). */
+#define LINKS_ANSWER_TIMEOUT_MS (10 * 60 * 1000)
 
 /** What the editor server is asked for each action (REQ_LINKS). */
 static uint32_t
@@ -3853,8 +3855,13 @@ Editor_Links_Ask(
     query.has_tile = req->has_tile;
     memset(&payload, 0, sizeof(payload));
     ToriRSMapEd_LinksQueryEncode(&payload, &query);
+    /* A question asked while the server builds its links (the first after
+     * start, or after an edit made them stale) is answered when the build
+     * is done: minutes on a big tree under load, and nothing else of this
+     * window's is answered meanwhile, so the link's minute from its last
+     * answer would call it lost while it is on its way. */
     ticket = Editor_HostMapEdRequestBegin(&ui->editor->host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
-        (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), LINKS_ANSWER_TIMEOUT_MS);
     ToriRSMapEd_BufFree(&payload);
     return ticket;
 }
