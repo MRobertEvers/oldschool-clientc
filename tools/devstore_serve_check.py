@@ -63,9 +63,9 @@ class Service:
         except OSError:
             return 0
 
-    def ask(self, changed, flags=0):
+    def ask(self, changed, flags=0, scope="everything"):
         self.rid += 1
-        block = "devstore-request 1\nid %d\nscope everything\nflags %d\nsince %d\n" % (self.rid, flags, self.current())
+        block = "devstore-request 1\nid %d\nscope %s\nflags %d\nsince %d\n" % (self.rid, scope, flags, self.current())
         block += "".join("changed %s\n" % c for c in changed) + "end\n"
         started = time.time()
         self.p.stdin.write(block.encode())
@@ -175,6 +175,79 @@ def verify(a, session, log):
     return rc, (m.group(1) if m else "none")
 
 
+def copy_square(tree, rev, world, square):
+    """The editor's first copy of a square: its revision files into the
+    world's folder, then a tile line changed (a loc added is a .jl2 line; a
+    floor a .jm2 one: either moves the square)."""
+    made = []
+    for ext in (".jm2", ".jl2", ".filepack"):
+        src = os.path.join(tree, "maps", rev, square + ext)
+        if os.path.exists(src):
+            dst = os.path.join(tree, "maps", world, square + ext)
+            shutil.copyfile(src, dst)
+            made.append("maps/%s/%s%s" % (world, square, ext))
+    path = os.path.join(tree, "maps", world, square + ".jm2")
+    text = read(path)
+    m = re.search(r"(?m)^0 0 0: (.*)$", text)
+    if not m:
+        raise SystemExit("devstore_serve_check: %s has no tile 0 0 0" % path)
+    write(path, text.replace(m.group(0), "0 0 0: h99 u48" if "h99" not in m.group(1) else "0 0 0: h98 u48", 1))
+    time.sleep(2.1)
+    return made
+
+
+def sequence(a, scratch):
+    """The editor's sequence d2 ran on the real path, each step verified:
+    first build; nothing; one .rs2 edited; the same .rs2 edited back (the
+    scripts-only scope); a spawn added; the spawn removed; one field of an
+    npc; a square the world copies for the first time, changed."""
+    session = os.path.join(scratch, "sequence")
+    log = os.path.join(scratch, "sequence.log")
+    shutil.rmtree(session, ignore_errors=True)
+    if os.path.exists(log):
+        os.remove(log)
+    s = Service(a, session, log)
+    s.ask([])
+    rs2 = os.path.join(a.tree, SCRIPT)
+    spawn = os.path.join(a.tree, SPAWN)
+    original_rs2 = read(rs2)
+    original_spawn = read(spawn)
+    steps = []
+
+    def step(name, changed, scope="everything"):
+        answer = s.ask(changed, scope=scope)
+        steps.append((name, answer.get("outcome")))
+        if answer.get("outcome") == "built":
+            rc, verdict = verify(a, session, log)
+            check(verdict == "ok", "sequence: after %s, generation %d is a build from nothing (%s)"
+                  % (name, s.current(), verdict))
+        else:
+            check(answer.get("outcome") == "no-change", "sequence: %s changes nothing (%s)" % (name, answer.get("outcome")))
+
+    step("nothing", [])
+    edit(a.tree, SCRIPT, r'There is no room for another instance just now[^"]*"',
+         'There is no room for another instance just now (sequence)."')
+    step("an .rs2 edit", [SCRIPT])
+    write(rs2, original_rs2)
+    time.sleep(2.1)
+    step("the .rs2 edited back (scripts only)", [SCRIPT], scope="scripts")
+    write(spawn, original_spawn.replace("==== NPC ====\n", "==== NPC ====\nthistle_elder                                 4688  3659 0\n", 1))
+    time.sleep(2.1)
+    step("a spawn added", [SPAWN])
+    write(spawn, original_spawn)
+    time.sleep(2.1)
+    step("the spawn removed", [SPAWN])
+    v = "25" if "\nrecol1d=24\n" in read(os.path.join(a.tree, NPC)) else "24"
+    edit(a.tree, NPC, r"\nrecol1d=\d+\n", "\nrecol1d=%s\n" % v)
+    step("an npc field", [NPC])
+    made = copy_square(a.tree, "osrs243", a.world, "m50_50")
+    step("a square's first copy, changed", made)
+    s.close()
+    # Put the tree back for whatever runs next on it.
+    for rel in made:
+        os.remove(os.path.join(a.tree, rel))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--torirspack", required=True)
@@ -185,6 +258,7 @@ def main():
     ap.add_argument("--world", default="torirs")
     ap.add_argument("--scratch", required=True)
     ap.add_argument("--python", default="python3")
+    ap.add_argument("--only", default="", help="sequence: the editor's sequence alone")
     a = ap.parse_args()
     a.tree = os.path.abspath(a.tree)
     session = os.path.join(os.path.abspath(a.scratch), "session")
@@ -194,6 +268,7 @@ def main():
     if os.path.exists(log):
         os.remove(log)
     started = time.time()
+    scratch = os.path.abspath(a.scratch)
 
     # The service refuses tools older than a source (`tools stale`); a
     # checkout just before this run leaves sources inside the stamp's racy
@@ -207,6 +282,11 @@ def main():
             break
         time.sleep(2.1)
         subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
+
+    if a.only == "sequence":
+        sequence(a, scratch)
+        print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
+        return 1 if failed else 0
 
     # 1. A first build, then one request per everyday edit.
     s = Service(a, session, log)
@@ -269,6 +349,8 @@ def main():
     rc, verdict = verify(a, session, log)
     check(verdict == "mismatch", "the verifier catches the edit the list left out (%s)" % verdict)
 
+    # 5. The editor's sequence, verified after every step.
+    sequence(a, scratch)
     print("devstore-serve: %d checks, %d failed (%.0f s)" % (checks, failed, time.time() - started), flush=True)
     return 1 if failed else 0
 
