@@ -5269,12 +5269,27 @@ service_build(
         assert(old_hash);
         assert(graveyard);
         for( int id = 0; id < old_id_count; id++ )
-        {
             old_by_id[id] = build->by_id[id];
-            if( old_by_id[id] && !request.config_changed )
+        /*
+         * The revisions a command-line build compares with are those of the
+         * units it did NOT reuse: an edited or removed unit's scripts. A
+         * reused unit hands its scripts over (unit_adopt) before the
+         * comparison is made, so a reused unit that compiles again (an answer
+         * moved) finds no previous revision and starts its scripts at 1, and
+         * moves its own revision. The same here, so the manifests agree.
+         */
+        for( int i = 0; i < request.stage_count && !request.config_changed; i++ )
+        {
+            const struct Stage* stage = &request.stages[i];
+            const struct Unit* old;
+
+            if( stage->kind != STAGE_EDIT && stage->kind != STAGE_DELETE )
+                continue;
+            old = &build->units[stage->index];
+            for( int s = 0; s < old->script_count; s++ )
             {
-                old_rev[id] = old_by_id[id]->rev;
-                old_hash[id] = old_by_id[id]->hash;
+                old_rev[old->scripts[s].id] = old->scripts[s].rev;
+                old_hash[old->scripts[s].id] = old->scripts[s].hash;
             }
         }
 

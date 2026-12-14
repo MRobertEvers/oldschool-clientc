@@ -1,9 +1,10 @@
 /*
  * The resident compiler (ssc_service.h): after any sequence of builds, the
  * handle's scripts and manifest equal, script for script and byte for byte,
- * what `sscompile --full` writes from the handle's saved state (every unit
- * compiled from its source, the ids kept). Each step edits a small tree under
- * $TMPDIR, builds, and compares:
+ * what sscompile writes on the same tree with the same history, and every
+ * script equals what `sscompile --full` compiles from the handle's saved
+ * state (same_as_reference). Each step edits a small tree under $TMPDIR,
+ * builds, and compares:
  *
  *   open from nothing; a proc body; a proc signature other units call (they
  *   compile too, and say why); a constant another unit reads (the symbol
@@ -59,6 +60,7 @@ static char g_content[700]; /* the content tree */
 static char g_scripts[800];
 static char g_pack[800];
 static char g_state[800];
+static char g_cli[800];   /* sscompile's own folder, step to step */
 static int g_step;
 static time_t g_clock;
 
@@ -187,55 +189,69 @@ show_difference(
             (int)(strcspn(a + line, "\n")), a + line, (int)(strcspn(b + line, "\n")), b + line);
 }
 
-/*
- * The bar: the handle against `sscompile --full` on its saved state.
- */
+/* The manifest with its revision columns blanked: a unit row's fifth field and
+ * a script row's fourth (what `--full` renumbers; see same_as_reference). */
+static char*
+mask_revisions(
+    const char* text,
+    size_t length,
+    size_t* out_length)
+{
+    char* out = (char*)malloc(length + 1);
+    size_t at = 0;
+    size_t used = 0;
+
+    while( at < length )
+    {
+        const char* line = text + at;
+        const char* end = memchr(line, '\n', length - at);
+        size_t line_length = end ? (size_t)(end - line) + 1 : length - at;
+        int blank = strncmp(line, "unit ", 5) == 0 ? 4 : strncmp(line, "script ", 7) == 0 ? 3 : -1;
+        int field = 0;
+
+        for( size_t i = 0; i < line_length; i++ )
+        {
+            if( line[i] == ' ' )
+                field++;
+            if( field == blank && line[i] != ' ' )
+                continue;
+            out[used++] = line[i];
+        }
+        at += line_length;
+    }
+    out[used] = '\0';
+    *out_length = used;
+    return out;
+}
+
+/* The handle against the outputs sscompile wrote into `dir`. */
 static int
-same_as_reference(
+same_as_dir(
     struct SSC_Service* service,
+    const char* dir,
+    int masked,
     const char* label)
 {
-    char ref[900];
     char path[1200];
-    char why[256];
-    const char* packs[1];
-    struct SSC_ServiceConfig config;
-    struct SSC_BuildConfig* parsed;
-    struct SSC_BuildOptions* options;
     char* text;
     char* expected;
     size_t length;
     size_t expected_length;
     int ok = 1;
-    int rc;
-
-    CHECK(SSC_ServiceSave(service, 0, why, sizeof(why)));
-    snprintf(ref, sizeof(ref), "%s/ref%d", g_root, ++g_step);
-    make_dir(ref);
-    snprintf(path, sizeof(path), "%s/ssc.state", g_state);
-    expected = read_file(path, &expected_length);
-    CHECK(expected != NULL);
-    {
-        FILE* f;
-
-        snprintf(path, sizeof(path), "%s/ssc.state", ref);
-        f = fopen(path, "wb");
-        fwrite(expected, 1, expected_length, f);
-        fclose(f);
-        free(expected);
-    }
-    config_for(&config, ref, packs);
-    parsed = SSC_BuildConfigParse(&config, why, sizeof(why));
-    CHECK(parsed != NULL);
-    options = SSC_BuildConfigOptions(parsed);
-    options->full = 1;
-    rc = SSC_BuildPack(options);
-    SSC_BuildConfigFree(parsed);
-    CHECK(rc == 0);
 
     text = SSC_ServiceManifestText(service, &length);
-    snprintf(path, sizeof(path), "%s/pack.manifest", ref);
+    snprintf(path, sizeof(path), "%s/pack.manifest", dir);
     expected = read_file(path, &expected_length);
+    if( expected && masked )
+    {
+        char* a = mask_revisions(text, length, &length);
+        char* b = mask_revisions(expected, expected_length, &expected_length);
+
+        free(text);
+        free(expected);
+        text = a;
+        expected = b;
+    }
     if( !expected || length != expected_length || memcmp(text, expected, length) != 0 )
     {
         FILE* f;
@@ -244,7 +260,7 @@ same_as_reference(
         if( expected )
             show_difference("pack.manifest", text, length, expected, expected_length);
         /* Beside the reference's, for a diff by hand. */
-        snprintf(path, sizeof(path), "%s/handle.manifest", ref);
+        snprintf(path, sizeof(path), "%s/handle.manifest", dir);
         f = fopen(path, "wb");
         if( f )
         {
@@ -256,7 +272,7 @@ same_as_reference(
     free(expected);
 
     text = SSC_ServiceDbgText(service, &length);
-    snprintf(path, sizeof(path), "%s/script.dbg", ref);
+    snprintf(path, sizeof(path), "%s/script.dbg", dir);
     expected = read_file(path, &expected_length);
     if( !expected || length != expected_length || memcmp(text, expected, length) != 0 )
     {
@@ -267,7 +283,7 @@ same_as_reference(
     free(expected);
 
     text = SSC_ServiceScriptsPackText(service, &length);
-    snprintf(path, sizeof(path), "%s/scripts.pack", ref);
+    snprintf(path, sizeof(path), "%s/scripts.pack", dir);
     expected = read_file(path, &expected_length);
     if( !expected || length != expected_length || memcmp(text, expected, length) != 0 )
     {
@@ -282,7 +298,7 @@ same_as_reference(
         struct SSC_ServiceScript script;
         int held = SSC_ServiceScriptAt(service, id, &script);
 
-        snprintf(path, sizeof(path), "%s/blobs/%d", ref, id);
+        snprintf(path, sizeof(path), "%s/blobs/%d", dir, id);
         expected = read_file(path, &expected_length);
         if( held != (expected != NULL) ||
             (held && (script.length != expected_length || memcmp(script.bytes, expected, expected_length) != 0)) )
@@ -294,8 +310,79 @@ same_as_reference(
         free(expected);
     }
     if( !ok )
-        fprintf(stderr, "%s: the handle is not what sscompile --full writes\n", label);
-    printf("  %-58s %s\n", label, ok ? "same as sscompile --full" : "DIFFERS");
+        fprintf(stderr, "%s: the handle is not what sscompile wrote into %s\n", label, dir);
+    return ok;
+}
+
+static int
+run_sscompile(
+    const char* out,
+    int full)
+{
+    char why[256];
+    const char* packs[1];
+    struct SSC_ServiceConfig config;
+    struct SSC_BuildConfig* parsed;
+    struct SSC_BuildOptions* options;
+    int rc;
+
+    config_for(&config, out, packs);
+    parsed = SSC_BuildConfigParse(&config, why, sizeof(why));
+    if( !parsed )
+        return 2;
+    options = SSC_BuildConfigOptions(parsed);
+    options->full = full;
+    rc = SSC_BuildPack(options);
+    SSC_BuildConfigFree(parsed);
+    return rc;
+}
+
+/*
+ * The bar, two ways:
+ *
+ *   1. sscompile itself, run on the same tree after every step into a folder
+ *      of its own (its state carried from step to step as a command line's
+ *      is): everything equal, the revisions and the generation included;
+ *   2. `sscompile --full` on the handle's saved state: every unit compiled
+ *      from its source, the ids kept, nothing reused. Every script, script.dbg
+ *      and scripts.pack equal, and the manifest but for its revision columns
+ *      (a full build counts every unit it compiled again as a revision; that
+ *      is sscompile's rule, not a difference in what was compiled).
+ */
+static int
+same_as_reference(
+    struct SSC_Service* service,
+    const char* label)
+{
+    char ref[900];
+    char path[1200];
+    char why[256];
+    char* state;
+    size_t state_length;
+    int ok;
+
+    CHECK(run_sscompile(g_cli, 0) == 0);
+    ok = same_as_dir(service, g_cli, 0, label);
+
+    CHECK(SSC_ServiceSave(service, 0, why, sizeof(why)));
+    snprintf(ref, sizeof(ref), "%s/ref%d", g_root, ++g_step);
+    make_dir(ref);
+    snprintf(path, sizeof(path), "%s/ssc.state", g_state);
+    state = read_file(path, &state_length);
+    CHECK(state != NULL);
+    if( state )
+    {
+        FILE* f;
+
+        snprintf(path, sizeof(path), "%s/ssc.state", ref);
+        f = fopen(path, "wb");
+        fwrite(state, 1, state_length, f);
+        fclose(f);
+        free(state);
+    }
+    CHECK(run_sscompile(ref, 1) == 0);
+    ok &= same_as_dir(service, ref, 1, label);
+    printf("  %-58s %s\n", label, ok ? "same as sscompile and sscompile --full" : "DIFFERS");
     return ok;
 }
 
@@ -862,6 +949,7 @@ main(int argc, char** argv)
     snprintf(g_scripts, sizeof(g_scripts), "%s/scripts", g_content);
     snprintf(g_pack, sizeof(g_pack), "%s/pack", g_content);
     snprintf(g_state, sizeof(g_state), "%s/state", g_root);
+    snprintf(g_cli, sizeof(g_cli), "%s/cli", g_root);
     run_sequence();
     printf("ssc_service: %d checks, %d failed (under %s)\n", g_checks, g_failures, g_root);
     ToriMem_Shutdown();
