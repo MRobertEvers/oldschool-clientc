@@ -339,6 +339,24 @@ TorirsPack_ServerGatheredWrite(
     const struct TorirsPack_Server* server,
     const char* path);
 
+/** The bytes TorirsPack_ServerGatheredWrite writes, into memory (malloc'd):
+ *  the build service keeps its gathering there between builds. */
+void
+TorirsPack_ServerGatheredBytes(
+    const struct TorirsPack_Server* server,
+    uint8_t** out_data,
+    size_t* out_size);
+
+/** The previous gathering is these bytes (TorirsPack_ServerGatheredBytes'),
+ *  not the file TorirsPack_ServerGathered / _ServerGatheredTypes name (they
+ *  still say whether it is read whole or type by type). Borrowed until
+ *  TorirsPack_ServerCollect returns. */
+void
+TorirsPack_ServerGatheredFromBytes(
+    struct TorirsPack_Server* server,
+    const uint8_t* data,
+    size_t size);
+
 /**
  * Write the server output into the empty directory `out_dir` through
  * RSCache_PackBuild, stamped with `stamp`. Every gathered record is checked

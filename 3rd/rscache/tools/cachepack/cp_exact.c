@@ -1517,6 +1517,41 @@ file_size64(const char* path)
     return size;
 }
 
+/*
+ * The build service keeps the memo in memory between builds
+ * (cp_exact_memo_hold): what a finish writes is held instead of written (and
+ * written too when `files`), and the next build's previous memo is the held
+ * one. A held memo needs no identity: every entry it serves is checked against
+ * the CRC of the bytes the previous cache holds (cp_exact_previous_container,
+ * the finish's memo hit), so a memo of a build that published nothing, or
+ * failed, can only miss.
+ */
+static struct
+{
+    int on;
+    int files;
+    int have;
+    struct exact_memo memo;
+} g_held;
+
+static void exact_memo_index(struct exact_memo* m);
+
+void
+cp_exact_memo_hold(
+    int on,
+    int files)
+{
+    g_held.on = on;
+    g_held.files = files;
+    if( !on )
+    {
+        free(g_held.memo.entries);
+        free(g_held.memo.slots);
+        memset(&g_held.memo, 0, sizeof(g_held.memo));
+        g_held.have = 0;
+    }
+}
+
 /* Written as the host lays the structs out: the memo is read back only by the
  * same build of the same tool on the same machine, beside its own outputs. */
 static int
@@ -1530,6 +1565,22 @@ exact_memo_write(
     uint32_t count = (uint32_t)m->count;
     int ok;
 
+    if( g_held.on )
+    {
+        free(g_held.memo.entries);
+        free(g_held.memo.slots);
+        memset(&g_held.memo, 0, sizeof(g_held.memo));
+        g_held.memo.count = m->count;
+        g_held.memo.capacity = m->count;
+        g_held.memo.dat2_size = dat2_size;
+        g_held.memo.entries = malloc((size_t)(m->count ? m->count : 1) * sizeof(*m->entries));
+        assert(g_held.memo.entries);
+        if( m->count )
+            memcpy(g_held.memo.entries, m->entries, (size_t)m->count * sizeof(*m->entries));
+        g_held.have = 1;
+        if( !g_held.files )
+            return 1;
+    }
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     f = fopen(temporary, "wb");
     if( !f )
@@ -1562,6 +1613,21 @@ exact_memo_read(
     int ok;
 
     memset(m, 0, sizeof(*m));
+    if( g_held.on && g_held.have )
+    {
+        if( f )
+            fclose(f);
+        *m = g_held.memo;
+        m->slots = NULL;
+        m->slot_mask = 0;
+        m->entries = malloc((size_t)(m->count ? m->count : 1) * sizeof(*m->entries));
+        assert(m->entries);
+        if( m->count )
+            memcpy(m->entries, g_held.memo.entries, (size_t)m->count * sizeof(*m->entries));
+        m->capacity = m->count;
+        exact_memo_index(m);
+        return 1;
+    }
     if( !f )
         return 0;
     ok = fread(magic, 1, 8, f) == 8 && memcmp(magic, EXACT_MEMO_MAGIC, 8) == 0 &&

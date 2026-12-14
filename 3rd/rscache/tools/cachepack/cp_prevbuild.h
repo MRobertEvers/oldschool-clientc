@@ -328,6 +328,13 @@ cp_prevbuild_start(
     struct CP_PrevBuild* pb,
     const char* previous_path);
 
+/** cp_prevbuild_start on units held in memory (the build service's previous
+ *  build, cp_prevbuild_end_units): `previous` is moved in and left empty. */
+void
+cp_prevbuild_start_units(
+    struct CP_PrevBuild* pb,
+    struct CP_Units* previous);
+
 /** Forget the session's reads under `dir` so far (cp_track_ignore stops the
  *  ones to come): a directory only an output no unit reuses reads. */
 void
@@ -604,6 +611,16 @@ int
 cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path);
+
+/** cp_prevbuild_end, and with `keep` this build's units (with
+ *  `keep_previous`, the previous build's: this one failed) are moved into it,
+ *  what was there freed, for the next build's cp_prevbuild_start_units. */
+int
+cp_prevbuild_end_units(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    struct CP_Units* keep,
+    int keep_previous);
 
 /* The compile-time hooks (cp_track_hook.h), defined whether or not a build
  * force-includes it. */

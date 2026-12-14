@@ -232,6 +232,10 @@ struct TorirsPack_Server
      * instead of gathering (NULL: gather). */
     const char* gathered_from;
     int gathered_reused;
+    /* TorirsPack_ServerGatheredFromBytes: those bytes are the previous
+     * gathering in place of the files named above. Borrowed. */
+    const uint8_t* gathered_bytes;
+    size_t gathered_bytes_size;
     /* TorirsPack_ServerGatheredTypes: the previous gathering, type by type. */
     const char* gathered_types_from;
     int gathered_common;
@@ -745,33 +749,109 @@ index_is_server_only(const struct RSCache_PackRevIndex* index)
 
 #define TS_GATHERED_MAGIC "TRPGATH1"
 
+/* The gathering's bytes go to a file (`<state>.gathered`) or, for the build
+ * service, to memory (TorirsPack_ServerGatheredBytes): the same bytes either
+ * way, read back by the same code. */
+struct ts_io
+{
+    FILE* f;
+    uint8_t* data;
+    size_t size;
+    size_t capacity;
+    size_t at;
+};
+
+static int
+io_put(
+    struct ts_io* io,
+    const void* p,
+    size_t n)
+{
+    if( n == 0 )
+        return 1;
+    if( io->f )
+        return fwrite(p, 1, n, io->f) == n;
+    if( io->size + n > io->capacity )
+    {
+        while( io->size + n > io->capacity )
+            io->capacity = io->capacity ? io->capacity * 2 : (size_t)1 << 20;
+        io->data = realloc(io->data, io->capacity);
+        assert(io->data);
+    }
+    memcpy(io->data + io->size, p, n);
+    io->size += n;
+    return 1;
+}
+
+static int
+io_get(
+    struct ts_io* io,
+    void* p,
+    size_t n)
+{
+    if( n == 0 )
+        return 1;
+    if( io->f )
+        return fread(p, 1, n, io->f) == n;
+    if( io->size - io->at < n )
+        return 0;
+    memcpy(p, io->data + io->at, n);
+    io->at += n;
+    return 1;
+}
+
+/* A source to read: the kept bytes when there are some, else the file. */
+static int
+io_open_read(
+    struct ts_io* io,
+    const struct TorirsPack_Server* server,
+    const char* path)
+{
+    memset(io, 0, sizeof(*io));
+    if( server->gathered_bytes )
+    {
+        io->data = (uint8_t*)server->gathered_bytes;
+        io->size = server->gathered_bytes_size;
+        return 1;
+    }
+    io->f = fopen(path, "rb");
+    return io->f != NULL;
+}
+
+static void
+io_close_read(struct ts_io* io)
+{
+    if( io->f )
+        fclose(io->f);
+    memset(io, 0, sizeof(*io));
+}
+
 static int
 gathered_write_list(
-    FILE* f,
+    struct ts_io* f,
     const struct ts_list* list)
 {
     uint32_t count = (uint32_t)list->count;
-    int ok = fwrite(&count, sizeof(count), 1, f) == 1;
+    int ok = io_put(f, &count, sizeof(count));
 
     for( int i = 0; ok && i < list->count; i++ )
     {
         const struct ts_entry* e = &list->items[i];
         uint32_t name = (uint32_t)strlen(e->name);
 
-        ok = fwrite(&e->id, sizeof(e->id), 1, f) == 1 && fwrite(&name, sizeof(name), 1, f) == 1 &&
-             fwrite(e->name, 1, name, f) == name && fwrite(&e->size, sizeof(e->size), 1, f) == 1 &&
-             (e->size == 0 || fwrite(e->data, 1, e->size, f) == e->size);
+        ok = io_put(f, &e->id, sizeof(e->id)) && io_put(f, &name, sizeof(name)) && io_put(f, e->name, name) &&
+             io_put(f, &e->size, sizeof(e->size)) && io_put(f, e->data, e->size);
     }
     return ok;
 }
 
 static int
 gathered_read_list(
-    FILE* f,
+    struct ts_io* f,
     struct ts_list* list)
 {
     uint32_t count = 0;
-    int ok = fread(&count, sizeof(count), 1, f) == 1 && count < 0x1000000u;
+    int ok = io_get(f, &count, sizeof(count)) && count < 0x1000000u;
 
     for( uint32_t i = 0; ok && i < count; i++ )
     {
@@ -781,15 +861,15 @@ gathered_read_list(
         char name[1024];
         uint8_t* data = NULL;
 
-        ok = fread(&id, sizeof(id), 1, f) == 1 && fread(&name_length, sizeof(name_length), 1, f) == 1 &&
-             name_length < sizeof(name) && fread(name, 1, name_length, f) == name_length &&
-             fread(&size, sizeof(size), 1, f) == 1 && size < 0x10000000u;
+        ok = io_get(f, &id, sizeof(id)) && io_get(f, &name_length, sizeof(name_length)) &&
+             name_length < sizeof(name) && io_get(f, name, name_length) && io_get(f, &size, sizeof(size)) &&
+             size < 0x10000000u;
         if( !ok )
             break;
         name[name_length] = '\0';
         data = malloc(size ? size : 1);
         assert(data);
-        ok = size == 0 || fread(data, 1, size, f) == size;
+        ok = io_get(f, data, size);
         if( !ok )
         {
             free(data);
@@ -800,39 +880,79 @@ gathered_read_list(
     return ok;
 }
 
-int
-TorirsPack_ServerGatheredWrite(
+static int
+gathered_put(
     const struct TorirsPack_Server* server,
-    const char* path)
+    struct ts_io* f)
 {
-    char temporary[1300];
-    FILE* f;
-    int ok;
+    int ok = io_put(f, TS_GATHERED_MAGIC, 8) && io_put(f, &server->type_count, sizeof(server->type_count));
 
-    assert(server);
-    assert(path);
-    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
-    f = fopen(temporary, "wb");
-    ok = f != NULL && fwrite(TS_GATHERED_MAGIC, 1, 8, f) == 8 &&
-         fwrite(&server->type_count, sizeof(server->type_count), 1, f) == 1;
     for( int t = 0; ok && t < server->type_count; t++ )
     {
         const struct ts_type* type = &server->types[t];
         uint32_t name = (uint32_t)strlen(type->layout->name);
         int32_t records = type->records;
 
-        ok = fwrite(&name, sizeof(name), 1, f) == 1 &&
-             fwrite(type->layout->name, 1, name, f) == name &&
-             fwrite(&records, sizeof(records), 1, f) == 1;
+        ok = io_put(f, &name, sizeof(name)) && io_put(f, type->layout->name, name) &&
+             io_put(f, &records, sizeof(records));
         if( !ok || !records )
             continue;
         ok = gathered_write_list(f, &type->bodies) && gathered_write_list(f, &type->bands) &&
-             fwrite(&type->has_default, sizeof(type->has_default), 1, f) == 1 &&
-             fwrite(&type->default_size, sizeof(type->default_size), 1, f) == 1 &&
-             (type->default_size == 0 ||
-              fwrite(type->default_section, 1, type->default_size, f) == type->default_size);
+             io_put(f, &type->has_default, sizeof(type->has_default)) &&
+             io_put(f, &type->default_size, sizeof(type->default_size)) &&
+             io_put(f, type->default_section, type->default_size);
     }
-    if( f && fclose(f) != 0 )
+    return ok;
+}
+
+void
+TorirsPack_ServerGatheredBytes(
+    const struct TorirsPack_Server* server,
+    uint8_t** out_data,
+    size_t* out_size)
+{
+    struct ts_io io;
+    int ok;
+
+    assert(server);
+    assert(out_data);
+    assert(out_size);
+    memset(&io, 0, sizeof(io));
+    ok = gathered_put(server, &io);
+    assert(ok);
+    (void)ok;
+    *out_data = io.data;
+    *out_size = io.size;
+}
+
+void
+TorirsPack_ServerGatheredFromBytes(
+    struct TorirsPack_Server* server,
+    const uint8_t* data,
+    size_t size)
+{
+    assert(server);
+    assert(data);
+    server->gathered_bytes = data;
+    server->gathered_bytes_size = size;
+}
+
+int
+TorirsPack_ServerGatheredWrite(
+    const struct TorirsPack_Server* server,
+    const char* path)
+{
+    char temporary[1300];
+    struct ts_io io;
+    int ok;
+
+    assert(server);
+    assert(path);
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    memset(&io, 0, sizeof(io));
+    io.f = fopen(temporary, "wb");
+    ok = io.f != NULL && gathered_put(server, &io);
+    if( io.f && fclose(io.f) != 0 )
         ok = 0;
     remove(path);
     if( ok && rename(temporary, path) != 0 )
@@ -852,9 +972,10 @@ gathered_read(
 {
     char magic[8];
     int type_count = 0;
-    FILE* f = fopen(path, "rb");
-    int ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 &&
-             fread(&type_count, sizeof(type_count), 1, f) == 1 &&
+    struct ts_io io;
+    struct ts_io* f = &io;
+    int ok = io_open_read(&io, server, path) && io_get(f, magic, 8) &&
+             memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 && io_get(f, &type_count, sizeof(type_count)) &&
              type_count == server->type_count;
 
     for( int t = 0; ok && t < server->type_count; t++ )
@@ -864,9 +985,8 @@ gathered_read(
         char name[256];
         int32_t records = 0;
 
-        ok = fread(&name_length, sizeof(name_length), 1, f) == 1 && name_length < sizeof(name) &&
-             fread(name, 1, name_length, f) == name_length &&
-             fread(&records, sizeof(records), 1, f) == 1;
+        ok = io_get(f, &name_length, sizeof(name_length)) && name_length < sizeof(name) &&
+             io_get(f, name, name_length) && io_get(f, &records, sizeof(records));
         if( !ok )
             break;
         name[name_length] = '\0';
@@ -874,18 +994,16 @@ gathered_read(
         if( !ok || !records )
             continue;
         ok = gathered_read_list(f, &type->bodies) && gathered_read_list(f, &type->bands) &&
-             fread(&type->has_default, sizeof(type->has_default), 1, f) == 1 &&
-             fread(&type->default_size, sizeof(type->default_size), 1, f) == 1 &&
-             type->default_size < 0x10000000u;
+             io_get(f, &type->has_default, sizeof(type->has_default)) &&
+             io_get(f, &type->default_size, sizeof(type->default_size)) && type->default_size < 0x10000000u;
         if( ok && type->default_size )
         {
             type->default_section = malloc(type->default_size);
             assert(type->default_section);
-            ok = fread(type->default_section, 1, type->default_size, f) == type->default_size;
+            ok = io_get(f, type->default_section, type->default_size);
         }
     }
-    if( f )
-        fclose(f);
+    io_close_read(&io);
     if( !ok )
     {
         for( int t = 0; t < server->type_count; t++ )
@@ -913,9 +1031,10 @@ gathered_read_types(
 {
     char magic[8];
     int type_count = 0;
-    FILE* f = fopen(path, "rb");
-    int ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 &&
-             fread(&type_count, sizeof(type_count), 1, f) == 1 &&
+    struct ts_io io;
+    struct ts_io* f = &io;
+    int ok = io_open_read(&io, server, path) && io_get(f, magic, 8) &&
+             memcmp(magic, TS_GATHERED_MAGIC, 8) == 0 && io_get(f, &type_count, sizeof(type_count)) &&
              type_count == server->type_count;
 
     for( int t = 0; ok && t < server->type_count; t++ )
@@ -924,9 +1043,8 @@ gathered_read_types(
         char name[256];
         int32_t records = 0;
 
-        ok = fread(&name_length, sizeof(name_length), 1, f) == 1 && name_length < sizeof(name) &&
-             fread(name, 1, name_length, f) == name_length &&
-             fread(&records, sizeof(records), 1, f) == 1;
+        ok = io_get(f, &name_length, sizeof(name_length)) && name_length < sizeof(name) &&
+             io_get(f, name, name_length) && io_get(f, &records, sizeof(records));
         if( !ok )
             break;
         name[name_length] = '\0';
@@ -934,20 +1052,18 @@ gathered_read_types(
         if( !ok || !records )
             continue;
         ok = gathered_read_list(f, &saved[t].bodies) && gathered_read_list(f, &saved[t].bands) &&
-             fread(&saved[t].has_default, sizeof(saved[t].has_default), 1, f) == 1 &&
-             fread(&saved[t].default_size, sizeof(saved[t].default_size), 1, f) == 1 &&
+             io_get(f, &saved[t].has_default, sizeof(saved[t].has_default)) &&
+             io_get(f, &saved[t].default_size, sizeof(saved[t].default_size)) &&
              saved[t].default_size < 0x10000000u;
         if( ok && saved[t].default_size )
         {
             saved[t].default_section = malloc(saved[t].default_size);
             assert(saved[t].default_section);
-            ok = fread(saved[t].default_section, 1, saved[t].default_size, f) ==
-                 saved[t].default_size;
+            ok = io_get(f, saved[t].default_section, saved[t].default_size);
         }
         present[t] = (uint8_t)ok;
     }
-    if( f )
-        fclose(f);
+    io_close_read(&io);
     return ok;
 }
 

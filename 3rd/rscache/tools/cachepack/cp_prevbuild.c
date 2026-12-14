@@ -2244,6 +2244,25 @@ cp_prevbuild_start(
     cp_track_open(&pb->session);
 }
 
+void
+cp_prevbuild_start_units(
+    struct CP_PrevBuild* pb,
+    struct CP_Units* previous)
+{
+    assert(pb);
+    assert(previous);
+    memset(pb, 0, sizeof(*pb));
+    pb->tracking = cp_track_works();
+    if( !pb->tracking )
+    {
+        cp_units_free(previous);
+        return;
+    }
+    pb->previous = *previous;
+    memset(previous, 0, sizeof(*previous));
+    cp_track_open(&pb->session);
+}
+
 /* `path` with `.`, `..` and doubled separators folded, `\\` as `/`. */
 static void
 path_fold(
@@ -3525,11 +3544,32 @@ cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path)
 {
+    return cp_prevbuild_end_units(pb, path, NULL, 0);
+}
+
+int
+cp_prevbuild_end_units(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    struct CP_Units* keep,
+    int keep_previous)
+{
     int ok = 1;
 
     assert(pb);
     if( pb->tracking && path )
         ok = cp_units_write(&pb->current, path);
+    if( keep )
+    {
+        struct CP_Units* kept = keep_previous ? &pb->previous : &pb->current;
+
+        cp_units_free(keep);
+        if( pb->tracking )
+        {
+            *keep = *kept;
+            memset(kept, 0, sizeof(*kept));
+        }
+    }
 #ifndef _WIN32
     /* Its answers name the previous units' paths. */
     stat_snapshot_drop();

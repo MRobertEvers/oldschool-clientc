@@ -1284,6 +1284,62 @@ server_memo_free(struct server_memo* memo)
     memset(memo, 0, sizeof(*memo));
 }
 
+/*
+ * The build service's hand-offs (`torirspack serve` runs `build --resident`):
+ * what a build leaves the next one -- the units it read, its gathering, the
+ * server's containers (and, in their own modules, the record index and the
+ * exact memo) -- stays in this process instead of being written beside its
+ * state and read back (~140 MB a build). A build that fails leaves the
+ * previous build's. A `--snapshot` build writes the files as well: they are
+ * what the next process starts from.
+ */
+static struct
+{
+    /* This build's options. */
+    int resident;
+    int snapshot;
+    /* The previous build's hand-offs are held here. */
+    int have;
+    struct CP_Units units;
+    uint8_t* gathered;
+    size_t gathered_size;
+    struct server_memo memo;
+    /* This build's, until it is known good. */
+    uint8_t* next_gathered;
+    size_t next_gathered_size;
+    struct server_memo next_memo;
+    int next_memo_set;
+} g_res;
+
+static void
+resident_settle(int ok)
+{
+    if( ok )
+    {
+        if( g_res.next_gathered )
+        {
+            free(g_res.gathered);
+            g_res.gathered = g_res.next_gathered;
+            g_res.gathered_size = g_res.next_gathered_size;
+        }
+        if( g_res.next_memo_set )
+        {
+            server_memo_free(&g_res.memo);
+            g_res.memo = g_res.next_memo;
+            memset(&g_res.next_memo, 0, sizeof(g_res.next_memo));
+        }
+        g_res.have = 1;
+    }
+    else
+    {
+        free(g_res.next_gathered);
+        server_memo_free(&g_res.next_memo);
+    }
+    g_res.next_gathered = NULL;
+    g_res.next_gathered_size = 0;
+    g_res.next_memo_set = 0;
+}
+
 static int
 write_server(
     struct Session* s,
@@ -1330,6 +1386,9 @@ write_server(
         struct CP_ReadSet reads;
 
         memset(&reads, 0, sizeof(reads));
+        /* Held by the service: those bytes are the previous gathering. */
+        if( g_res.resident && g_res.have && g_res.gathered && s->gathered_in[0] )
+            TorirsPack_ServerGatheredFromBytes(server, g_res.gathered, g_res.gathered_size);
         if( s->prevbuild && s->gathered_in[0] && cp_prevbuild_unit_same(s->prevbuild, -2) )
             TorirsPack_ServerGathered(server, s->gathered_in);
         else if( s->prevbuild )
@@ -1366,7 +1425,9 @@ write_server(
         }
         cp_read_set_free(&reads);
     }
-    if( ok && s->gathered_out[0] )
+    if( ok && s->gathered_out[0] && g_res.resident )
+        TorirsPack_ServerGatheredBytes(server, &g_res.next_gathered, &g_res.next_gathered_size);
+    if( ok && s->gathered_out[0] && (!g_res.resident || g_res.snapshot) )
     {
         char path[1300];
 
@@ -1389,8 +1450,18 @@ write_server(
          * server output is mostly the gathered records, unchanged). */
         memset(&memo_in, 0, sizeof(memo_in));
         memset(&memo_out, 0, sizeof(memo_out));
-        memo_in.previous = s->gathered_in[0] ? server_memo_read(s->gathered_in, &memo_in) : 0;
-        memo_out.previous_memo = memo_in.previous ? &memo_in : NULL;
+        /* The service's held containers are read in place (a copy each
+         * build would be the world's 25 MB). */
+        if( g_res.resident && g_res.have && s->gathered_in[0] )
+        {
+            memo_out.previous_memo = &g_res.memo;
+            memo_in.previous = 1;
+        }
+        else
+        {
+            memo_in.previous = s->gathered_in[0] ? server_memo_read(s->gathered_in, &memo_in) : 0;
+            memo_out.previous_memo = memo_in.previous ? &memo_in : NULL;
+        }
         if( s->gathered_out[0] )
             RSCache_PackBuildEncodeHook(server_memo_encode, &memo_out);
         build_phase("server: scripts reused, memo read");
@@ -1415,13 +1486,14 @@ write_server(
          * the next build that does: the previous memo's entries carry over. */
         if( ok && s->gen_partial && memo_in.previous && s->gathered_out[0] )
         {
+            const struct server_memo* before = memo_out.previous_memo;
             int encoded = memo_out.count;
 
             if( !memo_out.slots )
                 server_memo_index(&memo_out);
-            for( int e = 0; e < memo_in.count; e++ )
+            for( int e = 0; e < before->count; e++ )
             {
-                const struct server_memo_entry* in = &memo_in.entries[e];
+                const struct server_memo_entry* in = &before->entries[e];
 
                 if( !server_memo_find(&memo_out, in->hash, in->size, in->crc, in->compression) )
                     server_memo_add(&memo_out, in);
@@ -1430,14 +1502,23 @@ write_server(
                    memo_out.count - encoded);
         }
         build_phase("server: the cache built");
-        if( ok && s->gathered_out[0] && !server_memo_write(s->gathered_out, &memo_out) )
+        if( ok && s->gathered_out[0] && (!g_res.resident || g_res.snapshot) &&
+            !server_memo_write(s->gathered_out, &memo_out) )
             fprintf(stderr, "torirspack: cannot keep the server's containers (the next build "
                             "compresses them)\n");
         if( memo_in.previous )
             printf("torirspack: %d of %d server container(s) taken from the previous build\n",
                    memo_out.hits, memo_out.count);
         server_memo_free(&memo_in);
-        server_memo_free(&memo_out);
+        if( ok && g_res.resident && s->gathered_out[0] )
+        {
+            server_memo_free(&g_res.next_memo);
+            g_res.next_memo = memo_out;
+            g_res.next_memo.previous_memo = NULL;
+            g_res.next_memo_set = 1;
+        }
+        else
+            server_memo_free(&memo_out);
         if( ok )
             printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
                    out_dir, crc);
@@ -1610,6 +1691,10 @@ torirspack_command(
     const char* gen_session = NULL;
     const char* gen_client_base = "";
     int gen_scripts_unchanged = 0;
+    /* `--resident`: the service's build (g_res); `--snapshot`: and its
+     * hand-offs written beside the state as well. */
+    int resident = 0;
+    int snapshot = 0;
     struct DevStore_Writer* gen_writer = NULL;
     struct DevStore_Delta gen_delta;
     struct Session session;
@@ -1719,6 +1804,10 @@ torirspack_command(
             gen_client_base = argv[++i];
         else if( strcmp(argv[i], "--scripts-unchanged") == 0 )
             gen_scripts_unchanged = 1;
+        else if( strcmp(argv[i], "--resident") == 0 )
+            resident = 1;
+        else if( strcmp(argv[i], "--snapshot") == 0 )
+            snapshot = 1;
         else
         {
             usage();
@@ -1809,7 +1898,13 @@ torirspack_command(
         snprintf(units_path, sizeof(units_path), "%s.reads", state_path);
         if( previous_state && !verify_content )
             snprintf(previous_units, sizeof(previous_units), "%s.reads", previous_state);
-        cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
+        g_res.resident = resident;
+        g_res.snapshot = snapshot;
+        cp_exact_memo_hold(resident, snapshot);
+        if( resident && g_res.have && previous_units[0] )
+            cp_prevbuild_start_units(&prevbuild, &g_res.units);
+        else
+            cp_prevbuild_start(&prevbuild, previous_units[0] ? previous_units : NULL);
         tracking = prevbuild.tracking;
         /* Each config type's files and records as this build read them
          * (`<state>.records`), so the next packs only the records that moved
@@ -1820,7 +1915,10 @@ torirspack_command(
 
             snprintf(previous_records, sizeof(previous_records), "%s.records",
                      previous_state ? previous_state : "");
-            cp_records_start(previous_state && !verify_content ? previous_records : NULL);
+            if( resident && g_res.have && previous_state )
+                cp_records_start_held();
+            else
+                cp_records_start(previous_state && !verify_content ? previous_records : NULL);
         }
         if( !tracking )
             printf("torirspack: this build cannot see what it reads (no --wrap at link): "
@@ -2304,13 +2402,15 @@ torirspack_command(
                 char records[1300];
 
                 snprintf(records, sizeof(records), "%s.records", state_path);
-                if( !cp_records_end(ok ? records : NULL) )
+                if( !cp_records_end_keep(ok && (!resident || snapshot) ? records : NULL,
+                                         resident ? (ok ? 1 : 2) : 0) )
                 {
                     fprintf(stderr, "torirspack: cannot write %s\n", records);
                     ok = 0;
                 }
             }
-            if( !cp_prevbuild_end(&prevbuild, ok ? units_path : NULL) )
+            if( !cp_prevbuild_end_units(&prevbuild, ok && (!resident || snapshot) ? units_path : NULL,
+                                        resident ? &g_res.units : NULL, !ok) )
             {
                 fprintf(stderr, "torirspack: cannot write %s\n", units_path);
                 ok = 0;
@@ -2334,6 +2434,8 @@ torirspack_command(
                         remove(fresh);
                 }
             }
+            if( resident )
+                resident_settle(ok);
             session.prevbuild = NULL;
             tracking = 0;
             build_phase("state, records and reads written");

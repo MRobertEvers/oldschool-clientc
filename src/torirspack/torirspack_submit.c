@@ -1631,6 +1631,8 @@ TorirsPack_Submit(
      * what changed and has said so to the build (cp_prevbuild_trust_changed):
      * no "nothing moved" walk of every step's stamps first. */
     int trusted = 0;
+    int resident = 0;
+    int snapshot = 0;
     int trusted_names_same = 0;
     int trusted_scripts_same = 0;
     /* --generation <session>: the development store's build (devstore.h):
@@ -1678,6 +1680,18 @@ TorirsPack_Submit(
         if( strcmp(argv[i], "--trusted") == 0 )
         {
             trusted = 1;
+            continue;
+        }
+        /* The build service's: the build keeps its hand-offs in this
+         * process (torirspack_main.c g_res), and writes them too. */
+        if( strcmp(argv[i], "--resident") == 0 )
+        {
+            resident = 1;
+            continue;
+        }
+        if( strcmp(argv[i], "--snapshot") == 0 )
+        {
+            snapshot = 1;
             continue;
         }
         for( size_t f = 0; f < sizeof(flags) / sizeof(flags[0]); f++ )
@@ -2001,7 +2015,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[26];
+        char* build[30];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -2054,6 +2068,10 @@ TorirsPack_Submit(
             build[n++] = cache_base;
             if( trusted_scripts_same )
                 build[n++] = "--scripts-unchanged";
+            if( resident )
+                build[n++] = "--resident";
+            if( resident && snapshot )
+                build[n++] = "--snapshot";
         }
         build[n] = NULL;
         /* The command line, as make echoed it: what a log reader (and the

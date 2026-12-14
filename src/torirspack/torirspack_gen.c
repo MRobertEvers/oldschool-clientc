@@ -54,7 +54,131 @@ struct gen_session
     /* This program, for the build's own tool checks. */
     char self[GEN_PATH];
     uint32_t floor;
+    /* `serve`: the build keeps its hand-offs in this process (resident). */
+    int resident;
 };
+
+/* ---- the service's journal ------------------------------------------------------
+ *
+ * The service keeps what a build hands the next one in memory and writes it
+ * beside the state (state/cur, its generation in state/cur/snapshot) only
+ * every GEN_SNAPSHOT_EVERY builds. In between, state/journal says what moved:
+ * before each build, `gen <n>` (the generation it would publish) and a `path
+ * <p>` line per listed file, flushed to disk. A service started on the
+ * session (after a kill, or at the next open) adds every path of the
+ * generations after the snapshot's, up to the current one, to its first
+ * build's list: that build follows the snapshot, and the list is what moved
+ * since. A `gen` past the current one was never published and is dropped.
+ */
+#define GEN_SNAPSHOT_EVERY 16
+
+static struct
+{
+    int builds_since_snapshot;
+    /* The paths the journal names since the snapshot (content-relative). */
+    char** pending;
+    int pending_count;
+} g_journal;
+
+static void
+gen_pending_add(const char* path)
+{
+    for( int i = 0; i < g_journal.pending_count; i++ )
+    {
+        if( strcmp(g_journal.pending[i], path) == 0 )
+            return;
+    }
+    g_journal.pending = realloc(g_journal.pending, (size_t)(g_journal.pending_count + 1) * sizeof(char*));
+    assert(g_journal.pending);
+    g_journal.pending[g_journal.pending_count] = strdup(path);
+    assert(g_journal.pending[g_journal.pending_count]);
+    g_journal.pending_count++;
+}
+
+static void
+gen_pending_clear(void)
+{
+    for( int i = 0; i < g_journal.pending_count; i++ )
+        free(g_journal.pending[i]);
+    free(g_journal.pending);
+    g_journal.pending = NULL;
+    g_journal.pending_count = 0;
+}
+
+static uint32_t
+gen_snapshot_generation(const char* state)
+{
+    char path[GEN_PATH + 64];
+    FILE* f;
+    unsigned value = 0;
+
+    snprintf(path, sizeof(path), "%s/cur/snapshot", state);
+    f = fopen(path, "rb");
+    if( !f )
+        return DEVSTORE_GEN_NONE;
+    if( fscanf(f, "%u", &value) != 1 )
+        value = 0;
+    fclose(f);
+    return (uint32_t)value;
+}
+
+/* At the service's start: the journal's paths after the snapshot. */
+static void
+gen_journal_recover(
+    const char* state,
+    uint32_t current)
+{
+    char path[GEN_PATH + 64];
+    char line[GEN_PATH * 2 + 32];
+    uint32_t snapshot = gen_snapshot_generation(state);
+    uint32_t at = DEVSTORE_GEN_NONE;
+    FILE* f;
+
+    gen_pending_clear();
+    snprintf(path, sizeof(path), "%s/journal", state);
+    f = fopen(path, "rb");
+    if( !f )
+        return;
+    while( fgets(line, sizeof(line), f) )
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+        if( strncmp(line, "gen ", 4) == 0 )
+            at = (uint32_t)strtoul(line + 4, NULL, 10);
+        else if( strncmp(line, "path ", 5) == 0 && at > snapshot && at <= current )
+            gen_pending_add(line + 5);
+    }
+    fclose(f);
+    if( g_journal.pending_count )
+        fprintf(stderr, "torirspack serve: the state was written at generation %u, the session is at %u: "
+                        "%d file(s) the journal names since go into the first build\n",
+                (unsigned)snapshot, (unsigned)current, g_journal.pending_count);
+}
+
+/* Before a build: what it would publish, on disk before anything else. */
+static void
+gen_journal_intent(
+    const char* state,
+    uint32_t generation,
+    const struct DevStore_Request* req)
+{
+    char path[GEN_PATH + 64];
+    FILE* f;
+
+    snprintf(path, sizeof(path), "%s/journal", state);
+    f = fopen(path, "ab");
+    if( !f )
+        return;
+    fprintf(f, "gen %u\n", (unsigned)generation);
+    for( int i = 0; i < req->changed_count; i++ )
+        fprintf(f, "path %s\n", req->changed[i]);
+    fflush(f);
+#ifdef _WIN32
+    _commit(_fileno(f));
+#else
+    fsync(fileno(f));
+#endif
+    fclose(f);
+}
 
 static double
 gen_now_ms(void)
@@ -287,6 +411,7 @@ gen_build(
     int trusted_count = 0;
     int from_base;
     int trust;
+    int snapshot;
     int rc;
 
     memset(a, 0, sizeof(*a));
@@ -338,6 +463,24 @@ gen_build(
         assert(trusted[trusted_count]);
         trusted_count++;
     }
+    /* What moved since the snapshot the build follows (a service started
+     * after the last one stopped): in the list too. */
+    for( int i = 0; g->resident && !from_base && i < g_journal.pending_count; i++ )
+    {
+        char path[GEN_PATH * 2];
+        int listed = 0;
+
+        snprintf(path, sizeof(path), "%s/%s", g->content, g_journal.pending[i]);
+        for( int k = 0; k < trusted_count && !listed; k++ )
+            listed = strcmp(trusted[k], path) == 0;
+        if( listed )
+            continue;
+        trusted = realloc(trusted, (size_t)(trusted_count + 2) * sizeof(char*));
+        assert(trusted);
+        trusted[trusted_count] = strdup(path);
+        assert(trusted[trusted_count]);
+        trusted_count++;
+    }
     trust = !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0;
     snprintf(listed, sizeof(listed), "%s/listed.tsv", state);
     if( trust && gen_listed_same(listed, trusted, trusted_count) )
@@ -367,6 +510,9 @@ gen_build(
     /* Scripts, the generators, the build: it publishes the generation. */
     mark = gen_now_ms();
     gen_remove_tree(next);
+    snapshot = !g->resident || from_base || g_journal.builds_since_snapshot + 1 >= GEN_SNAPSHOT_EVERY;
+    if( g->resident )
+        gen_journal_intent(state, current + 1, req);
     {
         char* argv[36];
         int n = 0;
@@ -406,6 +552,10 @@ gen_build(
         }
         if( trust )
             argv[n++] = "--trusted";
+        if( g->resident )
+            argv[n++] = "--resident";
+        if( g->resident && snapshot )
+            argv[n++] = "--snapshot";
         argv[n] = NULL;
         rc = TorirsPack_Submit(n, argv, command);
     }
@@ -434,10 +584,24 @@ gen_build(
 
     /* A published generation's build state becomes the one the next build
      * follows; one that published nothing is dropped (its memo names a
-     * generation that was never made). The scratch halves are not kept. */
+     * generation that was never made). The scratch halves are not kept. The
+     * service's build keeps its state in memory: only its ids (pack.state)
+     * move, and the rest when it was a snapshot. */
     mark = gen_now_ms();
     snprintf(probe, sizeof(probe), "%s/pack.state", next);
-    if( after == current )
+    if( rc == 0 && !from_base )
+        gen_pending_clear();
+    if( g->resident && after != current && !snapshot )
+    {
+        char kept[GEN_PATH + 96];
+
+        snprintf(kept, sizeof(kept), "%s/pack.state", cur);
+        remove(kept);
+        if( rename(probe, kept) != 0 )
+            fprintf(stderr, "torirspack: %s did not become %s\n", probe, kept);
+        g_journal.builds_since_snapshot++;
+    }
+    if( after == current || (g->resident && !snapshot) )
         gen_remove_tree(next);
     {
         FILE* f = fopen(probe, "rb");
@@ -455,6 +619,22 @@ gen_build(
             if( rename(next, cur) != 0 )
                 fprintf(stderr, "torirspack: %s did not become %s: the next build starts from the base\n", next,
                         cur);
+            else if( g->resident )
+            {
+                char path[GEN_PATH + 96];
+                FILE* f;
+
+                snprintf(path, sizeof(path), "%s/snapshot", cur);
+                f = fopen(path, "wb");
+                if( f )
+                {
+                    fprintf(f, "%u\n", (unsigned)after);
+                    fclose(f);
+                }
+                snprintf(path, sizeof(path), "%s/journal", state);
+                remove(path);
+                g_journal.builds_since_snapshot = 0;
+            }
         }
     }
     if( after == current )
@@ -742,6 +922,13 @@ TorirsPack_Serve(
     proto = gen_dup(1);
     gen_dup2(2, 1);
     out = gen_fdopen(proto, "w");
+    g.resident = 1;
+    {
+        char state[GEN_PATH + 32];
+
+        snprintf(state, sizeof(state), "%s/%s/state", g.session, DEVSTORE_DIR);
+        gen_journal_recover(state, DevStore_Current(g.session));
+    }
     pthread_mutex_init(&g_queue.lock, NULL);
     pthread_cond_init(&g_queue.ready, NULL);
     pthread_create(&reader, NULL, serve_reader, NULL);
