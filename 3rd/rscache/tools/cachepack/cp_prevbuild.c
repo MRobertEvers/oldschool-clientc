@@ -3302,7 +3302,11 @@ cp_prevbuild_table_untouched(
     if( !pb->session_same || !pb->statements_same )
         return 0;
     if( !cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0) )
+    {
+        printf("torirspack: index %d is written: the previous build kept no record of what it read\n",
+               (int)table);
         return 0;
+    }
     if( !g_table_touched_made )
         table_touched_make(pb);
     return !g_table_touched[table];
