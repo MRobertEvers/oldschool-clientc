@@ -36,22 +36,17 @@
 #include "ui/uitree_debug_overlay.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
+/* Sockets, a sleep, the environment, folders and the Python peer's process
+ * on POSIX and Windows alike. */
+#include "platform/test/test_posix.h"
 
-#include <arpa/inet.h>
 #include <assert.h>
-#include <netinet/in.h>
 #include <signal.h>
-#include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <time.h>
-#include <unistd.h>
-
-extern char** environ;
 
 static int g_checks;
 static int g_failures;
@@ -261,7 +256,7 @@ frames_for(int ms)
     while( now_ms() < deadline )
     {
         frame();
-        usleep(2000);
+        test_sleep_ms(2);
     }
 }
 
@@ -320,7 +315,7 @@ wait_label(
         frame();
         if( label_has(widget, needle) )
             return 1;
-        usleep(2000);
+        test_sleep_ms(2);
     }
     fprintf(stderr, "  (label reads \"%s\")\n", widget >= 0 ? ToriRSChrome_Text(&g_chrome, widget) : "?");
     return 0;
@@ -352,7 +347,7 @@ wait_peer(
         frame();
         if( peer_has(needle) )
             return 1;
-        usleep(5000);
+        test_sleep_ms(5);
     }
     return 0;
 }
@@ -362,19 +357,19 @@ free_port(void)
 {
     struct sockaddr_in addr;
     socklen_t length = sizeof(addr);
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
     int port;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
     {
-        close(fd);
+        sock_close(fd);
         return 0;
     }
     getsockname(fd, (struct sockaddr*)&addr, &length);
     port = ntohs(addr.sin_port);
-    close(fd);
+    sock_close(fd);
     return port;
 }
 
@@ -412,7 +407,7 @@ main(
     struct ToriRSMapEdTransport server_side;
     struct Editor_LiveTransport transport;
     int port;
-    pid_t peer;
+    TestProc peer;
     int panel;
     int w_status;
     int w_run_line;
@@ -442,7 +437,10 @@ main(
     scratch = argv[1];
     peer_script = argv[2];
     repo_root = argv[3];
+#ifdef SIGPIPE
     signal(SIGPIPE, SIG_IGN);
+#endif
+    sock_startup();
     ToriMem_Init();
     /* The editor server starts its children through the host's spawner, as
      * the client and torirsmaped hand it theirs (torirs_maped_build.h). */
@@ -452,12 +450,19 @@ main(
      * not a replacement -- a replaced link starts the panel at "detached:
      * the live link was replaced", and the status label is found by its
      * "detached". */
-    setenv("TORIRSMAPED_LIVE_DIR", "", 1);
-    unsetenv("MOCK_PEER_TICKET");
+#ifdef _WIN32
+    /* Windows' C runtime cannot set an empty variable (that removes it):
+     * the recipe sets it empty for this process (live-editor.mk). */
+    check(getenv("TORIRSMAPED_LIVE_DIR") && !getenv("TORIRSMAPED_LIVE_DIR")[0],
+        "TORIRSMAPED_LIVE_DIR is set and empty (the recipe sets it)");
+#else
+    test_setenv("TORIRSMAPED_LIVE_DIR", "");
+#endif
+    test_unsetenv("MOCK_PEER_TICKET");
     snprintf(content, sizeof(content), "%s/content", scratch);
     snprintf(live, sizeof(live), "%s/live", scratch);
     snprintf(g_peer_log, sizeof(g_peer_log), "%s/peer.log", scratch);
-    setenv("MOCK_PEER_LOG", g_peer_log, 1);
+    test_setenv("MOCK_PEER_LOG", g_peer_log);
 
     /* the server */
     g_maped = calloc(1, sizeof(*g_maped));
@@ -506,9 +511,10 @@ main(
     port = free_port();
     {
         char port_text[16];
-        char* peer_argv[] = { (char*)"python3", (char*)peer_script, port_text, NULL };
+        char* peer_argv[] = { (char*)TEST_PYTHON, (char*)peer_script, port_text, NULL };
         snprintf(port_text, sizeof(port_text), "%d", port);
-        check(posix_spawnp(&peer, "python3", NULL, NULL, peer_argv, environ) == 0, "the mock peer started");
+        peer = test_proc_spawn(peer_argv);
+        check(peer != -1, "the mock peer started");
     }
 
     /* the panel */
@@ -659,17 +665,17 @@ main(
         FILE* f;
         int kind = -1;
         snprintf(path, sizeof(path), "%s/configs", content);
-        mkdir(path, 0755);
+        test_mkdir(path);
         snprintf(path, sizeof(path), "%s/configs/tw", content);
-        mkdir(path, 0755);
+        test_mkdir(path);
         snprintf(path, sizeof(path), "%s/configs/tw/.revision", content);
         f = fopen(path, "wb");
         assert(f);
         fclose(f);
         snprintf(path, sizeof(path), "%s/pack", content);
-        mkdir(path, 0755);
+        test_mkdir(path);
         snprintf(path, sizeof(path), "%s/pack/tw", content);
-        mkdir(path, 0755);
+        test_mkdir(path);
         snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
         f = fopen(path, "wb");
         assert(f);
@@ -708,8 +714,7 @@ main(
     ToriRSMapEd_Close(g_maped);
     free(g_maped);
     free(mock);
-    kill(peer, SIGTERM);
-    waitpid(peer, NULL, 0);
+    test_proc_stop(peer);
     printf("live_panel_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

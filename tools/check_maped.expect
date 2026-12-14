@@ -59,7 +59,6 @@ test-torirsmaped-embed fast
 test-maped-script-check fast
 test-agent-json fast
 test-editor-views fast
-  windows skip
 test-editor-views-web fast
 
 test-editor-host-async fast
@@ -160,7 +159,6 @@ test-websession fast
 test-live-editor fast
   windows skip
 test-live-panel fast
-  windows skip
 test-maped-world fast
 
 # ---- the cache, the server pack ----
