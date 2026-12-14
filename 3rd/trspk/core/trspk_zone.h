@@ -95,9 +95,13 @@
  *   TRSPK_ZONE_FREE_MAX buffers; past either the oldest are deleted. A zone
  *   that finds no free buffer makes one and leaves the free list alone,
  *   unless the zones' buffers would pass the lane's GPU cap
- *   (caps.gpu_world_cap_bytes): then free buffers no frame reads go first.
- *   So a rebuild holds the drawn window, the next one and the free list's
- *   cap at most, and at rest the drawn window and the cap. The first
+ *   (caps.gpu_world_cap_bytes): then free buffers no frame reads go first;
+ *   and while the presented window has holes (a build in place, a window
+ *   presented before it was up) free buffers no frame reads, of as many
+ *   vertices, go first on every lane: a build in place is paid for out of
+ *   the free list, which neither survives nor grows across it (D3D9 and GL3
+ *   have no GPU cap). So a rebuild holds the drawn window, the next one and
+ *   the free list's cap at most, and at rest the drawn window and the cap. The first
  *   rebuild after a build in place (a login, a teleport) has had no drops:
  *   once the zones are quiet for TRSPK_ZONE_PREMADE_QUIET_FRAMES with no
  *   stage, idle frame steps that baked nothing make ONE buffer each onto the
@@ -252,15 +256,19 @@
 /* Free buffers kept for reuse at most, by count; their bytes are held to
  * TRSPK_ZoneTable::free_vertices_cap (THE BUFFERS). */
 #define TRSPK_ZONE_FREE_MAX 512u
-/* The most the free list keeps, in buffer vertices: what one walk rebuild
- * sends (the rec2 recording's five walk rebuilds took 2.9-3.8 M vertices of
- * new zones' buffers, size classes included: 41-53 MB at WebGL2's 16 bytes,
- * 70-90 MB at D3D9's 24, 2026-12-14) -- 64 MiB at 16 bytes -- and in low
- * memory mode (the player's toggle, TRSPK_BakeCaps::low_memory) a little
- * over a third of it (24 MiB at 16 bytes). The cap in use is the lower of
- * this and what the last two windows took (TRSPK_ZoneTable::need_vertices). */
-#define TRSPK_ZONE_FREE_KEEP_VERTICES (4u << 20)
-#define TRSPK_ZONE_FREE_KEEP_VERTICES_LOW (3u << 19)
+/* The most the free list keeps, in buffer vertices: about a third of what one
+ * walk rebuild sends (the rec2 recording's five walk rebuilds took 2.9-3.8 M
+ * vertices of new zones' buffers, size classes included, 2026-12-14) -- 16
+ * MiB at WebGL2's 16 bytes, 24 MiB at D3D9's 24 -- and in low memory mode
+ * (the player's toggle, TRSPK_BakeCaps::low_memory) 10 MiB at 16 bytes. The
+ * list is what a player at rest holds beyond the drawn window: at 4 M (64 MiB)
+ * the pool, filled at rest by the buffers made ahead, put 52 MB on WebGL2's
+ * resting GPU buffers (89-93 -> 141-145 MB) and D3D9's blocking peak went 161
+ * -> 290 MB, for no clear gain in a slow device's stage frames (2026-12-14).
+ * The cap in use is the lower of this and what the last two windows took
+ * (TRSPK_ZoneTable::need_vertices). */
+#define TRSPK_ZONE_FREE_KEEP_VERTICES (1u << 20)
+#define TRSPK_ZONE_FREE_KEEP_VERTICES_LOW (5u << 17)
 /* A zone with no free buffer of its class takes one of a class at most this
  * many classes larger (at most 1.25 x its class: a quarter spare on top of
  * the class's own fifth) before a new buffer is made. */
@@ -665,7 +673,8 @@ trspk_zone_filled_bytes(
 
 /* A buffer for `vertices` (a size class): a free one no frame in flight
  * reads, of the class or up to TRSPK_ZONE_CLASS_UP classes larger, or a new
- * one (free buffers go first only past the lane's GPU cap). *out_vertices:
+ * one (free buffers go first only past the lane's GPU cap, or while the
+ * presented window has holes: as many vertices of them). *out_vertices:
  * the class it was made for. 0: the GPU refused. */
 uint32_t
 trspk_zone_buffer_take(

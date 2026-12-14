@@ -241,9 +241,29 @@ trspk_zone_buffer_take(
             return buffer;
         }
     }
-    /* None fits: a new one. The free list stays (what it holds is the next
-     * zones' to take) unless the lane's GPU cap would be passed: then free
-     * buffers no frame reads go first, oldest first, until it is not. */
+    /* None fits: a new one. While the presented window has holes (a build
+     * in place, a window presented before it was up: the replace path) free
+     * buffers no frame reads, of as many vertices, go first, oldest first --
+     * the window being built is paid for out of the free list, not on top of
+     * it, so the list neither survives nor grows across a build in place (a
+     * lane with no GPU cap, D3D9 and GL3, has nothing else that bounds it).
+     * Otherwise the free list stays (what it holds is the next zones' to
+     * take) unless the lane's GPU cap would be passed: then free buffers no
+     * frame reads go first, oldest first, until it is not. */
+    if( bake->replacing || !table->window_whole )
+    {
+        uint64_t freed = 0u;
+        for( uint32_t i = 0u; i < table->free_count && freed < vertices; )
+        {
+            if( !trspk_zone_free_ready(bake, &table->free_buffers[i]) )
+            {
+                i++;
+                continue;
+            }
+            freed += table->free_buffers[i].vertices;
+            trspk_zone_free_delete(bake, i);
+        }
+    }
     if( cap_bytes > 0u )
         for( uint32_t i = 0u;
              i < table->free_count && (table->buffer_vertices + vertices) * bake->caps.vertex_bytes > cap_bytes; )

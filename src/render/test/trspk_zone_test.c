@@ -2389,6 +2389,26 @@ present_alone(
     settle(f);
 }
 
+/* A zone sent and baked on a stage beside the drawn window (the walk
+ * rebuild's way: the presented window stays whole), then the stage forgotten:
+ * present it with present_alone. A zone presented before it is up would be
+ * baked on the replace path, which spends the free list on a miss. */
+static void
+send_staged(
+    struct Fake* f,
+    int x,
+    int z,
+    uint32_t tag,
+    int records,
+    uint32_t faces)
+{
+    stage_open(f, false);
+    send_zone(f, x, z, tag, records, faces);
+    for( int i = 0; i < 40 && !trspk_zone_pending_uploaded(f->bake.zones); i++ )
+        (void)frame(f, 0u);
+    stage_close(f);
+}
+
 static void
 test_pool_classes(void)
 {
@@ -2408,7 +2428,7 @@ test_pool_classes(void)
     CHECK(f.bake.zones->free_count == 1u, "on the free list");
     /* 900 vertices (class 1,024): the 1,280 one class up is taken. */
     made = f.buffers_made;
-    send_zone(&f, 2, 2, 2u, 3, 100u);
+    send_staged(&f, 2, 2, 2u, 3, 100u);
     present_alone(&f, 2, 2);
     CHECK(f.buffers_made == made && f.bake.zones->buffers_reused_up == 1u && f.bake.zones->free_count == 0u,
         "a class up is reused (%u up)", f.bake.zones->buffers_reused_up);
@@ -2417,7 +2437,7 @@ test_pool_classes(void)
     present_alone(&f, 60, 60);
     trspk_zone_drop(&f.bake, 2, 2, 2u);
     settle(&f);
-    send_zone(&f, 3, 3, 3u, 5, 100u);
+    send_staged(&f, 3, 3, 3u, 5, 100u);
     present_alone(&f, 3, 3);
     CHECK(f.buffers_made == made + 1 && f.bake.zones->free_count == 1u, "a smaller class is not taken");
     present_alone(&f, 70, 70);
@@ -2426,11 +2446,11 @@ test_pool_classes(void)
     CHECK(f.bake.zones->free_count == 2u, "1,280 and 1,536 free (%u)", f.bake.zones->free_count);
     /* 999 vertices (1,024): the 1,280 (one up), not the 1,536 (two up). */
     made = f.buffers_made;
-    send_zone(&f, 4, 4, 4u, 3, 111u);
+    send_staged(&f, 4, 4, 4u, 3, 111u);
     present_alone(&f, 4, 4);
     CHECK(f.buffers_made == made && presented_class(&f) == 1280u, "the one class up is taken (%u)",
         presented_class(&f));
-    send_zone(&f, 5, 5, 5u, 3, 111u);
+    send_staged(&f, 5, 5, 5u, 3, 111u);
     present_alone(&f, 5, 5);
     CHECK(f.buffers_made == made + 1 && presented_class(&f) == 1024u,
         "two classes up is not: a new one (%d made, class %u)", f.buffers_made - made, presented_class(&f));
@@ -2596,6 +2616,44 @@ test_pool_premade(void)
     fake_free(&f);
 }
 
+/* A window presented before it is up (a build in place, the replace path) is
+ * paid for out of the free list: a zone that finds no free buffer of its
+ * class deletes free ones no frame reads, of as many vertices, before it
+ * makes one -- on a lane with no GPU cap too. The buffers never pass what
+ * the drawn window and the free list held before it. */
+static void
+test_pool_in_place(void)
+{
+    static struct Fake f;
+    uint64_t before;
+    printf("TEST: the pool -- a build in place spends the free list, it does not grow on top of it\n");
+    fake_init(&f, true);
+    CHECK(f.bake.caps.gpu_world_cap_bytes == 0u, "no GPU cap (D3D9, GL3)");
+    trspk_bake_host_frame_begin(true);
+    send_window(&f, 0, 0, 3, 1u, 4, 100u); /* nine zones of 1,200 vertices: class 1,280 */
+    trspk_zone_present(&f.bake, 0, 0, 3);
+    settle(&f);
+    for( uint32_t i = 0u; i < TRSPK_ZONE_PREMADE_QUIET_FRAMES + 100u; i++ )
+        (void)frame(&f, 0u);
+    CHECK(f.bake.zones->free_vertices >= 9u * 1280u, "buffers made ahead onto the free list (%llu)",
+        (unsigned long long)f.bake.zones->free_vertices);
+    before = f.bake.zones->buffer_vertices;
+    f.bake.zones->buffer_vertices_high = before;
+    /* Nine zones of 1,500 vertices (class 1,536: no free buffer fits),
+     * presented before they are up; the drawn window's zones dropped. */
+    send_window(&f, 20, 20, 3, 2u, 5, 100u);
+    trspk_zone_present(&f.bake, 20, 20, 3);
+    drop_window(&f, 0, 0, 3, 1u);
+    settle(&f);
+    CHECK(!trspk_bake_world_pending(&f.bake), "the window is up");
+    CHECK(f.bake.zones->buffer_vertices_high <= before,
+        "the buffers never passed the drawn window and the free list (%llu of %llu)",
+        (unsigned long long)f.bake.zones->buffer_vertices_high, (unsigned long long)before);
+    CHECK(f.bake.zones->free_vertices <= f.bake.zones->free_vertices_cap, "the free list within its cap");
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
 /* Past the lane's GPU cap a new buffer is paid for out of the free list. */
 static void
 test_pool_gpu_cap(void)
@@ -2745,6 +2803,7 @@ main(void)
     test_pool_walk();
     test_pool_gpu_cap();
     test_pool_premade();
+    test_pool_in_place();
     test_lane_helpers();
     if( g_failures )
     {
