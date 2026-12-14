@@ -2732,11 +2732,75 @@ pair build are its own lines (each sub-make read the whole makefile again,
 records every file it opened, folder it listed and path it asked about, and
 the next Submit skips it when each is as recorded, under the racy rule.
 
-Not reused yet: the config records when one changed (an edit to a record
-rebuilds index 2 and every index that reads the stand-in after it, and
-gathers again; per type it would need each type's reads apart, and an
-earlier type's in-memory names counted as a read), and the server's records
-and spawns (re-encoded every time).
+**The config records, type by type** (2026-12-13, package p5). An edit to a
+record (the Record panel, Copy to new, a floor recoloured, a shop's stock)
+moves one config type; the others are taken from the previous build:
+
+- *What a type depends on* is its own unit (`cachepack/cp_incremental.h`,
+  `CP_TypeRecord`), on the incremental server pack's model: the files of its
+  kind the walk found (`@W<ext>`: a record file made for another type moves
+  nothing here) and every one it read; each name or constant lookup it made
+  of another type's table with the digest of its answer (`@L...`, the
+  `cp_lookup_note` hooks: an npc's new name moves only a type that asked
+  for that name); the tables it reads whole rather than through a lookup,
+  hashed (`@P`: its own names, every asset kind it named, the params' client
+  names and ledger, the categories, the interface components); the records
+  the layout lists for it in the output (`@records`), and its statement line.
+  Every other read made while it packed (a table loaded on first use, a
+  register, a marker) is its index's, which every type depends on: the
+  configs index's reads, leaving out its name tables and its record folders'
+  listings (what a type used of those is in its own unit).
+- *Taken*, a type's group is the previous client output's container with the
+  file ids that build recorded; its records go into the stand-in from those
+  bytes (decoded, not encoded again), in the order a fresh pack puts them, so
+  the scripts compile against what a build from nothing would hold; then the
+  commit, the raw groups' syncs (the passes) and the taken groups' syncs.
+  Its client-key entries (`@K`) and counters (`@N`) are replayed, so the
+  stale-entry check still sees every entry a type uses. A type that minted a
+  name (`@M`) is never taken. The last type's client roots are set as its
+  pack leaves them: the gathering reads them.
+- *The gathering* (`<state>.gathered`) is kept per type the same way: a type
+  whose unit (table -2) is the same takes its bodies, bands and default from
+  the previous file; the others are gathered and recorded. The server half
+  takes the client half's merge of the same files (`cp_pack.c`,
+  `merge_stash_*`), noting the files as read.
+- *The client scripts* (index 12) read the configs in the stand-in only
+  through the cs2 compile's names, the params' value types and the dbtables'
+  columns: the index states a hash of the params' and dbtables' groups
+  (`@stand-env`) and one of the names (`@stand-names`), and depends on them
+  and on the earlier indexes but the configs index, not on every record. A
+  record field edit leaves every script as it was. When only the names moved
+  (Copy to new), each script group noted the config names its compile asked
+  for (`@c<table>:<name>`, found or not, through
+  `RSCache_CS2_NamesObserveLookups`), and a group whose every name answers the
+  same is taken (`@stand-lookups` says every group noted them).
+
+`make -C src test-torirspack-incremental` builds a field edit of each of npc,
+loc, enum and inv, Copy to new of an npc and of a loc, the copy renamed and
+deleted, and a floor recoloured as the world's own underlay, both ways. It
+keeps each case's build from nothing as a list of the pair's files and their
+checksums, per content commit and case list (`$(OBJ_DIR)/tmp/incremental_refs`),
+and the first pair whole: a second run on the same content builds nothing from
+nothing (a packer change that moves what a build from nothing writes fails
+against them: bump REF_EPOCH in the script when that is the intent).
+
+**Side by side, and the floor.** The exact finish decodes, re-compresses and
+checksums a batch of groups at once (`cp_exact.c`, `cp_parallel_for`: the
+file reads, the memo and the writes stay in id order on one thread), and an
+asset index's groups are compressed a batch at a time before they are synced
+in order (the scripts' one at a time: a compile may read an earlier one back);
+the torirs pair from nothing went from 139-152 s to 51-55 s on Linux. A
+following build asks the file system of the previous build's ~170,000 reads
+side by side before it compares them (POSIX; Windows answers from one
+listing per directory already), and the server output takes the container of
+a group whose payload is byte for byte the previous build's
+(`<state>.servermemo`, keyed by two hashes and the size;
+`RSCache_PackBuildEncodeHook`). A script Submit's torirspack went from ~4.5 s
+to ~2.9 s.
+
+Not reused yet: a type's records one by one within its group (an edited
+type merges and encodes all of its records again: loc ~10 s of 64,000
+records), and the server's records and spawns (re-encoded every time).
 
 ## Live reload from the server cache
 
