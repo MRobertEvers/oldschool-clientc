@@ -308,6 +308,90 @@ key is kept, not sent again. Two sides say one line each a window presented:
 `TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
 sent whole, as before the keys -- the comparison arm.
 
+## World rebuilds: why staged or not, and what it cost
+
+A background rebuild builds the next scene beside the drawn one (the stage)
+unless the decision refuses it, in which case the commit builds it in place
+in one long frame (src/app/app_world_job.c; the rule is
+`WorldRebuildJob_StageDecide`, engine/world_builder/world_rebuild_job.h).
+Three events on the web (web_events, long_frame), and the same as
+`world_job:` / `world_job_summary:` lines natively under rebuild_timing /
+TORIRS_LONG_FRAME_LOG:
+
+- **`world_job_stage`** (web_events), one per decision: `at` (`start` --
+  the REBUILD, which also chooses threaded or inline; `gathered` -- the
+  inline build's, after its gather; `built` -- the threaded one's, once the
+  worker says the real size), `outcome` (`staged` | `in_place`), `gate`
+  (`fits`, or the one that refused: `config` = `[memory] world_stage_mb=0`,
+  `elements` = the scene's element id space, `heap` = the heap's fixed
+  budget, `device` = Android's device rule), `threaded` and `thread_why`
+  (empty when threaded; else `would_not_fit`, `disabled_env`,
+  `disabled_setting`, `no_worker_service`, `unsupported_dat1`,
+  `not_admitted` -- no worker thread, frame-locked, a worker lost, or no
+  room -- or, once a threaded conversation was abandoned, its reason: `lost
+  its thread`, ...), `low_memory` and `low_memory_why`
+  (TORIRS_LOW_MEMORY / _WHY). The elements gate: `el_live`, `el_estimate`,
+  `el_headroom`, `el_limit`. The heap gate: `heap_mb` (TRACKED heap in use:
+  the memory tree's process total), `heap_budget_mb` (the page's
+  reservation; 0: no fixed budget, not asked), `heap_margin_mb` (64, 128 in
+  low memory), `heap_need_mb` (the second scene's CPU bytes:
+  `el_estimate` x `heap_b_per_el`, which is `measured` from this session's
+  staged rebuilds or the `seed`), and `heap_brk_mb` (the allocator's break,
+  holes included; reported, not decided on). The GPU, reported and never
+  refused on: `gpu_mb` (the drawn zones' filled bytes), `gpu_need_max_mb`
+  (the stage if no zone were kept), `gpu_cap_mb` and `gpu_cap` (what set it:
+  `lane_two_scenes`, `lane_low_memory`, `env` = TORIRS_GPU_WORLD_CAP_MB,
+  `none`), `prebake` (`whole` when that upper bound fits the cap, else
+  `part`: the renderer prebakes new zones up to the cap and bakes the rest
+  after the present), `device_cap_mb`. Replaces `world_job_stage {crowded}`
+  and `world_job_stage_refused {heap_mb, reserve_mb, need_mb}` (whose
+  names meant GPU in use / GPU cap / need whenever a GPU cap was set).
+- **`long_frame`** (long_frame) inside a rebuild's window -- the job's frames
+  from its start to its present and 10 after -- is sent for every frame
+  whose own work is over 16.7 ms (not only past the long-frame threshold),
+  at most 40 a window and 600 a session on a budget of its own, with `rbw`:
+  `before` (the job pending), `commit` (the swap and the finish, or a
+  cancel) or `after`.
+- **`world_job_summary`** (long_frame), ONE per rebuild when its window ends:
+  `zone`, `end` (`committed` | `cancelled`), `outcome`, `gate` (`other`:
+  built in place for a reason no gate names -- the worker refused the
+  scene's size, the store lacked a record), `threaded`, `thread_why`, `swap`
+  (`prepared`, `nothing_staged`, `forced_*`) and `prep_frames`, `frames`
+  (the job's start to its present, the commit frame included) and `ms`,
+  `after` (frames counted after it), `over16` (frames over 16.7 ms of work in
+  the whole window) with `over16_before` / `over16_after` (the rest is the
+  commit frame), `commit_ms`, `worst_ms` / `worst_at` / `worst_ph` /
+  `worst_ph_ms` (the longest frame, where it fell and its top phase),
+  `heap_start_mb` / `heap_peak_mb` (tracked; the peak includes the moment
+  both scenes are resident, just before the commit frees the old one),
+  `gpu_start_mb` / `gpu_peak_mb` (the zones' filled bytes), `restarts` and
+  `sent` (the window's long_frame events). A job that begins inside the
+  previous one's 10 frames after closes that window early, and its summary
+  then names the new job's zone.
+
+`TORIRS_LONG_FRAME_OVER_MS=<ms>` (behaviour of the long_frame source, not an
+alias) also sends every frame over that much work outside a rebuild, at the
+ordinary rate and cap: the switch for measuring a loc-change burst.
+
+### Low memory mode
+
+The page's `mem_class` event (src/web/torirs_host.js, once per boot when the
+heap is reserved) says whether low memory mode is on and why: `low_memory`,
+`why` (the sentence the console prints and the Status page's "Memory class"
+row shows), and `source`, one of `url` (`?lowmem=1|0`), `user_on` /
+`user_off` (the player's toggle: the device check or the Account page;
+Android sets TORIRS_LOW_MEMORY from its own setting and records no
+mem_class), `declined` (the device check suggested it and the player cleared
+the box), `previous_death` (nobody chose, and a session here died of memory)
+or `default` (off). Also `user`, `user_suggested` (the suggestion the
+player's choice answered), `device_memory_gb`, the kept death (`sticky_why`,
+`sticky_at`, `sticky_clean`), the previous session's `previous_death` /
+`previous_death_detail`, and the heap and renderer it booted with. Being a
+phone never sets it (2026-12-14). The device check's `device_check` event
+(`verdict: ok`) carries `suggested.low_memory` (the reason it suggested low
+memory mode, or null) and `low_memory: {shown, recorded}` (what the box began
+as; `on`, `off` or null for nothing written).
+
 ## Not ported
 
 Listed with the reason, for the owner to decide:
