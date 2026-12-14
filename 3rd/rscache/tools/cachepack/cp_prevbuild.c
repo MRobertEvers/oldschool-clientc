@@ -3281,6 +3281,7 @@ table_touched_make(struct CP_PrevBuild* pb)
             if( read_moved(read) )
             {
                 g_table_touched[u->table] = 1;
+                printf("torirspack: index %d is written: %s moved\n", (int)u->table, read->path);
                 break;
             }
         }

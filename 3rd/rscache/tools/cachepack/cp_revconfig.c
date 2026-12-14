@@ -2348,7 +2348,11 @@ rv_gen_skip(
 
             if( t != configs && cp_prevbuild_table_reads_stand_in(pb, t) &&
                 !cp_prevbuild_table_untouched(pb, t) )
+            {
+                printf("torirspack: index %d is written: index %d, which compiles against it, is\n",
+                       configs, t);
                 return 0;
+            }
         }
     }
     return 1;
