@@ -398,6 +398,9 @@ jobs_verify_stop(struct ToriRSMapEd* maped)
         (unsigned)jobs->verify_running);
     jobs->verify_pid = 0;
     jobs->verify_running = 0;
+    /* Wanted again: a Submit that publishes nothing leaves the stopped
+     * generation the newest, and it is checked once the Submit settles. */
+    jobs->verify_wanted = 0;
 }
 
 static void
