@@ -1535,6 +1535,24 @@ static struct
 } g_held;
 
 static void exact_memo_index(struct exact_memo* m);
+static int exact_memo_write(const struct exact_memo* m, const char* path, uint64_t dat2_size);
+
+int
+cp_exact_memo_write_held(
+    const char* path,
+    uint32_t generation)
+{
+    int on = g_held.on;
+    int ok;
+
+    assert(path);
+    if( !g_held.have )
+        return 0;
+    g_held.on = 0;
+    ok = exact_memo_write(&g_held.memo, path, EXACT_MEMO_GENERATION | generation);
+    g_held.on = on;
+    return ok;
+}
 
 void
 cp_exact_memo_hold(

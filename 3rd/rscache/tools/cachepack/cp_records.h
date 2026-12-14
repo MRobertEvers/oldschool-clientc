@@ -77,6 +77,12 @@ cp_records_end_keep(
 void
 cp_records_start_held(void);
 
+/** The kept index (cp_records_end_keep) into `path`, between builds (the
+ *  service's state at its close). 1, or 0 when none is kept or on an I/O
+ *  failure. */
+int
+cp_records_write_held(const char* path);
+
 /** The caller found `previous` (this half's unit in the previous build) the
  *  same but for the type's own files, names and walk: the half that packs
  *  `type` next may pack the plan's records alone. NULL: it may not. */

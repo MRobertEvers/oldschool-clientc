@@ -668,6 +668,40 @@ type_read(
  * (the build service): its g_prev, never read back from a file. */
 static int g_held;
 
+int
+cp_records_write_held(const char* path)
+{
+    char fresh[1400];
+    FILE* f;
+    uint32_t count = 0;
+    int ok;
+
+    assert(path);
+    if( !g_held || g_started )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        count += g_prev[t].present ? 1 : 0;
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    cp_track_suspend();
+    f = fopen(fresh, "wb");
+    ok = f && fwrite(REC_MAGIC, 1, 8, f) == 8 && w_u32(f, count);
+    for( int t = 0; ok && t < CP_TYPE_COUNT; t++ )
+    {
+        if( g_prev[t].present )
+            ok = type_write(f, t, &g_prev[t]);
+    }
+    if( f && fclose(f) != 0 )
+        ok = 0;
+    remove(path);
+    if( !ok || rename(fresh, path) != 0 )
+    {
+        remove(fresh);
+        ok = 0;
+    }
+    cp_track_resume();
+    return ok;
+}
+
 void
 cp_records_start_held(void)
 {

@@ -11,9 +11,11 @@ under <scratch>, through the service's own stdin/stdout (src/devstore/devstore.h
      each (a script body, a record field, a spawn row, a map square), and the
      same list again (no change);
   2. a crash: the service is killed (SIGKILL) between two snapshots, so what
-     it built since the last one is only in its journal; an edit is made while
-     no service runs, and a new service is asked for that file alone: its
-     first build must take the journal's files too;
+     it built since the last one is only in its journal; an edit is made (and
+     one made and undone) while no service runs, and a new service is asked
+     for the one file: it cannot follow the older state, so its first build
+     reads everything, and the generation is still right (step 4);
+     a service closed normally writes its state and the next one follows it;
   3. the inheritance the service relies on: generations after the first hold
      only what moved (the delta's groups are the edit's, a few);
   4. the verifier: the last generation against a build from nothing must be
@@ -236,7 +238,8 @@ def main():
     check(answer.get("outcome") == "built" and s.current() == built_before_kill + 1,
           "a service started after a kill builds on the generation the killed one published")
     text = read(log)
-    check("go into the first build" in text, "the new service took the journal's files into its first build")
+    check("the first build reads everything" in text,
+          "the new service did not follow the older state: it read everything")
     n += 1
     rel = edit_kind(a.tree, "script", n)
     answer = s.ask([rel])
@@ -255,6 +258,9 @@ def main():
     answer = s.ask([rel])
     s.close()
     check(answer.get("outcome") == "built", "a build with an edit left off its list")
+    text = read(log)
+    check("the state written at generation" in text and text.count("the first build reads everything") == 1,
+          "a service closed normally wrote its state, and the next one followed it")
     rc, verdict = verify(a, session, log)
     check(verdict == "mismatch", "the verifier catches the edit the list left out (%s)" % verdict)
 

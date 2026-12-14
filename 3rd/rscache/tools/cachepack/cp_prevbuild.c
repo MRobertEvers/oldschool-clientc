@@ -2857,6 +2857,19 @@ cp_prevbuild_session_end(struct CP_PrevBuild* pb)
         pb->statements_same =
             pb->records_same && assets_before &&
             read_set_same_explained(&assets_before->reads, "the asset indexes' statements");
+        /* An asset index's statement file (`<index>_<name>.pack`: a world's
+         * first copy of a square adds a line to 5_maps.pack) says what that
+         * index's groups are, and nothing of another's: the indexes whose
+         * statement file moved, one bit each. */
+        pb->asset_statements_moved = 0;
+        for( int i = 0; assets_before && pb->records_same && i < assets_before->reads.count; i++ )
+        {
+            const struct CP_Read* read = &assets_before->reads.reads[i];
+            int index = statement_index(read->path);
+
+            if( read->path[0] != '@' && index >= 0 && index < 64 && read_moved(read) )
+                pb->asset_statements_moved |= (uint64_t)1 << index;
+        }
     }
     pb->line_group = -1;
     previous = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
@@ -3520,9 +3533,11 @@ cp_prevbuild_table_untouched(
     assert(pb);
     if( !g_trust.on || !pb->tracking || table < 0 || table >= 64 )
         return 0;
-    /* What every index hangs on: the session, the layout's statements and
-     * the name tables, which a listed file may be. */
-    if( !pb->session_same || !pb->statements_same )
+    /* What every index hangs on: the session, the records' statements and
+     * the name tables, which a listed file may be; and its own statements
+     * (another asset index's moving says nothing of it). */
+    if( !pb->session_same || !pb->records_same || !(pb->statements_same || pb->asset_statements_moved) ||
+        (pb->asset_statements_moved & ((uint64_t)1 << table)) )
         return 0;
     if( !cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0) )
     {

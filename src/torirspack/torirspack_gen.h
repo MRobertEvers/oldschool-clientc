@@ -39,6 +39,13 @@ void TorirsPack_Progress(const char* fmt, ...)
 #endif
     ;
 
+/** The service's kept state (its last build's units, record index,
+ *  gathering, memos) into the files beside `state_path` (pack.state) that a
+ *  build's state has, as generation `generation`'s: at the service's close.
+ *  1, or 0 when nothing is kept or a file did not write. (torirspack_main.c) */
+#include <stdint.h>
+int TorirsPack_ResidentSnapshot(const char* state_path, uint32_t generation);
+
 /** 1 when the service's request in flight was cancelled: the build asks it
  *  last before it publishes a generation, and publishes nothing then. */
 int TorirsPack_GenCancelled(void);

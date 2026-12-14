@@ -83,6 +83,13 @@ cp_exact_memo_hold(
     int on,
     int files);
 
+/** The held memo into `path` as the memo of generation `generation` (the
+ *  service's state at its close). 1, or 0 when none is held or on failure. */
+int
+cp_exact_memo_write_held(
+    const char* path,
+    uint32_t generation);
+
 /** 1 when the statements state group `id` of `table` (the finish re-states
  *  it whatever container it was packed in). Loaded once per table and kept
  *  until cp_exact_stated_drop. */

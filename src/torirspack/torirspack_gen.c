@@ -63,20 +63,23 @@ struct gen_session
 /* ---- the service's journal ------------------------------------------------------
  *
  * The service keeps what a build hands the next one in memory and writes it
- * beside the state (state/cur, its generation in state/cur/snapshot) only
- * every GEN_SNAPSHOT_EVERY builds. In between, state/journal says what moved:
- * before each build, `gen <n>` (the generation it would publish) and a `path
- * <p>` line per listed file, flushed to disk. A service started on the
- * session (after a kill, or at the next open) adds every path of the
- * generations after the snapshot's, up to the current one, to its first
- * build's list: that build follows the snapshot, and the list is what moved
- * since. A `gen` past the current one was never published and is dropped.
+ * beside the state (state/cur, its generation and packer in state/cur/
+ * snapshot) every GEN_SNAPSHOT_EVERY builds and at its close. In between,
+ * state/journal says what moved: before each build, `gen <n>` (the generation
+ * it would publish) and a `path <p>` line per listed file, flushed to disk. A
+ * service started on a session whose state is an older generation's (the
+ * last one was killed) cannot follow it -- the records and units say what
+ * that generation held, and an edit made and undone since is invisible to
+ * any list -- so its first build reads everything, and says what the journal
+ * names was lost.
  */
 #define GEN_SNAPSHOT_EVERY 16
 
 static struct
 {
     int builds_since_snapshot;
+    /* The state on disk is not the current generation's. */
+    int stale;
     /* The paths the journal names since the snapshot (content-relative). */
     char** pending;
     int pending_count;
@@ -137,6 +140,12 @@ gen_journal_recover(
     FILE* f;
 
     gen_pending_clear();
+    /* The state on disk is an older generation's (the service was killed
+     * after it): a build cannot follow it (its records and units say what
+     * that generation held, and the current one differs in ways its list
+     * cannot show: an edit made and undone since). The first build reads
+     * everything; the journal says what was lost. */
+    g_journal.stale = current != DEVSTORE_GEN_NONE && snapshot != current;
     snprintf(path, sizeof(path), "%s/journal", state);
     f = fopen(path, "rb");
     if( !f )
@@ -150,10 +159,12 @@ gen_journal_recover(
             gen_pending_add(line + 5);
     }
     fclose(f);
-    if( g_journal.pending_count )
-        fprintf(stderr, "torirspack serve: the state was written at generation %u, the session is at %u: "
-                        "%d file(s) the journal names since go into the first build\n",
+    if( g_journal.stale )
+        fprintf(stderr, "torirspack serve: the state was written at generation %u, the session is at %u (the "
+                        "service stopped without writing it; the journal names %d file(s) since): the first "
+                        "build reads everything\n",
                 (unsigned)snapshot, (unsigned)current, g_journal.pending_count);
+    gen_pending_clear();
 }
 
 /* Before a build: what it would publish, on disk before anything else. */
@@ -487,6 +498,11 @@ gen_build(
         TorirsPack_Progress("the packer changed since the last build: this build reads everything");
         from_base = 1;
     }
+    if( g->resident && g_journal.stale && !from_base )
+    {
+        TorirsPack_Progress("the service stopped without writing its state: this build reads everything");
+        from_base = 1;
+    }
     {
         FILE* f = fopen(probe, "rb");
 
@@ -510,28 +526,6 @@ gen_build(
             continue;
         }
         snprintf(path, sizeof(path), "%s/%s", g->content, req->changed[i]);
-        trusted[trusted_count] = strdup(path);
-        assert(trusted[trusted_count]);
-        trusted_count++;
-    }
-    /* What moved since the snapshot the build follows (a service started
-     * after the last one stopped): in the list too. */
-    if( g->resident && !from_base && g_journal.pending_count )
-        TorirsPack_Progress("the service was stopped after the last snapshot: %d file(s) its journal names are "
-                            "built too",
-                            g_journal.pending_count);
-    for( int i = 0; g->resident && !from_base && i < g_journal.pending_count; i++ )
-    {
-        char path[GEN_PATH * 2];
-        int listed = 0;
-
-        snprintf(path, sizeof(path), "%s/%s", g->content, g_journal.pending[i]);
-        for( int k = 0; k < trusted_count && !listed; k++ )
-            listed = strcmp(trusted[k], path) == 0;
-        if( listed )
-            continue;
-        trusted = realloc(trusted, (size_t)(trusted_count + 2) * sizeof(char*));
-        assert(trusted);
         trusted[trusted_count] = strdup(path);
         assert(trusted[trusted_count]);
         trusted_count++;
@@ -649,10 +643,11 @@ gen_build(
      * move, and the rest when it was a snapshot. */
     mark = gen_now_ms();
     snprintf(probe, sizeof(probe), "%s/pack.state", next);
-    if( rc == 0 && !from_base )
-        gen_pending_clear();
     if( rc == 0 )
+    {
         g_packer_changed = 0;
+        g_journal.stale = 0;
+    }
     if( g->resident && after != current && !snapshot )
     {
         char kept[GEN_PATH + 96];
@@ -1109,6 +1104,35 @@ TorirsPack_Serve(
         free(block);
     }
     pthread_join(reader, NULL);
+    /* The kept state, written for the next service on this session: it
+     * follows this one's last build instead of reading everything. */
+    if( g_journal.builds_since_snapshot > 0 )
+    {
+        char state[GEN_PATH + 64];
+        char path[GEN_PATH + 96];
+        uint32_t current = DevStore_Current(g.session);
+
+        snprintf(state, sizeof(state), "%s/%s/state/cur/pack.state", g.session, DEVSTORE_DIR);
+        if( TorirsPack_ResidentSnapshot(state, current) )
+        {
+            FILE* f;
+            char packer[128];
+
+            snprintf(path, sizeof(path), "%s/%s/state/cur/snapshot", g.session, DEVSTORE_DIR);
+            f = fopen(path, "wb");
+            if( f )
+            {
+                gen_packer_identity(g.self, packer, sizeof(packer));
+                fprintf(f, "%u\n%s\n", (unsigned)current, packer);
+                fclose(f);
+            }
+            snprintf(path, sizeof(path), "%s/%s/state/journal", g.session, DEVSTORE_DIR);
+            remove(path);
+            fprintf(stderr, "torirspack serve: the state written at generation %u\n", (unsigned)current);
+        }
+        else
+            fprintf(stderr, "torirspack serve: the state did not write: the next service reads everything\n");
+    }
     TorirsPack_SubmitCompilerClose(1);
     return 0;
 }
