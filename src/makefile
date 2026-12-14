@@ -11343,3 +11343,11 @@ UNPACK_TEST_PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
 test-unpack-dump:
 	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_unpack_dump.py --cachepack $(CACHEPACK_BIN)
+
+# ---- the organize command (package pk3, append-only) ----
+# tools/organize_apply.py resolve: the organize mapping (tools/organize_data/)
+# resolved to one home per record, each precedence rule and check on a small
+# tree and mapping the test writes. No cache, no content tree.
+.PHONY: test-organize-apply
+test-organize-apply:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_apply.py

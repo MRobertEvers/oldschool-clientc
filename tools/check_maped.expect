@@ -226,3 +226,6 @@ test-editor-lists fast
 
 # ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
 test-unpack-dump fast
+
+# ---- the organize command: tools/organize_apply.py, cachepack organize (package pk3, append-only) ----
+test-organize-apply fast
