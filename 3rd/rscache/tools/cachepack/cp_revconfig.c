@@ -2307,6 +2307,38 @@ rv_prepare_assets(struct rv_build* b)
     return ok;
 }
 
+/* rv_index_format's question in the development store's build: is index
+ * b->table_id left to the previous generation? */
+static int
+rv_gen_skip(
+    struct rv_build* b,
+    int configs)
+{
+    struct CP_PrevBuild* pb = b->ctx->prevbuild;
+
+    if( !cp_prevbuild_table_untouched(pb, b->table_id) )
+        return 0;
+    /* An index that compiles against the stand-in's configs depends on them:
+     * when the configs index was processed (its records may have moved), so
+     * is this one, and its own reuse asks the stand-in's environment. */
+    if( cp_prevbuild_table_reads_stand_in(pb, b->table_id) &&
+        !(b->ctx->gen_skipped & ((uint64_t)1 << configs)) )
+        return 0;
+    /* The configs index is processed when any stand-in reader is touched. */
+    if( b->table_id == configs )
+    {
+        for( int i = 0; i < b->config->index_count; i++ )
+        {
+            int t = (int)b->config->indexes[i].id;
+
+            if( t != configs && cp_prevbuild_table_reads_stand_in(pb, t) &&
+                !cp_prevbuild_table_untouched(pb, t) )
+                return 0;
+        }
+    }
+    return 1;
+}
+
 static void
 rv_index_format(
     void* opaque,
@@ -2340,6 +2372,33 @@ rv_index_format(
     b->types_recorded = 0;
     b->scripts_index = 0;
 
+    /* The development store's build: an index none of the changed files
+     * touched is the previous generation's, unwritten. The configs index
+     * stays when an index that compiles against the configs it puts in the
+     * stand-in is touched (and with it every earlier index: the stand-in is
+     * filled in index order). */
+    if( ctx->gen_partial && ctx->prevbuild && rv_gen_skip(b, configs) )
+    {
+        cp_prevbuild_carry_table(ctx->prevbuild, b->table_id);
+        ctx->gen_skipped |= (uint64_t)1 << b->table_id;
+        if( b->table_id == configs )
+        {
+            b->configs_reused = 1;
+            for( int i = index->group_count - 1; i >= 0; i-- )
+            {
+                const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
+
+                if( !(group->outputs & b->bit) || !group->type )
+                    continue;
+                if( !rv_client_roots(b, group) )
+                    b->ok = 0;
+                break;
+            }
+        }
+        format->skip = 1;
+        printf("  index %-3u left to the previous generation: nothing it reads changed\n", index->id);
+        return;
+    }
     if( ctx->prevbuild )
     {
         if( b->table_id == configs )

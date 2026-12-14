@@ -1609,6 +1609,7 @@ dw_take_half(
     struct DevStore_Writer* w,
     enum DevStore_Half half,
     const char* cache_dir,
+    int partial,
     struct dw_lists* l,
     char* why,
     size_t why_size)
@@ -1641,8 +1642,13 @@ dw_take_half(
         RSCache_Dat2DiskFree(old_disk);
         return 0;
     }
-    DevStore_WriterSetOrder(w, half, order, order_count);
-    h->ov.flags = dw_chain_last_next(cache_dir) ? RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT : 0;
+    /* A partial build's folder holds the indexes it wrote, in their order
+     * among themselves: the half keeps the order it had. */
+    if( !partial || h->ov.order_count == 0 )
+    {
+        DevStore_WriterSetOrder(w, half, order, order_count);
+        h->ov.flags = dw_chain_last_next(cache_dir) ? RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT : 0;
+    }
     for( int t = 0; ok && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
     {
         struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(pair, t);
@@ -1656,6 +1662,9 @@ dw_take_half(
         char change = 0;
 
         if( !rt && !bt )
+            continue;
+        /* Not written by a partial build: the parent's, as it was. */
+        if( partial && !rt )
             continue;
         if( rt )
             pair->store.get(pair->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &new_raw, &new_size);
@@ -1723,7 +1732,7 @@ dw_take_half(
     }
     RSCache_Dat2DiskFree(pair);
     RSCache_Dat2DiskFree(old_disk);
-    if( ok )
+    if( ok && !partial )
     {
         /* The side files are the pair's: the parent's that it lacks go. */
         for( int i = 0; i < h->side_count; i++ )
@@ -1734,9 +1743,119 @@ dw_take_half(
             ok = 0;
         }
     }
+    else if( ok && !dw_sides_from(w, half, cache_dir) )
+    {
+        dw_why(why, why_size, "the side files of %s do not read", cache_dir);
+        ok = 0;
+    }
     if( !ok && why && !why[0] )
         dw_why(why, why_size, "%s did not go into the generation", cache_dir);
     return ok;
+}
+
+int
+DevStore_WriterTakeHalf(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    const char* cache_dir,
+    int partial,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size)
+{
+    struct dw_lists l;
+    int ok;
+
+    assert(writer);
+    assert(cache_dir);
+    assert(delta);
+    memset(&l, 0, sizeof(l));
+    l.d = delta;
+    /* Appending to what an earlier call listed: each list is full, so the
+     * next push grows it. */
+    l.cap_cg = delta->client_group_count;
+    l.cap_sg = delta->server_group_count;
+    l.cap_cr = delta->client_record_count;
+    l.cap_sr = delta->server_record_count;
+    l.cap_sc = delta->script_count;
+    l.cap_sq = delta->square_count;
+    l.cap_sp = delta->spawn_square_count;
+    l.cap_rs = delta->restart_count;
+    ok = dw_take_half(writer, half, cache_dir, partial, &l, why, why_size);
+    delta->square_count = dw_unique_squares(delta->squares, delta->square_count);
+    delta->spawn_square_count = dw_unique_squares(delta->spawn_squares, delta->spawn_square_count);
+    return ok;
+}
+
+/* ---- the writer's view, as a cache ---------------------------------------------- */
+
+struct dw_view
+{
+    struct DevStore_Writer* w;
+    enum DevStore_Half half;
+};
+
+static int
+dw_view_get(
+    void* user,
+    int table_id,
+    int archive_id,
+    uint8_t** data,
+    int* size)
+{
+    struct dw_view* v = user;
+    uint32_t n = 0;
+    int rc;
+
+    if( table_id < 0 || table_id > 255 || archive_id < 0 )
+        return 0;
+    rc = DevStore_WriterGet(v->w, v->half, table_id, (uint32_t)archive_id, data, &n);
+    if( rc == 1 )
+        *size = (int)n;
+    return rc;
+}
+
+static int
+dw_view_has_table(
+    void* user,
+    int table_id)
+{
+    struct dw_view* v = user;
+    uint8_t* data = NULL;
+    uint32_t n = 0;
+    int rc;
+
+    if( table_id == RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID )
+        return 1;
+    rc = DevStore_WriterGet(v->w, v->half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)table_id, &data, &n);
+    free(data);
+    return rc == 1;
+}
+
+static void
+dw_view_destroy(void* user)
+{
+    free(user);
+}
+
+struct RSCache_Dat2Disk*
+DevStore_WriterView(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half)
+{
+    struct RSCache_Dat2Store store;
+    struct dw_view* v = calloc(1, sizeof(*v));
+
+    assert(writer);
+    assert(v);
+    v->w = writer;
+    v->half = half;
+    memset(&store, 0, sizeof(store));
+    store.user = v;
+    store.get = dw_view_get;
+    store.has_table = dw_view_has_table;
+    store.destroy = dw_view_destroy;
+    return RSCache_Dat2DiskNewFromStore("devstore writer", &store);
 }
 
 int
@@ -1758,7 +1877,7 @@ DevStore_WriterTakePair(
     for( int k = 0; k < 2; k++ )
     {
         snprintf(dir, sizeof(dir), "%s/%s", pair_dir, dw_half_name(k));
-        if( !dw_take_half(writer, (enum DevStore_Half)k, dir, &l, why, why_size) )
+        if( !dw_take_half(writer, (enum DevStore_Half)k, dir, 0, &l, why, why_size) )
             return 0;
     }
     delta->square_count = dw_unique_squares(delta->squares, delta->square_count);

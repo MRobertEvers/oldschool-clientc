@@ -11,6 +11,8 @@
  */
 #include "torirspack_submit.h"
 
+#include "../devstore/devstore.h"
+
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
@@ -1463,6 +1465,11 @@ TorirsPack_Submit(
      * what changed and has said so to the build (cp_prevbuild_trust_changed):
      * no "nothing moved" walk of every step's stamps first. */
     int trusted = 0;
+    /* --generation <session>: the development store's build (devstore.h):
+     * --pair-previous holds only the previous build's state (pack.state and
+     * its companions); the previous client and server are the session's
+     * current generation, and the build publishes the next one. */
+    char generation[SUBMIT_PATH] = "";
     char path[SUBMIT_PATH];
     char why[1024];
     struct submit_world layout;
@@ -1497,6 +1504,7 @@ TorirsPack_Submit(
             { "--scripts", scripts, sizeof(scripts) },
             { "--sscompile", sscompile, sizeof(sscompile) },
             { "--python", python, sizeof(python) },
+            { "--generation", generation, sizeof(generation) },
         };
         int known = 0;
         if( strcmp(argv[i], "--trusted") == 0 )
@@ -1587,8 +1595,14 @@ TorirsPack_Submit(
         snprintf(a, sizeof(a), "%s/client/pack.stamp", previous);
         snprintf(b, sizeof(b), "%s/pack.state", previous);
         snprintf(path, sizeof(path), "%s/server", previous);
-        /* Followed only when it holds a complete pair. */
-        if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
+        /* Followed only when it holds a complete pair (a generation build:
+         * its state, and the session's current generation). */
+        if( generation[0] )
+        {
+            if( submit_kind(b) != 1 || DevStore_Current(generation) == DEVSTORE_GEN_NONE )
+                previous[0] = '\0';
+        }
+        else if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
             previous[0] = '\0';
     }
     {
@@ -1781,7 +1795,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[20];
+        char* build[26];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -1798,7 +1812,21 @@ TorirsPack_Submit(
         build[n++] = server;
         build[n++] = "--state";
         build[n++] = state;
-        if( previous[0] )
+        if( previous[0] && generation[0] )
+        {
+            uint32_t current = DevStore_Current(generation);
+
+            DevStore_HalfDir(generation, current, DEVSTORE_HALF_CLIENT, prev_client, sizeof(prev_client));
+            DevStore_HalfDir(generation, current, DEVSTORE_HALF_SERVER, prev_server, sizeof(prev_server));
+            snprintf(prev_state, sizeof(prev_state), "%s/pack.state", previous);
+            build[n++] = "--previous-client";
+            build[n++] = prev_client;
+            build[n++] = "--previous-server";
+            build[n++] = prev_server;
+            build[n++] = "--previous-state";
+            build[n++] = prev_state;
+        }
+        else if( previous[0] )
         {
             snprintf(prev_client, sizeof(prev_client), "%s/client", previous);
             snprintf(prev_server, sizeof(prev_server), "%s/server", previous);
@@ -1812,6 +1840,13 @@ TorirsPack_Submit(
         }
         build[n++] = "--scripts-dir";
         build[n++] = scripts;
+        if( generation[0] )
+        {
+            build[n++] = "--generation";
+            build[n++] = generation;
+            build[n++] = "--client-base";
+            build[n++] = cache_base;
+        }
         build[n] = NULL;
         /* The command line, as make echoed it: what a log reader (and the
          * live end to end) reads to see which generation it followed. */
@@ -1823,7 +1858,24 @@ TorirsPack_Submit(
         rc = command(n, build);
         fflush(stdout);
         fflush(stderr);
-        if( rc == 0 )
+        if( rc == 0 && generation[0] )
+        {
+            /* The generation is the pair: its halves are what the stamps
+             * must agree on (the folders hold only what moved). */
+            char gen_client[SUBMIT_PATH];
+            char gen_server[SUBMIT_PATH];
+            uint32_t current = DevStore_Current(generation);
+
+            if( current != DEVSTORE_GEN_NONE )
+            {
+                char* check[5] = { argv[0], "stamp-check", gen_client, gen_server, NULL };
+
+                DevStore_HalfDir(generation, current, DEVSTORE_HALF_CLIENT, gen_client, sizeof(gen_client));
+                DevStore_HalfDir(generation, current, DEVSTORE_HALF_SERVER, gen_server, sizeof(gen_server));
+                rc = command(4, check);
+            }
+        }
+        else if( rc == 0 )
         {
             char* check[5] = { argv[0], "stamp-check", client, server, NULL };
             rc = command(4, check);

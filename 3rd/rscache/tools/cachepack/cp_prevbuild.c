@@ -1472,8 +1472,19 @@ static struct
     uint32_t* dir_slots;
     char** dirs;
     int dir_count;
+    /* The last component of every listed path and folder: a read whose last
+     * component is none of them cannot be listed, and is answered without
+     * making its path canonical (300,000 reads a build). */
+    char** names;
+    int name_count;
+    uint32_t* name_slots;
     uint32_t mask;
 } g_trust;
+
+/* Per index: 1 when a trusted-changed path is among the previous build's
+ * reads of it (its index unit and its group units). Made once per build. */
+static int8_t g_table_touched[64];
+static int g_table_touched_made;
 
 static uint32_t
 trust_hash(const char* s)
@@ -1530,11 +1541,16 @@ cp_prevbuild_trust_changed(
         free(g_trust.paths[i]);
     for( int i = 0; i < g_trust.dir_count; i++ )
         free(g_trust.dirs[i]);
+    for( int i = 0; i < g_trust.name_count; i++ )
+        free(g_trust.names[i]);
+    free(g_trust.names);
+    free(g_trust.name_slots);
     free(g_trust.paths);
     free(g_trust.dirs);
     free(g_trust.file_slots);
     free(g_trust.dir_slots);
     memset(&g_trust, 0, sizeof(g_trust));
+    g_table_touched_made = 0;
     if( !paths || count <= 0 )
         return;
     while( capacity < (uint32_t)count * 4u )
@@ -1544,6 +1560,10 @@ cp_prevbuild_trust_changed(
     g_trust.dirs = calloc((size_t)count, sizeof(char*));
     g_trust.file_slots = calloc(capacity, sizeof(uint32_t));
     g_trust.dir_slots = calloc(capacity, sizeof(uint32_t));
+    g_trust.names = calloc((size_t)count * 2 + 1, sizeof(char*));
+    g_trust.name_slots = calloc(capacity, sizeof(uint32_t));
+    assert(g_trust.names);
+    assert(g_trust.name_slots);
     assert(g_trust.paths);
     assert(g_trust.dirs);
     assert(g_trust.file_slots);
@@ -1560,6 +1580,24 @@ cp_prevbuild_trust_changed(
         assert(g_trust.paths[g_trust.count]);
         trust_insert(g_trust.file_slots, g_trust.paths, g_trust.count++);
         slash = strrchr(canon, '/');
+        if( slash )
+        {
+            g_trust.names[g_trust.name_count] = strdup(slash + 1);
+            assert(g_trust.names[g_trust.name_count]);
+            trust_insert(g_trust.name_slots, g_trust.names, g_trust.name_count++);
+            /* And the folder's own name, for a listing of it. */
+            if( slash != canon )
+            {
+                const char* up;
+
+                *slash = '\0';
+                up = strrchr(canon, '/');
+                g_trust.names[g_trust.name_count] = strdup(up ? up + 1 : canon);
+                assert(g_trust.names[g_trust.name_count]);
+                trust_insert(g_trust.name_slots, g_trust.names, g_trust.name_count++);
+                *slash = '/';
+            }
+        }
         if( slash && slash != canon )
             *slash = '\0';
         else if( slash )
@@ -1579,6 +1617,30 @@ trusted_same(const struct CP_Read* read)
 
     if( !g_trust.on || read->path[0] == '@' )
         return 0;
+    {
+        const char* last = read->path + strlen(read->path);
+        char name[512];
+        size_t n;
+
+        /* Trailing separators belong to no name. */
+        while( last > read->path && (last[-1] == '/' || last[-1] == '\\') )
+            last--;
+        n = (size_t)(last - read->path);
+        {
+            const char* start = last;
+
+            while( start > read->path && start[-1] != '/' && start[-1] != '\\' )
+                start--;
+            n = (size_t)(last - start);
+            if( n == 0 || n >= sizeof(name) || (n == 1 && start[0] == '.') || (n == 2 && start[0] == '.' && start[1] == '.') )
+                goto canonical;
+            memcpy(name, start, n);
+            name[n] = '\0';
+        }
+        if( !trust_has(g_trust.name_slots, g_trust.names, name) )
+            return 1;
+    }
+canonical:
     if( !cp_path_canonical(read->path, canon, sizeof(canon)) )
         return 0;
     if( read->kind == CP_READ_DIR )
@@ -3167,6 +3229,93 @@ cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
 
         if( u->kind == CP_UNIT_SESSION || u->table < 0 )
             continue; /* this build's own, kept as it goes */
+        unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
+        unit_take_reads(unit, &u->reads);
+        if( u->file_count && u->file_ids && !unit->file_ids )
+        {
+            unit->file_ids = malloc((size_t)u->file_count * sizeof(*unit->file_ids));
+            assert(unit->file_ids);
+            memcpy(unit->file_ids, u->file_ids, (size_t)u->file_count * sizeof(*unit->file_ids));
+        }
+        unit->file_count = u->file_count;
+        if( u->kind == CP_UNIT_GROUP )
+            pb->reused++;
+    }
+}
+
+static void
+table_touched_make(struct CP_PrevBuild* pb)
+{
+    memset(g_table_touched, 0, sizeof(g_table_touched));
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 || u->table >= 64 || g_table_touched[u->table] )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+
+            if( read->path[0] == '@' )
+                continue;
+            /* The trusted list first; a listed path (or its folder) is then
+             * asked of the file system: a folder listing an edited file names
+             * the same files as before. */
+            if( read_moved(read) )
+            {
+                g_table_touched[u->table] = 1;
+                break;
+            }
+        }
+    }
+    g_table_touched_made = 1;
+}
+
+int
+cp_prevbuild_table_untouched(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    assert(pb);
+    if( !g_trust.on || !pb->tracking || table < 0 || table >= 64 )
+        return 0;
+    /* What every index hangs on: the session, the layout's statements and
+     * the name tables, which a listed file may be. */
+    if( !pb->session_same || !pb->statements_same )
+        return 0;
+    if( !cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0) )
+        return 0;
+    if( !g_table_touched_made )
+        table_touched_make(pb);
+    return !g_table_touched[table];
+}
+
+int
+cp_prevbuild_table_reads_stand_in(
+    const struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    const struct CP_Unit* previous;
+
+    assert(pb);
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    return previous && set_has(&previous->reads, CP_READ_FILE, "@stand-in");
+}
+
+void
+cp_prevbuild_carry_table(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    assert(pb);
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* unit;
+
+        if( u->kind == CP_UNIT_SESSION || u->table != table )
+            continue;
         unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
         unit_take_reads(unit, &u->reads);
         if( u->file_count && u->file_ids && !unit->file_ids )

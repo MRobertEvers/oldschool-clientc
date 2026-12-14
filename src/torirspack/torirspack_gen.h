@@ -25,4 +25,8 @@ int TorirsPack_Gen(int argc, char** argv, TorirsPack_CommandFn command);
 
 int TorirsPack_Serve(int argc, char** argv, TorirsPack_CommandFn command);
 
+/** 1 when the service's request in flight was cancelled: the build asks it
+ *  last before it publishes a generation, and publishes nothing then. */
+int TorirsPack_GenCancelled(void);
+
 #endif
