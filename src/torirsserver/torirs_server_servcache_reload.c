@@ -788,6 +788,9 @@ struct ToriRSServerReloadJob
      *  the freshness of its inputs, taking the delta, the plan without the
      *  scripts, the scripts' shadow table. */
     double phase_ms[6];
+    /** Where the tick's apply went: staging the spawns, the JS5 store, the
+     *  config kinds, the scripts' swap, the spawns, the client half. */
+    double apply_ms[6];
 
     /* The tick's. */
     double begin_ms;
@@ -1682,6 +1685,7 @@ reload_apply(
     struct ToriRSServerReloadResult* result = &job->result;
     char why[TORIRSSERVER_RELOAD_LINE_MAX];
     int failed = 0;
+    double t = reload_now_ms();
 
     /* What the job prepared against is still what runs (one job at a time,
      * and nothing else swaps them; said rather than trusted). */
@@ -1712,6 +1716,8 @@ reload_apply(
         }
     }
 
+    job->apply_ms[0] = reload_now_ms() - t;
+    t = reload_now_ms();
     /* The JS5 store first, at this tick boundary: the CACHE_INVALIDATE below
      * goes to clients that, asking again, are served the new folder. */
     if( (plan->client_moved && !ToriRSServer_SessionJs5Switch(plan->cache->client_dir)) ||
@@ -1722,6 +1728,8 @@ reload_apply(
         return 0;
     }
 
+    job->apply_ms[1] = reload_now_ms() - t;
+    t = reload_now_ms();
     for( int k = 0; k < plan->kind_count; k++ )
     {
         int answer = ToriRSServer_ReloadConfigKind(srv, &plan->pack, plan->kinds[k], why,
@@ -1744,6 +1752,8 @@ reload_apply(
     if( plan->kind_count == 0 )
         ToriRSServer_ReloadLine(result, "config: no record changed");
 
+    job->apply_ms[2] = reload_now_ms() - t;
+    t = reload_now_ms();
     if( plan->shadow )
     {
         ToriRSServer_ScriptsReloadCommit(srv, plan->shadow, plan->scripts_changed,
@@ -1757,6 +1767,8 @@ reload_apply(
                                 plan->scripts_differ ? " (the index was rewritten, no body differs)"
                                                      : "");
 
+    job->apply_ms[3] = reload_now_ms() - t;
+    t = reload_now_ms();
     if( plan->spawns )
     {
         result->spawns_changed = ToriRSServer_WorldReloadSpawnsStaged(srv, plan->spawns);
@@ -1766,6 +1778,8 @@ reload_apply(
     else
         ToriRSServer_ReloadLine(result, "spawns: the mapspawns index is unchanged");
 
+    job->apply_ms[4] = reload_now_ms() - t;
+    t = reload_now_ms();
     if( plan->client_moved && !plan->client_changed )
     {
         /* The same client cache in a new folder: the world's handle moves to
@@ -1818,6 +1832,7 @@ reload_apply(
         ToriRSServer_ReloadLine(result, "client cache: unchanged (master index %08x)",
                                 (unsigned)plan->cache->stamp.master_crc);
 
+    job->apply_ms[5] = reload_now_ms() - t;
     if( plan->pack_open )
     {
         ToriRSServer_ServPackCloseCache(&plan->pack);
@@ -1910,6 +1925,12 @@ ToriRSServer_ServCacheReloadFinish(
                                 "plan %.0f, scripts %.0f ms",
                                 job->phase_ms[0], job->phase_ms[1], job->phase_ms[2], job->phase_ms[3],
                                 job->phase_ms[4], job->phase_ms[5]);
+    if( job->dir[0] && job->prepared )
+        ToriRSServer_ReloadLine(own,
+                                "reload: apply split: spawn staging %.1f, js5 %.1f, kinds %.1f, scripts %.1f, "
+                                "spawns %.1f, client %.1f ms",
+                                job->apply_ms[0], job->apply_ms[1], job->apply_ms[2], job->apply_ms[3],
+                                job->apply_ms[4], job->apply_ms[5]);
     memcpy(result, own, sizeof(*result));
     reload_job_free(job);
 }
