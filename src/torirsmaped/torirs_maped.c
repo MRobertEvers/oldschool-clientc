@@ -3409,6 +3409,9 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+/* The changed set (also compiled alone by its test), then the watcher that
+ * feeds it. */
+#include "torirs_maped_watch_set.c"
 #include "torirs_maped_watch.c"
 #include "torirs_maped_files.c"
 #include "torirs_maped_files_wire.c"

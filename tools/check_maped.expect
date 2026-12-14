@@ -208,3 +208,4 @@ test-devstore-codec fast
 
 # ---- the development store's consumers: editor server, game server, clients (package d2, append-only) ----
 test-maped-changeset fast
+test-servcache-delta fast

@@ -579,6 +579,16 @@ ToriRSServer_ServCacheInputsCheck(
 
     assert(cache);
     assert(content_dir);
+    /* A generation never changes once published: its number is a complete
+     * stamp, and the store's verifier, not a walk of the inputs, checks it
+     * against its content (src/devstore/devstore.h). */
+    if( cache->generation )
+    {
+        fprintf(stderr, "torirsserver: server cache %s is generation %u of a development store: fresh as "
+                        "published (its verifier checks it)\n",
+                cache->dir, (unsigned)cache->generation);
+        return 0;
+    }
     manifest = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_MANIFEST);
     scripts = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
     if( manifest < 0 || (cache->has_scripts && scripts < 0) )

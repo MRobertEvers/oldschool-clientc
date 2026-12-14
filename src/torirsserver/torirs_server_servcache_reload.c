@@ -729,8 +729,6 @@ struct ServCacheReloadPlan
     int* zs;
 };
 
-static void delta_standin_free(struct DevStore_Delta* delta);
-
 static void
 plan_free(struct ServCacheReloadPlan* plan)
 {
@@ -739,7 +737,7 @@ plan_free(struct ServCacheReloadPlan* plan)
     ToriRSServer_ScriptsReloadDiscard(plan->shadow);
     ToriRSServer_ContentSpawnsStagedFree(plan->spawns);
     client_diff_free(&plan->client);
-    delta_standin_free(&plan->delta);
+    DevStore_DeltaFree(&plan->delta);
     ToriMem_Free(ToriMem_ServerWorld(), plan->xs);
     ToriMem_Free(ToriMem_ServerWorld(), plan->zs);
     snap_free(&plan->snap);
@@ -764,6 +762,8 @@ struct ToriRSServerReloadJob
     struct TorirsPack_Names running_names;
     uint32_t running_master_crc;
     uint32_t running_wide;
+    /** The running server cache's generation (0: a packed cache). */
+    uint32_t running_generation;
     int maps_table;
     int scripts_ok;
     struct DiskSnap running_snap;
@@ -887,17 +887,6 @@ delta_groups_diff(
                              !in_a ? DEVSTORE_ADDED : !in_b ? DEVSTORE_REMOVED : DEVSTORE_CHANGED);
         }
     }
-}
-
-/* A delta this file made (delta_groups_diff's arrays, the squares): freed
- * here. */
-static void
-delta_standin_free(struct DevStore_Delta* delta)
-{
-    free(delta->client_groups);
-    free(delta->server_groups);
-    free(delta->squares);
-    memset(delta, 0, sizeof(*delta));
 }
 
 /*
@@ -1316,7 +1305,8 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     const char* dir = job->dir;
     const char* client_dir = job->client_dir;
     struct ToriRSServerCache* cache;
-
+    char session[TORIRSSERVER_RELOAD_PATH_MAX];
+    char running[TORIRSSERVER_RELOAD_PATH_MAX];
     double t = reload_now_ms();
 
     cache = calloc(1, sizeof(*cache));
@@ -1376,6 +1366,41 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     }
     job->phase_ms[1] = reload_now_ms() - t;
     t = reload_now_ms();
+    /* A generation of the store the running one came from, after it: its
+     * deltas say what changed, and its number is its freshness stamp. */
+    if( cache->generation && job->running_generation && cache->generation > job->running_generation &&
+        ToriRSServer_StoreSessionOf(dir, session, sizeof(session)) &&
+        ToriRSServer_StoreSessionOf(job->running_dir, running, sizeof(running)) &&
+        strcmp(session, running) == 0 )
+    {
+        char why[TORIRSSERVER_RELOAD_LINE_MAX];
+
+        ToriRSServer_ReloadLine(result, "freshness: generation %u, as published (the store's verifier checks it)",
+                                (unsigned)cache->generation);
+        job->phase_ms[2] = reload_now_ms() - t;
+        t = reload_now_ms();
+        if( !ToriRSServer_StoreDeltaBetween(session, job->running_generation, cache->generation, &plan->delta, why,
+                                 sizeof(why)) )
+        {
+            refuse(result, "the delta from generation %u to %u does not read: %s", (unsigned)job->running_generation,
+                   (unsigned)cache->generation, why);
+            return 0;
+        }
+        ToriRSServer_ReloadLine(result,
+                                "delta: generations %u..%u: %d client group(s), %d server group(s), %d server "
+                                "record(s), %d script(s), %d square(s), %d spawn square(s)%s",
+                                (unsigned)job->running_generation + 1, (unsigned)cache->generation,
+                                plan->delta.client_group_count, plan->delta.server_group_count,
+                                plan->delta.server_record_count, plan->delta.script_count, plan->delta.square_count,
+                                plan->delta.spawn_square_count, plan->delta.restart_count ? ", and a restart" : "");
+        job->phase_ms[3] = reload_now_ms() - t;
+        t = reload_now_ms();
+        {
+            int ok = reload_plan(job, cache);
+            job->phase_ms[4] = reload_now_ms() - t - job->phase_ms[5];
+            return ok;
+        }
+    }
     {
         int stale = ToriRSServer_ServCacheInputsCheck(cache, job->content_dir);
 
@@ -1577,6 +1602,7 @@ reload_job_begin(
              running->client_dir);
     job->running_names = running->names;
     job->running_master_crc = running->stamp.master_crc;
+    job->running_generation = running->generation;
     snap_take(running->disk, &job->running_snap);
     if( srv->cache )
     {

@@ -101,6 +101,11 @@ struct ToriRSServerCache
      *  file 1 sscompile's pack.manifest when the cache packs scripts. Read by
      *  ToriRSServer_ServCacheInputsCheck (torirs_server_packcheck.h). */
     struct TorirsPack_GroupFiles inputs;
+    /** A development-store generation's server half (src/devstore/devstore.h):
+     *  its number, or 0 for an ordinary packed cache. A generation has no
+     *  `inputs` group: it never changes, its number is its freshness stamp,
+     *  and the store's verifier checks it against its content. */
+    uint32_t generation;
     /** Index 2's groups, read on first use and kept until close: the loaders
      *  ask for some kinds more than once in one boot. */
     struct TorirsPack_GroupFiles kinds[TORIRSSERVER_SERVCACHE_KINDS];
@@ -320,5 +325,46 @@ ToriRSServer_ServCacheScriptsLoadFrom(
     const struct ToriRSServerCache* cache,
     struct SSVM_Provider* provider,
     struct SSVM_Error* err);
+
+
+/* ---- Generations ---------------------------------------------------------
+ *
+ * A map-editor session's server runs a development store's GENERATIONS
+ * (src/devstore/devstore.h): <session>/devstore/gen/<n>/{client,server}, each
+ * published with its DELTA, what it changed against its parent. A reload to a
+ * later generation of the same store applies the deltas between them
+ * (torirs_server_servcache_reload.c) and diffs no cache. Defined in
+ * torirs_server_servcache_delta.c. */
+
+struct DevStore_Delta;
+
+/** The session folder of a generation half's folder `dir`
+ *  (<session>/devstore/gen/<n>/<half>), with '/' separators, into `out`. 0
+ *  when `dir` is not such a folder. */
+int
+ToriRSServer_StoreSessionOf(
+    const char* dir,
+    char* out,
+    size_t size);
+
+/** `add` (the newer) folded into `acc`: every list the sorted union, one
+ *  key's changes composed (added then removed is nothing; removed then added
+ *  is a change; otherwise the later), every restart sentence kept. */
+void
+ToriRSServer_DeltaCompose(
+    struct DevStore_Delta* acc,
+    const struct DevStore_Delta* add);
+
+/** What a world running generation `from` applies to run `to`: delta(from+1)
+ *  .. delta(to) of the store in `session`, composed, into `out` (free with
+ *  DevStore_DeltaFree). 1, or 0 with why. */
+int
+ToriRSServer_StoreDeltaBetween(
+    const char* session,
+    uint32_t from,
+    uint32_t to,
+    struct DevStore_Delta* out,
+    char* why,
+    size_t why_size);
 
 #endif
