@@ -51,6 +51,7 @@ import argparse
 import asyncio
 import base64
 import collections
+import gzip
 import hashlib
 import hmac
 import json
@@ -420,6 +421,11 @@ async def read_request(reader):
     return Request(method, target, version, headers, body)
 
 
+# The most files one boot-etags answer lists (a listing cut short says so:
+# the page then asks for the rest one by one, as before).
+BOOT_ETAGS_MAX = 4000
+
+
 class Response:
     def __init__(self, status=200, body=b"", content_type="text/plain; charset=utf-8", headers=None):
         self.status = status
@@ -432,7 +438,7 @@ def json_response(obj, status=200):
     return Response(status, json.dumps(obj, indent=1), "application/json")
 
 
-REASONS = {200: "OK", 204: "No Content", 303: "See Other", 400: "Bad Request", 401: "Unauthorized",
+REASONS = {200: "OK", 204: "No Content", 303: "See Other", 304: "Not Modified", 400: "Bad Request", 401: "Unauthorized",
            403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 410: "Gone",
            421: "Misdirected Request", 500: "Internal Server Error", 502: "Bad Gateway",
            503: "Service Unavailable"}
@@ -441,10 +447,13 @@ REASONS = {200: "OK", 204: "No Content", 303: "See Other", 400: "Bad Request", 4
 async def write_response(writer, res, keep_alive):
     head = ["HTTP/1.1 %d %s" % (res.status, REASONS.get(res.status, "Status")),
             "Content-Length: %d" % len(res.body),
-            "Cache-Control: no-store",
             "X-Content-Type-Options: nosniff",
             "Connection: %s" % ("keep-alive" if keep_alive else "close")]
-    if res.body or res.status not in (204, 303):
+    # Nothing is stored unless the response says how (the page's files do:
+    # static_file); an API answer or a refusal is never reused.
+    if not any(h.lower().startswith("cache-control:") for h in res.headers):
+        head.append("Cache-Control: no-store")
+    if res.body or res.status not in (204, 303, 304):
         head.append("Content-Type: %s" % res.content_type)
     head += res.headers
     writer.write(("\r\n".join(head) + "\r\n\r\n").encode("latin-1") + res.body)
@@ -1044,6 +1053,8 @@ class Service:
         self.pipes = {}
         self.syncs = {}
         self.js5 = {}
+        # (path, mtime_ns, size) -> a future of the file's gzip (static_file)
+        self.gzip_cache = {}
         self.allowed_hosts = set()
         self.server = None
 
@@ -1186,6 +1197,9 @@ class Service:
                     await self.upgrade(req, reader, writer)
                     return
                 res = await self.route(req)
+                if self.args.test_network_latency_ms:
+                    # The request's way here and the answer's way back.
+                    await asyncio.sleep(2 * self.args.test_network_latency_ms / 1000.0)
                 keep = req.headers.get("connection", "").lower() != "close"
                 await write_response(writer, res, keep)
                 if not keep:
@@ -1226,7 +1240,7 @@ class Service:
             return refusal
         path = req.path
         if path == "/" or path == "/index.html":
-            return self.static_file(os.path.join(REPO, "src", "web"), "sessions.html")
+            return await self.static_file(os.path.join(REPO, "src", "web"), "sessions.html", req)
         if path.startswith("/api/"):
             return await self.api(req)
         m = re.match(r"^/s/([^/]+)/(.*)$", path)
@@ -1446,15 +1460,27 @@ class Service:
         q = [("args", args), ("ws", "game"), ("idb", "ws_%s" % world)]
         return "/s/%s/index.html?%s" % (world, urllib.parse.urlencode(q))
 
-    def static_file(self, root, rel):
+    async def static_file(self, root, rel, req=None, boot=False):
+        """A file of the page (build-web/) or a boot file (the repository).
+
+        Cacheable, never stale: every answer carries an ETag made of the file's
+        mtime and size and `Cache-Control: no-cache`, so a second load asks
+        "still this one?" and gets a 304 with no body. That is also what lets
+        the browser keep the module's COMPILED code between loads (it caches
+        the code of a wasm streamed from a response its HTTP cache holds;
+        `no-store` ruled that out). Text and wasm go gzipped when the browser
+        takes it (a .br or .gz written beside the file by the build is
+        preferred; otherwise the gzip is made once per file version and
+        kept). A boot file's 404 says `X-Torirs-Boot: absent`: the repository
+        was asked and has no such file, so the page need not try elsewhere."""
         try:
             path = resolve_under(root, rel)
         except PathRefused as e:
             return Response(403, "%s: %s\n" % (rel, e))
         if not os.path.isfile(path):
-            return Response(404, "%s: not found\n" % rel)
-        with open(path, "rb") as f:
-            body = f.read()
+            return Response(404, "%s: not found\n" % rel, headers=["X-Torirs-Boot: absent"] if boot else None)
+        st = os.stat(path)
+        etag = '"%x-%x"' % (st.st_mtime_ns, st.st_size)
         ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
         if path.endswith((".mjs", ".js")):
             ctype = "text/javascript"
@@ -1462,7 +1488,86 @@ class Service:
             ctype = "application/wasm"
         elif path.endswith((".ini", ".scm", ".rs2", ".sources", ".txt")):
             ctype = "text/plain; charset=utf-8"
-        return Response(200, body, ctype)
+        accept = (req.headers.get("accept-encoding", "") if req else "").lower()
+        compressible = ctype.startswith(("text/", "application/wasm", "application/json", "application/javascript",
+                                         "image/svg")) and st.st_size >= 1024
+        headers = ["ETag: %s" % etag, "Cache-Control: no-cache"]
+        if compressible:
+            headers.append("Vary: Accept-Encoding")
+        if req is not None and etag in [t.strip() for t in req.headers.get("if-none-match", "").split(",")]:
+            return Response(304, b"", ctype, headers)
+        encoding = None
+        body = None
+        if compressible:
+            for enc, ext in (("br", ".br"), ("gzip", ".gz")):
+                if enc not in accept:
+                    continue
+                try:
+                    pre = os.stat(path + ext)
+                except OSError:
+                    continue
+                if pre.st_mtime_ns >= st.st_mtime_ns:
+                    with open(path + ext, "rb") as f:
+                        body = f.read()
+                    encoding = enc
+                    break
+            if body is None and "gzip" in accept:
+                body = await self.gzipped(path, st)
+                encoding = "gzip"
+        if body is None:
+            with open(path, "rb") as f:
+                body = f.read()
+        if encoding:
+            headers.append("Content-Encoding: %s" % encoding)
+        return Response(200, body, ctype, headers)
+
+    def boot_etags(self, roots):
+        """The ETag of every boot file under each `root` (folders of the
+        repository, as the boot route serves them): {"roots": [...], "files":
+        {path: etag}}. A page holding a copy whose ETag is listed uses it
+        without asking again, so a boot's files (the plugins' scripts read one
+        after another) cost this one round trip instead of one each; a path
+        under a listed root that is not listed is not there. The ETags are
+        static_file's own."""
+        out = {"roots": [], "files": {}}
+        budget = BOOT_ETAGS_MAX
+        for root in roots[:8]:
+            try:
+                top = resolve_under(self.repo_root, root)
+            except PathRefused:
+                continue
+            if not os.path.isdir(top):
+                continue
+            rel_root = root.strip("/")
+            out["roots"].append(rel_root)
+            for dirpath, dirnames, filenames in os.walk(top):
+                dirnames.sort()
+                for name in sorted(filenames):
+                    if budget <= 0:
+                        out["truncated"] = True
+                        return json_response(out)
+                    try:
+                        st = os.stat(os.path.join(dirpath, name))
+                    except OSError:
+                        continue
+                    rel = os.path.relpath(os.path.join(dirpath, name), top).replace(os.sep, "/")
+                    out["files"]["%s/%s" % (rel_root, rel)] = '"%x-%x"' % (st.st_mtime_ns, st.st_size)
+                    budget -= 1
+        return json_response(out)
+
+    async def gzipped(self, path, st):
+        """The file gzipped, made once per (path, mtime, size) off the event
+        loop and kept: the module is ~11 MB and its gzip takes a moment."""
+        key = (path, st.st_mtime_ns, st.st_size)
+        cached = self.gzip_cache.get(key)
+        if cached is None:
+            def make():
+                with open(path, "rb") as f:
+                    return gzip.compress(f.read(), 6)
+            cached = asyncio.ensure_future(asyncio.to_thread(make))
+            self.gzip_cache = {k: v for k, v in self.gzip_cache.items() if k[0] != path}
+            self.gzip_cache[key] = cached
+        return await cached
 
     async def session_route(self, req, world, rest):
         s = self.session(world)
@@ -1471,10 +1576,12 @@ class Service:
         if rest.startswith("maped/"):
             return await self.maped_route(req, s, rest[6:])
         if rest.startswith("boot/"):
-            return self.static_file(self.repo_root, rest[5:])
+            return await self.static_file(self.repo_root, rest[5:], req, boot=True)
+        if rest == "boot-etags":
+            return self.boot_etags(req.query.get("root", []))
         if rest in ("io", "stats"):
             return Response(404, "no io_server here: a dat2 world fills its cache over JS5\n")
-        return self.static_file(self.web_root, rest or "index.html")
+        return await self.static_file(self.web_root, rest or "index.html", req)
 
     async def maped_route(self, req, s, route):
         self.sweep_pipes()
@@ -1597,16 +1704,32 @@ class Service:
             head.append("%s: %s" % (k, v))
         bw.write(("\r\n".join(head) + "\r\n\r\n").encode("latin-1"))
 
+        loop = asyncio.get_running_loop()
+        delay = self.args.test_network_latency_ms / 1000.0
+
+        def put(dst, data):
+            try:
+                dst.write(data)
+            except (ConnectionError, OSError, RuntimeError):
+                pass
+
         async def copy(src, dst):
             try:
                 while True:
                     data = await src.read(65536)
                     if not data:
                         break
+                    if delay:
+                        # --test-network-latency-ms: each chunk lands `delay`
+                        # later, in order (timers of one delay run in order).
+                        loop.call_later(delay, put, dst, data)
+                        continue
                     dst.write(data)
                     await dst.drain()
             except (ConnectionError, OSError):
                 pass
+            if delay:
+                await asyncio.sleep(delay)
             try:
                 dst.close()
             except Exception:
@@ -1659,7 +1782,7 @@ class Service:
         await self.accept_ws(req, writer)
         ws = WebSocket(reader, writer)
         loop = asyncio.get_running_loop()
-        delay = self.args.test_latency_ms / 1000.0
+        delay = max(self.args.test_latency_ms, self.args.test_network_latency_ms) / 1000.0
 
         def later(fn, data):
             # Each message delivered `delay` after it arrived, in order (the
@@ -1891,7 +2014,29 @@ class Service:
         os.makedirs(os.path.join(self.state_dir, "logs"), exist_ok=True)
         self.server = await asyncio.start_server(self.handle, self.host, self.port, limit=HEAD_MAX)
         self.set_port(self.server.sockets[0].getsockname()[1])
+        self.prewarm = asyncio.ensure_future(self.prewarm_gzip())
         return self.server
+
+    async def prewarm_gzip(self):
+        """The page's big files gzipped once at start, in the background: the
+        first browser to load the editor would otherwise wait for the
+        module's gzip (~0.5 s) inside its own boot."""
+        try:
+            names = sorted(os.listdir(self.web_root))
+        except OSError:
+            return
+        for name in names:
+            path = os.path.join(self.web_root, name)
+            if not name.endswith((".wasm", ".js", ".mjs", ".css", ".html")) or not os.path.isfile(path):
+                continue
+            if os.path.isfile(path + ".br") or os.path.isfile(path + ".gz"):
+                continue
+            try:
+                st = os.stat(path)
+                if st.st_size >= 1024:
+                    await self.gzipped(path, st)
+            except OSError:
+                pass
 
 
 def loopback(host):
@@ -1915,6 +2060,9 @@ def parse_args(argv=None):
     p.add_argument("--swap-grace-s", type=int, default=60, help=argparse.SUPPRESS)
     p.add_argument("--test-latency-ms", type=int, default=0,
                    help="delay every relayed editor-wire message by N ms (a stand-in for a network)")
+    p.add_argument("--test-network-latency-ms", type=int, default=0,
+                   help="N ms each way on everything: every HTTP answer waits 2N, every relayed WebSocket "
+                        "chunk (JS5, game, the editor wire) N (a stand-in for a whole network)")
     # Tests: the editor server's command in place of <bin-dir>/torirsmaped.
     p.add_argument("--maped-cmd", nargs="+", default=None, help=argparse.SUPPRESS)
     return p.parse_args(argv)

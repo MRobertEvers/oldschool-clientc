@@ -122,22 +122,14 @@ js5_conn_deframe(
     return 0;
 }
 
-int
-Js5ServerConn_Feed(
+/* One piece of a read that fits the inbound buffer: framed and handed on. */
+static int
+js5_conn_feed_piece(
     struct Js5ServerConn* conn,
     const uint8_t* data,
     int size,
     uint64_t now_ms)
 {
-    assert(conn);
-    if( !conn->session || (!data && size > 0) || size < 0 )
-        return -1;
-    if( size > (int)sizeof(conn->in) - conn->in_len )
-    {
-        /* Nothing a client legitimately sends is this large. Refusing is the
-         * honest answer; a bigger buffer would only postpone it. */
-        return -1;
-    }
     memcpy(conn->in + conn->in_len, data, (size_t)size);
     conn->in_len += size;
 
@@ -179,6 +171,41 @@ Js5ServerConn_Feed(
     }
 
     return js5_conn_deframe(conn, now_ms);
+}
+
+/*
+ * A read is taken a buffer's worth at a time: every piece is deframed before
+ * the next is copied in, so the buffer only ever holds the frame in progress.
+ * The whole read at once used to be refused when it did not fit -- and a
+ * client that pipelines its requests (the browser's cold fill: ~11,000 at
+ * once, 10 bytes a frame) fills a 16 KB read, so the connection was dropped
+ * about every 1,900 requests and every outstanding request sent again
+ * (2026-12-13, WP wb). What is still refused is a single frame larger than
+ * the whole buffer: nothing a client legitimately sends is that large.
+ */
+int
+Js5ServerConn_Feed(
+    struct Js5ServerConn* conn,
+    const uint8_t* data,
+    int size,
+    uint64_t now_ms)
+{
+    assert(conn);
+    if( !conn->session || (!data && size > 0) || size < 0 )
+        return -1;
+    while( size > 0 )
+    {
+        int const room = (int)sizeof(conn->in) - conn->in_len;
+        int const piece = size < room ? size : room;
+
+        if( piece <= 0 )
+            return -1;
+        if( js5_conn_feed_piece(conn, data, piece, now_ms) != 0 )
+            return -1;
+        data += piece;
+        size -= piece;
+    }
+    return 0;
 }
 
 bool

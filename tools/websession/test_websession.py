@@ -8,6 +8,7 @@ on Linux, macOS and Windows (`make -C src test-websession`).
 """
 
 import asyncio
+import gzip
 import base64
 import json
 import os
@@ -149,6 +150,48 @@ class CompileSet(unittest.TestCase):
             self.assertEqual(got["folders"], ["server/scripts/osrs243", "server/scripts/torirs"])
         finally:
             shutil.rmtree(root, ignore_errors=True)
+
+
+class Serving(ServiceCase):
+    """The page's files are cacheable but never stale (ETag + no-cache, a 304
+    for an unchanged one), text and wasm go gzipped, a boot file's 404 says
+    the repository has no such file, and boot-etags lists a folder's ETags as
+    the boot route gives them."""
+
+    async def test_an_unchanged_file_is_a_304_without_a_body(self):
+        status, hdrs, body = await self.http.request("GET", "/s/torirs/index.html")
+        self.assertEqual(status, 200)
+        self.assertEqual(hdrs["cache-control"], "no-cache")
+        etag = hdrs["etag"]
+        status, hdrs, body = await self.http.request("GET", "/s/torirs/index.html",
+                                                     headers=["If-None-Match: %s" % etag])
+        self.assertEqual((status, body), (304, b""))
+        status, hdrs, _ = await self.http.request("GET", "/api/revconfigs")
+        self.assertEqual(hdrs["cache-control"], "no-store")
+
+    async def test_the_module_goes_gzipped_with_its_type(self):
+        wasm = bytes(range(256)) * 64
+        with open(os.path.join(self.root, "build-web", "torirs.wasm"), "wb") as f:
+            f.write(wasm)
+        status, hdrs, body = await self.http.request("GET", "/s/torirs/torirs.wasm",
+                                                     headers=["Accept-Encoding: gzip, deflate, br"])
+        self.assertEqual(status, 200)
+        self.assertEqual(hdrs["content-type"], "application/wasm")
+        self.assertEqual(hdrs["content-encoding"], "gzip")
+        self.assertEqual(gzip.decompress(body), wasm)
+        status, hdrs, body = await self.http.request("GET", "/s/torirs/torirs.wasm")
+        self.assertNotIn("content-encoding", hdrs)
+        self.assertEqual(body, wasm)
+
+    async def test_a_missing_boot_file_says_so_and_a_listing_matches_the_route(self):
+        status, hdrs, _ = await self.http.request("GET", "/s/torirs/boot/revconfig/torirs/nope.ini")
+        self.assertEqual((status, hdrs.get("x-torirs-boot")), (404, "absent"))
+        status, listing = await self.http.json("GET", "/s/torirs/boot-etags?root=revconfig/torirs&root=../x")
+        self.assertEqual(status, 200)
+        self.assertEqual(listing["roots"], ["revconfig/torirs"])
+        path = "revconfig/torirs/client_revconfig_torirs.ini"
+        status, hdrs, _ = await self.http.request("GET", "/s/torirs/boot/" + path)
+        self.assertEqual(listing["files"], {path: hdrs["etag"]})
 
 
 class Gate(ServiceCase):

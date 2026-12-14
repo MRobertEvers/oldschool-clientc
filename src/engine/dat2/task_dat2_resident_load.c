@@ -30,7 +30,9 @@
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum
@@ -144,7 +146,212 @@ struct Task_Dat2ResidentLoad
     int wave_at;
     /* The waves in flight. */
     int join;
+    /* The tables kept as one derived record (resident_keep_name): its name,
+     * "" when none is kept; whether this boot took them from it; the record
+     * being written. */
+    char keep_name[48];
+    bool kept;
+    uint8_t* keep_blob;
 };
+
+/*
+ * THE TABLES, KEPT. Filling them is ~11,300 group reads on every boot: on the
+ * web a warm boot spent ~0.57 s taking them out of the browser's database one
+ * row at a time, and a cold one ~1.6 s over JS5 (2026-12-13, WP wb). So where
+ * the page keeps derived records (TORIRS_MODULE_TAG set, the web), the filled
+ * tables are written as ONE record and a later boot reads that instead, when
+ * the reference tables are the same: the name is an FNV-1a 64 of each
+ * table's id, its group ids and every group's CRC and version, so a group a
+ * Submit or a live reload changed names another record. TORIRS_BOOT_KEEP=0
+ * is the off switch; =1 turns it on without a module tag (a test).
+ *
+ * The record: "RSD1", the table count, then per table its id, its byte count
+ * and one gather answer of its whole id range (Dat2Resident_AddGather's
+ * shape: a count, a size per id, 0 for an absent group, then the bodies).
+ */
+#define RESIDENT_KEEP_MAGIC 0x31445352u /* "RSD1" */
+
+static bool
+resident_keep_wanted(void)
+{
+    char const* env = getenv("TORIRS_BOOT_KEEP");
+    char const* tag = getenv("TORIRS_MODULE_TAG");
+
+    if( env && env[0] == '0' )
+        return false;
+    return (env && env[0] == '1') || (tag && tag[0]);
+}
+
+static void
+resident_keep_name(struct Task_Dat2ResidentLoad* task)
+{
+    uint64_t h = 1469598103934665603ull;
+
+    assert(task);
+    task->keep_name[0] = '\0';
+    if( !resident_keep_wanted() )
+        return;
+#define RESIDENT_FNV(v)                                                                                                \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        uint32_t const fnv_v = (uint32_t)(v);                                                                          \
+        for( int fnv_b = 0; fnv_b < 4; fnv_b++ )                                                                       \
+            h = (h ^ (uint8_t)(fnv_v >> (8 * fnv_b))) * 1099511628211ull;                                             \
+    } while( 0 )
+    RESIDENT_FNV(RESIDENT_KEEP_MAGIC);
+    for( int t = 0; t < RESIDENT_TABLE_COUNT; t++ )
+    {
+        struct RSCache_ReferenceTable const* ref =
+            dat2_buildcache_reference_table_get(task->bc, k_resident_tables[t]);
+        if( !ref )
+            return; /* nothing to key a table without its listing on */
+        RESIDENT_FNV(k_resident_tables[t]);
+        RESIDENT_FNV(ref->id_count);
+        RESIDENT_FNV(ref->archive_count);
+        for( int i = 0; i < ref->id_count; i++ )
+        {
+            int const id = ref->ids[i];
+            RESIDENT_FNV(id);
+            if( id >= 0 && id < ref->archive_count )
+            {
+                RESIDENT_FNV(ref->archives[id].crc);
+                RESIDENT_FNV(ref->archives[id].version);
+            }
+        }
+    }
+#undef RESIDENT_FNV
+    snprintf(task->keep_name, sizeof(task->keep_name), "resident-%016llx.bin", (unsigned long long)h);
+}
+
+/* Take the tables from a kept record, when it reads whole: every table's
+ * answer must account for its bytes exactly before any is filed. */
+static bool
+resident_keep_adopt(
+    struct Task_Dat2ResidentLoad* task,
+    uint8_t const* in,
+    int size)
+{
+    uint32_t magic, count;
+    size_t at = 8;
+
+    assert(task);
+    assert(in);
+    if( size < 8 )
+        return false;
+    memcpy(&magic, in, 4);
+    memcpy(&count, in + 4, 4);
+    if( magic != RESIDENT_KEEP_MAGIC || count != (uint32_t)RESIDENT_TABLE_COUNT )
+        return false;
+    /* Check every table's answer first. */
+    for( uint32_t t = 0; t < count; t++ )
+    {
+        uint32_t table_id, bytes, ids;
+        uint64_t body = 0;
+        struct RSCache_ReferenceTable const* ref;
+
+        if( at + 8 > (size_t)size )
+            return false;
+        memcpy(&table_id, in + at, 4);
+        memcpy(&bytes, in + at + 4, 4);
+        at += 8;
+        if( table_id != (uint32_t)k_resident_tables[t] || bytes < 4 || at + bytes > (size_t)size )
+            return false;
+        ref = dat2_buildcache_reference_table_get(task->bc, (int)table_id);
+        memcpy(&ids, in + at, 4);
+        if( !ref || ids != (uint32_t)ref->archive_count || 4u + 4u * (uint64_t)ids > bytes )
+            return false;
+        for( uint32_t i = 0; i < ids; i++ )
+        {
+            uint32_t s;
+            memcpy(&s, in + at + 4 + 4 * i, 4);
+            body += s;
+        }
+        if( 4u + 4u * (uint64_t)ids + body != bytes )
+            return false;
+        at += bytes;
+    }
+    if( at != (size_t)size )
+        return false;
+    /* Then file them. */
+    at = 8;
+    for( uint32_t t = 0; t < count; t++ )
+    {
+        uint32_t table_id, bytes;
+        struct RSCache_ReferenceTable const* ref;
+
+        memcpy(&table_id, in + at, 4);
+        memcpy(&bytes, in + at + 4, 4);
+        at += 8;
+        ref = dat2_buildcache_reference_table_get(task->bc, (int)table_id);
+        if( !task->bc->resident[table_id] )
+            task->bc->resident[table_id] = Dat2Resident_New((int)table_id, ref->archive_count);
+        (void)Dat2Resident_AddGather(task->bc->resident[table_id], 0, in + at, (int)bytes);
+        at += bytes;
+    }
+    return true;
+}
+
+/* The filled tables as one record (the shape resident_keep_adopt reads);
+ * NULL when a table is missing. ToriMem_Assets, the caller frees it. */
+static uint8_t*
+resident_keep_blob(
+    struct Task_Dat2ResidentLoad* task,
+    int* out_size)
+{
+    size_t total = 8;
+    size_t at;
+    uint8_t* out;
+    uint32_t v;
+
+    assert(task);
+    assert(out_size);
+    for( int t = 0; t < RESIDENT_TABLE_COUNT; t++ )
+    {
+        struct Dat2ResidentTable const* r = task->bc->resident[k_resident_tables[t]];
+        if( !r )
+            return NULL;
+        total += 8 + 4 + 4 * (size_t)r->id_count + r->held_bytes;
+    }
+    if( total > (size_t)INT32_MAX )
+        return NULL;
+    out = ToriMem_Alloc(ToriMem_Assets(), total);
+    assert(out);
+    v = RESIDENT_KEEP_MAGIC;
+    memcpy(out, &v, 4);
+    v = (uint32_t)RESIDENT_TABLE_COUNT;
+    memcpy(out + 4, &v, 4);
+    at = 8;
+    for( int t = 0; t < RESIDENT_TABLE_COUNT; t++ )
+    {
+        struct Dat2ResidentTable const* r = task->bc->resident[k_resident_tables[t]];
+        size_t const bytes = 4 + 4 * (size_t)r->id_count + r->held_bytes;
+        size_t body;
+
+        v = (uint32_t)k_resident_tables[t];
+        memcpy(out + at, &v, 4);
+        v = (uint32_t)bytes;
+        memcpy(out + at + 4, &v, 4);
+        at += 8;
+        v = (uint32_t)r->id_count;
+        memcpy(out + at, &v, 4);
+        body = at + 4 + 4 * (size_t)r->id_count;
+        for( int i = 0; i < r->id_count; i++ )
+        {
+            v = r->bytes[i] ? r->sizes[i] : 0u;
+            memcpy(out + at + 4 + 4 * (size_t)i, &v, 4);
+            if( v )
+            {
+                memcpy(out + body, r->bytes[i], v);
+                body += v;
+            }
+        }
+        at += bytes;
+        assert(body == at);
+    }
+    assert(at == total);
+    *out_size = (int)total;
+    return out;
+}
 
 static int
 Task_Dat2ResidentLoad_Run(
@@ -174,8 +381,22 @@ Task_Dat2ResidentLoad_Run(
         }
     }
 
+    /* The tables as an earlier boot of these same listings kept them. */
+    resident_keep_name(task);
+    if( task->keep_name[0] )
+    {
+        ToriRS_IO_QueueDerivedRead(io, 0, task->keep_name);
+        PT_YIELD(&task->pt);
+        {
+            struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+            if( item->error_code == 0 && item->data )
+                task->kept = resident_keep_adopt(task, item->data, item->data_size);
+            ToriRS_IO_ClearItem(item);
+        }
+    }
+
     /* Every wave of both tables, side by side. */
-    for( task->at = 0; task->at < RESIDENT_TABLE_COUNT; task->at++ )
+    for( task->at = 0; task->at < RESIDENT_TABLE_COUNT && !task->kept; task->at++ )
     {
         struct Dat2ResidentTable* resident;
 
@@ -216,11 +437,27 @@ Task_Dat2ResidentLoad_Run(
         resident->filled = true;
         fprintf(
             stderr,
-            "resident: table %d held, %d of %d groups, %zu bytes\n",
+            "resident: table %d held, %d of %d groups, %zu bytes%s\n",
             (int)k_resident_tables[task->at],
             resident->held_groups,
             ref ? ref->id_count : -1,
-            Dat2Resident_Bytes(resident));
+            Dat2Resident_Bytes(resident),
+            task->kept ? " (kept from an earlier boot)" : "");
+    }
+    /* Kept for the next boot: an optimisation, so a write that fails leaves
+     * the next boot to fill them again. */
+    if( !task->kept && task->keep_name[0] )
+    {
+        int blob_size = 0;
+        task->keep_blob = resident_keep_blob(task, &blob_size);
+        if( task->keep_blob )
+        {
+            ToriRS_IO_QueueDerivedWrite(io, 0, task->keep_name, task->keep_blob, blob_size);
+            PT_YIELD(&task->pt);
+            ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+            ToriMem_Free(ToriMem_Assets(), task->keep_blob);
+            task->keep_blob = NULL;
+        }
     }
     /* The wall time is the boot report's (TORIRS_BOOT_STATS=1; the page's
      * telemetry): the gap from resident:start. Not printed here, so a run's
@@ -233,6 +470,7 @@ Task_Dat2ResidentLoad_Run(
 static void
 Task_Dat2ResidentLoad_Free(struct ToriRS_Task* task_base)
 {
+    ToriMem_Free(ToriMem_Assets(), ((struct Task_Dat2ResidentLoad*)task_base)->keep_blob);
     ToriMem_Free(ToriMem_Assets(), task_base);
 }
 

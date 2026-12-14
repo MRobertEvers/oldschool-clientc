@@ -73,3 +73,29 @@ html.editor-shell:not(.shell-dev) #plugin-chrome-mount,
 html.editor-shell:not(.shell-dev) #plugin-chrome-tab { display: none !important; }
 /* The renderer-failure notice (torirs_host.js) sits under the bar, never on it. */
 html.editor-shell #torirs-renderer-notice { top: calc(var(--shell-bar) + 6px) !important; }
+/* The boot panel (editor_shell.mjs bootPanel): over the canvas until the
+ * first square is drawn, then it fades. A failed boot keeps it, in red. */
+#shell-boot {
+  position: fixed; left: 0; right: 0; top: var(--shell-bar, 30px); bottom: 0; z-index: 35;
+  display: flex; align-items: center; justify-content: center; background: #0E0D0B;
+  font: 13px/1.45 "Trebuchet MS", Verdana, system-ui, sans-serif; color: #FFF;
+  transition: opacity 0.2s ease-out;
+}
+#shell-boot.gone { opacity: 0; pointer-events: none; }
+#shell-boot[hidden] { display: none; }
+#shell-boot .card {
+  width: min(440px, 86vw); padding: 16px 20px 18px; background: #000; border: 1px solid #3E3529;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+}
+#shell-boot .head { margin-bottom: 10px; font-size: 14px; }
+#shell-boot .head .title { color: #FF981F; font-weight: 700; }
+#shell-boot .head .rev { color: #C8C8C8; }
+#shell-boot .phase { color: #FFD27A; margin-bottom: 8px; min-height: 1.45em; }
+#shell-boot .bar { height: 6px; background: #1A1714; border: 1px solid #3E3529; overflow: hidden; }
+#shell-boot .fill { height: 100%; width: 2%; background: #FF981F; transition: width 0.25s ease-out; }
+#shell-boot .detail { margin-top: 10px; color: #C8C8C8; font-size: 12px; }
+#shell-boot .detail:empty { display: none; }
+#shell-boot.failed .phase { color: #FF7A6A; font-weight: 700; }
+#shell-boot.failed .bar { display: none; }
+#shell-boot.failed .detail .what { color: #FFF; margin-bottom: 6px; word-break: break-word; }
+#shell-boot.failed .detail .todo { color: #FFD27A; }
