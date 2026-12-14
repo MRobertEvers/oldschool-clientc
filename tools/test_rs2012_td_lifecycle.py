@@ -25,7 +25,7 @@ SCRIPT = AREA / "scripts/rs2012_td_encounter.rs2"
 CONSTANTS = AREA / "configs/rs2012_tormented_demons.constant"
 VARPS = AREA / "configs/rs2012_tormented_demons.varp"
 # The world's own copies of the official logout and death scripts
-# (pack/torirs_extras/scripts.sources).
+# (pack/torirs_extras/script.packsources).
 LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
 DEATH = world.compiled_script(CONTENT, "player/death.rs2")
 SOURCE_MAP = world.assets(CONTENT, "maps") / "m39_91.jl2"

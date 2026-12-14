@@ -4963,23 +4963,20 @@ service_build(
                 ToriMem_Free(ToriMem_Compiler(), rel);
                 continue;
             }
-            /* The script list, and a `.constant` in a folder it names: both
-             * are part of the configuration (and its key). */
-            if( length > 9 && strcmp(rel + length - 9, ".constant") == 0 )
-            {
-                for( int r = 1; r < build->options->root_count; r++ )
-                {
-                    size_t root_length = strlen(service->root_rels[r]);
-
-                    if( strncmp(rel, service->root_rels[r], root_length) == 0 && rel[root_length] == '/' )
-                        constant_listed = given->sources_list != NULL;
-                }
-            }
+            /* The world's lists (script, dbtable and varp packsources) and a
+             * `.constant` they name: all are part of the configuration (and
+             * its key). */
             if( given->sources_list )
             {
                 char* list_rel = manifest_path(build->content_normal, given->sources_list);
+                const char* slash = strrchr(list_rel, '/');
+                size_t dir_length = slash ? (size_t)(slash - list_rel) + 1 : 0;
 
+                constant_listed = length > 9 && strcmp(rel + length - 9, ".constant") == 0;
                 constant_listed |= strcmp(list_rel, rel) == 0;
+                constant_listed |= strncmp(list_rel, rel, dir_length) == 0 &&
+                                   (strcmp(rel + dir_length, "dbtable.packsources") == 0 ||
+                                    strcmp(rel + dir_length, "varp.packsources") == 0);
                 ToriMem_Free(ToriMem_Compiler(), list_rel);
             }
             if( constant_listed )

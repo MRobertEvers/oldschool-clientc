@@ -395,7 +395,7 @@ watch_links_path_changed(
     char* const* found;
 
     if( strncmp(rel, "pack/", 5) == 0
-        && (strstr(rel, "/scripts.sources") || strstr(rel, "/spawns.sources") || strstr(rel, "/pack_revconfig_")) )
+        && (strstr(rel, "/script.packsources") || strstr(rel, "/spawn.packsources") || strstr(rel, "/pack_revconfig_")) )
         return 1;
     if( !(n > 4 && strcmp(rel + n - 4, ".rs2") == 0) && !(n > 6 && strcmp(rel + n - 6, ".spawn") == 0) )
         return 0;

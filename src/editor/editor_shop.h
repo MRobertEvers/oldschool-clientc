@@ -34,7 +34,7 @@
  *
  * WHERE THE EDITOR WRITES. Its own directory, never the generator's, in the
  * folder of the world being edited (<root>, Editor_HostServerRoot: torirs/,
- * the one its scripts.sources compiles -- a shop made on torirs is not
+ * the one its script.packsources compiles -- a shop made on torirs is not
  * osrs243's):
  *
  *   server/scripts/<root>/shop/edited/<key>/scripts/<key>.rs2

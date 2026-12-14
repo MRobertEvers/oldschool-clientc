@@ -355,7 +355,7 @@ struct ToriRSMapEdImportWorld
     int frozen;
     char configs_roots[8][160];
     int configs_root_count;
-    /** The .spawn files its pack/<name>/spawns.sources names (every file the
+    /** The .spawn files its pack/<name>/spawn.packsources names (every file the
      *  world spawns from), content-relative, in the list's order. */
     char** spawn_files;
     int spawn_file_count;
@@ -470,7 +470,7 @@ void
 ToriRSMapEdImport_SpawnsFree(struct ToriRSMapEdImportSpawns* spawns);
 
 /** Every spawn row (not suppression rows) the files the world's
- *  spawns.sources names place inside [x0, x1) x [z0, z1) on the levels of `levels`, suppressions of the
+ *  spawn.packsources names place inside [x0, x1) x [z0, z1) on the levels of `levels`, suppressions of the
  *  world's edited files applied. `skip_dir` (may be NULL): a folder under
  *  the content root that is not read (the target's own edited folder, whose
  *  rows come from the open documents instead). */

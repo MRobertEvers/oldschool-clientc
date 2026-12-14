@@ -82,7 +82,9 @@ def read_ini_sources(path):
 # --------------------------------------------------------------------------
 
 def script_inventory(content, world):
-    path = os.path.join(content, "pack", world, "scripts.sources")
+    path = os.path.join(content, "pack", world, OLD_SCRIPTS)
+    if not os.path.isfile(path):
+        path = os.path.join(content, "pack", world, "script.packsources")
     dirs, arrows, files, comments = [], [], [], 0
     with open(path, encoding="utf-8") as f:
         for line in f:
@@ -288,6 +290,10 @@ def config_inventory(content, world, cache, samples=None, parse=True):
 def spawn_inventory(content, world, scripts):
     src = read_ini_sources(os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world))
     roots = (src.get("spawns") or "").split()
+    listed = os.path.join(content, "pack", world, "spawn.packsources")
+    if not roots and os.path.isfile(listed):
+        files = read_packsources(listed, (".spawn",))
+        return {"roots": [], "per_root": {}, "files": files, "arrows": 0}
     files = []
     per_root = {}
     for root in roots:
@@ -431,37 +437,76 @@ def overrides(content, world, own_worlds, cache):
 
 
 # --------------------------------------------------------------------------
-# The lists: pack/<world>/{scripts,configs,spawns}.sources
+# The lists: pack/<world>/<kind>.packsources (docs/PACK_REVCONFIG.md, "A
+# pack's sources"). The C reader is 3rd/rscache/src/rscache_packsources.c;
+# read_packsources below is the python one. Same rules.
 # --------------------------------------------------------------------------
 
-LISTS = ("scripts.sources", "configs.sources", "spawns.sources")
+# The record types whose lists exist so far (step 1: the two the compiler
+# reads; every config type follows).
+RECORD_LISTS = ("dbtable", "varp")
+
+LISTS = ("script.packsources", "spawn.packsources") + tuple(
+    "%s.packsources" % t for t in RECORD_LISTS)
 
 # What each list may name, by extension.
 LIST_KINDS = {
-    "scripts.sources": (".rs2", ".constant", ".dbtable"),
-    "configs.sources": tuple("." + t for t in CONFIG_TYPES),
-    "spawns.sources": (".spawn",),
+    "script.packsources": (".rs2", ".constant"),
+    "spawn.packsources": (".spawn",),
 }
+for _t in RECORD_LISTS:
+    LIST_KINDS["%s.packsources" % _t] = ("." + _t,)
+
+# The retired names the converter reads (and deletes).
+OLD_SCRIPTS = "scripts.sources"
+OLD_SPAWNS = "spawns.sources"
 
 CONVERTER = "tools/revconfig_lists.py convert"
 
 HEADERS = {
-    "scripts.sources":
-        "// The files sscompile reads for the %(world)s world: every script (.rs2), every\n"
-        "// constant file and every .dbtable, one path from the content root per line,\n"
-        "// sorted. Nothing else is compiled; a file is in no revconfig until a list names\n"
-        "// it. A world with its own version of a script names that file instead.\n",
-    "configs.sources":
-        "// The record files the %(world)s world builds: each config type's client section\n"
-        "// (the revision's export, or the world's own full copy of it) and every server\n"
-        "// section, one path from the content root per line, sorted. No two lines state\n"
-        "// one key of one record.\n",
-    "spawns.sources":
+    "script.packsources":
+        "// The files sscompile compiles for the %(world)s world: every script (.rs2)\n"
+        "// and every constant file, one path from the content root per line, sorted.\n"
+        "// Nothing else is compiled; a file is in no revconfig until a list names it.\n"
+        "// A world with its own version of a script names that file instead.\n",
+    "spawn.packsources":
         "// The .spawn files the %(world)s world builds, one path from the content root\n"
         "// per line, sorted: the order is the load order (an npc's roster position).\n",
 }
+for _t in RECORD_LISTS:
+    HEADERS["%s.packsources" % _t] = (
+        "// The .%s record files the %%(world)s world builds, one path from the content\n"
+        "// root per line, sorted. Nothing else is read for its %s records.\n" % (_t, _t))
 
 UNLISTED = "// unlisted:"
+
+
+def read_packsources(path, kinds):
+    """The paths a `.packsources` file names, in order. A folder line, an
+    `<official> -> <copy>` line, another kind's file or a file named twice
+    raises ValueError naming `path:line` (and the converter, for the retired
+    forms)."""
+    out = []
+    seen = {}
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            s = line.strip()
+            if not s or s.startswith(COMMENT):
+                continue
+            where = "%s:%d" % (path, n)
+            if " -> " in s:
+                raise ValueError("%s: `%s` swaps one file for another; a pack's sources name every "
+                                 "file, the copy in place of the original (run %s)" % (where, s, CONVERTER))
+            if s.endswith("/"):
+                raise ValueError("%s: \"%s\" names a folder; a pack's sources name every file (run %s)"
+                                 % (where, s, CONVERTER))
+            if not s.endswith(kinds):
+                raise ValueError("%s: \"%s\" is not a %s file" % (where, s, " or ".join(kinds)))
+            if s in seen:
+                raise ValueError("%s: %s is named twice (first on line %d)" % (where, s, seen[s]))
+            seen[s] = n
+            out.append(s)
+    return out
 
 
 def read_list(path):
@@ -481,16 +526,16 @@ def read_list(path):
                 continue
             where = "%s:%d" % (path, n)
             if " -> " in s:
-                problems.append("%s: `%s` swaps one file for another; a world's lists name every "
-                                "file it builds, the copy in place of the original (run %s)"
+                problems.append("%s: `%s` swaps one file for another; a pack's sources name every "
+                                "file, the copy in place of the original (run %s)"
                                 % (where, s, CONVERTER))
                 continue
             if s.endswith("/"):
-                problems.append("%s: \"%s\" names a folder; a world's lists name every file "
+                problems.append("%s: \"%s\" names a folder; a pack's sources name every file "
                                 "(run %s)" % (where, s, CONVERTER))
                 continue
             if not s.endswith(kinds):
-                problems.append("%s: \"%s\" is not a %s file" % (where, s, " / ".join(kinds)))
+                problems.append("%s: \"%s\" is not a %s file" % (where, s, " or ".join(kinds)))
                 continue
             entries.append((n, s))
     return entries, unlisted, problems
@@ -504,19 +549,21 @@ def write_list(path, world, paths):
 
 
 def converted_lists(content, world):
-    """{list name: [path]} for a world, from today's folder forms."""
+    """{list name: [path]} for a world, from the retired forms: the folder and
+    arrow lines of pack/<world>/scripts.sources (or its file lines), the
+    `[sources] spawns` folders, the `[sources] configs` walk."""
     s = script_inventory(content, world)
     c = config_inventory(content, world, {}, None, parse=False)
     sp = spawn_inventory(content, world, s)
-    configs = []
-    for t, info in c["types"].items():
-        configs += info["paths"]
-    return {"scripts.sources": s["rs2"] + s["constant"] + s["dbtable"],
-            "configs.sources": configs, "spawns.sources": sp["files"]}
+    out = {"script.packsources": s["rs2"] + s["constant"], "spawn.packsources": sp["files"]}
+    for t in RECORD_LISTS:
+        out["%s.packsources" % t] = c["types"].get(t, {}).get("paths", [])
+    return out
 
 
 def convert(content, worlds, only=None):
-    """Write each world's lists from today's forms (run once)."""
+    """Write each world's lists from the retired forms and delete those (run
+    once; then `make pack-revconfig-<world>` drops `[sources] spawns`)."""
     plans = {w: converted_lists(content, w) for w in worlds}
     for w, lists in plans.items():
         for name, paths in lists.items():
@@ -524,16 +571,22 @@ def convert(content, worlds, only=None):
                 continue
             write_list(os.path.join(content, "pack", w, name), w, paths)
             print("revconfig_lists: pack/%s/%s: %d file(s)" % (w, name, len(set(paths))))
+        for old in (OLD_SCRIPTS, OLD_SPAWNS):
+            path = os.path.join(content, "pack", w, old)
+            if os.path.isfile(path) and not only:
+                os.remove(path)
+                print("revconfig_lists: pack/%s/%s: deleted (the retired name)" % (w, old))
 
 
 # Where a list's files live in a world's (or a revision's) own folders: the
 # record files of configs/<w>/ (client sections) and server/scripts/<w>/ (server
 # sections); scripts and spawns only under server/scripts/<w>/.
 LIST_FOLDERS = {
-    "scripts.sources": ("server/scripts/%s",),
-    "configs.sources": ("configs/%s", "server/scripts/%s"),
-    "spawns.sources": ("server/scripts/%s",),
+    "script.packsources": ("server/scripts/%s",),
+    "spawn.packsources": ("server/scripts/%s",),
 }
+for _t in RECORD_LISTS:
+    LIST_FOLDERS["%s.packsources" % _t] = ("configs/%s", "server/scripts/%s")
 
 
 def own_folders(content, world, name):
@@ -553,7 +606,7 @@ def check(content, worlds, only=None):
             path = os.path.join(content, "pack", w, name)
             rel_path = "pack/%s/%s" % (w, name)
             if not os.path.isfile(path):
-                problems.append("%s: missing (every world has its three lists; run %s)"
+                problems.append("%s: missing (every world has all its lists; run %s)"
                                 % (rel_path, CONVERTER))
                 continue
             entries, quiet, bad = read_list(path)

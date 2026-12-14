@@ -326,7 +326,7 @@ RS_WorldExists(const char* content_root, const char* name)
     assert(name);
     if( !*name || strchr(name, '/') || strchr(name, '\\') || strcmp(name, "..") == 0 )
         return 0;
-    snprintf(path, sizeof(path), "%s/pack/%s/scripts.sources", content_root, name);
+    snprintf(path, sizeof(path), "%s/pack/%s/script.packsources", content_root, name);
     return path_is_file(path);
 }
 
@@ -566,7 +566,7 @@ split_roots(const char* content_root, const char* value, char*** out)
 }
 
 /**
- * A world's list (pack/<w>/scripts.sources, spawns.sources): one path from the
+ * A world's list (pack/<w>/script.packsources, spawn.packsources): one path from the
  * content root per line, naming every file the world builds. A listed copy
  * server/scripts/<w>/replaces/<p> stands in for the revision's
  * server/scripts/<rev>/<p> (the list names it in place of the official file),
@@ -817,10 +817,10 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
     snprintf(pack_dir, sizeof(pack_dir), "%s/pack/%s", content_root, name);
 
     /* Scripts and constants, then spawns: the files the lists name. */
-    snprintf(path, sizeof(path), "%s/scripts.sources", pack_dir);
+    snprintf(path, sizeof(path), "%s/script.packsources", pack_dir);
     world_watch(world, path);
     load_list(world, path, 0);
-    snprintf(path, sizeof(path), "%s/spawns.sources", pack_dir);
+    snprintf(path, sizeof(path), "%s/spawn.packsources", pack_dir);
     world_watch(world, path);
     load_list(world, path, 1);
 

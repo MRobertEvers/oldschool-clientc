@@ -19,8 +19,11 @@
  * --content-root
  *              the content tree (defaults to the nearest folder above <src>
  *              holding meta.ini: server/scripts/<rev>/ is three levels down)
- * --sources    a world's script list (pack/<world>/scripts.sources): compile
- *              exactly what it names (docs/PACK_REVCONFIG.md, "No root")
+ * --sources    a world's script list (pack/<world>/script.packsources): compile
+ *              exactly the .rs2 files it names, with the .constant files it
+ *              names, the .dbtable files of dbtable.packsources and the .varp
+ *              declarations of varp.packsources beside it; nothing is walked
+ *              (docs/PACK_REVCONFIG.md, "A pack's sources")
  * --full       recompile every unit (the incremental build keeps the ids)
  * --verify-content  trust no size and mtime: hash every source and input,
  *              read every blob (what an unchanged mtime cannot prove)
@@ -72,10 +75,10 @@ usage(void)
             "usage: sscompile --src DIR --out DIR [--pack DIR]... "
             "[--component-root DIR]... [--constants DIR] [--content-root DIR] "
             "[--serve DIR]\n"
-            "                 [--sources FILE]  (compile exactly the .rs2 files FILE lists, one per\n"
-            "                                    line, relative to the content root; `dir/` lines\n"
-            "                                    are roots; `<official> -> <copy>` leaves the\n"
-            "                                    official script out for the copy under a root)\n"
+            "                 [--sources FILE]  (a world's script.packsources: compile exactly the\n"
+            "                                    .rs2 and .constant files it names, one path from\n"
+            "                                    the content root per line, with the files of\n"
+            "                                    dbtable.packsources and varp.packsources beside it)\n"
             "                 [--full] [--verify-content] [--renumber] [--verbose] [--dry-run]\n"
             "                 [--explain FILE]\n");
 }

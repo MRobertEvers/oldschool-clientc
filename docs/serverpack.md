@@ -5,7 +5,7 @@ The server boots from three packs built out of `OSRS-Content/osrs-content`:
 | pack | built by | where | what |
 |---|---|---|---|
 | osrs243 script pack | `sscompile` | `server/scripts/build/` | `script.dat` + `script.idx`, the official scripts |
-| a world's script pack | `sscompile --sources pack/<world>/scripts.sources --content-root <content>` | `server/scripts/build_torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
+| a world's script pack | `sscompile --sources pack/<world>/script.packsources --content-root <content>` | `server/scripts/build_torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
 | server pack | `cachepack pack --server-only` | `server/pack/` | a dat2 store of every config record the server reads |
 
 One command builds all three, full or incremental — they are the same command:
@@ -64,7 +64,7 @@ A unit is one `.rs2` file. What it compiled to depends on:
    varbit-carrier table) and script lookups (a callee's id and signature —
    argument counts, return counts, the declared parameter kinds);
 3. the configuration: the compiler binary's bytes, the format version, the world's
-   scripts.sources, every root, exclusion and pack directory (`config` in the manifest).
+   script.packsources, every root, exclusion and pack directory (`config` in the manifest).
 
 A build stats every unit (hashing only those whose size or mtime moved), re-asks
 every recorded question against the new tables (~100,000 distinct questions,

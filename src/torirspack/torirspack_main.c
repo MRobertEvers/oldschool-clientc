@@ -87,6 +87,7 @@
 #include "torirspack_devstore.h"
 #include "torirspack_gen.h"
 #include "torirspack_mapspawns.h"
+#include "rscache_packsources.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
 #include "torirspack_submit.h"
@@ -655,8 +656,6 @@ build_inputs(
     if( g_scripts_dir )
         TorirsPackInputs_SetOutside(inputs, g_scripts_dir);
 
-    if( sources->spawns[0] )
-        TorirsPackInputs_SetSpawns(inputs, sources->spawns);
     /* `names = revision`: the revision's own names and records, and the other
      * record roots (their server section), are what the build read of the
      * tree; none of the tree's own pack/ or configs/ is. */
@@ -698,6 +697,34 @@ build_inputs(
         {
             snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->registers, types[t]);
             TorirsPackInputs_AddFile(inputs, path); /* only those the tree has */
+        }
+    }
+    /* The spawn list and every file it names: a new spawn file is built only
+     * when the list names it, and the list is an input, so nothing is walked. */
+    if( sources->spawns[0] )
+    {
+        static const char* const tails[] = { ".spawn" };
+        struct RSCache_PackSources listed;
+        char why[1400];
+
+        if( !TorirsPackInputs_AddFile(inputs, sources->spawns) ||
+            !RSCache_PackSourcesRead(sources->spawns, tails, 1, &listed, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirspack: %s does not read\n", sources->spawns);
+            ok = 0;
+        }
+        else
+        {
+            for( int i = 0; i < listed.count; i++ )
+            {
+                snprintf(path, sizeof(path), "%s/%s", sources->content, listed.paths[i]);
+                if( !TorirsPackInputs_AddFile(inputs, path) )
+                {
+                    fprintf(stderr, "%s:%d: %s does not read\n", sources->spawns, listed.lines[i], path);
+                    ok = 0;
+                }
+            }
+            RSCache_PackSourcesFree(&listed);
         }
     }
     if( sources->keys[0] && !TorirsPackInputs_AddFile(inputs, sources->keys) )
@@ -1579,7 +1606,7 @@ write_server(
     else if( ok && layout_lists_group(&s->config, output, TORIRS_MAPSPAWNS_GROUP) )
     {
         fprintf(stderr, "torirspack: the server output lists a `%s` group, and the layout names "
-                        "no [sources] spawns directory to fill it from\n",
+                        "no spawn.packsources beside the layout to fill it from\n",
                 TORIRS_MAPSPAWNS_GROUP);
         ok = 0;
     }
@@ -1798,7 +1825,7 @@ compare_spawns(
     if( ok && (output < 0 || !session.carried.sources.spawns[0]) )
     {
         fprintf(stderr, "torirspack: %s: %s\n", revconfig,
-                output < 0 ? "no [dat2_pack:server]" : "no [sources] spawns");
+                output < 0 ? "no [dat2_pack:server]" : "no spawn.packsources beside it");
         ok = 0;
     }
     if( ok )
@@ -2347,7 +2374,8 @@ torirspack_command(
             S->gen_partial = C->gen_partial && previous_server;
             S->gen_scripts_unchanged = gen_scripts_unchanged;
             S->resident = resident;
-            /* No spawn list in the trusted list: the spawns index stands. */
+            /* No spawn file and no spawn.packsources in the trusted list: the
+             * spawns index stands. */
             {
                 int count = 0;
                 const char* const* listed = cp_prevbuild_trusted_paths(&count);
@@ -2357,7 +2385,8 @@ torirspack_command(
                 {
                     size_t n = strlen(listed[k]);
 
-                    if( n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0 )
+                    if( (n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0) ||
+                        (n >= 17 && strcmp(listed[k] + n - 17, "spawn.packsources") == 0) )
                         S->gen_spawns_unchanged = 0;
                 }
             }

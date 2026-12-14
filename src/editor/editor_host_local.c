@@ -352,14 +352,19 @@ Editor_HostListFor(const char* rel)
 
     assert(rel);
     length = strlen(rel);
+    /* The record types whose lists exist (dbtable, varp): their files are
+     * named wherever they live. */
+    if( length > 8 && strcmp(rel + length - 8, ".dbtable") == 0 )
+        return "dbtable.packsources";
+    if( length > 5 && strcmp(rel + length - 5, ".varp") == 0 )
+        return "varp.packsources";
     if( strncmp(rel, "server/scripts/", 15) != 0 )
         return NULL;
     if( (length > 4 && strcmp(rel + length - 4, ".rs2") == 0) ||
-        (length > 9 && strcmp(rel + length - 9, ".constant") == 0) ||
-        (length > 8 && strcmp(rel + length - 8, ".dbtable") == 0) )
-        return "scripts.sources";
+        (length > 9 && strcmp(rel + length - 9, ".constant") == 0) )
+        return "script.packsources";
     if( length > 6 && strcmp(rel + length - 6, ".spawn") == 0 )
-        return "spawns.sources";
+        return "spawn.packsources";
     return NULL;
 }
 
@@ -1495,7 +1500,7 @@ Editor_HostServerRoot(
         name = Editor_AllocActiveWorld();
     else if( Editor_AllocPackRevconfig()[0] )
         /* A labelled revision: its own folder, server/scripts/<name>, the one
-         * its scripts.sources lists. Also a world whose folder this process
+         * its script.packsources lists. Also a world whose folder this process
          * could not look for (no content tree): its name is its folder's. */
         name = Editor_AllocPackRevconfigLabel();
     else if( Editor_HostTreeRevision(content_dir, rev, sizeof(rev)) )
@@ -1551,7 +1556,7 @@ Editor_HostDocPath(
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
         /* The edited spawns of the world being edited live in its own server
-         * folder, and the save names the file in that world's spawns.sources:
+         * folder, and the save names the file in that world's spawn.packsources:
          * a square edited on torirs is spawned by torirs (and by any world
          * whose list names the file), never by osrs243. */
         if( !Editor_HostServerRoot(content_dir, root, sizeof(root)) )
@@ -1648,7 +1653,7 @@ Editor_HostDocPath(
             written = snprintf(out, out_size, "fields/%s", key + 7);
         else if( strncmp(key, "sources:", 8) == 0 )
             /* A world's script list (Make this world's copy's arrow). */
-            written = snprintf(out, out_size, "pack/%s/scripts.sources", key + 8);
+            written = snprintf(out, out_size, "pack/%s/script.packsources", key + 8);
         else if( strncmp(key, "editor:", 7) == 0 )
             /* editor/favourites.txt, outside every pack input like the
              * areas and the palettes (editor_favourites.h). */
@@ -1738,7 +1743,7 @@ cfg_block_extent(
  * spawn, they are not one.
  *
  * Only what the server of the world being edited spawns is read: the files
- * its pack/<world>/spawns.sources names, so a square edited on torirs is never
+ * its pack/<world>/spawn.packsources names, so a square edited on torirs is never
  * previewed on osrs243. With no pack revconfig (the tree itself) the whole
  * server/scripts is walked except a folder that is a revision's or a world's
  * own (it holds a `.revision`), as the server's text loader walks it.
@@ -1840,7 +1845,7 @@ scripted_spawns_walk(
             struct stat marker_st;
 
             /* A revision's or a world's own folder holds that one's spawns,
-             * read only by the worlds whose spawns.sources names them. */
+             * read only by the worlds whose spawn.packsources names them. */
             snprintf(marker, sizeof(marker), "%s/.revision", path);
             if( stat(marker, &marker_st) != 0 )
                 scripted_spawns_walk(host, child, skip, out);
@@ -1863,7 +1868,7 @@ spawns_rel_under(
     return n > 0 && strncmp(rel, folder, n) == 0 && (rel[n] == '\0' || rel[n] == '/');
 }
 
-/** The .spawn files the open revconfig's pack/<world>/spawns.sources names
+/** The .spawn files the open revconfig's pack/<world>/spawn.packsources names
  *  (it names every file the world spawns from), read into `out`; the
  *  generated and the edited documents of `skip` are documents of their own.
  *  -1 when no pack revconfig is named (the tree is walked as before worlds),
@@ -1883,7 +1888,7 @@ scripted_spawns_listed(
     if( !Editor_AllocPackRevconfig()[0] )
         return -1;
     name = Editor_AllocPackRevconfigLabel();
-    snprintf(path, sizeof(path), "%s/pack/%s/spawns.sources", host->content_dir, name);
+    snprintf(path, sizeof(path), "%s/pack/%s/spawn.packsources", host->content_dir, name);
     if( read_whole_file(path, &list) != EDITOR_HOST_OK )
     {
         /* Said, not skipped in silence: the preview would lack every

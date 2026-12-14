@@ -56,10 +56,10 @@ class CheckWorldFiles(unittest.TestCase):
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n')
         write(root, "pack/wa/pack_revconfig_wa.ini", "[pack]\n")
         write(root, "server/scripts/wa/a.rs2", "[proc,a]\n")
-        write(root, "pack/wa/scripts.sources", "server/scripts/wa/\n")
-        write(root, "pack/wa/spawns.sources", "// wa\n")
+        write(root, "pack/wa/script.packsources", "server/scripts/wa/\n")
+        write(root, "pack/wa/spawn.packsources", "// wa\n")
         self.assertEqual(check_world_files.main(["--content", root]), 1)
-        write(root, "pack/wa/scripts.sources", "// wa\nserver/scripts/wa/a.rs2\n")
+        write(root, "pack/wa/script.packsources", "// wa\nserver/scripts/wa/a.rs2\n")
         self.assertEqual(check_world_files.main(["--content", root]), 0)
 
 

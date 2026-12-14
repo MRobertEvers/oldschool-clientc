@@ -2221,7 +2221,7 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, "New quest: finish the stroke in progress first");
         return 0;
     }
-    /* In the folder of the world being edited, the one its scripts.sources
+    /* In the folder of the world being edited, the one its script.packsources
      * compiles: never the bare server/scripts, which no world compiles. */
     if( !triggers_root(self, root) )
     {
@@ -3382,7 +3382,7 @@ links_write_trigger(
  *  (the action that asked runs again when it arrives) or cannot be opened.
  *  Every document an edit touches is asked for FIRST, all of them, so the
  *  edit is all or nothing: a first Make copy after start found the copy's
- *  document in and scripts.sources still on its way, appended the copy, left
+ *  document in and script.packsources still on its way, appended the copy, left
  *  the arrow out, and its re-run appended the copy a second time (a file
  *  twice the size; 2026-12-13). */
 static int
@@ -3395,7 +3395,7 @@ links_doc_ready(
 
 /** Make this world's copy: the official bytes to the copy's document, one
  *  stroke, one undo step. Saving the copy makes the file, and that save puts
- *  its line in the world's pack/<world>/scripts.sources in place of the
+ *  its line in the world's pack/<world>/script.packsources in place of the
  *  official file's (editor_host_local.c, Editor_HostListFor). -1 (nothing
  *  edited) while the document is on its way. */
 static int
@@ -3558,7 +3558,7 @@ links_finish(
         if( req->dry_run )
         {
             snprintf(out->status, sizeof(out->status),
-                "Would copy %s to %s, named in pack/%s/scripts.sources in place of the official file", official,
+                "Would copy %s to %s, named in pack/%s/script.packsources in place of the official file", official,
                 out->copy.copy, out->world);
             out->ok = 1;
             return 1;
@@ -3593,9 +3593,9 @@ links_finish(
         (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
         snprintf(out->status, sizeof(out->status), "Made %s (%s)", out->copy.copy,
 #if defined(__EMSCRIPTEN__)
-            "unsaved: Save writes it, and its line in place of the official file's in the world's scripts.sources"
+            "unsaved: Save writes it, and its line in place of the official file's in the world's script.packsources"
 #else
-            "saved, and named in the world's scripts.sources in place of the official file: your editor opens it"
+            "saved, and named in the world's script.packsources in place of the official file: your editor opens it"
 #endif
         );
         triggers_say(ui, self, out->status);

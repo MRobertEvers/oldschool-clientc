@@ -113,7 +113,7 @@
         "runescript.world": {
           "type": "string",
           "default": "auto",
-          "markdownDescription": "The world (revconfig) the language server indexes: the files `pack/<world>/scripts.sources` and its pack revconfig name, so definitions, references, completion and diagnostics answer as that world compiles. `auto` is the tree's own revision's world (`meta.ini` `rev_name`); `all` indexes every file in the tree, as before worlds. Any other value names a folder under `pack/`: click the world in the status bar to pick one. Changing it re-indexes without a restart."
+          "markdownDescription": "The world (revconfig) the language server indexes: the files `pack/<world>/script.packsources` and its pack revconfig name, so definitions, references, completion and diagnostics answer as that world compiles. `auto` is the tree's own revision's world (`meta.ini` `rev_name`); `all` indexes every file in the tree, as before worlds. Any other value names a folder under `pack/`: click the world in the status bar to pick one. Changing it re-indexes without a restart."
         },
         "runescript.trace.server": {
           "type": "string",

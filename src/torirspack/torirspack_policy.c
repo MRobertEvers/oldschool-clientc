@@ -443,7 +443,6 @@ read_sources(
 {
     const struct RSCache_PackRevValue* content = NULL;
     const struct RSCache_PackRevValue* configs = NULL;
-    const struct RSCache_PackRevValue* spawns = NULL;
     int ok = 1;
 
     for( int v = 0; v < config->value_count; v++ )
@@ -486,16 +485,11 @@ read_sources(
                                          out->scripts);
         }
         else if( strcmp(value->key, "spawns") == 0 )
-        {
-            spawns = value;
-            if( !value->value[0] || strlen(value->value) >= sizeof(out->spawns) ||
-                strchr(value->value, '\t') )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] spawns: directories under the content "
-                                         "root, by spaces (the tree's, then a world's own)");
-            else
-                snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
-        }
+            /* The retired form: folders whose `.spawn` files were walked. */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] spawns names folders; the spawn files are the lines "
+                                     "of spawn.packsources beside the layout (run "
+                                     "tools/revconfig_lists.py convert, then make pack-revconfig-<world>)");
         else if( strcmp(value->key, "client_keys") == 0 )
             ; /* cachepack's (cp_rev_open): the client keys server sections still
                * state, the list the build holds them to */
@@ -567,7 +561,7 @@ read_sources(
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] %s: not one of content, base, rev, configs, "
-                                     "scripts, spawns, registers, server_keys, keys, ids, "
+                                     "scripts, registers, server_keys, keys, ids, "
                                      "names, statements, client_keys",
                                      value->key);
     }
@@ -592,26 +586,23 @@ read_sources(
             ok = TorirsPack_ErrorAdd(errors, configs->revconfig, configs->line,
                                      "[sources] configs: %s is not a directory", path);
     }
-    if( spawns && out->spawns[0] )
+    /* The spawn files: spawn.packsources beside the layout, when its folder
+     * holds one (rscache_packsources.h reads it where it is used). */
     {
-        char path[1600];
-        const char* word = out->spawns;
+        const char* slash = strrchr(config->path, '/');
+        const char* back = strrchr(config->path, '\\');
+        char list[1100];
+        FILE* probe;
 
-        /* Each of its directories (the tree's, then a world's own). */
-        while( *word )
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(list, sizeof(list), "%.*s/spawn.packsources", slash ? (int)(slash - config->path) : 1,
+                 slash ? config->path : ".");
+        probe = fopen(list, "rb");
+        if( probe )
         {
-            size_t length = strcspn(word, " ");
-
-            if( length > 0 )
-            {
-                snprintf(path, sizeof(path), "%s/%.*s", out->content, (int)length, word);
-                if( !is_dir(path) )
-                    ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
-                                             "[sources] spawns: %s is not a directory", path);
-            }
-            word += length;
-            while( *word == ' ' )
-                word++;
+            fclose(probe);
+            snprintf(out->spawns, sizeof(out->spawns), "%s", list);
         }
     }
     return ok;

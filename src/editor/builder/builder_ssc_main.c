@@ -17,7 +17,7 @@
  *
  * --world: the editor serves a world (src/maped/live-editor.mk MAPED_WORLD),
  * and Check compiles what that world compiles -- its pack/<world>/
- * scripts.sources against the --pack name tables -- not the tree's walk,
+ * script.packsources against the --pack name tables -- not the tree's walk,
  * which never enters a world's own `.revision` folder (Builder_SscSetWorld).
  */
 
@@ -163,7 +163,7 @@ main(
     {
         if( !Builder_SscSetWorld(ssc, world, packs, pack_count) )
         {
-            printf("check: world %s has no %s/pack/%s/scripts.sources: nothing it compiles is known\n", world,
+            printf("check: world %s has no %s/pack/%s/script.packsources: nothing it compiles is known\n", world,
                 argv[2], world);
             return 2;
         }

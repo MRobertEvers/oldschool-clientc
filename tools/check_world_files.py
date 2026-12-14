@@ -13,7 +13,7 @@ committed-pack server caches) would ship it.
 
 And a world's lists name every file it builds (the owner's ruling "Revconfigs
 spell out EVERY FILE ALWAYS"; tools/revconfig_lists.py): pack/<world>/
-scripts.sources and spawns.sources hold one path per line, sorted, each once,
+script.packsources and spawn.packsources hold one path per line, sorted, each once,
 each a file that exists, no folder line and no `<official> -> <copy>` line, and
 a file under the world's own server/scripts/<world>/ that no list names is
 reported "in no revconfig" (unless the list says `// unlisted: <path> <why>`).
@@ -38,7 +38,7 @@ import revconfig_lists  # noqa: E402
 
 # The lists the readers take today (configs.sources joins them with the
 # record readers).
-LISTS = ["scripts.sources", "spawns.sources"]
+LISTS = ["script.packsources", "spawn.packsources"]
 
 # Index -> the kind folder a world's own files of it live in
 # (tools/pack_revconfig_init.py WORLD_KIND_DIRS, the generator's rule).

@@ -798,7 +798,7 @@ tree's two packs copied into the lane) on a daemon with no
    `lane/pair/server` + `lane/cache` and the lane boots it on the world's
    server revconfig. `build check` (Check): an unsaved `mes2` in the world's
    own script is a job line `torirs/thistle/.../quest_thistlewick.rs2:220`
-   (Check compiles `pack/<world>/scripts.sources`); undo, clean.
+   (Check compiles `pack/<world>/script.packsources`); undo, clean.
 4. A `[debugproc,thistlewick]` body edit, `run`: `scripts: 1 changed, swapped
    in`; `live-cheat <bot> ::thistlewick` answers the new line, same session.
 5. `loc-add` of thistle_haybales in m50_50, `run`: the server re-reads the

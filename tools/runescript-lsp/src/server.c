@@ -2731,7 +2731,7 @@ build_index(void)
             if( world_name && !RS_WorldExists(g_workspace.content_root, world_name) )
             {
                 snprintf(message, sizeof(message),
-                         "runescript-lsp: %s/pack/%s/scripts.sources does not exist, so there is "
+                         "runescript-lsp: %s/pack/%s/script.packsources does not exist, so there is "
                          "no world %s: indexing every root whole",
                          g_workspace.content_root, world_name, world_name);
                 log_both(message);
@@ -2925,7 +2925,7 @@ handle_initialize(const struct JsonValue* id, const struct JsonValue* params)
     }
 
     /* A client that can watch files is asked to watch the world's lists, so
-     * an edit to scripts.sources re-indexes without a restart. One that
+     * an edit to script.packsources re-indexes without a restart. One that
      * cannot is covered by the stamp check in dispatch(). */
     g_watch_registration = Json_Bool(
         Json_Path(params, "capabilities", "workspace", "didChangeWatchedFiles",
@@ -2990,7 +2990,7 @@ register_watchers(void)
                   "\"client/registerCapability\",\"params\":{\"registrations\":[{\"id\":"
                   "\"runescript-world-files\",\"method\":\"workspace/didChangeWatchedFiles\","
                   "\"registerOptions\":{\"watchers\":["
-                  "{\"globPattern\":\"**/pack/*/scripts.sources\"},"
+                  "{\"globPattern\":\"**/pack/*/script.packsources\"},"
                   "{\"globPattern\":\"**/pack/*/*.ini\"},"
                   "{\"globPattern\":\"**/pack/*/*.pack\"},"
                   "{\"globPattern\":\"**/pack/*/tables/*\"},"
@@ -3000,7 +3000,7 @@ register_watchers(void)
 }
 
 /**
- * Files changed on disk. A change to a world's lists (scripts.sources, the
+ * Files changed on disk. A change to a world's lists (script.packsources, the
  * pack revconfig, a group file or a table) changes which files the world
  * compiles, so the index is rebuilt. A script created or deleted may enter or
  * leave a folder line's walk, which is the same thing. A changed member is
@@ -3306,7 +3306,7 @@ usage(void)
             "\n"
             "Speaks LSP on stdin/stdout. --content-root names the content tree (the folder\n"
             "holding meta.ini, or a folder above it); --world names the world whose files\n"
-            "the index covers (pack/<world>/scripts.sources). Without --world the tree's\n"
+            "the index covers (pack/<world>/script.packsources). Without --world the tree's\n"
             "own revision's world is used; `all` indexes every root whole.\n");
 }
 

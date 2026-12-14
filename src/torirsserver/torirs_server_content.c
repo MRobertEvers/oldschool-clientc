@@ -4550,16 +4550,16 @@ ToriRSServer_ContentLoad(
     if( g_names_rev[0] || g_boot_world[0] )
     {
         /* A world's constants are the `.constant` lines of the list its
-         * scripts were compiled from (pack/<world>/scripts.sources: it names
+         * scripts were compiled from (pack/<world>/script.packsources: it names
          * every file the world builds), nothing else of the tree's. */
         char list[1024];
         char raw[1024];
         FILE* in;
 
         if( g_names_rev[0] )
-            names_path(list, sizeof(list), dir, "pack", "scripts.sources");
+            names_path(list, sizeof(list), dir, "pack", "script.packsources");
         else
-            snprintf(list, sizeof(list), "%s/pack/%s/scripts.sources", dir, g_boot_world);
+            snprintf(list, sizeof(list), "%s/pack/%s/script.packsources", dir, g_boot_world);
         in = fopen(list, "rb");
         while( in && fgets(raw, sizeof(raw), in) )
         {

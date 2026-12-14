@@ -34,13 +34,13 @@
  *
  *   page -> panel  { type: 'torirs-script', op: 'open', path, line, col }
  *                  path is content-relative ("server/scripts/...",
- *                  "pack/<world>/scripts.sources", "configs/...") or a doc key
+ *                  "pack/<world>/script.packsources", "configs/...") or a doc key
  *   panel -> page  { type: 'torirs-script', op: 'ready' }
  *                  { type: 'torirs-script', op: 'state', open, dirty }
  *
  * WITH THE SESSION SERVICE (tools/websession/websession.py; the page is served
  * at /s/<world>/): Files lists what the revconfig compiles (its
- * scripts.sources) and makes a New file where the world's scripts go
+ * script.packsources) and makes a New file where the world's scripts go
  * (server/scripts/<world>/<feature>/scripts/<name>.rs2, as the links' Add
  * trigger does); Save first asks the service for the file as it is on disk,
  * and a file changed there since it was opened (VS Code, git) is a prompt --
@@ -52,7 +52,7 @@
  * another world's) opens read-only, with Make this world's copy for an
  * official .rs2 (as the Triggers panel's: the file copied under
  * server/scripts/<world>/replaces/, unsaved until Save; the save names it in
- * pack/<world>/scripts.sources in place of the official file).
+ * pack/<world>/script.packsources in place of the official file).
  */
 
 import {
@@ -81,7 +81,7 @@ const host = window.parent !== window ? window.parent : window.opener;
 export function keyFor(path) {
   if (/^(rs2|sources):/.test(path)) {
     const key = path;
-    const shown = key.startsWith('rs2:') ? `server/scripts/${key.slice(4)}` : `pack/${key.slice(8)}/scripts.sources`;
+    const shown = key.startsWith('rs2:') ? `server/scripts/${key.slice(4)}` : `pack/${key.slice(8)}/script.packsources`;
     return { key, path: shown };
   }
   const rel = path.replace(/^\.?\//, '');
@@ -91,7 +91,7 @@ export function keyFor(path) {
   /* The editor server opens a record of configs/<world>/*.npc by record
    * (npc:<name>@world:...), not the file whole: there is no text document of
    * a whole configs/ file, so it cannot be shown here yet. */
-  return { error: `${rel}: the editor server has no text document for this file (only server/scripts/** and pack/<world>/scripts.sources open whole)` };
+  return { error: `${rel}: the editor server has no text document for this file (only server/scripts/** and pack/<world>/script.packsources open whole)` };
 }
 
 /** Whether `key` is the world's own, and why not when it is not. */
@@ -713,7 +713,7 @@ function newFilePath() {
   return `server/scripts/${world}/${feature}/scripts/${name}.rs2`;
 }
 
-/** Whether the world's scripts.sources names `path` (it names every file). */
+/** Whether the world's script.packsources names `path` (it names every file). */
 function compiled(path) {
   return !!compileSet && compileSet.files.includes(path);
 }
@@ -722,8 +722,8 @@ function updateNewWhere() {
   const path = newFilePath();
   $('btn-new').disabled = !path || !connected;
   $('new-where').textContent = !path ? 'lower-case letters, digits and _: server/scripts/<world>/<feature>/scripts/<name>.rs2'
-    : compiled(path) ? `${path} (compiled: ${world}'s scripts.sources names it)`
-      : `${path} (saving it adds its line to pack/${world}/scripts.sources)`;
+    : compiled(path) ? `${path} (compiled: ${world}'s script.packsources names it)`
+      : `${path} (saving it adds its line to pack/${world}/script.packsources)`;
 }
 
 async function newFile() {
@@ -732,7 +732,7 @@ async function newFile() {
   const d = await diskState(path);
   if (d && d.exists) { say(`${path} exists; opened it`); open(path); return; }
   open(path);
-  say(`new file ${path}: Save creates it on the server${compiled(path) ? '' : `, and its line in pack/${world}/scripts.sources`}`);
+  say(`new file ${path}: Save creates it on the server${compiled(path) ? '' : `, and its line in pack/${world}/script.packsources`}`);
   if (compileSet && !compileSet.files.includes(path)) { compileSet.files.push(path); renderFiles(); }
 }
 
@@ -754,7 +754,7 @@ function undoRedo(type) {
  * Make this world's copy of the official script in `tab`: the bytes the
  * server has for it go to server/scripts/<world>/replaces/<path below the
  * revision folder>. One undo step; Save writes it, and that save names the
- * copy in pack/<world>/scripts.sources in place of the official file, with
+ * copy in pack/<world>/script.packsources in place of the official file, with
  * the official file's hash on a note above it (editor_host_local.c).
  */
 async function makeCopy(tab) {
@@ -776,7 +776,7 @@ async function makeCopy(tab) {
     request(REQ.CMD, encodeSplice(DOC.TEXT, copyKey, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, copyPath));
   }
   request(REQ.STROKE, new Writer().u32(0).done());
-  say(`made ${copyPath} (unsaved: Save all writes it, and names it in pack/${world}/scripts.sources in place of ${official})`);
+  say(`made ${copyPath} (unsaved: Save all writes it, and names it in pack/${world}/script.packsources in place of ${official})`);
   open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);
 }
 

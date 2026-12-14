@@ -162,7 +162,7 @@ test_server_root(const char* content)
     check(Editor_HostTreeRevision(content, root, sizeof(root)) && strcmp(root, "t") == 0,
         "server root: the generated spawns stay the revision's");
 
-    /* The scripted spawns w1 previews: the files its spawns.sources names
+    /* The scripted spawns w1 previews: the files its spawn.packsources names
      * (t's and its own), not w2's, which it does not name; another folder's
      * edited suppressions are carried. */
     {
@@ -186,13 +186,13 @@ test_server_root(const char* content)
         write_text_file(path, "==== NPC ====\nsheep_w1 3202 3202 0\n");
         snprintf(path, sizeof(path), "%s/server/scripts/w2/quest/w2.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_w2 3203 3203 0\n");
-        snprintf(path, sizeof(path), "%s/pack/w1/spawns.sources", content);
+        snprintf(path, sizeof(path), "%s/pack/w1/spawn.packsources", content);
         write_text_file(path, "// w1\nserver/scripts/t/quest/base.spawn\nserver/scripts/w1/quest/w1.spawn\n");
         Editor_HostOpenLocal(&second, content, NULL);
         check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
                   && blob.data && strstr(blob.data, "sheep_base") && strstr(blob.data, "sheep_w1")
                   && !strstr(blob.data, "sheep_w2"),
-            "scripted spawns: a world previews the files its spawns.sources names, never another world's");
+            "scripted spawns: a world previews the files its spawn.packsources names, never another world's");
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
 

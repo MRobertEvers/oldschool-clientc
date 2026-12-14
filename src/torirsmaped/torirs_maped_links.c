@@ -386,7 +386,7 @@ ToriRSMapEd_CompileSetLoadText(
     {
         int line_number = 0;
 
-        snprintf(rel, sizeof(rel), "pack/%s/%s", world, list == 0 ? "scripts.sources" : "spawns.sources");
+        snprintf(rel, sizeof(rel), "pack/%s/%s", world, list == 0 ? "script.packsources" : "spawn.packsources");
         text = list == 0 && sources_text ? links_strdup(sources_text) : links_read(content_dir, rel, NULL);
         if( !text )
         {
@@ -2680,7 +2680,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
         int64_t mtime;
         int is_dir = 0;
         char* const* found;
-        if( links_ends_with(rel, "/scripts.sources") || links_ends_with(rel, "/spawns.sources")
+        if( links_ends_with(rel, "/script.packsources") || links_ends_with(rel, "/spawn.packsources")
             || strstr(rel, "pack_revconfig_") )
             goto walk;
         if( !links_ends_with(rel, ".rs2") && !links_ends_with(rel, ".spawn") )

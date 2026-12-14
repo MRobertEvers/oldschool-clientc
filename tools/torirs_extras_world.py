@@ -8,7 +8,7 @@ Tormented Demons, and the Ancient Curses. Its folders:
     server/scripts/torirs_extras/     its scripts (summoning/, curses/, rs2012_qbd/,
                                       rs2012_tormented_demons/, replaces/)
     <kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, ...)
-    pack/torirs_extras/               generated: the pack and its scripts.sources
+    pack/torirs_extras/               generated: the pack and its script.packsources
 
 and its pair, build/servcache/torirs_extras/{client,server}
 (`make -C src torirsserver-servcache-torirs_extras`), which
@@ -56,7 +56,7 @@ def assets(root: Path, kind: str) -> Path:
 
 
 def pack_dir(root: Path = DEFAULT_CONTENT) -> Path:
-    """pack/torirs_extras/: the generated pack revconfig and scripts.sources."""
+    """pack/torirs_extras/: the generated pack revconfig and script.packsources."""
     return root / "pack" / WORLD
 
 
@@ -110,10 +110,10 @@ def pack_files(root: Path, pack: str) -> dict[int, str]:
 
 
 def script_sources(root: Path = DEFAULT_CONTENT) -> dict[str, str]:
-    """pack/torirs_extras/scripts.sources' arrows: {official script: the
+    """pack/torirs_extras/script.packsources' arrows: {official script: the
     world's copy}, both relative to the content root."""
     arrows: dict[str, str] = {}
-    for raw in (pack_dir(root) / "scripts.sources").read_text(encoding="utf-8").splitlines():
+    for raw in (pack_dir(root) / "script.packsources").read_text(encoding="utf-8").splitlines():
         line = raw.split("//", 1)[0].strip()
         if "->" in line:
             official, copy = (part.strip() for part in line.split("->", 1))
@@ -123,7 +123,7 @@ def script_sources(root: Path = DEFAULT_CONTENT) -> dict[str, str]:
 
 def compiled_script(root: Path, rel: str) -> Path:
     """The file the world compiles for server/scripts/<rel>: its own copy when
-    scripts.sources names one, else the official script."""
+    script.packsources names one, else the official script."""
     official = f"server/scripts/{rel}"
     return root / script_sources(root).get(official, official)
 

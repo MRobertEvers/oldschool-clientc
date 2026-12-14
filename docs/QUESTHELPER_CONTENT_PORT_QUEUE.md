@@ -2215,7 +2215,7 @@ filed under `helpers/miniquests/` are at the end.
   `pack` directory but never its `configs`, so the Summoning content's own
   `content_restrict_summoning_serverside` varbit (declared in its
   `summoning.varbit`) was never visible to the compiler -- added the missing
-  `--pack` line, mirroring the main tree's existing `pack`+`configs` pair. (History: Summoning is now part of the torirs_extras world, compiled from one `scripts.sources`.)
+  `--pack` line, mirroring the main tree's existing `pack`+`configs` pair. (History: Summoning is now part of the torirs_extras world, compiled from one `script.packsources`.)
   This is more consequential than it looks: `SSC_CompileDir` sorts all
   `.rs2` paths and stops at the **first** hard error (`ssc_compile.c:2932-2935`),
   and the Summoning script directory sorted alphabetically before `quests`
@@ -2237,7 +2237,7 @@ filed under `helpers/miniquests/` are at the end.
 - **re-verification tick (2026-08-11):** confirmed the prior tick's makefile
   fix in person before touching anything else -- `src/makefile:1733-1734`
   carries the Summoning `--pack .../pack` + `--pack .../configs` pair on the
-  `torirsserver-scripts` target (since replaced by the torirs_extras world's `scripts.sources`), and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
+  `torirsserver-scripts` target (since replaced by the torirs_extras world's `script.packsources`), and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
   (13354 scripts compiled, 0 case-insensitive `error` hits in the full log,
   166 lines total). Spot-checked all six named earlier "done" slices --
   Roving Elves (#17), Devious Minds (#21), Making History (#37), The Hand in

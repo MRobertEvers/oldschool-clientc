@@ -1289,7 +1289,7 @@ selftest_reset_world(
  * Is a world's own content in the script pack this selftest loaded?
  *
  * Some stanzas exercise scripts only one world compiles (the torirs_extras
- * world's, pack/torirs_extras/scripts.sources). Against another world's pack
+ * world's, pack/torirs_extras/script.packsources). Against another world's pack
  * the script is absent, so the stanza skips -- LOUDLY, for the reason
  * `tools/check_selftest_registration.py` exists: a stanza that silently does
  * not run reads exactly like a passing one. The line names the world and the

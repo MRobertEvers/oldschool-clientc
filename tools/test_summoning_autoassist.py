@@ -45,7 +45,7 @@ TABLE = SUMMONING / "scripts/summoning_combat_table.rs2"
 CONFIGS = SUMMONING / "configs"
 AUDIT = REPO / "docs/summoning_port/familiar_normal_combat_530.csv"
 BOUNDARY = REPO / "docs/summoning_port/roster_boundary_530.json"
-# The world's own copy of the combat script (pack/torirs_extras/scripts.sources).
+# The world's own copy of the combat script (pack/torirs_extras/script.packsources).
 COMBAT = world.compiled_script(CONTENT, "skill_combat/combat.rs2")
 WORLD_CONFIGS = world.configs(CONTENT)
 # The preserved, unreviewed bulk import. A record inside it reaches the world

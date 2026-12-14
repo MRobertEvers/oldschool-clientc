@@ -10,7 +10,7 @@
  * Where it lives. Everything the builder writes sits in a directory it owns,
  * under the server folder of the world being edited (<root>,
  * Editor_HostServerRoot: server/scripts/torirs/, the folder the world's
- * scripts.sources compiles):
+ * script.packsources compiles):
  *
  *   <root>/edited/<subject>/<subject>.interaction   this model (INI)
  *   <root>/edited/<subject>/scripts/<subject>.rs2   triggers, labels

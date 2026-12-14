@@ -197,7 +197,7 @@ def placements(tree):
     """npc and loc -> {name: Counter(square)} from the spawn files and maps."""
     c = tree.content
     npc = collections.defaultdict(collections.Counter)
-    lst = os.path.join(c, "pack", tree.rev, "spawns.sources")
+    lst = os.path.join(c, "pack", tree.rev, "spawn.packsources")
     files = []
     if os.path.isfile(lst):
         files = [os.path.join(c, l.strip()) for l in open(lst) if l.strip() and not l.startswith(COMMENT)]

@@ -13,7 +13,7 @@
  * process and does the opening and the writing itself.
  *
  * THE ONE PLACE THAT KNOWS WHAT A WORLD COMPILES is ToriRSMapEd_CompileSetLoad.
- * Today it reads pack/<world>/scripts.sources (folder lines walked as
+ * Today it reads pack/<world>/script.packsources (folder lines walked as
  * sscompile walks them, file lines, `<official> -> <copy>` arrows) and the
  * `[sources] configs =` / `spawns =` roots of pack/<world>/pack_revconfig_<world>.ini.
  * When packs list every file (design "Every file, always"), only that
@@ -52,7 +52,7 @@ struct ToriRSMapEdCompileSet
     /** Content-relative .rs2 paths, sorted, each once. */
     char** files;
     int file_count;
-    /** Content-relative .spawn paths pack/<world>/spawns.sources names,
+    /** Content-relative .spawn paths pack/<world>/spawn.packsources names,
      *  sorted. */
     char** spawns;
     int spawn_count;
@@ -64,12 +64,12 @@ struct ToriRSMapEdCompileSet
 };
 
 /**
- * Which files world `world` compiles: pack/<world>/scripts.sources, one path
+ * Which files world `world` compiles: pack/<world>/script.packsources, one path
  * from the content root per line (its .rs2 lines are the set; .constant and
  * .dbtable lines are the compiler's, not scripts), `//`, `;`, `#` lines
  * comments; a listed copy server/scripts/<w>/replaces/<p> is an arrow from the
  * revision's server/scripts/<rev>/<p> (its hash from the `// official-hash`
- * note above it). The spawn files are pack/<world>/spawns.sources's, and the
+ * note above it). The spawn files are pack/<world>/spawn.packsources's, and the
  * record roots its pack revconfig's. A folder line or an `<official> ->
  * <copy>` line is the old form: refused, naming the line. 1 on success; 0
  * with `why` (no such world, no list, an old-form line). `out` is
@@ -83,7 +83,7 @@ ToriRSMapEd_CompileSetLoad(
     char* why,
     size_t why_size);
 
-/** The same, with the world's scripts.sources given as `sources_text` (the
+/** The same, with the world's script.packsources given as `sources_text` (the
  *  editor server's open document, edits not saved yet) instead of read from
  *  the tree; NULL reads the tree's. */
 int
@@ -257,7 +257,7 @@ ToriRSMapEd_LinksStateLoad(
 /** Take in edits to files the state already holds, without a walk: every
  *  named .rs2 and .spawn of the set whose size or mtime moved is read
  *  again. 1 when what the state answers changed, 0 when nothing did, -1
- *  when a walk is needed (a file made or gone, scripts.sources or the pack
+ *  when a walk is needed (a file made or gone, script.packsources or the pack
  *  revconfig edited): then build with the state as the cache. */
 int
 ToriRSMapEd_LinksStateUpdateFiles(
@@ -508,7 +508,7 @@ struct ToriRSMapEdCopyPlan
     enum ToriRSMapEdCopyStatus status;
     char official[TORIRSMAPED_LINKS_PATH_MAX];
     /** server/scripts/<world>/replaces/<path below the revision folder>.
-     *  Saving it puts its line in pack/<world>/scripts.sources in place of
+     *  Saving it puts its line in pack/<world>/script.packsources in place of
      *  the official file's (editor_host_local.c: the save writes the list). */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
     char hash[24];
@@ -565,7 +565,7 @@ ToriRSMapEd_LinksOfficialChanged(
  *                          copy's document)
  *
  * `status` is EDITOR_HOST_OK, or REFUSED with `why` (no such world, no
- * scripts.sources). The server keeps the compile set and trigger index of its
+ * script.packsources). The server keeps the compile set and trigger index of its
  * world and reads them again after a save.
  */
 

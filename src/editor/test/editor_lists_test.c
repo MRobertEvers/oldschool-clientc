@@ -139,12 +139,18 @@ test_text_edit(void)
     const char* list = "// header\n// two\na/a.rs2\nb/b.rs2\nd/d.rs2\n";
 
     check(Editor_HostListFor("server/scripts/w/f/x.rs2") && strcmp(Editor_HostListFor("server/scripts/w/f/x.rs2"),
-                                                                   "scripts.sources") == 0,
+                                                                   "script.packsources") == 0,
           "a script is the scripts list's");
-    check(Editor_HostListFor("server/scripts/w/c.constant") && Editor_HostListFor("server/scripts/w/t.dbtable"),
-          "a constant and a dbtable file are listed");
+    check(Editor_HostListFor("server/scripts/w/c.constant") &&
+              strcmp(Editor_HostListFor("server/scripts/w/c.constant"), "script.packsources") == 0,
+          "a constant file is in the script list");
+    check(Editor_HostListFor("server/scripts/w/t.dbtable") &&
+              strcmp(Editor_HostListFor("server/scripts/w/t.dbtable"), "dbtable.packsources") == 0 &&
+              Editor_HostListFor("configs/w/v.varp") &&
+              strcmp(Editor_HostListFor("configs/w/v.varp"), "varp.packsources") == 0,
+          "a dbtable file and a varp file are in their record lists");
     check(Editor_HostListFor("server/scripts/w/areas/edited/configs/m50_50.spawn")
-              && strcmp(Editor_HostListFor("server/scripts/w/areas/edited/configs/m50_50.spawn"), "spawns.sources") == 0,
+              && strcmp(Editor_HostListFor("server/scripts/w/areas/edited/configs/m50_50.spawn"), "spawn.packsources") == 0,
           "a spawn file is the spawns list's");
     check(!Editor_HostListFor("maps/w/m50_50.jm2") && !Editor_HostListFor("server/scripts/w/notes.txt"),
           "a square and a text note are in no list of these");
@@ -178,11 +184,11 @@ test_host(const char* scratch)
 
     snprintf(root, sizeof(root), "%s/tree", scratch);
     put(root, "meta.ini", "[cache]\nrev_name = rev\n");
-    put(root, "pack/rev/scripts.sources", "// rev\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n");
-    put(root, "pack/wld/scripts.sources", "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n"
+    put(root, "pack/rev/script.packsources", "// rev\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n");
+    put(root, "pack/wld/script.packsources", "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n"
                                           "server/scripts/wld/f/f.rs2\n");
-    put(root, "pack/wld/spawns.sources", "// wld\nserver/scripts/rev/z/m50_50.spawn\n");
-    put(root, "pack/other/scripts.sources", "// other\nserver/scripts/rev/a/a.rs2\n");
+    put(root, "pack/wld/spawn.packsources", "// wld\nserver/scripts/rev/z/m50_50.spawn\n");
+    put(root, "pack/other/script.packsources", "// other\nserver/scripts/rev/a/a.rs2\n");
     put(root, "server/scripts/rev/a/a.rs2", "[proc,a]\n");
     put(root, "server/scripts/rev/b/b.rs2", "[proc,b]\n");
     put(root, "server/scripts/rev/z/m50_50.spawn", "");
@@ -197,41 +203,41 @@ test_host(const char* scratch)
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/g/g.rs2", 0, "[proc,g]\n", 9)
               == EDITOR_HOST_OK,
           "a new script saves");
-    check(strcmp(slurp(root, "pack/wld/scripts.sources"),
+    check(strcmp(slurp(root, "pack/wld/script.packsources"),
                  "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\nserver/scripts/wld/f/f.rs2\n"
                  "server/scripts/wld/g/g.rs2\n") == 0,
           "the open revconfig's list names the new script");
-    check(strcmp(slurp(root, "pack/other/scripts.sources"), "// other\nserver/scripts/rev/a/a.rs2\n") == 0
-              && strstr(slurp(root, "pack/rev/scripts.sources"), "wld/g") == NULL,
+    check(strcmp(slurp(root, "pack/other/script.packsources"), "// other\nserver/scripts/rev/a/a.rs2\n") == 0
+              && strstr(slurp(root, "pack/rev/script.packsources"), "wld/g") == NULL,
           "no other revconfig's list changes");
 
     /* A save of a file that exists changes no list. */
-    put(root, "pack/wld/scripts.sources", "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n"
+    put(root, "pack/wld/script.packsources", "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\n"
                                           "server/scripts/wld/f/f.rs2\nserver/scripts/wld/g/g.rs2\n");
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/f/f.rs2", 0, "[proc,f2]\n", 10)
               == EDITOR_HOST_OK,
           "an existing script saves");
-    check(strstr(slurp(root, "pack/wld/scripts.sources"), "wld/f/f.rs2\nserver/scripts/wld/g/g.rs2\n") != NULL,
+    check(strstr(slurp(root, "pack/wld/script.packsources"), "wld/f/f.rs2\nserver/scripts/wld/g/g.rs2\n") != NULL,
           "a save of a listed file leaves the list as it was");
 
     /* The world's copy of an official script takes its line. */
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/replaces/b/b.rs2", 0, "[proc,b]\n", 9)
               == EDITOR_HOST_OK,
           "a world's copy of an official script saves");
-    text = slurp(root, "pack/wld/scripts.sources");
+    text = slurp(root, "pack/wld/script.packsources");
     check(strstr(text, "server/scripts/rev/b/b.rs2\n") == NULL, "the copy's list no longer names the official file");
     check(strstr(text, "// official-hash ") != NULL
               && strstr(text, " of server/scripts/rev/b/b.rs2 when the copy was made\n"
                               "server/scripts/wld/replaces/b/b.rs2\n") != NULL,
           "the copy is named under a note holding the official file's hash");
-    check(strstr(slurp(root, "pack/rev/scripts.sources"), "server/scripts/rev/b/b.rs2\n") != NULL,
+    check(strstr(slurp(root, "pack/rev/script.packsources"), "server/scripts/rev/b/b.rs2\n") != NULL,
           "the revision still builds its own file");
 
     /* Removing the copy gives the official line back, note and all gone. */
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/replaces/b/b.rs2", 0, NULL, 0)
               == EDITOR_HOST_OK,
           "the copy is removed");
-    check(strcmp(slurp(root, "pack/wld/scripts.sources"),
+    check(strcmp(slurp(root, "pack/wld/script.packsources"),
                  "// wld\nserver/scripts/rev/a/a.rs2\nserver/scripts/rev/b/b.rs2\nserver/scripts/wld/f/f.rs2\n"
                  "server/scripts/wld/g/g.rs2\n") == 0,
           "the official file is named again and the copy's line and note are gone");
@@ -239,18 +245,18 @@ test_host(const char* scratch)
     /* A removed script leaves the list. */
     check(host.vtable->doc_save(host.user_data, EDITOR_DOC_TEXT, "rs2:wld/g/g.rs2", 0, NULL, 0) == EDITOR_HOST_OK,
           "a script is removed");
-    check(strstr(slurp(root, "pack/wld/scripts.sources"), "wld/g/g.rs2") == NULL, "its line is gone");
+    check(strstr(slurp(root, "pack/wld/script.packsources"), "wld/g/g.rs2") == NULL, "its line is gone");
 
     /* A square's first edited spawn file joins the spawns list; its removal
      * takes it out. */
     check(host.vtable->spawn_save(host.user_data, 50, 50, "npc=man 3200 3200 0\n", 20) == EDITOR_HOST_OK,
           "a square's edited spawns save");
-    check(strcmp(slurp(root, "pack/wld/spawns.sources"),
+    check(strcmp(slurp(root, "pack/wld/spawn.packsources"),
                  "// wld\nserver/scripts/rev/z/m50_50.spawn\nserver/scripts/wld/areas/edited/configs/m50_50.spawn\n")
               == 0,
           "the spawns list names the new spawn file");
     check(host.vtable->spawn_save(host.user_data, 50, 50, NULL, 0) == EDITOR_HOST_OK, "the spawn file is removed");
-    check(strcmp(slurp(root, "pack/wld/spawns.sources"), "// wld\nserver/scripts/rev/z/m50_50.spawn\n") == 0,
+    check(strcmp(slurp(root, "pack/wld/spawn.packsources"), "// wld\nserver/scripts/rev/z/m50_50.spawn\n") == 0,
           "its line is gone");
 
     host.vtable->session(host.user_data, 0);

@@ -4,7 +4,7 @@
     make -C tools/runescript-lsp test-worlds
     python3 tools/runescript-lsp/test/world_test.py [content-root [binary]]
 
-A world (pack/<w>/scripts.sources and its pack revconfig) names the files it
+A world (pack/<w>/script.packsources and its pack revconfig) names the files it
 compiles, and a world's own copy of an official script is compiled instead of
 the official file. Indexed whole, the tree answered `[opnpc1,tanner]` with both
 the official file and torirs_extras's copy. These checks pin the per-world
@@ -13,7 +13,7 @@ answers on content nobody wrote for the test:
   - which file a trigger resolves to, per world;
   - that a world's own content resolves in it and is "not compiled" in another;
   - that an official file a world replaces names the copy it compiles;
-  - that editing scripts.sources changes the answers without a restart
+  - that editing script.packsources changes the answers without a restart
     (on a scratch tree whose `pack/` and `server/scripts/torirs/` are copies
     and everything else links to the real tree: POSIX only);
   - and it prints the index's size, time and memory per world.
@@ -275,9 +275,9 @@ def main():
 
 
 def edit_case(binary, content_root):
-    """The copy named in scripts.sources in place of the official file moves
+    """The copy named in script.packsources in place of the official file moves
     the answer, with no restart."""
-    print("\nediting scripts.sources (scratch tree)")
+    print("\nediting script.packsources (scratch tree)")
     scratch = tempfile.mkdtemp(prefix="rslsp_world_")
     try:
         try:
@@ -312,7 +312,7 @@ def edit_case(binary, content_root):
 
         os.makedirs(os.path.dirname(copy), exist_ok=True)
         shutil.copyfile(official, copy)
-        sources = session.path("pack/torirs/scripts.sources")
+        sources = session.path("pack/torirs/script.packsources")
         with open(sources, encoding="utf-8") as handle:
             original = handle.read()
         with open(sources, "w", encoding="utf-8") as handle:

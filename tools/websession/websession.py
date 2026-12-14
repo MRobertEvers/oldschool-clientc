@@ -213,10 +213,10 @@ def read_ini(path):
 
 def compile_set(content_root, world):
     """The script files the revconfig compiles: the .rs2 lines of
-    pack/<w>/scripts.sources, which names every file it builds (one path from
+    pack/<w>/script.packsources, which names every file it builds (one path from
     the content root per line). Content-relative paths, sorted. A folder or
     `<official> -> <copy>` line is the old form: `error` names it."""
-    sources = os.path.join(content_root, "pack", world, "scripts.sources")
+    sources = os.path.join(content_root, "pack", world, "script.packsources")
     files = set()
     try:
         with open(sources, "r", encoding="utf-8", errors="replace") as f:
@@ -228,7 +228,7 @@ def compile_set(content_root, world):
         if not line or line.startswith(("//", ";", "#")):
             continue
         if " -> " in line or line.endswith("/"):
-            return {"files": [], "error": "pack/%s/scripts.sources:%d: \"%s\" is the old form; a world's lists "
+            return {"files": [], "error": "pack/%s/script.packsources:%d: \"%s\" is the old form; a world's lists "
                                          "name every file (run tools/revconfig_lists.py convert)"
                                          % (world, n, line)}
         if line.endswith(".rs2"):

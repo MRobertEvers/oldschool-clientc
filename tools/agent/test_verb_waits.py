@@ -425,24 +425,24 @@ def file_bytes(path):
 
 def check_copy(run, reply, sources_before, label):
     """make_copy's files after a Save: the copy is the official file byte for
-    byte, and scripts.sources gained exactly its two lines (the hash comment
+    byte, and script.packsources gained exactly its two lines (the hash comment
     and the arrow), appended, once."""
     official = os.path.join(run.tree, reply.get("official", ""))
     copy = os.path.join(run.tree, reply.get("copy", ""))
-    sources = os.path.join(run.tree, "pack", "torirs", "scripts.sources")
+    sources = os.path.join(run.tree, "pack", "torirs", "script.packsources")
     run.check(os.path.isfile(copy) and filecmp.cmp(official, copy, shallow=False),
               "%s: the copy %s is the official file byte for byte" % (label, reply.get("copy")),
               "%d vs %d bytes" % (os.path.getsize(official) if os.path.isfile(official) else -1,
                                   os.path.getsize(copy) if os.path.isfile(copy) else -1))
     after = file_bytes(sources)
     added = after[len(sources_before):] if after.startswith(sources_before) else None
-    run.check(added is not None, "%s: scripts.sources kept every byte it had (appended to, not rewritten)" % label,
+    run.check(added is not None, "%s: script.packsources kept every byte it had (appended to, not rewritten)" % label,
               "%d -> %d bytes" % (len(sources_before), len(after)))
     if added is not None:
         lines = [line for line in added.decode("utf-8", "replace").splitlines() if line.strip()]
         arrows = [line for line in lines if "->" in line]
         run.check(len(arrows) == 1 and reply.get("copy", "") in arrows[0] and len(lines) <= 3,
-                  "%s: scripts.sources gained one arrow line" % label, json.dumps(lines)[:300])
+                  "%s: script.packsources gained one arrow line" % label, json.dumps(lines)[:300])
 
 
 def main():
@@ -491,7 +491,7 @@ def main():
             if action.get("action", "").startswith("view."):
                 run.call("action", action=action["action"])
                 break
-        sources = os.path.join(tree, "pack", "torirs", "scripts.sources")
+        sources = os.path.join(tree, "pack", "torirs", "script.packsources")
         sources0 = file_bytes(sources)
 
         # 1. make_copy as the first verb after start (with History opened by

@@ -170,7 +170,7 @@ def main() -> int:
     unbound = [pouch for pouch in summon_pouches if f"[opheld4,{pouch}]" not in source]
     expect(not unbound, f"Summon has no opheld4 handler for: {', '.join(unbound)}")
 
-    # The world compiles its own copies of these (pack/torirs_extras/scripts.sources).
+    # The world compiles its own copies of these (pack/torirs_extras/script.packsources).
     for rel, token in (
         ("player/login.rs2", "~summoning_login;"),
         ("player/logout.rs2", "~summoning_logout;"),

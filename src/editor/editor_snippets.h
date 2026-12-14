@@ -128,7 +128,7 @@ Editor_SnippetRender(
  * "New quest" (the Triggers panel) starts a quest as three files under
  * server/scripts/<root>/quests/quest_<name> -- the folder of the world being
  * edited (Editor_HostServerRoot: torirs/, or a labelled revision's osrs243/),
- * the one its scripts.sources compiles -- modelled on quests/quest_cook:
+ * the one its script.packsources compiles -- modelled on quests/quest_cook:
  *
  *   configs/quest_<name>.varp      the quest's variable, under the name the
  *                                  panel listed ([varp_torirs_<name>_quest],

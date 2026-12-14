@@ -445,7 +445,7 @@ ToriRSMapEdImport_WorldLoad(
     free(text);
 
     /* The spawn files it builds: its list names every one. */
-    snprintf(rel, sizeof(rel), "pack/%s/spawns.sources", name);
+    snprintf(rel, sizeof(rel), "pack/%s/spawn.packsources", name);
     text = imp_read(content_dir, rel, NULL);
     if( !text )
     {
@@ -1046,7 +1046,7 @@ ToriRSMapEdImport_SpawnsRead(
     if( skip_dir && skip_dir[0] )
         snprintf(skip, sizeof(skip), "%s/", skip_dir);
     walk.skip = skip;
-    /* The files the world's spawns.sources names, in its order. */
+    /* The files the world's spawn.packsources names, in its order. */
     for( int f = 0; f < world->spawn_file_count; f++ )
     {
         char path[1400];

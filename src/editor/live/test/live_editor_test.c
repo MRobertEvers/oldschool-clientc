@@ -788,7 +788,7 @@ world_pair_checks(
     snprintf(setup.play_fixture, sizeof(setup.play_fixture), "%s/play_src/fixture.ini", scratch);
     ToriRSMapEd_SetupPlayAccount(&setup, user, sizeof(user), pass, sizeof(pass));
     {
-        /* Check on a world compiles the world's scripts.sources: its make
+        /* Check on a world compiles the world's script.packsources: its make
          * line names the world, as RUN's does (records.mk MAPED_WORLD). */
         struct ToriRSMapEdBuildJob job;
         struct ToriRSMapEdBuildCommand command;

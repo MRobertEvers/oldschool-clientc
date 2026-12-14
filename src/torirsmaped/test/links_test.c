@@ -143,7 +143,7 @@ test_compile_sets(void)
               && !ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/thistle/thistle.spawn"),
         "torirs spawns from thistle.spawn, osrs243 does not");
     CHECK(!ToriRSMapEd_CompileSetLoad(g_content, "no_such_world", &none, why, sizeof(why)) && why[0],
-        "a world with no scripts.sources is refused: %s", why);
+        "a world with no script.packsources is refused: %s", why);
     ToriRSMapEd_CompileSetFree(&none);
     ToriRSMapEd_TriggerIndexFree(&ia);
     ToriRSMapEd_TriggerIndexFree(&it);
@@ -354,18 +354,18 @@ test_ranking(const char* scratch)
     snprintf(root, sizeof(root), "%s/rank", scratch);
     mkdir(root, 0755);
     /* The old form (a folder line) is refused, naming its line. */
-    write_file(root, "pack/w/scripts.sources", "// test\nserver/scripts/r/\nserver/scripts/w/\n");
-    write_file(root, "pack/w/spawns.sources", "// test\n");
+    write_file(root, "pack/w/script.packsources", "// test\nserver/scripts/r/\nserver/scripts/w/\n");
+    write_file(root, "pack/w/spawn.packsources", "// test\n");
     write_file(root, "pack/w/pack_revconfig_w.ini", "[sources]\nrev = r\nconfigs = configs/r server/scripts/r\n");
     CHECK(!ToriRSMapEd_CompileSetLoad(root, "w", &set, why, sizeof(why))
-              && strstr(why, "pack/w/scripts.sources:2: \"server/scripts/r/\" names a folder") != NULL,
+              && strstr(why, "pack/w/script.packsources:2: \"server/scripts/r/\" names a folder") != NULL,
         "a folder line is refused: %s", why);
     ToriRSMapEd_CompileSetFree(&set);
-    write_file(root, "pack/w/scripts.sources", "// test\nserver/scripts/r/a.rs2 -> server/scripts/w/a.rs2\n");
+    write_file(root, "pack/w/script.packsources", "// test\nserver/scripts/r/a.rs2 -> server/scripts/w/a.rs2\n");
     CHECK(!ToriRSMapEd_CompileSetLoad(root, "w", &set, why, sizeof(why)) && strstr(why, "swaps one file") != NULL,
         "an arrow line is refused: %s", why);
     ToriRSMapEd_CompileSetFree(&set);
-    write_file(root, "pack/w/scripts.sources",
+    write_file(root, "pack/w/script.packsources",
         "// test\nserver/scripts/r/a.rs2\nserver/scripts/r/b.rs2\nserver/scripts/w/d.rs2\n");
     write_file(root, "server/scripts/r/a.rs2",
         "[opnpc1,_]\n[opnpc1,_guard]\n[opnpc2,_guard]\n[opnpc1,bob]\n[opheldu,_]\n[opheldu,_tool]\n[ai_timer,_]\n");
@@ -550,7 +550,7 @@ test_make_copy(const char* scratch)
         CHECK(make_dirs(path), "the copy's folder is made");
         snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
         CHECK(copy_file(from, path), "copied byte for byte");
-        snprintf(path, sizeof(path), "%s/pack/torirs/scripts.sources", root);
+        snprintf(path, sizeof(path), "%s/pack/torirs/script.packsources", root);
         f = fopen(path, "rb");
         assert(f);
         fseek(f, 0, SEEK_END);
@@ -558,7 +558,7 @@ test_make_copy(const char* scratch)
         sources_before = calloc(1, (size_t)sources_size + 1);
         assert(sources_before);
         fseek(f, 0, SEEK_SET);
-        CHECK(fread(sources_before, 1, (size_t)sources_size, f) == (size_t)sources_size, "scripts.sources read");
+        CHECK(fread(sources_before, 1, (size_t)sources_size, f) == (size_t)sources_size, "script.packsources read");
         fclose(f);
         {
             char line[600];
@@ -584,13 +584,13 @@ test_make_copy(const char* scratch)
     }
     ToriRSMapEd_CompileSetFree(&set);
     {
-        /* Make copy, then Undo, not saved: the session's scripts.sources is
+        /* Make copy, then Undo, not saved: the session's script.packsources is
          * the one before the copy (the tree names the copy until a save),
          * and a Make copy plans the copy again, not "already". */
         struct ToriRSMapEdCompileSet undone;
         struct ToriRSMapEdCopyPlan again;
         CHECK(ToriRSMapEd_CompileSetLoadText(root, "torirs", sources_before, &undone, why, sizeof(why)),
-            "torirs's set over the session's scripts.sources");
+            "torirs's set over the session's script.packsources");
         CHECK(ToriRSMapEd_LinksPlanCopy(root, &undone, official, &again) == TORIRSMAPED_COPY_OK
                   && strcmp(again.copy, plan.copy) == 0,
             "after an unsaved Undo, Make copy plans %s again (status %d)", again.copy, (int)again.status);

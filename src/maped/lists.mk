@@ -1,6 +1,6 @@
 # A world's lists name every file it builds (the owner's ruling "Revconfigs
 # spell out EVERY FILE ALWAYS"; tools/revconfig_lists.py): pack/<w>/
-# scripts.sources, configs.sources and spawns.sources are one path per line.
+# script.packsources, configs.sources and spawn.packsources are one path per line.
 # The converter writes them from today's folder and arrow lines; the checker
 # refuses a folder line, an arrow line, a missing, repeated or unsorted file,
 # and a file under a world's own folder that no list names.

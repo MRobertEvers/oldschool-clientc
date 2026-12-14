@@ -144,7 +144,7 @@ def pack_ini_path(content, world):
 # A world's lists: one path from the content root per line, naming every file
 # it builds (the owner's ruling "Revconfigs spell out EVERY FILE ALWAYS";
 # tools/revconfig_lists.py checks them). Hand-kept: the generator writes none.
-LISTS = ("scripts.sources", "spawns.sources")
+LISTS = ("script.packsources", "spawn.packsources", "dbtable.packsources", "varp.packsources")
 
 
 def list_paths(content, world, name):
@@ -416,7 +416,8 @@ def _renamer(src, name, src_tables):
 def _with_roots(data, name):
     """The renamed source revconfig with the new world's roots after the
     source's: `configs/<name>` after the last `configs/` root and
-    `server/scripts/<name>` at the end of `configs =` and `spawns =`."""
+    `server/scripts/<name>` at the end of `configs =` (its spawn files are
+    named by the spawn.packsources copied beside it)."""
     out = []
     for line in data.split(b"\n"):
         if line.startswith(b"configs = "):
@@ -425,8 +426,6 @@ def _with_roots(data, name):
             toks.insert(last + 1, b"configs/%s" % name.encode())
             toks.append(b"server/scripts/%s" % name.encode())
             line = b"configs = " + b" ".join(toks)
-        elif line.startswith(b"spawns = "):
-            line += b" server/scripts/%s" % name.encode()
         out.append(line)
     return b"\n".join(out)
 

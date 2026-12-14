@@ -827,62 +827,10 @@ submit_world_layout(
         }
         return 1;
     }
-    /* A world not generated yet: the directory lines of its scripts.sources
-     * (the first is the revision's folder, each later one a world whose
-     * configs/<x>/ is a root). */
-    {
-        FILE* file;
-        char line[1024];
-        int dirs = 0;
-
-        snprintf(path, sizeof(path), "%s/pack/%s/scripts.sources", content, world);
-        file = fopen(path, "rb");
-        while( file && fgets(line, sizeof(line), file) )
-        {
-            size_t n;
-            char name[256];
-            submit_trim(line);
-            n = strlen(line);
-            if( !n || line[0] == '#' || strncmp(line, "//", 2) == 0 || strstr(line, "->") || line[n - 1] != '/' )
-                continue;
-            name[0] = '\0';
-            if( strncmp(line, "server/scripts/", 15) == 0 && !strchr(line + 15, '/')[1]
-                && (size_t)(strchr(line + 15, '/') - (line + 15)) < sizeof(name) )
-                snprintf(name, sizeof(name), "%.*s", (int)(strchr(line + 15, '/') - (line + 15)), line + 15);
-            if( dirs++ == 0 )
-            {
-                if( name[0] )
-                    snprintf(out->rev, sizeof(out->rev), "%s", name);
-                else
-                {
-                    char meta[SUBMIT_PATH];
-                    snprintf(meta, sizeof(meta), "%s/meta.ini", content);
-                    submit_ini_get(meta, "cache", "rev_name", out->rev, sizeof(out->rev));
-                }
-                continue;
-            }
-            if( name[0] && out->root_count < SUBMIT_ROOTS )
-            {
-                char marker[SUBMIT_PATH];
-                snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", content, name);
-                if( submit_kind(marker) == 1 )
-                    snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "configs/%s", name);
-            }
-        }
-        if( file )
-            fclose(file);
-        if( dirs == 0 )
-        {
-            snprintf(why, why_size, "pack/%s/ has neither pack_revconfig_%s.ini nor a scripts.sources with "
-                                    "directory lines",
-                world, world);
-            return 0;
-        }
-        if( out->root_count == 0 )
-            snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "configs/%s", world);
-        snprintf(out->wide, sizeof(out->wide), "none");
-        return 1;
-    }
+    snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini: missing (a world is made by tools/revconfig_new.py new "
+                            "or new-from, which writes it)",
+        world, world);
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -2173,7 +2121,7 @@ TorirsPack_SubmitCompilerOpen(
 
     if( !submit_world_layout(content, world, &layout, why, sizeof(why)) )
         return 0;
-    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    snprintf(sources, sizeof(sources), "%s/pack/%s/script.packsources", content, world);
     if( !submit_mkdirs(scripts) )
         return 0;
     return submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, NULL, 0, 0,
@@ -2829,7 +2777,7 @@ TorirsPack_Submit(
     memset(&ssc_args, 0, sizeof(ssc_args));
     av_add(&ssc_args, sscompile);
     av_add(&ssc_args, "--sources");
-    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    snprintf(sources, sizeof(sources), "%s/pack/%s/script.packsources", content, world);
     av_add(&ssc_args, sources);
     av_add(&ssc_args, "--out");
     av_add(&ssc_args, scripts);
@@ -2926,8 +2874,15 @@ TorirsPack_Submit(
         {
             size_t n = strlen(listed[i]);
 
+            /* What sscompile reads: scripts, constants, the column and varp
+             * declarations, and the lists that name them. */
             if( (n >= 4 && strcmp(listed[i] + n - 4, ".rs2") == 0) ||
-                (n >= 8 && strcmp(listed[i] + n - 8, ".sources") == 0) )
+                (n >= 9 && strcmp(listed[i] + n - 9, ".constant") == 0) ||
+                (n >= 8 && strcmp(listed[i] + n - 8, ".dbtable") == 0) ||
+                (n >= 5 && strcmp(listed[i] + n - 5, ".varp") == 0) ||
+                (n >= 18 && strcmp(listed[i] + n - 18, "script.packsources") == 0) ||
+                (n >= 19 && strcmp(listed[i] + n - 19, "dbtable.packsources") == 0) ||
+                (n >= 16 && strcmp(listed[i] + n - 16, "varp.packsources") == 0) )
                 trusted_scripts_same = 0;
         }
     }

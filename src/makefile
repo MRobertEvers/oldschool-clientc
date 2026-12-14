@@ -5547,7 +5547,7 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
 	serverscript/ssc_compile.c \
-	$(RSCACHE_DIR)/src/rscache_nameids.c
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger
 # relation, and the 64-bit lookup key that a rev-230 component uid overflows.
@@ -8571,7 +8571,7 @@ test-torirsserver-bank: torirsserver-bank
 TORIRSSERVER_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
 # A world's own content is its pack revconfig (pack/<world>/,
 # docs/PACK_REVCONFIG.md): its configs/<world> and server/scripts/<world>
-# folders and its scripts.sources lines. Nothing here names one.
+# folders and its script.packsources lines. Nothing here names one.
 #
 # `pack/` is the one symbol file per namespace (docs/CONTENT_PACK_PLAN.md Â§3).
 # `names/` is the layer it replaced and may not exist; sscompile skips a missing
@@ -8844,9 +8844,9 @@ test-poh-servants:
 #
 # The two --pack defaults sscompile applies with no --pack at all are exactly
 # the tree's revision folder, $(TORIRSSERVER_CONTENT_DIR)/pack/<meta.ini rev_name>
-# (pack/osrs243: there is no pack/ root), and /configs, and --constants defaults to --src,
-# which is the real tree rather than a staged copy of it. So the whole command
-# is the source and the output. A world's scripts are its own build
+# (pack/osrs243: there is no pack/ root), and /configs. What it compiles is
+# what pack/<rev>/script.packsources names (with dbtable.packsources and
+# varp.packsources beside it): nothing is walked. A world's scripts are its own build
 # (torirsserver-scripts-<world>, below).
 TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 
@@ -8861,7 +8861,7 @@ TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
 torirsserver-scripts: check-content-staleness sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
+		--sources $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/script.packsources \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
 		--content-root $(TORIRSSERVER_CONTENT_DIR)
 
@@ -10921,7 +10921,7 @@ torirspack: $(TORIRSPACK_BIN)
 # compiler's own flags into one relocatable object; rscache's name ids come
 # from the packer's library (its unity holds them).
 TORIRSPACK_SSC_OBJ = $(OBJ_DIR)/torirspack_ssc.o
-TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_nameids.c,$(SSC_SERVICE_SRCS))
+TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c,$(SSC_SERVICE_SRCS))
 
 $(TORIRSPACK_SSC_OBJ): $(TORIRSPACK_SSC_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h)
 	@mkdir -p $(OBJ_DIR)
@@ -11032,7 +11032,7 @@ client-keys-shrink:
 # docs/PACK_REVCONFIG.md, "Creating a world") builds with the same three
 # targets, and no world is named here:
 #   pack-revconfig-<name>            regenerate pack/<name>/ (then commit it)
-#   torirsserver-scripts-<name>      compile pack/<name>/scripts.sources into
+#   torirsserver-scripts-<name>      compile pack/<name>/script.packsources into
 #                                    server/scripts/build_<name>
 #   torirsserver-servcache-<name>    the world's pair into build/servcache/<name>
 # What differs between worlds is read from the world's own files by
@@ -11040,9 +11040,8 @@ client-keys-shrink:
 # `[sources] rev`: the wire, and the names its scripts compile against) and
 # the world's config roots in order (the `configs/<x>` roots of `[sources]
 # configs` after the revision's: torirs is configs/torirs, torirs_extras
-# configs/torirs then configs/torirs_extras). A world not generated yet is read
-# from the directory lines of its scripts.sources. tools/revconfig_new.py new
-# and new-from make a world.
+# configs/torirs then configs/torirs_extras). tools/revconfig_new.py new and
+# new-from make a world (with its pack revconfig).
 WORLD_ARGS = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
 	--content $(abspath $(TORIRSSERVER_CONTENT_DIR)) make-args
 WORLD_LIST = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
@@ -11051,9 +11050,9 @@ WORLD_LIST = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
 SERVCACHE_ABOUT_torirs = the LIVE WORLD: cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change
 SERVCACHE_ABOUT_torirs_extras = the EXTRAS WORLD: torirs plus Summoning, QBD/Tormented Demons and the Ancient Curses
 
-# A world's scripts: pack/<name>/scripts.sources (the revision's
-# server/scripts/<rev>/, then each world folder it lists, with a `<official> ->
-# <copy>` line for every official script a world keeps its own copy of),
+# A world's scripts: every .rs2 and .constant pack/<name>/script.packsources
+# names (a world's own copy of an official script is named in its place), with
+# the .dbtable and .varp files of dbtable.packsources and varp.packsources,
 # compiled against the revision's names (pack/<rev>/, configs/<rev>/) and each
 # world root's (configs/<x>/: its .names, which the last root restates whole,
 # and its stat.pack and index packs).
@@ -11067,7 +11066,7 @@ torirsserver-scripts-%: sscompile
 	@packs="$$($(WORLD_ARGS) $* scripts)" || exit 1; \
 	mkdir -p $(or $(WORLD_SCRIPTS_OUT),$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$*) && set -x && \
 	$(abspath $(SSC_BIN)) \
-		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$*/scripts.sources \
+		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$*/script.packsources \
 		--out $(or $(WORLD_SCRIPTS_OUT),$(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$*) \
 		$$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
@@ -11165,7 +11164,7 @@ check-pack-revconfigs:
 # (pack/$(WORLD)/world.ini names them). No unpack runs: tools/content_assets.py
 # is how those files are regenerated from the cache, and says "unchanged" on a
 # tree that is at the committed state. In order: the scripts
-# pack/$(WORLD)/scripts.sources lists, compiled against the revision's names
+# pack/$(WORLD)/script.packsources lists, compiled against the revision's names
 # into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
 # pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
 # check-pack-revconfigs holds it to the generator) with --exact: no base
@@ -11180,7 +11179,7 @@ WORLD ?= osrs1
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
-WORLD_SOURCES = $(WORLD_PACK)/scripts.sources
+WORLD_SOURCES = $(WORLD_PACK)/script.packsources
 # world.ini's `[sources] scripts` (sscompile's output) and the directories of
 # its `[names]` tables, read when the recipe runs.
 WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini

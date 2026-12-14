@@ -430,7 +430,7 @@ links_server_ensure(
                 TORIRS_ERR("torirsmaped: links: could not save %s: %s\n", maped->links_path, save_why);
         }
     }
-    /* The world's scripts as this server holds them: an open scripts.sources
+    /* The world's scripts as this server holds them: an open script.packsources
      * or .rs2 with edits no save has taken (Make copy or Add trigger, then
      * Undo) is what a following Make copy or Add trigger must plan against --
      * read from the tree, the undone arrow still said "already compiles its

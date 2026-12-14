@@ -27,7 +27,7 @@
  * `.rs2` is read (and its declarations scanned); a listed symbol input (a
  * `.pack`, `.constant`, `.dbtable`, `.varp`, `.compack` the symbol table was
  * loaded from, or one where the loader looks) reloads the symbol table; the
- * world's script list (`scripts.sources`) re-reads the set of units. A unit is
+ * world's script list (`script.packsources`) re-reads the set of units. A unit is
  * recompiled when it is listed, or when an answer it recorded while compiling
  * moved: a script it calls changed id or signature (added, removed, renamed,
  * re-declared), or a symbol it read changed. Nothing walks the tree except an
@@ -55,7 +55,7 @@ struct SSC_Service;
 /*
  * What to compile, said exactly as the command line says it (ssc_main.c's
  * options; docs/PACK_REVCONFIG.md). `torirspack submit` today passes
- *   --sources <content>/pack/<world>/scripts.sources --out <state dir>
+ *   --sources <content>/pack/<world>/script.packsources --out <state dir>
  *   --pack <content>/pack/<rev> --pack <content>/configs/<rev>
  *   [--pack <content>/<root>]... --content-root <content>
  * and that is what a service opens with.

@@ -243,7 +243,7 @@ Editor_HostDocPath(
  * (`<root>/shop/edited/<key>/`), the edited spawns
  * (`<root>/areas/edited/configs/`): the folder the world being edited
  * compiles and packs, and that no world reads unless its lists name the file
- * (pack/<world>/scripts.sources, spawns.sources; a save that makes a file
+ * (pack/<world>/script.packsources, spawn.packsources; a save that makes a file
  * names it in the open revconfig's list). The bare server/scripts is never
  * the answer: no world lists it.
  *
@@ -280,8 +280,9 @@ Editor_HostTreeRevision(
 /* ---- a world's lists ------------------------------------------------------- */
 
 /** Which of a world's lists names a file the editor makes, by its path from
- *  the content root: "scripts.sources" (a server/scripts .rs2, .constant or
- *  .dbtable), "spawns.sources" (a .spawn), or NULL. A local host's save adds
+ *  the content root: "script.packsources" (a server/scripts .rs2 or
+ *  .constant), "spawn.packsources" (a .spawn), "dbtable.packsources" (a
+ *  .dbtable), "varp.packsources" (a .varp), or NULL. A local host's save adds
  *  the file's line to the open revconfig's pack/<world>/<list> when it makes
  *  the file and takes it out when it removes it. */
 const char*

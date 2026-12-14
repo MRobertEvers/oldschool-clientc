@@ -215,7 +215,7 @@ def world_scripts_dir() -> Path:
 def package_script_packs(server_cache: bool) -> list[Path]:
     """The compiled script packs this package ships or builds its pair from."""
     if server_cache and revision_world():
-        return [world_scripts_dir()] if (CONTENT / "pack" / WORLD / "scripts.sources").is_file() else []
+        return [world_scripts_dir()] if (CONTENT / "pack" / WORLD / "script.packsources").is_file() else []
     packs = [SCRIPT_PACK]
     if server_cache and layout_name() != WORLD:
         packs.append(layout_script_pack())
@@ -270,7 +270,7 @@ def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
 # What a revision world's server opens from the tree, besides its pair: the
 # revision's names and records (pack/<world>/, configs/<world>/), the files its
 # world.ini names (the registers' fields/, the server sections of its records,
-# the compiled scripts, the spawns, the name tables), the scripts.sources list
+# the compiled scripts, the spawns, the name tables), the script.packsources list
 # and every file on it, the member indexes of its interfaces (the
 # `file("...")` its 3_interfaces.pack lines name), and content.ini. The asset
 # folders are not among them: their bytes are in the client cache. Staged as
@@ -292,15 +292,13 @@ def world_content_files() -> list[Path]:
     for key in ("configs", "scripts"):
         for word in (src.get(key) or "").split():
             roots.append(CONTENT / word)
-    if ini.has_section("spawns"):
-        roots.extend(CONTENT / d for d in ini["spawns"])
     if ini.has_section("names"):
         files.extend(CONTENT / v for v in ini["names"].values())
-    sources = pack / "scripts.sources"
-    if sources.is_file():
+    # Every file the world's lists name (pack/<world>/*.packsources).
+    for sources in sorted(pack.glob("*.packsources")):
         for line in sources.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line and not line.startswith(";"):
+            if line and not line.startswith(("//", ";", "#")):
                 files.append(CONTENT / line)
     interfaces = pack / "3_interfaces.pack"
     if interfaces.is_file():
@@ -1525,7 +1523,7 @@ def main() -> int:
             log("script pack is current")
         if args.server_cache and layout_name() != WORLD:
             # The live layout's scripts are the tree's plus its own folder
-            # (pack/<layout>/scripts.sources), compiled into their own pack.
+            # (pack/<layout>/script.packsources), compiled into their own pack.
             make([f"torirsserver-scripts-{layout_name()}"], jobs=1)
         if args.server_cache:
             # Before the server pack: the revconfig's files are under pack/,

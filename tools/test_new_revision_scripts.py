@@ -43,11 +43,11 @@ class Tree(unittest.TestCase):
         put(self.root, "server/scripts/osrs243/engine.constant", "^a = 1\n")
         put(self.root, "server/scripts/osrs1/x.rs2", "[proc,x]\n")
         put(self.root, "server/scripts/torirs/replaces/areas/b.rs2", "[proc,b] world\n")
-        put(self.root, "pack/osrs243/scripts.sources",
+        put(self.root, "pack/osrs243/script.packsources",
             "// osrs243\nserver/scripts/osrs243/\n")
-        put(self.root, "pack/osrs1/scripts.sources",
+        put(self.root, "pack/osrs1/script.packsources",
             "server/scripts/osrs1/x.rs2\nserver/scripts/osrs243/engine.constant\n")
-        put(self.root, "pack/torirs/scripts.sources",
+        put(self.root, "pack/torirs/script.packsources",
             "server/scripts/osrs243/\nserver/scripts/torirs/\n"
             "server/scripts/osrs243/areas/b.rs2 -> server/scripts/torirs/replaces/areas/b.rs2\n")
 
@@ -68,9 +68,9 @@ class Tree(unittest.TestCase):
         self.assertEqual(read(self.root, "server/scripts/osrs244/areas/a.spawn"), "spawn a\n")
         # The old files stay where they are, named by the old world.
         self.assertEqual(read(self.root, "server/scripts/osrs243/areas/a.rs2"), "[proc,a]\n")
-        self.assertEqual(read(self.root, "pack/osrs243/scripts.sources"),
+        self.assertEqual(read(self.root, "pack/osrs243/script.packsources"),
                          "// osrs243\nserver/scripts/osrs243/\n")
-        self.assertEqual(rules(read(self.root, "pack/osrs244/scripts.sources")), [
+        self.assertEqual(rules(read(self.root, "pack/osrs244/script.packsources")), [
             "server/scripts/osrs243/",
             "server/scripts/osrs244/",
             "server/scripts/osrs243/areas/a.rs2 -> server/scripts/osrs244/areas/a.rs2",
@@ -87,7 +87,7 @@ class Tree(unittest.TestCase):
         self.assertEqual(code, 0)
         # The change made in the copy survives a second run.
         self.assertEqual(read(self.root, "server/scripts/osrs244/areas/a.rs2"), "[proc,a] changed\n")
-        self.assertEqual(rules(read(self.root, "pack/osrs244/scripts.sources")), [
+        self.assertEqual(rules(read(self.root, "pack/osrs244/script.packsources")), [
             "server/scripts/osrs243/",
             "server/scripts/osrs244/",
             "server/scripts/osrs243/areas/a.rs2 -> server/scripts/osrs244/areas/a.rs2",
@@ -101,7 +101,7 @@ class Tree(unittest.TestCase):
         self.assertEqual(code, 0)
         # The newest version is the 244 copy, not the 243 original.
         self.assertEqual(read(self.root, "server/scripts/osrs245/areas/a.rs2"), "[proc,a] 244\n")
-        self.assertEqual(rules(read(self.root, "pack/osrs245/scripts.sources")), [
+        self.assertEqual(rules(read(self.root, "pack/osrs245/script.packsources")), [
             "server/scripts/osrs243/",
             "server/scripts/osrs244/",
             "server/scripts/osrs245/",
@@ -114,7 +114,7 @@ class Tree(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(read(self.root, "server/scripts/torirs244/areas/b.rs2"),
                          "[proc,b] world\n")
-        self.assertEqual(rules(read(self.root, "pack/torirs244/scripts.sources")), [
+        self.assertEqual(rules(read(self.root, "pack/torirs244/script.packsources")), [
             "server/scripts/osrs243/",
             "server/scripts/torirs/",
             "server/scripts/torirs244/",
@@ -125,7 +125,7 @@ class Tree(unittest.TestCase):
     def test_per_file_lines_are_swapped_in_place(self):
         code, _ = self.run_tool("--old", "osrs1", "--new", "osrs2", "engine.constant", "x.rs2")
         self.assertEqual(code, 0)
-        self.assertEqual(rules(read(self.root, "pack/osrs2/scripts.sources")), [
+        self.assertEqual(rules(read(self.root, "pack/osrs2/script.packsources")), [
             "server/scripts/osrs2/x.rs2",
             "server/scripts/osrs2/engine.constant",
         ])

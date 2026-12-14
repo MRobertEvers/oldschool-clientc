@@ -152,7 +152,7 @@ test: $(BIN)
 
 # The per-world answers on the real content tree (OSRS-Content/osrs-content):
 # which file a trigger resolves to in each world, the "not compiled" notice,
-# a scripts.sources edit picked up without a restart, and the index's size,
+# a script.packsources edit picked up without a restart, and the index's size,
 # time and memory per world. SKIPs when the tree is not checked out.
 test-worlds: $(BIN)
 	python3 test/content_tree_test.py

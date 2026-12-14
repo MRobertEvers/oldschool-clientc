@@ -162,8 +162,8 @@ write_tree(const char* root)
     put(root, "maps/t/m50_50.jm2", "0 0 0: u1 o0\n0 1 0: u1 o0\n", 60);
     /* The world t compiles the scripts its list names (the links); it
      * spawns from none of these files. */
-    put(root, "pack/t/scripts.sources", "server/scripts/area_a/scripts/a.rs2\n", 60);
-    put(root, "pack/t/spawns.sources", "// t\n", 60);
+    put(root, "pack/t/script.packsources", "server/scripts/area_a/scripts/a.rs2\n", 60);
+    put(root, "pack/t/spawn.packsources", "// t\n", 60);
     put(root, "pack/t/pack_revconfig_t.ini", "[sources]\nrev = t\nconfigs = server/scripts\n", 60);
 }
 
@@ -656,21 +656,21 @@ test_links(const char* scratch)
     put(root, "server/scripts/area_a/scripts/b.rs2", "[opnpc2,guide]\n", 30);
     reread = links_round(root, path, "unlisted script");
     check(reread == 0, "links unlisted script: in no revconfig, nothing read");
-    put(root, "pack/t/scripts.sources",
+    put(root, "pack/t/script.packsources",
         "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/b.rs2\n", 30);
     reread = links_round(root, path, "new script");
     check(reread == 1, "links new script: its line added, only it is read");
 
     snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/b.rs2", root);
     check(remove(file) == 0, "links: delete a script");
-    put(root, "pack/t/scripts.sources", "server/scripts/area_a/scripts/a.rs2\n", 30);
+    put(root, "pack/t/script.packsources", "server/scripts/area_a/scripts/a.rs2\n", 30);
     reread = links_round(root, path, "deleted script");
     check(reread == 0, "links deleted script: nothing read");
 
     /* Racy: saved within 2 s of its write, rewritten to other bytes of the
      * same size under the same mtime: still read again. */
     put(root, "server/scripts/area_a/scripts/c.rs2", "[opnpc3,guide]\n", 0);
-    put(root, "pack/t/scripts.sources",
+    put(root, "pack/t/script.packsources",
         "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/c.rs2\n", 30);
     (void)links_round(root, path, "racy (first)");
     snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/c.rs2", root);
@@ -700,7 +700,7 @@ test_links(const char* scratch)
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, added, 1) == 0,
             "links update: a new script no list names changes nothing");
         {
-            const char* list[] = { "pack/t/scripts.sources" };
+            const char* list[] = { "pack/t/script.packsources" };
             check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, list, 1) == -1, "links update: a list's change asks for a walk");
         }
         ToriRSMapEd_LinksStateFree(&held);
@@ -791,7 +791,7 @@ test_watch(const char* scratch)
     put(root, "server/scripts/area_a/configs/a.loc",
         "[door_a]\ncategory=overlay_cat\n\n[door_watched]\nname=Door Watched\nop1=Open\n", 0);
     put(root, "server/scripts/area_a/scripts/w.rs2", "[oploc1,door_watched]\n", 0);
-    put(root, "pack/t/scripts.sources",
+    put(root, "pack/t/script.packsources",
         "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/w.rs2\n", 0);
     while( now_ms() - t0 < 5000.0 && (seen_catalog < 0.0 || seen_links < 0.0) )
     {

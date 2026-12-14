@@ -84,7 +84,7 @@ symbol lives in the aggregate `configs/osrs243/all.varbit.compack`, not the stan
 whole `configs/` directory — that directory holds ~1600 text records for every
 summoning cohort creature that are known-stale against its own `pack/`,
 and pointing `sscompile` at all of it reintroduced that drift into the other
-builds' symbol tables. (History: Summoning and QBD are now one world, torirs_extras, compiled from one `scripts.sources`.) Confirmed the hard way: doing it the broad way was tried first
+builds' symbol tables. (History: Summoning and QBD are now one world, torirs_extras, compiled from one `script.packsources`.) Confirmed the hard way: doing it the broad way was tried first
 and it visibly corrupted QBD's own rendering (see below) — the scoped,
 single-file fix does not.
 

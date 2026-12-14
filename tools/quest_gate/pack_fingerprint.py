@@ -102,7 +102,7 @@ def script_extensions():
 
 # Whole trees, every file: sscompile's --pack defaults (<content>/pack, whose
 # <rev>/<ns>.names are our name tables and <world>/ the worlds' pack
-# revconfigs and scripts.sources, and <content>/configs, walked recursively,
+# revconfigs and script.packsources, and <content>/configs, walked recursively,
 # the worlds' own configs/<world>/ included).
 INPUT_TREES = ["pack", "configs"]
 # Single files: the content register, the compiler's sources.

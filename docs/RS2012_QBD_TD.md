@@ -1225,7 +1225,7 @@ in the `rs2012` namespace.
 ## 10. Build, staging, and verification
 
 The world's scripts are compiled by `make -C src torirsserver-scripts-torirs_extras`
-(`pack/torirs_extras/scripts.sources`) and its cache by
+(`pack/torirs_extras/script.packsources`) and its cache by
 `torirsserver-servcache-torirs_extras`; the foreign configs live in the
 world's own folders, not flattened into the osrs243 or torirs trees. The source-to-destination ledger is checked before every apply so adding a
 dependency cannot silently renumber an existing symbol.

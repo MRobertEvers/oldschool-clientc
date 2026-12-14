@@ -9,7 +9,7 @@
  *       [--session <dir>] [--scripts <dir>] [--sscompile <exe>] [--python <exe>]
  *
  * Steps, each the line `make maped-world-pair` ran before:
- *   1. the world's scripts: sscompile of pack/<world>/scripts.sources into
+ *   1. the world's scripts: sscompile of pack/<world>/script.packsources into
  *      --scripts (default <session>/scripts), against the revision's and the
  *      world roots' names;
  *   2. the world map's regeneration (tools/worldmap_regen.py), and

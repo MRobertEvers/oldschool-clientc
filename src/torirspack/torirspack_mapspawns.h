@@ -7,11 +7,10 @@
  * through the server's own parser (src/torirsserver/torirs_spawn_text.h), with
  * names resolved against the layout and suppressions applied.
  *
- * The composition is the text loader's (ToriRSServer_ContentLoadSpawns): every
- * `.spawn` under each directory of `<content>/<[sources] spawns>` (the tree's,
- * then a world's own) in the loader's walk order; then every `-name` row of
- * any of them removes the spawns it names. So the index holds exactly what the
- * server loads from that text.
+ * The composition: every `.spawn` file the layout's spawn.packsources names,
+ * in its order (rscache_packsources.h); then every `-name` row of any of them
+ * removes the spawns it names. Each file's range in the index is named by its
+ * path from the content root, as its line spells it.
  *
  * A name is a record of the npc (obj) type that the server output lists; a
  * `#<id>` row must name such a record too. Anything the server's loader would
@@ -43,7 +42,8 @@ struct TorirsPack_MapSpawnsStats
 
 /**
  * Read the composition's spawns into `out` (in merge order, ready for
- * ToriRSMapSpawns_Encode). `spawns_dir` is relative to `content`. Every
+ * ToriRSMapSpawns_Encode). `spawns_list` is the layout's spawn.packsources (its lines are
+ * relative to `content`). Every
  * problem is one error in `errors`; returns 1 when none was added. `out` is
  * filled either way and must be freed (ToriRSMapSpawns_Free).
  */
@@ -52,7 +52,7 @@ TorirsPack_MapSpawnsCollect(
     const struct RSCache_PackRevConfig* config,
     int output,
     const char* content,
-    const char* spawns_dir,
+    const char* spawns_list,
     struct ToriRSMapSpawns* out,
     struct TorirsPack_MapSpawnsStats* stats,
     struct TorirsPack_Errors* errors);

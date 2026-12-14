@@ -12,13 +12,13 @@
 #include "content/content_register.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "ssc.h"
 #include "ssc_build.h"
 #include "ssc_hash.h"
 #include "ssvm_provider.h"
 
 #include <assert.h>
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,9 +29,7 @@ enum
 {
     SSC_CONFIG_MAX_PACKS = 64,
     SSC_CONFIG_MAX_COMPONENT_ROOTS = 64,
-    SSC_CONFIG_MAX_SOURCE_ROOTS = 64,
-    /* `<official> -> <copy>` lines of one `--sources` list. */
-    SSC_CONFIG_MAX_REPLACED = 256,
+    SSC_CONFIG_MAX_SOURCE_ROOTS = 1,
     SSC_CONFIG_PATH = 1200,
 };
 
@@ -46,14 +44,17 @@ struct SymbolSources
     const char* constants;
     const char* content_root;
     const char* src;
-    /* `--sources`: the `.constant` files the list names (no constant walk). */
+    /* `--sources`: the world's pack folder lists the files; nothing is
+     * walked. `.constant` files from script.packsources, `.dbtable` files
+     * from dbtable.packsources (their columns), `.varp` files from
+     * varp.packsources (their `wholewrite=` / `wholeread=` declarations). */
+    int listed;
     const char* const* constant_files;
     int constant_file_count;
-    /* `--sources`: the directory lines after the first (`src`), each a root
-     * whose `.varp` declarations count as `src`'s do (a world's own folder,
-     * server/scripts/torirs/). */
-    const char* const* extra_roots;
-    int extra_root_count;
+    const char* const* dbtable_files;
+    int dbtable_file_count;
+    const char* const* varp_files;
+    int varp_file_count;
 };
 
 struct SSC_BuildConfig
@@ -74,29 +75,21 @@ struct SSC_BuildConfig
     const char* constants;
     struct SSC_SourceRoot source_roots[SSC_CONFIG_MAX_SOURCE_ROOTS];
     int source_root_count;
-    const char* excludes[SSC_CONFIG_MAX_REPLACED];
-    int exclude_count;
-    char replaced[SSC_CONFIG_MAX_REPLACED][2][1024];
-    int replaced_count;
     char pack_default[1024];
     char configs_default[1024];
-    char sources_src[SSC_CONFIG_PATH];
-    char sources_roots[SSC_CONFIG_MAX_SOURCE_ROOTS][SSC_CONFIG_PATH];
-    const char* sources_root_ptrs[SSC_CONFIG_MAX_SOURCE_ROOTS];
-    int sources_root_count;
     char** source_files;
     int source_file_count;
     char** constant_files;
     int constant_file_count;
+    char** dbtable_files;
+    int dbtable_file_count;
+    char** varp_files;
+    int varp_file_count;
+    /* The two record lists beside the script list (their paths: an edit of
+     * either moves the configuration like the script list's own). */
+    char dbtable_list[SSC_CONFIG_PATH];
+    char varp_list[SSC_CONFIG_PATH];
 };
-
-static int
-path_exists(const char* path)
-{
-    struct stat info;
-
-    return stat(path, &info) == 0;
-}
 
 static void
 config_fail(
@@ -112,46 +105,40 @@ config_fail(
     va_end(args);
 }
 
-/* Every `.constant` under `dir` (a world folder a `--sources` directory line
- * names), into `files`; a `.revision` folder below it is not entered. */
-static void
-collect_constants(
-    const char* dir,
-    char*** files,
-    int* count)
+/* One `.packsources` file (rscache_packsources.h: the one reader, which
+ * refuses a folder line, an `<official> -> <copy>` line, a file of another
+ * kind and a file named twice), each listed file into `files[kind]` as a path
+ * under the content root. */
+static int
+read_packsources(
+    const char* list,
+    const char* content_root,
+    const char* const* tails,
+    char*** const* files,
+    int* const* counts,
+    int tail_count,
+    char* why,
+    size_t why_size)
 {
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
+    struct RSCache_PackSources sources;
 
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
+    if( !RSCache_PackSourcesRead(list, tails, tail_count, &sources, why, why_size) )
+        return 0;
+    for( int i = 0; i < sources.count; i++ )
     {
-        char path[1400];
-        struct stat st;
-        size_t n = strlen(entry->d_name);
+        char path[SSC_CONFIG_PATH];
+        char*** into = files[sources.kinds[i]];
+        int* count = counts[sources.kinds[i]];
 
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        if( S_ISDIR(st.st_mode) )
-        {
-            if( !ContentRegister_IsRevisionDir(path) )
-                collect_constants(path, files, count);
-            continue;
-        }
-        if( n > 9 && strcmp(entry->d_name + n - 9, ".constant") == 0 )
-        {
-            *files = (char**)realloc(*files, (size_t)(*count + 1) * sizeof(**files));
-            assert(*files);
-            (*files)[*count] = strdup(path);
-            assert((*files)[*count]);
-            (*count)++;
-        }
+        snprintf(path, sizeof(path), "%s/%s", content_root, sources.paths[i]);
+        *into = (char**)realloc(*into, (size_t)(*count + 1) * sizeof(**into));
+        assert(*into);
+        (*into)[*count] = strdup(path);
+        assert((*into)[*count]);
+        (*count)++;
     }
-    closedir(handle);
+    RSCache_PackSourcesFree(&sources);
+    return 1;
 }
 
 static int
@@ -214,29 +201,22 @@ load_symbols(
     /* Imported cache schemas live beside their all.<type>.compack indexes.
      * Load them only after every pack directory has contributed table names;
      * a column token needs the table id in order to be composed. */
-    for( i = 0; i < sources->pack_count; i++ )
+    /* A listed world reads exactly its dbtable.packsources; `--src` walks. */
+    for( i = 0; !sources->listed && i < sources->pack_count; i++ )
     {
         int loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->packs[i]);
 
         if( loaded > 0 )
             dbcolumn_count += loaded;
     }
+    for( i = 0; i < sources->dbtable_file_count; i++ )
+        dbcolumn_count += SSC_SymbolsLoadDbTableFile(symbols, sources->dbtable_files[i]);
     if( sources->constants )
     {
         int loaded;
 
         constant_count = SSC_SymbolsLoadConstantDir(symbols, sources->constants);
         loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->constants);
-        if( loaded > 0 )
-            dbcolumn_count += loaded;
-    }
-    /* A `--sources` list's other roots (a world's own folder): their
-     * `.dbtable` files, as `src`'s are read above. A world's tables were
-     * otherwise never this compile's (the extras world's curse_table). */
-    for( i = 0; i < sources->extra_root_count; i++ )
-    {
-        int loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->extra_roots[i]);
-
         if( loaded > 0 )
             dbcolumn_count += loaded;
     }
@@ -265,13 +245,11 @@ load_symbols(
         SSC_SymbolsLoadVarbitBases(symbols, sources->packs[i]);
     if( sources->src )
         SSC_SymbolsLoadVarpDecls(symbols, sources->src);
-    /* Every other root of a `--sources` list too. Read from `src` alone, a
-     * world's own `.varp` files were never this compile's inputs: its
-     * declarations went unread, and the server's boot, which walks every root
-     * the pack manifest names, called each of them new on every start (two
-     * stale files on a freshly built torirs pair, 2026-12-12). */
-    for( i = 0; i < sources->extra_root_count; i++ )
-        SSC_SymbolsLoadVarpDecls(symbols, sources->extra_roots[i]);
+    /* A listed world: every `.varp` its varp.packsources names, its own
+     * included (read from one root alone, a world's own `.varp` files went
+     * unread on 2026-12-12). */
+    for( i = 0; i < sources->varp_file_count; i++ )
+        SSC_SymbolsLoadVarpDeclFile(symbols, sources->varp_files[i]);
 
     /* The two exemptions are counted apart because they are not the same claim:
      * `wholewrite` licenses destroying a neighbour's variable, `wholeread` only
@@ -343,6 +321,12 @@ SSC_BuildConfigFree(struct SSC_BuildConfig* config)
     for( int i = 0; i < config->constant_file_count; i++ )
         free(config->constant_files[i]);
     free(config->constant_files);
+    for( int i = 0; i < config->dbtable_file_count; i++ )
+        free(config->dbtable_files[i]);
+    free(config->dbtable_files);
+    for( int i = 0; i < config->varp_file_count; i++ )
+        free(config->varp_files[i]);
+    free(config->varp_files);
     for( int i = 0; i < config->given_string_count; i++ )
         free(config->given_strings[i]);
     free(config);
@@ -383,7 +367,6 @@ SSC_BuildConfigParse(
     const char* content_root;
     const char* sources_list;
     int i;
-    int j;
 
     assert(given);
     assert(why);
@@ -420,120 +403,6 @@ SSC_BuildConfigParse(
     for( i = 0; i < given->pack_count; i++ )
         config->packs[config->pack_count++] = config->given_packs[i];
 
-    /*
-     * A directory line in `--sources` (`server/scripts/`, ending in `/`): every
-     * script under it, as `--src` walks it (a `.revision` folder below is never
-     * entered). The first one IS the `--src` root, with its
-     * constants, so a list of just `server/scripts/` compiles exactly what
-     * `--src server/scripts` does; a later one (`server/scripts/torirs/`, a
-     * world's own folder) is one more source root, entered although marked,
-     * because the list names it.
-     */
-    if( sources_list && !config->src )
-    {
-        FILE* f = fopen(sources_list, "r");
-        char line[1024];
-
-        if( f )
-        {
-            while( fgets(line, sizeof(line), f) )
-            {
-                char* p = line;
-                size_t n;
-
-                while( *p == ' ' || *p == '\t' )
-                    p++;
-                n = strlen(p);
-                while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
-                    p[--n] = '\0';
-                if( strstr(p, " -> ") && p[0] != ';' && p[0] != '#' && !(p[0] == '/' && p[1] == '/') )
-                {
-                    /* A replacement (docs/PACK_REVCONFIG.md, "A world's copy of an
-                     * official script"): the world keeps its own copy of an official
-                     * script and compiles that one instead. */
-                    char* arrow = strstr(p, " -> ");
-                    char* copy = arrow + 4;
-                    char* end = arrow;
-                    int r = config->replaced_count;
-
-                    while( end > p && (end[-1] == ' ' || end[-1] == '\t') )
-                        end--;
-                    *end = '\0';
-                    while( *copy == ' ' || *copy == '\t' )
-                        copy++;
-                    if( r == SSC_CONFIG_MAX_REPLACED )
-                    {
-                        config_fail(why, why_size, "--sources %s: too many replacement lines", sources_list);
-                        fclose(f);
-                        SSC_BuildConfigFree(config);
-                        return NULL;
-                    }
-                    snprintf(config->replaced[r][0], sizeof(config->replaced[0][0]), "%s/%s", content_root, p);
-                    snprintf(config->replaced[r][1], sizeof(config->replaced[0][1]), "%s/%s", content_root, copy);
-                    if( !path_exists(config->replaced[r][0]) || !path_exists(config->replaced[r][1]) ||
-                        strcmp(p, copy) == 0 )
-                    {
-                        config_fail(why, why_size, "--sources %s: `%s -> %s`: both scripts must exist and differ",
-                                    sources_list, p, copy);
-                        fclose(f);
-                        SSC_BuildConfigFree(config);
-                        return NULL;
-                    }
-                    config->replaced_count++;
-                    continue;
-                }
-                if( n < 2 || p[n - 1] != '/' )
-                    continue;
-                p[n - 1] = '\0';
-                if( !config->src )
-                {
-                    snprintf(config->sources_src, sizeof(config->sources_src), "%s/%s", content_root, p);
-                    config->src = config->sources_src;
-                }
-                else
-                {
-                    int r = config->sources_root_count;
-
-                    if( r == SSC_CONFIG_MAX_SOURCE_ROOTS )
-                    {
-                        config_fail(why, why_size, "--sources %s: too many directory lines", sources_list);
-                        fclose(f);
-                        SSC_BuildConfigFree(config);
-                        return NULL;
-                    }
-                    snprintf(config->sources_roots[r], sizeof(config->sources_roots[0]), "%s/%s", content_root, p);
-                    collect_constants(config->sources_roots[r], &config->constant_files,
-                                      &config->constant_file_count);
-                    config->sources_root_count++;
-                }
-            }
-            fclose(f);
-        }
-    }
-    for( i = 0; i < config->replaced_count; i++ )
-    {
-        /* The copy is compiled by a directory line's walk, and only by one
-         * that is not the official script's own: a copy outside every root,
-         * or under the root that walks the official file and nothing else of
-         * this list, would leave the script out or compile it twice. */
-        int under = 0;
-
-        for( j = 0; j < config->sources_root_count && !under; j++ )
-        {
-            size_t length = strlen(config->sources_roots[j]);
-
-            under = strncmp(config->replaced[i][1], config->sources_roots[j], length) == 0 &&
-                    config->replaced[i][1][length] == '/';
-        }
-        if( !under )
-        {
-            config_fail(why, why_size, "--sources %s: %s replaces %s and is under no directory line after the first",
-                        sources_list, config->replaced[i][1], config->replaced[i][0]);
-            SSC_BuildConfigFree(config);
-            return NULL;
-        }
-        config->excludes[config->exclude_count++] = config->replaced[i][0];
-    }
     /* `--sources` compiles exactly the listed set (docs/PACK_REVCONFIG.md,
      * "Nothing inherits"). It needs the content root the list is relative to. */
     if( sources_list && config->given.src )
@@ -569,63 +438,47 @@ SSC_BuildConfigParse(
     if( !config->constants )
         config->constants = config->src;
 
-    /* The list: `.rs2` lines are the scripts, `.constant` lines the constants
-     * they read. Any other line is the list being wrong. */
+    /* The lists (docs/PACK_REVCONFIG.md, "A pack's sources"): the script
+     * list names the `.rs2` files and the `.constant` files they read; the
+     * two record lists beside it, dbtable.packsources and varp.packsources,
+     * name the `.dbtable` files whose columns scripts query and the `.varp`
+     * files whose `wholewrite=` / `wholeread=` the carrier rule reads.
+     * Nothing is walked. */
     if( sources_list )
     {
-        FILE* f = fopen(sources_list, "r");
-        char line[1024];
+        static const char* const script_tails[] = { ".rs2", ".constant" };
+        static const char* const dbtable_tails[] = { ".dbtable" };
+        static const char* const varp_tails[] = { ".varp" };
+        char*** const script_files[] = { &config->source_files, &config->constant_files };
+        int* const script_counts[] = { &config->source_file_count, &config->constant_file_count };
+        char*** const dbtable_files[] = { &config->dbtable_files };
+        int* const dbtable_counts[] = { &config->dbtable_file_count };
+        char*** const varp_files[] = { &config->varp_files };
+        int* const varp_counts[] = { &config->varp_file_count };
+        const char* slash = strrchr(sources_list, '/');
+        int dir_length = slash ? (int)(slash - sources_list) : 1;
+        const char* dir = slash ? sources_list : ".";
 
-        if( !f )
+        if( config->given.constants )
         {
-            config_fail(why, why_size, "--sources %s does not open", sources_list);
+            config_fail(why, why_size, "--sources takes no --constants: the list names the constant files");
             SSC_BuildConfigFree(config);
             return NULL;
         }
-        while( fgets(line, sizeof(line), f) )
+        snprintf(config->dbtable_list, sizeof(config->dbtable_list), "%.*s/dbtable.packsources", dir_length,
+                 dir);
+        snprintf(config->varp_list, sizeof(config->varp_list), "%.*s/varp.packsources", dir_length, dir);
+        if( !read_packsources(sources_list, content_root, script_tails, script_files, script_counts, 2, why,
+                              why_size) ||
+            !read_packsources(config->dbtable_list, content_root, dbtable_tails, dbtable_files, dbtable_counts, 1,
+                              why, why_size) ||
+            !read_packsources(config->varp_list, content_root, varp_tails, varp_files, varp_counts, 1, why,
+                              why_size) )
         {
-            char* p = line;
-            size_t n;
-            char path[SSC_CONFIG_PATH];
-
-            while( *p == ' ' || *p == '\t' )
-                p++;
-            n = strlen(p);
-            while( n > 0 && (p[n - 1] == '\n' || p[n - 1] == '\r' || p[n - 1] == ' ') )
-                p[--n] = '\0';
-            if( n == 0 || p[0] == ';' || p[0] == '#' || (p[0] == '/' && p[1] == '/') )
-                continue;
-            if( p[n - 1] == '/' || strstr(p, " -> ") )
-                continue; /* a directory or replacement line: read above */
-            snprintf(path, sizeof(path), "%s/%s", content_root, p);
-            if( n > 4 && strcmp(p + n - 4, ".rs2") == 0 )
-            {
-                config->source_files = (char**)realloc(
-                    config->source_files, (size_t)(config->source_file_count + 1) * sizeof(char*));
-                assert(config->source_files);
-                config->source_files[config->source_file_count] = strdup(path);
-                assert(config->source_files[config->source_file_count]);
-                config->source_file_count++;
-            }
-            else if( n > 9 && strcmp(p + n - 9, ".constant") == 0 )
-            {
-                config->constant_files = (char**)realloc(
-                    config->constant_files, (size_t)(config->constant_file_count + 1) * sizeof(char*));
-                assert(config->constant_files);
-                config->constant_files[config->constant_file_count] = strdup(path);
-                assert(config->constant_files[config->constant_file_count]);
-                config->constant_file_count++;
-            }
-            else
-            {
-                config_fail(why, why_size, "--sources %s: '%s' is neither a .rs2 nor a .constant", sources_list, p);
-                fclose(f);
-                SSC_BuildConfigFree(config);
-                return NULL;
-            }
+            SSC_BuildConfigFree(config);
+            return NULL;
         }
-        fclose(f);
-        if( config->source_file_count == 0 && !config->src )
+        if( config->source_file_count == 0 )
         {
             config_fail(why, why_size, "--sources %s lists no script", sources_list);
             SSC_BuildConfigFree(config);
@@ -633,20 +486,9 @@ SSC_BuildConfigParse(
         }
     }
 
-    /* `--src` first, then a `--sources` list's other directory lines, in the
-     * list's order. */
+    /* `--src`: the one walked root. A list has none. */
     if( config->src )
         config->source_roots[config->source_root_count++].dir = config->src;
-    for( i = 0; i < config->sources_root_count; i++ )
-    {
-        if( config->source_root_count == SSC_CONFIG_MAX_SOURCE_ROOTS )
-        {
-            config_fail(why, why_size, "too many source roots");
-            SSC_BuildConfigFree(config);
-            return NULL;
-        }
-        config->source_roots[config->source_root_count++].dir = config->sources_roots[i];
-    }
     config->sources.packs = config->packs;
     config->sources.pack_count = config->pack_count;
     config->sources.component_roots = config->given_component_roots;
@@ -654,12 +496,13 @@ SSC_BuildConfigParse(
     config->sources.constants = config->constants;
     config->sources.content_root = content_root;
     config->sources.src = config->src;
+    config->sources.listed = sources_list != NULL;
     config->sources.constant_files = (const char* const*)config->constant_files;
     config->sources.constant_file_count = config->constant_file_count;
-    for( i = 0; i < config->sources_root_count; i++ )
-        config->sources_root_ptrs[i] = config->sources_roots[i];
-    config->sources.extra_roots = config->sources_root_ptrs;
-    config->sources.extra_root_count = config->sources_root_count;
+    config->sources.dbtable_files = (const char* const*)config->dbtable_files;
+    config->sources.dbtable_file_count = config->dbtable_file_count;
+    config->sources.varp_files = (const char* const*)config->varp_files;
+    config->sources.varp_file_count = config->varp_file_count;
 
     /*
      * Everything that decides what a unit compiles to without being a file the
@@ -695,8 +538,6 @@ SSC_BuildConfigParse(
         key = ssc_hash_str(key, content_root);
         for( i = 0; i < config->source_root_count; i++ )
             key = ssc_hash_str(key, config->source_roots[i].dir);
-        for( i = 0; i < config->exclude_count; i++ )
-            key = ssc_hash_str(key, config->excludes[i]);
         /* The listed files by path, and each constant file by its stamp too:
          * the build tracks the scripts' own stamps, not a constant file's. */
         for( i = 0; i < config->source_file_count; i++ )
@@ -724,8 +565,8 @@ SSC_BuildConfigParse(
     config->options.content_root = content_root;
     config->options.roots = config->source_roots;
     config->options.root_count = config->source_root_count;
-    config->options.excludes = config->excludes;
-    config->options.exclude_count = config->exclude_count;
+    config->options.excludes = NULL;
+    config->options.exclude_count = 0;
     config->options.load_symbols = load_symbols;
     config->options.load_context = &config->sources;
     return config;

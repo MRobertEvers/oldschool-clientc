@@ -525,14 +525,14 @@ tree reads its folders.
 official scripts into `server/scripts/build`; `torirsserver-scripts-torirs` and
 `torirsserver-scripts-torirs_extras` compile those worlds (the latter into
 `server/scripts/build_torirs_extras`). `sscompile` takes
-`--sources pack/<world>/scripts.sources --content-root <content>`. The server
+`--sources pack/<world>/script.packsources --content-root <content>`. The server
 cache is `torirsserver-servcache` (osrs243), `torirsserver-servcache-torirs`,
 `torirsserver-servcache-torirs_extras`, or `torirsserver-servcache-world
 WORLD=osrs1`. Gating inside a world is a constant: `torirs_extras.constant`
 carries `^summoning_enabled` and `^curses_enabled`.
 
 **No seams.** A world that changes an official script keeps its own copy
-(`server/scripts/<world>/replaces/...`), and its `pack/<world>/scripts.sources`
+(`server/scripts/<world>/replaces/...`), and its `pack/<world>/script.packsources`
 has a line `<official> -> <copy>`. Nothing in the shared tree calls into a
 script that may be absent, so there is no default-definition directory and no
 weak source root to maintain.
