@@ -841,19 +841,25 @@ bench(
     }
     snprintf(path, sizeof(path), "%s/%s", content, unit);
     original = read_file(path, &length);
-    for( int round = 0; round < 5; round++ )
+    for( int round = 0; round < 6; round++ )
     {
         FILE* f = fopen(path, "wb");
         const char* changed[] = { unit };
 
+        /* Odd rounds: a blank line first, which moves every line number and
+         * so every script's bytes; even rounds: a comment at the end, which
+         * moves the file and none of its scripts. */
+        if( round % 2 )
+            fputs("\n", f);
         fwrite(original, 1, length, f);
         fprintf(f, "\n// bench %d\n", round);
         fclose(f);
         start = now_ms();
         result = SSC_ServiceBuild(service, changed, 1, NULL, 0, 0);
-        printf("one unit (%s): %.2f ms, status %d, %d compiled [scan %.2f, symbols %.2f, check %.2f, "
-               "compile %.2f, output %.2f]\n",
-               unit, now_ms() - start, (int)result->status, result->compiled_count, result->ms_scan,
+        printf("one unit (%s, %s): %.2f ms, status %d, %d compiled, %d changed [scan %.2f, symbols %.2f, "
+               "check %.2f, compile %.2f, output %.2f]\n",
+               unit, round % 2 ? "every line moved" : "a comment", now_ms() - start, (int)result->status,
+               result->compiled_count, result->changed_count, result->ms_scan,
                result->ms_symbols, result->ms_check, result->ms_compile, result->ms_output);
     }
     {
