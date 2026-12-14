@@ -46,9 +46,12 @@ view_parse_tiles(
     int32_t* out_fine)
 {
     const char* at = *cursor;
-    long whole = 0;
-    long numerator = 0;
-    long denominator = 1;
+    /* 64-bit: nine fraction digits times 256 pass 2^31, and Windows' long is
+     * 32 bits -- every 1/128 step but the round ones parsed wrong there
+     * (test-editor-views' round trip, the first time it ran on Windows). */
+    int64_t whole = 0;
+    int64_t numerator = 0;
+    int64_t denominator = 1;
     int digits = 0;
 
     while( *at >= '0' && *at <= '9' )

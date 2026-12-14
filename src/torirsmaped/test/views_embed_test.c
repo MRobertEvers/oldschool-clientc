@@ -45,17 +45,16 @@
 #include <toridraw_math.h>
 #include <toridraw_types.h>
 
-#include <arpa/inet.h>
+/* Sockets, a sleep and the daemon's process on POSIX and Windows alike. */
+#include "platform/test/test_posix.h"
+
 #include <errno.h>
 #include <pthread.h>
-#include <netinet/in.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -1406,15 +1405,15 @@ tcp_connect(int port)
     for( int attempt = 0; attempt < 100; attempt++ )
     {
         struct sockaddr_in addr;
-        int fd = socket(AF_INET, SOCK_STREAM, 0);
+        int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
         memset(&addr, 0, sizeof(addr));
         addr.sin_family = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         addr.sin_port = htons((uint16_t)port);
         if( connect(fd, (struct sockaddr*)&addr, sizeof(addr)) == 0 )
             return fd;
-        close(fd);
-        usleep(50 * 1000);
+        sock_close(fd);
+        test_sleep_ms(50);
     }
     return -1;
 }
@@ -1429,9 +1428,9 @@ tcp_frame(
     uint8_t header[8];
     ToriRSMapEd_WriteU32(header, type);
     ToriRSMapEd_WriteU32(header + 4, length);
-    if( write(fd, header, 8) != 8 )
+    if( send(fd, (const char*)header, 8, 0) != 8 )
         return 0;
-    return length == 0 || write(fd, payload, length) == (ssize_t)length;
+    return length == 0 || send(fd, (const char*)payload, (int)length, 0) == (int)length;
 }
 
 static int
@@ -1445,7 +1444,7 @@ tcp_take(
     size_t got = 0;
     while( got < 8 )
     {
-        ssize_t n = read(fd, header + got, 8 - got);
+        int n = (int)recv(fd, (char*)header + got, (int)(8 - got), 0);
         if( n <= 0 )
             return 0;
         got += (size_t)n;
@@ -1460,8 +1459,8 @@ tcp_take(
          * still starts at a header. */
         uint8_t sink[256];
         size_t const room = *out_length - got;
-        ssize_t n = got < 256 ? read(fd, out_payload + got, room < 256 - got ? room : 256 - got)
-                              : read(fd, sink, room < sizeof(sink) ? room : sizeof(sink));
+        int n = got < 256 ? (int)recv(fd, (char*)out_payload + got, (int)(room < 256 - got ? room : 256 - got), 0)
+                          : (int)recv(fd, (char*)sink, (int)(room < sizeof(sink) ? room : sizeof(sink)), 0);
         if( n <= 0 )
             return 0;
         got += (size_t)n;
@@ -1469,11 +1468,15 @@ tcp_take(
     return *out_length <= 256;
 }
 
+/** `sh_exe` (Windows: platform/test/sh_script_exe.c's program, which runs
+ *  `sh <itself minus .exe>`) stands in for the client: there a #!/bin/sh
+ *  script is no program CreateProcess runs. NULL elsewhere. */
 static void
 test_daemon(
     char const* scratch,
     char const* daemon,
-    char const* manifest)
+    char const* manifest,
+    char const* sh_exe)
 {
     char script[1024];
     char argv_out[1024];
@@ -1481,8 +1484,9 @@ test_daemon(
     char text[2048];
     char expect[1024];
     char port_file[1024];
+    char viewer[1100];
     int port = 0;
-    pid_t pid;
+    TestProc pid;
     int fd;
     uint8_t payload[256];
     uint32_t type;
@@ -1494,25 +1498,40 @@ test_daemon(
                                                         1200 };
 
     snprintf(content, sizeof(content), "%s", scratch);
-    snprintf(script, sizeof(script), "%s/fake_viewer.sh", scratch);
+    snprintf(script, sizeof(script), "%s/fake_viewer", scratch);
     snprintf(argv_out, sizeof(argv_out), "%s/fake_viewer.argv", scratch);
     unlink(argv_out);
     snprintf(text, sizeof(text), "#!/bin/sh\necho \"$@\" > '%s'\nexit 0\n", argv_out);
+#ifdef _WIN32
+    {
+        size_t size;
+        char* exe = slurp(sh_exe, &size);
+        snprintf(viewer, sizeof(viewer), "%s.exe", script);
+        check(exe && write_file(script, text, strlen(text)) && write_file(viewer, exe, size),
+            "a script stands in for the client binary (beside sh_script_exe as its .exe)");
+        free(exe);
+    }
+#else
+    (void)sh_exe;
+    snprintf(viewer, sizeof(viewer), "%s", script);
     check(write_file(script, text, strlen(text)) && chmod(script, 0755) == 0,
         "a script stands in for the client binary");
+#endif
     /* Port 0 and the port it bound, from --port-file: a fixed port collided
      * with other tests' ports when the table ran them all at once. */
     snprintf(port_file, sizeof(port_file), "%s/daemon.port", scratch);
     unlink(port_file);
 
-    pid = fork();
-    if( pid == 0 )
     {
-        if( chdir(scratch) != 0 )
-            _exit(126);
-        execl(daemon, daemon, "0", "--port-file", port_file, "--content-dir", content, "--repo-root", "",
-            "--view-binary", script, "--view-manifest", manifest, (char*)NULL);
-        _exit(127);
+        /* Started in the scratch folder, as the editor starts its server. */
+        char here[1024];
+        char* daemon_argv[] = { (char*)daemon, (char*)"0", (char*)"--port-file", port_file,
+            (char*)"--content-dir", content, (char*)"--repo-root", (char*)"", (char*)"--view-binary", viewer,
+            (char*)"--view-manifest", (char*)manifest, NULL };
+        check(getcwd(here, sizeof(here)) != NULL && chdir(scratch) == 0, "into the scratch folder");
+        pid = test_proc_spawn(daemon_argv);
+        check(chdir(here) == 0, "and back");
+        check(pid != -1, "the daemon started");
     }
     /* Up to a minute: a loaded machine starts a process slowly. */
     for( int64_t const deadline = now_ms() + 60000; port <= 0 && now_ms() < deadline; )
@@ -1523,15 +1542,14 @@ test_daemon(
             port = atoi(got);
         free(got);
         if( port <= 0 )
-            usleep(20 * 1000);
+            test_sleep_ms(20);
     }
     check(port > 0, "the daemon says the port it bound (--port-file)");
     fd = port > 0 ? tcp_connect(port) : -1;
     check(fd >= 0, "the daemon listens");
     if( fd < 0 )
     {
-        kill(pid, SIGTERM);
-        waitpid(pid, NULL, 0);
+        test_proc_stop(pid);
         return;
     }
     ToriRSMapEd_WriteU32(payload, TORIRSMAPED_PROTO_VERSION);
@@ -1567,7 +1585,7 @@ test_daemon(
             break;
         }
         free(got);
-        usleep(50 * 1000);
+        test_sleep_ms(50);
     }
     snprintf(expect, sizeof(expect),
         "--manifest %s --editor-view --maped tcp://127.0.0.1:%d --maped-group %u "
@@ -1577,9 +1595,8 @@ test_daemon(
     if( strcmp(text, expect) != 0 )
         fprintf(stderr, "  got:  %s  want: %s", text, expect);
 
-    close(fd);
-    kill(pid, SIGTERM);
-    waitpid(pid, NULL, 0);
+    sock_close(fd);
+    test_proc_stop(pid);
 }
 
 int
@@ -1603,10 +1620,11 @@ main(
     }
     content = argv[1];
     scratch = argv[2];
+    sock_startup();
 
     /* m50_50 into a tree of the test's own; the content tree is read only. */
     snprintf(path, sizeof(path), "%s/maps", scratch);
-    mkdir(path, 0755);
+    test_mkdir(path);
     for( int half = 0; half < 2; half++ )
     {
         char const* ext = half ? "jl2" : "jm2";
@@ -1636,7 +1654,7 @@ main(
     test_launch_view(scratch);
     test_manifest(scratch);
     if( argc >= 5 )
-        test_daemon(scratch, argv[3], argv[4]);
+        test_daemon(scratch, argv[3], argv[4], argc > 5 ? argv[5] : NULL);
     else
         printf("views_embed_test: no torirsmaped given -- the daemon's SPAWN_VIEW is not run\n");
 

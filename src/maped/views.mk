@@ -45,22 +45,21 @@ MAPED_CLIENT_SRCS += torirsmaped/torirs_maped_net.c
 # the client. m50_50 is copied under $(OBJ_DIR)/tmp/views; the content tree is
 # read only. Links the client's objects minus main.o, as test-edit-world does.
 # The daemon binds port 0 and says its port in a --port-file (no fixed port).
+# On Windows the daemon is started without fork and the stand-in client is
+# platform/test/sh_script_exe.c's program beside the script (test_posix.h).
 .PHONY: test-editor-views
-ifeq ($(OS),Windows_NT)
-test-editor-views:
-	@echo "test-editor-views: SKIPPED on Windows: its daemon half fork()s the daemon and makes the launch service run a #!/bin/sh stand-in for the client (program=/bin/sh), which Windows cannot execute; run it on Linux or macOS"
-else
-test-editor-views: torirsmaped
+test-editor-views: $(if $(CHECK_MAPED_PREBUILT),,torirsmaped)
 	mkdir -p $(OBJ_DIR)
 	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/views_embed_test \
 		torirsmaped/test/views_embed_test.c \
 		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
+	$(if $(filter Windows_NT,$(OS)),$(CC) -O2 -o $(OBJ_DIR)/sh_script_exe.exe platform/test/sh_script_exe.c)
 	rm -rf $(OBJ_DIR)/tmp/views
 	mkdir -p $(OBJ_DIR)/tmp/views
 	./$(OBJ_DIR)/views_embed_test $(EDITOR_CONTENT_DIR) $(abspath $(OBJ_DIR)/tmp/views) \
-		$(abspath $(OBJ_DIR)/torirsmaped) $(abspath ../manifests/manifest_$(OSRS_REV)_mapeditor.ini)
-endif
+		$(abspath $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX)) $(abspath ../manifests/manifest_$(OSRS_REV)_mapeditor.ini) \
+		$(if $(filter Windows_NT,$(OS)),$(abspath $(OBJ_DIR))/sh_script_exe.exe)
 
 EDITOR_TREE_TESTS += test-editor-views
 

@@ -59,55 +59,9 @@
 
 /* The test's end of the control link: Winsock on Windows (started here; the
  * server's own code expects its host to have), POSIX elsewhere. Descriptors
- * are ints on both, as the server's are. */
-#if defined(_WIN32)
-#include <winsock2.h>
-#include <ws2tcpip.h>
-static void
-sock_startup(void)
-{
-    WSADATA wsa;
-
-    if( WSAStartup(MAKEWORD(2, 2), &wsa) != 0 )
-    {
-        fprintf(stderr, "WSAStartup failed\n");
-        exit(1);
-    }
-}
-static void
-sock_close(int fd)
-{
-    closesocket((SOCKET)fd);
-}
-static int
-sock_readable(int fd, int timeout_ms)
-{
-    WSAPOLLFD p = { (SOCKET)fd, POLLIN, 0 };
-
-    return WSAPoll(&p, 1, timeout_ms) > 0;
-}
-#else
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <poll.h>
-#include <sys/socket.h>
-static void
-sock_startup(void)
-{
-}
-static void
-sock_close(int fd)
-{
-    close(fd);
-}
-static int
-sock_readable(int fd, int timeout_ms)
-{
-    struct pollfd p = { fd, POLLIN, 0 };
-
-    return poll(&p, 1, timeout_ms) > 0;
-}
-#endif
+ * are ints on both, as the server's are (platform/test/test_posix.h, shared
+ * with the editor's harness tests). */
+#include "platform/test/test_posix.h"
 
 static int g_checks;
 static int g_failures;
