@@ -63,6 +63,22 @@
  * walking its inputs at boot. Materialize writes them, as a from-nothing
  * build does.
  *
+ * The scripts manifest (sscompile's pack.manifest: 57k `script` rows, 3.4k
+ * `unit` rows, 4.6 MB on osrs243), which a pair carries as file 1 of the
+ * `inputs` group and the debugger reads to tell whether a source matches the
+ * build, is in a generation's server half as an index of its own,
+ * DEVSTORE_SCRIPTS_MANIFEST_INDEX, which only generations have: group 0 holds
+ * the manifest's head rows (`torirs-script-pack`, `config`, `generation`,
+ * `output`, `root`, `input`), and one group per compile unit holds that unit's
+ * `unit` row and its `script` rows, the group named by the unit's path (the
+ * reference table's name hash). A build rewrites the groups of the units it
+ * recompiled and nothing else. Read it with DevStore_ScriptsManifestUnit (one
+ * unit's rows: what "does this file match the build" needs) or
+ * DevStore_ScriptsManifestText (the whole text, byte for byte what sscompile
+ * wrote and a pair's `inputs` file 1 holds); materialize writes that text into
+ * the `inputs` group where a pair has it, and writes no index
+ * DEVSTORE_SCRIPTS_MANIFEST_INDEX.
+ *
  * Keeping generations. Every gen/<k>/ (its delta included) is kept while any
  * later generation exists, so a consumer still running generation n while
  * n+1..m were published composes delta(n+1..m) itself: the sorted union of
@@ -233,6 +249,36 @@ DevStore_HasTable(
  *  complete freshness stamp for one. */
 uint32_t
 DevStore_DirGeneration(const char* dir);
+
+/* ---- the scripts manifest of a generation -------------------------------- */
+
+/** The server half's index holding the scripts manifest, in a generation
+ *  only (above every index a server revconfig uses: 2, 32, 33, 34). */
+#define DEVSTORE_SCRIPTS_MANIFEST_INDEX 35
+
+/**
+ * The rows of compile unit `unit_path` (as its `unit` row names it) in the
+ * scripts manifest of the generation server half in `server_dir`: its `unit`
+ * row then its `script` rows, `\n`-ended, malloc'd. 1, 0 when the manifest has
+ * no such unit, -1 when the half has no manifest or it does not read.
+ * Reads one group. (devstore_read.c: links rscache.)
+ */
+int
+DevStore_ScriptsManifestUnit(
+    const char* server_dir,
+    const char* unit_path,
+    char** out_text,
+    size_t* out_size);
+
+/** The whole manifest text of the generation server half in `server_dir`,
+ *  byte for byte sscompile's; malloc'd. 1, or 0 when there is none. Reads
+ *  every unit's group: for materialize and a debugger's first load, never
+ *  for a Submit. (devstore_read.c) */
+int
+DevStore_ScriptsManifestText(
+    const char* server_dir,
+    char** out_text,
+    size_t* out_size);
 
 /* ---- the delta ----------------------------------------------------------- */
 

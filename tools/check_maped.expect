@@ -203,3 +203,6 @@ test-web-gl-survive slow ports
   all skip
 test-websession-browser slow ports
   all skip
+
+# ---- the development store (src/devstore; package d1, append-only) ----
+test-devstore-codec fast
