@@ -231,8 +231,10 @@ es2p_emit_model(
      * draw (es2_sequence_commit_indexed). The entry's own vertex count bounds
      * the faces the order may name. Nothing of the pose is read on the CPU:
      * its chunk's copy went once it was uploaded (trspk_bake.h, NO CPU COPY).
+     * A zone's record is the same: a page of its zone's buffer, and no CPU
+     * copy at all (core/trspk_zone.h).
      */
-    if( placement->binding == ES2_STATIC_PAGE_BINDING )
+    if( es2_binding_is_world(placement->binding) )
     {
         uint16_t* indices;
         assert(placement->entry_index != UINT32_MAX);
@@ -244,7 +246,7 @@ es2p_emit_model(
         es2_painter_write_indices(indices, placement->local_base, placement->entry_vertex_count / 3u,
             face_order, face_count, /*use_neon=*/true);
         es2_sequence_commit_indexed(
-            renderer, ES2_STATIC_PAGE_BINDING, placement->page_base, true, false, face_count * 3u);
+            renderer, placement->binding, placement->page_base, true, false, face_count * 3u);
         return;
     }
 
@@ -307,7 +309,7 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
                 (const void*)(uintptr_t)(index_base_bytes + (size_t)item->first * sizeof(uint16_t)));
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        if( item->binding == ES2_STATIC_PAGE_BINDING )
+        if( es2_binding_is_world(item->binding) )
             renderer->census.world++;
         else if( item->binding == ES2_FRAME_STREAM_BINDING )
             renderer->census.actor++;
@@ -611,7 +613,12 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
      * frame (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
-    if( (static_state=es2_static_resolve_recorded(renderer,command->element_id,anim_index,pose_id,&static_placement))!=0 )
+    /* A zone's record (core/trspk_zone.h): drawn from a page of its zone's
+     * buffer, the zone's origin added by the binding (es2_bind_stream). */
+    if( es2_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &page_base,
+            &vertex_base, &placement.entry_vertex_count) )
+        placement.entry_index = 0u; /* a world entry: its extent is known */
+    else if( (static_state=es2_static_resolve_recorded(renderer,command->element_id,anim_index,pose_id,&static_placement))!=0 )
     {
         if( static_state<0 ) return;
         binding=ES2_STATIC_PAGE_BINDING;
@@ -876,6 +883,33 @@ es2p_world_record_bake(
     (void)es2_world_record_bake(renderer, slot, record);
 }
 
+/* Its zones' records in the 16-byte vertex (core/trspk_zone.h); nothing
+ * keyed by them. */
+static void
+es2p_zone_record_bake(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    (void)es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base);
+}
+
+static void
+es2p_batch_add(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_Batch* command,
+    bool animated)
+{
+    /* Zoned (core/trspk_zone.h): every add is a zone's. */
+    if( renderer->bake.zones )
+        es2_zone_add(renderer, command, animated);
+    else
+        es2_world_add(renderer, command, animated);
+}
+
 
 /* ---- dispatch ------------------------------------------------------------------------ */
 
@@ -926,10 +960,10 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
         es2_world_begin(renderer, command->u.batch.batch_id);
         break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        es2_world_add(renderer, &command->u.batch, false);
+        es2p_batch_add(renderer, &command->u.batch, false);
         break;
     case TORIRSRC_BATCH3D_ANIM_ADD:
-        es2_world_add(renderer, &command->u.batch, true);
+        es2p_batch_add(renderer, &command->u.batch, true);
         break;
     case TORIRSRC_BATCH3D_END:
         es2_batch_end(renderer, &command->u.batch);
@@ -944,8 +978,7 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
     case TORIRSRC_WORLD_PRESENT:
-        /* Sent only to a lane that takes zones (ToriDraw_SceneSetZoneCommands). */
-        assert(0 && "zone command to a lane that does not take zones");
+        es2_zone_command(renderer, command);
         break;
     case TORIRSRC_BATCH3D_CLEAR:
         es2_world_clear(
@@ -1176,5 +1209,6 @@ TRSPK_Renderer_ES2_PainterInit(
     assert(renderer);
     assert(window);
     assert(scene);
+    es2_zone_set_bake(renderer, es2p_zone_record_bake, NULL);
     return es2_init_gl(renderer, window, scene, 0, "painter");
 }
