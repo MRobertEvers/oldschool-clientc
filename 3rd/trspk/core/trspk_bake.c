@@ -507,24 +507,18 @@ trspk_bake_zones_lost(
         if( (zone->state == TRSPK_ZONE_UPLOADED || zone->state == TRSPK_ZONE_QUEUED) && zone->record_count > 0u )
             zone->state = TRSPK_ZONE_QUEUED;
     }
-    /* The queue again, in arrival order (a zone's serial). */
-    for( ;; )
+    /* The queue again, in arrival order (a zone's serial): an insertion. */
+    for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
     {
-        uint32_t best = TRSPK_ZONE_CAP;
-        for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
-        {
-            struct TRSPK_Zone const* zone = &table->zones[z];
-            bool queued = false;
-            if( zone->state != TRSPK_ZONE_QUEUED )
-                continue;
-            for( uint32_t i = 0u; i < table->queue_count && !queued; i++ )
-                queued = table->queue[i] == z;
-            if( !queued && (best == TRSPK_ZONE_CAP || (int32_t)(zone->serial - table->zones[best].serial) < 0) )
-                best = z;
-        }
-        if( best == TRSPK_ZONE_CAP )
-            break;
-        table->queue[table->queue_count++] = best;
+        uint32_t i;
+        if( table->zones[z].state != TRSPK_ZONE_QUEUED )
+            continue;
+        for( i = table->queue_count; i > 0u && (int32_t)(table->zones[table->queue[i - 1u]].serial -
+                                                          table->zones[z].serial) > 0;
+             i-- )
+            table->queue[i] = table->queue[i - 1u];
+        table->queue[i] = z;
+        table->queue_count++;
     }
     table->window_whole = trspk_zone_window_whole(table);
 }
@@ -1460,6 +1454,12 @@ trspk_bake_zone_frame(
     struct ToriDraw_Scene* const scene = *bake->backend.scene;
     bool const stage_open = scene && ToriDraw_SceneStageBatchOpen(scene);
     bool const sent = stage_open && ToriDraw_SceneStageBatchSent(scene);
+    /* Sent as of a frame step BEFORE this one: the frame the scene says
+     * "sent", its last zones may still be on their way to this renderer (the
+     * world build's stage waits the same frame, trspk_bake_stage_ready). */
+    bool const sent_here = sent && bake->stage_sent_frames++ > 0u;
+    if( !sent )
+        bake->stage_sent_frames = 0u;
     uint32_t next = trspk_bake_zone_next(bake);
     if( next != TRSPK_ZONE_CAP )
     {
@@ -1515,7 +1515,7 @@ trspk_bake_zone_frame(
     /* The pending window, to the job's swap: prepared once every zone of it
      * is up -- or, on a lane that does not prebake (low memory), as soon as
      * the scene has sent it all: it is baked after the present instead. */
-    if( sent )
+    if( sent_here )
     {
         int const batch_id = ToriDraw_SceneStageBatchId(scene);
         bool const whole = bake->caps.stage_prebake && trspk_zone_pending_uploaded(table);
@@ -1530,7 +1530,7 @@ trspk_bake_zone_frame(
             }
         }
     }
-    else
+    else if( !sent )
         bake->stage_prepared_said = false;
     /* The replace path ends on the frame the window is whole and up. */
     if( !table->window_whole && trspk_zone_window_whole(table) )

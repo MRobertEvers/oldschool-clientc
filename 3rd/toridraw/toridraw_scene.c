@@ -559,7 +559,10 @@ td_zone_plan_send(
             event->zone.origin_z = dz * TORIDRAW_ZONE_UNITS;
         }
         if( staged )
+        {
             element->stage_emitted = true;
+            element->zone_record_sent = true;
+        }
         else
             element->pending_batch_add = false;
         adds++;
@@ -2430,7 +2433,10 @@ ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene)
     {
         struct ToriDraw_SceneElement* element = td_scene_element_ptr(scene, id);
         if( element && element->pool == (uint8_t)scene->staged_pool )
+        {
             element->stage_emitted = false;
+            element->zone_record_sent = false;
+        }
     }
     scene->staged_batch_plus1 = 0;
     scene->staged_pool = -1;
@@ -2499,6 +2505,7 @@ ToriDraw_SceneAdoptPool(
         if( !element || element->pool != (uint8_t)from_pool )
             continue;
         element->pool = (uint8_t)to_pool;
+        element->zone_record_sent = false;
         if( !element->load_deferred )
             continue;
         element->load_deferred = false;
@@ -2830,7 +2837,7 @@ td_scene_element_assign_model(
          * now, before the renderer could bake it from the model just freed
          * (zones are baked as they arrive, not at the swap). The adoption
          * sends the new model the per-element way. */
-        if( scene->zone_commands && element->stage_emitted )
+        if( scene->zone_commands && element->zone_record_sent )
             td_scene_emit(scene, TORIDRAW_EVENT_MODEL_UNLOAD, 0, element_id, 0, 0, NULL, NULL, NULL);
         element->load_deferred = true;
         element->stage_emitted = false;

@@ -742,6 +742,34 @@ test_newest_wins(void)
 }
 
 static void
+test_stage_survives_in_place(void)
+{
+    struct Fake f;
+    printf("TEST: a build in place's present leaves a stage's zones pending; prepared waits a frame after sent\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    stage_open(&f, false);
+    send_zone(&f, 30, 30, 1u, 2, 10u); /* the stage's, outside the window below */
+    send_zone(&f, 5, 5, 2u, 2, 10u);
+    trspk_zone_present(&f.bake, 5, 5, 1);
+    CHECK(f.bake.zones->zones[0].pending, "the stage's zone is still pending after another window's present");
+    CHECK(!f.bake.zones->zones[1].pending, "the presented one is not");
+    (void)frame(&f, 0u);
+    while( !ToriDraw_SceneStageBatchStep(f.scene, 1000) )
+    {
+    }
+    (void)frame(&f, 0u);
+    CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "not on the frame step the scene says sent");
+    (void)frame(&f, 0u);
+    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "on the next");
+    CHECK(trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 1u) == false ||
+              trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 0u) == false,
+        "an element of one zone only is nowhere else");
+    stage_close(&f);
+    fake_free(&f);
+}
+
+static void
 test_low_memory(void)
 {
     struct Fake f;
@@ -750,6 +778,7 @@ test_low_memory(void)
     trspk_bake_host_frame_begin(true);
     stage_open(&f, true);
     send_window(&f, 0, 0, 2, 1u, 3, 30u);
+    (void)frame(&f, 0u);
     (void)frame(&f, 0u);
     CHECK(f.uploads == 0, "nothing baked before the present");
     CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "prepared: the swap does not wait");
@@ -1082,6 +1111,7 @@ test_scene_staged(void)
     CHECK(steps > 1, "sent over several steps (%d)", steps);
     feed(&f, &fed);
     (void)frame(&f, 0u);
+    (void)frame(&f, 0u);
     CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "sent and every zone up: prepared");
     CHECK(trspk_zone_find(f.bake.zones, staged[3], 0, 0) < 0, "the next scene is not drawn before the present");
     CHECK(drawn_at(&f, live[3]), "the drawn scene still is");
@@ -1094,8 +1124,18 @@ test_scene_staged(void)
         model.u.model.model = ToriDraw_ModelNew(3, 4, 0);
         ToriDraw_SceneElementSetModel(f.scene, changed, model);
     }
+    /* Moved, then given a new model: hidden too (a move alone does not
+     * forget that its zone has its record). */
+    ToriDraw_SceneElementSetPosition(f.scene, staged[6], 64 + 300 * 6, -100, 64 + 250 * 6, 0);
+    {
+        struct ToriDraw_ModelHandle model;
+        memset(&model, 0, sizeof(model));
+        model.kind = TORIDRAWMK_MODEL;
+        model.u.model.model = ToriDraw_ModelNew(3, 4, 0);
+        ToriDraw_SceneElementSetModel(f.scene, staged[6], model);
+    }
     feed(&f, &fed);
-    CHECK(fed.model_unloads == 1, "a stage element changed after its zone is hidden (%d)", fed.model_unloads);
+    CHECK(fed.model_unloads == 2, "a stage element changed after its zone is hidden (%d)", fed.model_unloads);
     /* The swap, as WorldBuilder_HotSwap does it. */
     ToriDraw_SceneClearPoolDeferFree(f.scene, TORIDRAW_SCENE_POOL_STATIC);
     ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3208, 3200, 104);
@@ -1104,11 +1144,11 @@ test_scene_staged(void)
     feed(&f, &fed);
     CHECK(fed.zone_drops == 169, "the drawn window's zones dropped (%d)", fed.zone_drops);
     CHECK(fed.zone_begins == 0, "nothing left to send");
-    CHECK(fed.model_loads == 1, "the changed element goes the per-element way (%d)", fed.model_loads);
+    CHECK(fed.model_loads == 2, "the changed elements go the per-element way (%d)", fed.model_loads);
     CHECK(fed.presents == 1 && fed.present_x == 401 && fed.present_z == 400, "the new window presented");
     CHECK(!trspk_bake_world_pending(&f.bake), "prepared: swapped in whole");
     for( int i = 0; i < 40; i++ )
-        if( staged[i] != changed )
+        if( staged[i] != changed && i != 6 )
             CHECK(drawn_at(&f, staged[i]), "adopted element %d drawn where the scene has it", staged[i]);
     CHECK(trspk_zone_find(f.bake.zones, changed, 0, 0) < 0, "the changed element is not drawn from its zone");
     CHECK(frame(&f, 0u) == 0, "nothing held");
@@ -1144,6 +1184,7 @@ main(void)
     test_held_record();
     test_kept_zone_and_hides();
     test_newest_wins();
+    test_stage_survives_in_place();
     test_low_memory();
     test_gpu_reset();
     test_determinism();

@@ -1467,9 +1467,10 @@ es3_zbuffer_world_record_bake(
  *
  * A zone's records are classified as they are baked, into the build table
  * (batch_materials: a zone's binding is a world binding, es3_zbuffer_material),
- * keyed by element as a build's are: two live zones never hold one element,
+ * keyed by element as a build's are: two live elements never share an index,
  * the scene allocating the next scene's elements beside the drawn one's. A
- * zone that goes takes its records' classes with it. */
+ * zone that goes takes its records' classes with it, but for an index another
+ * zone holds too (a removed element's hidden record, its index reused). */
 
 void
 es3_zbuffer_zone_pose_baked(
@@ -1524,8 +1525,13 @@ es3_zbuffer_zone_dropped(
     struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
     assert(world);
     for( uint32_t i = 0u; i < z->record_count; i++ )
-        es3_material_table_remove_element(
-            &world->batch_materials, trspk_zone_record(renderer->bake.zones, z->records[i])->element_id);
+    {
+        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
+        /* A record left hidden by a removed element: its index may be a
+         * later scene's element now, whose class is its own zone's. */
+        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
+            es3_material_table_remove_element(&world->batch_materials, element);
+    }
     world->trim_pending = true;
 }
 

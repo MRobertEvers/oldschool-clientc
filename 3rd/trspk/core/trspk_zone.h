@@ -398,6 +398,15 @@ trspk_zone_get(
     return &table->zones[zone];
 }
 
+/* Another zone than `zone` holds a record of the element's index (a lane
+ * forgetting what it keyed by element when `zone` goes keeps it then: the
+ * index was freed and given to an element of a later scene). */
+bool
+trspk_zone_element_elsewhere(
+    struct TRSPK_ZoneTable const* table,
+    int element_id,
+    uint32_t zone);
+
 /* Where zone `zone`'s vertices are placed in the presented scene: its origin
  * less the window's base, in scene units. */
 void

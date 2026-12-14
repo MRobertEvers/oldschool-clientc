@@ -1073,6 +1073,11 @@ struct ToriDraw_SceneElement
      *  model and position it still has (ToriDraw_SceneStageBatchStep);
      *  cleared by a change to either, so the adoption sends it again. */
     bool stage_emitted : 1;
+    /** Zoned (ToriDraw_SceneSetZoneCommands): a record of it went out in a
+     *  staged zone. Unlike stage_emitted a change does not clear it: a model
+     *  replaced after its zone went must hide that record, whatever changed
+     *  before. Cleared by the adoption. */
+    bool zone_record_sent : 1;
     bool is_skeletal : 1; /* true: use skeletal_animation; false: use animation */
     /** Entity-owned animation stepping: the app's world sim drives
      * anim_frame/anim2_frame; the generic per-element modulo tick skips

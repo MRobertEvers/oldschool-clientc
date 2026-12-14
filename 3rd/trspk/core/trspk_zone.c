@@ -470,7 +470,10 @@ trspk_zone_present(
                     if( table->records[zone->records[i]].vertex_base != UINT32_MAX )
                         table->records[zone->records[i]].hidden = false;
         }
-        zone->pending = false;
+        /* Sent for this window: part of it now. A zone sent for another
+         * (a stage the build in place presenting now did not cancel) is
+         * still that window's. */
+        zone->pending = zone->pending && !zone->presented;
     }
     stats.uploads = table->since_uploads;
     stats.bytes = table->since_bytes;
@@ -531,6 +534,23 @@ trspk_zone_find(
         return r;
     }
     return -1;
+}
+
+bool
+trspk_zone_element_elsewhere(
+    struct TRSPK_ZoneTable const* table,
+    int element_id,
+    uint32_t zone)
+{
+    int index;
+    assert(table);
+    index = ToriDraw_ElementIndexOfRaw(element_id);
+    if( index < 0 || (uint32_t)index >= table->element_cap )
+        return false;
+    for( int r = table->element_head[index]; r >= 0; r = table->records[r].next )
+        if( table->records[r].zone != zone )
+            return true;
+    return false;
 }
 
 void
