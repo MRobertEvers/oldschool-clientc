@@ -242,6 +242,36 @@ gl3_os241_world_record_bake(
     gl3_world_record_count(renderer, record->model);
 }
 
+/*
+ * A ZONE's record (core/trspk_zone.h): baked in the common vertex at its
+ * zone-local position into the zone's scratch, its projector run (if any)
+ * appended after it there (trspk_os241_place_projector_run). The run is the
+ * zone's: read through the zone's projector binding, at its slot / 2 from the
+ * buffer's start (a projector vertex is two common slots). A zone is baked
+ * whole and once, so the record's old run is never taken again: it is
+ * forgotten first (a GPU loss bakes the zone afresh, into a fresh scratch).
+ */
+static void
+gl3_os241_zone_record_bake(
+    struct ToriPlatformSDL2_Renderer_GL3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking;
+    struct GL3WorldProjector* projector;
+    assert(renderer);
+    (void)zone;
+    baking = trspk_zone_record(renderer->bake.zones, record);
+    projector = gl3_zone_projector_slot(renderer, record);
+    ToriMem_Free(ToriMem_Renderer(), projector->rank);
+    memset(projector, 0, sizeof(*projector));
+    gl3_os241_bake_record(renderer, vbo, triangles, vertex_base, baking->model, &baking->position, projector);
+    gl3_world_record_count(renderer, baking->model);
+}
+
 static uint32_t
 gl3_os241_bake_into_arena(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,
@@ -326,6 +356,19 @@ gl3_os241_model_vertices(
      * drawn this frame (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, mcmd->element_id, anim_index, pose_id) )
         return false;
+    /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, its
+     * projector faces from the same buffer's projector view. */
+    {
+        int record;
+        if( gl3_zone_place(renderer, mcmd->element_id, anim_index, pose_id, trspk_toridraw_face_count(mcmd->model),
+                out_group, out_vertex_base, &record) )
+        {
+            *out_projector = gl3_zone_projector_of(renderer, record);
+            if( renderer->dbg_timing.on )
+                renderer->dbg_timing.world_hits++;
+            return true;
+        }
+    }
     world_pose = gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
     if( world_pose )
     {
@@ -429,7 +472,17 @@ ToriPlatformSDL2_Renderer_GL3_NewOs241Tfa(
     int width,
     int height)
 {
-    return gl3_renderer_new(width, height, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
+    struct ToriPlatformSDL2_Renderer_GL3* gl3 =
+        gl3_renderer_new(width, height, TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
+    /* Its zones' records and its retained models in this renderer's vertex
+     * (core/trspk_zone.h; gl3_dispatch's MODEL_LOAD, which a held frame's
+     * commands reach through ToriPlatformSDL2_Renderer_GL3_Execute). */
+    if( gl3 )
+    {
+        gl3->zone_record_bake = gl3_os241_zone_record_bake;
+        gl3->model_load = gl3_os241_model_load;
+    }
+    return gl3;
 }
 
 bool

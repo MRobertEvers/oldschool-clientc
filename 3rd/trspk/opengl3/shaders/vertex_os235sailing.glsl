@@ -20,6 +20,11 @@ in vec2 a_texcoord;
 in float a_tex_id;
 in float a_uv_mode;
 
+// Where a ZONE's vertices are placed (core/trspk_zone.h): its origin less the
+// presented window's base, set as a zone's buffer is bound and zero for every
+// other one (gl3_bind_draw_binding). An exact integer: a multiple of 1,024.
+uniform vec3 u_zone_origin;
+
 out vec4 v_color;
 out vec2 v_texcoord;
 out float v_tex_id;
@@ -30,7 +35,7 @@ out float v_uv_pack;
 const float OSRS_KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;
 
 void main() {
-    vec4 wp = vec4(a_position.xyz, 1.0);
+    vec4 wp = vec4(a_position.xyz + u_zone_origin, 1.0);
     gl_Position = ubo.u_projectionMatrix * ubo.u_modelViewMatrix * wp;
     // uDepthBias 2: the OSRS pass ("OpenGL (Sailing OSRS)"). The client keys
     // each corner at 150.75377 / ((z - 2*bias - 75) * 1.0100503) + 1.0100503

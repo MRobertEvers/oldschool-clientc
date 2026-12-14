@@ -174,6 +174,29 @@ gl3_present_frame(
     App_DrawComplete(p->app, capture_from_gl3, gl3);
 }
 
+/*
+ * A held frame (a replay seek's): what the draw would have handed the
+ * renderer, without the draw. Without this the held frame's
+ * ToriDraw_SceneFrameEnd spent the scene's load events unread: the seek's
+ * keyframe world never reached this lane (no world until the next rebuild, at
+ * the commit before zones too), and with the static world sent as zones the
+ * scene's next ZONE_DROP named a zone the renderer was never sent
+ * (core/trspk_zone.h: an assert, a segfault without one). Only resource
+ * commands come out of the queue; every GL3 handle takes those through
+ * ToriPlatformSDL2_Renderer_GL3_Execute in its own vertex.
+ */
+static void
+gl3_learn_held_frame(struct MainHost* host)
+{
+    struct ToriRS_RenderCommand command;
+    int cursor = 0;
+
+    assert(host);
+    assert(host->renderer.gl3);
+    while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
+        ToriPlatformSDL2_Renderer_GL3_Execute(host->renderer.gl3, &command);
+}
+
 #if TORIRS_CLIENT_MONITOR
 static void
 gl3_monitor(
@@ -206,7 +229,7 @@ struct MainRendererBackend const MainRenderer_GL3 = {
     .set_viewport = gl3_set_viewport,
     .present_frame = gl3_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = NULL,
+    .learn_held_frame = gl3_learn_held_frame,
     .monitor = MAIN_RENDERER_MONITOR(gl3_monitor),
 };
 

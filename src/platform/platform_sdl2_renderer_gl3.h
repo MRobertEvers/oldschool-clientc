@@ -148,6 +148,9 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
     uint64_t build_us,
     uint64_t present_us);
 
+/** One command outside a frame (a replay seek's held frame, its resource
+ *  commands: loads, unloads, the zoned world's), as the handle's own frame
+ *  would take it. */
 void
 ToriPlatformSDL2_Renderer_GL3_Execute(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
