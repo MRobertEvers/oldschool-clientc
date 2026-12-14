@@ -152,6 +152,120 @@ gen_row(
 static volatile int g_cancel;
 static int g_cancel_seen;
 
+/* ---- what the current generation was built from, by content --------------------
+ *
+ * state/listed.tsv: `<fnv64 of the bytes> <path>` for every file a request
+ * listed, as the build that made (or confirmed) the current generation read
+ * it. A request whose every listed file holds those bytes again changes
+ * nothing: answered at once, no build. */
+
+static int
+gen_content_hash(
+    const char* path,
+    uint64_t* out)
+{
+    FILE* f = fopen(path, "rb");
+    uint8_t buffer[1 << 16];
+    uint64_t h = 1469598103934665603ull;
+    size_t n;
+
+    if( !f )
+        return 0;
+    while( (n = fread(buffer, 1, sizeof(buffer), f)) > 0 )
+        for( size_t i = 0; i < n; i++ )
+            h = (h ^ buffer[i]) * 1099511628211ull;
+    fclose(f);
+    *out = h;
+    return 1;
+}
+
+static int
+gen_listed_recorded(
+    const char* index,
+    const char* path,
+    uint64_t* out)
+{
+    FILE* f = fopen(index, "rb");
+    char line[GEN_PATH * 2 + 32];
+    int found = 0;
+
+    if( !f )
+        return 0;
+    while( !found && fgets(line, sizeof(line), f) )
+    {
+        unsigned long long h;
+        int consumed = 0;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if( sscanf(line, "%llx %n", &h, &consumed) == 1 && consumed > 0 && strcmp(line + consumed, path) == 0 )
+        {
+            *out = (uint64_t)h;
+            found = 1;
+        }
+    }
+    fclose(f);
+    return found;
+}
+
+/* 1 when every listed file holds the bytes the current generation read. */
+static int
+gen_listed_same(
+    const char* index,
+    char** paths,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t before;
+        uint64_t now;
+
+        if( !gen_listed_recorded(index, paths[i], &before) || !gen_content_hash(paths[i], &now) || now != before )
+            return 0;
+    }
+    return count > 0;
+}
+
+static void
+gen_listed_record(
+    const char* index,
+    char** paths,
+    int count)
+{
+    char fresh[GEN_PATH + 160];
+    char line[GEN_PATH * 2 + 32];
+    FILE* in;
+    FILE* out;
+
+    snprintf(fresh, sizeof(fresh), "%s.new", index);
+    out = fopen(fresh, "wb");
+    if( !out )
+        return;
+    in = fopen(index, "rb");
+    while( in && fgets(line, sizeof(line), in) )
+    {
+        char* space = strchr(line, ' ');
+        int listed = 0;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        for( int i = 0; space && i < count && !listed; i++ )
+            listed = strcmp(space + 1, paths[i]) == 0;
+        if( !listed )
+            fprintf(out, "%s\n", line);
+    }
+    if( in )
+        fclose(in);
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t h;
+
+        if( gen_content_hash(paths[i], &h) )
+            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
+    }
+    fclose(out);
+    remove(index);
+    rename(fresh, index);
+}
+
 static void
 gen_build(
     const struct gen_session* g,
@@ -168,6 +282,7 @@ gen_build(
     char cur[GEN_PATH + 64];
     char scripts[GEN_PATH + 64];
     char probe[GEN_PATH + 128];
+    char listed[GEN_PATH + 64];
     char** trusted = NULL;
     int trusted_count = 0;
     int from_base;
@@ -224,6 +339,18 @@ gen_build(
         trusted_count++;
     }
     trust = !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0;
+    snprintf(listed, sizeof(listed), "%s/listed.tsv", state);
+    if( trust && gen_listed_same(listed, trusted, trusted_count) )
+    {
+        a->outcome = DEVSTORE_NO_CHANGE;
+        snprintf(a->message, sizeof(a->message),
+                 "the listed files hold the bytes generation %u was built from: nothing to build", (unsigned)current);
+        for( int i = 0; i < trusted_count; i++ )
+            free(trusted[i]);
+        free(trusted);
+        a->total_ms = (uint32_t)(gen_now_ms() - t0);
+        return;
+    }
     if( trust && trusted_count == 0 )
     {
         a->outcome = DEVSTORE_NO_CHANGE;
@@ -284,6 +411,10 @@ gen_build(
     }
     fflush(stdout);
     cp_prevbuild_trust_changed(NULL, 0);
+    /* What the generation now current was built from (a build that changed
+     * nothing confirmed it). */
+    if( rc == 0 )
+        gen_listed_record(listed, trusted, trusted_count);
     for( int i = 0; i < trusted_count; i++ )
         free(trusted[i]);
     free(trusted);
