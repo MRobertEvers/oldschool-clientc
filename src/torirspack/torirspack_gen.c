@@ -358,10 +358,25 @@ static int g_cancel_seen;
 
 /* ---- what the current generation was built from, by content --------------------
  *
- * state/listed.tsv: `<fnv64 of the bytes> <path>` for every file a request
- * listed, as the build that made (or confirmed) the current generation read
- * it. A request whose every listed file holds those bytes again changes
- * nothing: answered at once, no build. */
+ * state/listed.tsv: `<fnv64 of the bytes> <path>` for files trusted builds
+ * listed. A request whose every listed file holds those bytes again changes
+ * nothing: answered at once, no build; a listed file that holds them is not
+ * built.
+ *
+ * Every line is a claim about the CURRENT generation only: "it was built
+ * from this file holding these bytes". So:
+ *   - a trusted build that publishes a generation rewrites the lines of the
+ *     files it listed, with their bytes as they were before the build read
+ *     them (a save during the build is then never claimed); the other lines
+ *     hold for the new generation too, as the trusted list says nothing
+ *     else moved;
+ *   - a trusted build that publishes nothing (failed, cancelled, or no
+ *     group differs) records nothing;
+ *   - any build that is not trusted (catch-up, from the base, after the
+ *     packer moved, after a kill) read files no line was written for, and
+ *     may have built from bytes other than a line names (a file reverted
+ *     outside the editor between sessions): the file is removed before it
+ *     starts, whatever its outcome. */
 
 static int
 gen_content_hash(
@@ -433,6 +448,8 @@ static void
 gen_listed_record(
     const char* index,
     char** paths,
+    const uint64_t* hashes,
+    const int* hashed,
     int count)
 {
     char fresh[GEN_PATH + 160];
@@ -458,12 +475,11 @@ gen_listed_record(
     }
     if( in )
         fclose(in);
+    /* A listed file that was not there (removed) claims nothing. */
     for( int i = 0; i < count; i++ )
     {
-        uint64_t h;
-
-        if( gen_content_hash(paths[i], &h) )
-            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
+        if( hashed[i] )
+            fprintf(out, "%016llx %s\n", (unsigned long long)hashes[i], paths[i]);
     }
     fclose(out);
     remove(index);
@@ -489,6 +505,8 @@ gen_build(
     char listed[GEN_PATH + 64];
     char** trusted = NULL;
     int trusted_count = 0;
+    uint64_t* hashes = NULL;
+    int* hashed = NULL;
     int from_base;
     int trust;
     int snapshot;
@@ -577,6 +595,9 @@ gen_build(
     }
     trust = !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0;
     snprintf(listed, sizeof(listed), "%s/listed.tsv", state);
+    /* An untrusted build leaves no claim behind (above). */
+    if( !trust )
+        remove(listed);
     if( trust && gen_listed_same(listed, trusted, trusted_count) )
     {
         a->outcome = DEVSTORE_NO_CHANGE;
@@ -598,7 +619,17 @@ gen_build(
         return;
     }
     if( trust )
+    {
         cp_prevbuild_trust_changed((const char* const*)trusted, trusted_count);
+        /* The listed files' bytes before the build reads them: what a
+         * published generation is claimed to be built from. */
+        hashes = calloc((size_t)trusted_count + 1, sizeof(*hashes));
+        hashed = calloc((size_t)trusted_count + 1, sizeof(*hashed));
+        assert(hashes);
+        assert(hashed);
+        for( int i = 0; i < trusted_count; i++ )
+            hashed[i] = gen_content_hash(trusted[i], &hashes[i]);
+    }
     g_cancel_seen = 0;
 
     if( from_base )
@@ -660,15 +691,21 @@ gen_build(
     }
     fflush(stdout);
     cp_prevbuild_trust_changed(NULL, 0);
-    /* What the generation now current was built from (a build that changed
-     * nothing confirmed it). */
-    if( rc == 0 )
-        gen_listed_record(listed, trusted, trusted_count);
+    a->step_ms[DEVSTORE_STEP_CLIENT] = (uint32_t)(gen_now_ms() - mark);
+    after = DevStore_Current(g->session);
+    /* What the generation now current was built from: only a trusted build
+     * that published one says (above). */
+    if( trust && rc == 0 && after != current )
+        gen_listed_record(listed, trusted, hashes, hashed, trusted_count);
+    /* Published but failed after: the listed files' old lines no longer hold
+     * for the generation now current, and their new bytes are not vouched. */
+    else if( trust && after != current )
+        remove(listed);
     for( int i = 0; i < trusted_count; i++ )
         free(trusted[i]);
     free(trusted);
-    a->step_ms[DEVSTORE_STEP_CLIENT] = (uint32_t)(gen_now_ms() - mark);
-    after = DevStore_Current(g->session);
+    free(hashes);
+    free(hashed);
     if( rc != 0 && after == current )
     {
         a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;

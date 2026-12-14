@@ -274,6 +274,63 @@ def pipe(a, scratch):
     check(read(log).count("world map regenerated") > ran, "pipe: its world map generator ran (python started)")
 
 
+CATCH_UP = 1  # DEVSTORE_REQUEST_CATCH_UP
+
+
+def delta_text(session, generation):
+    try:
+        return read(os.path.join(session, "devstore", "gen", str(generation), "delta"))
+    except OSError:
+        return ""
+
+
+def reverted(a, scratch):
+    """A claim of state/listed.tsv outliving its generation (Windows, d2's
+    function run, 2026-12-14): a trusted build lists a square's files (gen
+    A); they are reverted outside the editor (a git checkout between two
+    sessions); the next session's catch-up builds gen B without them; the
+    same files are written again with the SAME bytes as at gen A and listed.
+    The service once answered "holds the bytes the generation was built from:
+    not built" for them, published a generation without the map group, and
+    the verifier said mismatch."""
+    session = os.path.join(scratch, "reverted")
+    log = os.path.join(scratch, "reverted.log")
+    shutil.rmtree(session, ignore_errors=True)
+    if os.path.exists(log):
+        os.remove(log)
+    s = Service(a, session, log)
+    s.ask([])
+    made = copy_square(a.tree, "osrs243", a.world, "m50_50")
+    try:
+        first = s.ask(made)
+        gen_a = s.current()
+        check(first.get("outcome") == "built" and "square 50 50" in delta_text(session, gen_a),
+              "reverted: the square's first copy builds generation %d with the square" % gen_a)
+        s.close()
+        # Reverted outside, between two sessions.
+        put_back_square(a.tree, a.world, made)
+        time.sleep(2.1)
+        s = Service(a, session, log)
+        caught = s.ask([], flags=CATCH_UP)
+        gen_b = s.current()
+        check(caught.get("outcome") == "built" and "square 50 50" in delta_text(session, gen_b),
+              "reverted: the next session's catch-up builds generation %d without the copy" % gen_b)
+        # The same files again, byte for byte as at generation A.
+        again = copy_square(a.tree, "osrs243", a.world, "m50_50")
+        answer = s.ask(again)
+        gen_c = s.current()
+        delta = delta_text(session, gen_c)
+        check(answer.get("outcome") == "built" and gen_c == gen_b + 1,
+              "reverted: the copy made again with generation %d's bytes builds (%s)" % (gen_a, answer.get("outcome")))
+        check("client-group 5 " in delta and "square 50 50" in delta,
+              "reverted: generation %d holds the map group and the square" % gen_c)
+        s.close()
+        rc, verdict = verify(a, session, log)
+        check(verdict == "ok", "reverted: generation %d is a build from nothing (%s)" % (gen_c, verdict))
+    finally:
+        put_back_square(a.tree, a.world, made)
+
+
 def sync_tree(source, tree):
     """A private copy of the content tree where there is no rsync: what is
     new or differs by size or time is copied, what the source lacks removed."""
