@@ -141,8 +141,6 @@ test-spawn-suppress fast
 test-cp-incremental fast
 test-ssc-blobs fast
 test-pack-inputs fast
-  # its test program uses mkdir(path, mode) and utimes (POSIX)
-  windows log too many arguments to function 'mkdir'
 check-pt-switch fast
 check-tree-walks fast
 

@@ -16,9 +16,48 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <fcntl.h>
-#include <sys/time.h>
 #include <time.h>
+#ifdef _WIN32
+#include <direct.h>
+#include <io.h>
+#include <process.h>
+#include <windows.h>
+#define test_mkdir(path) _mkdir(path)
+#define test_getpid() _getpid()
+#else
+#include <sys/time.h>
 #include <unistd.h>
+#define test_mkdir(path) mkdir(path, 0755)
+#define test_getpid() getpid()
+#endif
+
+/* A file's mtime set to `ns` since 1970, at full resolution where the file
+ * system keeps one (a FILETIME's 100 ns on Windows). */
+static void
+set_mtime_ns(
+    const char* path,
+    long long ns)
+{
+#ifdef _WIN32
+    HANDLE h = CreateFileA(path, FILE_WRITE_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    unsigned long long ticks = (unsigned long long)(ns / 100) + 116444736000000000ull;
+    FILETIME ft;
+
+    assert(h != INVALID_HANDLE_VALUE);
+    ft.dwLowDateTime = (DWORD)ticks;
+    ft.dwHighDateTime = (DWORD)(ticks >> 32);
+    assert(SetFileTime(h, NULL, &ft, &ft));
+    CloseHandle(h);
+#else
+    struct timespec times[2];
+
+    times[0].tv_sec = (time_t)(ns / 1000000000ll);
+    times[0].tv_nsec = (long)(ns % 1000000000ll);
+    times[1] = times[0];
+    assert(utimensat(AT_FDCWD, path, times, 0) == 0);
+#endif
+}
 
 static int g_failed;
 static int g_checks;
@@ -49,11 +88,11 @@ mkdirs(const char* path)
         if( *c == '/' )
         {
             *c = '\0';
-            mkdir(buf, 0755);
+            test_mkdir(buf);
             *c = '/';
         }
     }
-    mkdir(buf, 0755);
+    test_mkdir(buf);
 }
 
 /* Write `text`, its mtime as the clock left it (within the racy margin of a
@@ -89,18 +128,14 @@ put(
 {
     static long ago = 3600;
     char path[1024];
-    struct timeval times[2];
 
     put_now(rel, text);
     snprintf(path, sizeof(path), "%s/%s", g_root, rel);
-    times[0].tv_sec = (long)time(NULL) - ago--;
-    times[0].tv_usec = 0;
-    times[1] = times[0];
-    assert(utimes(path, times) == 0);
+    set_mtime_ns(path, ((long long)time(NULL) - ago--) * 1000000000ll);
 }
 
 /* `rel`'s full-resolution mtime, and put back exactly. */
-static struct timespec
+static long long
 mtime_of(const char* rel)
 {
     char path[1024];
@@ -108,21 +143,18 @@ mtime_of(const char* rel)
 
     snprintf(path, sizeof(path), "%s/%s", g_root, rel);
     assert(stat(path, &info) == 0);
-    return info.st_mtim;
+    return TorirsPackInputs_FileMtime(path, &info);
 }
 
 static void
 mtime_set(
     const char* rel,
-    struct timespec when)
+    long long when)
 {
     char path[1024];
-    struct timespec times[2];
 
     snprintf(path, sizeof(path), "%s/%s", g_root, rel);
-    times[0] = when;
-    times[1] = when;
-    assert(utimensat(AT_FDCWD, path, times, 0) == 0);
+    set_mtime_ns(path, when);
 }
 
 static void
@@ -140,14 +172,10 @@ touch(const char* rel)
 {
     char path[1024];
     struct stat info;
-    struct timeval times[2];
 
     snprintf(path, sizeof(path), "%s/%s", g_root, rel);
     assert(stat(path, &info) == 0);
-    times[0].tv_sec = info.st_mtime + 1;
-    times[0].tv_usec = 0;
-    times[1] = times[0];
-    assert(utimes(path, times) == 0);
+    set_mtime_ns(path, ((long long)info.st_mtime + 1) * 1000000000ll);
 }
 
 struct Seen
@@ -256,7 +284,7 @@ main(void)
     char why[256];
 
     snprintf(g_root, sizeof(g_root), "%s/pack_inputs_test.%d",
-             getenv("TMPDIR") && getenv("TMPDIR")[0] ? getenv("TMPDIR") : "/tmp", (int)getpid());
+             getenv("TMPDIR") && getenv("TMPDIR")[0] ? getenv("TMPDIR") : "/tmp", (int)test_getpid());
     snprintf(g_content, sizeof(g_content), "%s/tree", g_root);
     snprintf(g_cache, sizeof(g_cache), "%s/cache.server", g_root);
     put("tree/configs/osrs243/all.npc.compack", "0=hans\n");
@@ -373,7 +401,7 @@ main(void)
 
     printf("racy: other bytes of the same length under the very same mtime:\n");
     {
-        struct timespec when;
+        long long when;
 
         put("out/scripts/scripts.info", "8 bytes!"); /* dropped above */
         /* Written as the build begins (a save and a Submit in one second):
@@ -392,7 +420,7 @@ main(void)
         put("tree/configs/npc/hans.npc", "[hans]\nname=Hans 1\n");
         build();
         put("tree/configs/npc/hans.npc", "[hans]\nname=Hans 2\n");
-        mtime_set("tree/configs/npc/hans.npc", (struct timespec){ 1000000000, 0 });
+        mtime_set("tree/configs/npc/hans.npc", 1000000000ll);
         CHECK(check(&seen) == 1 && seen_has(&seen, "edited configs/npc/hans.npc"),
               "an mtime moved backwards is a change, %d seen", seen.count);
         put("tree/configs/npc/hans.npc", "[hans]\nname=Hans\n");
@@ -466,7 +494,14 @@ main(void)
     {
         char command[700];
 
+#ifdef _WIN32
+        snprintf(command, sizeof(command), "cmd /c rd /s /q \"%s\"", g_root);
+        for( char* q = command; *q; q++ )
+            if( *q == '/' )
+                *q = '\\';
+#else
         snprintf(command, sizeof(command), "rm -rf %s", g_root);
+#endif
         CHECK(system(command) == 0, "cleanup");
     }
     printf("pack_inputs_test: %d checks, %d failed\n", g_checks, g_failed);
