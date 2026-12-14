@@ -73,6 +73,21 @@ ToriRSMapEd_OpenSession(
         return 0;
     }
     ToriRSMapEd_SessionAttach(maped, info);
+    /* The catalog's saved index lives in the session folder: a start serves
+     * from it at once and validates it in the background
+     * (torirs_maped_catalog.h, "The saved index"). */
+    {
+        char dir[TORIRSMAPED_SESSION_PATH + 16];
+        const char* verify = getenv("TORIRSMAPED_VERIFY_CATALOG");
+        const char* fresh = getenv("TORIRSMAPED_CATALOG_FRESH");
+        uint32_t flags = 0;
+        if( verify && verify[0] == '1' )
+            flags |= TORIRSMAPED_CATALOG_PERSIST_VERIFY;
+        if( fresh && fresh[0] == '1' )
+            flags |= TORIRSMAPED_CATALOG_PERSIST_FRESH;
+        snprintf(dir, sizeof(dir), "%s/catalog", info->dir);
+        (void)ToriRSMapEdCatalog_PersistIn(maped->catalog, dir, flags);
+    }
     return 1;
 }
 
