@@ -87,6 +87,11 @@ app_world_retired_free(void);
 /* What the floor spends freeing a swapped-out scene's models per frame. */
 #define APP_GRAVEYARD_SLICE_US 500u
 
+/* The frame's packet pump committed a world job: the floor leaves the
+ * graveyard (and the retired scene) to the next frames, whose own work is
+ * the ordinary frame's. */
+static int g_app_commit_this_frame;
+
 /*
  * NO DEADLINE (the owner, 2026-12-14: "There should be no 'deadline'; it
  * should just finish when it finishes"). In real time a background rebuild
@@ -3074,12 +3079,18 @@ app_world_job_commit(struct App* app)
         app_world_job_stage_retire(app);
     else
         app_world_job_stage_free(app);
-    if( swapped )
-        WorldRebuildJob_StageCostNote(&s_stage_cost, job->heap_at_start, job->heap_both,
-            ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
-    /* Its size, for the next visit's plan (app_world_stage_estimate). */
-    if( !job->have_zones && job->zone_x >= 0 )
-        app_world_size_note(job->zone_x, job->zone_z, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
+    /* The new scene's size: one walk of the scene's elements, asked once
+     * (each asking was 0.3-0.6 ms of the commit frame on a desktop). */
+    if( swapped || (!job->have_zones && job->zone_x >= 0) )
+    {
+        int const elements = ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC);
+
+        if( swapped )
+            WorldRebuildJob_StageCostNote(&s_stage_cost, job->heap_at_start, job->heap_both, elements);
+        /* Its size, for the next visit's plan (app_world_stage_estimate). */
+        if( !job->have_zones && job->zone_x >= 0 )
+            app_world_size_note(job->zone_x, job->zone_z, elements);
+    }
     t_done = TaskRunner_Now(&app->background_runner);
     if( WorldBuilder_TimingOn() )
         TORI_TELEM_LINE(REBUILD_TIMING, "rebuild_timing: commit finish load_finish=%.2fms varps=%.2fms stage_free=%.2fms\n",
@@ -3188,6 +3199,7 @@ app_world_job_commit(struct App* app)
             sum.scenery_interactive, sum.minimap_ground, sum.minimap_underlay, sum.minimap_walls, sum.sum_minimap,
             sum.sum_scenery);
     }
+    g_app_commit_this_frame = 1;
     /* The rebuild of the root view has finished, its finish included. */
     app_world_job_end(app, 1);
     app_rebuild_rig_ended(app, 1);
@@ -3782,9 +3794,14 @@ app_world_job_boosted(struct App* app)
 void
 app_run_background_floor(struct App* app)
 {
+    int const commit_frame = g_app_commit_this_frame && !App_FrameLocked(app);
+
     assert(app);
-    /* The last commit's old scene, a piece a frame. */
-    app_world_retired_step();
+    g_app_commit_this_frame = 0;
+    /* The last commit's old scene, a piece a frame (not in the commit's
+     * frame: real time only, a frame-locked run's frees are counted). */
+    if( !commit_frame )
+        app_world_retired_step();
     /* A retired world's arena ends once nothing of it can still be freed: the
      * graveyard below holds its models until they are. */
     if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
@@ -3794,7 +3811,7 @@ app_run_background_floor(struct App* app)
      * was measured) was 1.3 ms of the frame after a rebuild's commit on
      * WebGL2 (2026-12-14, models with lent faces), past the slice it is
      * checked against. */
-    if( app->scene && app->scene->graveyard_count > 0 )
+    if( app->scene && app->scene->graveyard_count > 0 && !commit_frame )
     {
         /* Deterministic mode frees the whole graveyard in the frame after
          * the swap: which models are freed, and so which pool slots a later

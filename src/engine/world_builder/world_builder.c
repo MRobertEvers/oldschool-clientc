@@ -604,7 +604,10 @@ world_builder_claim_element(
         *element_id_field = -1;
         return;
     }
-    if( claimed_by[index] >= 0 )
+    /* Claimed already: during the claims, keep[] is set only by a claim
+     * (the foreign marks come after them), so it says so, and claimed_by[]
+     * is read only where a claim wrote it -- the table is not cleared. */
+    if( keep[index] )
     {
         TORIRS_LOG("world_builder: element %d claimed by entities %#x and %#x - the second is "
             "cleared (they would fight over its model, animation and position)\n",
@@ -634,11 +637,12 @@ world_builder_reconcile_dynamic_elements(struct WorldBuilder* builder)
 
     keep = (uint8_t*)ToriMem_Calloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS, 1);
     assert(keep && "world_builder_reconcile_dynamic_elements: keep bitmap");
+    /* Written by each claim and read only where one wrote it
+     * (world_builder_claim_element): no fill of its 131,072 entries in the
+     * commit's frame. */
     claimed_by =
         (int*)ToriMem_Alloc(ToriMem_Scene(), (size_t)TORIDRAW_SCENE_MAX_ELEMENTS * sizeof(int));
     assert(claimed_by && "world_builder_reconcile_dynamic_elements: claim map");
-    for( int ci = 0; ci < TORIDRAW_SCENE_MAX_ELEMENTS; ci++ )
-        claimed_by[ci] = -1;
 
     pool = &world->entities.player;
     for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
