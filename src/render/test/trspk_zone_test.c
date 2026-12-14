@@ -713,6 +713,35 @@ test_kept_zone_and_hides(void)
 }
 
 static void
+test_newest_wins(void)
+{
+    struct Fake f;
+    printf("TEST: two live zones of one coordinate: the latest begun is drawn, the other stays live\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    /* A stage's zone, then a build in place's of the same coordinate (a
+     * stage the build did not cancel), presented. */
+    send_zone(&f, 7, 7, 1u, 2, 10u);
+    trspk_zone_begin(&f.bake, 7, 7, 2u);
+    {
+        struct ToriDraw_ModelHandle model;
+        struct ToriDraw_Position position;
+        memset(&model, 0, sizeof(model));
+        memset(&position, 0, sizeof(position));
+        trspk_zone_add(&f.bake, 7, 7, 900, 0, 0, 30u, model, &position);
+    }
+    trspk_zone_end(&f.bake, 7, 7);
+    trspk_zone_present(&f.bake, 7, 7, 1);
+    (void)frame(&f, 0u);
+    CHECK(trspk_zone_find(f.bake.zones, 900, 0, 0) >= 0, "the latest zone is drawn");
+    CHECK(trspk_zone_find(f.bake.zones, element_of(7, 7, 0), 0, 0) < 0, "the earlier one is not");
+    CHECK(f.last_present.zones == 1u, "one zone in the window (%u)", f.last_present.zones);
+    trspk_zone_drop(&f.bake, 7, 7, 1u);
+    CHECK(trspk_zone_find(f.bake.zones, 900, 0, 0) >= 0, "dropping the other leaves the drawn one");
+    fake_free(&f);
+}
+
+static void
 test_low_memory(void)
 {
     struct Fake f;
@@ -1114,6 +1143,7 @@ main(void)
     test_drop_frames_in_flight();
     test_held_record();
     test_kept_zone_and_hides();
+    test_newest_wins();
     test_low_memory();
     test_gpu_reset();
     test_determinism();

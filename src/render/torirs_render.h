@@ -128,10 +128,11 @@ enum ToriRS_RenderCommandKind
      *                                     coordinate can be live (the drawn
      *                                     scene's and the next one's).
      *   WORLD_PRESENT(base_zone_x,        from this frame, draw the zones in
-     *     base_zone_z, size_zones)        that window (the live zone of each
-     *                                     coordinate). The only swap. Runtime
-     *                                     hides inside zones kept from the
-     *                                     previous window are cleared by it.
+     *     base_zone_z, size_zones)        that window (of each coordinate the
+     *                                     live zone begun last). The only
+     *                                     swap. Runtime hides inside zones
+     *                                     kept from the previous window are
+     *                                     cleared by it.
      *
      * Zones begun since the last WORLD_PRESENT are the PENDING window: while
      * they are sent from a background rebuild (ToriDraw_SceneStageBatchBegin

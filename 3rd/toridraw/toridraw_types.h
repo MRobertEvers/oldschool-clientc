@@ -945,13 +945,16 @@ struct ToriDraw_ZoneWindow
     int size_tiles;
 };
 
-/* A zone the renderer holds, as the scene sent it. */
+/* A zone the renderer holds, as the scene sent it: presented (the drawn
+ * window's), or sent for a window to come -- the staged pool's (`staged`), or
+ * a build in place's before its END presents it. */
 struct ToriDraw_ZoneSent
 {
     int x;
     int z;
     uint64_t key;
     bool presented;
+    bool staged;
 };
 
 struct ToriDraw_Event

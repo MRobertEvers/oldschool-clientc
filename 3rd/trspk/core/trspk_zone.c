@@ -445,15 +445,19 @@ trspk_zone_present(
         if( zone->state == TRSPK_ZONE_FREE )
             continue;
         zone->presented = trspk_zone_in_window(table, zone);
+        /* One zone a coordinate is drawn: the latest begun. The scene drops
+         * the one a window replaces before it presents; a zone still live at
+         * the coordinate (sent for another window: a stage the build in
+         * place presenting now did not cancel) stays live, undrawn. */
+        for( uint32_t o = 0u; o < TRSPK_ZONE_CAP && zone->presented; o++ )
+        {
+            struct TRSPK_Zone const* other = &table->zones[o];
+            if( o != z && other->state != TRSPK_ZONE_FREE && other->zone_x == zone->zone_x &&
+                other->zone_z == zone->zone_z && (int32_t)(other->serial - zone->serial) > 0 )
+                zone->presented = false;
+        }
         if( zone->presented )
         {
-#ifndef NDEBUG
-            /* One live zone a coordinate: the scene dropped the one this
-             * window replaces. */
-            for( uint32_t o = z + 1u; o < TRSPK_ZONE_CAP; o++ )
-                assert(table->zones[o].state == TRSPK_ZONE_FREE || table->zones[o].zone_x != zone->zone_x ||
-                       table->zones[o].zone_z != zone->zone_z);
-#endif
             stats.zones++;
             stats.uploaded += zone->state == TRSPK_ZONE_UPLOADED ? 1u : 0u;
             stats.fresh += zone->pending ? 1u : 0u;

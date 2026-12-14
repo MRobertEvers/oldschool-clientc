@@ -476,7 +476,8 @@ td_zones_sent_add(
     struct ToriDraw_Scene* scene,
     int x,
     int z,
-    uint64_t key)
+    uint64_t key,
+    bool staged)
 {
     if( scene->zones_sent_count == scene->zones_sent_cap )
     {
@@ -491,20 +492,22 @@ td_zones_sent_add(
     scene->zones_sent[scene->zones_sent_count].z = z;
     scene->zones_sent[scene->zones_sent_count].key = key;
     scene->zones_sent[scene->zones_sent_count].presented = false;
+    scene->zones_sent[scene->zones_sent_count].staged = staged;
     scene->zones_sent_count++;
 }
 
-/* ZONE_DROP for every zone sent that is presented (`presented`) or pending. */
+/* ZONE_DROP for every zone sent for the staged pool (`staged`), or every
+ * other one: the drawn window's, and a build in place's not presented yet. */
 static void
 td_zones_drop(
     struct ToriDraw_Scene* scene,
-    bool presented)
+    bool staged)
 {
     int kept = 0;
     for( int i = 0; i < scene->zones_sent_count; i++ )
     {
         struct ToriDraw_ZoneSent const sent = scene->zones_sent[i];
-        if( sent.presented != presented )
+        if( sent.staged != staged )
         {
             scene->zones_sent[kept++] = sent;
             continue;
@@ -532,7 +535,7 @@ td_zone_plan_send(
     uint64_t const key = td_zone_key(plan->serial, x, z);
     int adds = 0;
     td_scene_emit_zone(scene, TORIDRAW_EVENT_ZONE_BEGIN, x, z, key, 0);
-    td_zones_sent_add(scene, x, z, key);
+    td_zones_sent_add(scene, x, z, key, staged);
     for( int e = plan->first[k]; e < plan->first[k + 1]; e++ )
     {
         int const id = plan->elements[e];
@@ -565,11 +568,13 @@ td_zone_plan_send(
     return adds;
 }
 
-/* WORLD_PRESENT of `window`: every zone sent since the last is presented. */
+/* WORLD_PRESENT of `window`: the zones sent for it -- the staged pool's
+ * (`staged`), or a build in place's -- are the drawn window's from here. */
 static void
 td_zones_present(
     struct ToriDraw_Scene* scene,
-    const struct ToriDraw_ZoneWindow* window)
+    const struct ToriDraw_ZoneWindow* window,
+    bool staged)
 {
     int const size = (window->size_tiles + TORIDRAW_ZONE_TILES - 1) / TORIDRAW_ZONE_TILES;
     td_scene_emit_zone(scene,
@@ -579,7 +584,11 @@ td_zones_present(
         0u,
         size);
     for( int i = 0; i < scene->zones_sent_count; i++ )
-        scene->zones_sent[i].presented = true;
+        if( scene->zones_sent[i].staged == staged )
+        {
+            scene->zones_sent[i].presented = true;
+            scene->zones_sent[i].staged = false;
+        }
 }
 
 static void
@@ -1953,7 +1962,7 @@ td_scene_clear_pool(
     {
         if( scene->zone_commands )
         {
-            td_zones_drop(scene, false);
+            td_zones_drop(scene, true);
             td_zone_plan_free(scene->stage_zone_plan);
             scene->stage_zone_plan = NULL;
         }
@@ -1970,7 +1979,7 @@ td_scene_clear_pool(
         /* A zoned renderer's drawn zones go zone by zone (a pending window
          * stays); the BATCH_CLEAR below still clears its retained models. */
         if( scene->zone_commands )
-            td_zones_drop(scene, true);
+            td_zones_drop(scene, false);
         scene->batch_building = false;
         scene->current_batch_id = 0;
         scene->current_batch_element_count = 0;
@@ -2548,7 +2557,7 @@ ToriDraw_SceneAdoptPool(
          * scene's window the live pool's (WorldBuilder_HotSwap). */
         if( scene->zone_commands )
         {
-            td_zones_present(scene, &scene->zone_window_live);
+            td_zones_present(scene, &scene->zone_window_live, true);
             td_zone_plan_free(scene->stage_zone_plan);
             scene->stage_zone_plan = NULL;
         }
@@ -3547,7 +3556,7 @@ ToriDraw_SceneBatchBegin(struct ToriDraw_Scene* scene)
      * them. What is still drawn of the window before goes now. */
     if( scene->zone_commands )
     {
-        td_zones_drop(scene, true);
+        td_zones_drop(scene, false);
         return;
     }
     td_scene_emit(
@@ -3581,7 +3590,7 @@ td_scene_batch_end_zones(struct ToriDraw_Scene* scene)
         if( td_zone_element_sendable(element) )
             td_scene_emit(scene, TORIDRAW_EVENT_MODEL_LOAD, 0, i, 0, 0, &element->model, NULL, NULL);
     }
-    td_zones_present(scene, &scene->zone_window_live);
+    td_zones_present(scene, &scene->zone_window_live, false);
     td_zone_plan_free(plan);
 }
 
