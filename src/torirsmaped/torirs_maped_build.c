@@ -280,6 +280,9 @@ struct ToriRSMapEdJobs
     int verify_group;
     uint32_t verify_running;
     uint32_t verify_wanted;
+    /** Since when (jobs_now_ms) no Submit, build or restart has run; 0 while
+     *  one does. The verifier starts only once this is old enough. */
+    int64_t verify_quiet_ms;
     char verify_row[192];
     int64_t verify_read_ms;
     /** The generation a launch booted, until its HELLO makes it running. */

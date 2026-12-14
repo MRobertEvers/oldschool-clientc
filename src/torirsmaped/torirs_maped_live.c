@@ -383,6 +383,10 @@ jobs_live_status_payload(
  * newest. Its verdict is the file it writes, read below.
  */
 #if TORIRSMAPED_JOBS_NATIVE
+/* How long the session is quiet (no Submit, build or restart) before the
+ * verifier starts. */
+#define TORIRSMAPED_VERIFY_QUIET_MS 20000
+
 static void
 jobs_verify_stop(struct ToriRSMapEd* maped)
 {
@@ -433,6 +437,17 @@ jobs_verify_service(struct ToriRSMapEd* maped)
     }
     if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
         || jobs->submit_waiting.id || jobs->restart_phase )
+    {
+        jobs->verify_quiet_ms = 0;
+        return;
+    }
+    /* A build from nothing takes every core for a minute or more: it waits
+     * until the session has been quiet a while, so a run of Submits does not
+     * start and stop one after each, and the open's launch and catch-up are
+     * not slowed by it. */
+    if( jobs->verify_quiet_ms == 0 )
+        jobs->verify_quiet_ms = jobs_now_ms();
+    if( jobs_now_ms() - jobs->verify_quiet_ms < TORIRSMAPED_VERIFY_QUIET_MS )
         return;
     jobs_pair_load(jobs);
     if( jobs->pair_built == 0 || jobs->verify_wanted == jobs->pair_built )
