@@ -7,9 +7,9 @@
 # dir inside the content tree is refused. Then a WORLD (--world): the tree's
 # walk never enters its `.revision` folder, so a broken script of the world's
 # own is not compiled; with --world the tool compiles exactly the world's
-# scripts.sources, with the world's packs, and its error is a job line; an
+# script.packsources, with the world's packs, and its error is a job line; an
 # unsaved put over a world script is staged where the list reads it; a world
-# with no scripts.sources is refused.
+# with no script.packsources is refused.
 #
 #   maped_script_check_test.sh <maped_script_check> <scratch-dir> [<sh_script_exe>]
 #
@@ -116,7 +116,7 @@ echo tw > "$t/content/server/scripts/tw/.revision"
 echo tw > "$t/content/configs/tw/.revision"
 printf '[proc,tw_x]\nmes2("world");\n' > "$t/content/server/scripts/tw/x/scripts/x.rs2"
 printf '// tw compiles the official scripts, then its own folder.\nserver/scripts/osrs243/\nserver/scripts/tw/\n' \
-    > "$t/content/pack/tw/scripts.sources"
+    > "$t/content/pack/tw/script.packsources"
 
 out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
@@ -130,10 +130,10 @@ code=$?
 check $? "with --world tw the world's own broken script is compiled and fails (exit $code)"
 echo "$out" | grep -qx 'tw/x/scripts/x.rs2:2: unknown command mes2'
 check $? "its error is a line relative to server/scripts"
-echo "$out" | grep -q "^check: world tw: compiling exactly $t/content/pack/tw/scripts.sources"
+echo "$out" | grep -q "^check: world tw: compiling exactly $t/content/pack/tw/script.packsources"
 check $? "the job says which list it compiles"
-grep -q -- "--sources $t/content/pack/tw/scripts.sources " "$t/work/world_tw/args"
-check $? "sscompile is given the world's scripts.sources"
+grep -q -- "--sources $t/content/pack/tw/script.packsources " "$t/work/world_tw/args"
+check $? "sscompile is given the world's script.packsources"
 grep -q -- "--content-root $t/work/world_tw " "$t/work/world_tw/args"
 check $? "read under the world's stage, never the content tree"
 grep -q -- "--pack $t/content/pack/t --pack $t/content/configs/tw" "$t/work/world_tw/args"
@@ -157,8 +157,8 @@ check $? "and is said"
 out=$("$tool" "$ssc" "$t/content" "$t/work" --world nope --pack "$t/content/pack/t")
 code=$?
 [ "$code" = 2 ]
-check $? "a world with no scripts.sources is refused (exit $code)"
-echo "$out" | grep -q 'has no .*pack/nope/scripts.sources'
+check $? "a world with no script.packsources is refused (exit $code)"
+echo "$out" | grep -q 'has no .*pack/nope/script.packsources'
 check $? "and says which list is missing"
 
 echo "maped_script_check_test: $checks checks, $fails failed"

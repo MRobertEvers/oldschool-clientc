@@ -151,13 +151,13 @@ Builder_SscInit(
  * Check what the world `world` compiles instead of the tree's walk of
  * server/scripts, which never enters a `.revision` folder and so compiled
  * none of a world's own scripts: exactly <content_root>/pack/<world>/
- * scripts.sources (sscompile --sources), against `packs` (the --pack set
+ * script.packsources (sscompile --sources), against `packs` (the --pack set
  * torirsserver-scripts-<world> compiles with). The list's lines name
  * server/scripts/... under a content root, so the stage moves to
  * <work_dir>/world_<world>/server/scripts and <work_dir>/world_<world> is the
  * compiler's content root; the interfaces are still read from the real tree.
  * Call after Builder_SscInit, before anything is staged. Returns 0, changing
- * nothing, when the world has no scripts.sources or a path does not fit.
+ * nothing, when the world has no script.packsources or a path does not fit.
  */
 int
 Builder_SscSetWorld(

@@ -477,14 +477,14 @@ function registerSync(context) {
     }),
   );
 
-  // A world's compile set is read from its lists (scripts.sources, the pack
-  // revconfig, the group files and tables); an edit to one changes which
-  // files the index covers. A created or deleted script may enter or leave a
-  // folder line's walk. The server re-indexes on either.
+  // A world's compile set is read from its lists (script.packsources,
+  // spawn.packsources, the pack revconfig, the group files and tables); an edit
+  // to one changes which files the index covers. A created script is in no
+  // revconfig until a list names it. The server re-indexes on either.
   const forward = (type) => (uri) =>
     client.notify('workspace/didChangeWatchedFiles', { changes: [{ uri: uri.toString(), type }] });
   for (const pattern of [
-    '**/pack/*/{scripts.sources,*.ini,*.pack}',
+    '**/pack/*/{script.packsources,spawn.packsources,*.ini,*.pack}',
     '**/pack/*/tables/*',
     '**/*.{rs2,constant}',
   ]) {
@@ -513,11 +513,11 @@ function currentSettings() {
 /* ------------------------------------------------------------------ */
 
 /*
- * The server indexes one world: the files pack/<world>/scripts.sources and its
+ * The server indexes one world: the files pack/<world>/script.packsources and its
  * pack revconfig name (tools/runescript-lsp/README.md, "Worlds"). The status
  * bar says which, and a click picks another. VS Code cannot hold a setting's
  * enum that depends on the workspace, so the choices are found here: every
- * pack/<x>/ with a scripts.sources, plus "auto" (the tree's own revision's
+ * pack/<x>/ with a script.packsources, plus "auto" (the tree's own revision's
  * world) and "all" (the whole tree, as before worlds).
  */
 let worldStatus = null;
@@ -541,7 +541,7 @@ function showWorld(info) {
 
 async function discoverWorlds() {
   const found = new Set((worldInfo && worldInfo.worlds) || []);
-  const lists = await vscode.workspace.findFiles('**/pack/*/scripts.sources', '**/node_modules/**', 64);
+  const lists = await vscode.workspace.findFiles('**/pack/*/script.packsources', '**/node_modules/**', 64);
   for (const uri of lists) found.add(path.basename(path.dirname(uri.fsPath)));
   return [...found].sort();
 }

@@ -117,6 +117,15 @@ struct LinksList
 };
 
 static void
+links_list_free(struct LinksList* list)
+{
+    for( int i = 0; i < list->count; i++ )
+        free(list->items[i]);
+    free(list->items);
+    memset(list, 0, sizeof(*list));
+}
+
+static void
 links_list_add(
     struct LinksList* list,
     const char* text)
@@ -159,21 +168,6 @@ links_list_sort(struct LinksList* list)
         list->items[kept++] = list->items[i];
     }
     list->count = kept;
-}
-
-static void
-links_list_remove(
-    struct LinksList* list,
-    const char* text)
-{
-    for( int i = 0; i < list->count; i++ )
-        if( strcmp(list->items[i], text) == 0 )
-        {
-            free(list->items[i]);
-            memmove(&list->items[i], &list->items[i + 1], (size_t)(list->count - i - 1) * sizeof(*list->items));
-            list->count--;
-            return;
-        }
 }
 
 static int
@@ -357,8 +351,8 @@ ToriRSMapEd_CompileSetLoadText(
 {
     char rel[300];
     char value[2048];
+    char replaces[200];
     char* text;
-    char* at;
     char pending_hash[24] = "";
     struct LinksList files = { 0 };
     struct LinksList spawns = { 0 };
@@ -383,85 +377,107 @@ ToriRSMapEd_CompileSetLoadText(
                         && links_word(value, i, out->config_roots[i], sizeof(out->config_roots[i]));
              i++ )
             out->config_root_count++;
-    if( links_revconfig_value(content_dir, world, "spawns", value, sizeof(value)) )
-        for( int i = 0; i < TORIRSMAPED_LINKS_ROOTS_MAX
-                        && links_word(value, i, out->spawn_roots[i], sizeof(out->spawn_roots[i]));
-             i++ )
-            out->spawn_root_count++;
 
-    snprintf(rel, sizeof(rel), "pack/%s/scripts.sources", world);
-    text = sources_text ? links_strdup(sources_text) : links_read(content_dir, rel, NULL);
-    if( !text )
+    /* The lists name every file (the owner's ruling "Revconfigs spell out
+     * EVERY FILE ALWAYS"): a world's copy of an official script is a listed
+     * server/scripts/<any world>/replaces/<p> -- torirs_extras builds torirs's
+     * copies too -- in place of the revision's server/scripts/<rev>/<p>. */
+    for( int list = 0; list < 2; list++ )
     {
-        snprintf(why, why_size, "world %s has no %s", world, rel);
-        return 0;
-    }
-    for( at = text; at && *at; )
-    {
-        char* next = strchr(at, '\n');
-        char* line;
-        char* arrow;
-        size_t n;
+        int line_number = 0;
 
-        if( next )
-            *next++ = '\0';
-        line = links_trim(at);
-        at = next;
-        n = strlen(line);
-        if( n == 0 )
-            continue;
-        if( line[0] == ';' || line[0] == '#' || (line[0] == '/' && line[1] == '/') )
+        snprintf(rel, sizeof(rel), "pack/%s/%s", world, list == 0 ? "script.packsources" : "spawn.packsources");
+        text = list == 0 && sources_text ? links_strdup(sources_text) : links_read(content_dir, rel, NULL);
+        if( !text )
         {
-            /* Make this world's copy writes the official file's hash on the
-             * line above its arrow; a later picker compares it. */
-            const char* mark = strstr(line, "official-hash ");
-            if( mark )
-                snprintf(pending_hash, sizeof(pending_hash), "%.16s", mark + 14);
-            continue;
+            snprintf(why, why_size, "world %s has no %s", world, rel);
+            links_list_free(&files);
+            links_list_free(&spawns);
+            free(out->arrows);
+            out->arrows = NULL;
+            out->arrow_count = 0;
+            return 0;
         }
-        arrow = strstr(line, " -> ");
-        if( arrow )
+        for( char* at = text; at && *at; )
         {
-            struct ToriRSMapEdArrow* a;
-            if( out->arrow_count == arrow_capacity )
+            char* next = strchr(at, '\n');
+            char* line;
+            size_t n;
+
+            if( next )
+                *next++ = '\0';
+            line = links_trim(at);
+            at = next;
+            line_number++;
+            n = strlen(line);
+            if( n == 0 )
+                continue;
+            if( line[0] == ';' || line[0] == '#' || (line[0] == '/' && line[1] == '/') )
             {
-                arrow_capacity = arrow_capacity ? arrow_capacity * 2 : 16;
-                out->arrows = realloc(out->arrows, (size_t)arrow_capacity * sizeof(*out->arrows));
-                assert(out->arrows);
+                /* Make this world's copy's note above the copy's line: the
+                 * official file's hash when the copy was made. */
+                const char* mark = strstr(line, "official-hash ");
+                pending_hash[0] = '\0';
+                if( mark )
+                    snprintf(pending_hash, sizeof(pending_hash), "%.16s", mark + 14);
+                continue;
             }
-            a = &out->arrows[out->arrow_count++];
-            memset(a, 0, sizeof(*a));
-            *arrow = '\0';
-            snprintf(a->official, sizeof(a->official), "%s", links_trim(line));
-            snprintf(a->copy, sizeof(a->copy), "%s", links_trim(arrow + 4));
-            snprintf(a->hash, sizeof(a->hash), "%s", pending_hash);
-            pending_hash[0] = '\0';
-            continue;
-        }
-        pending_hash[0] = '\0';
-        if( line[n - 1] == '/' )
-        {
-            line[n - 1] = '\0';
-            links_walk(content_dir, line, ".rs2", 1, &files);
-        }
-        else if( links_ends_with(line, ".rs2") )
+            if( strstr(line, " -> ") || line[n - 1] == '/' )
+            {
+                snprintf(why, why_size,
+                    "%s:%d: \"%s\" %s; a world's lists name every file it builds (run "
+                    "tools/revconfig_lists.py convert)",
+                    rel, line_number, line, line[n - 1] == '/' ? "names a folder" : "swaps one file for another");
+                free(text);
+                links_list_free(&files);
+                links_list_free(&spawns);
+                free(out->arrows);
+                out->arrows = NULL;
+                out->arrow_count = 0;
+                return 0;
+            }
+            if( list == 1 )
+            {
+                if( links_ends_with(line, ".spawn") )
+                    links_list_add(&spawns, line);
+                pending_hash[0] = '\0';
+                continue;
+            }
+            if( !links_ends_with(line, ".rs2") )
+            {
+                pending_hash[0] = '\0';
+                continue;
+            }
             links_list_add(&files, line);
-    }
-    free(text);
-    /* Each arrow: the official file out, the copy in (sscompile requires the
-     * copy under a directory line, which walked it already). */
-    for( int i = 0; i < out->arrow_count; i++ )
-    {
-        links_list_remove(&files, out->arrows[i].official);
-        if( links_ends_with(out->arrows[i].copy, ".rs2") )
-            links_list_add(&files, out->arrows[i].copy);
+            {
+                const char* copy_at = strstr(line, "/replaces/");
+                size_t const head = strlen("server/scripts/");
+
+                if( copy_at && strncmp(line, "server/scripts/", head) == 0 && strchr(line + head, '/') == copy_at )
+                {
+                    struct ToriRSMapEdArrow* a;
+
+                    if( out->arrow_count == arrow_capacity )
+                    {
+                        arrow_capacity = arrow_capacity ? arrow_capacity * 2 : 16;
+                        out->arrows = realloc(out->arrows, (size_t)arrow_capacity * sizeof(*out->arrows));
+                        assert(out->arrows);
+                    }
+                    a = &out->arrows[out->arrow_count++];
+                    memset(a, 0, sizeof(*a));
+                    snprintf(replaces, sizeof(replaces), "%s", copy_at + strlen("/replaces/"));
+                    snprintf(a->official, sizeof(a->official), "server/scripts/%s/%s", out->rev, replaces);
+                    snprintf(a->copy, sizeof(a->copy), "%s", line);
+                    snprintf(a->hash, sizeof(a->hash), "%s", pending_hash);
+                }
+            }
+            pending_hash[0] = '\0';
+        }
+        free(text);
     }
     links_list_sort(&files);
     out->files = files.items;
     out->file_count = files.count;
-
-    for( int r = 0; r < out->spawn_root_count; r++ )
-        links_walk(content_dir, out->spawn_roots[r], ".spawn", 1, &spawns);
     links_list_sort(&spawns);
     out->spawns = spawns.items;
     out->spawn_count = spawns.count;
@@ -1658,8 +1674,7 @@ ToriRSMapEd_LinksPlanCopy(
     if( links_ends_with(official_rel, ".spawn") )
     {
         snprintf(out->why, sizeof(out->why),
-            "a .spawn is read from the spawn roots by folder, and the packer reads no arrow lines: a copy would "
-            "spawn twice. Add the rows to %s's own spawn file instead",
+            "a .spawn is not copied: add the rows to %s's own edited spawn file for the square instead",
             set->world);
         return out->status;
     }
@@ -1694,42 +1709,6 @@ ToriRSMapEd_LinksPlanCopy(
     }
     snprintf(out->copy, sizeof(out->copy), "server/scripts/%s/replaces/%s", set->world,
         official_rel + strlen(rev_root) + 1);
-    snprintf(out->sources_text, sizeof(out->sources_text), "// official-hash %s of %s when the copy was made\n%s -> %s\n",
-        out->hash, official_rel, official_rel, out->copy);
-    {
-        /* Another world whose list names this world's folder compiles the
-         * copy too, and must restate the arrow or it compiles both. */
-        char path[1400];
-        DIR* handle;
-        struct dirent* entry;
-        char line[200];
-        snprintf(path, sizeof(path), "%s/pack", content_dir);
-        snprintf(line, sizeof(line), "server/scripts/%s/", set->world);
-        handle = opendir(path);
-        while( handle && (entry = readdir(handle)) != NULL )
-        {
-            char rel[400];
-            char* text;
-            if( entry->d_name[0] == '.' || strcmp(entry->d_name, set->world) == 0 )
-                continue;
-            snprintf(rel, sizeof(rel), "pack/%s/scripts.sources", entry->d_name);
-            text = links_read(content_dir, rel, NULL);
-            if( !text )
-                continue;
-            for( char* at = strstr(text, line); at; at = strstr(at + 1, line) )
-                if( (at == text || at[-1] == '\n') && (at[strlen(line)] == '\n' || at[strlen(line)] == '\r'
-                                                         || at[strlen(line)] == '\0') )
-                {
-                    snprintf(out->restate_in, sizeof(out->restate_in), "%s", entry->d_name);
-                    break;
-                }
-            free(text);
-            if( out->restate_in[0] )
-                break;
-        }
-        if( handle )
-            closedir(handle);
-    }
     out->status = TORIRSMAPED_COPY_OK;
     return out->status;
 }
@@ -1740,7 +1719,7 @@ ToriRSMapEd_LinksPlanCopy(
 #define LINKS_STATE_FORMAT 1u
 /** Bump when the compile set or the header parse reads the same bytes
  *  differently: a saved state from before is then rebuilt, not trusted. */
-#define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-13b"
+#define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-14-lists"
 /** The packers' racy margin (docs/PACK_REVCONFIG.md, "What unchanged means"). */
 #define LINKS_RACY_NS 2000000000LL
 /** An mtime no file has: a racy file's, saved so the next build reads it. */
@@ -1786,9 +1765,6 @@ links_state_digest(const struct ToriRSMapEdLinksState* state)
     h = links_fnv(h, &set->labelled, sizeof(set->labelled));
     for( int i = 0; i < set->config_root_count; i++ )
         h = links_fnv_str(h, set->config_roots[i]);
-    h = links_fnv(h, "|", 1);
-    for( int i = 0; i < set->spawn_root_count; i++ )
-        h = links_fnv_str(h, set->spawn_roots[i]);
     h = links_fnv(h, "|", 1);
     for( int i = 0; i < set->arrow_count; i++ )
     {
@@ -2223,9 +2199,6 @@ ToriRSMapEd_LinksStateSave(
     links_out_u32(&body, (uint32_t)set->config_root_count);
     for( int i = 0; i < set->config_root_count; i++ )
         links_out_str(&body, set->config_roots[i]);
-    links_out_u32(&body, (uint32_t)set->spawn_root_count);
-    for( int i = 0; i < set->spawn_root_count; i++ )
-        links_out_str(&body, set->spawn_roots[i]);
     links_out_u32(&body, (uint32_t)set->arrow_count);
     for( int i = 0; i < set->arrow_count; i++ )
     {
@@ -2396,12 +2369,6 @@ ToriRSMapEd_LinksStateLoad(
         links_in_str(&in, set->config_roots[i], sizeof(set->config_roots[i]));
     set->config_root_count = (int)n;
     n = links_in_u32(&in);
-    if( n > TORIRSMAPED_LINKS_ROOTS_MAX )
-        LINKS_REJECT("damaged (spawn roots)");
-    for( uint32_t i = 0; i < n; i++ )
-        links_in_str(&in, set->spawn_roots[i], sizeof(set->spawn_roots[i]));
-    set->spawn_root_count = (int)n;
-    n = links_in_u32(&in);
     if( in.bad || n > in.size / 12 )
         LINKS_REJECT("damaged (arrows)");
     set->arrows = calloc((size_t)n + 1, sizeof(*set->arrows));
@@ -2508,8 +2475,6 @@ ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state)
     LINKS_LINE("world %s rev %s labelled %d\n", set->world, set->rev, set->labelled);
     for( int i = 0; i < set->config_root_count; i++ )
         LINKS_LINE("configs %s\n", set->config_roots[i]);
-    for( int i = 0; i < set->spawn_root_count; i++ )
-        LINKS_LINE("spawnroot %s\n", set->spawn_roots[i]);
     for( int i = 0; i < set->arrow_count; i++ )
         LINKS_LINE("arrow %s -> %s %s\n", set->arrows[i].official, set->arrows[i].copy, set->arrows[i].hash);
     for( int i = 0; i < set->spawn_count; i++ )
@@ -2715,7 +2680,8 @@ ToriRSMapEd_LinksStateUpdateFiles(
         int64_t mtime;
         int is_dir = 0;
         char* const* found;
-        if( links_ends_with(rel, "/scripts.sources") || strstr(rel, "pack_revconfig_") )
+        if( links_ends_with(rel, "/script.packsources") || links_ends_with(rel, "/spawn.packsources")
+            || strstr(rel, "pack_revconfig_") )
             goto walk;
         if( !links_ends_with(rel, ".rs2") && !links_ends_with(rel, ".spawn") )
             continue;
@@ -2728,7 +2694,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
                                                     sizeof(*state->set.files), links_cmp)
                                               : NULL;
             if( !found )
-                goto walk; /* a new script: is it compiled? the walk says */
+                continue; /* in no revconfig until its list names it: the list's change brings it */
             if( state->files[found - state->set.files].size != size
                 || state->files[found - state->set.files].mtime_ns != mtime )
             {
@@ -2742,7 +2708,7 @@ ToriRSMapEd_LinksStateUpdateFiles(
                                                      sizeof(*state->set.spawns), links_cmp)
                                                : NULL;
             if( !found )
-                goto walk;
+                continue; /* in no revconfig until its list names it */
             if( state->spawn_files[found - state->set.spawns].size != size
                 || state->spawn_files[found - state->set.spawns].mtime_ns != mtime )
             {

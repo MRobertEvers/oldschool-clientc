@@ -411,6 +411,21 @@ SSC_SymbolsLoadVarpDecls(
     struct SSC_Symbols* symbols,
     const char* dir);
 
+/** One `.dbtable` file's columns (SSC_SymbolsLoadDbTableDir's per-file step):
+ *  the files a world's `dbtable.packsources` names. Returns the columns added. */
+int
+SSC_SymbolsLoadDbTableFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
+/** One `.varp` file's `wholewrite=` / `wholeread=` declarations
+ *  (SSC_SymbolsLoadVarpDecls' per-file step): the files a world's
+ *  `varp.packsources` names. Returns the exemptions read. */
+int
+SSC_SymbolsLoadVarpDeclFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
 /**
  * How many bits a varbit holds, 1..32, or 0 when no `.varbit` record gave the
  * id a range. A write of a constant is checked against it at compile time

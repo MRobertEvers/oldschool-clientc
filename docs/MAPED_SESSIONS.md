@@ -232,7 +232,7 @@ debugger and Copy launch.json snippet are at the foot.
   revision. **Copy of** (New from): every revconfig, the open one picked; a
   labelled revision there is New on that revision (the tool's rule).
 - **What is made, and where**: `OSRS-Content/osrs-content/pack/<name>/` (its
-  pack and server revconfig, scripts.sources and pack lists),
+  pack and server revconfig, script.packsources and pack lists),
   `revconfig/<name>/client_revconfig_<name>.ini` (and `_ui.ini`) in this
   repository, empty `configs/<name>/` and `server/scripts/<name>/` (their
   `.revision` markers; `configs/<name>/` holds the name tables). New from

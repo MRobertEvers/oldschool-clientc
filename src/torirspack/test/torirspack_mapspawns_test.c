@@ -286,7 +286,8 @@ write_world(void)
     put("w/npc.server.compack", "bank_ghost\n");
     put("w/obj.compack", "526=bones\n995=coins\n");
 
-    /* The walk: `a/` (a directory) before `b.spawn`, `m50_50` before `sub/`. */
+    /* The list's order is the load order; the files it does not name
+     * (notes.txt, .hidden/h.spawn) are not read. */
     put("t/server/scripts/a/m50_50.spawn",
         "// the generated square\n"
         "==== NPC ====\n"
@@ -316,6 +317,13 @@ write_world(void)
     put("t/server/scripts/.hidden/h.spawn", "==== NPC ====\nnobody 1 1 0\n");
     put("t/world1/l.spawn", "==== NPC event=worldfest ====\nhans 3210 3210 0\n");
     put("t/world2/l.spawn", "==== NPC ====\nman 3211 3211 0\n");
+    put("t/pack/w/spawn.packsources",
+        "// the world's spawn files, in load order\n"
+        "server/scripts/a/m50_50.spawn\n"
+        "server/scripts/a/sub/x.spawn\n"
+        "server/scripts/b.spawn\n"
+        "world1/l.spawn\n"
+        "world2/l.spawn\n");
 }
 
 static int
@@ -353,6 +361,7 @@ test_collect_and_build(void)
     struct RSCache_PackStamp stamp;
     struct RSCache_PackRevError err;
     char content[700];
+    char list[760];
     char out_dir[700];
     uint32_t crc = 0;
     int squares = 0;
@@ -365,9 +374,9 @@ test_collect_and_build(void)
         return;
     output = RSCache_PackRevOutputNamed(&l.config, "server");
     snprintf(content, sizeof(content), "%s/t", g_dir);
+    snprintf(list, sizeof(list), "%s/pack/w/spawn.packsources", content);
     memset(&errors, 0, sizeof(errors));
-    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content, "server/scripts world1 world2",
-                                      &text, &stats, &errors));
+    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content, list, &text, &stats, &errors));
     for( int e = 0; e < errors.count; e++ )
         fprintf(stderr, "  %s:%d: %s\n", errors.list[e].file, errors.list[e].line,
                 errors.list[e].message);
@@ -398,15 +407,16 @@ test_collect_and_build(void)
     CHECK(text.obj_count == 3 && text.objs[0].obj_id == 526 && text.objs[0].count == 5 &&
           text.objs[1].obj_id == 526 && text.objs[1].count == 1 && text.objs[2].obj_id == 995 &&
           text.objs[2].count == 100);
-    /* Files in walk order, ranges after the suppression. */
+    /* Files in list order, each named by its line, ranges after the
+     * suppression. */
     CHECK(text.file_count == 5);
     if( text.file_count == 5 )
     {
-        CHECK(strcmp(text.files[0].path, "a/m50_50.spawn") == 0);
-        CHECK(strcmp(text.files[1].path, "a/sub/x.spawn") == 0);
-        CHECK(strcmp(text.files[2].path, "b.spawn") == 0);
-        CHECK(strcmp(text.files[3].path, "l.spawn") == 0);
-        CHECK(strcmp(text.files[4].path, "l.spawn") == 0);
+        CHECK(strcmp(text.files[0].path, "server/scripts/a/m50_50.spawn") == 0);
+        CHECK(strcmp(text.files[1].path, "server/scripts/a/sub/x.spawn") == 0);
+        CHECK(strcmp(text.files[2].path, "server/scripts/b.spawn") == 0);
+        CHECK(strcmp(text.files[3].path, "world1/l.spawn") == 0);
+        CHECK(strcmp(text.files[4].path, "world2/l.spawn") == 0);
         CHECK(text.files[1].npc_first == 2 && text.files[1].npc_count == 1);
         CHECK(text.files[1].obj_first == 1 && text.files[1].obj_count == 2);
         CHECK(text.files[2].npc_first == 3 && text.files[2].npc_count == 5);
@@ -416,7 +426,7 @@ test_collect_and_build(void)
     /* Through the server output and back. */
     memset(&sources, 0, sizeof(sources));
     snprintf(sources.content, sizeof(sources.content), "%s", content);
-    snprintf(sources.spawns, sizeof(sources.spawns), "server/scripts world1 world2");
+    snprintf(sources.spawns, sizeof(sources.spawns), "%s", list);
     snprintf(out_dir, sizeof(out_dir), "%s/server", g_dir);
     mkdir(out_dir, 0755);
     server = TorirsPack_ServerNew(&l.config, output);
@@ -461,59 +471,59 @@ test_collect_and_build(void)
     unload(&l);
 }
 
-/* A `<official> -> <copy>` line of the scripts.sources beside the layout, whose
- * official file is a `.spawn`: the official file is not read, the copy (under
- * a later spawn folder) is; an `.rs2` line and a comment change nothing. */
+/* The spawn list: its order is the load order (a reversed list, a reversed
+ * roster); the retired forms and a list that is wrong stop the collect with
+ * one error naming the list's line. */
 static void
-test_replaced(void)
+test_list(void)
 {
+    static const struct
+    {
+        const char* text;
+        const char* says;
+    } bad[] = {
+        { "server/scripts/b.spawn\nserver/scripts/a/\n",
+          "spawn.packsources:2: \"server/scripts/a/\" names a folder" },
+        { "server/scripts/b.spawn\nserver/scripts/a/m50_50.spawn -> world1/l.spawn\n",
+          "spawn.packsources:2: `server/scripts/a/m50_50.spawn -> world1/l.spawn` swaps one file" },
+        { "server/scripts/b.spawn\nserver/scripts/a/m.rs2\n", "is not a .spawn file" },
+        { "server/scripts/b.spawn\n// again\nserver/scripts/b.spawn\n",
+          "spawn.packsources:3: server/scripts/b.spawn is named twice (first on line 1)" },
+    };
     struct Loaded l;
     struct ToriRSMapSpawns text;
     struct TorirsPack_MapSpawnsStats stats;
     struct TorirsPack_Errors errors;
     char content[700];
+    char list[760];
     int output;
 
     write_world();
-    put("r/pack_revconfig_r.ini",
-        "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
-        "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n"
-        "34 = 34_mapspawns.pack\n");
-    put("r/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n"
-                           "10 = obj @ obj.compack\n");
-    put("r/34_mapspawns.pack", "0 = spawns\n1 = spawn_squares\n");
-    put("r/npc.compack", "0=hans\n1=man\n3=guard\n");
-    put("r/npc.server.compack", "bank_ghost\n");
-    put("r/obj.compack", "526=bones\n995=coins\n");
-    put("r/scripts.sources",
-        "// a later revision's copies\n"
-        "server/scripts/old/\n"
-        "server/scripts/new/\n"
-        "server/scripts/old/areas/a.rs2 -> server/scripts/new/areas/a.rs2\n"
-        "// server/scripts/old/areas/k.spawn -> server/scripts/new/areas/k.spawn\n"
-        "server/scripts/old/areas/m.spawn -> server/scripts/new/areas/m.spawn\n");
-    put("rt/server/scripts/old/areas/m.spawn", "==== NPC ====\nman 3200 3200 0\nhans 3201 3200 0\n");
-    put("rt/server/scripts/old/areas/k.spawn", "==== NPC ====\nguard 3202 3200 0\n");
-    put("rt/server/scripts/new/areas/m.spawn", "==== NPC ====\nman 3200 3200 0\n");
-    load(&l, "r/pack_revconfig_r.ini");
+    load(&l, "w/pack_revconfig_w.ini");
     CHECK(l.result == RSCACHE_PACKREV_OK);
     if( l.result != RSCACHE_PACKREV_OK )
         return;
     output = RSCache_PackRevOutputNamed(&l.config, "server");
-    snprintf(content, sizeof(content), "%s/rt", g_dir);
+    snprintf(content, sizeof(content), "%s/t", g_dir);
+    snprintf(list, sizeof(list), "%s/pack/w/spawn.packsources", content);
+    put("t/pack/w/spawn.packsources", "world2/l.spawn\nworld1/l.spawn\n");
     memset(&errors, 0, sizeof(errors));
-    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content,
-                                      "server/scripts/old server/scripts/new", &text, &stats,
-                                      &errors));
-    CHECK(errors.count == 0);
-    /* old/areas/k.spawn and new/areas/m.spawn; not old/areas/m.spawn. */
-    CHECK(stats.files == 2);
-    CHECK(stats.npc_rows == 2);
-    CHECK(text.npc_count == 2);
-    for( int i = 0; i < text.npc_count; i++ )
-        CHECK(text.npcs[i].npc_id != 0); /* hans: only in the replaced file */
+    CHECK(TorirsPack_MapSpawnsCollect(&l.config, output, content, list, &text, &stats, &errors));
+    CHECK(text.npc_count == 2 && npc_is(&text, 0, 1, 3211, 3211, 0, NULL) &&
+          npc_is(&text, 1, 0, 3210, 3210, 0, "worldfest"));
     TorirsPack_ErrorsFree(&errors);
     ToriRSMapSpawns_Free(&text);
+    for( int b = 0; b < (int)(sizeof(bad) / sizeof(bad[0])); b++ )
+    {
+        put("t/pack/w/spawn.packsources", bad[b].text);
+        memset(&errors, 0, sizeof(errors));
+        CHECK(!TorirsPack_MapSpawnsCollect(&l.config, output, content, list, &text, &stats, &errors));
+        CHECK(errors.count == 1 && strstr(errors.list[0].message, bad[b].says) != NULL);
+        if( errors.count >= 1 && !strstr(errors.list[0].message, bad[b].says) )
+            fprintf(stderr, "  expected `%s`, got %s\n", bad[b].says, errors.list[0].message);
+        TorirsPack_ErrorsFree(&errors);
+        ToriRSMapSpawns_Free(&text);
+    }
     unload(&l);
 }
 
@@ -530,15 +540,17 @@ refused(
     struct TorirsPack_MapSpawnsStats stats;
     struct TorirsPack_Errors errors;
     char content[700];
+    char list[760];
     char rel[64];
     int ok;
 
     snprintf(rel, sizeof(rel), "bad/server/scripts/bad.spawn");
     put(rel, text);
+    put("bad/spawn.packsources", "server/scripts/bad.spawn\n");
     snprintf(content, sizeof(content), "%s/bad", g_dir);
+    snprintf(list, sizeof(list), "%s/spawn.packsources", content);
     memset(&errors, 0, sizeof(errors));
-    ok = TorirsPack_MapSpawnsCollect(&l->config, 0, content, "server/scripts", &out, &stats,
-                                     &errors);
+    ok = TorirsPack_MapSpawnsCollect(&l->config, 0, content, list, &out, &stats, &errors);
     CHECK(!ok);
     CHECK(errors.count == 1);
     if( errors.count >= 1 )
@@ -608,7 +620,7 @@ main(void)
     mkdir(g_dir, 0755);
     test_format();
     test_collect_and_build();
-    test_replaced();
+    test_list();
     test_refusals();
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);
     if( system(command) != 0 )

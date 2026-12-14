@@ -128,7 +128,8 @@ def main() -> int:
     # 3. the curses prefix must not appear in the base content tree. The
     #    official scripts that CALL the curses (prayer, combat_stats, death,
     #    stat_restore, npc_combat_magic/_ranged) are the world's copies under
-    #    server/scripts/torirs_extras/replaces/ (scripts.sources arrows), so the
+    #    server/scripts/torirs_extras/replaces/ (script.packsources names them in
+    #    place of the official files), so the
     #    whole world folder is skipped and any other hit is a leak.
     allowed_callers: set[Path] = set()
     world = tree / SERVER_WORLD

@@ -4,7 +4,7 @@
     make -C tools/runescript-lsp test-worlds
     python3 tools/runescript-lsp/test/world_test.py [content-root [binary]]
 
-A world (pack/<w>/scripts.sources and its pack revconfig) names the files it
+A world (pack/<w>/script.packsources and its pack revconfig) names the files it
 compiles, and a world's own copy of an official script is compiled instead of
 the official file. Indexed whole, the tree answered `[opnpc1,tanner]` with both
 the official file and torirs_extras's copy. These checks pin the per-world
@@ -13,7 +13,7 @@ answers on content nobody wrote for the test:
   - which file a trigger resolves to, per world;
   - that a world's own content resolves in it and is "not compiled" in another;
   - that an official file a world replaces names the copy it compiles;
-  - that editing scripts.sources changes the answers without a restart
+  - that editing script.packsources changes the answers without a restart
     (on a scratch tree whose `pack/` and `server/scripts/torirs/` are copies
     and everything else links to the real tree: POSIX only);
   - and it prints the index's size, time and memory per world.
@@ -275,8 +275,9 @@ def main():
 
 
 def edit_case(binary, content_root):
-    """An arrow added to scripts.sources moves the answer, with no restart."""
-    print("\nediting scripts.sources (scratch tree)")
+    """The copy named in script.packsources in place of the official file moves
+    the answer, with no restart."""
+    print("\nediting script.packsources (scratch tree)")
     scratch = tempfile.mkdtemp(prefix="rslsp_world_")
     try:
         try:
@@ -311,11 +312,11 @@ def edit_case(binary, content_root):
 
         os.makedirs(os.path.dirname(copy), exist_ok=True)
         shutil.copyfile(official, copy)
-        sources = session.path("pack/torirs/scripts.sources")
+        sources = session.path("pack/torirs/script.packsources")
         with open(sources, encoding="utf-8") as handle:
             original = handle.read()
-        with open(sources, "a", encoding="utf-8") as handle:
-            handle.write(f"{TANNER} -> {TANNER_TORIRS}\n")
+        with open(sources, "w", encoding="utf-8") as handle:
+            handle.write(original.replace(f"{TANNER}\n", f"{TANNER_TORIRS}\n"))
         started = time.time()
         session.server.notify("workspace/didChangeWatchedFiles", {
             "changes": [{"uri": file_uri(sources), "type": 2}],
@@ -323,15 +324,14 @@ def edit_case(binary, content_root):
         files = rs2_files(session.definition(uri, "[opnpc1,tanner]", offset=9))
         seconds = time.time() - started
         check(files == [os.path.normcase(os.path.normpath(copy))],
-              f"after an arrow line and didChangeWatchedFiles: the copy (re-index {seconds:.2f} s)",
+              f"after the copy's line and didChangeWatchedFiles: the copy (re-index {seconds:.2f} s)",
               str(files))
         diagnostics = session.diagnostics(uri) or []
         check(len(diagnostics) == 1 and TANNER_TORIRS in diagnostics[0]["message"],
               "the open official file now names the copy", json.dumps(diagnostics)[:300])
 
         # A client that watches nothing: the stamp check notices on its own.
-        # The copy goes too: under server/scripts/torirs/ the folder line
-        # would compile it beside the official file, as sscompile would.
+        # The official file's line back, the copy gone.
         with open(sources, "w", encoding="utf-8") as handle:
             handle.write(original)
         os.remove(copy)

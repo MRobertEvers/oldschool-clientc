@@ -16,11 +16,11 @@ PATH names a file the old world compiles, from the content root
 revision folder (`quests/quest_cook/scripts/quest_cook.rs2`). For each one:
 
   - its newest version is the file the old world's list
-    (pack/<old>/scripts.sources) compiles for that path: the copy of a
+    (pack/<old>/script.packsources) compiles for that path: the copy of a
     `<official> -> <copy>` line, a line naming the file, or the one file under
     a directory line;
   - it is copied, byte for byte, to server/scripts/<new>/<path>;
-  - the new world's list, pack/<new>/scripts.sources (started from the old
+  - the new world's list, pack/<new>/script.packsources (started from the old
     world's when there is none), names the copy: a line naming the file is
     rewritten to the copy, and a file a directory line reaches gets
     `<every older version> -> <copy>` lines, with server/scripts/<new>/ as a
@@ -44,7 +44,7 @@ import os
 import shutil
 import sys
 
-LIST = "scripts.sources"
+LIST = "script.packsources"
 SCRIPTS = "server/scripts/"
 # The kinds a `<official> -> <copy>` line takes out of a world's builds.
 REPLACEABLE = (".rs2", ".spawn")
@@ -74,7 +74,7 @@ def below_folder(path):
 
 
 class SourcesList:
-    """pack/<world>/scripts.sources, its lines kept in order."""
+    """pack/<world>/script.packsources, its lines kept in order."""
 
     def __init__(self, lines):
         self.lines = list(lines)

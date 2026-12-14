@@ -1,0 +1,4 @@
+areas/area_clan_hall	Clan Hall: the 23 clan_hall_* bankers, gardeners and bartender variants share one stem.
+areas/area_deepfin_point	Deepfin Point: 15 deepfin_* dwarves, divers, Brikka and Durrik (its shop already exists as shop/deepfin_point).
+quests/quest_crab	The crab_* cast (main crab, cutscene crabs, flotsam, penguin; 13 records) is one self-contained new quest.
+quests/quest_dogq	The dogq_* cast (Chase, stray dogs and puppies, goblins, outlaws) plus the shelter and adoptable dog pets it unlocks; named by its content code.

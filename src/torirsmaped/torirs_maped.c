@@ -2814,7 +2814,7 @@ catalog_saved(struct ToriRSMapEd* maped)
     assert(catalog);
     if( maped->saved_path_count == 0 )
         return;
-    /* A saved script or scripts.sources changes what the links find. */
+    /* A saved script or script.packsources changes what the links find. */
     maped->links_stale = 1;
     maped->links_stale_serial++;
     if( ToriRSMapEdCatalog_Built(catalog) )

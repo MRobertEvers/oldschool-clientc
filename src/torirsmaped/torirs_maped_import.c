@@ -442,7 +442,48 @@ ToriRSMapEdImport_WorldLoad(
         return;
     }
     out->configs_root_count = imp_ini_list(text, "configs", out->configs_roots, 8);
-    out->spawns_root_count = imp_ini_list(text, "spawns", out->spawns_roots, 8);
+    free(text);
+
+    /* The spawn files it builds: its list names every one. */
+    snprintf(rel, sizeof(rel), "pack/%s/spawn.packsources", name);
+    text = imp_read(content_dir, rel, NULL);
+    if( !text )
+    {
+        snprintf(out->why, sizeof(out->why), "%s cannot be read: the world's lists were never written "
+                 "(tools/revconfig_lists.py convert)", rel);
+        return;
+    }
+    {
+        int capacity = 0;
+
+        for( char* at = text; *at; )
+        {
+            char* end = strchr(at, '\n');
+            char* line = at;
+            size_t n;
+
+            if( end )
+                *end = '\0';
+            at = end ? end + 1 : at + strlen(at);
+            while( *line == ' ' || *line == '\t' )
+                line++;
+            n = strlen(line);
+            while( n > 0 && (line[n - 1] == '\r' || line[n - 1] == ' ' || line[n - 1] == '\t') )
+                line[--n] = '\0';
+            if( n < 7 || strcmp(line + n - 6, ".spawn") != 0 || line[0] == ';' || line[0] == '#'
+                || (line[0] == '/' && line[1] == '/') )
+                continue;
+            if( out->spawn_file_count == capacity )
+            {
+                capacity = capacity ? capacity * 2 : 256;
+                out->spawn_files = realloc(out->spawn_files, (size_t)capacity * sizeof(*out->spawn_files));
+                assert(out->spawn_files);
+            }
+            out->spawn_files[out->spawn_file_count] = strdup(line);
+            assert(out->spawn_files[out->spawn_file_count]);
+            out->spawn_file_count++;
+        }
+    }
     free(text);
 
     /* The squares it builds, each with its file. */
@@ -570,6 +611,9 @@ ToriRSMapEdImport_WorldFree(struct ToriRSMapEdImportWorld* world)
     free(world->square_keys);
     for( int t = 0; t < TORIRSMAPED_IMPORT_TYPE_COUNT; t++ )
         imp_names_free(&world->names[t]);
+    for( int i = 0; i < world->spawn_file_count; i++ )
+        free(world->spawn_files[i]);
+    free(world->spawn_files);
     memset(world, 0, sizeof(*world));
 }
 
@@ -928,65 +972,49 @@ imp_in_rect(
            && row->level >= 0 && row->level < 4 && (walk->levels & (1u << row->level));
 }
 
+/* One listed .spawn file's rows in the walk's rectangle; `in_edited`: a
+ * file under an `edited` folder, whose suppression rows hide what they name. */
 static void
-imp_spawn_dir(
+imp_spawn_file(
     struct imp_spawn_walk* walk,
-    const char* dir_path,
-    int in_edited,
-    int depth)
+    const char* path,
+    int in_edited)
 {
-    DIR* dir = opendir(dir_path);
-    struct dirent* entry;
+    size_t size = 0;
+    char* text = imp_read("", path, &size);
+    struct Editor_SpawnFile file;
 
-    if( !dir )
+    if( !text )
         return;
-    if( walk->skip && walk->skip[0] && strcmp(dir_path, walk->skip) == 0 )
+    Editor_SpawnInit(&file);
+    if( Editor_SpawnParse(&file, text, size).ok )
     {
-        closedir(dir);
-        return;
-    }
-    while( (entry = readdir(dir)) != NULL )
-    {
-        char path[2048];
-        struct stat st;
-        size_t const name_length = strlen(entry->d_name);
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( name_length > 6 && strcmp(entry->d_name + name_length - 6, ".spawn") == 0 )
+        for( int i = 0; i < file.line_count; i++ )
         {
-            size_t size = 0;
-            char* text = imp_read("", path, &size);
-            struct Editor_SpawnFile file;
-
-            if( !text )
+            const struct Editor_SpawnRow* row = &file.lines[i].row;
+            if( file.lines[i].kind != EDITOR_SPAWN_LINE_ROW )
                 continue;
-            Editor_SpawnInit(&file);
-            if( Editor_SpawnParse(&file, text, size).ok )
+            if( row->suppress )
             {
-                for( int i = 0; i < file.line_count; i++ )
-                {
-                    const struct Editor_SpawnRow* row = &file.lines[i].row;
-                    if( file.lines[i].kind != EDITOR_SPAWN_LINE_ROW )
-                        continue;
-                    if( row->suppress )
-                    {
-                        if( in_edited )
-                            imp_spawns_push(&walk->suppress, row, 0);
-                    }
-                    else if( imp_in_rect(walk, row) )
-                        imp_spawns_push(walk->rows, row, 0);
-                }
+                if( in_edited )
+                    imp_spawns_push(&walk->suppress, row, 0);
             }
-            Editor_SpawnFree(&file);
-            free(text);
-            continue;
+            else if( imp_in_rect(walk, row) )
+                imp_spawns_push(walk->rows, row, 0);
         }
-        if( depth < 12 && !strchr(entry->d_name, '.') && stat(path, &st) == 0 && S_ISDIR(st.st_mode) )
-            imp_spawn_dir(walk, path, in_edited || strcmp(entry->d_name, "edited") == 0, depth + 1);
     }
-    closedir(dir);
+    Editor_SpawnFree(&file);
+    free(text);
+}
+
+/* 1 when a folder of content-relative `rel` is named `edited`. */
+static int
+imp_spawn_in_edited(const char* rel)
+{
+    for( const char* at = strstr(rel, "edited/"); at; at = strstr(at + 1, "edited/") )
+        if( at == rel || at[-1] == '/' )
+            return 1;
+    return 0;
 }
 
 void
@@ -1016,13 +1044,18 @@ ToriRSMapEdImport_SpawnsRead(
     walk.rows = out;
     skip[0] = '\0';
     if( skip_dir && skip_dir[0] )
-        snprintf(skip, sizeof(skip), "%s/%s", content_dir, skip_dir);
+        snprintf(skip, sizeof(skip), "%s/", skip_dir);
     walk.skip = skip;
-    for( int r = 0; r < world->spawns_root_count; r++ )
+    /* The files the world's spawn.packsources names, in its order. */
+    for( int f = 0; f < world->spawn_file_count; f++ )
     {
-        char dir[1400];
-        snprintf(dir, sizeof(dir), "%s/%s", content_dir, world->spawns_roots[r]);
-        imp_spawn_dir(&walk, dir, 0, 0);
+        char path[1400];
+        const char* rel = world->spawn_files[f];
+
+        if( skip[0] && strncmp(rel, skip, strlen(skip)) == 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
+        imp_spawn_file(&walk, path, imp_spawn_in_edited(rel));
     }
     /* A suppression row of an edited file hides the spawn it names. */
     for( int s = 0; s < walk.suppress.count; s++ )

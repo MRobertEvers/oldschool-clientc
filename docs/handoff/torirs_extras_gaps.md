@@ -63,7 +63,7 @@ b7695b11ce, 8d967be6dc. Items 4-6: content 90d683440f + b8e9a6e71a, main
    - tools/check_summoning_isolation.py REWRITTEN, not deleted: the worlds
      design's isolation is folder and list membership, and the check now
      asserts exactly that (no other pack/<world>/ names a summoning file or
-     a torirs_extras path; only torirs_extras' scripts.sources lists
+     a torirs_extras path; only torirs_extras' script.packsources lists
      server/scripts/torirs_extras/; every summoning_* file sits in a
      torirs_extras folder; no .rs2 outside it names a summoning_ symbol;
      bare `summoning` binds only stat 24 in the world's stat.pack). 5303

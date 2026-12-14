@@ -217,7 +217,7 @@ re-indexes in place, without a restart.
 ## Worlds
 
 A world (the owner also says revconfig) is what one game server builds:
-`pack/<world>/scripts.sources` and the world's pack revconfig name its files.
+`pack/<world>/script.packsources` and the world's pack revconfig name its files.
 Indexed whole, the tree holds every world's copy of a script at once —
 go-to-definition on `[opnpc1,tanner]` offered the official
 `server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2` and the copy
@@ -227,7 +227,7 @@ what that world compiles (`src/world.c`):
 
 | part | read from | rule |
 | --- | --- | --- |
-| scripts and constants | `pack/<w>/scripts.sources` | as `sscompile --sources` reads it: a line ending `/` walks that folder without entering a `.revision`-marked folder below it (another world's or revision's) or a folder another line names; a file line names one file; `<official> -> <copy>` leaves the official file out |
+| scripts and constants | `pack/<w>/script.packsources` | as `sscompile --sources` reads it: a line ending `/` walks that folder without entering a `.revision`-marked folder below it (another world's or revision's) or a folder another line names; a file line names one file; `<official> -> <copy>` leaves the official file out |
 | records and spawns | `[sources] configs` and `spawns` of `pack/<w>/pack_revconfig_<w>.ini` | every record file (`.npc`, `.obj`, `.varp`, ...) under those folders, same folder rule |
 | name tables | `pack/<w>/2_configs.{client,server}.pack` group lines, `pack/<w>/tables/`, `pack/<w>/*.pack` | plus the revision's own tables that `sscompile --pack pack/<rev>` reads (category, stat, `*.names`), less the archive indexes the world states itself |
 | interfaces, client scripts | `file("...")` on `pack/<w>/3_interfaces.pack` and `12_clientscripts.pack` | the `.if`/`.compack` and `.cs2` each line packs |
@@ -266,7 +266,7 @@ indexed N names from M files ...`), stated in `initialize`'s
 and the same object is sent as a `runescript/world` notification after
 `initialized` and after every re-index.
 
-**Re-indexing.** The world's lists — `scripts.sources`, the pack revconfig,
+**Re-indexing.** The world's lists — `script.packsources`, the pack revconfig,
 the group files, `3_interfaces.pack`, `12_clientscripts.pack` and the tables —
 are watched three ways: `workspace/didChangeWatchedFiles` (the VS Code
 extension forwards its watchers; a client that offers dynamic registration is
@@ -303,7 +303,7 @@ then `initialize` with no workspace folders:
 above it. `--stdio` is accepted and ignored; other unknown words are logged
 and ignored. A session that switches world sends
 `workspace/didChangeConfiguration` `{"settings": {"runescript": {"world":
-"<name>"}}}`. The editor server writes `scripts.sources` itself (Make this
+"<name>"}}}`. The editor server writes `script.packsources` itself (Make this
 revconfig's copy), and the stamp check picks that up with no watcher in the
 bridge; sending `workspace/didChangeWatchedFiles` for the file makes it
 immediate.
@@ -332,7 +332,7 @@ python3 tools/runescript-lsp/test/world_test.py          # per world, against OS
 
 `world_test.py` pins which file `[opnpc1,tanner]` resolves to in each world,
 the "not compiled by world" notice, a world switch by setting, and a
-`scripts.sources` edit picked up without a restart (on a scratch tree that
+`script.packsources` edit picked up without a restart (on a scratch tree that
 links to the real one: POSIX only), and prints each world's index size, time
 and memory.
 

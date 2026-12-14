@@ -161,6 +161,23 @@ remove_file(
     remove(path);
 }
 
+/* 1 when `text` (not NUL-terminated, `length` bytes) holds `needle`. */
+static int
+memmem_text(
+    const char* text,
+    size_t length,
+    const char* needle)
+{
+    size_t n = strlen(needle);
+
+    for( size_t i = 0; text && i + n <= length; i++ )
+    {
+        if( memcmp(text + i, needle, n) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
 static void
 config_for(
     struct SSC_ServiceConfig* config,
@@ -1029,11 +1046,12 @@ run_sequence(void)
 
 
 /*
- * A world's script list (`--sources`): its first folder is the source root, a
- * later one is the world's own, whose `.constant` files are part of the
- * configuration (sscompile hashes their stamps into its key, so an edit of one
- * is a new configuration to it: every unit compiles again and every revision
- * starts over). And the list itself, gaining a folder.
+ * A world's script list (`--sources`, pack/<w>/script.packsources): every
+ * script and constant file it compiles, one per line, with the record lists
+ * beside it (dbtable.packsources, varp.packsources). A listed `.constant` is
+ * part of the configuration (sscompile hashes its stamp into its key, so an
+ * edit of one is a new configuration to it: every unit compiles again and
+ * every revision starts over). And the list itself, gaining a file.
  */
 static void
 run_sources_sequence(void)
@@ -1057,7 +1075,7 @@ run_sources_sequence(void)
     snprintf(world, sizeof(world), "%s/world", g_content);
     snprintf(world2, sizeof(world2), "%s/world2", g_content);
     snprintf(list_dir, sizeof(list_dir), "%s/pack/w", g_content);
-    snprintf(g_sources, sizeof(g_sources), "%s/scripts.sources", list_dir);
+    snprintf(g_sources, sizeof(g_sources), "%s/script.packsources", list_dir);
     make_dir(g_content);
     make_dir(g_scripts);
     make_dir(g_pack);
@@ -1066,7 +1084,9 @@ run_sources_sequence(void)
     make_dir(world2);
     make_dir(g_state);
     write_text(g_pack, "obj.pack", "995=coins\n");
-    write_text(list_dir, "scripts.sources", "base/\nworld/\n");
+    write_text(list_dir, "script.packsources", "base/base.rs2\nworld/w.constant\nworld/w.rs2\n");
+    write_text(list_dir, "dbtable.packsources", "// no tables\n");
+    write_text(list_dir, "varp.packsources", "// no varps\n");
     write_text(g_scripts, "base.rs2",
                "[proc,base_one]()(int)\n"
                "return(2);\n");
@@ -1102,13 +1122,14 @@ run_sources_sequence(void)
         CHECK(same_as_reference(service, "a world folder's constant"));
     }
     {
-        const char* changed[] = { "pack/w/scripts.sources" };
+        const char* changed[] = { "pack/w/script.packsources" };
 
-        write_text(list_dir, "scripts.sources", "base/\nworld/\nworld2/\n");
-        result = build(service, changed, 1, 0, "the list gains a folder");
+        write_text(list_dir, "script.packsources",
+                   "base/base.rs2\nworld/w.constant\nworld/w.rs2\nworld2/x.rs2\n");
+        result = build(service, changed, 1, 0, "the list gains a file");
         CHECK(result->status == SSC_SERVICE_OK);
         CHECK(result_changes(result, "[proc,x_new]") == 'a');
-        CHECK(same_as_reference(service, "the list gains a folder"));
+        CHECK(same_as_reference(service, "the list gains a file"));
     }
     {
         const char* changed[] = { "base/base.rs2" };
@@ -1122,6 +1143,60 @@ run_sources_sequence(void)
         CHECK(same_as_reference(service, "then a body"));
     }
     SSC_ServiceClose(service);
+
+    /* The retired forms stop the open, naming the line and the converter: a
+     * folder line, an `<official> -> <copy>` line, a record list missing. */
+    {
+        static const struct
+        {
+            const char* file;
+            const char* text;
+            const char* said;
+        } refused[] = {
+            { "script.packsources", "base/base.rs2\nworld/\n", "script.packsources:2: \"world/\" names a folder" },
+            { "script.packsources", "base/base.rs2\nbase/base.rs2 -> world/w.rs2\n",
+              "script.packsources:2: `base/base.rs2 -> world/w.rs2` swaps one file for another" },
+            { "script.packsources", "base/base.rs2\nworld/w.varp\n", "is not a .rs2 or .constant file" },
+            { "varp.packsources", "world/\n", "varp.packsources:1: \"world/\" names a folder" },
+        };
+
+        for( int r = 0; r < (int)(sizeof(refused) / sizeof(refused[0])); r++ )
+        {
+            char state[1000];
+
+            write_text(list_dir, "script.packsources", "base/base.rs2\n");
+            write_text(list_dir, "varp.packsources", "// no varps\n");
+            write_text(list_dir, refused[r].file, refused[r].text);
+            snprintf(state, sizeof(state), "%s/refused%d", g_root, r);
+            make_dir(state);
+            config_for(&config, state, packs);
+            service = SSC_ServiceOpen(&config, 0, &result);
+            CHECK(service == NULL);
+            if( service )
+            {
+                SSC_ServiceClose(service);
+                continue;
+            }
+            printf("  refused: %.*s\n", (int)result->diagnostics_length, result->diagnostics);
+            CHECK(memmem_text(result->diagnostics, result->diagnostics_length, refused[r].said));
+            CHECK(r == 2 ||
+                  memmem_text(result->diagnostics, result->diagnostics_length, "revconfig_lists.py convert"));
+            SSC_ServiceResultRelease(result);
+        }
+        write_text(list_dir, "varp.packsources", "// no varps\n");
+        remove_file(list_dir, "dbtable.packsources");
+        config_for(&config, g_state, packs);
+        service = SSC_ServiceOpen(&config, 0, &result);
+        CHECK(service == NULL);
+        if( service )
+            SSC_ServiceClose(service);
+        else
+        {
+            CHECK(memmem_text(result->diagnostics, result->diagnostics_length,
+                              "dbtable.packsources does not open"));
+            SSC_ServiceResultRelease(result);
+        }
+    }
     g_sources[0] = '\0';
 }
 
@@ -1148,7 +1223,7 @@ bench(
     double start;
     const char* rev = "osrs243";
 
-    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    snprintf(sources, sizeof(sources), "%s/pack/%s/script.packsources", content, world);
     snprintf(pack, sizeof(pack), "%s/pack/%s", content, rev);
     snprintf(configs, sizeof(configs), "%s/configs/%s", content, rev);
     packs[0] = pack;

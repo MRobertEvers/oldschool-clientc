@@ -11,7 +11,7 @@
  * against a world the file is never compiled with. A world fixes that by
  * naming its files, and this module reads those names the way the build does:
  *
- *   pack/<w>/scripts.sources        the scripts and constants sscompile
+ *   pack/<w>/script.packsources        the scripts and constants sscompile
  *                                   compiles (ssc_main.c's `--sources`): a
  *                                   folder line ending `/` is walked without
  *                                   entering a `.revision` folder below it, a
@@ -86,12 +86,12 @@ RS_WorldFindContentRoot(const char* folder, char* out, size_t out_size);
 char*
 RS_WorldTreeRevision(const char* content_root);
 
-/** True when `pack/<name>/scripts.sources` exists under the tree. */
+/** True when `pack/<name>/script.packsources` exists under the tree. */
 int
 RS_WorldExists(const char* content_root, const char* name);
 
 /**
- * The worlds the tree holds: every `pack/<x>/` with a scripts.sources, sorted.
+ * The worlds the tree holds: every `pack/<x>/` with a script.packsources, sorted.
  * Returns the count; `*out` is a malloc'd array of malloc'd names.
  */
 int

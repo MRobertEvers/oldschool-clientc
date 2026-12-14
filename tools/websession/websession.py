@@ -212,40 +212,28 @@ def read_ini(path):
 
 
 def compile_set(content_root, world):
-    """The script files the revconfig compiles, from pack/<w>/scripts.sources
-    (sscompile's list): folder lines are walked for *.rs2, file lines kept,
-    and an arrow line's right side replaces its left. Content-relative paths,
-    sorted; plus each folder line (where a new file of the world goes)."""
-    sources = os.path.join(content_root, "pack", world, "scripts.sources")
+    """The script files the revconfig compiles: the .rs2 lines of
+    pack/<w>/script.packsources, which names every file it builds (one path from
+    the content root per line). Content-relative paths, sorted. A folder or
+    `<official> -> <copy>` line is the old form: `error` names it."""
+    sources = os.path.join(content_root, "pack", world, "script.packsources")
     files = set()
-    folders = []
-    replaced = set()
     try:
         with open(sources, "r", encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()
     except OSError:
-        return {"files": [], "folders": []}
-    for raw in lines:
-        line = raw.split("//", 1)[0].split("#", 1)[0].strip()
-        if not line:
+        return {"files": []}
+    for n, raw in enumerate(lines, 1):
+        line = raw.strip()
+        if not line or line.startswith(("//", ";", "#")):
             continue
-        if "->" in line:
-            left, right = [x.strip() for x in line.split("->", 1)]
-            replaced.add(left)
-            files.add(right)
-            continue
-        path = os.path.join(content_root, line)
-        if line.endswith("/") or os.path.isdir(path):
-            folder = line.rstrip("/")
-            folders.append(folder)
-            for dirpath, _dirs, names in os.walk(path):
-                for n in names:
-                    if n.endswith(".rs2"):
-                        rel = os.path.relpath(os.path.join(dirpath, n), content_root).replace("\\", "/")
-                        files.add(rel)
-        else:
+        if " -> " in line or line.endswith("/"):
+            return {"files": [], "error": "pack/%s/script.packsources:%d: \"%s\" is the old form; a world's lists "
+                                         "name every file (run tools/revconfig_lists.py convert)"
+                                         % (world, n, line)}
+        if line.endswith(".rs2"):
             files.add(line)
-    return {"files": sorted(files - replaced), "folders": folders}
+    return {"files": sorted(files)}
 
 
 # ---- WebSocket (RFC 6455, the server side) -----------------------------------------

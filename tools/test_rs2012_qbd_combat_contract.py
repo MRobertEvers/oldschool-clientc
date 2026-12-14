@@ -37,7 +37,7 @@ DRAGON_CLAWS = TD / "scripts/rs2012_dragon_claws.rs2"
 ANTIFIRE_CONSTANTS = SCRIPTS / "osrs243/player/configs/consumption/antifire.constant"
 ANTIFIRE_SCRIPT = SCRIPTS / "osrs243/player/scripts/consumption/antifire_potion.rs2"
 # The official login and death scripts, or the world's own copies of them
-# (pack/torirs_extras/scripts.sources).
+# (pack/torirs_extras/script.packsources).
 _ARROWS = world.script_sources(world.DEFAULT_CONTENT)
 LOGIN = CONTENT / _ARROWS.get("server/scripts/osrs243/player/login.rs2", "server/scripts/osrs243/player/login.rs2")
 DEATH = CONTENT / _ARROWS.get("server/scripts/osrs243/player/death.rs2", "server/scripts/osrs243/player/death.rs2")

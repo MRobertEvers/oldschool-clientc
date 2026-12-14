@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	3878	contact_osman_limp	quests/quest_contact	configs/contact.npc	high	stem contact_
+npc	6165	contact_osman_multi	quests/quest_contact	configs/contact.npc	high	stem contact_
+npc	11569	contact_scarab_swarm	quests/quest_contact	configs/contact.npc	high	stem contact_
+npc	6173	contact_stone_mason_multi	quests/quest_contact	configs/contact.npc	high	stem contact_
+npc	318	core_pet	stay	-	low	no evidence
+npc	8010	corp_pet	stay	-	low	no evidence
+npc	7960	corsair_captain_throne	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7994	corscurs_banker_multi	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7983	corscurs_digging_thief	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7975	corscurs_doll	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7987	corscurs_lord_marshal	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7985	corscurs_resource_guard	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7986	corscurs_resource_meditate	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	7978	corscurs_thief_postquest	quests/quest_corsaircurse	configs/corsaircurse.npc	high	stem corscurs_; refs
+npc	8765	councillor_halgrive_vis	quests/quest_sheepherder	configs/sheepherder.npc	high	lostcity sheepherder; used_by
+npc	11036	councillor_unkar_vis	quests/quest_forsakentower	configs/forsakentower.npc	medium	used_by forsakentower
+npc	7414	count_check	areas/lumbridge	configs/lumbridge.npc	medium	placed lumbridge
+npc	2795	cow_beef	areas/lumbridge	configs/lumbridge.npc	medium	placed lumbridge squares
+npc	15628	cowboss_hardmode	quests/quest_idesofmilk	configs/idesofmilk.npc	high	used_by idesofmilk; stem cowboss
+npc	15629	cowboss_hardmode_ghost	quests/quest_idesofmilk	configs/idesofmilk.npc	high	used_by idesofmilk; stem cowboss
+npc	15631	cowboss_pet	quests/quest_idesofmilk	configs/idesofmilk.npc	low	family cowboss_
+npc	15627	cowboss_routefind	quests/quest_idesofmilk	configs/idesofmilk.npc	high	used_by idesofmilk; stem cowboss
+npc	15625	cowboss_unnamed	quests/quest_idesofmilk	configs/idesofmilk.npc	high	used_by idesofmilk; stem cowboss
+npc	1553	crab_1	stay	-	low	no evidence
+npc	8733	crab_2	stay	-	low	no evidence
+npc	14939	crab_3	stay	-	low	no evidence
+npc	5556	butterfly_ruby	skill_hunter	configs/skill_hunter.npc	high	used_by hunter dbrow; script
+npc	2830	cracktheclue_mom	trail	configs/trail.npc	low	clue mechanic stem
+npc	9713	crimsonette_van_marr	areas/area_darkmeyer	configs/darkmeyer.npc	medium	placed with darkm_ squares
+npc	2070	crow2	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	2071	crow3	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	2072	crow4	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	2073	crow5	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	2074	crow6	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12008	crow_lumb_patrol	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12009	crow_lumb_patrol2	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12010	crow_lumb_patrol3	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12011	crow_lumb_patrol4	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12012	crow_lumb_patrol5	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	12013	crow_lumb_patrol6	areas/lumbridge	configs/lumbridge.npc	medium	crow family placed lumbridge
+npc	14430	crypt_of_tonali_grimy_lizard	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14429	crypt_of_tonali_moss_lizard	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14422	crypt_of_tonali_mossgiant	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14426	crypt_of_tonali_skeleton_1	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14427	crypt_of_tonali_skeleton_2	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14428	crypt_of_tonali_skeleton_3	areas/area_varlamore	configs/varlamore.npc	medium	stem crypt_of_tonali
+npc	14142	crystal_hunllef_crystals_echo_crystals	minigames/minigame_gauntlet	configs/gauntlet.npc	medium	hunllef is gauntlet boss
+npc	14950	current_affairs_duck	quests/quest_currentaffairs	configs/currentaffairs.npc	high	stem current_affairs
+npc	14951	current_affairs_duck_vis	quests/quest_currentaffairs	configs/currentaffairs.npc	high	stem current_affairs
+npc	14808	current_duck_on_land	quests/quest_currentaffairs	configs/currentaffairs.npc	high	stem current_affairs
+npc	2097	cyclops	stay	-	low	no evidence
+npc	5944	dagannoth_rock_lobster_2x2	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	5945	dagannoth_rock_lobster_2x2_loc	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	5946	dagannoth_water_creature_1x1_invisible	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	5948	dagannoth_water_creature_1x1_invisible2	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	5962	dagannoth_water_creature_1x1_invisible3	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	14140	dagannoth_water_creature_echo	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	14141	dagannoth_water_creature_echo_invis	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	2258	dagannoth_weak_door_fallen_north	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2252	dagannoth_weak_door_fallen_south	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2255	dagannoth_weak_door_fallen_west	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2257	dagannoth_weak_door_falling_north	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2251	dagannoth_weak_door_falling_south	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2254	dagannoth_weak_door_falling_west	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	6569	motherlode_miner_5	minigames/minigame_motherlode	configs/motherlode.npc	high	stem motherlode; name_family
+npc	2256	dagannoth_weak_door_north	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2250	dagannoth_weak_door_south	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	2253	dagannoth_weak_door_west	minigames/minigame_dagannothkings	configs/dagannothkings.npc	medium	dagannoth lair door
+npc	3184	dagganoth_critter	minigames/minigame_dagannothkings	configs/dagannothkings.npc	low	stem dagannoth_
+npc	12137	dallas_jones_vault_2_cutscene	quests/quest_atailoftwocats	configs/atailoftwocats.npc	low	Dallas Jones is that quest cast
+npc	320	dark_core	stay	-	low	no evidence
+npc	8917	dark_seren	areas/area_prifddinas	configs/prifddinas.npc	low	placed near prif squares
+npc	8919	dark_seren_cutscene	areas/area_prifddinas	configs/prifddinas.npc	low	placed near prif squares
+npc	8920	dark_seren_cutscene_trapped	areas/area_prifddinas	configs/prifddinas.npc	low	placed near prif squares
+npc	8921	dark_seren_healer	areas/area_prifddinas	configs/prifddinas.npc	low	placed near prif squares
+npc	8918	dark_seren_phantom	areas/area_prifddinas	configs/prifddinas.npc	low	placed near prif squares
+npc	531	dark_warrior	stay	-	low	no evidence
+npc	2839	darkbear	stay	-	low	no evidence
+npc	9746	darkm_auctioneer	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15715	darkm_auctioneer_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9718	darkm_banker_female	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9719	darkm_banker_male	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9749	darkm_bloodveld_pet	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9748	darkm_broom	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9750	darkm_buyer_1	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9751	darkm_buyer_2	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9752	darkm_buyer_3	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9753	darkm_buyer_4	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9754	darkm_buyer_5	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9755	darkm_buyer_6	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15716	darkm_buyer_1_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15717	darkm_buyer_2_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15718	darkm_buyer_3_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15719	darkm_buyer_4_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15720	darkm_buyer_5_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15721	darkm_buyer_6_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9733	darkm_juvenile_01_held	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9734	darkm_juvenile_02_held	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9729	darkm_juvinate_01_held	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9730	darkm_juvinate_02_held	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15710	darkm_prisoner_01_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15712	darkm_prisoner_02_vis	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	7323	0_19_55_brut_fishing_spot	areas/area_quidamortem	configs/quidamortem.npc	medium	placed area_quidamortem
+npc	9747	darkm_rubbish	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9722	darkm_trader_pub	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9735	darkm_vyrewatch_female_1	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9736	darkm_vyrewatch_female_2	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9737	darkm_vyrewatch_female_3	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9738	darkm_vyrewatch_female_4	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9739	darkm_vyrewatch_male_1	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9740	darkm_vyrewatch_male_2	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9741	darkm_vyrewatch_male_3	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9742	darkm_vyrewatch_male_4	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9743	darkm_werewolf_1	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9744	darkm_werewolf_2	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	9745	darkm_werewolf_3	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15713	darkm_werewolf_3_1op	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	15714	darkm_werewolf_3_2op	areas/area_darkmeyer	configs/darkmeyer.npc	medium	stem darkm_; placed 56_52
+npc	6096	darkskinned_gnome	areas/area_gnome	configs/gnome.npc	high	lostcity gnome; placed 38_54
+npc	8680	davon	areas/area_brimhaven	configs/brimhaven.npc	high	lostcity brimhaven; placed
+npc	7892	dawn_pet	stay	-	low	no evidence
+npc	15697	deadman_all_stars_mission_godwars_armadyl	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15699	deadman_all_stars_mission_jad	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15695	deadman_all_stars_mission_scurrius	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15696	deadman_all_stars_mission_sol_heredit	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15698	deadman_all_stars_mission_warden_tumeken_mage	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15700	deadman_all_stars_mission_yama	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6573	deadman_banker_ahoy_north	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6522	deadman_banker_blue_north	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6520	deadman_banker_blue_south	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6521	deadman_banker_blue_west	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6519	deadman_banker_gnome	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6563	deadman_banker_gnome_east	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	7945	deadman_banker_gnome_north	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6523	deadman_banker_grey_north	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6560	deadman_banker_grey_south	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6486	deadman_banker_neitiznot	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	1763	deadman_banker_pest_north	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12447	deadman_breach_barrows_dharok	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13658	deadman_breach_bees	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	7539	raids_vespula_vespine_walking	minigames/minigame_cox	configs/cox.npc	high	stem raids_; cox scripts
+npc	15556	deadman_breach_bloat	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13657	deadman_breach_cerberus	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12442	deadman_breach_dks_magic	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12439	deadman_breach_dks_melee	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12441	deadman_breach_dks_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15553	deadman_breach_dscim_npc	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13662	deadman_breach_durial321	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15547	deadman_breach_evil_chicken	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12452	deadman_breach_giant_goblin	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12443	deadman_breach_godwars_armadyl	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12444	deadman_breach_godwars_bandos	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12445	deadman_breach_godwars_saradomin	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12446	deadman_breach_godwars_zamorak	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12455	deadman_breach_inferno_melee	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13661	deadman_breach_jad	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15557	deadman_breach_jad_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13660	deadman_breach_jaguar_warrior	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15563	deadman_breach_khazard_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12440	deadman_breach_king_black_dragon	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15237	deadman_breach_lucien	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12450	deadman_breach_ma2_guthix	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12449	deadman_breach_ma2_saradomin	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12448	deadman_breach_ma2_zamorak	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13663	deadman_breach_magic_mark	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15558	deadman_breach_mummy_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15549	deadman_breach_muspah	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15561	deadman_breach_pirate_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13664	deadman_breach_ranging_ro	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15548	deadman_breach_scurrius	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15559	deadman_breach_shade_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15554	deadman_breach_sol_heredit	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15550	deadman_breach_splatter	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12458	deadman_breach_sulphur_lizard	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12451	deadman_breach_superior_abyssal_demon	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12454	deadman_breach_superior_cave_horror	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12459	deadman_breach_superior_dark_beast	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12456	deadman_breach_superior_infernal_mage	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	7578	raids_lasercrabs_crab_green	minigames/minigame_cox	configs/cox.npc	high	stem raids_; cox scripts
+npc	12457	deadman_breach_superior_kourend_jelly	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12453	deadman_breach_superior_pyrefiend	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15562	deadman_breach_ulfric_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15560	deadman_breach_undead_one_minion	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	13656	deadman_breach_vardorvis	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15552	deadman_breach_warden_tumeken_mage	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15551	deadman_breach_warden_tumeken_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15555	deadman_breach_yama	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15564	deadman_chest_zemouregal	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8392	deadman_final_firegiant	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8393	deadman_final_firegiant_2	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8394	deadman_final_firegiant_3	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8488	deadman_final_icegiant	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8489	deadman_final_icegiant2	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8490	deadman_final_icegiant3	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8689	deadman_final_lobby_skeleton	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8015	deadman_final_mossgiant	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8016	deadman_final_mossgiant2	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8017	deadman_final_mossgiant3	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8018	deadman_final_mossgiant4	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8399	deadman_final_mummy1	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	8398	deadman_final_mummy_on_fire1	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11195	deadman_final_redgiant	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	7857	deadman_final_spoopy_skeleton	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6705	deadman_guard_ardougne	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11213	deadman_guard_ardougne_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6704	deadman_guard_catherby	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6707	deadman_guard_falador	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11215	deadman_guard_falador_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6171	deadman_guard_gnome	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11212	deadman_guard_gnome_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11199	deadman_guard_gnome_range_vis	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6574	deadman_guard_gnome_vis	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6712	deadman_guard_ja	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11220	deadman_guard_ja_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6709	deadman_guard_lumbridge	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11217	deadman_guard_lumbridge_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	7701	inferno_jad_healer	minigames/minigame_inferno	configs/inferno.npc	high	stem inferno_; scripts
+npc	6710	deadman_guard_portphas	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11218	deadman_guard_portphas_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	9475	deadman_guard_prif	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11224	deadman_guard_prif_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6714	deadman_guard_rellekka	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11222	deadman_guard_rellekka_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6172	deadman_guard_seers	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6711	deadman_guard_sophanem	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11219	deadman_guard_sophanem_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15565	deadman_guard_unkah	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6708	deadman_guard_varrock	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11216	deadman_guard_varrock_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6713	deadman_guard_voidknight	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11221	deadman_guard_voidknight_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12462	deadman_guard_warguild	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	12463	deadman_guard_warguild_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15567	deadman_guard_wintertodt	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6706	deadman_guard_yanille	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11214	deadman_guard_yanille_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	2493	deadman_guard_zeah	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11223	deadman_guard_zeah_range	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11197	deadman_lynx	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11196	deadman_shayzien_lynx_tamer	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	11198	deadman_shayzien_soldier	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15571	deadman_thrall_ghostly_greater_wisp	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15570	deadman_thrall_skeletal_greater_princess	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	15569	deadman_thrall_zombie_greater_zuk	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	6800	deadman_tournament_timer	minigames/minigame_deadman	configs/deadman.npc	medium	stem deadman_
+npc	604	deal_50luke	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	627	deal_brewer_1	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	628	deal_brewer_2	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	629	deal_brewer_3	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	630	deal_brewer_4	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	632	deal_brewer_6	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	626	deal_fever_spiders1	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	601	deal_pete	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	613	deal_zombie_pirates_1	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	614	deal_zombie_pirates_2	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal
+npc	615	deal_zombie_pirates_3	quests/quest_rumdeal	configs/rumdeal.npc	high	stem deal_; refs rumdeal

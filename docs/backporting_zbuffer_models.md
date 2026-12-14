@@ -192,7 +192,7 @@ TORIRS_BMP_SERIES="build/qbd_encounter,150,10,45" \
   session lost to exactly this).
 - Rebuilding the pack (`make -C src torirsserver-scripts`) fails in the same
   summoning file — `unknown variable '%content_restrict_summoning_serverside'`,
-  a varbit declared in the Summoning content's `configs/`, which that run's compiler was not handed. Fixing that symbol flow was the Summoning owner's call, not this port's. (Since then both are one world, torirs_extras, compiled from one `scripts.sources`.)
+  a varbit declared in the Summoning content's `configs/`, which that run's compiler was not handed. Fixing that symbol flow was the Summoning owner's call, not this port's. (Since then both are one world, torirs_extras, compiled from one `script.packsources`.)
 
 So: the cache-level chain is proven byte-exact; the on-screen encounter shot
 waits on the Summoning scripts compiling again (or its `script.dat` being

@@ -26,7 +26,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #       tool refuses a MAPED_CHECK_DIR inside it).
 #
 #   [MAPED_PACK_REVCONFIG=<world>]: on a world (MAPED_WORLD, live-editor.mk)
-#       Check compiles what the world compiles -- pack/<world>/scripts.sources
+#       Check compiles what the world compiles -- pack/<world>/script.packsources
 #       against the name tables torirsserver-scripts-<world> uses -- not the
 #       tree's walk of server/scripts, which never enters a `.revision` folder
 #       and so checked none of the world's own or editor-made scripts.

@@ -548,7 +548,7 @@ revconfig_new_creates(
     const char* base = revconfig_new_base(ui, self);
 
     snprintf(line, sizeof(line), "Creates OSRS-Content/osrs-content/pack/%s/: its pack and server revconfig, "
-                                 "scripts.sources and pack lists.",
+                                 "script.packsources and pack lists.",
         shown);
     ToriRSChrome_SetText(ui->chrome, self->para_creates[0], line);
     snprintf(line, sizeof(line), "In this repository: revconfig/%s/client_revconfig_%s.ini.", shown, shown);

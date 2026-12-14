@@ -586,6 +586,14 @@ TorirsPackInputs_SetSpawns(
 }
 
 void
+TorirsPackInputs_SetListed(struct TorirsPackInputs* inputs)
+{
+    assert(inputs);
+    assert(!inputs->walk[0]);
+    snprintf(inputs->walk, sizeof(inputs->walk), "%s", TORIRS_PACK_INPUTS_LISTED);
+}
+
+void
 TorirsPackInputs_SetWalk(
     struct TorirsPackInputs* inputs,
     const char* dir)
@@ -966,7 +974,11 @@ walk_all(
 {
     char path[PATH_CAP * 2];
 
-    if( walk && walk[0] )
+    /* `walk -`: a listed build (every input a world's lists name, each its
+     * own `input` line, and the lists among them): nothing to walk. */
+    if( walk && strcmp(walk, TORIRS_PACK_INPUTS_LISTED) == 0 )
+        ;
+    else if( walk && walk[0] )
     {
         const char* word = walk;
 

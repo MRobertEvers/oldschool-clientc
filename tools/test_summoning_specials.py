@@ -21,7 +21,7 @@ MOCK_WORLD = REPO / "src/torirsserver/torirs_server_world.c"
 MOCK_HEADER = REPO / "src/torirsserver/torirs_server.h"
 MOCK_COMBAT = REPO / "src/torirsserver/torirs_server_combat.c"
 CONTENT = world.content()
-# The world's own copy of the ranged swing (pack/torirs_extras/scripts.sources).
+# The world's own copy of the ranged swing (pack/torirs_extras/script.packsources).
 PLAYER_RANGED = world.compiled_script(CONTENT, "skill_combat/scripts/player/player_ranged.rs2")
 INTERFACE = world.assets(CONTENT, "interfaces") / "summoning_familiar.if"
 ORBS_INTERFACE = world.assets(CONTENT, "interfaces") / "orbs.if"

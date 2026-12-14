@@ -10,7 +10,7 @@ the torirs_extras section) and CLAUDE.md first.
   - torirs_extras: torirs plus summoning, QBD/TD and curses.
   - osrs1: the OS1 cache plus the scripts written for osrs1.
 - A world that changes an official script keeps its own copy, maintained by hand:
-  a `scripts.sources` line `<official> -> <copy>`.
+  a `script.packsources` line `<official> -> <copy>`.
 - **First seen.** Each Jagex asset is stored in `<asset>/<rev>/`, where `<rev>` is
   the earliest Jagex cache the bytes appeared in. Pack files select from wherever
   the asset lives, and nothing sits at the top of `<asset>/`. Unpacking a new cache
@@ -68,7 +68,7 @@ far as pushing it. If it did not, assume these items are still open:
    - Move official scripts and spawns from `server/scripts/` to
      `server/scripts/osrs243/`.
    - Move the authored files at the top of `configs/` to the osrs243 folder.
-   - Update torirs' and torirs_extras' `scripts.sources`, including their
+   - Update torirs' and torirs_extras' `script.packsources`, including their
      `-> copy` lines.
 4. **New-revision tool.** Copy each script or spawn file a revision changes into the
    new revision's folder, and make the new world's lists name it.
@@ -324,11 +324,11 @@ Decisions:
 - **Copies.** Every `<official> -> <copy>` line names the official side under
   `server/scripts/osrs243/`. The copies did not move (they are a world's own).
   torirspack's mapspawns now honours `.spawn -> copy` lines read from the
-  scripts.sources beside the layout (it ignored them before).
+  script.packsources beside the layout (it ignored them before).
 - **New-revision tool:** `tools/new_revision_scripts.py --content <root> --old
   <rev> --new <rev> <path>...` copies each named script or spawn the new
   revision changes into `server/scripts/<new>/`, at its path below its revision
-  folder, and writes `pack/<new>/scripts.sources` from the old world's list with
+  folder, and writes `pack/<new>/script.packsources` from the old world's list with
   a dir line for the new folder (after the last revision line) and
   `<every older version> -> <copy>` lines. It refuses (exit 2, nothing written)
   a file the old world does not compile, a non-script, a path outside

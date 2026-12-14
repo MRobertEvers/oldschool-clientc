@@ -25,7 +25,7 @@ def read(relative: str) -> str:
 
 def read_compiled(relative: str) -> str:
     """server/scripts/<relative> as the world compiles it (its own copy when
-    pack/torirs_extras/scripts.sources names one)."""
+    pack/torirs_extras/script.packsources names one)."""
     return world.compiled_script(CONTENT, relative).read_text(encoding="utf-8")
 
 

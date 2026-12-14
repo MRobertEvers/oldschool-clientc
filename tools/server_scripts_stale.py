@@ -129,14 +129,14 @@ def inputs_for(tree: Path, extra: list[Path]) -> list[tuple[Path, object]]:
         (tree / "configs", None),
     ]
     paths += [(p, None) for p in tree_pack_sources(tree)]
-    # A world's script list (`sscompile --sources pack/<world>/scripts.sources`):
+    # A world's script list (`sscompile --sources pack/<world>/script.packsources`):
     # every world's, rather than the one --out was compiled for, by the same
     # rule. Not the rest of pack/<world>/: the generator rewrites it after a
     # compile.
     pack = tree / "pack"
     if pack.is_dir():
-        paths += [(w / "scripts.sources", None) for w in sorted(pack.iterdir())
-                  if (w / "scripts.sources").is_file()]
+        paths += [(w / "script.packsources", None) for w in sorted(pack.iterdir())
+                  if (w / "script.packsources").is_file()]
     paths += [(p, None) for p in extra]
     return paths
 

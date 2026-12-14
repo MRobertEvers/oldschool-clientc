@@ -785,7 +785,7 @@ ToriRSMapEd_BuildCommand(
             build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
         build_arg(out, "MAPED_CHECK_DIR=%s/check%s", setup->live_dir, "");
         /* On a world, Check compiles what the world compiles (its
-         * scripts.sources), as RUN's build does. */
+         * script.packsources), as RUN's build does. */
         if( Editor_AllocPackRevconfig()[0] )
             build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");

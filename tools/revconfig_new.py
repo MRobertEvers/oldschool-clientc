@@ -21,8 +21,7 @@ Two helpers the makefile's world targets read (src/makefile, "Any world"):
         the worlds under pack/, labelled revisions (osrs<n>) left out
     python3 tools/revconfig_new.py make-args <world> pack|scripts --content <tree>
         the generator's or sscompile's arguments derived from the world's own
-        files: its pack revconfig's `[sources] configs` and `rev`, or, before
-        the first generation, the directory lines of its scripts.sources
+        files: its pack revconfig's `[sources] configs` and `rev`
 
 `check_name(name, content, repo)` is the name rule, importable: it returns
 None or the reason the name is refused (the editor's live validation).
@@ -142,31 +141,46 @@ def pack_ini_path(content, world):
     return os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world)
 
 
-def sources_dirs(content, world):
-    """The directory lines of pack/<world>/scripts.sources, in order."""
-    path = os.path.join(content, "pack", world, "scripts.sources")
-    out = []
+# A world's lists: one path from the content root per line, naming every file
+# it builds (the owner's ruling "Revconfigs spell out EVERY FILE ALWAYS";
+# tools/revconfig_lists.py checks them). Hand-kept: the generator writes none.
+# The config types (3rd/rscache/tools/cachepack/cp_types.c; revconfig_lists.CONFIG_TYPES).
+RECORD_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param",
+                "seq", "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar",
+                "struct", "mapelement", "dbrow", "dbtable")
+LISTS = ("script.packsources", "spawn.packsources") + tuple("%s.packsources" % t for t in RECORD_TYPES)
+
+
+def list_paths(content, world, name):
+    """The paths of pack/<world>/<name>, in order. A folder or arrow line is the
+    old form: Refused, naming the line and the converter."""
+    path = os.path.join(content, "pack", world, name)
     if not os.path.isfile(path):
-        return out
-    with open(path, encoding="latin-1") as f:
-        for raw in f:
+        raise Refused("pack/%s/%s: missing (tools/revconfig_lists.py convert writes it)" % (world, name))
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for n, raw in enumerate(f, 1):
             line = raw.strip()
-            if not line or line.startswith("//") or line.startswith("#") or "->" in line:
+            if not line or line.startswith(("//", ";", "#")):
                 continue
-            if line.endswith("/"):
-                out.append(line)
+            if " -> " in line or line.endswith("/"):
+                raise Refused("pack/%s/%s:%d: \"%s\" is the old form; a world's lists name every file "
+                              "(run tools/revconfig_lists.py convert)" % (world, name, n, line))
+            out.append(line)
     return out
+
+
+def list_text(header, paths):
+    return (header + "".join(p + "\n" for p in sorted(set(paths)))).encode()
 
 
 def world_layout(content, world):
     """(revision, [world config roots], wide) of a world, from its own files.
 
     The generated pack revconfig says it: `[sources] rev`, the `configs/<x>`
-    roots after the revision's own, and `[ids] wide`. A world not generated
-    yet (only its scripts.sources) is read from the directory lines of that
-    list: the first is the revision's folder, each later one a world whose
-    `configs/<x>/` is a root. Nothing else is consulted, so there is no second
-    place to keep in step."""
+    roots after the revision's own, and `[ids] wide`. Nothing else is
+    consulted, so there is no second place to keep in step; a world is made
+    with its pack revconfig (this tool runs the generator)."""
     pack_dir = os.path.join(content, "pack", world)
     if not os.path.isdir(pack_dir):
         raise Refused("no world %s: pack/%s/ does not exist" % (world, world))
@@ -182,20 +196,8 @@ def world_layout(content, world):
         roots = [t for t in tokens if t.startswith("configs/") and t != "configs/%s" % rev]
         wide = ini.get("ids", "wide", fallback="none").strip() or "none"
         return rev, roots, wide
-    dirs = sources_dirs(content, world)
-    if not dirs:
-        raise Refused("pack/%s/ has neither pack_revconfig_%s.ini nor a scripts.sources "
-                      "with directory lines" % (world, world))
-    m = re.match(r"^server/scripts/([^/]+)/$", dirs[0])
-    rev = m.group(1) if m else tree_rev(content)
-    roots = []
-    for d in dirs[1:]:
-        m = re.match(r"^server/scripts/([^/]+)/$", d)
-        if m and os.path.isfile(os.path.join(content, "configs", m.group(1), ".revision")):
-            roots.append("configs/%s" % m.group(1))
-    if not roots:
-        roots = ["configs/%s" % world]
-    return rev, roots, "none"
+    raise Refused("pack/%s/pack_revconfig_%s.ini: missing (a world is made by tools/revconfig_new.py "
+                  "new or new-from, which writes it)" % (world, world))
 
 
 def worlds(content):
@@ -313,7 +315,7 @@ def _estimate(content, world):
     top = os.path.join(content, "pack", world)
     for dirpath, _, names in os.walk(top):
         for f in names:
-            if f == "scripts.sources" or f.endswith(".md"):
+            if f in LISTS or f.endswith(".md"):
                 continue
             n += 1
             size += os.path.getsize(os.path.join(dirpath, f))
@@ -351,15 +353,14 @@ def plan_new(content, repo, name, revision, wide="none", base=None):
             raise Refused("%s: missing (a world's client revconfig is its revision's)" % p)
     wide = _wide_set(wide)
     plan = Plan(content, repo, name)
-    plan.add(content, "pack/%s/scripts.sources" % name, (
-        "// The scripts the %s world compiles: the official ones %s compiles\n"
-        "// (server/scripts/%s/), then the world's own folder (server/scripts/%s/).\n"
-        "// A line ending in `/` names every script under that folder; a line\n"
-        "// `<official> -> <copy>` names an official script this world keeps its own\n"
-        "// copy of (docs/PACK_REVCONFIG.md, \"A world's copy of an official script\").\n"
-        "// Made by tools/revconfig_new.py new.\n"
-        "server/scripts/%s/\n"
-        "server/scripts/%s/\n" % (name, rev, rev, name, rev, name)).encode(), "new")
+    # The lists: every file the revision builds, named (its own lists, line
+    # for line). A file of the world's enters when the editor makes it.
+    for lst in LISTS:
+        plan.add(content, "pack/%s/%s" % (name, lst), list_text(
+            "// The files the %s world builds (%s): %s's, named one per line when the\n"
+            "// world was made (tools/revconfig_new.py new). A file is in no revconfig until\n"
+            "// a list names it; the editor adds the line when it makes the file.\n"
+            % (name, lst, rev), list_paths(content, rev, lst)), "new: %s's list" % rev)
     plan.add(content, "configs/%s/.revision" % name, _marker(name), "new")
     for ns in NEW_TABLES:
         plan.add(content, "configs/%s/%s.names" % (name, ns), _empty_table(name, ns), "new")
@@ -387,7 +388,7 @@ def plan_new(content, repo, name, revision, wide="none", base=None):
 
 
 # A world's files the generator does not write (hand-written or notes).
-HAND_FILES = ("scripts.sources",)
+HAND_FILES = LISTS
 
 
 def _renamer(src, name, src_tables):
@@ -419,7 +420,8 @@ def _renamer(src, name, src_tables):
 def _with_roots(data, name):
     """The renamed source revconfig with the new world's roots after the
     source's: `configs/<name>` after the last `configs/` root and
-    `server/scripts/<name>` at the end of `configs =` and `spawns =`."""
+    `server/scripts/<name>` at the end of `configs =` (its spawn files are
+    named by the spawn.packsources copied beside it)."""
     out = []
     for line in data.split(b"\n"):
         if line.startswith(b"configs = "):
@@ -428,8 +430,6 @@ def _with_roots(data, name):
             toks.insert(last + 1, b"configs/%s" % name.encode())
             toks.append(b"server/scripts/%s" % name.encode())
             line = b"configs = " + b" ".join(toks)
-        elif line.startswith(b"spawns = "):
-            line += b" server/scripts/%s" % name.encode()
         out.append(line)
     return b"\n".join(out)
 
@@ -452,19 +452,14 @@ def plan_new_from(content, repo, name, src, base=None):
             raise Refused("--from %s: no revconfig/%s/%s" % (src, src, p % src))
     plan = Plan(content, repo, name)
     plan.copy_of = src
-    # scripts.sources: the source's list as it is, the new world's folder
-    # after its last directory line, so new scripts have somewhere to go.
-    with open(os.path.join(src_pack, "scripts.sources"), "rb") as f:
-        lines = f.read().split(b"\n")
-    last_dir = max(i for i, l in enumerate(lines) if l.strip().endswith(b"/")
-                   and not l.startswith(b"//") and b"->" not in l)
-    lines.insert(last_dir + 1, b"server/scripts/%s/" % name.encode())
-    lines.insert(0, b"// The %s world: made by tools/revconfig_new.py new-from %s, a copy of\n"
-                    b"// pack/%s/scripts.sources with this world's own folder after the last\n"
-                    b"// directory line. What follows is %s's list as it was copied."
-                 % (name.encode(), src.encode(), src.encode(), src.encode()))
-    plan.add(content, "pack/%s/scripts.sources" % name, b"\n".join(lines),
-             "copy of pack/%s/scripts.sources + server/scripts/%s/" % (src, name))
+    # The lists: the source's, every line, so the new world builds the same
+    # files; a file of its own enters when the editor makes it there.
+    for lst in LISTS:
+        plan.add(content, "pack/%s/%s" % (name, lst), list_text(
+            "// The files the %s world builds (%s): a copy of pack/%s/%s made by\n"
+            "// tools/revconfig_new.py new-from %s. A file is in no revconfig until a\n"
+            "// list names it; the editor adds the line when it makes the file.\n"
+            % (name, lst, src, lst, src), list_paths(content, src, lst)), "copy of pack/%s/%s" % (src, lst))
     for f in sorted(os.listdir(src_pack)):
         if f.endswith(".md"):
             plan.add(content, "pack/%s/%s" % (name, f), _read_bytes(os.path.join(src_pack, f)),

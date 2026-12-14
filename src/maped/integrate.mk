@@ -9,7 +9,7 @@
 # MIRROR of the content tree with --pack-revconfig pack_revconfig_<world>.ini,
 # RUN building the world's pair (maped-world-pair) and launching the session on
 # it, a scriptrun bot logged in at Lumbridge (control link on the game port)
-# beside a real js5_server. Check compiles the world's scripts.sources; a
+# beside a real js5_server. Check compiles the world's script.packsources; a
 # [debugproc] body edit is hot-swapped and its cheat says the new line; a loc
 # placed in the bot's square re-read with one REBUILD to the bot; a spawn added
 # and removed, an npc made by Copy to new and spawned, seen live by the

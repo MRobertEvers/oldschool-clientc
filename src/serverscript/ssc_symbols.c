@@ -1903,6 +1903,26 @@ load_varp_decl_file(
 }
 
 int
+SSC_SymbolsLoadDbTableFile(
+    struct SSC_Symbols* symbols,
+    const char* path)
+{
+    assert(symbols);
+    assert(path);
+    return load_dbtable_file(symbols, path);
+}
+
+int
+SSC_SymbolsLoadVarpDeclFile(
+    struct SSC_Symbols* symbols,
+    const char* path)
+{
+    assert(symbols);
+    assert(path);
+    return load_varp_decl_file(symbols, path);
+}
+
+int
 SSC_SymbolsLoadVarpDecls(
     struct SSC_Symbols* symbols,
     const char* dir)

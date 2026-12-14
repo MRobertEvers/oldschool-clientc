@@ -1,6 +1,8 @@
 #include "cp_walk.h"
 
+#include "cachepack.h"
 #include "rscache_dirkind.h"
+#include "rscache_packsources.h"
 #include "rscache_serverpack.h"
 
 #include <assert.h>
@@ -118,6 +120,86 @@ cp_walk_tree(
         walk_dir(walk, kinds, dir, ranks[i]);
     }
     return walk->count;
+}
+
+static int
+listed_push(
+    struct CP_Walk* walk,
+    const char* srcdir,
+    const char* rank0_root,
+    const char* list,
+    const char* tail,
+    char* why,
+    size_t why_size)
+{
+    const char* const tails[1] = { tail };
+    struct RSCache_PackSources listed;
+    size_t root_length = strlen(rank0_root);
+
+    if( !RSCache_PackSourcesRead(list, tails, 1, &listed, why, why_size) )
+        return 0;
+    for( int i = 0; i < listed.count; i++ )
+    {
+        char path[CP_WALK_PATH];
+        const char* rel = listed.paths[i];
+        int rank = strncmp(rel, rank0_root, root_length) == 0 && rel[root_length] == '/' ? 0 : 1;
+
+        snprintf(path, sizeof(path), "%s/%s", srcdir, rel);
+        if( !push(walk, path, rank) )
+            assert(0 && "the walk's list does not grow");
+    }
+    RSCache_PackSourcesFree(&listed);
+    return 1;
+}
+
+int
+cp_walk_listed(
+    struct CP_Walk* walk,
+    const char* srcdir,
+    const char* listdir,
+    const char* rank0_root,
+    char* why,
+    size_t why_size)
+{
+    char list[CP_WALK_PATH];
+
+    assert(walk);
+    assert(srcdir);
+    assert(listdir);
+    assert(rank0_root);
+    assert(why);
+    memset(walk, 0, sizeof(*walk));
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        const struct CP_Type* type = cp_type((enum CP_TypeId)t);
+        char tail[64];
+
+        snprintf(list, sizeof(list), "%s/%s.packsources", listdir, type->name);
+        snprintf(tail, sizeof(tail), ".%s", type->name);
+        if( !listed_push(walk, srcdir, rank0_root, list, tail, why, why_size) )
+            return 0;
+    }
+    /* The `^constants` records state: the world's constant files. */
+    {
+        static const char* const tails[2] = { ".rs2", ".constant" };
+        struct RSCache_PackSources listed;
+
+        snprintf(list, sizeof(list), "%s/script.packsources", listdir);
+        if( !RSCache_PackSourcesRead(list, tails, 2, &listed, why, why_size) )
+            return 0;
+        for( int i = 0; i < listed.count; i++ )
+        {
+            char path[CP_WALK_PATH];
+
+            if( listed.kinds[i] != 1 )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", srcdir, listed.paths[i]);
+            if( !push(walk, path, 1) )
+                assert(0 && "the walk's list does not grow");
+        }
+        RSCache_PackSourcesFree(&listed);
+    }
+    return 1;
 }
 
 static const struct CP_Walk* g_compare_walk;

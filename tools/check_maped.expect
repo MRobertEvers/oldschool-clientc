@@ -219,3 +219,10 @@ test-ssc-service fast
 test-maped-changeset fast
 test-servcache-delta fast
 test-ss-derive fast
+# ---- a world's lists name every file (tools/revconfig_lists.py; package pl,
+# ---- append-only) ----
+test-revconfig-lists fast
+test-editor-lists fast
+
+# ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
+test-unpack-dump fast

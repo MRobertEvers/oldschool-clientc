@@ -35,7 +35,7 @@
 #            RUN fails with the tool's own message, removes its generation and
 #            leaves the session running the one before; Restart world relaunches
 #            on that last good generation and says so
-#   check    Check (BUILD check) compiles the world's scripts.sources: an
+#   check    Check (BUILD check) compiles the world's script.packsources: an
 #            unsaved error in the world's own script is a job line
 #   script   a body edit of the world's own [debugproc] through the authority;
 #            RUN hot-swaps it and the cheat answers with the new line
@@ -234,7 +234,7 @@ done
 # What a world needs before an editor can RUN on it at all: said as the
 # blocker, not run into.
 for need in "configs/$world/.revision" "pack/$world/pack_revconfig_$world.ini" \
-    "pack/$world/server_revconfig_$world.ini" "pack/$world/scripts.sources"; do
+    "pack/$world/server_revconfig_$world.ini" "pack/$world/script.packsources"; do
     [ -e "$content_src/$need" ] || { say "BLOCKED: world $world has no $need"; exit 2; }
 done
 [ -e "$repo/revconfig/$world/client_revconfig_$world.ini" ] \

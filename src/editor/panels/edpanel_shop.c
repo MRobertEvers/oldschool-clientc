@@ -166,7 +166,7 @@ shop_self(struct EditorUi* ui)
 }
 
 /** The server root a shop made here goes under (Editor_HostServerRoot): the
- *  folder of the world being edited, which its scripts.sources compiles. 0
+ *  folder of the world being edited, which its script.packsources compiles. 0
  *  when none is known. */
 static int
 shop_root(

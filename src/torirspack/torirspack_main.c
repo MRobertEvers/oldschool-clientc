@@ -87,6 +87,7 @@
 #include "torirspack_devstore.h"
 #include "torirspack_gen.h"
 #include "torirspack_mapspawns.h"
+#include "rscache_packsources.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
 #include "torirspack_submit.h"
@@ -629,6 +630,149 @@ previous_manifest(
  * hashed before the records are gathered, so an edit made while the build
  * runs reads as stale at the next boot rather than as fresh.
  */
+/* The lists beside the layout (script.packsources, <type>.packsources) and
+ * every file each names, into `inputs`; the registers (fields/<type>.ini) and
+ * the export's stored opcode orders, which the packer opens by name. */
+static int
+build_inputs_listed(
+    struct Session* s,
+    struct TorirsPackInputs* inputs)
+{
+    const struct TorirsPack_Sources* sources = &s->carried.sources;
+    const char* slash = strrchr(s->config.path, '/');
+    const char* back = strrchr(s->config.path, '\\');
+    char dir[1100];
+    char path[1400];
+    int ok = 1;
+
+    if( back && (!slash || back > slash) )
+        slash = back;
+    snprintf(dir, sizeof(dir), "%.*s", slash ? (int)(slash - s->config.path) : 1, slash ? s->config.path : ".");
+    for( int t = -1; t < CP_TYPE_COUNT; t++ )
+    {
+        const char* name = t < 0 ? "script" : cp_type((enum CP_TypeId)t)->name;
+        const char* tails[2];
+        struct RSCache_PackSources listed;
+        char why[1400];
+        char tail[64];
+
+        snprintf(tail, sizeof(tail), ".%s", name);
+        tails[0] = t < 0 ? ".rs2" : tail;
+        tails[1] = ".constant";
+        snprintf(path, sizeof(path), "%s/%s.packsources", dir, name);
+        if( !TorirsPackInputs_AddFile(inputs, path) ||
+            !RSCache_PackSourcesRead(path, tails, t < 0 ? 2 : 1, &listed, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirspack: %s does not read\n", path);
+            ok = 0;
+            continue;
+        }
+        for( int i = 0; i < listed.count; i++ )
+        {
+            /* A script's source is the compile's input, held by the stored
+             * script manifest (the `inputs` group's file 1), not here. */
+            if( t < 0 && listed.kinds[i] == 0 )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", sources->content, listed.paths[i]);
+            if( !TorirsPackInputs_AddFile(inputs, path) )
+            {
+                fprintf(stderr, "%s/%s.packsources:%d: %s does not read\n", dir, name, listed.lines[i], path);
+                ok = 0;
+            }
+        }
+        RSCache_PackSourcesFree(&listed);
+        if( t < 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->content, name);
+        TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
+        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
+        TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
+        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.compack", sources->content, sources->rev, name);
+        TorirsPackInputs_AddFile(inputs, path); /* the cache's member index of the type */
+    }
+    /* The revision's own description (`names = revision`: pack/<rev>/meta.ini,
+     * names.ini, configs/<rev>/groups.pack), when it has one. */
+    {
+        static const char* const own[] = { "pack/%s/meta.ini", "pack/%s/names.ini", "configs/%s/groups.pack" };
+        char rel[300];
+
+        for( size_t o = 0; o < sizeof(own) / sizeof(own[0]); o++ )
+        {
+            snprintf(rel, sizeof(rel), own[o], sources->rev);
+            snprintf(path, sizeof(path), "%s/%s", sources->content, rel);
+            TorirsPackInputs_AddFile(inputs, path);
+        }
+    }
+    /* What the build reads by name beside the lists: the revision's
+     * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
+     * the sprite encodings, the long script vars, the client keys), and the
+     * undecoded config groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
+    {
+        int at = RSCache_PackRevValueNext(&s->config, "sources", "statements", -1);
+        char statedir[1100];
+        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars",
+                                              "server_client_keys.txt" };
+
+        if( at >= 0 && s->config.values[at].value[0] )
+        {
+            const struct RSCache_PackRevValue* value = &s->config.values[at];
+
+            if( value->value[0] == '/' || (value->value[0] && value->value[1] == ':') )
+                snprintf(statedir, sizeof(statedir), "%s", value->value);
+            else
+                snprintf(statedir, sizeof(statedir), "%s/%s", value->dir, value->value);
+        }
+        else
+            snprintf(statedir, sizeof(statedir), "%s", dir);
+        for( int i = 0; i < s->config.index_count; i++ )
+        {
+            const struct RSCache_PackRevIndex* index = &s->config.indexes[i];
+
+            for( int p = 0; p < index->pack_count; p++ )
+            {
+                const char* base = strrchr(index->packs[p].path, '/');
+                const char* dot;
+
+                base = base ? base + 1 : index->packs[p].path;
+                dot = strchr(base, '.');
+                if( !dot )
+                    continue;
+                snprintf(path, sizeof(path), "%s/%.*s.groups", statedir, (int)(dot - base), base);
+                TorirsPackInputs_AddFile(inputs, path); /* only the indexes it states */
+            }
+            /* An interface's component names (interfaces/<rev>/<name>.compack). */
+            for( int g = 0; index->id == 3 && g < index->group_count; g++ )
+            {
+                if( !index->groups[g].name )
+                    continue;
+                snprintf(path, sizeof(path), "%s/interfaces/%s/%s.compack", sources->content, sources->rev,
+                         index->groups[g].name);
+                TorirsPackInputs_AddFile(inputs, path);
+            }
+            if( index->id != 2 )
+                continue;
+            for( int g = 0; g < index->group_count; g++ )
+            {
+                const char* name = index->groups[g].name;
+
+                if( !name || strncmp(name, "config_", 7) != 0 )
+                    continue;
+                snprintf(path, sizeof(path), "%s/configs/%s/%s.bin", sources->content, sources->rev, name);
+                TorirsPackInputs_AddFile(inputs, path);
+                snprintf(path, sizeof(path), "%s/configs/%s/%s.memberpack", sources->content, sources->rev,
+                         name);
+                TorirsPackInputs_AddFile(inputs, path);
+            }
+        }
+        for( size_t e = 0; e < sizeof(extras) / sizeof(extras[0]); e++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", statedir, extras[e]);
+            TorirsPackInputs_AddFile(inputs, path);
+        }
+    }
+    return ok;
+}
+
 static char*
 build_inputs(
     const struct Session* s,
@@ -655,20 +799,9 @@ build_inputs(
     if( g_scripts_dir )
         TorirsPackInputs_SetOutside(inputs, g_scripts_dir);
 
-    if( sources->spawns[0] )
-        TorirsPackInputs_SetSpawns(inputs, sources->spawns);
-    /* `names = revision`: the revision's own names and records, and the other
-     * record roots (their server section), are what the build read of the
-     * tree; none of the tree's own pack/ or configs/ is. */
-    if( sources->names_revision )
-    {
-        char dir[600];
-
-        snprintf(dir, sizeof(dir), "pack/%s", sources->rev);
-        TorirsPackInputs_SetWalk(inputs, dir);
-        for( int r = 0; r < sources->root_count; r++ )
-            TorirsPackInputs_SetWalk(inputs, sources->roots[r]);
-    }
+    /* Nothing of the tree is walked: the inputs are the files the world's
+     * lists name, the lists, and what the layout reached (below). */
+    TorirsPackInputs_SetListed(inputs);
     if( sources->scripts[0] )
     {
         snprintf(path, sizeof(path), "%s/%s", sources->scripts, TORIRSPACK_SCRIPTS_BLOBS);
@@ -698,6 +831,38 @@ build_inputs(
         {
             snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->registers, types[t]);
             TorirsPackInputs_AddFile(inputs, path); /* only those the tree has */
+        }
+    }
+    /* Every list beside the layout and every file it names: a new file is
+     * built only when a list names it, and the lists are inputs. */
+    if( !build_inputs_listed(s, inputs) )
+        ok = 0;
+    /* The spawn list and every file it names: a new spawn file is built only
+     * when the list names it, and the list is an input, so nothing is walked. */
+    if( sources->spawns[0] )
+    {
+        static const char* const tails[] = { ".spawn" };
+        struct RSCache_PackSources listed;
+        char why[1400];
+
+        if( !TorirsPackInputs_AddFile(inputs, sources->spawns) ||
+            !RSCache_PackSourcesRead(sources->spawns, tails, 1, &listed, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirspack: %s does not read\n", sources->spawns);
+            ok = 0;
+        }
+        else
+        {
+            for( int i = 0; i < listed.count; i++ )
+            {
+                snprintf(path, sizeof(path), "%s/%s", sources->content, listed.paths[i]);
+                if( !TorirsPackInputs_AddFile(inputs, path) )
+                {
+                    fprintf(stderr, "%s:%d: %s does not read\n", sources->spawns, listed.lines[i], path);
+                    ok = 0;
+                }
+            }
+            RSCache_PackSourcesFree(&listed);
         }
     }
     if( sources->keys[0] && !TorirsPackInputs_AddFile(inputs, sources->keys) )
@@ -1579,7 +1744,7 @@ write_server(
     else if( ok && layout_lists_group(&s->config, output, TORIRS_MAPSPAWNS_GROUP) )
     {
         fprintf(stderr, "torirspack: the server output lists a `%s` group, and the layout names "
-                        "no [sources] spawns directory to fill it from\n",
+                        "no spawn.packsources beside the layout to fill it from\n",
                 TORIRS_MAPSPAWNS_GROUP);
         ok = 0;
     }
@@ -1798,7 +1963,7 @@ compare_spawns(
     if( ok && (output < 0 || !session.carried.sources.spawns[0]) )
     {
         fprintf(stderr, "torirspack: %s: %s\n", revconfig,
-                output < 0 ? "no [dat2_pack:server]" : "no [sources] spawns");
+                output < 0 ? "no [dat2_pack:server]" : "no spawn.packsources beside it");
         ok = 0;
     }
     if( ok )
@@ -2347,7 +2512,8 @@ torirspack_command(
             S->gen_partial = C->gen_partial && previous_server;
             S->gen_scripts_unchanged = gen_scripts_unchanged;
             S->resident = resident;
-            /* No spawn list in the trusted list: the spawns index stands. */
+            /* No spawn file and no spawn.packsources in the trusted list: the
+             * spawns index stands. */
             {
                 int count = 0;
                 const char* const* listed = cp_prevbuild_trusted_paths(&count);
@@ -2357,7 +2523,8 @@ torirspack_command(
                 {
                     size_t n = strlen(listed[k]);
 
-                    if( n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0 )
+                    if( (n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0) ||
+                        (n >= 17 && strcmp(listed[k] + n - 17, "spawn.packsources") == 0) )
                         S->gen_spawns_unchanged = 0;
                 }
             }

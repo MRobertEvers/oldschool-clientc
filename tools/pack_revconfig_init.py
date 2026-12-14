@@ -54,12 +54,11 @@ What it states, and where each fact comes from:
                       naming the directory. With none, all three are left out
                       and the server cache has no scripts: compile, then run
                       this again.
-                      When the tree has `.spawn` files under SCRIPTS_DIR
-                      (server/scripts/<rev>): index SPAWNS_INDEX (34) =
+                      When the layout's folder holds a spawn.packsources
+                      naming a `.spawn` file: index SPAWNS_INDEX (34) =
                       `34_mapspawns.pack` (groups `spawns` and
                       `spawn_squares`, written by the server's packer from
-                      those files), and
-                      `[sources] spawns` naming the directory.
+                      the files that list names; nothing is walked).
   name tables         `configs/<rev>/all.<type>.compack` is listed unchanged
                       (pinned: the cache's ids). Our names
                       (`pack/<rev>/<type>.names`, and a world's own table)
@@ -116,6 +115,9 @@ import configparser
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import revconfig_lists  # noqa: E402  (the one reader of a pack's sources)
 
 # cachepack's CP_Type.gameval_archive and CP_Asset.gameval_archive for the
 # dat2 OldSchool revisions: which gameval group names which namespace.
@@ -253,17 +255,20 @@ def split_pack_value(path, n, value, with_file=False):
     return name, attr
 
 
-def has_spawns(content, spawns_dir):
-    """Is there a `.spawn` file under `spawns_dir` (the revision's
-    SCRIPTS_DIR)? (Its files only: the grammar is the server's,
-    src/torirsserver/torirs_spawn_text.h.)"""
-    # Links followed: a content tree may be a copy whose folders are directory
-    # links, with every .spawn behind one -- unfollowed, its pack revconfig
-    # lost its map spawns index.
-    for _, _, names in os.walk(os.path.join(content, spawns_dir), followlinks=True):
-        if any(n.endswith(".spawn") for n in names):
-            return True
-    return False
+SPAWN_LIST = "spawn.packsources"
+
+
+def listed_spawns(out_dir):
+    """The `.spawn` files the layout's spawn.packsources names (hand-kept
+    beside the generated files; tools/revconfig_lists.py checks it). None
+    when the folder holds no list."""
+    path = os.path.join(out_dir, SPAWN_LIST)
+    if not os.path.isfile(path):
+        return None
+    try:
+        return revconfig_lists.read_packsources(path, (".spawn",))
+    except ValueError as e:
+        raise Gap(str(e))
 
 
 def rel(path, start):
@@ -462,9 +467,11 @@ def server_revconfig_text(out_name, wire, client_revconfig):
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def world_records(content, roots):
+def world_records(content, roots, out_dir):
     """{type: set(record name)} of the `[name]` blocks a world's own client roots
-    state (`configs/torirs/<anything>.<type>`), read from the files as they are."""
+    state (`configs/torirs/<anything>.<type>`): the files of the world's
+    <type>.packsources lists directly in a root, read as they are. Nothing is
+    walked."""
     out = {}
     for root in roots:
         top = os.path.join(content, root)
@@ -473,23 +480,29 @@ def world_records(content, roots):
         if not os.path.isfile(os.path.join(top, ".revision")):
             raise Gap("--world-client %s: no .revision marker, so every other layout's walk "
                       "reads it too" % root)
-        for dirpath, _, names in os.walk(top):
-            for f in sorted(names):
-                ty = os.path.splitext(f)[1][1:]
-                if not ty or f.startswith(".") or ty in ("compack", "md", "order", "names",
-                                                         "pack", "tsv", "txt"):
-                    continue
-                # cachepack reads a world's records only from files directly in
-                # its folder (cp_pack.c, the world records): one in a subfolder
-                # would pack as a server overlay, not as the world's record.
-                if dirpath != top:
-                    raise Gap("%s: a world's records sit directly in %s/, not in a "
-                              "subfolder" % (rel(os.path.join(dirpath, f), content),
-                                             root))
-                for raw in read_lines(os.path.join(dirpath, f)):
-                    m = re.match(r"^\[([^\]]+)\]\s*$", raw)
-                    if m:
-                        out.setdefault(ty, set()).add(m.group(1))
+    for ty in revconfig_lists.CONFIG_TYPES:
+        path = os.path.join(out_dir, "%s.packsources" % ty)
+        if not os.path.isfile(path):
+            raise Gap("pack/%s/%s.packsources: missing (run tools/revconfig_lists.py convert)"
+                      % (os.path.basename(out_dir), ty))
+        try:
+            listed = revconfig_lists.read_packsources(path, ("." + ty,))
+        except ValueError as e:
+            raise Gap(str(e))
+        for line in listed:
+            root = next((r for r in roots if line.startswith(r.rstrip("/") + "/")), None)
+            if root is None:
+                continue
+            # cachepack reads a world's records only from files directly in
+            # its folder (cp_pack.c, the world records): one in a subfolder
+            # would pack as a server overlay, not as the world's record.
+            if "/" in line[len(root.rstrip("/")) + 1:]:
+                raise Gap("%s: a world's records sit directly in %s/, not in a subfolder"
+                          % (line, root))
+            for raw in read_lines(os.path.join(content, line)):
+                m = re.match(r"^\[([^\]]+)\]\s*$", raw)
+                if m:
+                    out.setdefault(ty, set()).add(m.group(1))
     return out
 
 
@@ -544,7 +557,7 @@ def generate(content, out_name, base, force=False, scripts=None,
     # the last root's, and each states every name of the earlier roots' too:
     # kept in step by hand, and held to it here.
     world_names = [os.path.basename(os.path.normpath(r)) for r in world_roots]
-    world = world_records(content, world_roots) if world_roots else {}
+    world = world_records(content, world_roots, out_dir) if world_roots else {}
     world_tables = name_tables(content, world_roots[-1:])
     for root in world_roots[:-1]:
         for ty, entries in sorted(name_tables(content, [root]).items()):
@@ -871,19 +884,18 @@ def generate(content, out_name, base, force=False, scripts=None,
     if have_scripts:
         server_packs[SCRIPTS_INDEX] = rel(os.path.join(scripts, SCRIPTS_PACK), out_dir)
         stats["scripts"] = rel(scripts, out_dir)
-    scripts_dir = SCRIPTS_DIR % rev_dir
-    if has_spawns(content, scripts_dir):
+    if listed_spawns(out_dir):
         if SPAWNS_INDEX in client_packs:
             raise Gap("%s/: the client already uses index %d, the map spawns index"
                       % (src_rel, SPAWNS_INDEX))
         spawns_pack = "%d_mapspawns.pack" % SPAWNS_INDEX
         files[spawns_pack] = (
             "; Generated by tools/pack_revconfig_init.py: the server cache's map spawns.\n"
-            "; Both groups are written by the server's packer from [sources] spawns\n"
-            "; (src/torirsserver/torirs_mapspawns.h).\n\n"
+            "; Both groups are written by the server's packer from the files\n"
+            "; spawn.packsources names (src/torirsserver/torirs_mapspawns.h).\n\n"
             + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
         server_packs[SPAWNS_INDEX] = spawns_pack
-        stats["spawns"] = scripts_dir
+        stats["spawns"] = SPAWN_LIST
 
     unused = sorted((i, n) for i, ns in world_files.items() for n in ns
                     if (i, n) not in world_used)
@@ -910,7 +922,7 @@ def generate(content, out_name, base, force=False, scripts=None,
         cand = "server/scripts/%s" % w
         if os.path.isfile(os.path.join(content, cand, ".revision")):
             world_server.append(cand)
-    roots = (["configs/%s" % rev_dir] + world_roots + server_roots + [scripts_dir] + world_server)
+    roots = (["configs/%s" % rev_dir] + world_roots + server_roots + [SCRIPTS_DIR % rev_dir] + world_server)
     out = []
     out.append("; The %s pack revconfig: what each cache this tree builds contains,\n"
                "; index by index (docs/PACK_REVCONFIG.md). Generated by\n"
@@ -926,7 +938,7 @@ def generate(content, out_name, base, force=False, scripts=None,
                "; half is what the group lines' tables name, nothing else.\n"
                "content = %s\n%s"
                "configs = %s\n%s"
-               "%s%s%s"
+               "%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
@@ -940,11 +952,7 @@ def generate(content, out_name, base, force=False, scripts=None,
                   if pure and os.path.isfile(os.path.join(content, "pack", rev_dir, CLIENT_KEYS))
                   else "",
                   ("; sscompile's output: the scripts index's blobs and pack file.\n"
-                   "scripts = %s\n" % stats["scripts"]) if have_scripts else "",
-                  ("; The .spawn files under the content root the map spawns index is built\n"
-                   "; from: the tree's, then each world folder's.\n"
-                   "spawns = %s\n" % " ".join([stats["spawns"]] + world_server))
-                  if stats["spawns"] else ""))
+                   "scripts = %s\n" % stats["scripts"]) if have_scripts else ""))
     out.append("[dat2_pack:client]\nmaster_index = 255\n" +
                "".join("%d = %s\n" % (i, client_packs[i]) for i in sorted(client_packs)))
     out.append("[dat2_pack:server]\nmaster_index = 255\n" +
@@ -1205,12 +1213,13 @@ def dat2_name_hash(text):
 #                          records: server keys only>, space-separated
 #             scripts   = <sscompile output dir>, relative to the content root
 #   [names]   <ns> = <name table file>, relative to the content root
-#   [spawns]  one .spawn file per line, relative to the content root
-# and pack/<rev>/scripts.sources lists every script source the world compiles.
+# and pack/<rev>/script.packsources lists every script source the world
+# compiles, pack/<rev>/spawn.packsources every .spawn file (a [spawns]
+# section is the retired form and is refused).
 
 WORLD_INI = "world.ini"
 MAP_KEYS = "5_maps.xteas.json"
-SCRIPT_SOURCES = "scripts.sources"
+SCRIPT_SOURCES = "script.packsources"
 
 
 def read_world(path):
@@ -1310,14 +1319,17 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
     if have_scripts:
         server_packs[SCRIPTS_INDEX] = rel(os.path.join(tree, scripts, SCRIPTS_PACK), out_dir)
         stats["scripts"] = scripts
-    spawns = list(world["spawns"]) if world.has_section("spawns") else []
+    if world.has_section("spawns"):
+        raise Gap("%s [spawns] names spawn folders; the spawn files are the lines of pack/%s/%s "
+                  "(run tools/revconfig_lists.py convert)" % (WORLD_INI, out_name, SPAWN_LIST))
+    spawns = listed_spawns(out_dir) or []
     if spawns:
         files["%d_mapspawns.pack" % SPAWNS_INDEX] = (
             "; Generated by tools/pack_revconfig_init.py: the server cache's map spawns,\n"
-            "; built by the server's packer from the files world.ini [spawns] names.\n\n"
+            "; built by the server's packer from the files spawn.packsources names.\n\n"
             + "\n".join("%d = %s" % (g, n) for g, n in enumerate(SPAWNS_GROUPS)) + "\n")
         server_packs[SPAWNS_INDEX] = "%d_mapspawns.pack" % SPAWNS_INDEX
-        stats["spawns"] = " ".join(spawns)
+        stats["spawns"] = SPAWN_LIST
 
     roots = [rel(cfg, tree)] + (src.get("configs") or "").split()
     out = []
@@ -1343,8 +1355,6 @@ def generate_revision(tree, out_name, force=False, wire=None, client_revconfig=N
     if have_scripts:
         text += ("; sscompile's output (every source pack/%s/%s lists).\n"
                  "scripts = %s\n" % (out_name, SCRIPT_SOURCES, rel(os.path.join(tree, scripts), out_dir)))
-    if spawns:
-        text += "spawns = %s\n" % " ".join(spawns)
     if src.get("registers"):
         text += ("; The engine's field registers (fields/<type>.ini), named: the revision's\n"
                  "; records state no server key, so each takes its register default.\n"

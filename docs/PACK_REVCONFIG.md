@@ -162,7 +162,7 @@ row, fails the build with its file and line instead of the boot.
   directories the packer walks, in order: `server/scripts/osrs243` on
   osrs243, then a world's own folders (`server/scripts/torirs`,
   `server/scripts/torirs_extras`). They are the directory lines of the world's
-  `scripts.sources`; only a world that lists a folder reads it. A
+  `script.packsources`; only a world that lists a folder reads it. A
   `<official>.spawn -> <copy>.spawn` line of that list (beside the layout)
   takes the official file out of the walk: the copy, under a later folder,
   is read in its place (a later revision's copy, tools/new_revision_scripts.py,
@@ -995,7 +995,7 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   (`[sources] spawns` takes several directories); pack/osrs243 names
   neither it nor `configs/torirs`, so osrs243 packs and compiles none of
   the world's content and answers `::thistlewick` as an unknown command.
-- **Script lists.** `pack/<world>/scripts.sources` lists what a world
+- **Script lists.** `pack/<world>/script.packsources` lists what a world
   compiles (`sscompile --sources`). A line ending in `/` names every script
   under that folder as `--src` walks it; the first such line IS the `--src`
   root, with its lanes, seams and constants, so osrs243's list is
@@ -1018,7 +1018,7 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   2026-12-12: "Duplicate and manage by hand"). There are no seams. An
   official script names nothing of ours; a world that changes it keeps its
   own whole copy under `server/scripts/<world>/replaces/<the official
-  path below its revision folder>`, and its `scripts.sources` says so with
+  path below its revision folder>`, and its `script.packsources` says so with
   one line:
 
   ```
@@ -1238,7 +1238,7 @@ server/scripts/torirs_extras/     .revision; summoning/, curses/, rs2012_qbd/,
                                   sections), replaces/ (its copies of official
                                   scripts), torirs_extras.constant
 pack/torirs_extras/               generated: pack, server and client revconfigs,
-                                  scripts.sources (hand-written)
+                                  script.packsources (hand-written)
 revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a twin
                                   of osrs243's (check_client_revconfig_twins.py)
 ```
@@ -1266,7 +1266,7 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   `interfaces/torirs_extras/`. Clientscript 8950 is
   `scripts/torirs_extras/torirs_stat23_restricted.cs2`, the 243 script plus
   `case 24`.
-- **Its copies of official scripts** (`scripts.sources` arrows):
+- **Its copies of official scripts** (`script.packsources` arrows):
   `areas/port_sarim/scripts/thurgo.rs2`,
   `general/scripts/misc/cheat_xp.rs2`,
   `interface_skill_guide/scripts/skill_guide.rs2`,
@@ -1334,11 +1334,11 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   a release build read row 66,557 as 1,021, a clue-helper row).
 - **Royal dragonhide** is tanned by this world's copies of `tanner.rs2`,
   `sbott.rs2` and `leatherworker.rs2` (`replaces/`, listed in
-  `scripts.sources`): interface 324 has eight cells, so a player holding
+  `script.packsources`): interface 324 has eight cells, so a player holding
   the hide is asked first, then tans it at the dragonhide price.
 - **Constants.** The server reads `.constant` files from `server/scripts/`
   and, on a world's server cache, from every later directory line of
-  `pack/<world>/scripts.sources` (`server/scripts/torirs/`,
+  `pack/<world>/script.packsources` (`server/scripts/torirs/`,
   `server/scripts/torirs_extras/`), the folders sscompile compiled.
 - **Commands.** `make -C src pack-revconfig-torirs_extras` (generate),
   `torirsserver-scripts-torirs_extras` (into
@@ -1376,7 +1376,7 @@ editor makes for the server goes in the folder of what is being edited
 (`Editor_HostServerRoot`, src/editor/editor_host.h): the world's own
 `server/scripts/<world>/`, a labelled revision's `server/scripts/<rev>/`,
 and with no pack revconfig the tree's revision (meta.ini `rev_name`) --
-never the bare `server/scripts/`, which no `scripts.sources` lists. So a
+never the bare `server/scripts/`, which no `script.packsources` lists. So a
 world's edits are compiled and spawned by that world and by the worlds that
 list its folder (torirs_extras lists torirs's), and by no other: a square
 edited on torirs is not spawned by osrs243. A world reads the edited spawns
@@ -1526,7 +1526,7 @@ shared folders, and it names everything it packs.
     7_models.pack ...                 OS1's ids, each naming a file in models/ ...
     2_configs.pack                    OS1's config groups and their tables (generated)
     2_configs.server.pack             the same, plus the server's tables it names
-    scripts.sources                   every script source the OS1 world compiles
+    script.packsources                   every script source the OS1 world compiles
     meta.ini                          the cache's unpack header
     5_maps.xteas.json                 the map keys
     <n>_<x>.groups                    the cache's group lists (the unpack)
@@ -1583,7 +1583,7 @@ clientscripts). The unpack prints the counts per type.
 
 **What the OS1 world reads, all of it named in `pack/osrs1/`:**
 
-- `scripts.sources`: every script the world compiles, one path per line
+- `script.packsources`: every script the world compiles, one path per line
   from the content root. A `.rs2` line is a script, a `.constant` line
   constants they read. `sscompile --sources <file> --content-root <tree>
   --pack pack/osrs1 --pack configs/osrs1` compiles exactly that set
@@ -1630,7 +1630,7 @@ panel (OS1's IDK_SAVEDESIGN reaches `[proc,idk_savedesign]`), dialogues on
 OS1's chatbox interfaces (241-244, 64-67, 210-214, 228-234, 519), and the
 whole island, from the RuneScape Guide to the Magic Instructor's
 teleport to Lumbridge (3222,3218; `varp_tutorial` 1000), under
-`server/scripts/osrs1/tutorial/`, listed in `pack/osrs1/scripts.sources`.
+`server/scripts/osrs1/tutorial/`, listed in `pack/osrs1/script.packsources`.
 A new account of either body type goes through it in the real OS1 client,
 and a logout at the mine brings the account back to the same step,
 inventory and tile (the save holds all three by name).
@@ -1752,7 +1752,7 @@ torirsserver-servcache-world WORLD=osrs1`, stages its pair as
 `cache.osrs1` and `cache.osrs1.server` (stamp-checked again in the stage),
 and copies the tree files the world reads (`pack/osrs1`, `configs/osrs1`,
 `content.ini`, the field registers, world.ini's roots, spawns and names
-files, the `scripts.sources` files and the interface compacks the pack
+files, the `script.packsources` files and the interface compacks the pack
 lines name) into `content/osrs-content`, the same tree shape the server
 reads in a checkout.
 
@@ -3314,7 +3314,7 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
   world or asset kind (`pack/`, `configs/`, `server/scripts/`, every
   `<kind>/`, `revconfig/`) has it, compared without case.
   `revconfig_new.check_name()` is the same rule, for the editor.
-- **`new`** over the tree's revision writes `pack/<name>/scripts.sources`
+- **`new`** over the tree's revision writes `pack/<name>/script.packsources`
   (the revision's folder line and `server/scripts/<name>/`),
   `configs/<name>/.revision`, empty `configs/<name>/{enum,loc,npc,obj,varp}.names`,
   `server/scripts/<name>/.revision`, and `revconfig/<name>/client_revconfig_<name>.ini`
@@ -3324,7 +3324,7 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
   are the revision's own tables the generated lines name (the generator
   refuses a world pin with no record of the world's behind it).
 - **`new-from`** copies the source world's pack files under the new name (the
-  owner's ruling: there is no linked form): its `scripts.sources` with the new
+  owner's ruling: there is no linked form): its `script.packsources` with the new
   world's folder after the last directory line, the source's own name tables
   (the last root's `*.names`, which restate every earlier root's), and its
   client revconfig. No content file is copied. The new pack's roots are the
@@ -3338,14 +3338,14 @@ make -C src torirsserver-servcache-<name>                 # build it: no makefil
   under `pack/` that is not a labelled revision. What differs per world is
   read from its own files (`revconfig_new.py make-args`): `[sources] rev` and
   the `configs/<x>` roots of `[sources] configs`, or, before the first
-  generation, the directory lines of `scripts.sources`. A world compiles its
+  generation, the directory lines of `script.packsources`. A world compiles its
   scripts against every root it lists (a copy of torirs_extras needs
   `configs/torirs_extras/stat.pack` and its index packs).
 - `tools/check_client_revconfig_twins.py` finds the worlds itself (every
   `revconfig/<w>/` naming `pack_revconfig_<w>.ini`), so a new world is
   checked with no edit.
 - Folder lines remain in what the tool writes until packs list every file:
-  `scripts.sources` directory lines (`server/scripts/<rev>/`,
+  `script.packsources` directory lines (`server/scripts/<rev>/`,
   `server/scripts/<name>/`, and the source's), and the generator's
   `[sources] configs` and `spawns` roots.
 

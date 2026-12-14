@@ -640,7 +640,7 @@ Builder_SscSetWorld(
      * outside the work dir. */
     if( strchr(world, '/') || strchr(world, '\\') || world[0] == '.' || strlen(world) >= sizeof(ssc->world) )
         return 0;
-    if( snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", ssc->content_root, world)
+    if( snprintf(sources, sizeof(sources), "%s/pack/%s/script.packsources", ssc->content_root, world)
             >= (int)sizeof(sources)
         || snprintf(root, sizeof(root), "%s/world_%s", ssc->work_dir, world) >= (int)sizeof(root)
         || snprintf(stage, sizeof(stage), "%s/server/scripts", root) >= (int)sizeof(stage)

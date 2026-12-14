@@ -637,7 +637,7 @@ browser; rebind them there.
 From the selection (the Record panel's record, a selected loc, the Spawns
 panel's npc or obj, the catalog's pick; a tile for What is here) to its
 script in your own editor (Triggers > External editor picks which). Only the
-files the open world compiles are searched (its `pack/<world>/scripts.sources`),
+files the open world compiles are searched (its `pack/<world>/script.packsources`),
 and handlers are ranked as the engine resolves them: `[trigger,name]`, then
 `[trigger,_category]`, then `[trigger,_]`. Several rows fill the Triggers
 panel's Links list, effective first; Enter on a row opens it. Add trigger

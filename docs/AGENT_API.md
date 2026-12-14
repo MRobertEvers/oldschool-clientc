@@ -950,7 +950,7 @@ editor_collision_view.h is the hook.
 Editor links and jump to definition (the Triggers panel's Links section and
 the hotkeys Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S, Ctrl+Alt+T,
 Ctrl+Shift+Q; docs/MAPED_HOTKEYS.md "Links"). Every lookup searches only
-what the open world compiles (`pack/<world>/scripts.sources`, its record and
+what the open world compiles (`pack/<world>/script.packsources`, its record and
 spawn roots: `ToriRSMapEd_CompileSetLoad` in
 src/torirsmaped/torirs_maped_links.h). The subject is `entity=<type>:<name>`
 (`npc:hans`, `loc:poordoor`, `obj:coins`, `com:<interface>:<component>`),
@@ -1013,7 +1013,7 @@ the type's first op.
 `{official, copy, arrow, restate_in}`. Copies an official `.rs2` the world
 compiles to server/scripts/<world>/replaces/<path below the revision folder>
 and appends `// official-hash <fnv1a64> ...` and `<official> -> <copy>` to
-pack/<world>/scripts.sources, through the documents (one undo step), then
+pack/<world>/script.packsources, through the documents (one undo step), then
 saves both and opens the copy at the same line: the user's editor reads the
 disk, and a copy saved without its arrow would be compiled beside the
 official file by the world's folder line. (On the web both stay unsaved: the

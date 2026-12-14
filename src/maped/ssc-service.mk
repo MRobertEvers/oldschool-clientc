@@ -13,7 +13,7 @@
 # configuration parser sscompile shares. rscache_nameids.c is left out: the
 # rscache objects (rscache_unity.o) already hold it. A program without rscache
 # adds $(RSCACHE_DIR)/src/rscache_nameids.c.
-SSC_SERVICE_SRCS = $(filter-out %rscache_nameids.c,$(SSC_SRCS)) serverscript/ssc_build.c \
+SSC_SERVICE_SRCS = $(filter-out %rscache_nameids.c %rscache_packsources.c,$(SSC_SRCS)) serverscript/ssc_build.c \
 	serverscript/ssc_service.c
 # The scripts manifest's groups (links rscache, as devstore_read.c does).
 DEVSTORE_SCRIPTS_SRCS = devstore/devstore_scripts.c

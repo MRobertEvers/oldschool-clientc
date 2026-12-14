@@ -412,7 +412,7 @@ test_new_quest(void)
     Editor_QuestFilePath("thistle", "torirs", EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
     CHECK(strcmp(path, "torirs/quests/quest_thistle/configs/quest_thistle.varp") == 0, "new quest: a world's variable file (%s)", path);
     /* A labelled revision's (or the tree's) server root: its own folder, the
-     * one its scripts.sources lists -- never the bare quests/, which only a
+     * one its script.packsources lists -- never the bare quests/, which only a
      * quest made before worlds is found in (the NULL root above). */
     Editor_QuestFolder("thistle", "osrs243", path, sizeof(path));
     CHECK(strcmp(path, "osrs243/quests/quest_thistle") == 0, "new quest: a revision's folder (%s)", path);

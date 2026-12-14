@@ -597,8 +597,9 @@ test_world_reader(const char* root)
     put(root, "configs/wb/loc.names", "// header\n100=wb_fountain\n");
     put(root, "server/scripts/wb/areas/x/configs/x.loc", "[table]\nblockwalk=no\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
-        "[pack]\nrevision = 243\n[sources]\ncontent = ../..\nconfigs = configs/osrs243 configs/wb server/scripts/wb\n"
-        "spawns = server/scripts/wb\n");
+        "[pack]\nrevision = 243\n[sources]\ncontent = ../..\nconfigs = configs/osrs243 configs/wb server/scripts/wb\n");
+    put(root, "pack/wb/spawn.packsources",
+        "// wb\nserver/scripts/wb/areas/a/configs/a.spawn\nserver/scripts/wb/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "; generated\n12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wb/2_configs.client.pack",
         "6 = loc @ ../../configs/osrs243/all.loc.compack ../../configs/wb/loc.names\n");
@@ -609,7 +610,8 @@ test_world_reader(const char* root)
     ToriRSMapEdImport_WorldLoad(&world, root, "wb");
     check(world.readable, "reader: world wb is readable");
     check(!world.frozen, "reader: wb is not a labelled revision");
-    check(world.configs_root_count == 3 && world.spawns_root_count == 1, "reader: its [sources] roots");
+    check(world.configs_root_count == 3 && world.spawn_file_count == 2,
+        "reader: its record roots and the spawn files its list names");
     check(ToriRSMapEdImport_WorldSquare(&world, 50, 50) && strcmp(ToriRSMapEdImport_WorldSquare(&world, 50, 50), "maps/wb/m50_50") == 0,
         "reader: m50_50 is the world's own file");
     check(ToriRSMapEdImport_WorldSquare(&world, 50, 51) && strcmp(ToriRSMapEdImport_WorldSquare(&world, 50, 51), "maps/osrs243/m50_51") == 0,
@@ -633,7 +635,8 @@ test_world_reader(const char* root)
     {
         uint32_t const with_server = records[0].source_hash;
         struct ToriRSMapEdImportWorld bare;
-        put(root, "pack/wc/pack_revconfig_wc.ini", "[sources]\nconfigs = configs/osrs243\nspawns = server/scripts/wc\n");
+        put(root, "pack/wc/pack_revconfig_wc.ini", "[sources]\nconfigs = configs/osrs243\n");
+        put(root, "pack/wc/spawn.packsources", "// wc\n");
         put(root, "pack/wc/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n");
         ToriRSMapEdImport_WorldLoad(&bare, root, "wc");
         records[0].target_hash = 0;

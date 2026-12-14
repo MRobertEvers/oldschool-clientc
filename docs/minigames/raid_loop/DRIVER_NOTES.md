@@ -6808,8 +6808,8 @@ are not attacks in the count.
 ## Proving a server op that no committed content calls (seam41)
 
 Compile a scratch pack with `build_opt/sscompile --src <tree>/server/scripts --out
-<scratch> --content-root <tree> --sources <scratch scripts.sources>` (a copy of a world's
-`pack/<world>/scripts.sources` with a line adding the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
+<scratch> --content-root <tree> --sources <scratch script.packsources>` (a copy of a world's
+`pack/<world>/script.packsources` with a line adding the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
 the env reaches the leader's embedded server. `QUEST_BINARY=<HEAD build>` gives the
 before. The seam41 probe for a bound `p_oploc` is kept in the pass state dir
 (`probe/s41_oploc_probe.rs2`), not in the tree, so it has no conformance row.

@@ -22,7 +22,7 @@ COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
 VARPS = QBD / "configs/rs2012_qbd.varp"
 CONSTANTS = QBD / "configs/rs2012_qbd.constant"
 # The world's own copies of the official logout and death scripts
-# (pack/torirs_extras/scripts.sources).
+# (pack/torirs_extras/script.packsources).
 LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
 DEATH = world.compiled_script(CONTENT, "player/death.rs2")
 WORLD = ROOT / "src/torirsserver/torirs_server_world.c"

@@ -232,7 +232,8 @@ make_tree(const char* root)
     put(root, "configs/osrs243/all.overlay", "[water]\ncolour=0x0000FF\n");
     put(root, "configs/osrs243/all.overlay.compack", "0=water\n");
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini",
-        "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\nspawns = server/scripts/osrs243\n");
+        "[sources]\nconfigs = configs/osrs243 server/scripts/osrs243\n");
+    put(root, "pack/osrs243/spawn.packsources", "server/scripts/osrs243/areas/a/configs/a.spawn\n");
     put(root, "pack/osrs243/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/osrs243/2_configs.client.pack",
         "1 = underlay @ ../../configs/osrs243/all.underlay.compack\n4 = overlay @ ../../configs/osrs243/all.overlay.compack\n"
@@ -264,8 +265,9 @@ make_tree(const char* root)
     put(root, "configs/wa/npc.names", "// wa's own npc names\n");
     put(root, "configs/wa/underlay.names", "// wa's own underlay names\n");
     put(root, "pack/wa/pack_revconfig_wa.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/wa server/scripts/osrs243 server/scripts/wa\n"
-        "spawns = server/scripts/osrs243 server/scripts/wa\n");
+        "[sources]\nconfigs = configs/osrs243 configs/wa server/scripts/osrs243 server/scripts/wa\n");
+    put(root, "pack/wa/spawn.packsources",
+        "server/scripts/osrs243/areas/a/configs/a.spawn\nserver/scripts/wa/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wa/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wa/2_configs.client.pack", k_client_pack_wa);
     /* wa's own edited row, in the editor's own column format (what every
@@ -306,8 +308,8 @@ make_tree(const char* root)
     put(root, "configs/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
     put(root, "configs/wb/underlay.names", "50=wb_sand\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
-        "[sources]\nconfigs = configs/osrs243 configs/wb server/scripts/osrs243 server/scripts/wb\n"
-        "spawns = server/scripts/wb\n");
+        "[sources]\nconfigs = configs/osrs243 configs/wb server/scripts/osrs243 server/scripts/wb\n");
+    put(root, "pack/wb/spawn.packsources", "server/scripts/wb/areas/edited/configs/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wb/2_configs.client.pack",
         "1 = underlay @ ../../configs/osrs243/all.underlay.compack ../../configs/wb/underlay.names\n"

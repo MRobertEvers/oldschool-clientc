@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	50732	potterywheel_2	skill_crafting	configs/crafting.loc	high	pottery wheel; skill object
+loc	36560	prif_bankbooth_closed	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36553	prif_bell_mechanism	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36554	prif_bell_mechanism_inactive	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif_, unplaced or shared
+loc	36590	prif_gwenith_windmill_base_flour	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif_, unplaced or shared
+loc	36591	prif_gwenith_windmill_hopper	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+varp	5920	varp_tfa_miniquest_main	areas/area_guthixian_archive	configs/guthixian_archive.varp	high	stem tfa_; varbit tfa users
+loc	36592	prif_gwenith_windmill_levers	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36583	prif_gwenith_windmill_millsail	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36215	prif_mine_exit	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36598	prif_rabbit_cave_entrance	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36597	prif_rabbit_cave_exit	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif_, unplaced or shared
+loc	37381	prif_replay_notice_board	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36563	prif_sandpit	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36691	prif_slayer_dungeon_exit	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed area_prifddinas
+loc	36520	prif_wall_gate_left_noop	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif_, unplaced or shared
+loc	36521	prif_wall_gate_right_noop	areas/area_prifddinas	configs/prifddinas.loc	medium	stem prif_, unplaced or shared
+loc	55299	proudspire_obelisk01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed only in Varlamore squares
+loc	55300	proudspire_obelisk01_default02	areas/area_varlamore	configs/varlamore.loc	medium	placed only in Varlamore squares
+loc	44933	pvpa_battlearea_telescope	minigames/game_pvparena	configs/pvparena.loc	medium	stem pvpa_ (pvp arena)
+loc	44930	pvpa_scoreboard	minigames/game_pvparena	configs/pvparena.loc	medium	stem pvpa_ (pvp arena)
+loc	4065	pyre_stand	minigames/game_mortton	configs/mortton.loc	high	placed 54_51 mortton high; pyre
+loc	17313	qip_digsite_hedge	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17314	qip_digsite_hedge_corner	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17315	qip_digsite_hedge_end	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17322	qip_digsite_logpile	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17309	qip_digsite_studydesk	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17432	qip_ds_keypipe	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17424	qip_ds_questdrain_key	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17423	qip_ds_questdrain_nokey	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	17430	qip_ds_rustykey_mudonly	quests/quest_itexam	configs/quest_itexam.loc	medium	stem qip_digsite/qip_ds; Digsite quest
+loc	25420	qip_obs_flowera1_big	general	configs/flower.loc	medium	sunflower placed in several areas
+loc	25421	qip_obs_flowera1_small	general	configs/flower.loc	medium	sunflower placed in several areas
+loc	25438	qip_obs_tele_gear_upper	stay	-	low	observatory telescope, no placement or home
+loc	25439	qip_obs_tele_gear_upper2	stay	-	low	observatory telescope, no placement or home
+loc	12969	qip_sheep_shearer_fireplacecookingpot	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer; placed Fred farm
+loc	12981	qip_sheep_shearer_hatstand	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer; placed Fred farm
+loc	12979	qip_sheep_shearer_rocking_chair	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer; placed Fred farm
+loc	16957	quest_lunar_crane_noscript	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	18501	quest_lunar_crane_noscript_with_fence	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+npc	10824	tob_maiden_50_hard	minigames/minigame_tob	configs/tob.npc	high	stem tob_; script folder minigame_tob
+loc	16938	quest_lunar_galleon_cannon	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16939	quest_lunar_galleon_cannon_repair	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16953	quest_lunar_galleon_cannon_with_symbol	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16637	quest_lunar_spring_dice_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16636	quest_lunar_spring_jump_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16632	quest_lunar_spring_music_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16633	quest_lunar_spring_numbers_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16634	quest_lunar_spring_power_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	16635	quest_lunar_spring_tree_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar_; cannon, crane, platforms
+loc	647	rack	general	configs/rack.loc	medium	same rack placed in five areas
+loc	14011	rag_market_stall	quests/quest_ragandboneman	configs/ragandboneman.loc	medium	stem rag_; thin evidence
+loc	14012	rag_market_stall_empty	quests/quest_ragandboneman	configs/ragandboneman.loc	medium	stem rag_; thin evidence
+loc	34960	regicide_old_camp_footprints_vis	quests/quest_regicide	configs/quest_regicide.loc	high	stem regicide_; used by regicide loc
+loc	9668	rimmington_junglestatue	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9694	rimmington_noticeboard	areas/rimmington	configs/rimmington.loc	medium	stem rimmington_; unplaced squares
+loc	9695	rimmington_noticeboard_2	areas/rimmington	configs/rimmington.loc	medium	stem rimmington_; unplaced squares
+loc	9624	rimmington_plough	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9667	rimmington_scarecrow	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9617	rimmington_warehouse_shelves	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9618	rimmington_warehouse_shelves2	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9619	rimmington_warehouse_shelves3	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	9620	rimmington_warehouse_shelves4	areas/rimmington	configs/rimmington.loc	high	stem rimmington_; placed Rimmington high
+loc	56266	rock_skulls01_large01	general	configs/skulls.loc	medium	pile of skulls in two areas
+loc	56273	rock_skulls01_large02	general	configs/skulls.loc	medium	pile of skulls in two areas
+loc	11184	rockcolumn1	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11185	rockcolumn2	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11186	rockcolumn3	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11940	rockcolumn1_black	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11937	rockcolumn1_grey	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11941	rockcolumn2_black	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11938	rockcolumn2_grey	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11942	rockcolumn3_black	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+loc	11939	rockcolumn3_grey	general	configs/rockcolumn.loc	medium	limestone column placed in many areas
+obj	3479	rune_plateskirt_saradomin	skill_combat	configs/trails.obj	medium	LostCity skill_combat trails obj
+loc	1096	rocking_chair	general	configs/rocking_chair.loc	medium	rocking chair in several areas
+loc	58302	rocko_anchor_bottom	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58303	rocko_anchor_middle	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58304	rocko_anchor_middle2	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58283	rocko_prison_file_cabinet01	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58284	rocko_prison_file_cabinet_closed01	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58285	rocko_prison_rubble01	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58286	rocko_prison_rubble02	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	58287	rocko_prison_spoil_heap01	stay	-	low	stem rocko_ unknown area/quest, 8 records
+loc	11190	rockslide1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11192	rockslide3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	46793	rockslide1_oasis	areas/area_desert	configs/desert.loc	high	oasis variants placed desert high
+loc	12582	rockslide1_upass	quests/quest_upass	configs/quest_upass.loc	high	_upass variants; placed Underground Pass squares
+loc	46794	rockslide2_oasis	areas/area_desert	configs/desert.loc	high	oasis variants placed desert high
+loc	12583	rockslide2_upass	quests/quest_upass	configs/quest_upass.loc	high	_upass variants; placed Underground Pass squares
+loc	46795	rockslide3_oasis	areas/area_desert	configs/desert.loc	high	oasis variants placed desert high
+loc	12584	rockslide3_upass	quests/quest_upass	configs/quest_upass.loc	high	_upass variants; placed Underground Pass squares
+loc	46796	rockslide4_oasis	areas/area_desert	configs/desert.loc	high	oasis variants placed desert high
+loc	12585	rockslide4_upass	quests/quest_upass	configs/quest_upass.loc	high	_upass variants; placed Underground Pass squares
+loc	47359	rockslide_cliff02_large01	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47360	rockslide_cliff02_large02	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47361	rockslide_cliff02_small01	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47362	rockslide_cliff02_small02	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11931	rockslide_dbrown1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11932	rockslide_dbrown2	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11933	rockslide_dbrown3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11934	rockslide_dbrown4	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11426	rockslide_grey1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11427	rockslide_grey2	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11428	rockslide_grey3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11431	rockslide_grey4	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11432	rockslide_lightgrey1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11433	rockslide_lightgrey2	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	8598	strawberry_3	skill_farming	configs/farming.loc	high	farming patch plant; used by farming patches
+loc	11434	rockslide_lightgrey3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11435	rockslide_lightgrey4	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	12591	rockslide_midgrey1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	12592	rockslide_midgrey2	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	12593	rockslide_midgrey3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	12594	rockslide_midgrey4	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47366	rockslide_snow01_large01	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47367	rockslide_snow01_large02	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	58593	rockslide_snow01_large01_lightgrey	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	58594	rockslide_snow01_large02_lightgrey	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47368	rockslide_snow01_small01	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	47369	rockslide_snow01_small02	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	58595	rockslide_snow01_small01_lightgrey	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	58596	rockslide_snow01_small02_lightgrey	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11920	rockslide_white1	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11921	rockslide_white2	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11922	rockslide_white3	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	11923	rockslide_white4	general	configs/rockslide.loc	medium	rockslide scenery placed in many areas
+loc	55417	rockslide_wintertodt1	minigames/minigame_wintertodt	configs/wintertodt.loc	high	stem rockslide_wintertodt; placed 25_61
+loc	55418	rockslide_wintertodt2	minigames/minigame_wintertodt	configs/wintertodt.loc	high	stem rockslide_wintertodt; placed 25_61
+loc	55419	rockslide_wintertodt3	minigames/minigame_wintertodt	configs/wintertodt.loc	high	stem rockslide_wintertodt; placed 25_61
+loc	7255	roguesden_obstacle_blocking_door_enter	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_; traps and grills
+loc	7254	roguesden_obstacle_blocking_door_noentry	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_; traps and grills
+loc	7224	roguesden_trap_floor_scytheblade	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_; traps and grills
+loc	7252	roguesden_trap_floor_timedblade	minigames/minigame_roguesden	configs/roguesden.loc	high	stem roguesden_; traps and grills
+loc	12132	romeo_juliet_crypt_tomb	quests/quest_romeojuliet	configs/quest_romeojuliet.loc	high	stem romeo_juliet; quest crypt
+loc	14923	rooftops_falador_ledge_3b	skill_agility	configs/agility.loc	high	rooftops ledge; falador course enum
+loc	2668	ropepullthingy2	quests/quest_desertrescue	configs/desertrescue.loc	low	slave winch; mining camp quest
+loc	5049	route_stalagmite_small	quests/quest_routequest	configs/quest_routequest.loc	medium	stem route_; stem table hint
+loc	5252	roving_fire_remains	quests/quest_rovingelves	configs/quest_rovingelves.loc	high	stem roving_; placed Tirannwn
+loc	15145	royal_clothes_shelves	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15144	royal_clothesequipment	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15226	royal_coal_engine_platform_damaged	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+npc	951	ics_little_mummy_3	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics_; script folder quest_icthlarin
+loc	15165	royal_dwarf_hatstand	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15120	royal_glowing_mushroom	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15121	royal_glowing_mushroom2	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15110	royal_shelves	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15111	royal_shelves2	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15112	royal_shelves3	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15113	royal_shelves4	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15182	royal_snake_eggs_1	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15183	royal_snake_eggs_2	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15184	royal_snake_eggs_3	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	15185	royal_snake_eggs_4	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	55986	royal_titans_entrance	bosses/boss_royal_titans	configs/royal_titans.loc	high	stem royal_titans_; placed ice cave
+loc	55987	royal_titans_exit	bosses/boss_royal_titans	configs/royal_titans.loc	high	stem royal_titans_; placed ice cave
+loc	56004	royal_titans_scoreboard	bosses/boss_royal_titans	configs/royal_titans.loc	high	stem royal_titans_; placed ice cave
+loc	15158	royal_torch	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal_; placed Miscellania dungeon
+loc	43512	runetemple_pillar02_blood01	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	43513	runetemple_pillar02_blood02	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	43515	runetemple_pillar02_blood04	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34795	runetemple_pillar_old1	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34796	runetemple_pillar_old2	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34798	runetemple_pillar_old4	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34800	runetemple_pillar_old1_grass	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34801	runetemple_pillar_old2_grass	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34802	runetemple_pillar_old4_grass	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34803	runetemple_rubble1	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34804	runetemple_rubble2	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34805	runetemple_rubble3	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	43517	runetemple_rubble02_blood01	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	43518	runetemple_rubble02_blood02	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	43519	runetemple_rubble02_blood03	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	34789	runetemple_standingstone_glow	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	34790	runetemple_standingstone_glow_air	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	34793	runetemple_standingstone_glow_body	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	39785	herb_kwuarm_3	skill_farming	configs/farming.loc	high	farming patch plant; used by farming patches
+loc	34792	runetemple_standingstone_glow_fire	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	34794	runetemple_standingstone_glow_law	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	34791	runetemple_standingstone_glow_water	skill_runecraft	configs/runecraft.loc	high	runetemple glow variants named for altars
+loc	34788	runetemple_standingstone_old	skill_runecraft	configs/runecraft.loc	medium	runetemple ruins; altar interior squares
+loc	61490	sack_drakan01_blood01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan area
+loc	61491	sack_drakan01_blood02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan; Castle Drakan area
+loc	51662	sack_grain01_full01	areas/area_varlamore	configs/varlamore.loc	medium	placed only in Varlamore squares
+loc	17286	sail1_hoisted_left_segment1	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	17287	sail1_hoisted_left_segment2	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	17288	sail1_hoisted_left_segment3	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	17289	sail1_hoisted_right_segment1	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	17290	sail1_hoisted_right_segment2	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	17291	sail1_hoisted_right_segment3	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	274	sail1_hoistedl	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	275	sail1_hoistedr	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	276	sail2_hoistedl	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	277	sail2_hoistedr	general	configs/sail.loc	medium	hoisted sail, many squares, no area
+loc	59623	sailing_boat_helm_wheel	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29509	sailing_boat_sail_kandarin_1x3_black	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29513	sailing_boat_sail_kandarin_1x3_blue	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29507	sailing_boat_sail_kandarin_1x3_canvas	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29508	sailing_boat_sail_kandarin_1x3_cotton	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29512	sailing_boat_sail_kandarin_1x3_green	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29506	sailing_boat_sail_kandarin_1x3_linen	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29514	sailing_boat_sail_kandarin_1x3_pink	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29511	sailing_boat_sail_kandarin_1x3_purple	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29515	sailing_boat_sail_kandarin_1x3_red	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29510	sailing_boat_sail_kandarin_1x3_yellow	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29519	sailing_boat_sail_kandarin_2x5_black	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29523	sailing_boat_sail_kandarin_2x5_blue	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29517	sailing_boat_sail_kandarin_2x5_canvas	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29518	sailing_boat_sail_kandarin_2x5_cotton	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29522	sailing_boat_sail_kandarin_2x5_green	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29516	sailing_boat_sail_kandarin_2x5_linen	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29524	sailing_boat_sail_kandarin_2x5_pink	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29521	sailing_boat_sail_kandarin_2x5_purple	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29525	sailing_boat_sail_kandarin_2x5_red	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29520	sailing_boat_sail_kandarin_2x5_yellow	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29529	sailing_boat_sail_kandarin_3x8_black	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29533	sailing_boat_sail_kandarin_3x8_blue	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29527	sailing_boat_sail_kandarin_3x8_canvas	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29528	sailing_boat_sail_kandarin_3x8_cotton	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29532	sailing_boat_sail_kandarin_3x8_green	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29526	sailing_boat_sail_kandarin_3x8_linen	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29534	sailing_boat_sail_kandarin_3x8_pink	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29531	sailing_boat_sail_kandarin_3x8_purple	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29535	sailing_boat_sail_kandarin_3x8_red	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	29530	sailing_boat_sail_kandarin_3x8_yellow	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	58928	sailing_bt_scoreboard_gwenith_glide	sailing	configs/sailing_boats.loc	medium	stem sailing_bt_scoreboard; boat trials
+loc	58927	sailing_bt_scoreboard_jubbly_jive	sailing	configs/sailing_boats.loc	medium	stem sailing_bt_scoreboard; boat trials
+loc	58926	sailing_bt_scoreboard_tempor_tantrum	sailing	configs/sailing_boats.loc	medium	stem sailing_bt_scoreboard; boat trials
+loc	60243	sailing_npc_boat_basic_small_sail	sailing	configs/sailing_boats.loc	high	stem sailing_boat; sail dbrows
+loc	1780	sailobject	sailing	configs/sailing_boats.loc	low	old sailobject, sails desc matches boats
+loc	50733	sandpit_2	skill_crafting	configs/crafting.loc	medium	sand pit; LostCity skill_crafting sandpit
+loc	34899	sarachnis_web_peek_slashed	minigames/minigame_sarachnis	configs/sarachnis.loc	high	stem sarachnis_
+loc	9522	sarim_anchor	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; placed Port Sarim high
+loc	9536	sarim_boxes	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; placed Port Sarim high
+loc	9525	sarim_cart	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; placed Port Sarim high
+loc	9532	sarim_picnicbench	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; placed Port Sarim high
+loc	49924	scar_ventriculus_stepping_stone_with_op	stay	-	low	scar_ventriculus no known home
+loc	297	scarecrow	skill_farming	configs/farming.loc	high	scarecrow; farming scripts and dbrows
+loc	61105	scoreboard_magggot01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	placed 41_122 Vampyrium
+loc	56944	scrambled_cart_fixed	quests/quest_scrambled	configs/scrambled.loc	high	stem scrambled_; used by scrambled locs
+loc	56928	scrambled_chicken_eggs_noop	quests/quest_scrambled	configs/scrambled.loc	high	stem scrambled_; used by scrambled locs
+loc	56931	scrambled_dragon_eggs_noop	quests/quest_scrambled	configs/scrambled.loc	high	stem scrambled_; used by scrambled locs
+loc	56947	scrambled_food_1_hidden	quests/quest_scrambled	configs/scrambled.loc	high	stem scrambled_; used by scrambled locs
+loc	56934	scrambled_jaguar_eggs_noop	quests/quest_scrambled	configs/scrambled.loc	high	stem scrambled_; used by scrambled locs
+loc	38725	sepulchre_rubble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
+loc	38726	sepulchre_rubble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
+loc	38727	sepulchre_rubble_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
+loc	38728	sepulchre_rubble_04	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem sepulchre_
+loc	9537	serim_fishingcrane_noscript	areas/port_sarim	configs/port_sarim.loc	high	stem serim_ (Sarim); placed Port Sarim high
+loc	4134	shadelairdooropenl	minigames/game_mortton	configs/mortton.loc	medium	shade lair doors; Mort'ton shades
+loc	4135	shadelairdooropenr	minigames/game_mortton	configs/mortton.loc	medium	shade lair doors; Mort'ton shades
+loc	29719	shayzien_massive_ballista	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien_; placed Shayzien
+loc	42095	shayzien_necro_cave	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien_; placed Shayzien
+loc	31965	shayzienquest_cave_norope	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzienquest_; Shayzien cave and obelisk
+loc	31966	shayzienquest_cave_rope	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzienquest_; Shayzien cave and obelisk
+loc	32506	shayzienquest_obelisk	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzienquest_; Shayzien cave and obelisk

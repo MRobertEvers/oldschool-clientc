@@ -83,7 +83,7 @@ class Tree:
         for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
                     "interfaces/bank.compack", "interfaces/notes.txt",
                     "server/scripts/a.rs2", "server/scripts/area/b.obj",
-                    "pack/torirs_extras/scripts.sources", "configs/torirs_extras/y.obj"):
+                    "pack/torirs_extras/script.packsources", "configs/torirs_extras/y.obj"):
             write(os.path.join(self.content, rel), "v1\n")
         self.saved = {name: getattr(pf, name) for name in (
             "CONTENT", "SERVPACK_DIR", "SERVPACK_FINGERPRINT_PATH", "LOCK_PATH",
@@ -190,7 +190,7 @@ def case_fingerprint_scope():
     try:
         base, _ = pf.servpack_input_fingerprint()
         moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
-                 "server/scripts/area/b.obj", "pack/torirs_extras/scripts.sources",
+                 "server/scripts/area/b.obj", "pack/torirs_extras/script.packsources",
                  "configs/torirs_extras/y.obj"]
         stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]
         for rel in moves + stays:

@@ -74,7 +74,7 @@ manifest() {
 
 compile() {
 	mkdir -p "$TREE/server/scripts/build_$WORLD"
-	"$SSC" --sources "$TREE/pack/$WORLD/scripts.sources" --out "$TREE/server/scripts/build_$WORLD" \
+	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/server/scripts/build_$WORLD" \
 		--pack "$TREE/pack/$REV" --pack "$TREE/configs/$REV" --pack "$TREE/configs/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
 }

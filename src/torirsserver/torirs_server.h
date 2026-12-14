@@ -2254,7 +2254,7 @@ ToriRSServer_FlagDefaultOn(const char* name);
 /*
  * World events (`srv->world_events`): holiday content switched on and off at
  * run time. Whether a holiday is in the build at all is its world's business
- * (a world's scripts.sources lists the event's folder; a retired event is a
+ * (a world's script.packsources lists the event's folder; a retired event is a
  * folder left out); this switch is whether an event that is in the build is
  * running. `FromEnv` reads TORIRSSERVER_EVENTS ("halloween2026,
  * xmas2026") into a freshly built server; every construction site calls it

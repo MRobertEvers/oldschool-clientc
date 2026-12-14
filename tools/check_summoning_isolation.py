@@ -5,13 +5,13 @@ What isolates Summoning is where it is, not a flag (docs/PACK_REVCONFIG.md,
 "The extras world: torirs_extras"): its client records and assets are in the
 world's folders (configs/torirs_extras/, <kind>/torirs_extras/), its scripts
 in server/scripts/torirs_extras/summoning/, and only that world's pack
-revconfig and scripts.sources list them. So a leak is a name or a path, and
+revconfig and script.packsources list them. So a leak is a name or a path, and
 this checks the four places one would show:
 
   1. the folders exist, with their provenance and translation ledger;
   2. no other world's pack folder (pack/<world>/, its generated tables
      included) names a `summoning_` record or a torirs_extras path, and the
-     torirs_extras world's scripts.sources does list the world's folder;
+     torirs_extras world's script.packsources names the world's files;
   3. no file named `summoning_*` sits outside a torirs_extras folder (the
      port/ translation ledgers aside: no pack reads them);
   4. no script another world compiles names a Summoning symbol (comments
@@ -89,10 +89,10 @@ def check(tree: Path) -> int:
                 if SYMBOL.search(line) or f"/{WORLD}/" in line or line.strip().endswith(f"/{WORLD}"):
                     failures.append(f"{path.relative_to(tree)}:{line_no}: world {world.name} "
                                     f"names Summoning or the {WORLD} folders: {line.strip()}")
-    sources = pack_root / WORLD / "scripts.sources"
+    sources = pack_root / WORLD / "script.packsources"
     checks += 1
     if not sources.is_file() or f"server/scripts/{WORLD}/" not in sources.read_text(encoding="utf-8"):
-        failures.append(f"{sources}: does not list server/scripts/{WORLD}/")
+        failures.append(f"{sources}: names no file under server/scripts/{WORLD}/")
 
     # 3. Every summoning_* file is in a torirs_extras folder.
     for path in tree.rglob("summoning_*"):
