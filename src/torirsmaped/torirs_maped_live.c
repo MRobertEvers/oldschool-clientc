@@ -369,6 +369,199 @@ jobs_live_status_payload(
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_square_count);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_spawn_count);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_archive_count);
+    /* The development store: the generation shown and its verdict. */
+    ToriRSMapEd_PutU32(payload, jobs->store ? jobs->verify_generation : 0);
+    ToriRSMapEd_PutU32(payload, jobs->verify_verdict);
+    ToriRSMapEd_PutString(payload, jobs->verify_row);
+}
+
+/*
+ * Running the store's verifier: after a Submit settles, on the newest
+ * generation built, one at a time; a Submit that starts stops it (the
+ * Submit's build would compete with a from-nothing build for the machine);
+ * the generation it was checking is checked again later if it is still the
+ * newest. Its verdict is the file it writes, read below.
+ */
+#if TORIRSMAPED_JOBS_NATIVE
+/* How long the session is quiet (no Submit, build or restart) before the
+ * verifier starts. */
+#define TORIRSMAPED_VERIFY_QUIET_MS 20000
+
+static void
+jobs_verify_stop(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    struct jobs_process process;
+
+    if( jobs->verify_pid <= 0 )
+        return;
+    process.pid = jobs->verify_pid;
+    process.group = jobs->verify_group;
+    jobs_process_stop(&process, 2000);
+    TORIRS_REPORT("torirsmaped: store: the verifier of generation %u stopped (a Submit runs)\n",
+        (unsigned)jobs->verify_running);
+    jobs->verify_pid = 0;
+    jobs->verify_running = 0;
+    /* Wanted again: a Submit that publishes nothing leaves the stopped
+     * generation the newest, and it is checked once the Submit settles. */
+    jobs->verify_wanted = 0;
+}
+
+static void
+jobs_verify_service(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char cache_base[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char number[16];
+    char* argv[20];
+    int argc = 0;
+    struct jobs_process process;
+    char row[64];
+
+    if( !jobs->store || !jobs->have_lane || !jobs_pair_world() )
+        return;
+    if( jobs->verify_pid > 0 )
+    {
+        int code = -1;
+        process.pid = jobs->verify_pid;
+        process.group = jobs->verify_group;
+        if( !jobs_process_ended(&process, &code) )
+            return;
+        jobs->verify_pid = 0;
+        jobs->verify_running = 0;
+        /* The verdict is read by jobs_store_verify_service. */
+        jobs->verify_read_ms = 0;
+        return;
+    }
+    if( jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
+        || jobs->submit_waiting.id || jobs->restart_phase )
+    {
+        jobs->verify_quiet_ms = 0;
+        return;
+    }
+    /* A build from nothing takes every core for a minute or more: it waits
+     * until the session has been quiet a while, so a run of Submits does not
+     * start and stop one after each, and the open's launch and catch-up are
+     * not slowed by it. */
+    if( jobs->verify_quiet_ms == 0 )
+        jobs->verify_quiet_ms = jobs_now_ms();
+    if( jobs_now_ms() - jobs->verify_quiet_ms < TORIRSMAPED_VERIFY_QUIET_MS )
+        return;
+    jobs_pair_load(jobs);
+    if( jobs->pair_built == 0 || jobs->verify_wanted == jobs->pair_built )
+        return;
+    jobs->verify_wanted = jobs->pair_built;
+    /* Already judged (an earlier editor server ran it). */
+    if( DevStore_VerifyLoad(jobs->lane.live_dir, jobs->pair_built, row, sizeof(row)) != DEVSTORE_VERIFY_PENDING )
+        return;
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", jobs->lane.repo_root,
+        jobs->lane.obj_base[0] ? jobs->lane.obj_base : "build",
+#ifdef _WIN32
+        ".exe"
+#else
+        ""
+#endif
+    );
+    snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", jobs->lane.repo_root, jobs->lane.rev);
+    snprintf(number, sizeof(number), "%u", (unsigned)jobs->pair_built);
+    snprintf(log_path, sizeof(log_path), "%s/logs/verify.log", jobs->lane.live_dir);
+    argv[argc++] = tool;
+    argv[argc++] = "verify";
+    argv[argc++] = "--repo";
+    argv[argc++] = jobs->lane.repo_root;
+    argv[argc++] = "--content";
+    argv[argc++] = jobs->lane.content_dir;
+    argv[argc++] = "--world";
+    argv[argc++] = (char*)Editor_AllocPackRevconfigLabel();
+    argv[argc++] = "--session";
+    argv[argc++] = jobs->lane.live_dir;
+    argv[argc++] = "--cache-base";
+    argv[argc++] = cache_base;
+    argv[argc++] = "--generation";
+    argv[argc++] = number;
+#ifdef _WIN32
+    argv[argc++] = "--python";
+    argv[argc++] = "python";
+#endif
+    argv[argc] = NULL;
+    if( !jobs_process_start(argv, NULL, log_path, &process) )
+    {
+        TORIRS_ERR("torirsmaped: store: the verifier did not start (%s)\n", tool);
+        return;
+    }
+    jobs->verify_pid = process.pid;
+    jobs->verify_group = process.group;
+    jobs->verify_running = jobs->pair_built;
+    TORIRS_REPORT("torirsmaped: store: verifying generation %u in the background (log %s)\n",
+        (unsigned)jobs->pair_built, log_path);
+}
+#else
+static void
+jobs_verify_stop(struct ToriRSMapEd* maped)
+{
+    (void)maped;
+}
+
+static void
+jobs_verify_service(struct ToriRSMapEd* maped)
+{
+    (void)maped;
+}
+#endif
+
+/*
+ * The store's verifier (devstore.h, "the verifier"): it rebuilds a
+ * generation from nothing in the background and compares; its verdict is
+ * gen/<n>/verify. Read once a second while it is pending, for the generation
+ * the world runs; a change goes to every window (FACT_LIVE_STATUS) and the
+ * Live log. A MISMATCH is said loudly: a changed set missed a file, or the
+ * incremental build has a bug, and the world runs bytes the content does not
+ * make.
+ */
+static void
+jobs_store_verify_service(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    uint32_t const generation = jobs->pair_running ? jobs->pair_running : jobs->pair_built;
+    int64_t const now = jobs_now_ms();
+    char row[192];
+    enum DevStore_Verdict verdict;
+
+    if( !jobs->store || !jobs->have_lane || generation == 0 )
+        return;
+    if( generation == jobs->verify_generation
+        && (jobs->verify_verdict != DEVSTORE_VERIFY_PENDING || now - jobs->verify_read_ms < 1000) )
+        return;
+    jobs->verify_read_ms = now;
+    verdict = DevStore_VerifyLoad(jobs->lane.live_dir, generation, row, sizeof(row));
+    if( generation == jobs->verify_generation && (uint32_t)verdict == jobs->verify_verdict )
+        return;
+    jobs->verify_generation = generation;
+    jobs->verify_verdict = (uint32_t)verdict;
+    snprintf(jobs->verify_row, sizeof(jobs->verify_row), "%s", row);
+    {
+        char line[400];
+        if( verdict == DEVSTORE_VERIFY_OK )
+            snprintf(line, sizeof(line), "store: generation %u verified (a build from nothing is the same, byte for byte)",
+                (unsigned)generation);
+        else if( verdict == DEVSTORE_VERIFY_MISMATCH )
+            snprintf(line, sizeof(line), "store: VERIFY MISMATCH on generation %u: %s -- the world runs bytes its content "
+                                         "does not make; Submit again with Restart, and report it",
+                (unsigned)generation, row[0] ? row : "(no row)");
+        else if( verdict == DEVSTORE_VERIFY_FAILED )
+            snprintf(line, sizeof(line), "store: the verifier could not check generation %u: %s", (unsigned)generation,
+                row[0] ? row : "(no row)");
+        else
+            snprintf(line, sizeof(line), "store: generation %u: the verifier is checking it", (unsigned)generation);
+        if( verdict == DEVSTORE_VERIFY_MISMATCH )
+            TORIRS_ERR("torirsmaped: %s\n", line);
+        else
+            TORIRS_LOG("torirsmaped: %s\n", line);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    jobs_live_broadcast_status(maped);
 }
 
 static void
@@ -1237,6 +1430,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
     }
     ToriRSMapEd_BufFree(&payload);
     jobs->reload_waiting = 1;
+    jobs->reload_sent_ms = jobs_now_ms();
     jobs->reload_deadline = time(NULL) + LIVE_RELOAD_TIMEOUT_S;
     jobs_live_broadcast_status(maped);
 }
@@ -1494,6 +1688,8 @@ live_fact(
         {
             uint32_t const named = jobs->pair_reloading;
             jobs->pair_reloading = 0;
+            TORIRS_REPORT("torirsmaped: reload of generation %u answered (status %u) %lld ms after CTL_RELOAD\n",
+                (unsigned)named, (unsigned)status, (long long)(jobs_now_ms() - jobs->reload_sent_ms));
             if( named > 0 && status == 0 )
             {
                 char line[128];
@@ -2160,6 +2356,13 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
     jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
+    if( maped->jobs->catalog_owed && maped->jobs->run_step == TORIRSMAPED_RUN_STEP_IDLE && maped->catalog )
+    {
+        maped->jobs->catalog_owed = 0;
+        catalog_saved(maped);
+    }
+    jobs_verify_service(maped);
+    jobs_store_verify_service(maped);
     /* The catalog's warm build and freshness sweeps, a slice at a time
      * (torirs_maped_catalog.h ToriRSMapEdCatalog_Service). */
     if( maped->catalog )
@@ -2765,7 +2968,9 @@ live_native_open(
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
             /* The pair's compiled scripts are in the live dir's scripts/
              * (maped-world-pair), never in the content tree: the pack
-             * revconfig's scripts line is read from there. */
+             * revconfig's scripts line is read from there (a store's
+             * generation names none: the server reads all of it from the
+             * generation itself). */
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
         }
         else
@@ -3625,6 +3830,14 @@ ToriRSMapEd_BindLiveFromEnv(
     }
     ToriRSMapEd_SetBuildRunner(maped, &runner);
     ToriRSMapEd_SetLiveLink(maped, &link);
+    /* A lane outside a session (the live e2e's) with a development store:
+     * its builds are told what changed, as a session's are. */
+    if( maped->jobs->store && maped->writable && !maped->changes )
+    {
+        maped->changes = ToriRSMapEdChangeSet_New(maped->content_dir);
+        if( !maped->watch )
+            ToriRSMapEd_WatchStart(maped);
+    }
     if( ToriRSMapEd_LaneTakesMapInstances(&lane) )
         maped->capabilities |= TORIRSMAPED_CAP_MAP_INSTANCE;
     else

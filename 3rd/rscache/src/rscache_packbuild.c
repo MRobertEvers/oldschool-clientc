@@ -383,6 +383,46 @@ pb_build_group(
     return ok;
 }
 
+/* Group `id`'s entry of `previous`, as it stands, into `table`
+ * (RSCache_PackSource.inherit). */
+static void
+pb_inherit_group(
+    struct RSCache_ReferenceTable* table,
+    const struct RSCache_PackIndexFormat* index_format,
+    const struct RSCache_ReferenceTable* previous,
+    int id)
+{
+    struct RSCache_ReferenceTableArchive* archive = &table->archives[id];
+    int count = RSCache_ReferenceTableChildCount(previous, id);
+
+    RSCache_ReferenceTableSetHasArchive(table, id, true);
+    archive->crc = RSCache_ReferenceTableCrc(previous, id);
+    archive->version = RSCache_ReferenceTableVersion(previous, id);
+    archive->children.count = count;
+    archive->children.files = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(*archive->children.files));
+    assert(archive->children.files);
+    for( int i = 0; i < count; i++ )
+        archive->children.files[i].id = RSCache_ReferenceTableChildId(previous, id, i);
+    if( index_format->named )
+    {
+        RSCache_ReferenceTableSetIdentifier(table, id, RSCache_ReferenceTableIdentifier(previous, id));
+        archive->children.name_hashes = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(int));
+        assert(archive->children.name_hashes);
+        for( int i = 0; i < count; i++ )
+            archive->children.name_hashes[i] = RSCache_ReferenceTableChildNameHash(previous, id, i);
+    }
+    if( index_format->sizes )
+        RSCache_ReferenceTableSetSizes(table, id, RSCache_ReferenceTableCompressed(previous, id),
+                                       RSCache_ReferenceTableUncompressed(previous, id));
+    if( index_format->whirlpool )
+    {
+        const uint8_t* digest = RSCache_ReferenceTableWhirlpool(previous, id);
+
+        assert(digest);
+        memcpy(RSCache_ReferenceTableWhirlpoolSlot(table, id), digest, RSCACHE_WHIRLPOOL_DIGEST_SIZE);
+    }
+}
+
 /* The reference table into 255/<index>, and the idxN file that says the index
  * exists (an index with no groups still has one). */
 static int
@@ -501,7 +541,11 @@ pb_build_index(
         ref.output = output;
         ref.index = index;
         ref.group = group;
-        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, previous, err);
+        if( source->inherit && previous && RSCache_ReferenceTableHasArchive(previous, (int)group->id) &&
+            source->inherit(source->ctx, &ref) )
+            pb_inherit_group(table, &format, previous, (int)group->id);
+        else
+            ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, previous, err);
         if( ok )
             table->ids[table->id_count++] = (int)group->id;
     }

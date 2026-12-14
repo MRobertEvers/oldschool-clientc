@@ -74,6 +74,34 @@ cp_exact_previous_container(
     int id,
     uint32_t* out_size);
 
+/** The build service's memo kept in memory between builds (`on`): a finish's
+ *  memo is held instead of written to CP_Ctx.exact_memo_out (written as well
+ *  when `files`), and the next build's previous memo is the held one, whatever
+ *  CP_Ctx.exact_memo_in names. Off frees it. */
+void
+cp_exact_memo_hold(
+    int on,
+    int files);
+
+/** The held memo into `path` as the memo of generation `generation` (the
+ *  service's state at its close). 1, or 0 when none is held or on failure. */
+int
+cp_exact_memo_write_held(
+    const char* path,
+    uint32_t generation);
+
+/** 1 when the statements state group `id` of `table` (the finish re-states
+ *  it whatever container it was packed in). Loaded once per table and kept
+ *  until cp_exact_stated_drop. */
+int
+cp_exact_group_stated(
+    struct CP_Ctx* ctx,
+    int table,
+    int id);
+
+void
+cp_exact_stated_drop(void);
+
 /** A container's payload, decompressed (no key); malloc'd, or NULL when it is
  *  not a container. */
 uint8_t*

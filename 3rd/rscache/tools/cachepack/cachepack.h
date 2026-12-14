@@ -819,6 +819,15 @@ struct CP_Ctx
     uint64_t gen_skipped;
     /** The generation the build makes (its memo is named by it). */
     uint32_t gen_number;
+    /** The build service's build: this context (and its stand-in cache)
+     *  stays open between builds, so an index a build processes starts from
+     *  an empty table again, as in a fresh stand-in. */
+    int resident;
+    /** That stand-in holds the configs index as the last build that
+     *  processed it left it (every type's records): a following build puts
+     *  only the types it packs again, and leaves the taken ones where they
+     *  are (the configs table is not dropped). */
+    int stand_in_configs;
     /** The rank-0 export states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's

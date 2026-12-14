@@ -2031,8 +2031,21 @@ ToriRSServer_HostRun(
          * with a client on the DAP port the loop comes round every 10 ms. */
         if( ToriRSServer_DebugClientConnected(host->srv) && wait_ms > 10 )
             wait_ms = 10;
+        /* The control link (an editor's Submit) is answered between ticks
+         * too: a reload is read and applied within a few ms, not at the
+         * next tick (ToriRSServer_ControlBetweenTicks). */
+        {
+            int const control_ms = ToriRSServer_ControlWaitMs();
+            if( control_ms >= 0 && wait_ms > control_ms )
+                wait_ms = control_ms;
+        }
         ToriRSServer_CoreStep(&host->core, wait_ms);
         ToriRSServer_DebugPump(host->srv);
+        if( ToriRSServer_ControlWaitMs() >= 0 && now_ms() < host->next_tick )
+        {
+            ToriRSServer_ControlBetweenTicks(host->srv);
+            host_ready_output(host);
+        }
 
         if( now_ms() >= host->next_tick )
         {

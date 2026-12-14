@@ -556,11 +556,98 @@ SSVM_ProviderLoadLocalNames(
             continue;
         if( provider->scripts[id].op_count == 0 )
             continue;
+        /* A body another provider holds keeps the names it came with. */
+        if( provider->shares && provider->shares[id] )
+            continue;
         end++;
         attached += SSVM_ScriptLocalNamesParse(ToriMem_ServerScripts(), &provider->scripts[id], end,
                                                line_length - (size_t)(end - line));
     }
     return attached;
+}
+
+int
+SSVM_ProviderDerive(
+    struct SSVM_Provider* out,
+    struct SSVM_Provider* from,
+    int32_t entry_count,
+    int32_t compiler_version,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err)
+{
+    int at = 0;
+
+    assert(out);
+    assert(from);
+    assert(out != from);
+    assert(ids || count == 0);
+    assert(removed || count == 0);
+    assert(blob);
+    memset(out, 0, sizeof(*out));
+    if( compiler_version != from->compiler_version )
+        return SSVM_ErrorSet(err, -1, 4, "scripts compiled by version %d cannot be derived from a table of %d",
+                             compiler_version, from->compiler_version);
+    if( !provider_begin(out, entry_count, compiler_version, err) )
+        return 0;
+    if( entry_count > 0 )
+    {
+        out->shares = (int32_t**)ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)entry_count, sizeof(*out->shares));
+        assert(out->shares);
+    }
+    if( from->count > 0 && !from->shares )
+    {
+        from->shares = (int32_t**)ToriMem_Calloc(ToriMem_ServerScripts(), (size_t)from->count, sizeof(*from->shares));
+        assert(from->shares);
+    }
+    for( int32_t i = 0; i < entry_count; i++ )
+    {
+        while( at < count && ids[at] < i )
+            at++;
+        if( at < count && ids[at] == i )
+        {
+            const uint8_t* body = NULL;
+            size_t size = 0;
+            int got;
+
+            if( removed[at] )
+                continue;
+            got = blob(context, i, &body, &size);
+            if( got < 0 )
+            {
+                SSVM_ProviderFree(out);
+                return SSVM_ErrorSet(err, i, -1, "script %d: its blob does not read", i);
+            }
+            if( got == 0 )
+                continue;
+            if( size == 0 )
+            {
+                SSVM_ProviderFree(out);
+                return SSVM_ErrorSet(err, i, -1, "script %d: an empty blob", i);
+            }
+            if( !provider_add(out, i, body, size, err) )
+                return 0;
+            continue;
+        }
+        if( i >= from->count || from->scripts[i].op_count == 0 )
+            continue;
+        /* Shared: the same body, one more holder. */
+        if( !from->shares[i] )
+        {
+            from->shares[i] = (int32_t*)ToriMem_Calloc(ToriMem_ServerScripts(), 1, sizeof(int32_t));
+            assert(from->shares[i]);
+            *from->shares[i] = 1;
+        }
+        __atomic_add_fetch(from->shares[i], 1, __ATOMIC_ACQ_REL);
+        out->shares[i] = from->shares[i];
+        out->scripts[i] = from->scripts[i];
+        out->loaded++;
+    }
+    build_indices(out);
+    return 1;
 }
 
 void
@@ -574,8 +661,18 @@ SSVM_ProviderFree(struct SSVM_Provider* provider)
     if( provider->scripts )
     {
         for( i = 0; i < provider->count; i++ )
+        {
+            /* A shared body: freed by its last holder. */
+            if( provider->shares && provider->shares[i] )
+            {
+                if( __atomic_sub_fetch(provider->shares[i], 1, __ATOMIC_ACQ_REL) > 0 )
+                    continue;
+                ToriMem_Free(ToriMem_ServerScripts(), provider->shares[i]);
+            }
             SSVM_ScriptFree(&provider->scripts[i]);
+        }
     }
+    ToriMem_Free(ToriMem_ServerScripts(), provider->shares);
     ToriMem_Free(ToriMem_ServerScripts(), provider->scripts);
     ToriMem_Free(ToriMem_ServerScripts(), provider->by_name);
     ToriMem_Free(ToriMem_ServerScripts(), provider->by_key);

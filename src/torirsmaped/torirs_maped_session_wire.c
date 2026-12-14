@@ -89,7 +89,10 @@ ToriRSMapEd_OpenSession(
         (void)ToriRSMapEdCatalog_PersistIn(maped->catalog, dir, flags);
         /* The links' compile set and trigger index beside it, the same way. */
         ToriRSMapEd_LinksPersistIn(maped, dir, (flags & TORIRSMAPED_CATALOG_PERSIST_VERIFY) != 0);
-        /* Edits made in another program show within a second. */
+        /* Edits made in another program show within a second, and are in
+         * the next Submit's changed set. */
+        if( maped->writable )
+            maped->changes = ToriRSMapEdChangeSet_New(maped->content_dir);
         ToriRSMapEd_WatchStart(maped);
         /* Old sessions' saved indexes (~150 MB each) do not pile up:
          * TORIRSMAPED_CATALOG_PRUNE_DAYS (default 30; 0 keeps them). */
@@ -121,6 +124,13 @@ ToriRSMapEd_SessionAttach(
     maped->session_info = malloc(sizeof(*maped->session_info));
     assert(maped->session_info);
     *maped->session_info = *info;
+    /* A session's world is built into its development store
+     * (src/devstore/devstore.h): generations, never pair folders. */
+    if( maped->jobs )
+    {
+        maped->jobs->store = 1;
+        maped->jobs->pair_loaded = 0;
+    }
     maped->capabilities |= TORIRSMAPED_CAP_REVCONFIGS;
     if( info->read_only )
     {
@@ -206,6 +216,19 @@ session_boot_service(struct ToriRSMapEd* maped)
         if( jobs->pair_built > 0 )
         {
             session_launch(maped);
+#if TORIRSMAPED_JOBS_NATIVE
+            /* The build service starts beside the game server, not at the
+             * first Submit. */
+            if( jobs->store && jobs->have_runner && jobs->runner.start == build_native_start )
+                build_native_service_warm(jobs->runner.ctx, jobs->pair_built);
+#endif
+            /* A store session boots on the generation it built last, at
+             * once, and then takes what changed in the content while no
+             * editor server ran: one Submit that asks the store's catch-up
+             * (it answers "no change" when nothing did). Never per Submit. */
+            if( jobs->store && maped->changes && ToriRSMapEdChangeSet_CatchUpOwed(maped->changes)
+                && !maped->session_info->read_only )
+                jobs_submit_request(maped, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_OPEN, 0, 0);
             return;
         }
         /* A read-only session writes nothing, and a pair build regenerates

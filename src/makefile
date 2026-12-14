@@ -1407,6 +1407,8 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
+	torirsserver/torirs_server_servcache_delta.c \
+	$(DEVSTORE_CODEC_SRCS) devstore/devstore_read.c $(DEVSTORE_SCRIPTS_SRCS) \
 	torirsserver/torirs_server_revconfig.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
@@ -5631,7 +5633,7 @@ endif
 # every pack build. That relink (-O3, LTO) cost more than an incremental
 # compile of the whole tree (docs/serverpack.md).
 SSC_BIN = $(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX)
-SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_main.c
+SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_service.c serverscript/ssc_main.c
 
 sscompile: $(SSC_BIN)
 
@@ -9194,7 +9196,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
-	torirsserver/torirs_server_servcache.c torirspack/torirspack_format.c \
+	torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) torirspack/torirspack_format.c \
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
@@ -9302,7 +9304,7 @@ test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
@@ -9342,7 +9344,7 @@ test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
 		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
@@ -9365,7 +9367,7 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/collision_doors_test $(TORIMEM_SRCS) \
 		torirsserver/test/collision_doors_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c \
 		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
@@ -10819,7 +10821,7 @@ test-sailing-collision: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		torirsserver/test/sailing_collision_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
 		torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c \
 		world/wev.c world/wev_deck.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c $(TORIDRAW_DIR)/toridraw_math.c \
@@ -10885,7 +10887,8 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 	torirspack/torirspack_clientids.c \
 	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c \
-	torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c
+	torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c \
+	devstore/devstore_scripts.c
 # What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
 # every fopen, stat and opendir of the packer goes through
 # torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
@@ -10913,10 +10916,21 @@ TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h co
 
 torirspack: $(TORIRSPACK_BIN)
 
-$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a
+# The script compiler kept resident (src/serverscript/ssc_service.h): the
+# build service compiles a Submit's scripts in its own process. Built with the
+# compiler's own flags into one relocatable object; rscache's name ids come
+# from the packer's library (its unity holds them).
+TORIRSPACK_SSC_OBJ = $(OBJ_DIR)/torirspack_ssc.o
+TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_nameids.c,$(SSC_SERVICE_SRCS))
+
+$(TORIRSPACK_SSC_OBJ): $(TORIRSPACK_SSC_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h)
+	@mkdir -p $(OBJ_DIR)
+	$(CC) $(SSC_CFLAGS) -fno-lto -r -nostdlib -o $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_SSC_SRCS)
+
+$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a $(TORIRSPACK_SSC_OBJ)
 	@mkdir -p $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_HOOK) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
-		$(TORIRSPACK_SRCS) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
 		$(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,

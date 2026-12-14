@@ -10,12 +10,21 @@
  * drift apart.
  */
 #include "torirspack_submit.h"
+#include "torirspack_gen.h"
 
 #include "../devstore/devstore.h"
 
+#include "../devstore/devstore_scripts.h"
+#include "../devstore/devstore_write.h"
+#include "../serverscript/ssc_service.h"
+
+#include "archive.h"
+#include "checksum.h"
+#include "reference_table.h"
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -26,10 +35,10 @@
 #include <sys/stat.h>
 #include <time.h>
 
+#include <dirent.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
-#include <dirent.h>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -510,8 +519,15 @@ submit_quote(
 #endif
 
 /* Runs argv (searched on PATH) to its end: its exit status, or -1 when it
- * could not start. `log`: its stdout and stderr go to that file; NULL: they
- * are this process's. */
+ * could not start. `log`: its stdout and stderr go to that file; NULL: both go
+ * to this process's stderr.
+ *
+ * A child never shares serve's stdin or stdout. Stdin is the editor server's
+ * pipe with a read pending on it: on Windows a synchronous pipe handle queues
+ * every query behind that read, so a child that asks about its stdin at start
+ * (python does) waits until the editor sends a byte. Stdout carries the
+ * protocol: a child's line there would corrupt an answer. So stdin is the null
+ * device, and on Windows the child inherits those two handles only. */
 static int
 submit_run(
     const struct submit_argv* argv,
@@ -524,9 +540,13 @@ submit_run(
         size_t const size = 32768;
         char* line = malloc(size);
         size_t at = 0;
-        STARTUPINFOA startup;
+        SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
+        STARTUPINFOEXA startup;
         PROCESS_INFORMATION process;
-        HANDLE log_handle = NULL;
+        HANDLE in;
+        HANDLE out = INVALID_HANDLE_VALUE;
+        HANDLE handles[2];
+        SIZE_T list_size = 0;
         DWORD code = 1;
         BOOL started;
 
@@ -544,30 +564,57 @@ submit_run(
             free(line);
             return -1;
         }
-        memset(&startup, 0, sizeof(startup));
-        startup.cb = sizeof(startup);
-        startup.dwFlags = STARTF_USESTDHANDLES;
-        startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-        startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-        startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        assert(in != INVALID_HANDLE_VALUE);
         if( log )
         {
-            SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
-            log_handle = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
+            out = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
                 CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-            if( log_handle == INVALID_HANDLE_VALUE )
+            if( out == INVALID_HANDLE_VALUE )
             {
                 fprintf(stderr, "maped-world-pair: cannot write %s\n", log);
+                CloseHandle(in);
                 free(line);
                 return -1;
             }
-            startup.hStdOutput = log_handle;
-            startup.hStdError = log_handle;
         }
-        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
+        else
+        {
+            HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
+
+            if( err == NULL || err == INVALID_HANDLE_VALUE ||
+                !DuplicateHandle(GetCurrentProcess(), err, GetCurrentProcess(), &out, 0, TRUE, DUPLICATE_SAME_ACCESS) )
+                out = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+                    FILE_ATTRIBUTE_NORMAL, NULL);
+            assert(out != INVALID_HANDLE_VALUE);
+        }
+        handles[0] = in;
+        handles[1] = out;
+        memset(&startup, 0, sizeof(startup));
+        startup.StartupInfo.cb = sizeof(startup);
+        startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        startup.StartupInfo.hStdInput = in;
+        startup.StartupInfo.hStdOutput = out;
+        startup.StartupInfo.hStdError = out;
+        InitializeProcThreadAttributeList(NULL, 1, 0, &list_size);
+        startup.lpAttributeList = malloc(list_size);
+        assert(startup.lpAttributeList);
+        if( !InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &list_size) ||
+            !UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles,
+                sizeof(handles), NULL, NULL) )
+        {
+            fprintf(stderr, "maped-world-pair: cannot limit the handles %s inherits (error %lu)\n", argv->v[0],
+                (unsigned long)GetLastError());
+            abort();
+        }
+        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, EXTENDED_STARTUPINFO_PRESENT, NULL, NULL,
+            &startup.StartupInfo, &process);
+        DeleteProcThreadAttributeList(startup.lpAttributeList);
+        free(startup.lpAttributeList);
         free(line);
-        if( log_handle )
-            CloseHandle(log_handle);
+        CloseHandle(in);
+        CloseHandle(out);
         if( !started )
             return -1;
         WaitForSingleObject(process.hProcess, INFINITE);
@@ -586,6 +633,12 @@ submit_run(
             return -1;
         if( pid == 0 )
         {
+            int none = open("/dev/null", O_RDONLY);
+
+            if( none < 0 )
+                _exit(126);
+            dup2(none, 0);
+            close(none);
             if( log )
             {
                 int fd = open(log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -595,6 +648,8 @@ submit_run(
                 dup2(fd, 2);
                 close(fd);
             }
+            else
+                dup2(2, 1);
             execvp(argv->v[0], argv->v);
             _exit(127);
         }
@@ -1205,23 +1260,93 @@ submit_blocks_recorded(
     return found;
 }
 
+/* A world's map square file (maps/<world>/<sq>.jm2|.jl2|.filepack, or a file
+ * of its folder maps/<world>/<sq>/): 1 with the square's name. */
+static int
+submit_square_of(
+    const char* path,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    char head[256];
+    const char* at;
+    size_t n;
+
+    snprintf(head, sizeof(head), "/maps/%s/", world);
+    at = strstr(path, head);
+    if( !at )
+        return 0;
+    at += strlen(head);
+    n = strcspn(at, "./");
+    if( n == 0 || n >= out_size || at[0] != 'm' )
+        return 0;
+    snprintf(out, out_size, "%.*s", (int)n, at);
+    return 1;
+}
+
+/* 1 when the world's maps pack list names square `square` in the world's
+ * own folder (what pack_revconfig_init writes for a square the world copied;
+ * the editor writes the line itself when it makes the copy). */
+static int
+submit_square_listed(
+    const char* content,
+    const char* world,
+    const char* square)
+{
+    char path[SUBMIT_PATH];
+    char want[300];
+    size_t length = 0;
+    char* text;
+    int listed;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/5_maps.pack", content, world);
+    snprintf(want, sizeof(want), " %s file(\"%s/%s\")", square, world, square);
+    text = submit_read_whole(path, &length);
+    listed = text && strstr(text, want) != NULL;
+    free(text);
+    return listed;
+}
+
 /* 1 when no trusted-listed file can move what pack_revconfig_init writes. */
 static int
-submit_blocks_unchanged(const char* session)
+submit_blocks_unchanged(
+    const char* session,
+    const char* content,
+    const char* world)
 {
     int count = 0;
     const char* const* paths = cp_prevbuild_trusted_paths(&count);
     char index[SUBMIT_PATH];
+    char own_pack[SUBMIT_PATH];
 
     if( !paths || count == 0 )
         return 0;
     snprintf(index, sizeof(index), "%s/blocks.tsv", session);
+    snprintf(own_pack, sizeof(own_pack), "/pack/%s/", world);
     for( int i = 0; i < count; i++ )
     {
         uint64_t before = 0;
         uint64_t now;
         int found;
+        char square[128];
 
+        /* Its own output (the editor writes a square's line itself). */
+        if( strstr(paths[i], own_pack) )
+            continue;
+        /* A square of the world's: the folder writes its line when the
+         * world copies it (and drops it when the copy goes). */
+        if( submit_square_of(paths[i], world, square, sizeof(square)) )
+        {
+            int present = submit_kind(paths[i]) != 0;
+
+            if( present != submit_square_listed(content, world, square) )
+            {
+                printf("maped-world-pair: %s: the maps pack list does not say so yet\n", paths[i]);
+                return 0;
+            }
+            continue;
+        }
         if( submit_blockless(paths[i]) )
         {
             if( submit_kind(paths[i]) != 1 )
@@ -1229,7 +1354,12 @@ submit_blocks_unchanged(const char* session)
             continue;
         }
         now = submit_block_names_hash(paths[i], &found);
-        if( !found || !submit_blocks_recorded(index, paths[i], &before) || before != now )
+        /* Not recorded since the generator last ran: the record index the
+         * service holds says what blocks the file had. */
+        if( found && !submit_blocks_recorded(index, paths[i], &before) &&
+            !cp_records_held_names_hash(paths[i], &before) )
+            return 0;
+        if( !found || before != now )
             return 0;
     }
     return 1;
@@ -1611,6 +1741,888 @@ submit_keep_stamps(
     fclose(out);
 }
 
+/* ---- the resident compiler (the build service's) ------------------------------
+ *
+ * `torirspack serve` keeps the script compiler open (src/serverscript/
+ * ssc_service.h): a Submit compiles the listed files in this process, writes
+ * the outputs that moved into the scripts folder (the blobs of the scripts
+ * that changed, scripts.info, script.dbg, scripts.pack and pack.manifest when
+ * they changed), and tells the build which script ids moved, so the scripts
+ * index packs those and inherits the rest. Opened once with the service; its
+ * state is saved with the service's snapshots and at its close.
+ */
+static struct
+{
+    struct SSC_Service* handle;
+    char key[SUBMIT_PATH * 2];
+    char scripts[SUBMIT_PATH];
+    /* The outputs on disk are the handle's build (a build since its open
+     * wrote what moved; an open that compiled anything wrote them whole). */
+    int outputs_current;
+    /* The last build's moved scripts, for the pack build (ids ascending). */
+    int32_t* moved;
+    int moved_count;
+    int moved_known;
+    /* The compiler moved something no pack build has packed yet (its open,
+     * or a Submit whose build failed after the compile): for the next one
+     * every script may have moved, and every manifest group is handed over. */
+    int open_unpacked;
+    /* Every unit's manifest rows and the head group (the generation's
+     * scripts manifest index, devstore_scripts.h), kept as the compiler's
+     * answers move them; the last build's answer (borrowed: valid until the
+     * next compile), which a publish hands over; and whether the next
+     * publish hands over every group (the first, or after an open). */
+    int unit_count;
+    int unit_capacity;
+    struct DevStore_ScriptsUnit* units;
+    char* head;
+    size_t head_length;
+    const struct SSC_ServiceResult* last;
+    int publish_all;
+} g_ssc;
+
+static int
+submit_unit_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(((const struct DevStore_ScriptsUnit*)a)->path, ((const struct DevStore_ScriptsUnit*)b)->path);
+}
+
+static void
+submit_units_free(void)
+{
+    for( int i = 0; i < g_ssc.unit_count; i++ )
+    {
+        free((char*)g_ssc.units[i].path);
+        free((char*)g_ssc.units[i].text);
+    }
+    free(g_ssc.units);
+    free(g_ssc.head);
+    g_ssc.units = NULL;
+    g_ssc.unit_count = 0;
+    g_ssc.unit_capacity = 0;
+    g_ssc.head = NULL;
+    g_ssc.head_length = 0;
+}
+
+static char*
+submit_dup_bytes(
+    const char* text,
+    size_t length)
+{
+    char* copy = malloc(length + 1);
+
+    assert(copy);
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+    return copy;
+}
+
+/* The compiler's answer into the kept rows: a complete one (an open's) is
+ * every unit; a build's is what moved. */
+static void
+submit_units_apply(const struct SSC_ServiceResult* result)
+{
+    if( result->complete )
+        submit_units_free();
+    if( result->complete || result->head_changed )
+    {
+        free(g_ssc.head);
+        g_ssc.head = submit_dup_bytes(result->head_text, result->head_length);
+        g_ssc.head_length = result->head_length;
+    }
+    for( int i = 0; i < result->unit_count; i++ )
+    {
+        const struct SSC_ServiceUnitRows* rows = &result->units[i];
+        struct DevStore_ScriptsUnit key;
+        struct DevStore_ScriptsUnit* at;
+
+        key.path = rows->path;
+        at = g_ssc.unit_count ? bsearch(&key, g_ssc.units, (size_t)g_ssc.unit_count, sizeof(key),
+                                        submit_unit_compare)
+                              : NULL;
+        if( at && !rows->text )
+        {
+            size_t k = (size_t)(at - g_ssc.units);
+
+            free((char*)at->path);
+            free((char*)at->text);
+            memmove(at, at + 1, ((size_t)g_ssc.unit_count - k - 1) * sizeof(*at));
+            g_ssc.unit_count--;
+            continue;
+        }
+        if( !rows->text )
+            continue;
+        if( at )
+        {
+            free((char*)at->text);
+            at->text = submit_dup_bytes(rows->text, rows->length);
+            at->length = rows->length;
+            continue;
+        }
+        if( g_ssc.unit_count == g_ssc.unit_capacity )
+        {
+            g_ssc.unit_capacity = g_ssc.unit_capacity ? g_ssc.unit_capacity * 2 : 4096;
+            g_ssc.units = realloc(g_ssc.units, (size_t)g_ssc.unit_capacity * sizeof(*g_ssc.units));
+            assert(g_ssc.units);
+        }
+        g_ssc.units[g_ssc.unit_count].path = submit_dup_bytes(rows->path, strlen(rows->path));
+        g_ssc.units[g_ssc.unit_count].text = submit_dup_bytes(rows->text, rows->length);
+        g_ssc.units[g_ssc.unit_count].length = rows->length;
+        g_ssc.unit_count++;
+        /* Kept in path order: an added unit sorts in (a rare event). */
+        qsort(g_ssc.units, (size_t)g_ssc.unit_count, sizeof(*g_ssc.units), submit_unit_compare);
+    }
+}
+
+static int
+submit_write_bytes(
+    const char* path,
+    const void* bytes,
+    size_t size)
+{
+    char fresh[SUBMIT_PATH + 8];
+    FILE* out;
+    int ok;
+
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    out = fopen(fresh, "wb");
+    ok = out && (size == 0 || fwrite(bytes, 1, size, out) == size);
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    if( ok )
+    {
+        remove(path);
+        ok = rename(fresh, path) == 0;
+    }
+    if( !ok )
+        remove(fresh);
+    return ok;
+}
+
+/* The handle's build into the scripts folder, what `result` says moved. */
+static int
+submit_compiler_write(
+    const struct SSC_ServiceResult* result)
+{
+    char path[SUBMIT_PATH + 64];
+    int ok = 1;
+
+    for( int i = 0; ok && i < result->changed_count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/blobs/%d", g_ssc.scripts, (int)result->changed[i].id);
+        ok = submit_write_bytes(path, result->changed[i].bytes, result->changed[i].length);
+    }
+    for( int i = 0; ok && i < result->removed_count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/blobs/%d", g_ssc.scripts, (int)result->removed[i].id);
+        remove(path);
+    }
+    if( ok && result->info_changed )
+    {
+        uint8_t info[8];
+        uint32_t count = (uint32_t)result->entry_count;
+        uint32_t version = (uint32_t)result->compiler_version;
+
+        info[0] = (uint8_t)(count >> 24);
+        info[1] = (uint8_t)(count >> 16);
+        info[2] = (uint8_t)(count >> 8);
+        info[3] = (uint8_t)count;
+        info[4] = (uint8_t)(version >> 24);
+        info[5] = (uint8_t)(version >> 16);
+        info[6] = (uint8_t)(version >> 8);
+        info[7] = (uint8_t)version;
+        snprintf(path, sizeof(path), "%s/scripts.info", g_ssc.scripts);
+        ok = submit_write_bytes(path, info, sizeof(info));
+    }
+    if( ok && result->dbg_changed )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceDbgText(g_ssc.handle, &length);
+
+        snprintf(path, sizeof(path), "%s/script.dbg", g_ssc.scripts);
+        ok = submit_write_bytes(path, text, length);
+        free(text);
+    }
+    if( ok && (result->changed_count || result->removed_count) )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceScriptsPackText(g_ssc.handle, &length);
+        size_t old_length = 0;
+        char* old;
+
+        /* scripts.pack is a layout file: rewritten only when a script came
+         * or went, so the build keeps its layout otherwise. */
+        snprintf(path, sizeof(path), "%s/scripts.pack", g_ssc.scripts);
+        old = submit_read_whole(path, &old_length);
+        if( !old || old_length != length || memcmp(old, text, length) != 0 )
+            ok = submit_write_bytes(path, text, length);
+        free(old);
+        free(text);
+    }
+    if( ok && (result->unit_count || result->head_changed) )
+    {
+        size_t length = 0;
+        char* text = SSC_ServiceManifestText(g_ssc.handle, &length);
+
+        snprintf(path, sizeof(path), "%s/pack.manifest", g_ssc.scripts);
+        ok = submit_write_bytes(path, text, length);
+        free(text);
+    }
+    return ok;
+}
+
+static void
+submit_compiler_say(const struct SSC_ServiceResult* result)
+{
+    if( result->diagnostics_length )
+        fwrite(result->diagnostics, 1, result->diagnostics_length, stdout);
+    for( int i = 0; i < result->dependent_count; i++ )
+        printf("maped-world-pair: compiled as well: %s (%s)\n", result->dependents[i].path,
+            result->dependents[i].why);
+}
+
+void
+TorirsPack_SubmitCompilerClose(int save)
+{
+    char why[512] = "";
+
+    if( !g_ssc.handle )
+        return;
+    if( save && !SSC_ServiceSave(g_ssc.handle, 0, why, sizeof(why)) )
+        printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
+    SSC_ServiceClose(g_ssc.handle);
+    free(g_ssc.moved);
+    submit_units_free();
+    memset(&g_ssc, 0, sizeof(g_ssc));
+}
+
+void
+TorirsPack_SubmitCompilerSave(void)
+{
+    char why[512] = "";
+
+    if( g_ssc.handle && !SSC_ServiceSave(g_ssc.handle, 0, why, sizeof(why)) )
+        printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
+}
+
+/* ---- what a generator wrote, for the trusted list ----------------------------
+ *
+ * The generators (pack_revconfig_init.py, worldmap_regen.py) write files of
+ * the content tree that no request lists: the pack folder a world's first
+ * copy of a square adds a line to, a square's world map geography. Under a
+ * trusted list the build would take them as unchanged, so their folders are
+ * listed before and after a generator runs, and every file that came, went or
+ * moved joins the trusted list.
+ */
+struct submit_listing
+{
+    int count;
+    int capacity;
+    char** paths;
+    long long* sizes;
+    long long* mtimes;
+};
+
+static void
+submit_listing_walk(
+    const char* dir,
+    struct submit_listing* out)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char path[SUBMIT_PATH];
+        long long size = 0;
+        long long mtime = 0;
+        int kind = 0;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( !submit_stat(path, &size, &mtime, &kind) )
+            continue;
+        if( kind == 2 )
+        {
+            submit_listing_walk(path, out);
+            continue;
+        }
+        if( out->count == out->capacity )
+        {
+            out->capacity = out->capacity ? out->capacity * 2 : 64;
+            out->paths = realloc(out->paths, (size_t)out->capacity * sizeof(*out->paths));
+            out->sizes = realloc(out->sizes, (size_t)out->capacity * sizeof(*out->sizes));
+            out->mtimes = realloc(out->mtimes, (size_t)out->capacity * sizeof(*out->mtimes));
+            assert(out->paths);
+            assert(out->sizes);
+            assert(out->mtimes);
+        }
+        out->paths[out->count] = strdup(path);
+        assert(out->paths[out->count]);
+        out->sizes[out->count] = size;
+        out->mtimes[out->count] = mtime;
+        out->count++;
+    }
+    closedir(handle);
+}
+
+static void
+submit_listing_free(struct submit_listing* l)
+{
+    for( int i = 0; i < l->count; i++ )
+        free(l->paths[i]);
+    free(l->paths);
+    free(l->sizes);
+    free(l->mtimes);
+    memset(l, 0, sizeof(*l));
+}
+
+static int
+submit_listing_find(
+    const struct submit_listing* l,
+    const char* path)
+{
+    for( int i = 0; i < l->count; i++ )
+    {
+        if( strcmp(l->paths[i], path) == 0 )
+            return i;
+    }
+    return -1;
+}
+
+/* The files of `dirs` that moved since `before` (a listing of them), into
+ * the trusted list; `before` is freed. */
+static void
+submit_listing_trust_moved(
+    struct submit_listing* before,
+    const char* const* dirs,
+    int dir_count,
+    const char* tool)
+{
+    struct submit_listing after;
+    const char* const* listed;
+    int listed_count = 0;
+    char** paths;
+    int count = 0;
+
+    memset(&after, 0, sizeof(after));
+    for( int d = 0; d < dir_count; d++ )
+        submit_listing_walk(dirs[d], &after);
+    listed = cp_prevbuild_trusted_paths(&listed_count);
+    paths = malloc(((size_t)listed_count + (size_t)after.count + (size_t)before->count + 1) * sizeof(char*));
+    assert(paths);
+    for( int i = 0; i < listed_count; i++ )
+        paths[count++] = (char*)listed[i];
+    for( int i = 0; i < after.count; i++ )
+    {
+        int at = submit_listing_find(before, after.paths[i]);
+
+        if( at < 0 || before->sizes[at] != after.sizes[i] || before->mtimes[at] != after.mtimes[i] )
+        {
+            paths[count++] = after.paths[i];
+            printf("maped-world-pair: %s wrote %s: listed for the build\n", tool, after.paths[i]);
+        }
+    }
+    for( int i = 0; i < before->count; i++ )
+    {
+        if( submit_listing_find(&after, before->paths[i]) < 0 )
+        {
+            paths[count++] = before->paths[i];
+            printf("maped-world-pair: %s removed %s: listed for the build\n", tool, before->paths[i]);
+        }
+    }
+    if( count > listed_count )
+    {
+        /* cp_prevbuild_trust_changed copies the paths, and replaces the
+         * list the first listed_count of them point into: copied first. */
+        for( int i = 0; i < listed_count; i++ )
+        {
+            paths[i] = strdup(paths[i]);
+            assert(paths[i]);
+        }
+        cp_prevbuild_trust_changed((const char* const*)paths, count);
+        for( int i = 0; i < listed_count; i++ )
+            free(paths[i]);
+    }
+    free(paths);
+    submit_listing_free(&after);
+    submit_listing_free(before);
+}
+
+static int submit_compile_resident(const char* content, const char* sources, const char* scripts, const char* rev,
+    const struct submit_world* layout, const char* sscompile, const char* self, const char* const* listed,
+    int listed_count, int catch_up, int* out_moved);
+
+int
+TorirsPack_SubmitCompilerOpen(
+    const char* content,
+    const char* world,
+    const char* scripts,
+    const char* sscompile,
+    const char* self)
+{
+    struct submit_world layout;
+    char sources[SUBMIT_PATH];
+    char why[1024];
+    int moved = 0;
+
+    if( !submit_world_layout(content, world, &layout, why, sizeof(why)) )
+        return 0;
+    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    if( !submit_mkdirs(scripts) )
+        return 0;
+    return submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, NULL, 0, 0,
+               &moved) == 0;
+}
+
+/* ---- the scripts manifest into a generation (index 35) ---------------------------- */
+
+struct submit_publish
+{
+    struct DevStore_Writer* writer;
+    struct DevStore_Delta* delta;
+    /* The index's entries: id -> name hash, crc, version (a group's crc
+     * over its container, the 2-byte trailer aside), present. */
+    int capacity;
+    int32_t* names;
+    int32_t* crcs;
+    uint8_t* present;
+    uint8_t* touched;
+    int moved;
+};
+
+static int
+submit_publish_id(
+    struct submit_publish* p,
+    int32_t name_hash,
+    int make)
+{
+    for( int id = 0; id < p->capacity; id++ )
+    {
+        if( p->present[id] && p->names[id] == name_hash )
+            return id;
+    }
+    if( !make )
+        return -1;
+    for( int id = 0;; id++ )
+    {
+        if( id == p->capacity )
+        {
+            p->capacity = p->capacity ? p->capacity * 2 : 4096;
+            p->names = realloc(p->names, (size_t)p->capacity * sizeof(*p->names));
+            p->crcs = realloc(p->crcs, (size_t)p->capacity * sizeof(*p->crcs));
+            p->present = realloc(p->present, (size_t)p->capacity);
+            p->touched = realloc(p->touched, (size_t)p->capacity);
+            assert(p->names);
+            assert(p->crcs);
+            assert(p->present);
+            assert(p->touched);
+            memset(p->present + id, 0, (size_t)(p->capacity - id));
+            memset(p->touched + id, 0, (size_t)(p->capacity - id));
+        }
+        if( !p->present[id] )
+        {
+            p->present[id] = 1;
+            p->names[id] = name_hash;
+            return id;
+        }
+    }
+}
+
+static void
+submit_publish_delta(
+    struct submit_publish* p,
+    int id,
+    char change)
+{
+    struct DevStore_Delta* d = p->delta;
+
+    d->server_groups = realloc(d->server_groups, (size_t)(d->server_group_count + 1) * sizeof(*d->server_groups));
+    assert(d->server_groups);
+    d->server_groups[d->server_group_count].index = DEVSTORE_SCRIPTS_MANIFEST_INDEX;
+    d->server_groups[d->server_group_count].group = id;
+    d->server_groups[d->server_group_count].change = change;
+    d->server_group_count++;
+    p->moved++;
+}
+
+static int
+submit_publish_put(
+    void* context,
+    int32_t name_hash,
+    const uint8_t* bytes,
+    size_t size)
+{
+    struct submit_publish* p = context;
+    int id = submit_publish_id(p, name_hash, 1);
+    char change = 0;
+
+    if( !DevStore_WriterPut(p->writer, DEVSTORE_HALF_SERVER, DEVSTORE_SCRIPTS_MANIFEST_INDEX, (uint32_t)id, bytes,
+                            (uint32_t)size, &change) )
+        return 0;
+    p->crcs[id] = (int32_t)RSCache_Crc32Buffer(bytes, (int)size - 2);
+    p->touched[id] = 1;
+    if( change )
+        submit_publish_delta(p, id, change);
+    return 1;
+}
+
+static int
+submit_publish_remove(
+    void* context,
+    int32_t name_hash)
+{
+    struct submit_publish* p = context;
+    int id = submit_publish_id(p, name_hash, 0);
+    char change = 0;
+
+    if( id < 0 )
+        return 1;
+    if( !DevStore_WriterRemove(p->writer, DEVSTORE_HALF_SERVER, DEVSTORE_SCRIPTS_MANIFEST_INDEX, (uint32_t)id,
+                               &change) )
+        return 0;
+    p->present[id] = 0;
+    if( change )
+        submit_publish_delta(p, id, change);
+    return 1;
+}
+
+static int
+submit_delta_group_order(
+    const void* a,
+    const void* b)
+{
+    const struct DevStore_DeltaGroup* x = a;
+    const struct DevStore_DeltaGroup* y = b;
+
+    if( x->index != y->index )
+        return x->index < y->index ? -1 : 1;
+    return x->group < y->group ? -1 : x->group > y->group;
+}
+
+int
+TorirsPack_SubmitScriptsPublish(
+    struct DevStore_Writer* writer,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size)
+{
+    struct submit_publish p;
+    uint8_t* raw = NULL;
+    uint32_t raw_size = 0;
+    struct RSCache_ReferenceTable* before = NULL;
+    int all = g_ssc.publish_all;
+    int first_new = delta->server_group_count;
+    int ok;
+
+    assert(writer);
+    assert(delta);
+    if( !g_ssc.handle || (!all && !g_ssc.last) )
+        return 1;
+    memset(&p, 0, sizeof(p));
+    p.writer = writer;
+    p.delta = delta;
+    /* The parent's index: each name keeps its id. */
+    if( DevStore_WriterGet(writer, DEVSTORE_HALF_SERVER, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
+                           DEVSTORE_SCRIPTS_MANIFEST_INDEX, &raw, &raw_size) == 1 )
+    {
+        uint32_t payload_size = 0;
+        uint8_t* payload = cp_exact_container_payload(raw, raw_size, &payload_size);
+
+        before = payload ? RSCache_ReferenceTableNewDecode((char*)payload, (int)payload_size) : NULL;
+        free(payload);
+    }
+    free(raw);
+    if( !before )
+        all = 1;
+    for( int k = 0; before && k < before->id_count; k++ )
+    {
+        int id = before->ids[k];
+
+        while( id >= p.capacity )
+        {
+            int old = p.capacity;
+
+            p.capacity = p.capacity ? p.capacity * 2 : 4096;
+            p.names = realloc(p.names, (size_t)p.capacity * sizeof(*p.names));
+            p.crcs = realloc(p.crcs, (size_t)p.capacity * sizeof(*p.crcs));
+            p.present = realloc(p.present, (size_t)p.capacity);
+            p.touched = realloc(p.touched, (size_t)p.capacity);
+            assert(p.names);
+            assert(p.crcs);
+            assert(p.present);
+            assert(p.touched);
+            memset(p.present + old, 0, (size_t)(p.capacity - old));
+            memset(p.touched + old, 0, (size_t)(p.capacity - old));
+        }
+        p.present[id] = 1;
+        p.names[id] = RSCache_ReferenceTableIdentifier(before, id);
+        p.crcs[id] = RSCache_ReferenceTableCrc(before, id);
+    }
+    RSCache_ReferenceTableFree(before);
+    if( all )
+        ok = DevStore_ScriptsManifestPublish(g_ssc.head, g_ssc.head_length, g_ssc.units, g_ssc.unit_count, 1,
+                                             submit_publish_put, submit_publish_remove, &p);
+    else
+    {
+        const struct SSC_ServiceResult* r = g_ssc.last;
+
+        ok = DevStore_ScriptsManifestPublish(r->head_changed ? r->head_text : NULL, r->head_length,
+                                             (const struct DevStore_ScriptsUnit*)r->units, r->unit_count, 1,
+                                             submit_publish_put, submit_publish_remove, &p);
+    }
+    /* Every group: the units that are no more go. */
+    for( int id = 0; ok && all && id < p.capacity; id++ )
+    {
+        if( p.present[id] && !p.touched[id] )
+            ok = submit_publish_remove(&p, p.names[id]);
+    }
+    if( ok && p.moved )
+    {
+        /* The index's reference table, as PackBuild states one: named, one
+         * file a group, the groups' versions 1. */
+        struct RSCache_ReferenceTable* table = calloc(1, sizeof(*table));
+        int count = 0;
+        int highest = -1;
+
+        assert(table);
+        for( int id = 0; id < p.capacity; id++ )
+        {
+            if( p.present[id] )
+            {
+                count++;
+                highest = id;
+            }
+        }
+        table->format = 7;
+        table->version = 1;
+        table->flags = RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
+        table->ids = malloc(((size_t)count + 1) * sizeof(*table->ids));
+        table->archive_count = highest + 1;
+        table->archives = calloc((size_t)table->archive_count + 1, sizeof(*table->archives));
+        assert(table->ids);
+        assert(table->archives);
+        for( int id = 0; id <= highest; id++ )
+        {
+            struct RSCache_ReferenceTableArchive* a = &table->archives[id];
+
+            if( !p.present[id] )
+                continue;
+            RSCache_ReferenceTableSetHasArchive(table, id, true);
+            a->crc = p.crcs[id];
+            a->version = 1;
+            a->children.count = 1;
+            a->children.files = calloc(1, sizeof(*a->children.files));
+            a->children.name_hashes = calloc(1, sizeof(int));
+            assert(a->children.files);
+            assert(a->children.name_hashes);
+            RSCache_ReferenceTableSetIdentifier(table, id, p.names[id]);
+            table->ids[table->id_count++] = id;
+        }
+        {
+            uint32_t bound = RSCache_ReferenceTableEncodeBound(table);
+            uint8_t* encoded = malloc((size_t)bound + 1);
+            uint32_t encoded_size;
+            uint32_t cbound;
+            uint8_t* container;
+            uint32_t container_size;
+            char change = 0;
+
+            assert(encoded);
+            encoded_size = RSCache_ReferenceTableEncode(table, encoded, bound);
+            assert(encoded_size > 0);
+            cbound = RSCache_ArchiveEncodeBound(encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE);
+            container = malloc((size_t)cbound + 1);
+            assert(container);
+            container_size =
+                RSCache_ArchiveEncode(container, cbound, encoded, encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
+            assert(container_size > 0);
+            ok = DevStore_WriterPut(writer, DEVSTORE_HALF_SERVER, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
+                                    DEVSTORE_SCRIPTS_MANIFEST_INDEX, container, container_size, &change);
+            free(container);
+            free(encoded);
+        }
+        RSCache_ReferenceTableFree(table);
+    }
+    if( ok && delta->server_group_count > first_new )
+        qsort(delta->server_groups, (size_t)delta->server_group_count, sizeof(*delta->server_groups),
+              submit_delta_group_order);
+    free(p.names);
+    free(p.crcs);
+    free(p.present);
+    free(p.touched);
+    if( !ok )
+        snprintf(why, why_size, "the scripts manifest did not go into the generation");
+    else
+    {
+        g_ssc.publish_all = 0;
+        if( p.moved )
+            printf("maped-world-pair: the scripts manifest: %d group(s) of index %d%s\n", p.moved,
+                DEVSTORE_SCRIPTS_MANIFEST_INDEX, all ? " (every unit)" : "");
+    }
+    return ok;
+}
+
+int
+TorirsPack_SubmitScriptsMoved(
+    const int32_t** out_ids,
+    int* out_count)
+{
+    assert(out_ids);
+    assert(out_count);
+    *out_ids = g_ssc.moved;
+    *out_count = g_ssc.moved_count;
+    return g_ssc.moved_known;
+}
+
+/*
+ * Compile through the resident handle (opened on the first call, or again
+ * when the world's configuration is another): `listed` are the trusted list's
+ * paths (NULL: none, a catch-up). 0 built, 1 a compile error (said), 2 the
+ * compiler did not open or the outputs did not write. `*out_moved` 0 when no
+ * script, unit row, script.dbg or info moved.
+ */
+static int
+submit_compile_resident(
+    const char* content,
+    const char* sources,
+    const char* scripts,
+    const char* rev,
+    const struct submit_world* layout,
+    const char* sscompile,
+    const char* self,
+    const char* const* listed,
+    int listed_count,
+    int catch_up,
+    int* out_moved)
+{
+    char key[SUBMIT_PATH * 2];
+    const struct SSC_ServiceResult* result = NULL;
+    double started = submit_now();
+
+    *out_moved = 1;
+    free(g_ssc.moved);
+    g_ssc.moved = NULL;
+    g_ssc.moved_count = 0;
+    g_ssc.moved_known = 0;
+    snprintf(key, sizeof(key), "%s|%s|%s|%s", content, sources, scripts, sscompile);
+    if( g_ssc.handle && strcmp(g_ssc.key, key) != 0 )
+        TorirsPack_SubmitCompilerClose(1);
+    if( !g_ssc.handle )
+    {
+        char packs[2 + SUBMIT_ROOTS][SUBMIT_PATH];
+        const char* pack_list[2 + SUBMIT_ROOTS];
+        int pack_count = 0;
+        struct SSC_ServiceConfig config;
+
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/pack/%s", content, rev);
+        pack_list[pack_count] = packs[pack_count];
+        pack_count++;
+        snprintf(packs[pack_count], sizeof(packs[0]), "%s/configs/%s", content, rev);
+        pack_list[pack_count] = packs[pack_count];
+        pack_count++;
+        for( int r = 0; r < layout->root_count; r++ )
+        {
+            snprintf(packs[pack_count], sizeof(packs[0]), "%s/%s", content, layout->roots[r]);
+            pack_list[pack_count] = packs[pack_count];
+            pack_count++;
+        }
+        memset(&config, 0, sizeof(config));
+        config.content_root = content;
+        config.sources_list = sources;
+        config.packs = pack_list;
+        config.pack_count = pack_count;
+        config.state_dir = scripts;
+        config.identity_file = sscompile;
+        config.argv0 = self;
+        snprintf(g_ssc.scripts, sizeof(g_ssc.scripts), "%s", scripts);
+        g_ssc.handle = SSC_ServiceOpen(&config, 0, &result);
+        if( !g_ssc.handle )
+        {
+            if( result )
+            {
+                submit_compiler_say(result);
+                SSC_ServiceResultRelease(result);
+            }
+            printf("maped-world-pair: the script compiler did not open\n");
+            memset(&g_ssc, 0, sizeof(g_ssc));
+            return 2;
+        }
+        snprintf(g_ssc.key, sizeof(g_ssc.key), "%s", key);
+        submit_compiler_say(result);
+        submit_units_apply(result);
+        g_ssc.publish_all = 1;
+        /* The open compiled what moved since its state: the folder's outputs
+         * are written whole once, and this build packs every script. */
+        if( result->compiled_count > 0 || !g_ssc.outputs_current )
+        {
+            char why[512] = "";
+
+            if( !SSC_ServiceSave(g_ssc.handle, SSC_SERVICE_SAVE_OUTPUTS, why, sizeof(why)) )
+            {
+                printf("maped-world-pair: the compiled scripts were not written: %s\n", why);
+                TorirsPack_SubmitCompilerClose(0);
+                return 2;
+            }
+        }
+        g_ssc.outputs_current = 1;
+        g_ssc.open_unpacked = result->compiled_count > 0;
+        printf("maped-world-pair: the script compiler opened in %.2f s (%d unit(s) compiled)\n",
+            submit_now() - started, result->compiled_count);
+        started = submit_now();
+    }
+    g_ssc.last = NULL;
+    result = SSC_ServiceBuild(g_ssc.handle, listed, listed_count, NULL, 0, catch_up ? SSC_SERVICE_CATCH_UP : 0);
+    submit_compiler_say(result);
+    if( result->status == SSC_SERVICE_OK )
+    {
+        submit_units_apply(result);
+        g_ssc.last = result;
+    }
+    if( result->status != SSC_SERVICE_OK )
+    {
+        printf("maped-world-pair: the scripts did not compile\n");
+        return result->status == SSC_SERVICE_COMPILE_ERROR ? 1 : 2;
+    }
+    if( !submit_compiler_write(result) )
+    {
+        printf("maped-world-pair: the compiled scripts were not written into %s\n", scripts);
+        TorirsPack_SubmitCompilerClose(0);
+        return 2;
+    }
+    *out_moved = result->changed_count || result->removed_count || result->unit_count || result->head_changed ||
+                 result->info_changed || result->dbg_changed || g_ssc.open_unpacked;
+    if( g_ssc.open_unpacked )
+        g_ssc.publish_all = 1;
+    /* The ids the pack build packs again (the rest are the previous
+     * generation's); unknown after an open that compiled (packed whole). */
+    if( !result->complete && !g_ssc.open_unpacked )
+    {
+        g_ssc.moved = malloc(((size_t)result->changed_count + (size_t)result->removed_count + 1) * sizeof(int32_t));
+        assert(g_ssc.moved);
+        for( int i = 0; i < result->changed_count; i++ )
+            g_ssc.moved[g_ssc.moved_count++] = result->changed[i].id;
+        for( int i = 0; i < result->removed_count; i++ )
+            g_ssc.moved[g_ssc.moved_count++] = result->removed[i].id;
+        g_ssc.moved_known = 1;
+    }
+    printf("maped-world-pair: scripts compiled in this process in %.3f s: %d unit(s), %d script(s) changed, "
+           "%d removed\n",
+        submit_now() - started, result->compiled_count, result->changed_count, result->removed_count);
+    if( result->compiled_count )
+        TorirsPack_Progress("scripts: %d unit(s) compiled, %d script(s) changed, %d removed", result->compiled_count,
+            result->changed_count, result->removed_count);
+    /* Until a build packs it. */
+    if( *out_moved )
+        g_ssc.open_unpacked = 1;
+    return 0;
+}
+
 int
 TorirsPack_Submit(
     int argc,
@@ -1626,11 +2638,18 @@ TorirsPack_Submit(
     char session[SUBMIT_PATH] = "";
     char scripts[SUBMIT_PATH] = "";
     char sscompile[SUBMIT_PATH] = "";
+#ifdef _WIN32
+    /* Windows has no python3 but the Store's alias, which may never answer. */
+    char python[SUBMIT_PATH] = "python";
+#else
     char python[SUBMIT_PATH] = "python3";
+#endif
     /* --trusted: the caller (the development store's build service) knows
      * what changed and has said so to the build (cp_prevbuild_trust_changed):
      * no "nothing moved" walk of every step's stamps first. */
     int trusted = 0;
+    int resident = 0;
+    int snapshot = 0;
     int trusted_names_same = 0;
     int trusted_scripts_same = 0;
     /* --generation <session>: the development store's build (devstore.h):
@@ -1678,6 +2697,18 @@ TorirsPack_Submit(
         if( strcmp(argv[i], "--trusted") == 0 )
         {
             trusted = 1;
+            continue;
+        }
+        /* The build service's: the build keeps its hand-offs in this
+         * process (torirspack_main.c g_res), and writes them too. */
+        if( strcmp(argv[i], "--resident") == 0 )
+        {
+            resident = 1;
+            continue;
+        }
+        if( strcmp(argv[i], "--snapshot") == 0 )
+        {
+            snapshot = 1;
             continue;
         }
         for( size_t f = 0; f < sizeof(flags) / sizeof(flags[0]); f++ )
@@ -1889,7 +2920,7 @@ TorirsPack_Submit(
         int count = 0;
         const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
 
-        trusted_names_same = trusted && submit_blocks_unchanged(session);
+        trusted_names_same = trusted && submit_blocks_unchanged(session, content, world);
         trusted_scripts_same = trusted_names_same;
         for( int i = 0; listed && i < count; i++ )
         {
@@ -1908,7 +2939,27 @@ TorirsPack_Submit(
         printf("maped-world-pair: cannot make %s\n", scripts);
         return 1;
     }
-    rc = trusted_scripts_same ? 0 : submit_run(&ssc_args, NULL);
+    if( resident )
+    {
+        /* The service's compiler: the listed files (it reads those it
+         * compiles from and ignores the rest), or (no trusted list) a
+         * catch-up. */
+        int count = 0;
+        const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
+        int moved = 1;
+
+        rc = submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, listed, count,
+            !trusted, &moved);
+        trusted_scripts_same = rc == 0 && trusted && !moved;
+    }
+    else
+    {
+        free(g_ssc.moved);
+        g_ssc.moved = NULL;
+        g_ssc.moved_count = 0;
+        g_ssc.moved_known = resident && trusted_scripts_same;
+        rc = trusted_scripts_same ? 0 : submit_run(&ssc_args, NULL);
+    }
     av_free(&ssc_args);
     if( rc != 0 )
     {
@@ -1927,7 +2978,22 @@ TorirsPack_Submit(
         return 1;
     }
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
-    rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+    {
+        struct submit_listing before;
+        char dir[SUBMIT_PATH];
+        const char* dirs[1];
+
+        memset(&before, 0, sizeof(before));
+        snprintf(dir, sizeof(dir), "%s/worldmap/geography/%s", content, world);
+        dirs[0] = dir;
+        if( trusted )
+            submit_listing_walk(dir, &before);
+        rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+        if( trusted && rc == 0 && !skipped )
+            submit_listing_trust_moved(&before, dirs, 1, "worldmap_regen");
+        else
+            submit_listing_free(&before);
+    }
     av_free(&wm_args);
     if( rc != 0 )
     {
@@ -1961,10 +3027,23 @@ TorirsPack_Submit(
         }
         else
         {
+            struct submit_listing before;
+            char dir[SUBMIT_PATH];
+            const char* dirs[1];
+
+            memset(&before, 0, sizeof(before));
+            snprintf(dir, sizeof(dir), "%s/pack/%s", content, world);
+            dirs[0] = dir;
+            if( trusted )
+                submit_listing_walk(dir, &before);
             rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log,
                 "pack_revconfig_init", &skipped);
             if( rc == 0 && trusted )
                 submit_blocks_record(session);
+            if( trusted && rc == 0 && !skipped )
+                submit_listing_trust_moved(&before, dirs, 1, "pack_revconfig_init");
+            else
+                submit_listing_free(&before);
         }
         av_free(&pk_args);
         {
@@ -2001,7 +3080,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[26];
+        char* build[30];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -2054,6 +3133,10 @@ TorirsPack_Submit(
             build[n++] = cache_base;
             if( trusted_scripts_same )
                 build[n++] = "--scripts-unchanged";
+            if( resident )
+                build[n++] = "--resident";
+            if( resident && snapshot )
+                build[n++] = "--snapshot";
         }
         build[n] = NULL;
         /* The command line, as make echoed it: what a log reader (and the
@@ -2098,6 +3181,9 @@ TorirsPack_Submit(
     /* The stamps this generation was built under: the next Submit's "no
      * change" asks them (written before the editor server publishes it). */
     submit_keep_stamps(pair_out, session, content, world, repo, cache_base, sscompile, self, sources, began);
+    /* What the compiler's open compiled is packed now. */
+    if( resident )
+        g_ssc.open_unpacked = 0;
     printf("maped-world-pair: pair built in %.2f s; the Submit's build took %.2f s\n", submit_now() - mark,
         submit_now() - started);
     return 0;

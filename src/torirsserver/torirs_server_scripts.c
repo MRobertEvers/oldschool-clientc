@@ -879,6 +879,11 @@ scripts_retired_slot(struct ToriRSServer* srv)
 
 /* A loaded shadow table against the running one: 1 with `*out_changed` when
  * it may be swapped in, 0 with `why` (the shadow is the caller's either way). */
+/* While a delta's shadow is checked (ToriRSServer_ScriptsReloadPrepareDelta):
+ * the only ids it can differ at. */
+static const int32_t* g_check_ids;
+static int g_check_count;
+
 static int
 scripts_shadow_check(
     struct ToriRSServer* srv,
@@ -909,11 +914,19 @@ scripts_shadow_check(
 
     /* Contract point 2, checked rather than trusted: an id both tables hold
      * names the same script, or a parked instance's gosub would land in some
-     * other script's body. */
-    for( int id = 0; id < old->count || id < shadow->count; id++ )
+     * other script's body. A delta's shadow (g_check_ids) differs from the
+     * running table only at the ids it lists: the rest are the running
+     * table's own bodies, shared. */
+    for( int at = 0, id = 0; g_check_ids ? at < g_check_count : (id < old->count || id < shadow->count);
+         at++, id++ )
     {
-        const struct SSVM_Script* before = id < old->count ? &old->scripts[id] : NULL;
-        const struct SSVM_Script* after = id < shadow->count ? &shadow->scripts[id] : NULL;
+        const struct SSVM_Script* before;
+        const struct SSVM_Script* after;
+
+        if( g_check_ids )
+            id = g_check_ids[at];
+        before = id < old->count ? &old->scripts[id] : NULL;
+        after = id < shadow->count ? &shadow->scripts[id] : NULL;
         int had = before && before->op_count > 0;
         int has = after && after->op_count > 0;
 
@@ -932,6 +945,33 @@ scripts_shadow_check(
     }
     *out_changed = changed;
     return 1;
+}
+
+/* While a delta's swap reports (ToriRSServer_ScriptsReloadCommitDelta): the
+ * script ids the boot reports walk instead of the whole table. A swap at the
+ * tick must not walk every opcode of every script (~100 ms) for one edit. */
+static const int32_t* g_report_ids;
+static int g_report_count;
+
+/* The i-th script the reports walk: every one, or the delta's. */
+static int
+report_count(const struct ToriRSServer* srv)
+{
+    return g_report_ids ? g_report_count : srv->scripts->count;
+}
+
+static const struct SSVM_Script*
+report_script(
+    const struct ToriRSServer* srv,
+    int i)
+{
+    static const struct SSVM_Script none;
+    const struct SSVM_Script* script;
+
+    if( !g_report_ids )
+        return &srv->scripts->scripts[i];
+    script = SSVM_ProviderGet(srv->scripts, g_report_ids[i]);
+    return script ? script : &none;
 }
 
 /* `shadow` becomes the running table; the old one is retired into `slot`. */
@@ -953,7 +993,9 @@ scripts_swap(
             changed, shadow->loaded, from);
     /* Breakpoints are per script id and pc: the new bodies need them re-armed. */
     ToriRSServer_DebugScriptsChanged(srv);
-    /* The same reports a boot prints, about the table now running. */
+    /* The same reports a boot prints, about the table now running: over
+     * the scripts a delta lists when it named them (g_report_ids), the rest
+     * being the bodies those reports already passed. */
     ToriRSServer_ScriptsReportGaps(srv);
     ToriRSServer_ScriptsReportScriptIdArgs(srv);
     /* Free it at once when nothing is parked on it. */
@@ -1091,6 +1133,64 @@ ToriRSServer_ScriptsReloadPrepare(
     return 1;
 }
 
+int
+ToriRSServer_ScriptsReloadPrepareDelta(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap)
+{
+    struct SSVM_Provider* shadow;
+    struct SSVM_Error err;
+    int changed = 0;
+
+    assert(srv);
+    assert(cache);
+    assert(out_shadow);
+    assert(out_changed);
+    assert(why);
+    *out_shadow = NULL;
+    *out_changed = 0;
+    why[0] = '\0';
+    if( !srv->scripts_ok )
+        return 1;
+    shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
+                                                   sizeof(struct SSVM_Provider));
+    assert(shadow);
+    SSVM_ErrorClear(&err);
+    if( !ToriRSServer_ServCacheScriptsLoadDelta(cache, srv->scripts, ids, removed, count, shadow, &err) )
+    {
+        snprintf(why, why_cap, "the scripts the delta lists do not load from the server cache %s: %s",
+                 cache->dir, err.message);
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    g_check_ids = ids;
+    g_check_count = count;
+    if( !scripts_shadow_check(srv, shadow, cache->dir, &changed, why, why_cap) )
+    {
+        g_check_ids = NULL;
+        g_check_count = 0;
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    g_check_ids = NULL;
+    g_check_count = 0;
+    if( changed == 0 )
+    {
+        scripts_provider_destroy(shadow);
+        return 1;
+    }
+    *out_shadow = shadow;
+    *out_changed = changed;
+    return 1;
+}
+
 void
 ToriRSServer_ScriptsReloadCommit(
     struct ToriRSServer* srv,
@@ -1103,6 +1203,27 @@ ToriRSServer_ScriptsReloadCommit(
     assert(from);
     assert(srv->scripts_ok);
     scripts_swap(srv, shadow, changed, from);
+}
+
+void
+ToriRSServer_ScriptsReloadCommitDelta(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int changed,
+    const char* from,
+    const int32_t* ids,
+    int count)
+{
+    assert(srv);
+    assert(shadow);
+    assert(from);
+    assert(ids || count == 0);
+    assert(srv->scripts_ok);
+    g_report_ids = ids;
+    g_report_count = count;
+    scripts_swap(srv, shadow, changed, from);
+    g_report_ids = NULL;
+    g_report_count = 0;
 }
 
 void
@@ -1569,9 +1690,9 @@ ToriRSServer_ScriptsReportGaps(struct ToriRSServer* srv)
     memset(seen, 0, sizeof(seen));
     memset(first_user, 0, sizeof(first_user));
 
-    for( int i = 0; i < srv->scripts->count; i++ )
+    for( int i = 0; i < report_count(srv); i++ )
     {
-        const struct SSVM_Script* script = &srv->scripts->scripts[i];
+        const struct SSVM_Script* script = report_script(srv, i);
 
         /* Absent slots are zeroed; op_count marks them. */
         if( script->op_count <= 0 || !script->opcodes )
@@ -5478,9 +5599,9 @@ ToriRSServer_ScriptsReportScriptIdArgs(struct ToriRSServer* srv)
     if( !srv->scripts_ok || !srv->scripts )
         return 0;
 
-    for( int i = 0; i < srv->scripts->count; i++ )
+    for( int i = 0; i < report_count(srv); i++ )
     {
-        const struct SSVM_Script* script = &srv->scripts->scripts[i];
+        const struct SSVM_Script* script = report_script(srv, i);
 
         if( script->op_count <= 0 || !script->opcodes )
             continue;

@@ -664,6 +664,101 @@ type_read(
     return !r->bad;
 }
 
+/* cp_records_end_keep's index, held for the next build of this process
+ * (the build service): its g_prev, never read back from a file. */
+static int g_held;
+
+int
+cp_records_held_names_hash(
+    const char* path,
+    uint64_t* out)
+{
+    char want[4096];
+
+    assert(path);
+    assert(out);
+    if( !g_held || !cp_path_canonical(path, want, sizeof(want)) )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        for( int i = 0; g_prev[t].present && i < g_prev[t].file_count; i++ )
+        {
+            const struct rec_file* f = &g_prev[t].files[i];
+            char have[4096];
+            uint64_t sum = 0;
+
+            if( !f->path || !cp_path_canonical(f->path, have, sizeof(have)) || strcmp(have, want) != 0 )
+                continue;
+            /* torirspack_submit.c's order-free hash of a file's block names. */
+            for( int b = 0; b < f->block_count; b++ )
+            {
+                uint64_t h = 1469598103934665603ull;
+
+                for( const char* c = f->blocks[b].name; *c; c++ )
+                    h = (h ^ (uint8_t)*c) * 1099511628211ull;
+                sum += h * 0x9E3779B97F4A7C15ull;
+            }
+            *out = sum ^ ((uint64_t)f->block_count * 0xC2B2AE3D27D4EB4Full);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int
+cp_records_write_held(const char* path)
+{
+    char fresh[1400];
+    FILE* f;
+    uint32_t count = 0;
+    int ok;
+
+    assert(path);
+    if( !g_held || g_started )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        count += g_prev[t].present ? 1 : 0;
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    cp_track_suspend();
+    f = fopen(fresh, "wb");
+    ok = f && fwrite(REC_MAGIC, 1, 8, f) == 8 && w_u32(f, count);
+    for( int t = 0; ok && t < CP_TYPE_COUNT; t++ )
+    {
+        if( g_prev[t].present )
+            ok = type_write(f, t, &g_prev[t]);
+    }
+    if( f && fclose(f) != 0 )
+        ok = 0;
+    remove(path);
+    if( !ok || rename(fresh, path) != 0 )
+    {
+        remove(fresh);
+        ok = 0;
+    }
+    cp_track_resume();
+    return ok;
+}
+
+void
+cp_records_start_held(void)
+{
+    if( !g_held )
+    {
+        cp_records_start(NULL);
+        return;
+    }
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        type_free(&g_cur[t]);
+        set_free(&g_plan[t].planned);
+        free(g_plan[t].old_ids);
+        memset(&g_plan[t], 0, sizeof(g_plan[t]));
+    }
+    g_held = 0;
+    g_started = 1;
+    g_rank_multi = 0;
+}
+
 void
 cp_records_start(const char* previous_path)
 {
@@ -672,6 +767,7 @@ cp_records_start(const char* previous_path)
     struct rd r;
     uint32_t count;
 
+    g_held = 0;
     for( int t = 0; t < CP_TYPE_COUNT; t++ )
     {
         type_free(&g_prev[t]);
@@ -721,14 +817,18 @@ cp_records_start(const char* previous_path)
 int
 cp_records_end(const char* path)
 {
+    return cp_records_end_keep(path, 0);
+}
+
+int
+cp_records_end_keep(
+    const char* path,
+    int keep)
+{
     int ok = 1;
 
-    if( path && g_started )
+    if( (path || keep == 1) && g_started )
     {
-        char fresh[1400];
-        FILE* f;
-        uint32_t count = 0;
-
         for( int t = 0; t < CP_TYPE_COUNT; t++ )
         {
             if( g_plan[t].made && g_cur[t].present )
@@ -739,8 +839,16 @@ cp_records_end(const char* path)
                 g_cur[t] = g_prev[t];
                 memset(&g_prev[t], 0, sizeof(g_prev[t]));
             }
-            count += g_cur[t].present ? 1 : 0;
         }
+    }
+    if( path && g_started )
+    {
+        char fresh[1400];
+        FILE* f;
+        uint32_t count = 0;
+
+        for( int t = 0; t < CP_TYPE_COUNT; t++ )
+            count += g_cur[t].present ? 1 : 0;
         snprintf(fresh, sizeof(fresh), "%s.new", path);
         cp_track_suspend();
         f = fopen(fresh, "wb");
@@ -760,10 +868,26 @@ cp_records_end(const char* path)
         }
         cp_track_resume();
     }
+    /* Kept: this build's index is the next one's previous, in memory; or
+     * (`keep` 2, a build that failed) the previous build's stays. */
+    g_held = keep != 0 && g_started;
     for( int t = 0; t < CP_TYPE_COUNT; t++ )
     {
-        type_free(&g_prev[t]);
-        type_free(&g_cur[t]);
+        if( keep == 2 )
+        {
+            type_free(&g_cur[t]);
+        }
+        else if( g_held )
+        {
+            type_free(&g_prev[t]);
+            g_prev[t] = g_cur[t];
+            memset(&g_cur[t], 0, sizeof(g_cur[t]));
+        }
+        else
+        {
+            type_free(&g_prev[t]);
+            type_free(&g_cur[t]);
+        }
         set_free(&g_plan[t].planned);
         free(g_plan[t].old_ids);
         memset(&g_plan[t], 0, sizeof(g_plan[t]));

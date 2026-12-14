@@ -491,6 +491,8 @@ jobs_submit_start_next(struct ToriRSMapEd* maped)
     snprintf(job->message, sizeof(job->message), "Submit #%u (%s, from %s) is building", (unsigned)job->id,
         ToriRSMapEd_SubmitScopeName(job->scope), ToriRSMapEd_SubmitOriginName(job->origin));
     jobs_submit_broadcast(maped, job);
+    /* The store's verifier yields to a Submit (torirs_maped_live.c). */
+    jobs_verify_stop(maped);
     jobs_run_start(maped, job->scope == TORIRSMAPED_SUBMIT_SCRIPTS);
 }
 

@@ -17,6 +17,7 @@
 #include "checksum.h"
 #include "cs2/cs2_names.h"
 #include "dat2disk.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "rscache_packbuild.h"
 #include "rscache_serverpack.h"
@@ -30,6 +31,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #define RV_MAX_ROOTS 16
 
@@ -260,6 +262,7 @@ cp_rev_open(
     assert(!g_rv.open);
     memset(err, 0, sizeof(*err));
     memset(&g_rv, 0, sizeof(g_rv));
+    cp_exact_stated_drop();
 
     if( !content )
         return rv_fail(err, config->path, 0, "[sources] content is not stated");
@@ -522,6 +525,7 @@ cp_rev_close(struct CP_Ctx* ctx)
 {
     if( !ctx || !g_rv.open )
         return;
+    cp_cs2_states_drop();
     cp_merge_stash_free();
     if( ctx->cache_open )
         tool_dat2_close(&ctx->cache);
@@ -568,6 +572,10 @@ struct rv_group
     /* What open_group hands PackBuild for a whole group. */
     uint32_t* child_ids;
     int32_t* child_hashes;
+    /* The previous generation's group as it is (a partial build's group
+     * taken whole): PackBuild copies its entry, nothing is read or written
+     * (RSCache_PackSource.inherit). */
+    int inherit;
 };
 
 struct rv_build
@@ -596,7 +604,63 @@ struct rv_build
     int scripts_index;
     int groups_whole;
     int groups_files;
+    /* A partial build's previous generation (CP_Ctx.exact_previous), opened
+     * on first use: its tables say which groups can be inherited. */
+    struct RSCache_Dat2Disk* previous;
+    int previous_tried;
+    int groups_inherited;
 };
+
+/* The previous generation's table of the index being prepared, when the
+ * build is partial (only then is a group inherited); NULL otherwise. */
+static const struct RSCache_ReferenceTable*
+rv_previous_table_of(
+    struct rv_build* b,
+    int table_id)
+{
+    if( !b->ctx->gen_partial || !b->ctx->exact_previous[0] )
+        return NULL;
+    if( !b->previous_tried )
+    {
+        b->previous_tried = 1;
+        cp_track_suspend();
+        b->previous = RSCache_Dat2DiskOpenReadOnlyLazy(b->ctx->exact_previous);
+        cp_track_resume();
+    }
+    if( !b->previous )
+        return NULL;
+    return RSCache_Dat2DiskReferenceTable(b->previous, table_id);
+}
+
+/* A group taken whole from the previous build, which the previous
+ * generation lists: inherited instead of read. */
+static int
+rv_inheritable(
+    struct rv_build* b,
+    int group_id)
+{
+    const struct RSCache_ReferenceTable* previous;
+
+    /* The client scripts' compile may read an earlier script back from the
+     * stand-in: those are taken whole, as before. */
+    if( b->scripts_index )
+        return 0;
+    previous = rv_previous_table_of(b, b->table_id);
+    return previous && RSCache_ReferenceTableHasArchive(previous, group_id);
+}
+
+static const struct RSCache_ReferenceTable*
+rv_previous_table(
+    void* opaque,
+    const struct RSCache_PackRevIndex* index)
+{
+    return rv_previous_table_of(opaque, (int)index->id);
+}
+
+static int
+rv_inherit(
+    void* opaque,
+    const struct RSCache_PackBuildRef* ref);
 
 static void
 rv_group_release(struct rv_group* g)
@@ -1031,6 +1095,11 @@ rv_config_type(
 
     if( !rv_client_roots(b, group) )
         return 0;
+    /* A kept stand-in's group of this type is the last build's: absent from
+     * its table, the puts below make it afresh (a record removed since is
+     * not merged back in). */
+    if( ctx->stand_in_configs && RSCache_ReferenceTableHasArchive(b->table, (int)group->id) )
+        RSCache_ReferenceTableSetHasArchive(b->table, (int)group->id, false);
     cp_client_capture_begin();
     ok = cp_client_pack_type(ctx, (enum CP_TypeId)t, edit, b->table_id, &records, &failed);
     puts = cp_client_capture_end();
@@ -1284,10 +1353,26 @@ rv_take_type(
         !cp_prevbuild_line_same(u, rv_group_line_hash(group)) ||
         !cp_type_unit_records_same(u, group->type, b->bit) || !cp_read_set_same(&u->reads) )
         return NULL;
+    /* The stand-in holds its records and the previous generation its group:
+     * inherited, nothing read (*out_bytes NULL). */
+    if( ctx->stand_in_configs && rv_inheritable(b, (int)group->id) )
+    {
+        g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
+        assert(g->file_ids);
+        for( int k = 0; k < u->file_count; k++ )
+            g->file_ids[k] = (uint32_t)u->file_ids[k];
+        g->file_count = u->file_count;
+        cp_type_unit_replay(ctx, u);
+        *out_bytes = NULL;
+        *out_size = 0;
+        return u;
+    }
     bytes = cp_exact_previous_container(ctx, b->table_id, (int)group->id, &size);
     if( !bytes )
         return NULL;
-    if( ctx->rev_empty_base[0] )
+    /* A stand-in kept from the last build holds this type's records already
+     * (they did not move since). */
+    if( ctx->rev_empty_base[0] && !ctx->stand_in_configs )
     {
         uint32_t payload_size = 0;
         uint8_t* payload = cp_exact_container_payload(bytes, size, &payload_size);
@@ -1345,6 +1430,10 @@ rv_prepare_configs(struct rv_build* b)
     struct CP_PrevBuild* pb = ctx->prevbuild;
     struct RSCache_Dat2Edit* edit = RSCache_Dat2EditNew(ctx->cache.disk);
     int n = b->index->group_count;
+
+    /* The service's stand-in is read back by this process alone. */
+    if( ctx->resident )
+        RSCache_Dat2EditSetCompression(edit, RSCACHE_ARCHIVE_COMPRESSION_NONE);
     const struct CP_Unit** taken = calloc((size_t)n + 1, sizeof(*taken));
     uint8_t** bytes = calloc((size_t)n + 1, sizeof(*bytes));
     uint32_t* sizes = calloc((size_t)n + 1, sizeof(*sizes));
@@ -1474,6 +1563,17 @@ rv_prepare_configs(struct rv_build* b)
 
         if( !taken[i] )
             continue;
+        if( !bytes[i] )
+        {
+            /* Inherited (rv_take_type). */
+            g->inherit = 1;
+            g->ready = 1;
+            b->groups_whole++;
+            b->groups_inherited++;
+            cp_prevbuild_note_line(pb, (int32_t)group->id, rv_group_line_hash(group));
+            cp_prevbuild_group_reused(pb, taken[i]);
+            continue;
+        }
         g->whole = bytes[i];
         g->whole_size = sizes[i];
         bytes[i] = NULL;
@@ -1770,7 +1870,8 @@ rv_reuse_configs(struct rv_build* b)
         b->passes = passes->file_ids[0];
         cp_prevbuild_group_reused(ctx->prevbuild, passes);
     }
-    if( ok && ctx->rev_empty_base[0] )
+    /* A kept stand-in holds every type's records already. */
+    if( ok && ctx->rev_empty_base[0] && !ctx->stand_in_configs )
     {
         edit = RSCache_Dat2EditNew(ctx->cache.disk);
         assert(edit);
@@ -2193,6 +2294,36 @@ rv_prepare_assets(struct rv_build* b)
             if( previous && cp_prevbuild_stand_in_names_moved(ctx->prevbuild) &&
                 !rv_names_same(ctx, previous) )
                 previous = NULL;
+            /* Inherited: the previous generation's entry, its bytes not read. */
+            if( previous && rv_inheritable(b, (int)group->id) )
+            {
+                struct rv_group* g = &b->groups[rv_slot(b, group)];
+
+                if( !rv_encode_flush(b, &pending, &dirty) )
+                {
+                    ok = 0;
+                    break;
+                }
+                g->inherit = 1;
+                g->ready = 1;
+                b->groups_whole++;
+                b->groups_inherited++;
+                cp_prevbuild_group_reused(ctx->prevbuild, previous);
+                /* The table's own format as a build from nothing gives it:
+                 * that build writes this group's entry (a pass) and names it
+                 * (every asset group is named, below). An index whose every
+                 * group is inherited (its statements moved, nothing it packs
+                 * did: a catch-up after a pack list changed) was otherwise
+                 * version 1 and unnamed, the empty table's. */
+                {
+                    struct RSCache_ReferenceTable* table = cp_reference_ensure(ctx, b->table_id);
+
+                    assert(table);
+                    table->flags |= RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
+                }
+                dirty = 1;
+                continue;
+            }
             uint8_t* bytes = previous ? cp_exact_previous_container(ctx, b->table_id,
                                                                     (int)group->id, &size)
                                       : NULL;
@@ -2358,6 +2489,37 @@ rv_gen_skip(
     return 1;
 }
 
+/* TORIRSPACK_TIMES: each index's share of the client build (from its format
+ * to the next index's), where a following build's seconds go. */
+static void
+rv_index_time(int next)
+{
+    static int on = -1;
+    static double last;
+    static int index = -1;
+    double t;
+
+    if( on < 0 )
+        on = getenv("TORIRSPACK_TIMES") != NULL;
+    if( !on )
+        return;
+#if defined(_WIN32)
+    /* msvcrt's clock() is the wall time since the process began. */
+    t = (double)clock() / CLOCKS_PER_SEC;
+#else
+    {
+        struct timespec now;
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        t = (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+    }
+#endif
+    if( index >= 0 && next != index )
+        printf("torirspack: time:   index %d %.3f s\n", index, t - last);
+    index = next;
+    last = t;
+}
+
 static void
 rv_index_format(
     void* opaque,
@@ -2374,6 +2536,7 @@ rv_index_format(
 
     assert(config == b->config);
     assert(output == b->output);
+    rv_index_time((int)index->id);
     rv_index_release(b);
     if( !b->ok )
         return;
@@ -2381,7 +2544,16 @@ rv_index_format(
     b->table_id = (int)index->id;
     b->groups = calloc((size_t)index->group_count + 1, sizeof(*b->groups));
     assert(b->groups);
-    /* No base: the table starts empty, and the statements restate it. */
+    /* No base: the table starts empty, and the statements restate it. A
+     * stand-in kept open from an earlier build (the service's) holds that
+     * build's table: dropped, so its groups (and a removed one's absence)
+     * are this build's alone. */
+    if( ctx->rev_empty_base[0] && ctx->resident && ctx->cache.disk->tables[b->table_id] &&
+        !(b->table_id == configs && ctx->stand_in_configs) )
+    {
+        RSCache_ReferenceTableFree(ctx->cache.disk->tables[b->table_id]);
+        ctx->cache.disk->tables[b->table_id] = NULL;
+    }
     if( ctx->rev_empty_base[0] )
         b->table = cp_reference_ensure(ctx, b->table_id);
     else
@@ -2437,6 +2609,9 @@ rv_index_format(
     }
     if( b->table_id == configs )
     {
+        /* A kept stand-in's table as a fresh one starts. */
+        if( ctx->stand_in_configs && b->table )
+            b->table->version = 1;
         ok = ctx->prevbuild ? rv_reuse_configs(b) : -1;
         if( ok < 0 )
         {
@@ -2444,6 +2619,7 @@ rv_index_format(
             if( ok && ctx->prevbuild )
                 rv_note_config_groups(b);
         }
+        ctx->stand_in_configs = ok && ctx->resident && ctx->rev_empty_base[0];
     }
     else if( b->table_id == gamevals )
         ok = rv_prepare_gamevals(b);
@@ -2508,6 +2684,10 @@ rv_open_group(
                        "%s: the replayed reference table has no entry for it", ref->group->name);
     named = (b->table->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) != 0;
     format->compression = RSCACHE_ARCHIVE_COMPRESSION_GZIP;
+    /* The service's exact build: a stated group is compressed by the finish
+     * the way its statement says; packed here as it is, not compressed twice. */
+    if( b->ctx->resident && b->ctx->rev_empty_base[0] && cp_exact_group_stated(b->ctx, b->table_id, id) )
+        format->compression = RSCACHE_ARCHIVE_COMPRESSION_NONE;
     format->version = g->has_version ? g->version
                                      : (uint32_t)RSCache_ReferenceTableVersion(b->table, id);
     format->name_hash = named && RSCache_ReferenceTableHasArchive(b->table, id)
@@ -2616,6 +2796,16 @@ rv_file(
     return 1;
 }
 
+static int
+rv_inherit(
+    void* opaque,
+    const struct RSCache_PackBuildRef* ref)
+{
+    struct rv_build* b = opaque;
+
+    return b->groups && rv_ref_group(b, ref)->inherit;
+}
+
 static void
 rv_close_group(
     void* opaque,
@@ -2711,6 +2901,9 @@ cp_rev_build(
     assert(err);
     assert(g_rv.open);
     assert(ctx->cache_open);
+    /* A resident ctx's clientscript state may be a build old. */
+    if( ctx->resident )
+        cp_cs2_states_drop();
     memset(err, 0, sizeof(*err));
     memset(&b, 0, sizeof(b));
     b.ctx = ctx;
@@ -2727,15 +2920,22 @@ cp_rev_build(
     source.group = rv_whole;
     source.file = rv_file;
     source.close_group = rv_close_group;
+    source.inherit = rv_inherit;
     memset(&options, 0, sizeof(options));
     options.ctx = &b;
     options.index_format = rv_index_format;
     options.trailer = 0;
+    if( ctx->gen_partial )
+        options.previous_table = rv_previous_table;
 
     if( ctx->client_keys_on )
         memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
     ok = RSCache_PackBuild(config, output, &source, out_dir, &options, out_master_crc, err);
+    rv_index_time(-1);
     rv_index_release(&b);
+    RSCache_Dat2DiskFree(b.previous);
+    if( b.groups_inherited )
+        printf("  %d group(s) inherited from the previous generation\n", b.groups_inherited);
     /* An entry no server section states any more is stale: the list only
      * shrinks, and an entry nothing needs is one the owner would rule on for
      * nothing. Checked after an output that packed config records. */

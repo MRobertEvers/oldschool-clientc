@@ -12,6 +12,8 @@
 
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
+#include "torirs_maped_watch_set.h"
+#include "devstore/devstore.h"
 #include "editor/editor_alloc.h"
 
 #include <assert.h>
@@ -250,6 +252,39 @@ struct ToriRSMapEdJobs
      *  generation it follows (`torirspack submit`'s "no change"): it
      *  published nothing, and nothing is reloaded. */
     int build_no_change;
+    /** The changed set a world's build took (torirs_maped_watch_set.h):
+     *  committed when it publishes or changes nothing, returned when it
+     *  fails, so nothing saved is ever dropped from the next build. */
+    struct ToriRSMapEdChangeList build_changes;
+    int build_changes_taken;
+    /** The session keeps a development store (its world's generations are
+     *  <live>/devstore/gen/<n>/, built by the session's build service). */
+    int store;
+    /** The Submit in flight is of scripts only. */
+    int run_scripts_only;
+    /** The store's verifier on the generation the world runs (or the newest
+     *  built while none runs): which generation, its verdict
+     *  (enum DevStore_Verdict) and the verdict's first row; when it was
+     *  last read (FACT_LIVE_STATUS carries them). */
+    uint32_t verify_generation;
+    uint32_t verify_verdict;
+    /** A Submit's saves are owed to the catalog (merged on the service pass
+     *  after the job answered: 0.2-0.6 s no Submit waits for). */
+    int catalog_owed;
+    /** When the reload in flight was sent (jobs_now_ms), for the log's split. */
+    int64_t reload_sent_ms;
+    /** The store's verifier, run by this server (`torirspack verify`): one at
+     *  a time, only while no Submit runs (a Submit stops it), on the newest
+     *  generation built (verify_wanted); verify_running is the one it checks. */
+    int verify_pid;
+    int verify_group;
+    uint32_t verify_running;
+    uint32_t verify_wanted;
+    /** Since when (jobs_now_ms) no Submit, build or restart has run; 0 while
+     *  one does. The verifier starts only once this is old enough. */
+    int64_t verify_quiet_ms;
+    char verify_row[192];
+    int64_t verify_read_ms;
     /** The generation a launch booted, until its HELLO makes it running. */
     uint32_t pair_launching;
     /** The generation the reload in flight names. */
@@ -432,6 +467,11 @@ struct ToriRSMapEdJobs
 };
 
 static void jobs_run_step_enter(struct ToriRSMapEd* maped, uint32_t step);
+static void jobs_build_changes_end(struct ToriRSMapEd* maped, int kept);
+static int64_t jobs_now_ms(void);
+/* torirs_maped_watch.c, later in this unit. */
+static void ToriRSMapEd_WatchNoteChanges(struct ToriRSMapEd* maped);
+static void live_line(struct ToriRSMapEd* maped, const char* line, uint32_t length);
 static void jobs_progress_broadcast(struct ToriRSMapEd* maped, int force);
 
 static void jobs_live_broadcast_status(struct ToriRSMapEd* maped);
@@ -503,6 +543,8 @@ ToriRSMapEd_BuildWhatName(uint32_t what)
         return "quest scaffold";
     if( what == TORIRSMAPED_BUILD_QUEST_GATE )
         return "quest gate";
+    if( what == TORIRSMAPED_BUILD_PUBLISH )
+        return "publish";
     return "?";
 }
 
@@ -747,6 +789,32 @@ ToriRSMapEd_BuildCommand(
         if( Editor_AllocPackRevconfig()[0] )
             build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
+        return 1;
+    }
+    if( job->what == TORIRSMAPED_BUILD_PUBLISH )
+    {
+        /* The generation the world runs, materialized beside the store; only
+         * a store session has one (the runner names it in pair_generation). */
+        char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char number[16];
+#ifdef _WIN32
+        const char* const exe = ".exe";
+#else
+        const char* const exe = "";
+#endif
+        if( !job->store || job->pair_generation == 0 )
+            return 0;
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
+            lane->obj_base[0] ? lane->obj_base : "build", exe);
+        snprintf(number, sizeof(number), "%u", (unsigned)job->pair_generation);
+        build_arg(out, "%s%s", tool, "");
+        build_arg(out, "materialize%s%s", "", "");
+        build_arg(out, "--session%s%s", "", "");
+        build_arg(out, "%s%s", lane->live_dir, "");
+        build_arg(out, "--generation%s%s", "", "");
+        build_arg(out, "%s%s", number, "");
+        build_arg(out, "--out%s%s", "", "");
+        build_arg(out, "%s/publish/%s", lane->live_dir, number);
         return 1;
     }
     /* Any other number has no command: one this server never knew, and the
@@ -1679,6 +1747,8 @@ jobs_process_stop(
 
 /* ---- the native runner ---------------------------------------------------- */
 
+#include "torirs_maped_build_service.c"
+
 struct build_native
 {
     struct ToriRSMapEdLane lane;
@@ -1707,7 +1777,288 @@ struct build_native
      *  spoke, "maped-world-pair: ..."). Later world builds run the driver
      *  without make (ToriRSMapEdBuildJob.tools_built). */
     int tools_built;
+    /** The session's build service (a store session's world builds), started
+     *  at its first, kept between them; and the request in flight. */
+    struct build_service* service;
+    int service_mode;
+    uint32_t service_id;
+    /** The request in flight's text, kept until it is answered: sent again
+     *  to a service started again after its tools were built. */
+    char* request;
+    size_t request_size;
+    /** `make maped-world-tools` runs first (the session's torirspack is
+     *  missing, or the service said its tools are stale), once per build. */
+    int tools_phase;
+    int tools_made;
 };
+
+/** The session's tools, built by their make target (under its own lock;
+ *  src/maped/live-editor.mk): only when torirspack is missing or the service
+ *  found them stale -- a no-op make costs seconds on Windows, so never at
+ *  every open or Submit. */
+static int
+build_native_tools_start(struct build_native* native)
+{
+    char src[TORIRSMAPED_LANE_PATH_MAX + 8];
+    char obj[96];
+    char* argv[8];
+    const char* extra_env[2] = { NULL, NULL };
+    int argc = 0;
+
+    snprintf(src, sizeof(src), "%s/src", native->lane.repo_root);
+    snprintf(obj, sizeof(obj), "PLATFORM_OBJ_BASE=%s", native->lane.obj_base[0] ? native->lane.obj_base : "build");
+    argv[argc++] = native->lane.make[0] ? native->lane.make : "make";
+    argv[argc++] = "-C";
+    argv[argc++] = src;
+    argv[argc++] = "--no-print-directory";
+    argv[argc++] = "maped-world-tools";
+    argv[argc++] = obj;
+    argv[argc++] = "OBJVERIFY_SKIP=1";
+    argv[argc] = NULL;
+    free(native->path_env);
+    native->path_env = jobs_lane_path_env(&native->lane);
+    extra_env[0] = native->path_env;
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->lane.live_dir);
+    jobs_mkdir(native->lane.live_dir);
+    jobs_mkdir(native->log_path);
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
+    if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
+        return 0;
+    native->tools_phase = 1;
+    native->tools_made = 1;
+    return 1;
+}
+
+/** Start the service when it does not run and send it the request in
+ *  flight. EDITOR_HOST_OK, or why not through the log. */
+static enum EditorHost_Status
+build_native_service_send(struct build_native* native)
+{
+    char why[512];
+    char* copy;
+
+    if( !build_service_ensure(native->service, &native->lane, native->job.pair_previous, why, sizeof(why)) )
+    {
+        TORIRS_ERR("torirsmaped: %s\n", why);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    copy = malloc(native->request_size);
+    assert(copy);
+    memcpy(copy, native->request, native->request_size);
+    if( !build_service_send(native->service, copy, native->request_size) )
+    {
+        TORIRS_ERR("torirsmaped: the build service's stdin closed; it is started again for the next build\n");
+        build_service_stop(native->service, 0);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    return EDITOR_HOST_OK;
+}
+
+/** A world's build in a store session: one request to the build service
+ *  (devstore.h): the changed files, the catch-up when owed, the scope. */
+static enum EditorHost_Status
+build_native_service_start(
+    struct build_native* native,
+    const struct ToriRSMapEdBuildJob* job)
+{
+    struct DevStore_Request request;
+    const char** changed = NULL;
+    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+    uint32_t const current = DevStore_Current(native->lane.live_dir);
+    enum EditorHost_Status status;
+
+    if( !native->service )
+    {
+        native->service = calloc(1, sizeof(*native->service));
+        assert(native->service);
+    }
+    memset(&request, 0, sizeof(request));
+    request.id = ++native->service->next_id;
+    request.scope = job->scripts_only ? DEVSTORE_SCOPE_SCRIPTS : DEVSTORE_SCOPE_EVERYTHING;
+    request.since = current;
+    if( current == DEVSTORE_GEN_NONE )
+        request.flags |= DEVSTORE_REQUEST_FROM_BASE;
+    if( job->changes && job->changes->catch_up )
+        request.flags |= DEVSTORE_REQUEST_CATCH_UP;
+    if( job->changes && job->changes->count > 0 )
+    {
+        changed = calloc((size_t)job->changes->count, sizeof(*changed));
+        assert(changed);
+        for( int i = 0; i < job->changes->count; i++ )
+            changed[i] = job->changes->paths[i];
+        request.changed_count = job->changes->count;
+        request.changed = changed;
+    }
+    free(native->request);
+    native->request = DevStore_RequestEncode(&request, &native->request_size);
+    free(changed);
+    native->job = *job;
+    native->tools_phase = 0;
+    native->tools_made = 0;
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->lane.repo_root,
+        native->lane.obj_base[0] ? native->lane.obj_base : "build",
+#ifdef _WIN32
+        ".exe"
+#else
+        ""
+#endif
+    );
+    if( !build_service_alive(native->service) && access(tool, F_OK) != 0 )
+    {
+        if( !build_native_tools_start(native) )
+            return EDITOR_HOST_IO_ERROR;
+    }
+    else if( (status = build_native_service_send(native)) != EDITOR_HOST_OK )
+        return status;
+    native->job.squares = NULL;
+    native->job.square_count = 0;
+    native->job.changes = NULL;
+    native->service_mode = 1;
+    native->service_id = request.id;
+    native->running = 1;
+    native->exited = 0;
+    native->exit_ok = 0;
+    return EDITOR_HOST_OK;
+}
+
+/** The request in flight, once the service answered: said through `sink` as
+ *  the build's last lines (FACT_BUILD_LINE, the Live log), the outcome in
+ *  *out_status. 1 while it is still building. */
+static int
+build_native_service_poll(
+    struct build_native* native,
+    const struct ToriRSMapEdBuildSink* sink,
+    enum EditorHost_Status* out_status)
+{
+    struct DevStore_Answer answer;
+    char line[700];
+
+    if( native->tools_phase )
+    {
+        int code = -1;
+        if( !jobs_process_ended(&native->process, &code) )
+            return 1;
+        native->tools_phase = 0;
+        /* A make that failed may have lost a race with another session's
+         * make of the same tools (two revconfigs opened together): the tools
+         * may be fresh all the same, and the service says so when it starts.
+         * Tried once; a second `tools stale` is the failure. */
+        if( code != 0 )
+            TORIRS_REPORT("torirsmaped: build service: make maped-world-tools exited %d; starting the service "
+                          "anyway (another session may have built the tools)\n",
+                code);
+        if( build_native_service_send(native) != EDITOR_HOST_OK )
+        {
+            snprintf(line, sizeof(line), "maped-world-pair: the session's tools did not build (make maped-world-tools "
+                                         "exited %d; its log: %s)", code, native->log_path);
+            if( sink->line )
+                sink->line(sink->user, line);
+            native->running = 0;
+            native->service_mode = 0;
+            *out_status = EDITOR_HOST_BAKE_FAILED;
+            return 0;
+        }
+        return 1;
+    }
+    for( ;; )
+    {
+        if( !build_service_poll(native->service, sink, &answer) )
+        {
+            if( build_service_alive(native->service) )
+                return 1;
+            /* `tools stale`: the service would not run on tools older than
+             * their sources. Built once, then the same request again. */
+            if( native->service->exit_code == 3 && !native->tools_made )
+            {
+                build_service_stop(native->service, 0);
+                if( sink->line )
+                    sink->line(sink->user, "maped-world-pair: building the session's tools (they are older than "
+                                           "their sources)");
+                if( build_native_tools_start(native) )
+                    return 1;
+            }
+            snprintf(line, sizeof(line), "maped-world-pair: the build service ended before it answered (its log: %s)",
+                native->service->log_path);
+            if( sink->line )
+                sink->line(sink->user, line);
+            build_service_stop(native->service, 0);
+            native->running = 0;
+            native->service_mode = 0;
+            *out_status = EDITOR_HOST_BAKE_FAILED;
+            return 0;
+        }
+        /* An answer to a request given up on (cancelled): not this one's. */
+        if( answer.id == native->service_id )
+            break;
+        DevStore_AnswerFree(&answer);
+    }
+    native->running = 0;
+    native->service_mode = 0;
+    TORIRS_REPORT("torirsmaped: build service: request %u answered %lld ms after it was sent (the service's own %u ms)\n",
+        (unsigned)answer.id, (long long)(jobs_now_ms() - native->service->sent_ms), (unsigned)answer.total_ms);
+    snprintf(line, sizeof(line), "maped-world-pair: build service: %s in %u ms (catch-up %u, compile %u, client %u, "
+                                 "server %u, publish %u)",
+        answer.outcome == DEVSTORE_BUILT       ? "built"
+        : answer.outcome == DEVSTORE_NO_CHANGE ? "no change"
+        : answer.outcome == DEVSTORE_CANCELLED ? "cancelled"
+                                               : "failed",
+        (unsigned)answer.total_ms, (unsigned)answer.step_ms[DEVSTORE_STEP_CATCH_UP],
+        (unsigned)answer.step_ms[DEVSTORE_STEP_COMPILE], (unsigned)answer.step_ms[DEVSTORE_STEP_CLIENT],
+        (unsigned)answer.step_ms[DEVSTORE_STEP_SERVER], (unsigned)answer.step_ms[DEVSTORE_STEP_PUBLISH]);
+    if( sink->line )
+        sink->line(sink->user, line);
+    for( int i = 0; i < answer.row_count; i++ )
+    {
+        if( strncmp(answer.rows[i], "unbuilt ", 8) == 0 )
+            snprintf(line, sizeof(line), "maped-world-pair: unbuilt %s", answer.rows[i] + 8);
+        else
+            snprintf(line, sizeof(line), "%s", answer.rows[i]);
+        if( sink->line )
+            sink->line(sink->user, line);
+    }
+    if( answer.outcome == DEVSTORE_BUILT )
+    {
+        snprintf(line, sizeof(line), "maped-world-pair: generation %u published (on %u): %s", (unsigned)answer.generation,
+            (unsigned)answer.parent, answer.message);
+        *out_status = EDITOR_HOST_OK;
+    }
+    else if( answer.outcome == DEVSTORE_NO_CHANGE )
+    {
+        snprintf(line, sizeof(line), "maped-world-pair: no change since generation %u: %s", (unsigned)answer.generation,
+            answer.message);
+        *out_status = EDITOR_HOST_OK;
+    }
+    else
+    {
+        snprintf(line, sizeof(line), "maped-world-pair: %s", answer.message[0] ? answer.message : "the build failed");
+        *out_status = EDITOR_HOST_BAKE_FAILED;
+    }
+    if( sink->line )
+        sink->line(sink->user, line);
+    DevStore_AnswerFree(&answer);
+    return 0;
+}
+
+/* The session's build service started now (a store session that opens on a
+ * generation it built before): its start loads the compiler's saved state
+ * (seconds), which the first Submit would otherwise wait for. Nothing is
+ * requested; a service already running is left alone. */
+static void
+build_native_service_warm(
+    void* ctx,
+    uint32_t floor)
+{
+    struct build_native* native = ctx;
+    char why[512];
+
+    if( !native->service )
+    {
+        native->service = calloc(1, sizeof(*native->service));
+        assert(native->service);
+    }
+    if( !build_service_ensure(native->service, &native->lane, floor, why, sizeof(why)) )
+        TORIRS_ERR("torirsmaped: %s\n", why);
+}
 
 static enum EditorHost_Status
 build_native_start(
@@ -1724,6 +2075,8 @@ build_native_start(
     assert(job);
     assert(!native->running);
 
+    if( job->store && job->pair_generation > 0 && job->what != TORIRSMAPED_BUILD_PUBLISH )
+        return build_native_service_start(native, job);
     {
         struct ToriRSMapEdBuildJob direct = *job;
         direct.tools_built = native->tools_built;
@@ -1848,6 +2201,8 @@ build_native_poll(
 
     /* Polled only between a start and the poll that reported it done. */
     assert(native->running);
+    if( native->service_mode )
+        return build_native_service_poll(native, sink, out_status);
     /* Ended before this read, so the read below takes the last of the log. */
     if( !native->exited )
     {
@@ -1939,6 +2294,26 @@ build_native_cancel(void* ctx)
     struct build_native* native = ctx;
 
     assert(native);
+    if( native->service_mode && native->tools_phase )
+    {
+        jobs_process_stop(&native->process, 2000);
+        native->tools_phase = 0;
+        native->service_mode = 0;
+        native->running = 0;
+        return;
+    }
+    if( native->service_mode )
+    {
+        /* The service stops at its next step boundary, before it publishes;
+         * its answer is not waited for (another request's id is not this
+         * one's), and the service, with its state, stays. */
+        size_t size = 0;
+        char* text = DevStore_CancelEncode(native->service_id, &size);
+        (void)build_service_send(native->service, text, size);
+        native->service_mode = 0;
+        native->running = 0;
+        return;
+    }
     if( native->log )
         fclose(native->log);
     native->log = NULL;
@@ -1954,6 +2329,8 @@ build_native_free(void* ctx)
     if( !native )
         return;
     build_native_cancel(native);
+    build_service_free(native->service);
+    free(native->request);
     free(native->servpack_before);
     free(native->path_env);
     free(native);
@@ -2128,6 +2505,17 @@ jobs_free(struct ToriRSMapEd* maped)
             jobs->play.free_(jobs->play.ctx);
     }
     ToriRSMapEd_BufFree(&jobs->run_restart);
+    /* The store's verifier is this server's child too. */
+#if TORIRSMAPED_JOBS_NATIVE
+    if( jobs->verify_pid > 0 )
+    {
+        struct jobs_process verifier;
+        verifier.pid = jobs->verify_pid;
+        verifier.group = jobs->verify_group;
+        jobs_process_stop(&verifier, 2000);
+        jobs->verify_pid = 0;
+    }
+#endif
     if( jobs->have_runner )
     {
         if( jobs->building && jobs->runner.cancel )
@@ -2137,6 +2525,7 @@ jobs_free(struct ToriRSMapEd* maped)
     }
     ToriRSMapEd_BufFree(&jobs->build_units);
     ToriRSMapEd_BufFree(&jobs->ctl_in);
+    ToriRSMapEdChangeList_Free(&jobs->build_changes);
     ToriMem_Free(ToriMem_Editor(), jobs);
     maped->jobs = NULL;
 }
@@ -2294,6 +2683,14 @@ ToriRSMapEd_SetLane(
     }
     maped->jobs->lane = *lane;
     maped->jobs->have_lane = 1;
+    /* The development store: every session's world keeps one
+     * (ToriRSMapEd_SessionAttach). A lane outside a session (the live e2e
+     * harness, test-live-editor's mocks) asks for it with
+     * TORIRSMAPED_DEVSTORE=1 until those move onto it too. */
+    {
+        const char* store = getenv("TORIRSMAPED_DEVSTORE");
+        maped->jobs->store = store && store[0] == '1';
+    }
     /* A restart owed is the last lane's build's: a launch of this one does
      * not boot it. */
     maped->jobs->restart_owed = 0;
@@ -2530,6 +2927,16 @@ jobs_build_sink_line(
         snprintf(jobs->build_first_error, sizeof(jobs->build_first_error), "%s", line);
     if( strncmp(line, "maped-world-pair: no change", 27) == 0 )
         jobs->build_no_change = 1;
+    /* The build service's answer, said by the runner: the generation it
+     * published, and the files a scripts-only build left for a later one. */
+    {
+        unsigned generation;
+        if( jobs->store && sscanf(line, "maped-world-pair: generation %u published", &generation) == 1
+            && generation > 0 )
+            jobs->pair_building = generation;
+        if( strncmp(line, "maped-world-pair: unbuilt ", 26) == 0 && maped->changes )
+            ToriRSMapEdChangeSet_Owe(maped->changes, line + 26);
+    }
 
     memset(&payload, 0, sizeof(payload));
     ToriRSMapEd_PutU32(&payload, maped->jobs->build_what);
@@ -2734,6 +3141,16 @@ jobs_pair_path(
     size_t out_size)
 {
     assert(generation > 0);
+    if( jobs->store )
+    {
+        /* <live>/devstore/gen/<n>[/client|/server]: the store's names. */
+        if( half )
+            DevStore_HalfDir(jobs->lane.live_dir, generation,
+                strcmp(half, "server") == 0 ? DEVSTORE_HALF_SERVER : DEVSTORE_HALF_CLIENT, out, out_size);
+        else
+            DevStore_GenDir(jobs->lane.live_dir, generation, out, out_size);
+        return;
+    }
     if( half )
         snprintf(out, out_size, "%s/pair/%u/%s", jobs->lane.live_dir, (unsigned)generation, half);
     else
@@ -2763,6 +3180,10 @@ jobs_pair_save(struct ToriRSMapEdJobs* jobs)
     char temporary[TORIRSMAPED_LANE_PATH_MAX + 72];
     FILE* file;
     int ok = 1;
+
+    /* The store numbers its generations itself (devstore/current). */
+    if( jobs->store )
+        return;
 
     snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
     if( !jobs_make_parents(path) )
@@ -2801,6 +3222,15 @@ jobs_pair_load(struct ToriRSMapEdJobs* jobs)
     if( jobs->pair_loaded || !jobs->have_lane )
         return;
     jobs->pair_loaded = 1;
+    if( jobs->store )
+    {
+        /* The store's newest published generation is what a launch boots. */
+        jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->lane.live_dir);
+        if( jobs->pair_built > 0 )
+            TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->lane.live_dir, DEVSTORE_DIR,
+                (unsigned)jobs->pair_built);
+        return;
+    }
     snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
     file = fopen(path, "rb");
     if( file )
@@ -2884,6 +3314,10 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
 
     if( !jobs->have_lane || !jobs_pair_world() )
         return;
+    /* The store keeps its generations and prunes them itself, when its
+     * service opens, never below the floor this server gives it. */
+    if( jobs->store )
+        return;
     jobs_pair_load(jobs);
     jobs->pair_swept_ms = jobs_now_ms();
     jobs->pair_garbage = 0;
@@ -2964,6 +3398,13 @@ jobs_pair_begin(struct ToriRSMapEdJobs* jobs)
     char path[TORIRSMAPED_LANE_PATH_MAX + 64];
 
     jobs_pair_load(jobs);
+    if( jobs->store )
+    {
+        /* The service publishes the next one (its answer says which). */
+        jobs->pair_last = DevStore_Current(jobs->lane.live_dir);
+        jobs->pair_building = jobs->pair_last + 1;
+        return jobs->pair_building;
+    }
     jobs->pair_last++;
     jobs->pair_building = jobs->pair_last;
     jobs_pair_save(jobs);
@@ -2996,7 +3437,7 @@ jobs_pair_end(
         jobs->pair_built = generation;
         jobs_pair_save(jobs);
     }
-    else
+    else if( !jobs->store )
     {
 #if TORIRSMAPED_JOBS_NATIVE
         char path[TORIRSMAPED_LANE_PATH_MAX + 64];
@@ -3031,6 +3472,12 @@ jobs_build_start(
         job.squares = jobs->pending_squares;
         job.square_count = jobs->pending_square_count;
     }
+    if( what == TORIRSMAPED_BUILD_PUBLISH )
+    {
+        jobs_pair_load(jobs);
+        job.store = jobs->store;
+        job.pair_generation = jobs->pair_running ? jobs->pair_running : jobs->pair_built;
+    }
     if( !jobs->have_runner )
         status = EDITOR_HOST_UNSUPPORTED;
     else
@@ -3043,11 +3490,36 @@ jobs_build_start(
         {
             job.pair_generation = jobs_pair_begin(jobs);
             job.pair_previous = jobs->pair_built;
+            job.store = jobs->store;
+            job.scripts_only = jobs->run_scripts_only;
+            /* Exactly what changed since the current generation: the saves
+             * this Submit just made are in it (the journal), and whatever
+             * the watcher holds is noted first. */
+            if( maped->changes )
+            {
+                assert(!jobs->build_changes_taken);
+                ToriRSMapEd_WatchNoteChanges(maped);
+                ToriRSMapEdChangeSet_Take(maped->changes, &jobs->build_changes);
+                jobs->build_changes_taken = 1;
+                job.changes = &jobs->build_changes;
+                {
+                    char line[200];
+                    snprintf(line, sizeof(line), "changed set: %d file(s) since the current generation%s",
+                        jobs->build_changes.count, jobs->build_changes.catch_up ? ", and the catch-up" : "");
+                    live_line(maped, line, (uint32_t)strlen(line));
+                    TORIRS_REPORT("torirsmaped: %s%s\n", line, jobs->run_scripts_only ? " (scripts only)" : "");
+                    for( int i = 0; i < jobs->build_changes.count && i < 64; i++ )
+                        TORIRS_REPORT("torirsmaped:   changed %s\n", jobs->build_changes.paths[i]);
+                }
+            }
         }
         if( status == EDITOR_HOST_OK )
             status = jobs->runner.start(jobs->runner.ctx, &job);
         if( status != EDITOR_HOST_OK )
+        {
             jobs_pair_end(jobs, 0);
+            jobs_build_changes_end(maped, 0);
+        }
     }
     if( status != EDITOR_HOST_OK )
         return status;
@@ -3068,6 +3540,29 @@ jobs_build_start(
     jobs->build_tail_count = 0;
     jobs->build_first_error[0] = '\0';
     return EDITOR_HOST_OK;
+}
+
+/** The changed set the build took: in the current generation now (`kept`),
+ *  or owed to the next build. */
+static void
+jobs_build_changes_end(
+    struct ToriRSMapEd* maped,
+    int kept)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+
+    if( !jobs->build_changes_taken )
+        return;
+    jobs->build_changes_taken = 0;
+    if( !maped->changes )
+    {
+        ToriRSMapEdChangeList_Free(&jobs->build_changes);
+        return;
+    }
+    if( kept )
+        ToriRSMapEdChangeSet_Commit(maped->changes, &jobs->build_changes);
+    else
+        ToriRSMapEdChangeSet_Return(maped->changes, &jobs->build_changes);
 }
 
 static void
@@ -3192,6 +3687,7 @@ jobs_build_finished(
         jobs->pair_building = 0;
         jobs_pair_sweep(jobs);
         jobs_run_scratch_remove(maped);
+        jobs_build_changes_end(maped, 1);
         jobs_build_send_done(maped, what, status, 1);
         snprintf(line, sizeof(line), "world pair: no change since generation %u; nothing built or reloaded",
             (unsigned)jobs->pair_built);
@@ -3207,6 +3703,7 @@ jobs_build_finished(
     /* A world's generation: built, or its folder gone (the lane keeps the
      * one it had). */
     jobs_pair_end(jobs, status == EDITOR_HOST_OK);
+    jobs_build_changes_end(maped, status == EDITOR_HOST_OK);
     jobs_run_scratch_remove(maped);
     /* The squares a good client build had are in the lane's cache now. */
     if( status == EDITOR_HOST_OK && jobs->unbuilt_build_mark > 0 )
@@ -3503,6 +4000,11 @@ jobs_run_times_record(struct ToriRSMapEd* maped)
     }
     if( jobs->build_unit_count )
         jobs->build_last_units = jobs->build_unit_count;
+    /* Where a Submit's time went, step by step (the build service's own
+     * share and the game server's are logged where they answer). */
+    TORIRS_REPORT("torirsmaped: Submit steps: %s %u, %s %u, %s %u, %s %u ms\n", k_run_times_keys[0],
+        jobs->step_run_ms[0], k_run_times_keys[1], jobs->step_run_ms[1], k_run_times_keys[2], jobs->step_run_ms[2],
+        k_run_times_keys[3], jobs->step_run_ms[3]);
     if( !jobs->have_lane )
         return;
     jobs_run_times_path(jobs, path, sizeof(path));
@@ -3661,6 +4163,9 @@ jobs_run_finish(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdBuf payload;
 
+    /* What this Submit's saves wrote goes into the catalog on the next
+     * service pass, after this job has answered (jobs_run_start). */
+    jobs->catalog_owed = 1;
     /* A scripts-only job's steps are not a whole Submit's: they would make
      * the next full one's estimate read seconds. */
     if( status == EDITOR_HOST_OK && jobs->submit_running.scope != TORIRSMAPED_SUBMIT_SCRIPTS )
@@ -3791,9 +4296,12 @@ jobs_run_start(
     assert(!jobs->building);
     assert(jobs->run_step == TORIRSMAPED_RUN_STEP_IDLE);
     jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_SAVE);
+    jobs->run_scripts_only = scripts_only;
     status = jobs_run_save(maped, scripts_only, &saved, &failed);
-    /* The files those saves wrote (none: nothing is touched). */
-    catalog_saved(maped);
+    /* The files those saves wrote go into the catalog when the Submit ends
+     * (jobs_run_finish): its merge takes 0.2-0.6 s, which a Submit would
+     * otherwise wait for before its build starts. The build is told them
+     * through the changed set (saved_path_add), not the catalog. */
     /* The snapshot: what of the pending lists this job's build holds. A
      * scripts-only build holds none of them (the queue let it run only
      * while they were empty). */

@@ -12,6 +12,7 @@
  */
 #include "torirspack_gen.h"
 #include "torirspack_devstore.h"
+#include "torirspack_submit.h"
 
 #include "../devstore/devstore_write.h"
 
@@ -20,6 +21,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <pthread.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,7 +56,142 @@ struct gen_session
     /* This program, for the build's own tool checks. */
     char self[GEN_PATH];
     uint32_t floor;
+    /* `serve`: the build keeps its hand-offs in this process (resident). */
+    int resident;
 };
+
+/* ---- the service's journal ------------------------------------------------------
+ *
+ * The service keeps what a build hands the next one in memory and writes it
+ * beside the state (state/cur, its generation and packer in state/cur/
+ * snapshot) every GEN_SNAPSHOT_EVERY builds and at its close. In between,
+ * state/journal says what moved: before each build, `gen <n>` (the generation
+ * it would publish) and a `path <p>` line per listed file, flushed to disk. A
+ * service started on a session whose state is an older generation's (the
+ * last one was killed) cannot follow it -- the records and units say what
+ * that generation held, and an edit made and undone since is invisible to
+ * any list -- so its first build reads everything, and says what the journal
+ * names was lost.
+ */
+#define GEN_SNAPSHOT_EVERY 16
+
+static struct
+{
+    int builds_since_snapshot;
+    /* The state on disk is not the current generation's. */
+    int stale;
+    /* The paths the journal names since the snapshot (content-relative). */
+    char** pending;
+    int pending_count;
+} g_journal;
+
+static void
+gen_pending_add(const char* path)
+{
+    for( int i = 0; i < g_journal.pending_count; i++ )
+    {
+        if( strcmp(g_journal.pending[i], path) == 0 )
+            return;
+    }
+    g_journal.pending = realloc(g_journal.pending, (size_t)(g_journal.pending_count + 1) * sizeof(char*));
+    assert(g_journal.pending);
+    g_journal.pending[g_journal.pending_count] = strdup(path);
+    assert(g_journal.pending[g_journal.pending_count]);
+    g_journal.pending_count++;
+}
+
+static void
+gen_pending_clear(void)
+{
+    for( int i = 0; i < g_journal.pending_count; i++ )
+        free(g_journal.pending[i]);
+    free(g_journal.pending);
+    g_journal.pending = NULL;
+    g_journal.pending_count = 0;
+}
+
+static uint32_t
+gen_snapshot_generation(const char* state)
+{
+    char path[GEN_PATH + 64];
+    FILE* f;
+    unsigned value = 0;
+
+    snprintf(path, sizeof(path), "%s/cur/snapshot", state);
+    f = fopen(path, "rb");
+    if( !f )
+        return DEVSTORE_GEN_NONE;
+    if( fscanf(f, "%u", &value) != 1 )
+        value = 0;
+    fclose(f);
+    return (uint32_t)value;
+}
+
+/* At the service's start: the journal's paths after the snapshot. */
+static void
+gen_journal_recover(
+    const char* state,
+    uint32_t current)
+{
+    char path[GEN_PATH + 64];
+    char line[GEN_PATH * 2 + 32];
+    uint32_t snapshot = gen_snapshot_generation(state);
+    uint32_t at = DEVSTORE_GEN_NONE;
+    FILE* f;
+
+    gen_pending_clear();
+    /* The state on disk is an older generation's (the service was killed
+     * after it): a build cannot follow it (its records and units say what
+     * that generation held, and the current one differs in ways its list
+     * cannot show: an edit made and undone since). The first build reads
+     * everything; the journal says what was lost. */
+    g_journal.stale = current != DEVSTORE_GEN_NONE && snapshot != current;
+    snprintf(path, sizeof(path), "%s/journal", state);
+    f = fopen(path, "rb");
+    if( !f )
+        return;
+    while( fgets(line, sizeof(line), f) )
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+        if( strncmp(line, "gen ", 4) == 0 )
+            at = (uint32_t)strtoul(line + 4, NULL, 10);
+        else if( strncmp(line, "path ", 5) == 0 && at > snapshot && at <= current )
+            gen_pending_add(line + 5);
+    }
+    fclose(f);
+    if( g_journal.stale )
+        fprintf(stderr, "torirspack serve: the state was written at generation %u, the session is at %u (the "
+                        "service stopped without writing it; the journal names %d file(s) since): the first "
+                        "build reads everything\n",
+                (unsigned)snapshot, (unsigned)current, g_journal.pending_count);
+    gen_pending_clear();
+}
+
+/* Before a build: what it would publish, on disk before anything else. */
+static void
+gen_journal_intent(
+    const char* state,
+    uint32_t generation,
+    const struct DevStore_Request* req)
+{
+    char path[GEN_PATH + 64];
+    FILE* f;
+
+    snprintf(path, sizeof(path), "%s/journal", state);
+    f = fopen(path, "ab");
+    if( !f )
+        return;
+    fprintf(f, "gen %u\n", (unsigned)generation);
+    for( int i = 0; i < req->changed_count; i++ )
+        fprintf(f, "path %s\n", req->changed[i]);
+    fflush(f);
+#ifdef _WIN32
+    _commit(_fileno(f));
+#else
+    fsync(fileno(f));
+#endif
+    fclose(f);
+}
 
 static double
 gen_now_ms(void)
@@ -92,28 +229,51 @@ gen_mkdir(const char* path)
 #endif
 }
 
-/* Remove a folder the service made (plain files and folders). */
+/* Remove a folder the service made (plain files and folders). No child
+ * process: one would share serve's stdin pipe (torirspack_submit.c's
+ * submit_run says why that hangs on Windows). A link or junction inside is
+ * removed, never followed. */
 static void
 gen_remove_tree(const char* path)
 {
 #ifdef _WIN32
-    char command[GEN_PATH + 64];
-    char native[GEN_PATH];
+    char pattern[GEN_PATH];
+    WIN32_FIND_DATAA found;
+    HANDLE find;
 
     if( !gen_is_dir(path) )
         return;
-    snprintf(native, sizeof(native), "%s", path);
-    for( char* p = native; *p; p++ )
-        if( *p == '/' )
-            *p = '\\';
-    snprintf(command, sizeof(command), "cmd /c rd /s /q \"%s\"", native);
-    system(command);
+    snprintf(pattern, sizeof(pattern), "%s/*", path);
+    find = FindFirstFileA(pattern, &found);
+    if( find != INVALID_HANDLE_VALUE )
+    {
+        do
+        {
+            char child[GEN_PATH];
+
+            if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+                continue;
+            snprintf(child, sizeof(child), "%s/%s", path, found.cFileName);
+            if( found.dwFileAttributes & FILE_ATTRIBUTE_READONLY )
+                SetFileAttributesA(child, found.dwFileAttributes & ~FILE_ATTRIBUTE_READONLY);
+            if( (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                !(found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) )
+                gen_remove_tree(child);
+            else if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+                RemoveDirectoryA(child);
+            else
+                DeleteFileA(child);
+        } while( FindNextFileA(find, &found) );
+        FindClose(find);
+    }
+    if( !RemoveDirectoryA(path) )
+        fprintf(stderr, "torirspack: %s was not removed\n", path);
 #else
     char command[GEN_PATH + 32];
 
     if( !gen_is_dir(path) )
         return;
-    snprintf(command, sizeof(command), "rm -rf '%s'", path);
+    snprintf(command, sizeof(command), "rm -rf '%s' </dev/null 1>&2", path);
     if( system(command) != 0 )
         fprintf(stderr, "torirspack: %s was not removed\n", path);
 #endif
@@ -147,6 +307,50 @@ gen_row(
     a->row_count++;
 }
 
+/* The service's answers' stream, for the progress lines (NULL: no service). */
+static FILE* g_progress;
+
+void
+TorirsPack_Progress(
+    const char* fmt,
+    ...)
+{
+    char text[1200];
+    va_list args;
+
+    if( !g_progress )
+        return;
+    va_start(args, fmt);
+    vsnprintf(text, sizeof(text), fmt, args);
+    va_end(args);
+    for( char* p = text; *p; p++ )
+    {
+        if( *p == '\n' || *p == '\r' )
+            *p = ' ';
+    }
+    fprintf(g_progress, "line %s\n", text);
+    fflush(g_progress);
+}
+
+/* The packer that wrote the state: its executable's size and mtime. A
+ * service started on another (the tools were built again) follows nothing
+ * the old one kept: its first build reads everything. */
+static void
+gen_packer_identity(
+    const char* self,
+    char* out,
+    size_t out_size)
+{
+    struct stat info;
+
+    if( stat(self, &info) != 0 )
+        snprintf(out, out_size, "none");
+    else
+        snprintf(out, out_size, "%lld %lld", (long long)info.st_size, (long long)info.st_mtime);
+}
+
+static int g_packer_changed;
+
 /* The request in flight may be cancelled from the reader thread; the build
  * asks before it publishes (TorirsPack_GenCancelled). */
 static volatile int g_cancel;
@@ -154,10 +358,25 @@ static int g_cancel_seen;
 
 /* ---- what the current generation was built from, by content --------------------
  *
- * state/listed.tsv: `<fnv64 of the bytes> <path>` for every file a request
- * listed, as the build that made (or confirmed) the current generation read
- * it. A request whose every listed file holds those bytes again changes
- * nothing: answered at once, no build. */
+ * state/listed.tsv: `<fnv64 of the bytes> <path>` for files trusted builds
+ * listed. A request whose every listed file holds those bytes again changes
+ * nothing: answered at once, no build; a listed file that holds them is not
+ * built.
+ *
+ * Every line is a claim about the CURRENT generation only: "it was built
+ * from this file holding these bytes". So:
+ *   - a trusted build that publishes a generation rewrites the lines of the
+ *     files it listed, with their bytes as they were before the build read
+ *     them (a save during the build is then never claimed); the other lines
+ *     hold for the new generation too, as the trusted list says nothing
+ *     else moved;
+ *   - a trusted build that publishes nothing (failed, cancelled, or no
+ *     group differs) records nothing;
+ *   - any build that is not trusted (catch-up, from the base, after the
+ *     packer moved, after a kill) read files no line was written for, and
+ *     may have built from bytes other than a line names (a file reverted
+ *     outside the editor between sessions): the file is removed before it
+ *     starts, whatever its outcome. */
 
 static int
 gen_content_hash(
@@ -229,6 +448,8 @@ static void
 gen_listed_record(
     const char* index,
     char** paths,
+    const uint64_t* hashes,
+    const int* hashed,
     int count)
 {
     char fresh[GEN_PATH + 160];
@@ -254,12 +475,11 @@ gen_listed_record(
     }
     if( in )
         fclose(in);
+    /* A listed file that was not there (removed) claims nothing. */
     for( int i = 0; i < count; i++ )
     {
-        uint64_t h;
-
-        if( gen_content_hash(paths[i], &h) )
-            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
+        if( hashed[i] )
+            fprintf(out, "%016llx %s\n", (unsigned long long)hashes[i], paths[i]);
     }
     fclose(out);
     remove(index);
@@ -285,8 +505,11 @@ gen_build(
     char listed[GEN_PATH + 64];
     char** trusted = NULL;
     int trusted_count = 0;
+    uint64_t* hashes = NULL;
+    int* hashed = NULL;
     int from_base;
     int trust;
+    int snapshot;
     int rc;
 
     memset(a, 0, sizeof(*a));
@@ -311,6 +534,16 @@ gen_build(
     snprintf(scripts, sizeof(scripts), "%s/scripts", state);
     snprintf(probe, sizeof(probe), "%s/pack.state", cur);
     from_base = current == DEVSTORE_GEN_NONE || (req->flags & DEVSTORE_REQUEST_FROM_BASE) != 0;
+    if( g->resident && g_packer_changed && !from_base )
+    {
+        TorirsPack_Progress("the packer changed since the last build: this build reads everything");
+        from_base = 1;
+    }
+    if( g->resident && g_journal.stale && !from_base )
+    {
+        TorirsPack_Progress("the service stopped without writing its state: this build reads everything");
+        from_base = 1;
+    }
     {
         FILE* f = fopen(probe, "rb");
 
@@ -334,12 +567,37 @@ gen_build(
             continue;
         }
         snprintf(path, sizeof(path), "%s/%s", g->content, req->changed[i]);
+        /* A save's temporary file is no content (the save renames it). */
+        if( gen_ends_with(req->changed[i], ".tmp") )
+        {
+            fprintf(stderr, "torirspack serve: %s ignored: a save's temporary file\n", req->changed[i]);
+            continue;
+        }
+        /* A file listed again with the bytes the current generation was
+         * built from (a watcher's late echo of a save) costs nothing. */
+        if( !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0 )
+        {
+            char listed_index[GEN_PATH + 64];
+            uint64_t before;
+            uint64_t now;
+
+            snprintf(listed_index, sizeof(listed_index), "%s/listed.tsv", state);
+            if( gen_listed_recorded(listed_index, path, &before) && gen_content_hash(path, &now) && now == before )
+            {
+                fprintf(stderr, "torirspack serve: %s holds the bytes generation %u was built from: not built\n",
+                        req->changed[i], (unsigned)current);
+                continue;
+            }
+        }
         trusted[trusted_count] = strdup(path);
         assert(trusted[trusted_count]);
         trusted_count++;
     }
     trust = !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0;
     snprintf(listed, sizeof(listed), "%s/listed.tsv", state);
+    /* An untrusted build leaves no claim behind (above). */
+    if( !trust )
+        remove(listed);
     if( trust && gen_listed_same(listed, trusted, trusted_count) )
     {
         a->outcome = DEVSTORE_NO_CHANGE;
@@ -361,12 +619,30 @@ gen_build(
         return;
     }
     if( trust )
+    {
         cp_prevbuild_trust_changed((const char* const*)trusted, trusted_count);
+        /* The listed files' bytes before the build reads them: what a
+         * published generation is claimed to be built from. */
+        hashes = calloc((size_t)trusted_count + 1, sizeof(*hashes));
+        hashed = calloc((size_t)trusted_count + 1, sizeof(*hashed));
+        assert(hashes);
+        assert(hashed);
+        for( int i = 0; i < trusted_count; i++ )
+            hashed[i] = gen_content_hash(trusted[i], &hashes[i]);
+    }
     g_cancel_seen = 0;
 
+    if( from_base )
+        TorirsPack_Progress("generation %u: a build from the base (every group: a minute or more)",
+                            (unsigned)current + 1);
+    else
+        TorirsPack_Progress("generation %u: building %d listed file(s)", (unsigned)current + 1, trusted_count);
     /* Scripts, the generators, the build: it publishes the generation. */
     mark = gen_now_ms();
     gen_remove_tree(next);
+    snapshot = !g->resident || from_base || g_journal.builds_since_snapshot + 1 >= GEN_SNAPSHOT_EVERY;
+    if( g->resident )
+        gen_journal_intent(state, current + 1, req);
     {
         char* argv[36];
         int n = 0;
@@ -406,20 +682,30 @@ gen_build(
         }
         if( trust )
             argv[n++] = "--trusted";
+        if( g->resident )
+            argv[n++] = "--resident";
+        if( g->resident && snapshot )
+            argv[n++] = "--snapshot";
         argv[n] = NULL;
         rc = TorirsPack_Submit(n, argv, command);
     }
     fflush(stdout);
     cp_prevbuild_trust_changed(NULL, 0);
-    /* What the generation now current was built from (a build that changed
-     * nothing confirmed it). */
-    if( rc == 0 )
-        gen_listed_record(listed, trusted, trusted_count);
+    a->step_ms[DEVSTORE_STEP_CLIENT] = (uint32_t)(gen_now_ms() - mark);
+    after = DevStore_Current(g->session);
+    /* What the generation now current was built from: only a trusted build
+     * that published one says (above). */
+    if( trust && rc == 0 && after != current )
+        gen_listed_record(listed, trusted, hashes, hashed, trusted_count);
+    /* Published but failed after: the listed files' old lines no longer hold
+     * for the generation now current, and their new bytes are not vouched. */
+    else if( trust && after != current )
+        remove(listed);
     for( int i = 0; i < trusted_count; i++ )
         free(trusted[i]);
     free(trusted);
-    a->step_ms[DEVSTORE_STEP_CLIENT] = (uint32_t)(gen_now_ms() - mark);
-    after = DevStore_Current(g->session);
+    free(hashes);
+    free(hashed);
     if( rc != 0 && after == current )
     {
         a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;
@@ -434,10 +720,27 @@ gen_build(
 
     /* A published generation's build state becomes the one the next build
      * follows; one that published nothing is dropped (its memo names a
-     * generation that was never made). The scratch halves are not kept. */
+     * generation that was never made). The scratch halves are not kept. The
+     * service's build keeps its state in memory: only its ids (pack.state)
+     * move, and the rest when it was a snapshot. */
     mark = gen_now_ms();
     snprintf(probe, sizeof(probe), "%s/pack.state", next);
-    if( after == current )
+    if( rc == 0 )
+    {
+        g_packer_changed = 0;
+        g_journal.stale = 0;
+    }
+    if( g->resident && after != current && !snapshot )
+    {
+        char kept[GEN_PATH + 96];
+
+        snprintf(kept, sizeof(kept), "%s/pack.state", cur);
+        remove(kept);
+        if( rename(probe, kept) != 0 )
+            fprintf(stderr, "torirspack: %s did not become %s\n", probe, kept);
+        g_journal.builds_since_snapshot++;
+    }
+    if( after == current || (g->resident && !snapshot) )
         gen_remove_tree(next);
     {
         FILE* f = fopen(probe, "rb");
@@ -455,6 +758,26 @@ gen_build(
             if( rename(next, cur) != 0 )
                 fprintf(stderr, "torirspack: %s did not become %s: the next build starts from the base\n", next,
                         cur);
+            else if( g->resident )
+            {
+                char path[GEN_PATH + 96];
+                FILE* f;
+
+                snprintf(path, sizeof(path), "%s/snapshot", cur);
+                f = fopen(path, "wb");
+                if( f )
+                {
+                    char packer[128];
+
+                    gen_packer_identity(g->self, packer, sizeof(packer));
+                    fprintf(f, "%u\n%s\n", (unsigned)after, packer);
+                    fclose(f);
+                }
+                snprintf(path, sizeof(path), "%s/journal", state);
+                remove(path);
+                g_journal.builds_since_snapshot = 0;
+                TorirsPack_SubmitCompilerSave();
+            }
         }
     }
     if( after == current )
@@ -742,6 +1065,69 @@ TorirsPack_Serve(
     proto = gen_dup(1);
     gen_dup2(2, 1);
     out = gen_fdopen(proto, "w");
+    g.resident = 1;
+    g_progress = out;
+    {
+        char state[GEN_PATH + 32];
+
+        snprintf(state, sizeof(state), "%s/%s/state", g.session, DEVSTORE_DIR);
+        gen_journal_recover(state, DevStore_Current(g.session));
+        /* The state on disk was written by another packer: not followed. */
+        {
+            char path[GEN_PATH + 64];
+            char line[256] = "";
+            char packer[128];
+            FILE* f;
+
+            snprintf(path, sizeof(path), "%s/cur/snapshot", state);
+            f = fopen(path, "rb");
+            if( f )
+            {
+                if( !fgets(line, sizeof(line), f) || !fgets(line, sizeof(line), f) )
+                    line[0] = '\0';
+                fclose(f);
+                line[strcspn(line, "\r\n")] = '\0';
+                gen_packer_identity(g.self, packer, sizeof(packer));
+                g_packer_changed =
+                    DevStore_Current(g.session) != DEVSTORE_GEN_NONE && line[0] && strcmp(line, packer) != 0;
+                if( g_packer_changed )
+                    fprintf(stderr, "torirspack serve: the packer changed since the state was written: the first "
+                                    "build reads everything\n");
+            }
+        }
+        /* The script compiler, opened now on its saved state (not by the
+         * first Submit that edits a script). */
+        {
+            char scripts[GEN_PATH + 64];
+            char sscompile[GEN_PATH + 32];
+            double t0 = gen_now_ms();
+
+            gen_mkdir(g.session);
+            snprintf(scripts, sizeof(scripts), "%s/%s", g.session, DEVSTORE_DIR);
+            gen_mkdir(scripts);
+            gen_mkdir(state);
+            snprintf(scripts, sizeof(scripts), "%s/scripts", state);
+            if( g.sscompile[0] )
+                snprintf(sscompile, sizeof(sscompile), "%s", g.sscompile);
+            else
+            {
+                const char* slash = strrchr(g.self, '/');
+                const char* back = strrchr(g.self, '\\');
+
+                if( back && (!slash || back > slash) )
+                    slash = back;
+#ifdef _WIN32
+                snprintf(sscompile, sizeof(sscompile), "%.*ssscompile.exe", slash ? (int)(slash - g.self + 1) : 0,
+                         g.self);
+#else
+                snprintf(sscompile, sizeof(sscompile), "%.*ssscompile", slash ? (int)(slash - g.self + 1) : 0,
+                         g.self);
+#endif
+            }
+            if( TorirsPack_SubmitCompilerOpen(g.content, g.world, scripts, sscompile, g.self) )
+                fprintf(stderr, "torirspack serve: the script compiler is open (%.0f ms)\n", gen_now_ms() - t0);
+        }
+    }
     pthread_mutex_init(&g_queue.lock, NULL);
     pthread_cond_init(&g_queue.ready, NULL);
     pthread_create(&reader, NULL, serve_reader, NULL);
@@ -800,6 +1186,36 @@ TorirsPack_Serve(
         free(block);
     }
     pthread_join(reader, NULL);
+    /* The kept state, written for the next service on this session: it
+     * follows this one's last build instead of reading everything. */
+    if( g_journal.builds_since_snapshot > 0 )
+    {
+        char state[GEN_PATH + 64];
+        char path[GEN_PATH + 96];
+        uint32_t current = DevStore_Current(g.session);
+
+        snprintf(state, sizeof(state), "%s/%s/state/cur/pack.state", g.session, DEVSTORE_DIR);
+        if( TorirsPack_ResidentSnapshot(state, current) )
+        {
+            FILE* f;
+            char packer[128];
+
+            snprintf(path, sizeof(path), "%s/%s/state/cur/snapshot", g.session, DEVSTORE_DIR);
+            f = fopen(path, "wb");
+            if( f )
+            {
+                gen_packer_identity(g.self, packer, sizeof(packer));
+                fprintf(f, "%u\n%s\n", (unsigned)current, packer);
+                fclose(f);
+            }
+            snprintf(path, sizeof(path), "%s/%s/state/journal", g.session, DEVSTORE_DIR);
+            remove(path);
+            fprintf(stderr, "torirspack serve: the state written at generation %u\n", (unsigned)current);
+        }
+        else
+            fprintf(stderr, "torirspack serve: the state did not write: the next service reads everything\n");
+    }
+    TorirsPack_SubmitCompilerClose(1);
     return 0;
 }
 
@@ -876,6 +1292,32 @@ verify_group_rows(
                 more++;
             rows++;
             continue;
+        }
+        /* The index's reference table itself (versions, name hashes, sizes:
+         * what no group's bytes show, and what the master index's CRC
+         * covers). The client's: a server table lists the carried `inputs`
+         * group (above), whose entry is not compared. */
+        if( strcmp(half, "client") == 0 )
+        {
+            uint8_t* x = NULL;
+            uint8_t* y = NULL;
+            int xs = 0;
+            int ys = 0;
+            int differs;
+
+            e->store.get(e->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &x, &xs);
+            differs = a->store.get(a->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &y, &ys) != 1 ||
+                      xs != ys || memcmp(x, y, (size_t)xs) != 0;
+            free(x);
+            free(y);
+            if( differs )
+            {
+                if( rows < 64 )
+                    fprintf(out, "row %s idx%d reference table differs\n", half, t);
+                else
+                    more++;
+                rows++;
+            }
         }
         for( int k = 0; k < n; k++ )
         {

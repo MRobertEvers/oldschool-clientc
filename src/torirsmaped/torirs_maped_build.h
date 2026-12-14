@@ -140,8 +140,15 @@ enum ToriRSMapEdBuildWhat
      *  --no-build, then gate.py <id>, whose verdict lands in
      *  build/maped_quest_board/<id>.gate (the board reads it). */
     TORIRSMAPED_BUILD_QUEST_GATE = 17,
+    /** Publish (a session with a development store): `torirspack materialize
+     *  --session <live> --generation <the world's> --out
+     *  <live>/publish/<generation>`, the ordinary packed pair of the
+     *  generation the world runs -- byte for byte what a from-nothing build
+     *  of the same content writes (src/devstore/devstore.h). The one way a
+     *  full pair is made from a session. Takes no argument. */
+    TORIRSMAPED_BUILD_PUBLISH = 18,
     /** The last `what`; the test runner keeps a script per value. */
-    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_QUEST_GATE,
+    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_PUBLISH,
 };
 
 /* ---- Submit -------------------------------------------------------------------
@@ -214,7 +221,11 @@ enum ToriRSMapEdSubmitOrigin
     TORIRSMAPED_SUBMIT_FROM_DEBUGGER = 1,
     TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE = 2,
     TORIRSMAPED_SUBMIT_FROM_AGENT = 3,
-    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_AGENT,
+    /** The editor server itself, once when a session with a development
+     *  store opens on a generation built before: what changed in the
+     *  content while no editor server ran (the store's catch-up). */
+    TORIRSMAPED_SUBMIT_FROM_OPEN = 4,
+    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_OPEN,
 };
 
 /** When the outcome is restart needed, restart the lane's game server on the
@@ -284,7 +295,8 @@ ToriRSMapEd_SubmitScopeName(uint32_t scope)
 static inline const char*
 ToriRSMapEd_SubmitOriginName(uint32_t origin)
 {
-    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent" };
+    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent",
+        "the open's catch-up" };
     return origin < sizeof(names) / sizeof(names[0]) ? names[origin] : "?";
 }
 
@@ -503,6 +515,17 @@ struct ToriRSMapEdBuildJob
      *  with no make, its parse and its tools' sub-make (~7 s of a one-script
      *  Submit on Windows, 2026-12-13). The runner sets it; 0 from a caller. */
     int tools_built;
+    /** A world's build: the content files changed since the current
+     *  generation (torirs_maped_watch_set.h), NULL outside a writable
+     *  session. */
+    const struct ToriRSMapEdChangeList* changes;
+    /** A world's build in a session that keeps a development store
+     *  (src/devstore/devstore.h): the build is a request to the session's
+     *  build service, `pair_generation` the generation it is expected to
+     *  publish. */
+    int store;
+    /** A Submit of scripts only (DEVSTORE_SCOPE_SCRIPTS). */
+    int scripts_only;
 };
 
 /** Where a running build reports. */

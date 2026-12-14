@@ -204,3 +204,18 @@ test-websession-browser slow ports
 # ---- the development store (src/devstore; package d1, append-only) ----
 test-devstore-codec fast
 test-devstore-store fast
+# The build service kept resident: edits, a kill between snapshots, the
+# journal, the verifier (package d3). Needs rsync for its private tree copy
+# (Windows: DEVSTORE_SERVE_TREE by hand).
+test-devstore-serve slow timeout=1800
+  windows skip
+test-devstore-serve-pipe slow timeout=5400
+
+# ---- the script compiler kept resident (src/serverscript/ssc_service.h,
+# ---- src/devstore/devstore_scripts.c; append-only) ----
+test-ssc-service fast
+
+# ---- the development store's consumers: editor server, game server, clients (package d2, append-only) ----
+test-maped-changeset fast
+test-servcache-delta fast
+test-ss-derive fast

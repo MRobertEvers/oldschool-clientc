@@ -385,6 +385,33 @@ ToriRSServer_SessionJs5Reload(void)
     return Js5ServerCacheReload(g_js5) > 0;
 }
 
+struct Js5ServerCache*
+ToriRSServer_SessionJs5Prepare(const char* client_dir)
+{
+    char const* override = getenv("TORIRSSERVER_JS5_CACHE");
+
+    assert(client_dir);
+    /* g_js5 is set at boot and only swapped at the tick: reading whether it
+     * exists from the reload's worker is safe. */
+    if( (override && override[0]) || !g_js5 )
+        return NULL;
+    return Js5ServerCacheOpen(client_dir);
+}
+
+void
+ToriRSServer_SessionJs5Take(struct Js5ServerCache* prepared)
+{
+    assert(prepared);
+    assert(g_js5);
+    Js5ServerCacheTake(g_js5, prepared);
+}
+
+void
+ToriRSServer_SessionJs5Discard(struct Js5ServerCache* prepared)
+{
+    Js5ServerCacheFree(prepared);
+}
+
 int
 ToriRSServer_SessionJs5Switch(const char* client_dir)
 {

@@ -17,6 +17,7 @@
 #include "torirs_maped_view.h"
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
+#include "torirs_maped_watch_set.h"
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_import.h"
 #include "torirs_maped_revconfig.h"
@@ -253,6 +254,8 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         jobs_free(maped);
         acct_state_drop(maped);
         ToriRSMapEd_WatchStop(maped);
+        ToriRSMapEdChangeSet_Free(maped->changes);
+        maped->changes = NULL;
         ToriRSMapEd_LinksClose(maped);
         ToriRSMapEd_LinksStateFree(&maped->links_state);
         ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
@@ -614,6 +617,10 @@ saved_path_add(
     maped->saved_paths[maped->saved_path_count] = ToriMem_Strdup(ToriMem_Editor(), rel);
     assert(maped->saved_paths[maped->saved_path_count]);
     maped->saved_path_count++;
+    /* The journal of the changed set: a Submit saves and builds at once,
+     * before the watcher's event for this write could arrive. */
+    if( maped->changes )
+        ToriRSMapEdChangeSet_Note(maped->changes, rel);
 }
 
 /** Whether a file call that returned `status` may have changed the tree: OK,
@@ -3402,6 +3409,18 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+/* The development store's codec (src/devstore/devstore.c, libc only): the
+ * build service's texts, deltas, verdicts, the session's generation folders.
+ * Compiled in here so every link of the editor server -- the binary, the
+ * client's embedded one, each test's own list -- has it once; a client with
+ * the embedded game server has it from the server core. */
+#if !defined(TORIRS_EMBED_SERVER)
+#include "devstore/devstore.c"
+#endif
+
+/* The changed set (also compiled alone by its test), then the watcher that
+ * feeds it. */
+#include "torirs_maped_watch_set.c"
 #include "torirs_maped_watch.c"
 #include "torirs_maped_files.c"
 #include "torirs_maped_files_wire.c"

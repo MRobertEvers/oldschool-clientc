@@ -632,12 +632,21 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
             int is_dir = 0;
             const char* base = strrchr(paths[i], '/');
             snprintf(full, sizeof(full), "%s/%s", maped->content_dir, paths[i]);
-            if( TRDir_Stat(full, &size, &mtime, &is_dir) ? is_dir && !modified_only[i]
-                                                         : !strchr(base ? base : paths[i], '.') )
+            int const exists = TRDir_Stat(full, &size, &mtime, &is_dir);
+            if( exists ? is_dir && !modified_only[i] : !strchr(base ? base : paths[i], '.') )
                 sweep = 1;
+            /* A file the watcher named is in the next Submit's changed set
+             * (the server's own saves too: noted twice is once). A folder is
+             * named by its files' events, or by the sweep above. */
+            if( maped->changes && !(exists && is_dir) )
+                ToriRSMapEdChangeSet_Note(maped->changes, paths[i]);
             if( watch_links_path_changed(maped, paths[i]) )
                 links = 1;
         }
+        /* A folder made, removed or renamed, or a lost event: its files were
+         * not named, so the next build catches up rather than miss one. */
+        if( sweep && maped->changes )
+            ToriRSMapEdChangeSet_Lost(maped->changes);
         if( sweep )
         {
             ToriRSMapEdCatalog_Revalidate(maped->catalog);
@@ -742,6 +751,59 @@ ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
         ToriMem_Free(ToriMem_Editor(), paths[i]);
     ToriMem_Free(ToriMem_Editor(), paths);
     ToriMem_Free(ToriMem_Editor(), modified_only);
+}
+
+/**
+ * Before a Submit takes the changed set: every event the watcher holds, also
+ * those still in their debounce, is noted now (they stay queued for the
+ * catalog and the links as before). A program that saved a file and then
+ * asked for a Submit (the debugger's launch after VS Code saved its buffers)
+ * may be a few milliseconds ahead of the thread that hears it on Windows: a
+ * short wait while events keep arriving covers that. No watcher (the
+ * platform has none, or the inotify limit was reached): the build catches up,
+ * since nothing else would see an edit made outside the editor.
+ */
+static void
+ToriRSMapEd_WatchNoteChanges(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdWatch* watch = maped->watch;
+
+    if( !maped->changes )
+        return;
+    if( !watch )
+    {
+        ToriRSMapEdChangeSet_Lost(maped->changes);
+        return;
+    }
+#if defined(MAPED_WATCH_INOTIFY)
+    watch_inotify_drain(watch);
+#endif
+#if defined(_WIN32)
+    {
+        double const t0 = cat_now_ms();
+        /* At most 50 ms, and only while the last event is that recent. */
+        while( cat_now_ms() - t0 < 50.0 )
+        {
+            double last;
+            EnterCriticalSection(&watch->lock);
+            last = watch->last_event_ms;
+            LeaveCriticalSection(&watch->lock);
+            if( last <= 0 || cat_now_ms() - last >= 20.0 )
+                break;
+            Sleep(5);
+        }
+    }
+    EnterCriticalSection(&watch->lock);
+#endif
+    /* Folders among them are left to the service pass (it sweeps). */
+    for( int i = 0; i < watch->count; i++ )
+        if( watch->modified_only[i] || strchr(watch->paths[i], '.') )
+            ToriRSMapEdChangeSet_Note(maped->changes, watch->paths[i]);
+    if( watch->sweep )
+        ToriRSMapEdChangeSet_Lost(maped->changes);
+#if defined(_WIN32)
+    LeaveCriticalSection(&watch->lock);
+#endif
 }
 
 /** REQ_CATALOG_REVALIDATE (the window regained focus): sweep the tree and

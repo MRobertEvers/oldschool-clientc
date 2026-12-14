@@ -1,4 +1,5 @@
 #include "js5_server_cache.h"
+#include "devstore/devstore.h"
 #include "mem/torirs_mem.h"
 #include <assert.h>
 
@@ -91,12 +92,39 @@ js5_server_stamp_file(
     *mtime = (int64_t)info.st_mtime;
 }
 
+/* A development store's generation half (src/devstore/devstore.h): no
+ * main_file_cache.* in the folder, its overlay instead, read through the same
+ * dat2 reader. A generation never changes once published. */
+static bool
+js5_server_is_generation(const char* directory)
+{
+    char path[1024];
+    FILE* file;
+
+    if( snprintf(path, sizeof(path), "%s/%s", directory, DEVSTORE_OVERLAY_FILE) >= (int)sizeof(path) )
+        return false;
+    file = fopen(path, "rb");
+    if( !file )
+        return false;
+    fclose(file);
+    return true;
+}
+
 static struct Js5ServerCacheStamp
 js5_server_stamp(const char* directory)
 {
     struct Js5ServerCacheStamp stamp;
 
     memset(&stamp, 0, sizeof(stamp));
+    if( js5_server_is_generation(directory) )
+    {
+        /* Its overlay is its whole identity, and it is never rewritten. */
+        js5_server_stamp_file(directory, DEVSTORE_OVERLAY_FILE, &stamp.dat2_size, &stamp.dat2_mtime);
+        stamp.idx255_size = stamp.dat2_size;
+        stamp.idx255_mtime = stamp.dat2_mtime;
+        stamp.valid = stamp.dat2_size >= 0;
+        return stamp;
+    }
     js5_server_stamp_file(
         directory, "main_file_cache.dat2", &stamp.dat2_size, &stamp.dat2_mtime);
     js5_server_stamp_file(
@@ -165,7 +193,9 @@ js5_server_build_master(
     uint32_t version[RSCACHE_DAT2_DISK_TABLE_CAPACITY] = { 0 };
     int highest = -1;
 
-    if( !js5_server_index_present(directory, JS5_REFERENCE_INDEX) )
+    bool const generation = js5_server_is_generation(directory);
+
+    if( !generation && !js5_server_index_present(directory, JS5_REFERENCE_INDEX) )
     {
         fprintf(stderr, "js5_server: cache has no main_file_cache.idx255\n");
         return false;
@@ -177,7 +207,9 @@ js5_server_build_master(
         const uint8_t* container;
         size_t container_size;
 
-        if( !js5_server_index_present(directory, index) )
+        /* A generation's indexes are the reference tables its reader
+         * found (base and overlay alike); a packed cache's, its idx files. */
+        if( generation ? !cache->disk->tables[index] : !js5_server_index_present(directory, index) )
             continue;
         if( !cache->disk->tables[index] )
         {
@@ -429,6 +461,28 @@ Js5ServerCacheReloadFrom(
     assert(cache_dir);
     stamp = js5_server_stamp(cache_dir);
     return js5_server_rebuild(cache, cache_dir, &stamp);
+}
+
+void
+Js5ServerCacheTake(
+    struct Js5ServerCache* cache,
+    struct Js5ServerCache* prepared)
+{
+    assert(cache);
+    assert(prepared);
+    assert(prepared->disk);
+    RSCache_Dat2DiskFree(cache->disk);
+    ToriMem_Free(ToriMem_ServerNet(), cache->master);
+    cache->disk = prepared->disk;
+    cache->master = prepared->master;
+    cache->master_size = prepared->master_size;
+    memcpy(cache->reference_crc, prepared->reference_crc, sizeof(cache->reference_crc));
+    memcpy(cache->reference_version, prepared->reference_version, sizeof(cache->reference_version));
+    memcpy(cache->reference_present, prepared->reference_present, sizeof(cache->reference_present));
+    cache->stamp = prepared->stamp;
+    cache->refresh_failures = 0u;
+    memcpy(cache->directory, prepared->directory, sizeof(cache->directory));
+    ToriMem_Free(ToriMem_ServerNet(), prepared);
 }
 
 void

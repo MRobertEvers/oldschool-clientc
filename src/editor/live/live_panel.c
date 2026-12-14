@@ -45,6 +45,8 @@ struct LivePanel
     int panel;
     int label_status;
     int label_run;
+    /** The store's generation and the verifier's verdict on it. */
+    int label_store;
     /** The RUN bar under the run line, hidden while no RUN is in flight. */
     int progress;
     /** The same bar as a small window at the foot of the MAIN window (a
@@ -81,6 +83,8 @@ struct LivePanel
      *  ends: handed back, cancelled before it began). */
     int shown_submit_done_serial;
     int button_packs;
+    /** Publish: the generation the world runs as an ordinary packed pair. */
+    int button_publish;
     int button_client;
     int input_player;
     int input_varps;
@@ -252,6 +256,22 @@ live_refresh(
                 m->pending_squares, m->pending_spawns, m->pending_archives);
         ToriRSChrome_SetText(ui->chrome, self->label_run, text);
 
+        /* The verifier's verdict on the generation the world runs: a
+         * mismatch is the one thing here that says the fast path lied. */
+        if( m->store_generation == 0 )
+            text[0] = '\0';
+        else if( m->verify_verdict == 1 )
+            snprintf(text, sizeof(text), "generation %u: verified", (unsigned)m->store_generation);
+        else if( m->verify_verdict == 2 )
+            snprintf(text, sizeof(text), "!! generation %u: MISMATCH: %s", (unsigned)m->store_generation,
+                m->verify_row);
+        else if( m->verify_verdict == 3 )
+            snprintf(text, sizeof(text), "generation %u: not verified: %s", (unsigned)m->store_generation,
+                m->verify_row);
+        else
+            snprintf(text, sizeof(text), "generation %u: checking ...", (unsigned)m->store_generation);
+        ToriRSChrome_SetText(ui->chrome, self->label_store, text);
+
         ToriRSChrome_SetDisabled(ui->chrome, self->button_attach, running || connecting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_launch, running || connecting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_detach, !(attached || connecting));
@@ -267,6 +287,7 @@ live_refresh(
         ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_scripts, 0);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, !m->submit_running_id && !m->submit_waiting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_packs, running || m->building);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_publish, running || m->building || !m->store_generation);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_client, running || m->building);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_cheat, !attached);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_tele, !attached);
@@ -765,6 +786,12 @@ live_activate(
         live_send(ui, self, type, &payload);
         return 1;
     }
+    if( widget == self->button_publish )
+    {
+        type = Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PUBLISH);
+        live_send(ui, self, type, &payload);
+        return 1;
+    }
     if( widget == self->button_packs || widget == self->button_client )
     {
         type = Editor_LiveEncodeBuild(&payload,
@@ -920,6 +947,7 @@ Editor_Live_RegisterWith(
     assert(self->panel >= 0);
     self->label_status = ToriRSChrome_Label(ui->chrome, self->panel, "detached");
     self->label_run = ToriRSChrome_Label(ui->chrome, self->panel, "");
+    self->label_store = ToriRSChrome_Label(ui->chrome, self->panel, "");
     self->label_debug = ToriRSChrome_Label(ui->chrome, self->panel, "debugger: not on this server");
     self->progress = ToriRSChrome_Progress(ui->chrome, self->panel, "RUN", "", 0);
     ToriRSChrome_SetHidden(ui->chrome, self->progress, 1);
@@ -952,6 +980,9 @@ Editor_Live_RegisterWith(
     ToriRSChrome_SetDisabled(ui->chrome, self->button_apply_now, 1);
     self->button_packs = ToriRSChrome_Button(ui->chrome, self->panel, "Build packs");
     self->button_client = ToriRSChrome_Button(ui->chrome, self->panel, "Build client cache");
+    self->button_publish = ToriRSChrome_Button(ui->chrome, self->panel, "Publish");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_publish,
+        "The running generation as a packed pair (session/publish/<n>)");
     ToriRSChrome_Separator(ui->chrome, self->panel);
     self->label_play = ToriRSChrome_Label(ui->chrome, self->panel, "play: not started");
     self->button_play = ToriRSChrome_Button(ui->chrome, self->panel, "Play");

@@ -2147,6 +2147,21 @@ live_print(
                 printf("live: run step %u, pending %u square(s) %u spawn file(s) %u archive(s)\n", run_step, squares,
                     spawns, archives);
         }
+        {
+            /* The development store: the generation the world runs and the
+             * verifier's verdict (0 checking, 1 verified, 2 MISMATCH, 3 could
+             * not check). */
+            uint32_t generation = ToriRSMapEd_GetU32(&reader);
+            uint32_t verdict = ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            if( !reader.bad && generation > 0 )
+                printf("live: store generation %u verify %s%s%s\n", generation,
+                    verdict == 1   ? "verified"
+                    : verdict == 2 ? "MISMATCH"
+                    : verdict == 3 ? "failed"
+                                   : "checking",
+                    text[0] ? ": " : "", text);
+        }
         if( wait->want_status == 3 )
         {
             wait->done = 1;

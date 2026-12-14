@@ -411,4 +411,15 @@ cp_cs2_lookup_now(
     int table,
     const char* name);
 
+/**
+ * The clientscript compile's state (its names, the scripts it loaded from the
+ * cache or compiled from the tree, the db columns) and cp_cs2_lookup_now's
+ * names, dropped: they are keyed by the ctx pointer, which a resident service
+ * keeps across a close and reopen, and they point into the ctx's cache.
+ * cp_rev_close calls it, and a resident build at its start (a record name
+ * added, a callee edited since). The next use reads them again.
+ */
+void
+cp_cs2_states_drop(void);
+
 #endif

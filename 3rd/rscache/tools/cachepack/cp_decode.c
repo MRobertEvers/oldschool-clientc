@@ -7216,6 +7216,29 @@ cp_cs2_config_table(int table)
  */
 static struct cp_cs2_state g_cs2_config_names;
 
+static void
+cs2_state_free(struct cp_cs2_state* state)
+{
+    for( int i = 0; state->scripts && i < state->capacity; i++ )
+        RSCache_ClientScriptFree(state->scripts[i]);
+    for( int i = 0; state->params && i < state->capacity; i++ )
+        free(state->params[i]);
+    free(state->scripts);
+    free(state->attempted);
+    free(state->params);
+    if( state->names_loaded )
+        RSCache_CS2_NamesFree(&state->names);
+    tool_db_columns_free(state->db_columns);
+    memset(state, 0, sizeof(*state));
+}
+
+void
+cp_cs2_states_drop(void)
+{
+    cs2_state_free(&g_cs2);
+    cs2_state_free(&g_cs2_config_names);
+}
+
 int64_t
 cp_cs2_lookup_now(
     struct CP_Ctx* ctx,
@@ -7230,9 +7253,7 @@ cp_cs2_lookup_now(
     assert(cp_cs2_config_table(table));
     if( state->ctx != ctx )
     {
-        if( state->names_loaded )
-            RSCache_CS2_NamesFree(&state->names);
-        memset(state, 0, sizeof(*state));
+        cs2_state_free(state);
         state->ctx = ctx;
         state->table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
         if( state->table == RSCACHE_DAT2_DISK_TABLE_ABSENT )

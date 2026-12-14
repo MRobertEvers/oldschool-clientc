@@ -197,6 +197,41 @@ void
 TorirsPack_ServerFree(struct TorirsPack_Server* server);
 
 /**
+ * The build service keeps its server between builds: Reset drops what one
+ * build gave it (its groups, scripts, registers, the previous generation) and
+ * keeps the types' gathered lists and the files laid out from them. The next
+ * TorirsPack_ServerCollect takes those lists as the previous gathering (a type
+ * whose unit is the same keeps its lists and is laid out no more, and its
+ * records group is the previous generation's); a type it gathers again packs
+ * only the records that moved, and a failure leaves the lists as they were.
+ */
+void
+TorirsPack_ServerReset(struct TorirsPack_Server* server);
+
+/** The layout is loaded again: the server is freed and its gathered lists
+ *  kept by type name (NULL for a NULL server), for the next server to take
+ *  (TorirsPack_ServerTake) as its held previous gathering. */
+struct TorirsPack_Held*
+TorirsPack_ServerRelease(struct TorirsPack_Server* server);
+
+void
+TorirsPack_ServerTake(
+    struct TorirsPack_Server* server,
+    struct TorirsPack_Held* held);
+
+void
+TorirsPack_HeldFree(struct TorirsPack_Held* held);
+
+/** The script ids the compiler changed or removed in this build (the build
+ *  service's): every other script's group of the scripts index is the
+ *  previous generation's, inherited, not read. Copied. */
+void
+TorirsPack_ServerScriptsMoved(
+    struct TorirsPack_Server* server,
+    const int32_t* ids,
+    int count);
+
+/**
  * Say that `type`'s group holds two-section records (a config type): its
  * files are the gathered records. Every other type of the output is a name
  * table, which may not share an index with a records type. 1, or 0 when the
@@ -338,6 +373,24 @@ int
 TorirsPack_ServerGatheredWrite(
     const struct TorirsPack_Server* server,
     const char* path);
+
+/** The bytes TorirsPack_ServerGatheredWrite writes, into memory (malloc'd):
+ *  the build service keeps its gathering there between builds. */
+void
+TorirsPack_ServerGatheredBytes(
+    const struct TorirsPack_Server* server,
+    uint8_t** out_data,
+    size_t* out_size);
+
+/** The previous gathering is these bytes (TorirsPack_ServerGatheredBytes'),
+ *  not the file TorirsPack_ServerGathered / _ServerGatheredTypes name (they
+ *  still say whether it is read whole or type by type). Borrowed until
+ *  TorirsPack_ServerCollect returns. */
+void
+TorirsPack_ServerGatheredFromBytes(
+    struct TorirsPack_Server* server,
+    const uint8_t* data,
+    size_t size);
 
 /**
  * Write the server output into the empty directory `out_dir` through
