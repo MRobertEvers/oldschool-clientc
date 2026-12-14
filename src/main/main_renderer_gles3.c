@@ -196,6 +196,47 @@ gles3_present_frame(
     PlatformWindow_PresentGL(p->platform);
 }
 
+/*
+ * A held frame (a replay seek's) on a renderer that learns its scene from its
+ * draws: what the draw would have handed it, without the draw -- WebGL2's
+ * webgl2_learn_held_frame, the twin. Without it the held frame's
+ * ToriDraw_SceneFrameEnd spent the scene's load events unread: the seek's
+ * keyframe world never reached this lane, and the scene's next ZONE_DROP
+ * named a zone the renderer was never sent (core/trspk_zone.h). Only
+ * resource commands come out of the queue; each GLES3 renderer takes them
+ * through its own Execute.
+ *
+ * The dual-core lane needs no route of its own. Its worker computes model
+ * stages only between ToriPlatformAndroid_Renderer_DualCore_RenderFrame's
+ * arm and its join, and that call joins it (dualcore_join_worker) and
+ * removes the stage source before it returns. This hook runs on the same
+ * thread, from main_frame.c's held-frame branch, on a frame that called no
+ * present_frame -- so never while the worker has a frame -- and the
+ * painter's Execute is the one the lane's own ops->execute calls.
+ */
+static void
+gles3_learn_held_frame(struct MainHost* host)
+{
+    struct ToriPlatformAndroid_Renderer_GLES3* gles3;
+    struct ToriRS_RenderCommand command;
+    int cursor = 0;
+
+    assert(host);
+    gles3 = host->renderer.gles3;
+    assert(gles3);
+    while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
+    {
+        if( MainRenderer_ActiveOsrs(host) == MAIN_OS241TFA )
+            ToriPlatformAndroid_Renderer_GLES3_Os241TfaExecute(gles3, &command);
+        else if( MainRenderer_ActiveOsrs(host) == MAIN_OS235SAILING )
+            ToriPlatformAndroid_Renderer_GLES3_Os235SailingExecute(gles3, &command);
+        else if( MainRenderer_ActiveIsDepth(host) )
+            ToriPlatformAndroid_Renderer_GLES3_ZBufferExecute(gles3, &command);
+        else
+            ToriPlatformAndroid_Renderer_GLES3_PainterExecute(gles3, &command);
+    }
+}
+
 #if TORIRS_CLIENT_MONITOR
 static void
 gles3_monitor(
@@ -227,7 +268,7 @@ struct MainRendererBackend const MainRenderer_GLES3 = {
     .set_viewport = gles3_set_viewport,
     .present_frame = gles3_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = NULL,
+    .learn_held_frame = gles3_learn_held_frame,
     .monitor = MAIN_RENDERER_MONITOR(gles3_monitor),
 };
 
