@@ -3419,12 +3419,29 @@ cp_prevbuild_carry_table(
     assert(pb);
     for( int i = 0; i < pb->previous.count; i++ )
     {
-        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* u = &pb->previous.units[i];
         struct CP_Unit* unit;
 
         if( u->kind == CP_UNIT_SESSION || u->table != table )
             continue;
         unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
+        /* A group's unit is asked of nothing more in this build once its
+         * index is carried: moved, not copied (an index of 63,000 models is
+         * that many units a build), when its paths are its own (not a units
+         * file's block). The index's own unit is still asked (whether it
+         * read the stand-in): copied. */
+        if( u->kind == CP_UNIT_GROUP && !u->reads.borrowed_paths && unit->reads.count == 0 &&
+            !unit->file_ids )
+        {
+            cp_read_set_free(&unit->reads);
+            unit->reads = u->reads;
+            memset(&u->reads, 0, sizeof(u->reads));
+            unit->file_ids = u->file_ids;
+            unit->file_count = u->file_count;
+            u->file_ids = NULL;
+            pb->reused++;
+            continue;
+        }
         unit_take_reads(unit, &u->reads);
         if( u->file_count && u->file_ids && !unit->file_ids )
         {

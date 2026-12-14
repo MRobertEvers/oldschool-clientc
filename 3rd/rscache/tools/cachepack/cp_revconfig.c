@@ -1032,6 +1032,11 @@ rv_config_type(
 
     if( !rv_client_roots(b, group) )
         return 0;
+    /* A kept stand-in's group of this type is the last build's: absent from
+     * its table, the puts below make it afresh (a record removed since is
+     * not merged back in). */
+    if( ctx->stand_in_configs && RSCache_ReferenceTableHasArchive(b->table, (int)group->id) )
+        RSCache_ReferenceTableSetHasArchive(b->table, (int)group->id, false);
     cp_client_capture_begin();
     ok = cp_client_pack_type(ctx, (enum CP_TypeId)t, edit, b->table_id, &records, &failed);
     puts = cp_client_capture_end();
@@ -1288,7 +1293,9 @@ rv_take_type(
     bytes = cp_exact_previous_container(ctx, b->table_id, (int)group->id, &size);
     if( !bytes )
         return NULL;
-    if( ctx->rev_empty_base[0] )
+    /* A stand-in kept from the last build holds this type's records already
+     * (they did not move since). */
+    if( ctx->rev_empty_base[0] && !ctx->stand_in_configs )
     {
         uint32_t payload_size = 0;
         uint8_t* payload = cp_exact_container_payload(bytes, size, &payload_size);
@@ -1771,7 +1778,8 @@ rv_reuse_configs(struct rv_build* b)
         b->passes = passes->file_ids[0];
         cp_prevbuild_group_reused(ctx->prevbuild, passes);
     }
-    if( ok && ctx->rev_empty_base[0] )
+    /* A kept stand-in holds every type's records already. */
+    if( ok && ctx->rev_empty_base[0] && !ctx->stand_in_configs )
     {
         edit = RSCache_Dat2EditNew(ctx->cache.disk);
         assert(edit);
@@ -2406,7 +2414,7 @@ rv_index_format(
 
     assert(config == b->config);
     assert(output == b->output);
-    rv_index_time(b->table_id);
+    rv_index_time((int)index->id);
     rv_index_release(b);
     if( !b->ok )
         return;
@@ -2418,7 +2426,8 @@ rv_index_format(
      * stand-in kept open from an earlier build (the service's) holds that
      * build's table: dropped, so its groups (and a removed one's absence)
      * are this build's alone. */
-    if( ctx->rev_empty_base[0] && ctx->resident && ctx->cache.disk->tables[b->table_id] )
+    if( ctx->rev_empty_base[0] && ctx->resident && ctx->cache.disk->tables[b->table_id] &&
+        !(b->table_id == configs && ctx->stand_in_configs) )
     {
         RSCache_ReferenceTableFree(ctx->cache.disk->tables[b->table_id]);
         ctx->cache.disk->tables[b->table_id] = NULL;
@@ -2478,6 +2487,9 @@ rv_index_format(
     }
     if( b->table_id == configs )
     {
+        /* A kept stand-in's table as a fresh one starts. */
+        if( ctx->stand_in_configs && b->table )
+            b->table->version = 1;
         ok = ctx->prevbuild ? rv_reuse_configs(b) : -1;
         if( ok < 0 )
         {
@@ -2485,6 +2497,7 @@ rv_index_format(
             if( ok && ctx->prevbuild )
                 rv_note_config_groups(b);
         }
+        ctx->stand_in_configs = ok && ctx->resident && ctx->rev_empty_base[0];
     }
     else if( b->table_id == gamevals )
         ok = rv_prepare_gamevals(b);
