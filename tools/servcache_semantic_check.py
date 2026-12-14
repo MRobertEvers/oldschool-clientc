@@ -63,6 +63,9 @@ def key_of(line):
     if head == "rec":
         return ("record " + KIND_NAMES.get(int(parts[1]), "kind" + parts[1]),
                 parts[1] + ":" + parts[2], " ".join(parts[3:]))
+    if head == "eparam":
+        kind, rec = parts[1].split(":", 1)
+        return ("eparam " + kind, rec, " ".join(parts[2:]))
     if head in ("npcdef", "locdef", "locdef-orphan", "objreq", "varp", "inv", "dbtable"):
         if head == "varp" and parts[1] == "slots":
             return ("varp", "slots", " ".join(parts[2:]))
@@ -88,8 +91,13 @@ def load(path):
     return table
 
 
-def fields(value):
-    """`hp 10 att 1 ...` -> {hp: 10, att: 1, ...} for a field-by-field report."""
+def fields(group, value):
+    """`hp 10 att 1 ...` -> {hp: 10, att: 1, ...} for a field-by-field report;
+    `14=4 436=1` (eparam) -> {14: 4, 436: 1}; a record hash has no fields."""
+    if group.startswith("record"):
+        return {"bytes": value}
+    if group.startswith("eparam"):
+        return dict(w.split("=", 1) for w in value.split(" ") if "=" in w)
     words = value.split(" ")
     out = collections.OrderedDict()
     name = None
@@ -132,8 +140,8 @@ def main():
             continue
         group, rec = key
         by_group.setdefault(group, []).append((rec, va, vb))
-        if va is not None and vb is not None:
-            fa, fb = fields(va), fields(vb)
+        if va is not None or vb is not None:
+            fa, fb = fields(group, va or ""), fields(group, vb or "")
             for name in list(fa) + [n for n in fb if n not in fa]:
                 if fa.get(name) != fb.get(name):
                     field_counts[group][name] += 1
