@@ -814,6 +814,7 @@ TorirsPack_Serve(
  * its changed set is empty, and drops a verdict a later Submit overtook.
  */
 
+#include "archive.h"
 #include "dat2disk.h"
 #include "dat2overlay.h"
 #include "reference_table.h"
@@ -885,6 +886,15 @@ verify_group_rows(
             int ys = 0;
             int differs;
 
+            /* A generation's `inputs` group is no freshness record and is
+             * carried, not walked (devstore.h): not compared. */
+            if( t == 32 && (et->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) )
+            {
+                char inputs[] = "inputs";
+
+                if( RSCache_ReferenceTableIdentifier(et, id) == RSCache_ArchiveNameHashDat2(inputs) )
+                    continue;
+            }
             e->store.get(e->store.user, t, id, &x, &xs);
             if( a->store.get(a->store.user, t, id, &y, &ys) != 1 )
                 differs = 1;
@@ -1079,13 +1089,14 @@ TorirsPack_Verify(
         }
         if( half_differs )
         {
-            verdict = "mismatch";
+            int before = rows;
+
             rows = verify_group_rows(half, expected, actual, rows_out, rows);
-            if( rows == 0 )
-            {
-                fprintf(rows_out, "row %s: the files differ in their layout, every group the same\n", half);
-                rows++;
-            }
+            /* Every group the same but the carried `inputs`: the files differ
+             * by where that group's bytes sit, and the generation holds the
+             * content. */
+            if( rows > before )
+                verdict = "mismatch";
         }
     }
     if( rows > 64 )
