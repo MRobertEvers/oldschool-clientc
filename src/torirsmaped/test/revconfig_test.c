@@ -422,6 +422,22 @@ fixture(
     put(content, "pack/torirs/script.packsources",
         "server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n");
     put(content, "pack/torirs/spawn.packsources", "// torirs\n");
+    /* Every config type's list (tools/revconfig_lists.py): none names a file here. */
+    {
+        static const char* const types[] = { "underlay", "overlay", "idk", "inv", "loc", "enum", "npc",
+                                             "obj", "param", "seq", "spotanim", "varbit", "varp", "varc",
+                                             "hitsplat", "healthbar", "struct", "mapelement", "dbrow",
+                                             "dbtable" };
+        char rel[200];
+
+        for( size_t t = 0; t < sizeof(types) / sizeof(types[0]); t++ )
+        {
+            snprintf(rel, sizeof(rel), "pack/osrs243/%s.packsources", types[t]);
+            put(content, rel, "// osrs243\n");
+            snprintf(rel, sizeof(rel), "pack/torirs/%s.packsources", types[t]);
+            put(content, rel, "// torirs\n");
+        }
+    }
     put(content, "pack/torirs/5_maps.pack", "12850=maps/torirs/m50_50\n");
     put(content, "configs/torirs/.revision", "torirs\n");
     put(content, "configs/torirs/npc.names", "5=ours\n");
