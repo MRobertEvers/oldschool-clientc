@@ -117,6 +117,10 @@ Editor_Close(struct Editor* editor)
     ToriMem_Free(ToriMem_Editor(), editor->intents);
     editor->intents = NULL;
     editor->intent_count = 0;
+    ToriMem_Free(ToriMem_Editor(), editor->save_expect);
+    ToriMem_Free(ToriMem_Editor(), editor->save_seen);
+    editor->save_expect = NULL;
+    editor->save_seen = NULL;
 }
 
 /**
@@ -226,6 +230,8 @@ mirror_fill(
         square->dirty_map = (text->dirty & 1) != 0;
         square->dirty_loc = (text->dirty & 2) != 0;
         square->loaded = 1;
+        /* Its unsaved state is the open's now, not the unheld list's. */
+        (void)Editor_DocForgetUnheld(&editor->doc, text->kind, text->key);
         return 1;
     }
 
@@ -242,10 +248,12 @@ mirror_fill(
         }
         handle.spawn->loaded = 1;
         handle.spawn->dirty = (text->dirty & 1) != 0;
+        (void)Editor_DocForgetUnheld(&editor->doc, text->kind, text->key);
         return 1;
     }
     Editor_TextDocSet(handle.text, text->parts[0].data, text->parts[0].size);
     handle.text->dirty = (text->dirty & 1) != 0;
+    (void)Editor_DocForgetUnheld(&editor->doc, text->kind, text->key);
     return 1;
 }
 
@@ -755,6 +763,84 @@ queue_span(
 
 /* ---- the fact sink: where the mirror actually mutates -------------------- */
 
+static int
+doc_loaded(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** The key the mirror holds a document by: a square's last part
+ *  ("maps/torirs/m16_101" is m16_101). */
+static const char*
+doc_key_canonical(
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    if( kind == EDITOR_DOC_SQUARE && strrchr(key, '/') )
+        return strrchr(key, '/') + 1;
+    return key;
+}
+
+/** A FACT_SAVED row while Save all runs: what it wrote (save_check). */
+static void
+save_seen_add(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    if( editor->save_seen_count == editor->save_seen_capacity )
+    {
+        editor->save_seen_capacity = editor->save_seen_capacity ? editor->save_seen_capacity * 2 : 16;
+        editor->save_seen = ToriMem_Realloc(
+            ToriMem_Editor(), editor->save_seen, (size_t)editor->save_seen_capacity * sizeof(*editor->save_seen));
+        assert(editor->save_seen);
+    }
+    editor->save_seen[editor->save_seen_count].kind = kind;
+    snprintf(editor->save_seen[editor->save_seen_count].key, sizeof(editor->save_seen[0].key), "%s", key);
+    editor->save_seen_count++;
+}
+
+static int
+doc_ref_listed(
+    const struct Editor_DocRef* list,
+    int count,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    for( int i = 0; i < count; i++ )
+        if( list[i].kind == kind && strcmp(list[i].key, key) == 0 )
+            return 1;
+    return 0;
+}
+
+/** After Save all: what the server wrote is exactly what this window listed
+ *  as unsaved when it sent the save ("what the window says is unsaved is what
+ *  Save writes"). Anything else is an error line naming the document. */
+static void
+save_check(struct Editor* editor)
+{
+    for( int i = 0; i < editor->save_seen_count; i++ )
+        if( !doc_ref_listed(editor->save_expect, editor->save_expect_count, editor->save_seen[i].kind,
+                editor->save_seen[i].key) )
+            TORIRS_ERR("editor: Save all wrote %s (kind %d), which the window did not list as unsaved\n",
+                editor->save_seen[i].key, (int)editor->save_seen[i].kind);
+    for( int i = 0; i < editor->save_expect_count; i++ )
+        if( !doc_ref_listed(editor->save_seen, editor->save_seen_count, editor->save_expect[i].kind,
+                editor->save_expect[i].key) )
+            TORIRS_ERR("editor: Save all did not write %s (kind %d), which the window listed as unsaved\n",
+                editor->save_expect[i].key, (int)editor->save_expect[i].kind);
+    editor->save_expect_count = 0;
+    editor->save_seen_count = 0;
+}
+
+static int
+history_debug(void);
+static void
+history_debug_line(
+    const struct Editor* editor,
+    const char* what,
+    const char* detail);
+
 static void
 mirror_on_cmd(
     void* user_data,
@@ -781,10 +867,22 @@ mirror_on_cmd(
             seq,
             editor->last_cmd_seq);
     editor->last_cmd_seq = seq;
+    if( history_debug() )
+    {
+        char detail[EDITOR_DOC_KEY_MAX + 64];
+        snprintf(detail, sizeof(detail), "seq %u %s %s hash %08x", seq,
+            direction == EDITOR_CMD_INVERSE ? "inverse" : "forward", command->doc_key,
+            (unsigned)Editor_CmdHash(command));
+        history_debug_line(editor, "fact", detail);
+    }
 
     /* A command against a square this mirror never opened applies to
      * nothing, and that is correct: this client is not showing it, and the
-     * authority's copy is what a save writes. */
+     * authority's copy is what a save writes. That copy is unsaved now, and
+     * Save all writes it: it is counted (Editor_DocNoteUnheld) -- Copy to new
+     * said +2 unsaved and wrote 3 files, its server half among them. */
+    if( !doc_loaded(editor, command->doc_kind, command->doc_key) )
+        Editor_DocNoteUnheld(&editor->doc, command->doc_kind, doc_key_canonical(command->doc_kind, command->doc_key));
     Editor_CmdApply(
         &editor->doc,
         command,
@@ -806,8 +904,12 @@ mirror_on_saved(
     for( int i = 0; i < count; i++ )
     {
         struct Editor_DocHandle handle;
-        if( Editor_DocFind(&editor->doc, rows[i].kind, rows[i].key, &handle) )
+        const char* key = doc_key_canonical(rows[i].kind, rows[i].key);
+        if( Editor_DocFind(&editor->doc, rows[i].kind, key, &handle) )
             Editor_DocHandleClearDirty(&handle);
+        (void)Editor_DocForgetUnheld(&editor->doc, rows[i].kind, key);
+        if( editor->save_ticket )
+            save_seen_add(editor, rows[i].kind, key);
     }
 }
 
@@ -847,6 +949,35 @@ state_debug(void)
         known = 1;
     }
     return on;
+}
+
+/* TORIRS_MAPED_HISTORY_DEBUG=1: one line per intent bracket, mark and echo
+ * the derived History sees, so a row cut in the wrong place can be read back
+ * from the log of the run that cut it. */
+static int
+history_debug(void)
+{
+    static int known;
+    static int on;
+    if( !known )
+    {
+        char const* value = ToriTelemetry_DebugEnv("TORIRS_MAPED_HISTORY_DEBUG");
+        on = value && value[0] && value[0] != '0';
+        known = 1;
+    }
+    return on;
+}
+
+static void
+history_debug_line(
+    const struct Editor* editor,
+    const char* what,
+    const char* detail)
+{
+    const struct Editor_History* h = &editor->history;
+    TORIRS_REPORT("maped history: %s%s%s | groups %d applied %d open %d own %d replay %d/%d local %d intents %d\n",
+        what, detail ? " " : "", detail ? detail : "", h->count, h->applied, h->open, h->own_edit, h->replay,
+        h->replay_left, h->local_replay, editor->intent_count);
 }
 
 static void
@@ -929,6 +1060,8 @@ Editor_PumpFacts(struct Editor* editor)
         if( !editor->history_stroke )
             Editor_HistoryBreak(&editor->history, NULL);
         drained = Editor_HostMapEdDrainFacts(&editor->host, &sink);
+        if( drained > 0 && history_debug() )
+            history_debug_line(editor, "unbracketed pump", NULL);
         Editor_HistoryBatchEnd(&editor->history);
         if( !editor->history_stroke )
             Editor_HistoryBreak(&editor->history, NULL);
@@ -1019,6 +1152,9 @@ intent_advance(struct Editor* editor)
 
         if( head->ticket == 0 )
         {
+            if( history_debug() )
+                history_debug_line(editor, head->kind == EDITOR_INTENT_MARK_VERB ? "queued verb" : "queued break",
+                    head->text);
             if( head->kind == EDITOR_INTENT_MARK_VERB )
                 Editor_HistoryVerb(&editor->history, head->text);
             else
@@ -1037,6 +1173,13 @@ intent_advance(struct Editor* editor)
             else if( head->kind != EDITOR_INTENT_SAVE && head->kind != EDITOR_INTENT_CREATE )
                 Editor_HistoryReplayBegin(&editor->history, head->kind == EDITOR_INTENT_UNDO ? -1 : 1);
             editor->intent_open = 1;
+            if( history_debug() )
+            {
+                char detail[64];
+                snprintf(detail, sizeof(detail), "kind %d ticket %u%s", (int)head->kind, (unsigned)head->ticket,
+                    head->in_stroke ? " in stroke" : "");
+                history_debug_line(editor, "open", detail);
+            }
         }
         return;
     }
@@ -1050,6 +1193,8 @@ intent_mark(
 {
     struct Editor_Intent* mark;
 
+    if( history_debug() )
+        history_debug_line(editor, kind == EDITOR_INTENT_MARK_VERB ? "mark verb" : "mark break", text);
     if( editor->intent_count == 0 )
     {
         /* Nothing pending: the mark is in place now. */
@@ -1128,6 +1273,13 @@ intent_on_answer(
     if( ticket == editor->abandon_ticket )
         editor->abandon_ready = 1;
     (void)Editor_HostMapEdStatusTake(&editor->host, ticket, &status, &extra);
+    if( history_debug() )
+    {
+        char detail[64];
+        snprintf(detail, sizeof(detail), "kind %d ticket %u status %d extra %u", (int)kind, (unsigned)ticket,
+            (int)status, (unsigned)extra);
+        history_debug_line(editor, "answer", detail);
+    }
     if( kind == EDITOR_INTENT_CMD || (kind == EDITOR_INTENT_CREATE && head->in_stroke) )
         Editor_HistoryOwnEdit(&editor->history, 0);
     else if( kind != EDITOR_INTENT_SAVE && kind != EDITOR_INTENT_CREATE )
@@ -1610,6 +1762,15 @@ Editor_SaveAllBegin(struct Editor* editor)
     assert(editor);
     if( editor->save_ticket )
         return 1;
+    /* What it must write, as listed now (save_check after it). */
+    {
+        int const count = Editor_DocUnsavedList(&editor->doc, NULL, 0);
+        ToriMem_Free(ToriMem_Editor(), editor->save_expect);
+        editor->save_expect = count > 0 ? ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*editor->save_expect)) : NULL;
+        assert(editor->save_expect || count == 0);
+        editor->save_expect_count = Editor_DocUnsavedList(&editor->doc, editor->save_expect, count);
+        editor->save_seen_count = 0;
+    }
     editor->save_ticket = Editor_HostMapEdSaveAllBegin(&editor->host);
     if( !editor->save_ticket )
         return 0;
@@ -1634,10 +1795,14 @@ Editor_SaveAllTake(
     (void)Editor_HostMapEdPump(&editor->host);
     if( !Editor_HostMapEdStatusTake(&editor->host, editor->save_ticket, &status, &count) )
         return 0;
-    editor->save_ticket = 0;
     /* FACT_SAVED came before the answer: applied now, so every caller sees
-     * the dirty flags the save cleared. */
+     * the dirty flags the save cleared (and save_check what it wrote). */
     Editor_PumpFacts(editor);
+    editor->save_ticket = 0;
+    if( status == EDITOR_HOST_OK )
+        save_check(editor);
+    editor->save_expect_count = 0;
+    editor->save_seen_count = 0;
     *out_saved = status == EDITOR_HOST_OK ? (int)count : -1;
     return 1;
 }

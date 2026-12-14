@@ -1509,6 +1509,11 @@ minimap_tick(
     char line[TORIRS_CHROME_LABEL_MAX];
     uint64_t t0 = services->now_us ? services->now_us(services->user_data) : 0;
 
+    /* The icon chooser's answers are taken whether the panel shows or not
+     * (an agent's minimap_icons asks with it closed): an answer left untaken
+     * kept `wait until=settled` waiting for ever. */
+    if( ui->editor && self->queries_pending > 0 )
+        minimap_chooser_take(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
     self->wanted = 1;

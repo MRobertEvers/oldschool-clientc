@@ -51,6 +51,7 @@ test-builder fast
 test-catalog fast
 test-catalog-finder fast
 test-catalog-perf fast
+test-catalog-persist fast
 test-torirsmaped-daemon full
 # The spawner the editor server starts its servers with: a SIGKILLed editor
 # server's game server, JS5/IO servers and play clients end with it

@@ -110,6 +110,17 @@ struct Editor_Doc
     int text_count;
     int text_capacity;
 
+    /** A MIRROR's documents the editor server holds unsaved that the mirror
+     *  does not hold (the authority's list stays empty): what a stroke changed
+     *  in a file this window never opened -- a record copy's server half
+     *  under edited/, a name table, a script list. Kept from the FACT_CMDs
+     *  that changed them and the FACT_SAVED that wrote them (editor.c), so
+     *  the unsaved count and Save all's list are the server's, not only what
+     *  this window opened. Owned. */
+    struct Editor_DocRef* unheld;
+    int unheld_count;
+    int unheld_capacity;
+
     /** Cache identity, for the tile-width flags the terrain codec needs. The
      *  widths are an era difference (u8 before OldSchool 209, u16 after), so
      *  deriving with the wrong one shifts every tile. Borrowed, not owned.
@@ -433,6 +444,32 @@ Editor_DocHasUnsaved(const struct Editor_Doc* doc);
  *  dirty counts once). */
 int
 Editor_DocUnsavedCount(const struct Editor_Doc* doc);
+
+/** A FACT_CMD changed (kind, key), which this mirror does not hold: the
+ *  server holds it unsaved now. Once per document. */
+void
+Editor_DocNoteUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** (kind, key) was saved, or this mirror opened it (its open carries the
+ *  server's unsaved flag): no longer counted from the unheld list. 1 when it
+ *  was listed. */
+int
+Editor_DocForgetUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** Every document with unsaved edits, held or not, as (kind, key): what Save
+ *  all writes. Returns how many there are; fills at most `max`. A square's
+ *  key is its square key ("m50_50"). */
+int
+Editor_DocUnsavedList(
+    const struct Editor_Doc* doc,
+    struct Editor_DocRef* out,
+    int max);
 
 /* ---- text documents ----------------------------------------------------- */
 

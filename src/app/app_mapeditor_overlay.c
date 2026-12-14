@@ -1450,22 +1450,38 @@ app_overlay_build_editor_areas(struct App* app)
         app_overlay_area_edge(app, (x1 + 1) * 128, z0 * 128, (x1 + 1) * 128, (z1 + 1) * 128, level, color, width);
         app_overlay_area_edge(app, (x1 + 1) * 128, (z1 + 1) * 128, x0 * 128, (z1 + 1) * 128, level, color, width);
         app_overlay_area_edge(app, x0 * 128, (z1 + 1) * 128, x0 * 128, z0 * 128, level, color, width);
-        /* The name at the north-west corner, when that corner is loaded. */
-        if( a->first && a->label[0] && font_id >= 0 && a->x0 - bx >= 0 && a->z1 - bz < extent )
+        /* The name at the north-west corner of the loaded part; when that
+         * corner is off screen (a square loading beside the view showed its
+         * outline and no label), the first of the part's centre and a 3x3
+         * grid of points in it that is on screen. */
+        if( a->first && a->label[0] && font_id >= 0 )
         {
-            int const fx = x0 * 128;
-            int const fz = (z1 + 1) * 128;
-            int sx;
-            int sy;
-            if( app_world_project_at(app, fx, fz, app_world_height(app, fx, fz, level), &sx, &sy) )
+            int sx = 0;
+            int sy = 0;
+            int found = 0;
+            int text_w = app_measure_text_cb(app, font_id, a->label);
+            if( text_w <= 0 )
+                text_w = (int)strlen(a->label) * 7;
+            for( int k = 0; k < 11 && !found; k++ )
             {
-                int text_w = app_measure_text_cb(app, font_id, a->label);
+                /* k 0: the corner; 1: the centre; 2..10: the grid. */
+                int const tx = k == 0 ? x0 : k == 1 ? (x0 + x1 + 1) / 2 : x0 + (x1 + 1 - x0) * (1 + (k - 2) % 3) / 4;
+                int const tz = k == 0 ? z1 + 1 : k == 1 ? (z0 + z1 + 1) / 2 : z0 + (z1 + 1 - z0) * (1 + (k - 2) / 3) / 4;
+                int const fx = tx * 128;
+                int const fz = tz * 128;
+                if( !app_world_project_at(app, fx, fz, app_world_height(app, fx, fz, level), &sx, &sy) )
+                    continue;
+                found = sx >= app->world_views.emit_desc.x
+                        && sx + 8 + text_w <= app->world_views.emit_desc.x + app->world_views.emit_desc.w
+                        && sy - 16 >= app->world_views.emit_desc.y
+                        && sy <= app->world_views.emit_desc.y + app->world_views.emit_desc.h;
+            }
+            if( found )
+            {
                 struct UITreeEntityOverlay text = {
                     .kind = UITREE_ENTITY_OVERLAY_TEXT,
                     .font_id = font_id,
                 };
-                if( text_w <= 0 )
-                    text_w = (int)strlen(a->label) * 7;
                 /* The overlay centres text on x: put its left edge just
                  * inside the corner, above it. */
                 text.x = sx + 4 + text_w / 2 + 1;

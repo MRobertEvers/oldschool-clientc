@@ -737,6 +737,11 @@ Editor_DocFree(struct Editor_Doc* doc)
     doc->texts = NULL;
     doc->text_count = 0;
     doc->text_capacity = 0;
+
+    ToriMem_Free(ToriMem_Editor(), doc->unheld);
+    doc->unheld = NULL;
+    doc->unheld_count = 0;
+    doc->unheld_capacity = 0;
 }
 
 struct Editor_Square*
@@ -1140,7 +1145,7 @@ Editor_DocHasUnsaved(const struct Editor_Doc* doc)
         if( doc->texts[i]->dirty )
             return 1;
     }
-    return 0;
+    return doc->unheld_count > 0;
 }
 
 int
@@ -1158,7 +1163,106 @@ Editor_DocUnsavedCount(const struct Editor_Doc* doc)
     for( int i = 0; i < doc->text_count; i++ )
         if( doc->texts[i]->dirty )
             count++;
-    return count;
+    return count + doc->unheld_count;
+}
+
+static int
+doc_unheld_find(
+    const struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    for( int i = 0; i < doc->unheld_count; i++ )
+        if( doc->unheld[i].kind == kind && strcmp(doc->unheld[i].key, key) == 0 )
+            return i;
+    return -1;
+}
+
+void
+Editor_DocNoteUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    assert(doc);
+    assert(key);
+    if( doc_unheld_find(doc, kind, key) >= 0 )
+        return;
+    if( doc->unheld_count == doc->unheld_capacity )
+    {
+        doc->unheld_capacity = doc->unheld_capacity ? doc->unheld_capacity * 2 : 8;
+        doc->unheld = ToriMem_Realloc(ToriMem_Editor(), doc->unheld, (size_t)doc->unheld_capacity * sizeof(*doc->unheld));
+        assert(doc->unheld);
+    }
+    doc->unheld[doc->unheld_count].kind = kind;
+    snprintf(doc->unheld[doc->unheld_count].key, sizeof(doc->unheld[0].key), "%s", key);
+    doc->unheld_count++;
+}
+
+int
+Editor_DocForgetUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    int at;
+
+    assert(doc);
+    assert(key);
+    at = doc_unheld_find(doc, kind, key);
+    if( at < 0 )
+        return 0;
+    doc->unheld[at] = doc->unheld[--doc->unheld_count];
+    return 1;
+}
+
+int
+Editor_DocUnsavedList(
+    const struct Editor_Doc* doc,
+    struct Editor_DocRef* out,
+    int max)
+{
+    int n = 0;
+
+    assert(doc);
+    assert(out || max == 0);
+    for( int i = 0; i < doc->square_count; i++ )
+        if( doc_square_unsaved(doc, i) )
+        {
+            if( n < max )
+            {
+                out[n].kind = EDITOR_DOC_SQUARE;
+                Editor_SquareKey(out[n].key, doc->squares[i].map_x, doc->squares[i].map_z);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->spawn_count; i++ )
+        if( doc->spawns[i]->dirty )
+        {
+            if( n < max )
+            {
+                out[n].kind = EDITOR_DOC_SPAWN;
+                snprintf(out[n].key, sizeof(out[n].key), "%s", doc->spawns[i]->key);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->text_count; i++ )
+        if( doc->texts[i]->dirty )
+        {
+            if( n < max )
+            {
+                out[n].kind = doc->texts[i]->kind;
+                snprintf(out[n].key, sizeof(out[n].key), "%s", doc->texts[i]->key);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->unheld_count; i++ )
+    {
+        if( n < max )
+            out[n] = doc->unheld[i];
+        n++;
+    }
+    return n;
 }
 
 /* ---- text documents ----------------------------------------------------- */

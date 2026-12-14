@@ -98,8 +98,293 @@ links_server_world(
     return RSCache_TreeRev(maped->content_dir, out, out_size);
 }
 
-/** The compile set and trigger index, read when the world changed or a save
- *  made them stale. */
+/** A text document this server holds with edits no save has taken (its text
+ *  is what the session compiles), or NULL: the tree's file is. */
+static const struct Editor_TextDoc*
+links_session_doc(
+    struct ToriRSMapEd* maped,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+
+    if( !Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, key, &handle) || !Editor_DocHandleLoaded(&handle) || !handle.text
+        || !Editor_DocHandleDirty(&handle) )
+        return NULL;
+    return handle.text;
+}
+
+/** ToriRSMapEd_LinksTextFn over the session's unsaved scripts. */
+static char*
+links_session_text(
+    void* ctx,
+    const char* rel)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    const struct Editor_TextDoc* doc;
+    char* text;
+
+    if( strncmp(rel, "server/scripts/", 15) != 0 )
+        return NULL;
+    snprintf(key, sizeof(key), "rs2:%s", rel + 15);
+    doc = links_session_doc(ctx, key);
+    if( !doc )
+        return NULL;
+    text = malloc(doc->length + 1);
+    assert(text);
+    if( doc->length > 0 )
+        memcpy(text, doc->text, doc->length);
+    text[doc->length] = '\0';
+    return text;
+}
+
+/** FNV-1a over every unsaved script and script list this server holds: the
+ *  set and index are read again when it moves (an edit, an Undo), not only
+ *  after a save. 0 when there is none. */
+static uint64_t
+links_session_hash(const struct ToriRSMapEd* maped)
+{
+    uint64_t hash = 1469598103934665603ull;
+    int any = 0;
+
+    for( int i = 0; i < maped->doc.text_count; i++ )
+    {
+        const struct Editor_TextDoc* doc = maped->doc.texts[i];
+        if( !doc->loaded || !doc->dirty
+            || (strncmp(doc->key, "rs2:", 4) != 0 && strncmp(doc->key, "sources:", 8) != 0) )
+            continue;
+        any = 1;
+        for( const char* k = doc->key; *k; k++ )
+        {
+            hash ^= (unsigned char)*k;
+            hash *= 1099511628211ull;
+        }
+        for( size_t b = 0; b < doc->length; b++ )
+        {
+            hash ^= (unsigned char)doc->text[b];
+            hash *= 1099511628211ull;
+        }
+    }
+    return any ? hash | 1 : 0;
+}
+
+
+/* ---- the links' state: saved, validated and rebuilt in the background ------ */
+
+/** A build of the links' state on a worker thread: the validation of a
+ *  loaded state, the build of a first open, and the rebuild after an edit.
+ *  While it runs it reads `maped->links_state` as its cache; the main
+ *  thread only reads it too (lookups), and takes the result back with
+ *  links_job_join before it changes it. */
+struct ToriRSMapEdLinksJob
+{
+    char content_dir[1024];
+    char world[64];
+    char path[1100];
+    const struct ToriRSMapEdLinksState* cache;
+    struct ToriRSMapEdLinksState result;
+    int ok;
+    char why[512];
+    int verify;
+    int verify_differs;
+    char verify_note[512];
+    uint32_t stale_serial;
+    double started_ms;
+    double build_ms;
+    int done;
+#if CAT_WARM_THREAD
+    cat_warm_thread_t thread;
+#endif
+    int threaded;
+};
+
+static void
+links_job_run(void* arg)
+{
+    struct ToriRSMapEdLinksJob* job = arg;
+    double const t0 = cat_now_ms();
+    job->ok = ToriRSMapEd_LinksStateBuild(job->content_dir, job->world, job->cache, &job->result, job->why,
+        sizeof(job->why));
+    job->build_ms = cat_now_ms() - t0;
+    if( job->ok && job->path[0] )
+    {
+        char why[512];
+        if( !ToriRSMapEd_LinksStateSave(&job->result, job->content_dir, job->path, why, sizeof(why)) )
+            TORIRS_ERR("torirsmaped: links: could not save %s: %s\n", job->path, why);
+    }
+    /* --verify-catalog: the same world built from nothing, compared. */
+    if( job->ok && job->verify )
+    {
+        struct ToriRSMapEdLinksState fresh;
+        char why[512];
+        if( ToriRSMapEd_LinksStateBuild(job->content_dir, job->world, NULL, &fresh, why, sizeof(why)) )
+        {
+            char* a = ToriRSMapEd_LinksStateDump(&job->result);
+            char* b = ToriRSMapEd_LinksStateDump(&fresh);
+            job->verify_differs = strcmp(a, b) != 0;
+            if( job->verify_differs )
+            {
+                const char* x = a;
+                const char* y = b;
+                while( *x && *x == *y )
+                    x++, y++;
+                snprintf(job->verify_note, sizeof(job->verify_note), "served \"%.120s\" / fresh \"%.120s\"", x, y);
+            }
+            free(a);
+            free(b);
+        }
+        ToriRSMapEd_LinksStateFree(&fresh);
+    }
+    __atomic_store_n(&job->done, 1, __ATOMIC_RELEASE);
+}
+
+/** Take a finished build back (`wait`: wait for it). 1 when it was taken. */
+static int
+links_job_join(
+    struct ToriRSMapEd* maped,
+    int wait)
+{
+    struct ToriRSMapEdLinksJob* job = maped->links_job;
+    if( !job )
+        return 0;
+    if( !wait && !__atomic_load_n(&job->done, __ATOMIC_ACQUIRE) )
+        return 0;
+#if CAT_WARM_THREAD
+    if( job->threaded )
+        cat_thread_join(job->thread);
+#endif
+    maped->links_job = NULL;
+    if( job->ok )
+    {
+        int const changed = !maped->links_loaded || job->result.digest != maped->links_state.digest;
+        TORIRS_REPORT("torirsmaped: links: %s %s in %.0f ms: %d files, %d read again, %d headers%s\n",
+            maped->links_loaded ? "validated" : "built", job->world, job->build_ms, job->result.set.file_count,
+            job->result.reread, job->result.index.count, changed ? " (changed)" : "");
+        if( job->verify )
+        {
+            if( job->verify_differs )
+                TORIRS_REPORT("torirsmaped: links: verify: the served links DIFFER from a fresh build: %s\n",
+                    job->verify_note);
+            else
+                TORIRS_REPORT("torirsmaped: links: verify: the served links equal a fresh build\n");
+        }
+        ToriRSMapEd_LinksStateFree(&maped->links_state);
+        maped->links_state = job->result;
+        snprintf(maped->links_world, sizeof(maped->links_world), "%s", job->world);
+        maped->links_loaded = 1;
+        /* An edit noted while it ran is not in it: still stale. */
+        maped->links_stale = maped->links_stale_serial != job->stale_serial;
+        if( changed )
+            maped->links_revision++;
+    }
+    else
+    {
+        TORIRS_REPORT("torirsmaped: links: %s\n", job->why);
+        ToriRSMapEd_LinksStateFree(&job->result);
+    }
+    ToriMem_Free(ToriMem_Editor(), job);
+    return 1;
+}
+
+/** Start a build of `world` with the state in hand as its cache. */
+static void
+links_job_start(
+    struct ToriRSMapEd* maped,
+    const char* world)
+{
+    struct ToriRSMapEdLinksJob* job;
+    assert(!maped->links_job);
+    job = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*job));
+    assert(job);
+    snprintf(job->content_dir, sizeof(job->content_dir), "%s", maped->content_dir);
+    snprintf(job->world, sizeof(job->world), "%s", world);
+    snprintf(job->path, sizeof(job->path), "%s", maped->links_path);
+    job->cache = maped->links_loaded && strcmp(maped->links_world, world) == 0 ? &maped->links_state : NULL;
+    job->stale_serial = maped->links_stale_serial;
+    job->verify = maped->links_verify;
+    maped->links_verify = 0;
+    job->started_ms = cat_now_ms();
+    maped->links_job = job;
+#if CAT_WARM_THREAD
+    if( cat_thread_spawn(links_job_run, job, &job->thread) )
+    {
+        job->threaded = 1;
+        return;
+    }
+#endif
+    links_job_run(job);
+}
+
+void
+ToriRSMapEd_LinksPersistIn(
+    struct ToriRSMapEd* maped,
+    const char* dir,
+    int verify)
+{
+    char world[64];
+    char why[512];
+    struct ToriRSMapEdLinksState loaded;
+    double const t0 = cat_now_ms();
+
+    assert(maped);
+    assert(dir);
+    snprintf(maped->links_path, sizeof(maped->links_path), "%s/links.bin", dir);
+    cat_persist_mkdirs(dir);
+    maped->links_verify = verify;
+    if( !links_server_world(maped, world, sizeof(world)) || !world[0] )
+        return;
+    if( ToriRSMapEd_LinksStateLoad(maped->links_path, maped->content_dir, world, &loaded, why, sizeof(why)) )
+    {
+        ToriRSMapEd_LinksStateFree(&maped->links_state);
+        maped->links_state = loaded;
+        snprintf(maped->links_world, sizeof(maped->links_world), "%s", world);
+        maped->links_loaded = 1;
+        maped->links_stale = 0;
+        TORIRS_REPORT("torirsmaped: links: saved state loaded in %.0f ms: %d files, %d headers; validating\n",
+            cat_now_ms() - t0, maped->links_state.set.file_count, maped->links_state.index.count);
+    }
+    else
+        TORIRS_REPORT("torirsmaped: links: %s: building in the background\n", why);
+    /* The validation, or the first build: on a worker, from now, so the
+     * window's first question finds it done. */
+    links_job_start(maped, world);
+}
+
+void
+ToriRSMapEd_LinksService(struct ToriRSMapEd* maped)
+{
+    char world[64];
+    assert(maped);
+    (void)links_job_join(maped, 0);
+    /* An edit (a save, another program's) made the links stale: rebuild in
+     * the background, so the next question is answered at once. */
+    if( !maped->links_job && maped->links_loaded && maped->links_stale && maped->links_path[0]
+        && links_server_world(maped, world, sizeof(world)) && world[0] )
+        links_job_start(maped, world);
+}
+
+void
+ToriRSMapEd_LinksClose(struct ToriRSMapEd* maped)
+{
+    assert(maped);
+    (void)links_job_join(maped, 1);
+}
+
+/** The compile set and trigger index, read when the world changed or an edit
+ *  made them stale. A loaded state being validated answers meanwhile. */
+/** The set and index the links answer from: the session's when it holds
+ *  unsaved scripts, else the tree's. */
+static const struct ToriRSMapEdCompileSet*
+links_set(const struct ToriRSMapEd* maped)
+{
+    return maped->links_session_on ? &maped->links_session_set : &maped->links_state.set;
+}
+
+static const struct ToriRSMapEdTriggerIndex*
+links_index(const struct ToriRSMapEd* maped)
+{
+    return maped->links_session_on ? &maped->links_session_index : &maped->links_state.index;
+}
+
 static int
 links_server_ensure(
     struct ToriRSMapEd* maped,
@@ -107,24 +392,122 @@ links_server_ensure(
     size_t why_size)
 {
     char world[64];
+    char key[EDITOR_DOC_KEY_MAX];
+    const char* sources = NULL;
+    uint64_t const hash = links_session_hash(maped);
 
     if( !links_server_world(maped, world, sizeof(world)) || !world[0] )
     {
         snprintf(why, why_size, "no world is open and the tree names no revision");
         return 0;
     }
-    if( maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0 )
+    /* Stale or none: what a build in flight brings may be enough. */
+    if( !(maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0) && maped->links_job )
+        (void)links_job_join(maped, 1);
+    if( !(maped->links_loaded && !maped->links_stale && strcmp(maped->links_world, world) == 0) )
+    {
+        struct ToriRSMapEdLinksState next;
+        int const same = maped->links_loaded && strcmp(maped->links_world, world) == 0;
+        uint32_t const serial = maped->links_stale_serial;
+        if( !ToriRSMapEd_LinksStateBuild(maped->content_dir, world, same ? &maped->links_state : NULL, &next, why,
+                why_size) )
+        {
+            ToriRSMapEd_LinksStateFree(&next);
+            return 0;
+        }
+        if( !same || next.digest != maped->links_state.digest )
+            maped->links_revision++;
+        ToriRSMapEd_LinksStateFree(&maped->links_state);
+        maped->links_state = next;
+        snprintf(maped->links_world, sizeof(maped->links_world), "%s", world);
+        maped->links_loaded = 1;
+        maped->links_stale = serial != maped->links_stale_serial;
+        if( maped->links_path[0] )
+        {
+            char save_why[512];
+            if( !ToriRSMapEd_LinksStateSave(&maped->links_state, maped->content_dir, maped->links_path, save_why,
+                    sizeof(save_why)) )
+                TORIRS_ERR("torirsmaped: links: could not save %s: %s\n", maped->links_path, save_why);
+        }
+    }
+    /* The world's scripts as this server holds them: an open scripts.sources
+     * or .rs2 with edits no save has taken (Make copy or Add trigger, then
+     * Undo) is what a following Make copy or Add trigger must plan against --
+     * read from the tree, the undone arrow still said "already compiles its
+     * copy" and the copy was "opened", empty. Built over the tree's state,
+     * again when either moves. */
+    if( hash == 0 )
+    {
+        if( maped->links_session_on )
+        {
+            ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
+            ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+            maped->links_session_on = 0;
+        }
+        maped->links_sources_hash = 0;
         return 1;
-    ToriRSMapEd_TriggerIndexFree(&maped->links_index);
-    ToriRSMapEd_CompileSetFree(&maped->links_set);
-    maped->links_loaded = 0;
-    maped->links_stale = 0;
-    if( !ToriRSMapEd_CompileSetLoad(maped->content_dir, world, &maped->links_set, why, why_size) )
+    }
+    if( maped->links_session_on && maped->links_sources_hash == hash
+        && maped->links_session_revision == maped->links_revision )
+        return 1;
+    if( maped->links_session_on )
+    {
+        ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
+        ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+        maped->links_session_on = 0;
+    }
+    snprintf(key, sizeof(key), "sources:%s", world);
+    {
+        const struct Editor_TextDoc* doc = links_session_doc(maped, key);
+        if( doc )
+            sources = doc->text ? doc->text : "";
+    }
+    if( !ToriRSMapEd_CompileSetLoadText(maped->content_dir, world, sources, &maped->links_session_set, why, why_size) )
+    {
+        ToriRSMapEd_CompileSetFree(&maped->links_session_set);
         return 0;
-    ToriRSMapEd_TriggerIndexBuild(maped->content_dir, &maped->links_set, &maped->links_index);
-    snprintf(maped->links_world, sizeof(maped->links_world), "%s", world);
-    maped->links_loaded = 1;
+    }
+    ToriRSMapEd_TriggerIndexBuildWith(maped->content_dir, &maped->links_session_set, links_session_text, maped,
+        &maped->links_session_index);
+    maped->links_session_on = 1;
+    maped->links_sources_hash = hash;
+    maped->links_session_revision = maped->links_revision;
     return 1;
+}
+
+/** Open config's rows: from the catalog's index of `[name]` blocks when it
+ *  is there to ask (LinksConfig read every record file under every root
+ *  for each question: ~600 ms on the owner's tree), else by reading. */
+static int
+links_server_config(
+    struct ToriRSMapEd* maped,
+    const struct ToriRSMapEdLinksQuery* query,
+    struct ToriRSMapEdLink* rows)
+{
+    enum
+    {
+        CANDIDATES = 64
+    };
+    char(*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2] = ToriMem_Alloc(ToriMem_Editor(), CANDIDATES * sizeof(*rels));
+    int lines[CANDIDATES];
+    const char* names[CANDIDATES];
+    int n;
+    assert(rels);
+    n = maped->catalog ? ToriRSMapEdCatalog_RecordLines(maped->catalog, query->type, query->name, rels, lines,
+                                                       CANDIDATES)
+                       : -1;
+    if( n < 0 )
+        n = ToriRSMapEd_LinksConfig(maped->content_dir, &maped->links_state.set, query->type, query->name, rows,
+            TORIRSMAPED_LINKS_ROWS_MAX);
+    else
+    {
+        for( int i = 0; i < n; i++ )
+            names[i] = rels[i];
+        n = ToriRSMapEd_LinksConfigFrom(maped->content_dir, &maped->links_state.set, query->type, query->name, names,
+            lines, n, rows, TORIRSMAPED_LINKS_ROWS_MAX);
+    }
+    ToriMem_Free(ToriMem_Editor(), rels);
+    return n;
 }
 
 static void
@@ -195,16 +578,16 @@ handle_links(
     rows = ToriMem_Calloc(ToriMem_Editor(), TORIRSMAPED_LINKS_ROWS_MAX, sizeof(*rows));
     assert(rows);
     if( query.op == TORIRSMAPED_LINKS_OP_TILE )
-        n = ToriRSMapEd_LinksTile(maped->content_dir, &maped->links_set, &maped->links_index, query.x, query.z,
+        n = ToriRSMapEd_LinksTile(maped->content_dir, links_set(maped), links_index(maped), query.x, query.z,
             query.level, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     else if( query.op == TORIRSMAPED_LINKS_OP_CONFIG )
-        n = ToriRSMapEd_LinksConfig(maped->content_dir, &maped->links_set, query.type, query.name, rows,
-            TORIRSMAPED_LINKS_ROWS_MAX);
+        n = links_server_config(maped, &query, rows);
     else if( query.op == TORIRSMAPED_LINKS_OP_SPAWNS )
-        n = ToriRSMapEd_LinksSpawns(maped->content_dir, &maped->links_set, query.type, query.name,
-            query.has_tile ? query.x : -1, query.z, query.level, rows, TORIRSMAPED_LINKS_ROWS_MAX);
+        /* The state's spawn rows: no spawn file read per question. */
+        n = ToriRSMapEd_LinksSpawnsIndexed(&maped->links_state, query.type, query.name, query.has_tile ? query.x : -1,
+            query.z, query.level, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     else if( query.name[0] )
-        n = ToriRSMapEd_LinksForEntity(&maped->links_set, &maped->links_index, query.type, query.name,
+        n = ToriRSMapEd_LinksForEntity(links_set(maped), links_index(maped), query.type, query.name,
             query.category[0] ? query.category : NULL, rows, TORIRSMAPED_LINKS_ROWS_MAX);
     ToriRSMapEd_PutU32(&out, EDITOR_HOST_OK);
     ToriRSMapEd_PutString(&out, maped->links_world);
@@ -217,7 +600,7 @@ handle_links(
         struct ToriRSMapEdAddPlan plan;
         int rule;
         memset(&plan, 0, sizeof(plan));
-        rule = ToriRSMapEd_LinksPlanAdd(maped->content_dir, &maped->links_set, &maped->links_index, query.type,
+        rule = ToriRSMapEd_LinksPlanAdd(maped->content_dir, links_set(maped), links_index(maped), query.type,
             query.name, query.category[0] ? query.category : NULL, query.trigger, query.feature[0] ? query.feature : NULL,
             query.quest[0] ? query.quest : NULL, &plan);
         ToriRSMapEd_PutU32(&out, (uint32_t)rule);
@@ -246,7 +629,7 @@ handle_links(
         {
             char path[sizeof(maped->content_dir) + TORIRSMAPED_LINKS_PATH_MAX + 8];
             FILE* file;
-            (void)ToriRSMapEd_LinksPlanCopy(maped->content_dir, &maped->links_set, official, &copy);
+            (void)ToriRSMapEd_LinksPlanCopy(maped->content_dir, links_set(maped), official, &copy);
             snprintf(path, sizeof(path), "%s/%s", maped->content_dir, official);
             file = fopen(path, "rb");
             if( file )
