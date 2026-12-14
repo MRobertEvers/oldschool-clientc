@@ -1711,12 +1711,21 @@ trspk_bake_frame(
              * one. A spare free to take costs the stage nothing new. */
             uint64_t const arena_bytes = trspk_bake_arena_bytes(bake);
             uint64_t const cap = bake->caps.gpu_world_cap_bytes;
-            /* A zoned lane's world is its zones' buffers (the free list's
-             * are reused, not new room). */
+            /* A zoned lane's world is its zones' baked vertices (the free
+             * list's buffers are reused, not new room). Counted as FILLED,
+             * not as the buffers' size classes: the job adds the next
+             * scene's estimate in the same unit (records x the bytes a
+             * record filled, ToriDraw_SceneSetStageRecordBytes), and the
+             * cap is two scenes of vertices. Counting the classes (a sixth
+             * more, up to a third) on one side only refused every dense
+             * window's stage -- 87 MB of buffers for Varrock's 74 MB plus
+             * its next 71 MB over the 156 MB cap -- and built it in place
+             * behind the loading box, which the world build staged. */
             uint64_t zone_bytes = 0u;
             if( bake->zones )
                 for( uint32_t z = 0u; z < TRSPK_ZONE_CAP; z++ )
-                    zone_bytes += (uint64_t)bake->zones->zones[z].buffer_vertices * bake->caps.vertex_bytes;
+                    if( bake->zones->zones[z].buffer )
+                        zone_bytes += (uint64_t)bake->zones->zones[z].used_vertices * bake->caps.vertex_bytes;
             ToriDraw_SceneSetStageGpu(scene,
                 (uint64_t)trspk_bake_pool_arenas_held(bake) * arena_bytes + zone_bytes,
                 cap > arena_bytes ? cap - arena_bytes : 1u);
