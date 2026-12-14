@@ -15,12 +15,10 @@ WorldRebuildJob_Reset(struct WorldRebuildJob* job)
 void
 WorldRebuildJob_Configure(
     struct WorldRebuildJob* job,
-    int background,
-    uint64_t deadline_us)
+    int background)
 {
     assert(job);
     job->background = background;
-    job->deadline_us = deadline_us;
 }
 
 int
@@ -120,15 +118,6 @@ WorldRebuildJob_Begin(
     job->ended = WORLD_REBUILD_JOB_ENDED_NOT;
 }
 
-uint64_t
-WorldRebuildJob_MustFinishBy(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us)
-{
-    assert(job);
-    return now_us + job->deadline_us;
-}
-
 void
 WorldRebuildJob_GatherStarted(
     struct WorldRebuildJob* job,
@@ -202,15 +191,6 @@ WorldRebuildJob_StageBegin(struct WorldRebuildJob* job)
     assert(!job->stage_builder);
     job->gather = NULL;
     job->phase = WORLD_REBUILD_JOB_STAGE;
-}
-
-int
-WorldRebuildJob_Overdue(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us)
-{
-    assert(job);
-    return now_us >= job->job.must_finish_by_us;
 }
 
 int

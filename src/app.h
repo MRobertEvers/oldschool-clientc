@@ -1675,10 +1675,9 @@ struct App
      * how a server REBUILD is done, and the job in progress, if any.
      *
      * The mode is the world's `[features:boot] world_rebuild` (background
-     * unless it says blocking), TORIRS_WORLD_REBUILD over that, and -- for a
-     * frame-locked run only (app_world_job.c NO DEADLINE) -- the counted job
-     * deadline TORIRS_WORLD_JOB_DEADLINE_MS (default 600), resolved when the
-     * features are bound (App_WorldRebuildModeInit).
+     * unless it says blocking), TORIRS_WORLD_REBUILD over that, resolved when
+     * the features are bound (App_WorldRebuildModeInit). A job has no
+     * deadline in any run (app_world_job.c NO DEADLINE).
      *
      * Blocking, the default: the packet task awaits the whole load inline and
      * the scene is rebuilt in place inside that packet -- the least memory,
@@ -3118,8 +3117,7 @@ App_WorldRebuildBegin(
     int force,
     int background);
 
-/** Resolve the rebuild mode and the job deadline (App::world_job), once,
- *  at init. */
+/** Resolve the rebuild mode (App::world_job), once, at init. */
 void
 App_WorldRebuildModeInit(struct App* app);
 
@@ -3255,8 +3253,9 @@ App_WorldJobBuiltScene(struct App const* app);
 
 /** Must the open rebuild window end now: at its bound (struct
  *  AppRebuildWindow), or the local player has walked off the old scene?
- *  Then the job is finished at the next poll, as one past its deadline is,
- *  and the pump pops nothing until it has committed. */
+ *  Then the pump pops nothing until the job has committed; a frame-locked
+ *  run's job is finished at the next poll, a real-time one's floor slice
+ *  boosted (app_world_job.c). */
 int
 App_WorldWindowFull(struct App const* app);
 

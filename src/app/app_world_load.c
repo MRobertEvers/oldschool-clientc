@@ -520,7 +520,7 @@ app_world_local_load_start(
      * that shows it, and the background queue gets its floor every frame. */
     /* The job's root on the deferred queue (the background runner); its poll
      * gives it a slice of its own (App_TaskJobStep). */
-    ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather, 0);
+    ToriRS_TaskJob_Start(&ll->job, &app->background_runner, ll->gather);
 }
 
 void

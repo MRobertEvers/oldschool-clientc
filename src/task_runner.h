@@ -401,17 +401,15 @@ TaskRunner_Now(struct TaskRunner const* runner)
 }
 
 /*
- * A unit of work handed to a queue that is given time, and when it must be
- * done by.
+ * A unit of work handed to a queue that is given time.
  *
  * `join` counts the job's root task the way a parent counts its fan-out
  * (ToriRS_TaskQueue_AddParallelPoolSubTask), so the job is done when that
  * task has ENDED, however it ended. The root fans its own work out on the
  * same queue and joins it, so "root ended" is "everything ended".
  *
- * `must_finish_by_us` is the job's own deadline on the queue's clock: past it,
- * the owner stops waiting for slices and finishes the job now (`promoted`),
- * because some answer is needed by then whatever it costs a frame. Who
+ * `promoted`: the owner has stopped waiting for slices and finishes the job
+ * now, because it needs the answer whatever it costs a frame. When it
  * promotes, and how, is the owner's: this is only the record.
  *
  * A job is an OWNER of triggers (task_trigger.h): it has one end
@@ -423,7 +421,6 @@ TaskRunner_Now(struct TaskRunner const* runner)
 struct ToriRS_TaskJob
 {
     int join;
-    uint64_t must_finish_by_us;
     int promoted;
     struct ToriRS_TriggerOwner owner;
 };
@@ -458,14 +455,12 @@ static inline void
 ToriRS_TaskJob_Start(
     struct ToriRS_TaskJob* job,
     struct TaskRunner* runner,
-    struct ToriRS_Task* task,
-    uint64_t must_finish_by_us)
+    struct ToriRS_Task* task)
 {
     assert(job);
     assert(runner);
     assert(task);
     assert(job->join == 0);
-    job->must_finish_by_us = must_finish_by_us;
     job->promoted = 0;
     ToriRS_TaskQueue_AddParallelPoolSubTask(runner->queue, task, &job->join);
 }
@@ -1355,7 +1350,7 @@ TaskRunner_RunUntil(
  * queue: only the tasks `only` accepts are stepped, until `*done` reaches 0
  * or a pass moves none of them (they wait -- on reads, or on another
  * queue's work, which the caller pumps between calls). For an owner
- * finishing its own work past its deadline -- a promoted world job
+ * finishing its own work now -- a promoted world job
  * (App_TaskJobFinish) -- without running every other deferred task unsliced
  * beside it. Not a pump: no pump guarantee is checked, since the rest is
  * passed over on purpose.

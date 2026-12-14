@@ -1060,7 +1060,7 @@ app_background_runner_init(struct App* app);
 void
 app_background_runner_free(struct App* app);
 
-/* Finish a job of the deferred queue now, past its deadline: only its own
+/* Finish a job of the deferred queue now, unsliced: only its own
  * tree of tasks (the job's root and what it awaits, selected by parent
  * links), pumping the parallel queue for the table loads they wait on; the
  * rest of the deferred queue is left alone (app_continuation.c). */
@@ -3304,9 +3304,9 @@ app_world_hold_op(struct App* app);
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
 
-/* The clock the held world picture's box and deadline are counted on: the
- * world job's deadline clock (frames, 20 ms each, when App_FrameLocked; the
- * background queue's otherwise). app_world_job.c. */
+/* The clock the held world picture's box and its limit are counted on: the
+ * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
+ * background queue's clock otherwise. app_world_job.c. */
 uint64_t
 App_WorldHoldClockUs(struct App* app);
 

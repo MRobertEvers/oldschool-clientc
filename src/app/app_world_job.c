@@ -111,16 +111,23 @@ static int g_app_commit_this_frame;
  * window. A worker lost mid-job restarts it inline (app_world_job_advance);
  * a zone the GPU refuses is baked again by the renderer.
  *
- * DETERMINISTIC MODE (App_FrameLocked) keeps its counted job deadline
- * (APP_WORLD_JOB_DEADLINE_MS_DEFAULT on the frame clock: 30 frames,
- * TORIRS_WORLD_JOB_DEADLINE_MS): a frame-locked run's job is inline and runs
- * every ready task to its end each frame anyway; the promotion fixes on which
- * frame a job that waits on reads is finished, which the conformance and
- * digest runs compare.
+ * DETERMINISTIC MODE (App_FrameLocked) has no deadline either (the owner,
+ * 2026-12-14: "Keep it deterministic but I don't think you need to have a
+ * deadline"). What makes the frame its job finishes on the same every run is
+ * not a clock but how the job is run there: inline (no worker thread is
+ * admitted frame locked, App_WorkerThreadAllowed), given one floor pass a
+ * frame and no slack (main_pacing.c), and that pass never ends for time
+ * (APP_BACKGROUND_DEADLINE_NEVER, below): every ready task runs to its end
+ * or to a real wait, the parallel queue's table loads pumped between rounds
+ * (app_deferred_floor_pass). A desktop store read is answered inside the pass
+ * that asks it (task_runner.h), so the job is built in the floor pass of the
+ * frame whose packets started it, and the swap's wait counts frames
+ * (trspk_bake's frame-locked budget). A counted deadline (it was 30 frames)
+ * found every such job long built, and promoted nothing. Only a read the
+ * platform answers later (a JS5 or on-demand miss, the browser) can move that
+ * frame, and no deadline ever fixed one: a promotion does not wait on reads.
  */
 #define APP_BACKGROUND_BOOST_US 6000u
-
-#define APP_WORLD_JOB_DEADLINE_MS_DEFAULT 600
 
 /* The scene side a root rebuild builds (the packet task passes the same). */
 /* The REBUILD's scene: the revision's [memory] working_map. */
@@ -150,8 +157,8 @@ app_runner_clock(void* ud)
  * a frame).
  *
  * Its slice is one that never ends: every ready task runs to its end or to a
- * real wait (a read, a park) in the frame it is pumped, exactly as a promoted
- * job's RunUntil(0) runs it. A deadline that never passes rather than 0, so
+ * real wait (a read, a park) in the frame it is pumped, exactly as an
+ * unlimited RunUntil(0) runs it. A deadline that never passes rather than 0, so
  * the pass is still a sliced one: the unit meter (TaskProf_UnitCheck) and the
  * walk's read batching (TASK_RUNNER_SLICE_READS_MAX) behave as in a timed
  * pass, and only "is the slice over?" always answers no. It terminates for
@@ -175,42 +182,16 @@ app_background_deadline(
     return TaskRunner_Now(&app->background_runner) + slice_us;
 }
 
-/*
- * The clock a background world job's deadline is counted on
- * (WorldRebuildJob_MustFinishBy / _Overdue): `queue_now_us`, the background
- * queue's clock as the caller read it, or in deterministic mode the frames
- * App_RunOnce has run, 20 ms each -- the 600 ms default is 30 frames whatever
- * they cost. Only the promotion reads it; the job's timing report stays on
- * the wall (t_begin_us).
- */
-static uint64_t
-app_world_job_deadline_clock_us(
-    struct App* app,
-    uint64_t queue_now_us)
-{
-    assert(app);
-    if( App_FrameLocked(app) )
-        return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
-    return queue_now_us;
-}
-
-/* The job's must_finish_by: none in real time (NO DEADLINE), the counted
- * deadline frame locked. */
-static uint64_t
-app_world_job_finish_by(
-    struct App* app,
-    uint64_t queue_now_us)
-{
-    if( !App_FrameLocked(app) )
-        return UINT64_MAX;
-    return WorldRebuildJob_MustFinishBy(&app->world_job, app_world_job_deadline_clock_us(app, queue_now_us));
-}
-
+/* The held world picture's clock (app_viewport.c): in deterministic mode the
+ * frames App_RunOnce has run, 20 ms each, so its box and its limit fall on
+ * the same frame every run; the background queue's clock otherwise. */
 uint64_t
 App_WorldHoldClockUs(struct App* app)
 {
     assert(app);
-    return app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner));
+    if( App_FrameLocked(app) )
+        return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
+    return TaskRunner_Now(&app->background_runner);
 }
 
 /* --- who is stepping now (the frame contract's second run-time check) -----
@@ -220,8 +201,9 @@ App_WorldHoldClockUs(struct App* app)
  * among them), the parallel queue's pump, or a task of another queue. Those
  * sites say so here while they run (App_QueueSiteEnter/Leave), and the
  * background pass checks on entry. The one owner exception is explicit: the
- * world job finishing its own job at its deadline (App_WorldJobPoll), which
- * the packet pump asks for at its deadline.
+ * world job finishing its own job (App_WorldJobPoll), which the packet pump
+ * asks for when a frame-locked job's window is full or the rig's framed
+ * window wants it built at once.
  */
 static char const* g_app_queue_site;
 
@@ -404,8 +386,6 @@ void
 App_WorldRebuildModeInit(struct App* app)
 {
     char const* mode = torirs_env_world_rebuild();
-    char const* deadline = torirs_env_world_job_deadline_ms();
-    long deadline_ms = APP_WORLD_JOB_DEADLINE_MS_DEFAULT;
     int model;
     int background;
 
@@ -438,15 +418,9 @@ App_WorldRebuildModeInit(struct App* app)
      */
     if( background && ContentTest_Enabled() && !ContentTest_BackgroundRebuild() )
         background = 0;
-    if( deadline && deadline[0] )
-    {
-        long const value = strtol(deadline, NULL, 0);
-        if( value > 0 )
-            deadline_ms = value;
-    }
-    WorldRebuildJob_Configure(&app->world_job, background, (uint64_t)deadline_ms * 1000u);
+    WorldRebuildJob_Configure(&app->world_job, background);
     if( WorldRebuildJob_Background(&app->world_job) )
-        TORIRS_LOG("world rebuild: background (job deadline %ld ms)\n", deadline_ms);
+        TORIRS_LOG("world rebuild: background\n");
 }
 
 int
@@ -2476,7 +2450,7 @@ TaskWorker_Inline_WorldRebuild_Begin(struct App* app)
     {
         int const promoted = job->job.promoted;
         /* The job's root on the deferred queue (the background runner). */
-        ToriRS_TaskJob_Start(&job->job, &app->background_runner, &task->task, job->job.must_finish_by_us);
+        ToriRS_TaskJob_Start(&job->job, &app->background_runner, &task->task);
         job->job.promoted = promoted;
     }
 }
@@ -2507,7 +2481,7 @@ app_world_job_inline_restart(struct App* app)
     app_world_job_stage_release(app);
     gather = app_world_job_inline_gather(app);
     WorldRebuildJob_ThreadAbandoned(job, gather);
-    ToriRS_TaskJob_Start(&job->job, &app->background_runner, gather, job->job.must_finish_by_us);
+    ToriRS_TaskJob_Start(&job->job, &app->background_runner, gather);
     job->job.promoted = promoted;
     TORIRS_LOG("world_job: zone %d,%d restarted inline\n", job->zone_x, job->zone_z);
 }
@@ -2543,7 +2517,7 @@ app_world_job_advance(struct App* app)
 
 /* Is the job's client talking to a worker thread now? Then nothing finishes
  * it early: the work is the thread's, and nothing on this thread waits for it
- * (the deadline's promotion has nothing to step). */
+ * (a promotion has nothing to step). */
 static int
 app_world_job_on_thread(struct App const* app)
 {
@@ -2851,21 +2825,13 @@ App_WorldJobStart(
     if( reserved > 0 )
     {
         client = TaskWorker_Threaded_WorldRebuild_Create(app, reserved);
-        ToriRS_TaskJob_Start(
-            &job->job,
-            &app->background_runner,
-            client,
-            app_world_job_finish_by(app, now));
+        ToriRS_TaskJob_Start(&job->job, &app->background_runner, client);
         WorldRebuildJob_ClientStarted(job, client);
     }
     else
     {
         client = app_world_job_inline_gather(app);
-        ToriRS_TaskJob_Start(
-            &job->job,
-            &app->background_runner,
-            client,
-            app_world_job_finish_by(app, now));
+        ToriRS_TaskJob_Start(&job->job, &app->background_runner, client);
         WorldRebuildJob_GatherStarted(job, client);
     }
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
@@ -3233,9 +3199,7 @@ app_world_job_commit(struct App* app)
  * No clock ends it (NO DEADLINE, above).
  *
  * A stage swapped unprepared takes the REPLACE PATH: nothing of the new world
- * is drawn ("Loading - please wait.") until it is whole and up. The job's own
- * deadline (WorldRebuildJob_Overdue, 600 ms) still finishes its BUILD at once
- * (App_TaskJobFinish); it no longer ends this wait, because since the pump
+ * is drawn ("Loading - please wait.") until it is whole and up. Since the pump
  * holds nothing a wait costs the player no packet, while a swap before the
  * renderer is ready costs the loading box. A renderer that does not stage
  * (Soft3D: ToriDraw_SceneStageSupported), a build in place (crowded, or
@@ -3311,8 +3275,8 @@ app_world_job_commit_when_ready(
 /*
  * TORIRS_WORLD_JOB_WINDOW_FRAMES (app_rebuild_rig.c): the window measured in
  * frames. The job's own tasks are finished here, unsliced, at its first poll
- * (App_TaskJobFinish) -- the deadline promotion's path below, taken at once
- * -- so nothing about
+ * (App_TaskJobFinish) -- a frame-locked full window's path below, taken at
+ * once -- so nothing about
  * the window depends on the wall clock; the commit waits until the window's
  * frames have run.
  */
@@ -3332,7 +3296,7 @@ app_world_job_poll_framed(struct App* app)
         if( app_world_job_on_thread(app) )
             app_world_job_off_thread(app);
         app_background_entry_check(app, 1);
-        /* Its own tasks only, as the deadline's path finishes them: the
+        /* Its own tasks only, as a full window's path finishes them: the
          * deferred queue's other work (continuations, saves) keeps its turn
          * in the frame's deferred pass. */
         App_TaskJobFinish(app, &job->job);
@@ -3362,21 +3326,22 @@ App_WorldJobPoll(struct App* app)
         uint64_t const now = TaskRunner_Now(&app->background_runner);
         uint64_t t_after;
 
-        /* In real time it goes on in slices however long it takes (NO
-         * DEADLINE): a full window's slices boosted (app_world_job_boosted),
-         * the pump waiting, frames coming. */
+        /* It goes on in the frames' floor passes however long it takes (NO
+         * DEADLINE): in real time in slices, a full window's boosted
+         * (app_world_job_boosted); frame locked, each pass to a standstill. */
         if( !App_FrameLocked(app) )
             return 0;
-        /* Frame locked: past its counted deadline, or its window full. */
-        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
+        /* Frame locked, its window full: the pump waits on it, so it is
+         * finished here, before the pump's next pop, rather than at the
+         * frame's floor (no clock decides that: the packets that filled the
+         * window do). */
+        if( !App_WorldWindowFull(app) )
             return 0;
-        /* On a worker thread there is nothing to promote: the work is the
-         * thread's and nothing here waits for it. Only a full window, which
-         * would hold the pump behind the thread, brings it back here. */
+        /* On a worker thread (a party host that locked mid-job): the full
+         * window would hold the pump behind the thread, so it comes back
+         * here. */
         if( app_world_job_on_thread(app) )
         {
-            if( !App_WorldWindowFull(app) )
-                return 0;
             TORIRS_LOG(
                 "world_job: zone %d,%d: the window is full while the worker builds; going inline\n",
                 job->zone_x,
@@ -3384,18 +3349,16 @@ App_WorldJobPoll(struct App* app)
             app_world_job_off_thread(app);
         }
         /*
-         * Past its deadline: stop waiting for slices and finish it here, in
-         * this frame, with no limit -- the rest of the gather and the whole
-         * staging build. On the desktop every read is answered as it is asked
-         * for, so this runs to the end.
+         * Finish it here, in this pump, with no limit -- the rest of the
+         * gather and the whole staging build. On the desktop every read is
+         * answered as it is asked for, so this runs to the end.
          */
         if( WorldRebuildJob_Promote(job) )
             TORIRS_LOG(
-                "world_job: zone %d,%d not %s after %llu ms; finishing it now\n",
+                "world_job: zone %d,%d not %s when its window filled; finishing it now\n",
                 job->zone_x,
                 job->zone_z,
-                WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER ? "gathered" : "built",
-                (unsigned long long)((now - job->t_begin_us) / 1000u));
+                WorldRebuildJob_Phase(job) == WORLD_REBUILD_JOB_GATHER ? "gathered" : "built");
         /* The owner finishing its own job: the one place the background
          * queue is stepped from inside the packet pump, and it says so. */
         app_background_entry_check(app, 1);

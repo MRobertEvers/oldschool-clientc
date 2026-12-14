@@ -90,10 +90,9 @@ TORIRS_ENV_KNOB(torirs_env_wedge_zoom, "TORIRS_WEDGE_ZOOM")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_wedge_fov_debug, "TORIRS_WEDGE_FOV_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_orbit_debug, "TORIRS_ORBIT_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
-/* How a server REBUILD is done: "blocking" (default) or "background", and a
- * background rebuild's deadline in ms (App_WorldRebuildModeInit). */
+/* How a server REBUILD is done: "blocking" (default) or "background"
+ * (App_WorldRebuildModeInit). */
 TORIRS_ENV_KNOB(torirs_env_world_rebuild, "TORIRS_WORLD_REBUILD")
-TORIRS_ENV_KNOB(torirs_env_world_job_deadline_ms, "TORIRS_WORLD_JOB_DEADLINE_MS")
 /* Where a rebuild's milliseconds go; the renderers read it here (the world
  * builder keeps its own reading, WorldBuilder_TimingOn). */
 TORIRS_ENV_KNOB(torirs_env_rebuild_timing, "TORIRS_REBUILD_TIMING")

@@ -22,7 +22,6 @@ static int g_failures = 0;
 
 enum
 {
-    DEADLINE_US = 600000,
     START_AT = 1000000,
 };
 
@@ -38,7 +37,7 @@ configured(
 {
     memset(job, 0x5a, sizeof(*job));
     WorldRebuildJob_Reset(job);
-    WorldRebuildJob_Configure(job, background, DEADLINE_US);
+    WorldRebuildJob_Configure(job, background);
 }
 
 /* A job through its gather's start: pending, GATHER, its task counted. */
@@ -50,7 +49,6 @@ gathering(
     WorldRebuildJob_Begin(job, CHUNKS, 3, 400, 410, zones, START_AT);
     /* What ToriRS_TaskJob_Start records. */
     job->job.join = 1;
-    job->job.must_finish_by_us = WorldRebuildJob_MustFinishBy(job, START_AT);
     job->job.promoted = 0;
     WorldRebuildJob_GatherStarted(job, GATHER);
 }
@@ -146,8 +144,6 @@ test_the_phases(void)
     TEST_ASSERT(WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER, "gathering");
     TEST_ASSERT(job.gather == GATHER, "the gather is kept");
     TEST_ASSERT(!WorldRebuildJob_TasksDone(&job), "the gather is running");
-    TEST_ASSERT(
-        job.job.must_finish_by_us == START_AT + DEADLINE_US, "the deadline counts from the start");
 
     job.job.join = 0;
     TEST_ASSERT(WorldRebuildJob_TasksDone(&job), "the gather ended");
@@ -162,14 +158,12 @@ test_the_phases(void)
 }
 
 static void
-test_the_deadline_promotion_and_stall(void)
+test_the_promotion_and_stall(void)
 {
     struct WorldRebuildJob job;
 
     configured(&job, 1);
     gathering(&job, NULL);
-    TEST_ASSERT(!WorldRebuildJob_Overdue(&job, START_AT + DEADLINE_US - 1), "before the deadline");
-    TEST_ASSERT(WorldRebuildJob_Overdue(&job, START_AT + DEADLINE_US), "at the deadline");
     TEST_ASSERT(WorldRebuildJob_Promote(&job) == 1, "promoted the first time");
     TEST_ASSERT(job.job.promoted == 1, "the task job records it");
     TEST_ASSERT(WorldRebuildJob_Promote(&job) == 0, "promoted once");
@@ -234,7 +228,7 @@ test_a_cancel(void)
 /* One rebuild at a time: a REBUILD arriving while a job is pending is not
  * a second job (Wanted refuses while one is pending); the REBUILD arm cancels
  * the pending one first, and the record then takes the new one from clean --
- * its zone, a fresh deadline, no stall carried over. */
+ * its zone, no stall carried over. */
 static void
 test_a_cancel_then_a_new_job(void)
 {
@@ -252,13 +246,12 @@ test_a_cancel_then_a_new_job(void)
     memset(zones, 0, sizeof(zones));
     WorldRebuildJob_Begin(&job, CHUNKS, 3, 370, 422, zones, START_AT + 3000);
     job.job.join = 1;
-    job.job.must_finish_by_us = WorldRebuildJob_MustFinishBy(&job, START_AT + 3000);
+    job.job.promoted = 0;
     WorldRebuildJob_GatherStarted(&job, GATHER);
     TEST_ASSERT(WorldRebuildJob_Pending(&job) && WorldRebuildJob_Phase(&job) == WORLD_REBUILD_JOB_GATHER,
         "the new job is gathering");
     TEST_ASSERT(job.zone_x == 370 && job.zone_z == 422, "for the new zone");
     TEST_ASSERT(!job.stalled, "with no stall carried over");
-    TEST_ASSERT(job.job.must_finish_by_us == START_AT + 3000 + DEADLINE_US, "and its own deadline");
 }
 
 static void
@@ -445,7 +438,7 @@ main(void)
     test_the_wanted_rule();
     test_begin_records_the_zone_and_clears_the_last_job();
     test_the_phases();
-    test_the_deadline_promotion_and_stall();
+    test_the_promotion_and_stall();
     test_the_slice_counts();
     test_a_cancel();
     test_a_cancel_then_a_new_job();

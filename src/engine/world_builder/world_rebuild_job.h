@@ -17,10 +17,10 @@
  * A REBUILD is wanted in the background only when the mode says so, the
  * editor is not the one asking, there is a loaded scene to keep on screen, the
  * server tick it belongs to is not open on anything but varps, no clientscript
- * is held, and no job is pending already. In real time a job has no deadline:
- * it goes on in slices until it is done. A frame-locked run's job past its
- * deadline (the configured one, counted in frames from its start) is
- * promoted: finished there and then (app_world_job.c NO DEADLINE).
+ * is held, and no job is pending already. A job has no deadline: it goes on
+ * until it is done (app_world_job.c NO DEADLINE). One the owner needs now --
+ * a frame-locked run's full window, the rig's framed window -- is promoted:
+ * finished there and then.
  *
  * Every slice the job is given is counted, summed and its longest kept, and
  * the staging build's slices again on their own, for the timing report at the
@@ -29,7 +29,7 @@
  * live manager's type tables and owns only its values.
  *
  * Nothing here reads a clock, runs a task, touches a scene or prints. The
- * caller reads the environment for the mode and the deadline, passes the time,
+ * caller reads the environment for the mode, passes the time,
  * answers the wanted rule's questions about the editor, the scene, the server
  * tick and the held scripts, creates and starts the gather and stage tasks on
  * its runner, builds and swaps the scene, cancels the tasks a cancelled job
@@ -74,9 +74,6 @@ struct WorldRebuildJob
 {
     /** Is a REBUILD done in the background at all? */
     int background;
-    /** Frame locked only: a job still unfinished this long (on the frame
-     *  clock) after its start is promoted. */
-    uint64_t deadline_us;
 
     int pending;
     struct ToriRS_TaskJob job;
@@ -158,16 +155,15 @@ struct WorldRebuildJob
     struct RS_Continuation rebuild;
 };
 
-/** No job, nothing counted, blocking mode, no deadline. */
+/** No job, nothing counted, blocking mode. */
 void
 WorldRebuildJob_Reset(struct WorldRebuildJob* job);
 
-/** The mode (background or blocking) and the deadline a job is given. */
+/** The mode: background or blocking. */
 void
 WorldRebuildJob_Configure(
     struct WorldRebuildJob* job,
-    int background,
-    uint64_t deadline_us);
+    int background);
 
 int
 WorldRebuildJob_Background(struct WorldRebuildJob const* job);
@@ -224,12 +220,6 @@ WorldRebuildJob_Begin(
     int32_t const* zones,
     uint64_t now_us);
 
-/** The deadline for a job started at `now_us`. */
-uint64_t
-WorldRebuildJob_MustFinishBy(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us);
-
 /**
  * The gather `gather` was started on `job`: the job is pending, in phase
  * GATHER.
@@ -263,13 +253,8 @@ WorldRebuildJob_ThreadAbandoned(
 void
 WorldRebuildJob_ClientStaging(struct WorldRebuildJob* job);
 
-/** Is `now_us` past the job's deadline? */
-int
-WorldRebuildJob_Overdue(
-    struct WorldRebuildJob const* job,
-    uint64_t now_us);
-
-/** Promote the job. Returns 1 the first time, 0 when it already was. */
+/** Promote the job: the owner finishes it now. Returns 1 the first time, 0
+ *  when it already was. */
 int
 WorldRebuildJob_Promote(struct WorldRebuildJob* job);
 
