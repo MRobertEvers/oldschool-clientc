@@ -141,55 +141,78 @@
  *   the same zones are held, baked, uploaded and drawn on the same frames on
  *   every run. Nothing here reads a clock but the unlocked budget.
  *
- * WHAT A LANE DOES (the contract; WebGL2 is the worked example,
- * src/platform/platform_web_renderer_webgl2_core.c, es3_zone_*):
+ * HOW A LANE CONVERTS (what a lane implements; the rest is this module's,
+ * trspk_bake.c's and trspk_zone_lane.h's). The ES3 twins (WebGL2, Android
+ * GLES3) share their back end, es3/es3_zone.u.c, and the ES2 twins (WebGL1,
+ * GLES2) es2/es2_zone.u.c; GL3 and D3D9 keep theirs in their cores.
  *
  *   1. Init. trspk_bake_init with its TRSPK_BakeCaps (zone_format: the
- *      scratch's vertex) and ToriDraw_SceneSetStageSupported(scene, true).
+ *      scratch's vertex; vertex_bytes; low_memory: the player's toggle;
+ *      gpu_world_cap_bytes when the world is held only on the GPU) and
+ *      ToriDraw_SceneSetStageSupported(scene, true).
  *
- *   2. Backend. buffer_create / buffer_delete (a zone's buffer is made with
- *      zone = true, of trspk_zone_class_vertices of its bake, at
- *      caps.vertex_bytes; zone = false is a retained-group page), and:
- *        zone_bake     bake record `record` of zone `zone` into the scratch
- *                      `vbo` at `vertex_base`, at trspk_zone_record()->position
- *                      (zone-local). It may append after the record (Post-TFA
- *                      OSRS appends its projector run with
- *                      trspk_os241_place_projector_run(vbo, ...)); the scratch
- *                      is sent whole, to vbo->vertex_count. Whatever the lane
- *                      keys by the record (the depth path's material class,
- *                      the projector run's place) it notes here, in ZONE terms:
- *                      binding = the zone's, base = the record's vertex_base.
- *        zone_upload   send the scratch's [0, vertices) into `buffer` (the
- *                      runs of trspk_vbo_run: a page at most each), at offset
- *                      0. False when the GPU refused: the zone is baked again
- *                      on a later frame.
+ *   2. Backend (TRSPK_BakeBackend), the lane's GL or D3D calls only:
+ *        buffer_create make a buffer of `vertices` (a size class) of its
+ *                      zone vertex (zone = true; zone = false is a
+ *                      retained-group page), contents undefined; 0 when the
+ *                      GPU refused. The module decides WHEN: a zone's buffer
+ *                      is made only when the free list has none that fits
+ *                      (THE BUFFERS). A lane whose buffer is several GPU
+ *                      names keeps them in a TRSPK_Slots table and gives the
+ *                      slot's name (GL3: buffer + vertex arrays; D3D9: vertex
+ *                      buffer + triangle configs).
+ *        buffer_delete delete one.
+ *        zone_bake     bake ONE record `record` of zone `zone` into the
+ *                      scratch `vbo` at `vertex_base`, at
+ *                      trspk_zone_record()->position (zone-local). It may
+ *                      append after the record (Post-TFA OSRS appends its
+ *                      projector run with trspk_os241_place_projector_run).
+ *                      A zone's records may be baked over several frames
+ *                      (THE CHUNKED BAKE): the scratch and its triangles
+ *                      keep what earlier records wrote, so the hook keeps no
+ *                      state between records but what it keys by the record
+ *                      (the depth path's material class, the projector run's
+ *                      place, in ZONE terms: binding = the zone's, base = the
+ *                      record's vertex_base). ES2's 64K pages hold: the
+ *                      module places each record whole inside one page.
+ *        zone_upload   send the scratch's [0, vertices) into `buffer` at
+ *                      offset 0 (the runs of trspk_vbo_run: a page at most
+ *                      each), once, when the zone's last record is baked;
+ *                      D3D9 copies the scratch triangles' draw configs
+ *                      beside it here. False when the GPU refused: the
+ *                      module keeps the baked scratch and asks again on a
+ *                      later frame.
  *        zone_dropped  optional: zone `zone`'s records are about to go (a
- *                      ZONE_DROP, a scene reset) or to be baked again (a kept
- *                      zone's, trspk_zone_keep): forget what was keyed by
- *                      them -- by record, never by element. The buffer is the
- *                      module's; do not delete it.
- *        zone_window   optional, telemetry: a window was presented ("present")
- *                      or became whole ("whole"), with its counts.
+ *                      ZONE_DROP, a scene reset), to be baked again (a kept
+ *                      zone's, trspk_zone_keep), or a bake of them part way
+ *                      is given up: forget what was keyed by them -- by
+ *                      record, never by element. The buffer is the module's;
+ *                      do not delete it.
+ *        zone_window   optional, telemetry: a window was presented
+ *                      ("present") or became whole ("whole"), with its
+ *                      counts; trspk_zone_window_json / _text format it, and
+ *                      trspk_zone_stage_summary / _json say a prepared stage
+ *                      (stage_prepared).
  *
- *   3. Events. ZONE_BEGIN -> trspk_zone_begin; BATCH3D_MODEL_ADD ->
- *      trspk_zone_add with the command's model, element, faces * 3 and its
- *      world_position (already zone-local), for a model that
- *      trspk_zone_record_fits; ZONE_END -> trspk_zone_end; ZONE_DROP ->
- *      trspk_zone_drop; ZONE_KEEP -> trspk_zone_keep; WORLD_PRESENT ->
- *      trspk_zone_present; WORLD_CLEAR -> trspk_zone_world_clear. Every
- *      runtime change of an element (MODEL_UNLOAD, ANIM_LOAD, a retained
- *      bake) calls trspk_zone_hide.
+ *   3. Events. ZONE_BEGIN / _END / _DROP / _KEEP and WORLD_PRESENT ->
+ *      trspk_zone_command; BATCH3D_MODEL_ADD -> trspk_zone_add_batch with the
+ *      model's face count (trspk_toridraw_face_count; an add that is no
+ *      record is the lane's other paths'); WORLD_CLEAR ->
+ *      trspk_zone_world_clear. Every runtime change of an element
+ *      (MODEL_UNLOAD, ANIM_LOAD, a retained bake) calls trspk_zone_hide.
  *
- *   4. Draw. trspk_bake_hold first. Then the placement: trspk_zone_find gives
- *      the record a draw resolves to (a presented zone's, not hidden), or -1
- *      for the lane's other paths. Its binding is the ZONE's buffer
- *      (trspk_zone_get()->buffer), its indices are relative to that buffer
- *      (record->vertex_base, and a projector run's own base), and the draw
- *      adds trspk_zone_origin to every vertex (a constant attribute or
- *      uniform set when a zone's binding is bound, zero for every other
- *      binding; D3D9's fixed pipeline folds it into the world transform). One
- *      buffer per zone: a lane with a fixed binding table needs one binding
- *      per table slot (TRSPK_ZONE_CAP).
+ *   4. Draw. trspk_bake_hold first. Then trspk_zone_place gives the record a
+ *      draw resolves to (a presented zone's, up, not hidden) with its zone,
+ *      vertex_base and vertex_count, or false for the lane's other paths. Its
+ *      binding is the lane's zone base + the zone (the buffer:
+ *      trspk_zone_get()->buffer), its indices are relative to that buffer
+ *      (vertex_base, and a projector run's own base), and the draw adds the
+ *      zone's origin to every vertex: trspk_zone_origin_next says when it
+ *      changed for a draw from a zone's binding (TRSPK_ZONE_CAP for any
+ *      other binding: zero), and the lane sends it (a constant attribute or
+ *      a uniform; D3D9's fixed pipeline folds trspk_zone_origin into the
+ *      world transform). One buffer per zone: a lane with a fixed binding
+ *      table needs one binding per table slot (TRSPK_ZONE_CAP).
  *
  *   5. Frame. trspk_bake_frame after the frame: it bakes, uploads, reports
  *      prepared and ends the replace path. A GPU loss is trspk_bake_gpu_reset:

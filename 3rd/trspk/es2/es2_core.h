@@ -78,6 +78,7 @@
 #include "core/trspk_atlas.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
+#include "core/trspk_zone_lane.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
 #include "core/trspk_pose.h"
@@ -776,15 +777,13 @@ struct TRSPK_Renderer_ES2
     /* THE STATIC WORLD (core/trspk_zone.h): the world path's record bake into
      * a zone's scratch, and its forgetting of what it keyed by a zone's
      * records (the depth path's materials; NULL for none), set by the
-     * composing renderer at its Init (es2_zone_set_bake). zone_origin_*:
-     * what the constant ES2_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set:
-     * known; es2_state_reset forgets it). */
+     * composing renderer at its Init (es2_zone_set_bake). zone_origin:
+     * what the constant ES2_ATTRIB_ZONE_ORIGIN holds now
+     * (core/trspk_zone_lane.h; es2_state_reset forgets it). */
     void (*zone_record_bake)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES2* renderer, uint32_t zone);
-    int zone_origin_x;
-    int zone_origin_z;
-    bool zone_origin_set;
+    struct TRSPK_ZoneOriginCache zone_origin;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (es2_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
@@ -1237,11 +1236,12 @@ es2_load_texture_object(
  * Both world paths' static world is zones. The composing renderer names its
  * record bake -- the 16-byte vertex, at the record's zone-local position,
  * into the scratch it is handed -- and what it forgets when a zone goes, once,
- * at its Init; dispatches ZONE_BEGIN / _END / _DROP / WORLD_PRESENT to
- * es2_zone_command, an add (BATCH3D_MODEL_ADD) to es2_zone_add and
- * WORLD_CLEAR to es2_world_clear; and places a static draw with
- * es2_zone_place before its other paths. The bake, the upload into the
- * zone's buffer, the hold and the present are the shared module's.
+ * at its Init; hands ZONE_BEGIN / _END / _DROP / _KEEP / WORLD_PRESENT to
+ * trspk_zone_command and an add (BATCH3D_MODEL_ADD) to trspk_zone_add_batch
+ * (core/trspk_zone_lane.h), WORLD_CLEAR to es2_world_clear; and places a
+ * static draw with es2_zone_place before its other paths. The bake, the
+ * upload into the zone's buffer, the hold and the present are the shared
+ * module's; the back end both ES2 twins hand it is es2/es2_zone.u.c.
  */
 typedef void (*ES2ZoneRecordBake)(
     struct TRSPK_Renderer_ES2* renderer,
@@ -1257,14 +1257,6 @@ es2_zone_set_bake(
     struct TRSPK_Renderer_ES2* renderer,
     ES2ZoneRecordBake bake,
     ES2ZoneDropped dropped);
-void
-es2_zone_command(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct ToriRS_RenderCommand* command);
-void
-es2_zone_add(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct ToriRS_RenderCommand_Batch* command);
 /** WORLD_CLEAR: view 0's static pool was cleared -- the retained per-element
  *  models go (the pose table, the announced tracks, the static group's
  *  storage), the drawn zones' records are unbound from its elements, and

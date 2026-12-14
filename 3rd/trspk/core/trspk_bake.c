@@ -784,6 +784,7 @@ trspk_bake_window_whole(
     stats.uploads = table->after_uploads;
     stats.bytes = table->after_bytes;
     stats.frames = bake->frame_serial - table->present_frame;
+    trspk_zone_counts_since(table, &stats);
     if( bake->backend.zone_window && table->window_size > 0 )
         bake->backend.zone_window(bake->backend.ctx, "whole", &stats);
     for( uint32_t z = 0u; z < table->high; z++ )

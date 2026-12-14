@@ -822,14 +822,16 @@ d3d9_ui_layer_release(struct ToriPlatformWin32_Renderer_D3D9* renderer);
 static void
 d3d9_zone_buffers_forget(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
-    for( uint32_t i = 0u; i < renderer->zone_buffer_count; i++ )
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
     {
-        struct D3D9ZoneBuffer* zone_buffer = &renderer->zone_buffers[i];
+        struct D3D9ZoneBuffer* zone_buffer;
+        if( !trspk_slots_live(&renderer->zone_buffers, name) )
+            continue;
+        zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
         assert(!zone_buffer->vbo);
         trspk_triangles_free(&zone_buffer->triangles);
-        memset(zone_buffer, 0, sizeof(*zone_buffer));
     }
-    renderer->zone_buffer_count = 0u;
+    trspk_slots_clear(&renderer->zone_buffers);
 }
 
 static void
@@ -844,9 +846,12 @@ d3d9_release_default_pool(struct ToriPlatformWin32_Renderer_D3D9* renderer)
      * module's until the Reset succeeds and it forgets them all
      * (d3d9_reset_device); a name whose buffer went here uploads and draws
      * nothing meanwhile. */
-    for( uint32_t i = 0u; i < renderer->zone_buffer_count; i++ )
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
     {
-        struct D3D9ZoneBuffer* zone_buffer = &renderer->zone_buffers[i];
+        struct D3D9ZoneBuffer* zone_buffer;
+        if( !trspk_slots_live(&renderer->zone_buffers, name) )
+            continue;
+        zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
         if( !zone_buffer->vbo )
             continue;
         renderer->baked_lost = true;
@@ -5355,22 +5360,16 @@ d3d9_zone_place(
     uint32_t* out_vertex_base,
     int* out_record)
 {
-    struct TRSPK_ZoneRecord const* record;
-    int r;
+    struct TRSPK_ZonePlacement placement;
     assert(renderer);
     assert(out_binding);
     assert(out_vertex_base);
     assert(out_record);
-    r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
-    if( r < 0 )
+    if( !trspk_zone_place(renderer->bake.zones, element_id, anim_index, pose_id, &placement) )
         return false;
-    record = trspk_zone_record(renderer->bake.zones, r);
-    /* Found and not held: its zone is up, and a record a draw resolves to
-     * was baked (a hidden one never is, and stays hidden). */
-    assert(record->vertex_base != UINT32_MAX);
-    *out_binding = D3D9_ZONE_BINDING_BASE + record->zone;
-    *out_vertex_base = record->vertex_base;
-    *out_record = r;
+    *out_binding = D3D9_ZONE_BINDING_BASE + placement.zone;
+    *out_vertex_base = placement.vertex_base;
+    *out_record = placement.record;
     return true;
 }
 
@@ -5613,10 +5612,7 @@ d3d9_zone_buffer(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     uint32_t buffer)
 {
-    assert(buffer > 0u);
-    assert(buffer <= renderer->zone_buffer_count);
-    assert(renderer->zone_buffers[buffer - 1u].live);
-    return &renderer->zone_buffers[buffer - 1u];
+    return (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, buffer);
 }
 
 /* What a draw from `binding` reads on the CPU: each triangle's draw config,
@@ -6344,60 +6340,6 @@ d3d9_end_2d(
  * into the zone's own buffer (d3d9_bake_zone_upload), places a draw in it
  * (d3d9_zone_place) and adds the zone's origin (d3d9_draw_range). */
 
-static void
-d3d9_zone_command(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct ToriRS_RenderCommand* command)
-{
-    struct ToriRS_RenderCommand_Zone const* zone;
-    assert(renderer);
-    assert(command);
-    zone = &command->u.zone;
-    if( command->kind == TORIRSRC_ZONE_BEGIN )
-        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
-    else if( command->kind == TORIRSRC_ZONE_END )
-        trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
-    else if( command->kind == TORIRSRC_ZONE_DROP )
-        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
-    else if( command->kind == TORIRSRC_ZONE_KEEP )
-        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
-    else
-    {
-        assert(command->kind == TORIRSRC_WORLD_PRESENT);
-        trspk_zone_present(&renderer->bake, zone->zone_x, zone->zone_z, zone->size_zones);
-    }
-}
-
-/* BATCH3D_MODEL_ADD: a record of the open zone, its position already
- * zone-local. */
-static void
-d3d9_zone_add(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    int face_count;
-    assert(renderer);
-    assert(command);
-    if( command->element_id < 0 || command->model.kind == TORIDRAWMK_NONE )
-        return;
-    face_count = trspk_toridraw_face_count(command->model);
-    /* A model larger than one page is not a zone record (a record is placed
-     * whole in one page of the zone's scratch): its draws bake it into the
-     * arena (the rule a ZONE_KEEP applies too). */
-    if( !trspk_zone_record_fits(face_count) )
-        return;
-    trspk_zone_add(
-        &renderer->bake,
-        command->zone_x,
-        command->zone_z,
-        command->element_id,
-        0,
-        0,
-        (uint32_t)face_count * 3u,
-        command->model,
-        &command->world_position);
-}
-
 /* WORLD_CLEAR: view 0's static pool was cleared -- its retained models go
  * (the pose table, the announced tracks, the static group's pages:
  * trspk_modelarena_release, the next region is made of them); with
@@ -6437,25 +6379,18 @@ d3d9_bake_stage_prepared(
     int stage_id)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
-    struct TRSPK_ZoneTable const* table = renderer->bake.zones;
-    uint32_t zones = 0u;
-    uint64_t vertices = 0u;
+    struct TRSPK_ZoneStageSummary summary;
     /* The pending window's zones are up (core/trspk_zone.h). Said once a
      * window by the module. */
     if( !renderer->rebuild_log )
         return;
-    for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].pending )
-        {
-            zones++;
-            vertices += table->zones[z].used_vertices;
-        }
+    trspk_zone_stage_summary(&renderer->bake, &summary);
     TORI_TELEM_LINE(REBUILD_TIMING,
         "d3d9_zone: stage id=%d prepared zones=%u vertices=%llu frames=%u\n",
         stage_id,
-        zones,
-        (unsigned long long)vertices,
-        table->since_begun ? renderer->bake.frame_serial - table->since_first_frame : 0u);
+        summary.zones,
+        (unsigned long long)summary.vertices,
+        summary.frames);
 }
 
 static void
@@ -6484,8 +6419,8 @@ d3d9_bake_buffer_create(
     bool zone)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
-    struct D3D9ZoneBuffer* zone_buffer = NULL;
-    uint32_t slot;
+    struct D3D9ZoneBuffer* zone_buffer;
+    uint32_t name;
     HRESULT hr;
     /* This lane's only pooled buffers are zones' (no static-group pages: it
      * keeps its own buffer). */
@@ -6494,25 +6429,8 @@ d3d9_bake_buffer_create(
     assert(vertices > 0u);
     if( !renderer->device || renderer->reset_pending )
         return 0u;
-    for( slot = 0u; slot < renderer->zone_buffer_count; slot++ )
-        if( !renderer->zone_buffers[slot].live )
-            break;
-    if( slot == renderer->zone_buffer_count )
-    {
-        if( renderer->zone_buffer_count == renderer->zone_buffer_capacity )
-        {
-            uint32_t const capacity = renderer->zone_buffer_capacity ? renderer->zone_buffer_capacity * 2u : 256u;
-            struct D3D9ZoneBuffer* grown = (struct D3D9ZoneBuffer*)ToriMem_Realloc(
-                ToriMem_Renderer(), renderer->zone_buffers, (size_t)capacity * sizeof(*grown));
-            assert(grown);
-            memset(grown + renderer->zone_buffer_capacity, 0,
-                (size_t)(capacity - renderer->zone_buffer_capacity) * sizeof(*grown));
-            renderer->zone_buffers = grown;
-            renderer->zone_buffer_capacity = capacity;
-        }
-        renderer->zone_buffer_count++;
-    }
-    zone_buffer = &renderer->zone_buffers[slot];
+    name = trspk_slots_take(&renderer->zone_buffers);
+    zone_buffer = (struct D3D9ZoneBuffer*)trspk_slots_get(&renderer->zone_buffers, name);
     hr = IDirect3DDevice9_CreateVertexBuffer(
         renderer->device,
         (UINT)((uint64_t)vertices * sizeof(struct TRSPK_VertexD3D9)),
@@ -6523,14 +6441,12 @@ d3d9_bake_buffer_create(
         NULL);
     if( FAILED(hr) )
     {
-        zone_buffer->vbo = NULL;
         d3d9_log_hr("CreateVertexBuffer(zone)", hr);
+        trspk_slots_put(&renderer->zone_buffers, name);
         return 0u;
     }
     zone_buffer->vertices = vertices;
-    zone_buffer->used = 0u;
-    zone_buffer->live = true;
-    return slot + 1u;
+    return name;
 }
 
 static void
@@ -6545,7 +6461,7 @@ d3d9_bake_buffer_delete(
     if( zone_buffer->vbo )
         IDirect3DVertexBuffer9_Release(zone_buffer->vbo);
     trspk_triangles_free(&zone_buffer->triangles);
-    memset(zone_buffer, 0, sizeof(*zone_buffer));
+    trspk_slots_put(&renderer->zone_buffers, buffer);
 }
 
 /* One record of a zone into the scratch, at its zone-local position, and
@@ -6634,23 +6550,12 @@ d3d9_bake_zone_window(
     const struct TRSPK_ZoneWindowStats* stats)
 {
     struct ToriPlatformWin32_Renderer_D3D9* renderer = (struct ToriPlatformWin32_Renderer_D3D9*)ctx;
+    char line[512];
     if( !renderer->rebuild_log )
         return;
-    TORI_TELEM_LINE(REBUILD_TIMING,
-        "d3d9_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u gpu_mb=%llu\n",
-        what,
-        stats->base_x,
-        stats->base_z,
-        stats->size,
-        stats->zones,
-        stats->uploaded,
-        stats->fresh,
-        stats->kept,
-        (unsigned long long)(stats->kept_bytes >> 10),
-        stats->uploads,
-        (unsigned long long)(stats->bytes >> 10),
-        stats->frames,
-        (unsigned long long)(trspk_zone_gpu_bytes(renderer->bake.zones, renderer->bake.caps.vertex_bytes) >> 20));
+    trspk_zone_window_text(
+        line, sizeof(line), stats, trspk_zone_gpu_bytes(renderer->bake.zones, renderer->bake.caps.vertex_bytes));
+    TORI_TELEM_LINE(REBUILD_TIMING, "d3d9_zone: %s %s\n", what, line);
 }
 
 /* The static world is zones (core/trspk_zone.h): a buffer each, baked
@@ -6679,6 +6584,7 @@ d3d9_bake_init(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     caps.vertex_bytes = (uint32_t)trspk_vbo_vertex_size(TRSPK_VERTEX_FORMAT_D3D9);
     caps.layout = "FVF XYZ DIFFUSE TEX1";
     caps.zone_format = TRSPK_VERTEX_FORMAT_D3D9;
+    trspk_slots_init(&renderer->zone_buffers, sizeof(struct D3D9ZoneBuffer));
     trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
 }
 
@@ -6833,14 +6739,14 @@ d3d9_dispatch(
             command->u.anim_load.anim_index);
         break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        d3d9_zone_add(renderer, &command->u.batch);
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
     case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
-        d3d9_zone_command(renderer, command);
+        trspk_zone_command(&renderer->bake, command);
         break;
     case TORIRSRC_WORLD_CLEAR:
         d3d9_world_clear(renderer, &command->u.world_clear);
@@ -7248,13 +7154,15 @@ d3d9_report_retained_memory(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         uint64_t zone_gpu = 0u;
         uint64_t zone_configs = 0u;
         uint32_t zone_buffers = 0u;
-        for( uint32_t i = 0u; i < renderer->zone_buffer_count; i++ )
+        for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
         {
-            if( !renderer->zone_buffers[i].live )
+            struct D3D9ZoneBuffer const* zone_buffer;
+            if( !trspk_slots_live(&renderer->zone_buffers, name) )
                 continue;
+            zone_buffer = (struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name);
             zone_buffers++;
-            zone_gpu += (uint64_t)renderer->zone_buffers[i].vertices * sizeof(struct TRSPK_VertexD3D9);
-            zone_configs += (uint64_t)renderer->zone_buffers[i].triangles.cap * sizeof(int);
+            zone_gpu += (uint64_t)zone_buffer->vertices * sizeof(struct TRSPK_VertexD3D9);
+            zone_configs += (uint64_t)zone_buffer->triangles.cap * sizeof(int);
         }
         TORIRS_LOG("d3d9_mem: zone_vbo_default      %10.2f MB (%u buffers; DEFAULT pool, no mirror)\n"
                    "d3d9_mem: zone_configs_cpu      %10.2f MB\n",
@@ -7317,7 +7225,7 @@ ToriPlatformWin32_Renderer_D3D9_Free(struct ToriPlatformWin32_Renderer_D3D9* ren
     /* The zones' buffers went with the DEFAULT pool above; their names and
      * triangle configs now. */
     d3d9_zone_buffers_forget(renderer);
-    ToriMem_Free(ToriMem_Renderer(), renderer->zone_buffers);
+    trspk_slots_free(&renderer->zone_buffers);
     trspk_anim_tracks_free(&renderer->anim_tracks);
     trspk_atlas_free(&renderer->atlas);
     trspk_atlas_free(&renderer->ui_sprite_atlas);
@@ -7889,9 +7797,11 @@ ToriPlatformWin32_Renderer_D3D9_MonitorInfo(
     for( uint32_t group = 0u; group < TRSPK_VBO_GROUP_COUNT; group++ )
         bytes += (uint64_t)renderer->groups[group].gpu_capacity * sizeof(struct TRSPK_VertexD3D9);
     bytes += (uint64_t)renderer->gpu_ibo_capacity * sizeof(uint16_t);
-    for( uint32_t i = 0u; i < renderer->zone_buffer_count; i++ )
-        if( renderer->zone_buffers[i].vbo )
-            bytes += (uint64_t)renderer->zone_buffers[i].vertices * sizeof(struct TRSPK_VertexD3D9);
+    for( uint32_t name = 1u; name <= renderer->zone_buffers.count; name++ )
+        if( trspk_slots_live(&renderer->zone_buffers, name) &&
+            ((struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name))->vbo )
+            bytes += (uint64_t)((struct D3D9ZoneBuffer const*)trspk_slots_get(&renderer->zone_buffers, name))->vertices *
+                     sizeof(struct TRSPK_VertexD3D9);
     if( renderer->atlas_texture )
         bytes += (uint64_t)renderer->atlas.stride * renderer->atlas.height;
     if( renderer->ui_sprite_atlas_texture )

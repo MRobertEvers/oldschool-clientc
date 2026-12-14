@@ -1436,119 +1436,6 @@ es3_world_clear(
 
 /* ---- the bake scheduler's back end (core/trspk_bake.h) ------------------------ */
 
-static uint64_t
-es3_bake_now_us(void* ctx)
-{
-    (void)ctx;
-    return PlatformWindow_TicksUs();
-}
-
-/* This lane has no black box: the pool's telemetry lines are WebGL2's. */
-static void
-es3_pool_note(
-    char const* kind,
-    char const* format,
-    ...)
-{
-    (void)kind;
-    (void)format;
-}
-
-/* The pending window's zones are up (core/trspk_zone.h). Said once a window
- * by the module. */
-static void
-es3_bake_stage_prepared(
-    void* ctx,
-    int stage_id)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    struct TRSPK_ZoneTable const* table = renderer->bake.zones;
-    uint32_t zones = 0u;
-    uint64_t vertices = 0u;
-    for( uint32_t z = 0u; z < table->high; z++ )
-        if( table->zones[z].pending )
-        {
-            zones++;
-            vertices += table->zones[z].used_vertices;
-        }
-    es3_pool_note(
-        "gpu_stage_prepared",
-        "{\"renderer\":\"gles3\",\"zones\":%u,\"vertices\":%llu,\"frames\":%u}",
-        zones,
-        (unsigned long long)vertices,
-        table->since_begun ? renderer->bake.frame_serial - table->since_first_frame : 0u);
-    if( renderer->rebuild_log )
-        es3_telem_line("es3_zone: stage id=%d prepared zones=%u vertices=%llu pool_mb=%llu",
-            stage_id,
-            zones,
-            (unsigned long long)vertices,
-            (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
-}
-
-/* THE GPU POOL's buffers (core/trspk_bake.h): `vertices` of this lane's
- * vertex -- a zone's or a static-group page -- STATIC (a zone is written
- * once and drawn for as long as it is presented; DYNAMIC made ANGLE's D3D11
- * backend stream every draw's vertex range out of a system-memory copy),
- * contents undefined -- WebGL zero-fills it. Nothing without a context. */
-static uint32_t
-es3_bake_buffer_create(
-    void* ctx,
-    uint32_t vertices,
-    bool zone)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    /* A zone holds the world vertex, a page the static group's. */
-    uint64_t const bytes = (uint64_t)vertices * (zone ? renderer->vertex_size : renderer->group_vertex_size);
-    GLuint buffer = 0u;
-    if( !renderer->gl_context )
-        return 0u;
-    glGenBuffers(1, &buffer);
-    es3_bind_array_buffer(renderer, buffer);
-    glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)bytes, NULL, GL_STATIC_DRAW);
-    if( !buffer || !es3_check_error("pool buffer") )
-    {
-        es3_pool_note(
-            "gpu_world_alloc",
-            "{\"renderer\":\"gles3\",\"ok\":0,\"bytes\":%llu,\"vertices\":%u}",
-            (unsigned long long)bytes,
-            vertices);
-        es3_bind_array_buffer(renderer, 0u);
-        if( buffer )
-            glDeleteBuffers(1, &buffer);
-        return 0u;
-    }
-    /* A zone's buffer is said by the window's telemetry (gpu_zone_window),
-     * not one line each. */
-    return buffer;
-}
-
-static void
-es3_bake_buffer_delete(
-    void* ctx,
-    uint32_t buffer)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    GLuint name = (GLuint)buffer;
-    if( !renderer->gl_context )
-        return;
-    /* A deleted buffer lives on while a vertex array still names it, and a
-     * recycled name would match the array's cache (es3_bind_stream_vao): an
-     * array naming it goes with it, and is made again on its next draw. */
-    for( uint32_t binding = 0u; binding < ES3_BINDING_COUNT; binding++ )
-    {
-        if( !renderer->vao_world[binding] || renderer->vao_world_buffer[binding] != name )
-            continue;
-        if( renderer->vao_bound == renderer->vao_world[binding] )
-            es3_bind_vao(renderer, 0u);
-        glDeleteVertexArrays(1, &renderer->vao_world[binding]);
-        renderer->vao_world[binding] = 0u;
-        renderer->vao_world_buffer[binding] = 0u;
-    }
-    if( renderer->bound_array_buffer == name )
-        es3_bind_array_buffer(renderer, 0u);
-    glDeleteBuffers(1, &name);
-}
-
 static void
 es3_bake_report(
     void* ctx,
@@ -1559,277 +1446,30 @@ es3_bake_report(
     TORI_TELEM_LINE(BAKE_PROFILE, "es3_world: %s %s\n", kind, json);
 }
 
-/* The world vertex's attributes as this lane specifies them
- * (es3_specify_world_layout_*), for the bake profile: every one a format
- * ANGLE's D3D11 backend binds without conversion. */
-static char const*
-es3_bake_layout(enum TRSPK_VertexFormat format)
-{
-    if( format == TRSPK_VERTEX_FORMAT_ES3_OS241TFA )
-        return "16B i16x4 un8x4 i16x2 + projector 32B i16x4 un8x4 i16x4 i16x4 i16x2 STATIC";
-    if( format == TRSPK_VERTEX_FORMAT_ES3_OS235SAILING )
-        return "32B f32x3 un8x4 f32x2 u8x4 i8x1 STATIC";
-    return "16B i16x4 un8x4 i16x2 STATIC";
-}
+/* ---- the zones' back end (core/trspk_zone.h): es3/es3_zone.u.c, the twins' ---- */
 
-/* ---- the zones' back end (core/trspk_zone.h) --------------------------------- */
+#define ES3_ZONE_LANE "gles3"
+#define ES3_ZONE_GPU_LAG NULL
+#define ES3_ZONE_DEVICE NULL
 
-/* One record of a zone into the scratch, by the composing renderer's bake
- * (es3_zone_set_bake), at its zone-local position. */
+/* This lane has no black box: its events are WebGL2's; the rebuild log
+ * (TORIRS_REBUILD_TIMING) says the same. */
 static void
-es3_bake_zone_record(
-    void* ctx,
-    uint32_t zone,
-    int record,
-    struct TRSPK_VBO* vbo,
-    struct TRSPK_Triangles* triangles,
-    uint32_t vertex_base)
+es3_zone_lane_event(
+    char const* kind,
+    char const* json)
 {
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    /* Every world renderer names its bake at its Init. */
-    assert(renderer->zone_record_bake);
-    renderer->zone_record_bake(renderer, zone, record, vbo, triangles, vertex_base);
-}
-
-/* A zone's scratch into its buffer, whole, from offset 0: a run a scratch
- * page (es3_buffer_sub_vbo), all in this one call. Nothing without a
- * context: the zone stays queued and is baked again when there is one. */
-static bool
-es3_bake_zone_upload(
-    void* ctx,
-    uint32_t buffer,
-    const struct TRSPK_VBO* vbo,
-    uint32_t vertices)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    if( !renderer->gl_context )
-        return false;
-    es3_bind_array_buffer(renderer, (GLuint)buffer);
-    es3_buffer_sub_vbo(GL_ARRAY_BUFFER, vbo, 0u, vertices, 0u);
-    return es3_check_error("zone upload");
+    (void)kind;
+    (void)json;
 }
 
 static void
-es3_bake_zone_dropped(
-    void* ctx,
-    uint32_t zone)
+es3_zone_lane_refused(char const* json)
 {
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    if( renderer->zone_dropped )
-        renderer->zone_dropped(renderer, zone);
+    TORI_TELEM_LINE(REBUILD_TIMING, "es3_pool: refused %s\n", json);
 }
 
-/* One line a window presented ("present": its zones, those up, those sent
- * for it, the uploads and bytes of those, frames from the first ZONE_BEGIN)
- * and one when it is whole ("whole": the uploads after the present, frames
- * from it). WebGL2's black-box event, which this lane has not
- * (es3_pool_note); the rebuild log says it. */
-static void
-es3_bake_zone_window(
-    void* ctx,
-    char const* what,
-    const struct TRSPK_ZoneWindowStats* stats)
-{
-    struct TRSPK_Renderer_ES3* renderer = (struct TRSPK_Renderer_ES3*)ctx;
-    es3_pool_note(
-        "gpu_zone_window",
-        "{\"renderer\":\"gles3\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
-        "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,\"pool_mb\":%llu}",
-        what,
-        stats->base_x,
-        stats->base_z,
-        stats->size,
-        stats->zones,
-        stats->uploaded,
-        stats->fresh,
-        stats->kept,
-        (unsigned long long)stats->kept_bytes,
-        stats->uploads,
-        (unsigned long long)stats->bytes,
-        stats->frames,
-        (unsigned long long)(trspk_bake_pool_bytes(&renderer->bake) >> 20));
-    if( renderer->rebuild_log )
-        es3_telem_line("es3_zone: %s base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u",
-            what,
-            stats->base_x,
-            stats->base_z,
-            stats->size,
-            stats->zones,
-            stats->uploaded,
-            stats->fresh,
-            stats->kept,
-            (unsigned long long)(stats->kept_bytes >> 10),
-            stats->uploads,
-            (unsigned long long)(stats->bytes >> 10),
-            stats->frames);
-}
-
-void
-es3_zone_set_bake(
-    struct TRSPK_Renderer_ES3* renderer,
-    ES3ZoneRecordBake bake,
-    ES3ZoneDropped dropped)
-{
-    assert(renderer);
-    assert(bake);
-    renderer->zone_record_bake = bake;
-    renderer->zone_dropped = dropped;
-}
-
-void
-es3_zone_command(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand* command)
-{
-    struct ToriRS_RenderCommand_Zone const* zone;
-    assert(renderer);
-    assert(command);
-    zone = &command->u.zone;
-    if( command->kind == TORIRSRC_ZONE_BEGIN )
-        trspk_zone_begin(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
-    else if( command->kind == TORIRSRC_ZONE_END )
-        trspk_zone_end(&renderer->bake, zone->zone_x, zone->zone_z);
-    else if( command->kind == TORIRSRC_ZONE_DROP )
-        trspk_zone_drop(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag);
-    else if( command->kind == TORIRSRC_ZONE_KEEP )
-        trspk_zone_keep(&renderer->bake, zone->zone_x, zone->zone_z, zone->tag, zone->keep, zone->keep_count);
-    else
-    {
-        assert(command->kind == TORIRSRC_WORLD_PRESENT);
-        trspk_zone_present(&renderer->bake, zone->zone_x, zone->zone_z, zone->size_zones);
-        /* The binding a frame bound last may name another zone now. */
-        renderer->zone_origin_set = false;
-    }
-}
-
-void
-es3_zone_add(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    int face_count;
-    assert(renderer);
-    assert(command);
-    if( command->element_id < 0 || command->model.kind == TORIDRAWMK_NONE )
-        return;
-    face_count = trspk_toridraw_face_count(command->model);
-    /* An empty model is no record; one past a record's page cannot be placed
-     * whole in the scratch (the rule a ZONE_KEEP applies too). */
-    if( !trspk_zone_record_fits(face_count) )
-        return;
-    trspk_zone_add(
-        &renderer->bake,
-        command->zone_x,
-        command->zone_z,
-        command->element_id,
-        0,
-        0,
-        (uint32_t)face_count * 3u,
-        command->model,
-        &command->world_position);
-}
-
-bool
-es3_zone_place(
-    struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    uint32_t* out_binding,
-    uint32_t* out_vertex_base,
-    uint32_t* out_vertex_count,
-    int* out_record)
-{
-    struct TRSPK_ZoneRecord const* record;
-    int r;
-    assert(renderer);
-    assert(out_binding);
-    assert(out_vertex_base);
-    assert(out_vertex_count);
-    assert(out_record);
-    r = trspk_zone_find(renderer->bake.zones, element_id, anim_index, pose_id);
-    if( r < 0 )
-        return false;
-    record = trspk_zone_record(renderer->bake.zones, r);
-    /* Found and not held (trspk_bake_hold): its zone is up, and a record a
-     * draw resolves to was baked (a hidden one never is, and stays hidden). */
-    assert(record->vertex_base != UINT32_MAX);
-    *out_binding = ES3_ZONE_BINDING + record->zone;
-    *out_vertex_base = record->vertex_base;
-    *out_vertex_count = record->vertex_count;
-    *out_record = r;
-    return true;
-}
-
-void
-es3_zone_record_bake_os1(
-    struct TRSPK_Renderer_ES3* renderer,
-    uint32_t zone,
-    int record,
-    struct TRSPK_VBO* vbo,
-    struct TRSPK_Triangles* triangles,
-    uint32_t vertex_base)
-{
-    struct TRSPK_ZoneRecord const* baking;
-    assert(renderer);
-    (void)zone;
-    baking = trspk_zone_record(renderer->bake.zones, record);
-    (void)es3_bake_pose_vertices_os1(
-        renderer, vbo, triangles, vertex_base, baking->model, &baking->position, NULL, 0, false);
-}
-
-/* The constant ES3_ATTRIB_ZONE_ORIGIN for a draw from `binding`: its zone's
- * origin less the presented window's base, zero for any other binding. Only
- * sent when it changes. */
-static void
-es3_zone_origin_apply(
-    struct TRSPK_Renderer_ES3* renderer,
-    uint32_t binding)
-{
-    int x = 0;
-    int z = 0;
-    if( es3_binding_is_zone(binding) )
-        trspk_zone_origin(renderer->bake.zones, binding - ES3_ZONE_BINDING, &x, &z);
-    else if( es3_binding_is_zone_projector(binding) )
-        trspk_zone_origin(renderer->bake.zones, binding - ES3_ZONE_PROJECTOR_BINDING, &x, &z);
-    if( renderer->zone_origin_set && renderer->zone_origin_x == x && renderer->zone_origin_z == z )
-        return;
-    glVertexAttrib4f(ES3_ATTRIB_ZONE_ORIGIN, (float)x, 0.0f, (float)z, 0.0f);
-    renderer->zone_origin_x = x;
-    renderer->zone_origin_z = z;
-    renderer->zone_origin_set = true;
-}
-
-/* A phone's GL driver renames (copies) a buffer the GPU is still reading when
- * it is written: no zone or page buffer a frame may be drawing from is
- * written (the zones' free list and the pool's hold, core/trspk_bake.h). The
- * GPU world cap is the world pass's to say (es3_init_gl). */
-static void
-es3_bake_init(struct TRSPK_Renderer_ES3* renderer)
-{
-    struct TRSPK_BakeBackend backend;
-    struct TRSPK_BakeCaps caps;
-    memset(&backend, 0, sizeof(backend));
-    backend.ctx = renderer;
-    backend.now_us = es3_bake_now_us;
-    backend.scene = &renderer->scene;
-    backend.stage_prepared = es3_bake_stage_prepared;
-    backend.report = es3_bake_report;
-    backend.prof_on = TRSPK_BAKE_PROF_HOOK(TrspkBakeTelemetry_On);
-    memset(&caps, 0, sizeof(caps));
-    caps.stage_prebake = true;
-    caps.vertex_bytes = renderer->vertex_size;
-    caps.page_vertex_bytes = renderer->group_vertex_size;
-    caps.layout = es3_bake_layout(renderer->vertex_format);
-    caps.zone_format = renderer->vertex_format;
-    backend.buffer_create = es3_bake_buffer_create;
-    backend.buffer_delete = es3_bake_buffer_delete;
-    backend.zone_bake = es3_bake_zone_record;
-    backend.zone_upload = es3_bake_zone_upload;
-    backend.zone_dropped = es3_bake_zone_dropped;
-    backend.zone_window = es3_bake_zone_window;
-    trspk_bake_init(&renderer->bake, &renderer->prep, &backend, caps);
-}
+#include "es3/es3_zone.u.c"
 
 bool
 es3_binding_cpu_source(
@@ -4258,7 +3898,7 @@ es3_init_gl(
     /* Every world pass can hold a pending window's zones beside the drawn
      * one (ToriDraw_SceneStageBegin, render/torirs_render.h). */
     ToriDraw_SceneSetStageSupported(scene, true);
-    renderer->zone_origin_set = false;
+    trspk_zone_origin_cache_reset(&renderer->zone_origin);
     TORIRS_LOG("%s: renderer up (%s world pass)\n", g_es3_name, world_pass);
     return true;
 

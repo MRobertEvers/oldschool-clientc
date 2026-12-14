@@ -7,6 +7,7 @@
  */
 #include "core/trspk_bake.h"
 #include "core/trspk_zone.h"
+#include "core/trspk_zone_lane.h"
 #include "toridraw_scene.h"
 
 #include <assert.h>
@@ -2574,6 +2575,90 @@ test_pool_gpu_cap(void)
     fake_free(&f);
 }
 
+
+/* ---- a lane's side (trspk_zone_lane.h) -------------------------------------- */
+
+static void
+test_lane_helpers(void)
+{
+    struct Fake f;
+    struct ToriRS_RenderCommand command;
+    struct TRSPK_ZonePlacement placement;
+    struct TRSPK_ZoneOriginCache cache;
+    struct TRSPK_Slots slots;
+    int x;
+    int z;
+    char line[512];
+    printf("TEST: a lane's side -- commands, an add's filter, the placement, the origin cache, the slots\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    memset(&command, 0, sizeof(command));
+    command.kind = TORIRSRC_ZONE_BEGIN;
+    command.u.zone.zone_x = 3;
+    command.u.zone.zone_z = 4;
+    command.u.zone.tag = 9u;
+    trspk_zone_command(&f.bake, &command);
+    {
+        struct ToriRS_RenderCommand add;
+        memset(&add, 0, sizeof(add));
+        add.u.batch.zone_x = 3;
+        add.u.batch.zone_z = 4;
+        add.u.batch.element_id = 77;
+        add.u.batch.world_position.x = 100;
+        trspk_zone_add_batch(&f.bake, &add.u.batch, 10);
+        add.u.batch.element_id = 78;
+        trspk_zone_add_batch(&f.bake, &add.u.batch, 0); /* an empty model: no record */
+        add.u.batch.element_id = -1;
+        trspk_zone_add_batch(&f.bake, &add.u.batch, 10); /* no element: no record */
+        add.u.batch.element_id = 79;
+        trspk_zone_add_batch(&f.bake, &add.u.batch, (int)(TRSPK_POSE_MAX_VERTICES / 3u) + 1); /* past a page */
+    }
+    command.kind = TORIRSRC_ZONE_END;
+    trspk_zone_command(&f.bake, &command);
+    CHECK(f.bake.zones->live_records == 1u, "one add is a record, three are not (%u)", f.bake.zones->live_records);
+    CHECK(!trspk_zone_place(f.bake.zones, 77, 0, 0, &placement), "not presented: no placement");
+    command.kind = TORIRSRC_WORLD_PRESENT;
+    command.u.zone.zone_x = 2;
+    command.u.zone.zone_z = 4;
+    command.u.zone.size_zones = 2;
+    trspk_zone_command(&f.bake, &command);
+    (void)frame(&f, 0u);
+    CHECK(trspk_zone_place(f.bake.zones, 77, 0, 0, &placement), "presented and up: placed");
+    CHECK(placement.vertex_count == 30u && placement.vertex_base == 0u, "the record's first vertex and count");
+    memset(&cache, 0, sizeof(cache));
+    CHECK(trspk_zone_origin_next(&cache, f.bake.zones, placement.zone, &x, &z) && x == 1024 && z == 0,
+        "the first origin is sent (%d, %d)", x, z);
+    CHECK(!trspk_zone_origin_next(&cache, f.bake.zones, placement.zone, &x, &z), "the same again is not");
+    CHECK(trspk_zone_origin_next(&cache, f.bake.zones, TRSPK_ZONE_CAP, &x, &z) && x == 0 && z == 0,
+        "another binding's zero is");
+    trspk_zone_origin_cache_reset(&cache);
+    CHECK(trspk_zone_origin_next(&cache, f.bake.zones, TRSPK_ZONE_CAP, &x, &z), "after a reset, sent again");
+    trspk_zone_window_text(line, sizeof(line), &f.last_whole, 5ull << 20);
+    CHECK(strstr(line, "made=1 reused=0 reused_up=0 chunked=0 gpu_mb=5") != NULL, "the window line (%s)", line);
+    trspk_zone_window_json(line, sizeof(line), "fake", "whole", &f.last_whole, 5ull << 20);
+    CHECK(strstr(line, "\"made\":1") != NULL && strstr(line, "\"pool_mb\":5}") != NULL, "the window event (%s)", line);
+    fake_free(&f);
+    /* The slots: names from 1, taken zeroed, given out again once put. */
+    trspk_slots_init(&slots, sizeof(uint64_t) * 3u);
+    {
+        uint32_t const a = trspk_slots_take(&slots);
+        uint32_t const b = trspk_slots_take(&slots);
+        uint64_t* item = (uint64_t*)trspk_slots_get(&slots, b);
+        CHECK(a == 1u && b == 2u && item[0] == 0u && item[2] == 0u, "names 1, 2, zeroed");
+        item[1] = 42u;
+        trspk_slots_put(&slots, b);
+        CHECK(!trspk_slots_live(&slots, b) && trspk_slots_live(&slots, a), "put: free");
+        CHECK(trspk_slots_take(&slots) == b && ((uint64_t*)trspk_slots_get(&slots, b))[1] == 0u,
+            "a put name is given out again, zeroed");
+        for( int i = 0; i < 600; i++ )
+            (void)trspk_slots_take(&slots);
+        CHECK(slots.count == 602u && trspk_slots_live(&slots, 602u), "grows (%u)", slots.count);
+        trspk_slots_clear(&slots);
+        CHECK(slots.count == 0u && trspk_slots_take(&slots) == 1u, "cleared: names from 1 again");
+    }
+    trspk_slots_free(&slots);
+}
+
 int
 main(void)
 {
@@ -2610,6 +2695,7 @@ main(void)
     test_pool_classes();
     test_pool_walk();
     test_pool_gpu_cap();
+    test_lane_helpers();
     if( g_failures )
     {
         printf("trspk_zone_test: %d FAILED\n", g_failures);

@@ -303,16 +303,28 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
   or an add lost). A present's own drops (the zones the window did not keep)
   follow it and are counted into the next line. `what: clear | reset` on a
   WORLD_CLEAR.
-- **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1, the GLES3 lane's
-  pool note; `es3_zone:` / `es2_zone:` / `gl3_zone:` / `d3d9_zone:` lines under
-  rebuild_timing), `what: present` then `what: whole`: `zones` in the window,
-  `uploaded` (on the GPU at the present), `fresh` (sent for it), `kept` and
-  `kept_bytes` (kept, and the bytes their buffers hold: nothing baked or
-  uploaded for them; `kept_kb` in the lines), `uploads`
+- **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1; `es3_zone:` /
+  `es2_zone:` / `gl3_zone:` / `d3d9_zone:` lines under rebuild_timing, the
+  only form on the Android lanes; one formatter for all,
+  3rd/trspk/core/trspk_zone_lane.c), `what: present` then `what: whole`:
+  `zones` in the window, `uploaded` (on the GPU at the present), `fresh`
+  (sent for it), `kept` and `kept_bytes` (kept, and the bytes their buffers
+  hold: nothing baked or uploaded for them; `kept_kb` in the lines), `uploads`
   and `bytes` (the zones uploaded for it before the present, or after it for
   "whole"), `frames` (from the first ZONE_BEGIN after the previous present
-  to the present, or from the present to whole). A stage's
-  `gpu_stage_prepared` counts its pending zones (sent, not kept).
+  to the present, or from the present to whole); over the same span the
+  buffers the zones took -- `made` (a new GPU buffer: glBufferData /
+  CreateVertexBuffer), `reused` (off the free list), of them `reused_up` (a
+  class larger, TRSPK_ZONE_CLASS_UP) -- and `chunked` (zone bakes that spanned
+  more than one frame step, THE CHUNKED BAKE); and `pool_mb` (`gpu_mb` in the
+  lines: the zones' and the free list's GPU buffers, and on the ES3 lanes the
+  static group's pages). A stage's `gpu_stage_prepared` counts its pending
+  zones (sent, not kept). Under rebuild_timing the ES lanes also print one
+  `es3_pool: made kb= us= frame= pool_mb=` / `es2_pool: made ...` line a
+  buffer made (what one creation cost), `es3_pool: deleted` a buffer deleted,
+  and on Android `es3_pool: refused {json}` / `es2_pool: refused` where the
+  web sends `gpu_world_alloc {ok:0}`. The per-rebuild `world_job_summary`
+  does not carry these: they are the renderer's, per window.
 
 `TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
 sent whole, as before the keys -- the comparison arm.

@@ -952,14 +952,14 @@ es3p_dispatch(
         break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
         /* A record of the open zone (core/trspk_zone.h). */
-        es3_zone_add(renderer, &command->u.batch);
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
     case TORIRSRC_ZONE_BEGIN:
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
     case TORIRSRC_ZONE_KEEP:
     case TORIRSRC_WORLD_PRESENT:
-        es3_zone_command(renderer, command);
+        trspk_zone_command(&renderer->bake, command);
         break;
     case TORIRSRC_WORLD_CLEAR:
         es3_world_clear(renderer, command->u.world_clear.scene_reset);

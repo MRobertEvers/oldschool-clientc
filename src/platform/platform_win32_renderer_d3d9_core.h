@@ -29,6 +29,7 @@
 #include "core/trspk_atlas.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
+#include "core/trspk_zone_lane.h"
 #include "core/trspk_drawrangelist.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_anim_track.h"
@@ -289,7 +290,6 @@ struct D3D9ZoneBuffer
     uint32_t vertices;
     uint32_t used;
     struct TRSPK_Triangles triangles;
-    bool live;
 };
 
 struct ToriPlatformWin32_Renderer_D3D9
@@ -481,10 +481,9 @@ struct ToriPlatformWin32_Renderer_D3D9
      * paths bake a dynamic model in its own face order, so both use it. */
     struct TRSPK_PosePool pose_pool;
 
-    /* The zones' buffers (struct D3D9ZoneBuffer), by name - 1. */
-    struct D3D9ZoneBuffer* zone_buffers;
-    uint32_t zone_buffer_count;
-    uint32_t zone_buffer_capacity;
+    /* The zones' buffers (struct D3D9ZoneBuffer), named to the bake by their
+     * slot (core/trspk_zone_lane.h, TRSPK_Slots). */
+    struct TRSPK_Slots zone_buffers;
     /* The zone origin the world transform (and the vertex-shader constants)
      * hold now: 0, 0 outside a zone's ranges (d3d9_draw_range). */
     int zone_origin_x;

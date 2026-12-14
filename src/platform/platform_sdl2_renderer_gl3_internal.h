@@ -21,6 +21,7 @@
 
 #include "core/trspk_atlas.h"
 #include "platform/platform_gl_world_hold.h"
+#include "core/trspk_zone_lane.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
 #include "core/trspk_anim_track.h"
@@ -588,11 +589,11 @@ struct ToriPlatformSDL2_Renderer_GL3
     /* THE ZONED WORLD (core/trspk_zone.h). The renderer's record bake into a
      * zone's scratch, at the record's zone-local position (os1 unless the
      * handle names its own: gl3_renderer_new, _NewOs241Tfa). The zones' GL
-     * buffers, by the bake's buffer name less one (zone_buffer_free: the free
-     * entries, a stack). Post-TFA OSRS: per zone RECORD, where its projector
-     * run is in its zone's buffer (projector vertices from the buffer's
-     * start). u_zone_origin: the world program's placement uniform, and the
-     * value it holds now (zone_origin_set: known). */
+     * buffers (struct GL3ZoneBuffer), named to the bake by their slot
+     * (core/trspk_zone_lane.h, TRSPK_Slots). Post-TFA OSRS: per zone RECORD,
+     * where its projector run is in its zone's buffer (projector vertices
+     * from the buffer's start). u_zone_origin: the world program's placement
+     * uniform, and the value it holds now (zone_origin). */
     void (*zone_record_bake)(struct ToriPlatformSDL2_Renderer_GL3* renderer, uint32_t zone, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     /* MODEL_LOAD in the handle's own vertex (gl3_model_load_os1, or Post-TFA
@@ -600,17 +601,11 @@ struct ToriPlatformSDL2_Renderer_GL3
      * the handle outside its frame (ToriPlatformSDL2_Renderer_GL3_Execute, a
      * replay seek's held frame) bakes what its frame would have. */
     void (*model_load)(struct ToriPlatformSDL2_Renderer_GL3* renderer, struct ToriRS_RenderCommand* command);
-    struct GL3ZoneBuffer* zone_buffers;
-    uint32_t zone_buffer_count;
-    uint32_t zone_buffer_cap;
-    uint32_t* zone_buffer_free;
-    uint32_t zone_buffer_free_count;
+    struct TRSPK_Slots zone_buffers;
     struct GL3WorldProjector* zone_projectors;
     uint32_t zone_projector_cap;
     GLint u_zone_origin;
-    int zone_origin_x;
-    int zone_origin_z;
-    bool zone_origin_set;
+    struct TRSPK_ZoneOriginCache zone_origin;
 
     /* ANIM_LOAD's tracks (core/trspk_anim_track.h): a track's pose is baked
      * when a draw first asks for it (gl3_bake_track_pose). */

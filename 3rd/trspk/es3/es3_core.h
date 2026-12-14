@@ -114,6 +114,7 @@
 #include "es3/trspk_es3.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
+#include "core/trspk_zone_lane.h"
 
 #include "core/trspk_anim_track.h"
 #include "core/trspk_atlas.h"
@@ -1002,14 +1003,12 @@ struct TRSPK_Renderer_ES3
     /* The zones (core/trspk_zone.h): the world pass's record bake into a
      * zone's scratch, and its forgetting of what it keyed by a zone's records
      * (the depth path's materials; NULL for none), set by the composing
-     * renderer (es3_zone_set_bake). zone_origin_*: the constant
-     * ES3_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set: known). */
+     * renderer (es3_zone_set_bake). zone_origin: what the constant
+     * ES3_ATTRIB_ZONE_ORIGIN holds now (core/trspk_zone_lane.h). */
     void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
-    int zone_origin_x;
-    int zone_origin_z;
-    bool zone_origin_set;
+    struct TRSPK_ZoneOriginCache zone_origin;
     /* ANIM_LOAD's tracks: each pose is baked into the static arena by the
      * first draw that asks for it (es3_bake_track_pose), not every frame of
      * every track at the announce. */
@@ -1756,12 +1755,13 @@ es3_world_clear(
  * THE STATIC WORLD, AS ZONES (core/trspk_zone.h). The composing renderer
  * names its record bake -- its vertex, at the record's zone-local position,
  * into the scratch it is handed -- and what it forgets when a zone goes,
- * once, at its Init; dispatches ZONE_BEGIN / _END / _DROP / _KEEP /
- * WORLD_PRESENT to es3_zone_command and BATCH3D_MODEL_ADD to es3_zone_add;
- * places a static
- * draw with es3_zone_place before its other paths; and calls trspk_bake_frame
- * once the frame is drawn. The bake, the upload into the zone's buffer, the
- * hold and the present are the shared module's.
+ * once, at its Init; hands ZONE_BEGIN / _END / _DROP / _KEEP /
+ * WORLD_PRESENT to trspk_zone_command and BATCH3D_MODEL_ADD to
+ * trspk_zone_add_batch (core/trspk_zone_lane.h); places a static draw with
+ * es3_zone_place before its other paths; and calls trspk_bake_frame once the
+ * frame is drawn. The bake, the upload into the zone's buffer, the hold and
+ * the present are the shared module's; the back end both ES3 twins hand it
+ * is es3/es3_zone.u.c.
  */
 typedef void (*ES3ZoneRecordBake)(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1777,14 +1777,6 @@ es3_zone_set_bake(
     struct TRSPK_Renderer_ES3* renderer,
     ES3ZoneRecordBake bake,
     ES3ZoneDropped dropped);
-void
-es3_zone_command(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand* command);
-void
-es3_zone_add(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command);
 /** A static draw of (element, track, pose) from a presented zone: true with
  *  the zone's binding, the record's first vertex in the zone's buffer, its
  *  vertex count and the record itself; false when no zone holds it (the
