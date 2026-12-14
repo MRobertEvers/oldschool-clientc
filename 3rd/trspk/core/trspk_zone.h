@@ -320,9 +320,12 @@ struct TRSPK_ZoneTable
     /* QUEUED zones in arrival order. */
     uint32_t queue[TRSPK_ZONE_CAP];
     uint32_t queue_count;
-    /* Zones dropping (TRSPK_Zone::dropping), oldest first. */
+    /* Zones dropping (TRSPK_Zone::dropping), oldest first, and the frame
+     * step of the last drop: none is released in the step that dropped it
+     * (the present's frame), only from the next. */
     uint32_t drops[TRSPK_ZONE_CAP];
     uint32_t drop_count;
+    uint32_t drop_frame;
     /* A draw held on a queued zone since the last bake (some zone's wanted
      * is set): the bake looks for it first. */
     bool any_wanted;

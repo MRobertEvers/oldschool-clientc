@@ -621,6 +621,9 @@ test_drops_spread(void)
     CHECK(f.dropped_callbacks == callbacks, "nothing released in the present's frame");
     CHECK(table->free_count + (uint32_t)f.buffers_deleted == free_before, "no buffer freed in it either");
     CHECK(trspk_zone_find(table, element, 0, 0) < 0, "a dropping zone's record is found by no draw");
+    /* The present's own frame step releases none of them. */
+    (void)frame(&f, 0u);
+    CHECK(f.dropped_callbacks == callbacks && table->drop_count == 5u, "none released in the present's step");
     (void)frame(&f, 0u);
     CHECK(f.dropped_callbacks == callbacks + 3 && table->drop_count == 2u,
         "three released in the next step (%d, %u left)", f.dropped_callbacks - callbacks, table->drop_count);
@@ -1618,10 +1621,12 @@ table_consistent(struct Fake* f)
     struct TRSPK_ZoneTable const* table = f->bake.zones;
     uint32_t records = 0u;
     uint32_t live = 0u;
+    /* A dropping zone's records are still the table's until it is released
+     * (THE BUFFERS), but the scene dropped it: not one of the scene's. */
     for( uint32_t z = 0u; z < table->high; z++ )
         if( table->zones[z].state != TRSPK_ZONE_FREE )
         {
-            live++;
+            live += table->zones[z].dropping ? 0u : 1u;
             records += table->zones[z].record_count;
         }
     for( uint32_t z = table->high; z < TRSPK_ZONE_CAP; z++ )
@@ -1632,10 +1637,12 @@ table_consistent(struct Fake* f)
     return records == table->live_records && (int)live == f->scene->zones_sent_count;
 }
 
+/* Frames until the presented window is whole and the drops of its present
+ * are released (THE BUFFERS: from the step after the present's). */
 static void
 until_whole(struct Fake* f)
 {
-    for( int i = 0; i < 100 && trspk_bake_world_pending(&f->bake); i++ )
+    for( int i = 0; i < 100 && (trspk_bake_world_pending(&f->bake) || f->bake.zones->drop_count > 0u); i++ )
         (void)frame(f, 0u);
 }
 

@@ -537,6 +537,7 @@ trspk_zone_drop(
         zone->wanted = false;
         assert(table->drop_count < TRSPK_ZONE_CAP);
         table->drops[table->drop_count++] = z;
+        table->drop_frame = bake->frame_serial;
         table->active_frame = bake->frame_serial;
         return;
     }
@@ -559,6 +560,9 @@ trspk_zone_drops_release(
         /* Off the front of the list (trspk_zone_release finds it there). */
         trspk_zone_release(bake, z);
     }
+    /* Their buffers joined the free list after the window's cap was set:
+     * held to it, as a release at the present was (trspk_zone_free_cap_window). */
+    trspk_zone_free_trim(bake, false);
     return table->drop_count;
 }
 

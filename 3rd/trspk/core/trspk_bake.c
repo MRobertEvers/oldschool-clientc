@@ -733,8 +733,10 @@ trspk_bake_frame(
     if( !sent )
         bake->stage_sent_frames = 0u;
     /* The zones the last presents dropped, a few a step (trspk_zone.h THE
-     * BUFFERS): before the bake, whose buffers they may free. */
-    if( table->drop_count > 0u )
+     * BUFFERS): before the bake, whose buffers they may free -- from the step
+     * after the one that dropped them (this step's increment above makes
+     * the present's own frame drop_frame + 1). */
+    if( table->drop_count > 0u && bake->frame_serial - table->drop_frame > 1u )
         (void)trspk_zone_drops_release(bake, TRSPK_ZONE_DROP_RECORDS);
     next = trspk_bake_zone_next(bake);
     if( next != TRSPK_ZONE_CAP )
