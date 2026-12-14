@@ -271,13 +271,50 @@ def run_panel_actions(run):
             run.call("ui_click", widget=tabs[0]["id"], tab=1)
             run.idle()
 
+            # Slot 0 of the Backpack (the Items tab shows the Equipment
+            # first) selected by a click in the well, as a user does: the
+            # put itself is proved, not only "click a slot first".
+            run.agent.select("Backpack", label="Container", panel="Accounts")
+            run.idle()
+            wells = [w for w in panel_widgets(run, "Accounts") if w.get("kind") == "graph" and w.get("rect")
+                     and w.get("visible", True)]
+            print("  (Accounts wells: %s)" % json.dumps([{k: w.get(k) for k in ("id", "rect", "visible", "hidden")}
+                                                       for w in wells]))
+
+            def slot0_said():
+                return status_label(run, "Accounts", "slot 0") + [l for l in status_label(run, "Accounts", "")
+                                                                  if "(slot 0)" in l]
+            if run.check(bool(wells), "Accounts: the Items well is listed", json.dumps(panel_widgets(run, "Accounts"))[:200]):
+                # The backpack's first cell (accounts_panel.c ACCT_INV_X/Y,
+                # CELL_W/H: its middle); the Items tab's well is the one a
+                # click there selects (the Account tab's loadout well is
+                # listed too).
+                for well in wells:
+                    rect = well["rect"]
+                    run.call("mouse", x=rect[0] + 8 + 20, y=rect[1] + 4 + 17)
+                    run.idle()
+                    if slot0_said():
+                        break
+            slot_said = slot0_said()
+            run.check(bool(slot_said), "Accounts: a click in the well selected slot 0",
+                      json.dumps([w.get("label") or w.get("text") for w in panel_widgets(run, "Accounts")
+                                  if w.get("kind") == "label"])[:300])
+
             def put_said():
                 n, reply = log_count(run, put_cursor[0], "accounts: ")
-                lines = [l for l in reply.get("lines", []) if "slot" in l and "accounts: " in l]
-                return len(lines) == 1, json.dumps(lines)[:200]
+                lines = [l for l in reply.get("lines", []) if "slot 0 <- " in l]
+                agrees = False
+                for _ in range(60):
+                    if status_label(run, "Accounts", "view agrees with the last Set"):
+                        agrees = True
+                        break
+                    run.call("wait", frames=10)
+                return len(lines) == 1 and agrees, "put lines %s; verify %r" % (
+                    json.dumps(lines)[:200], status_label(run, "Accounts", "view agrees"))
             put_cursor = [log_cursor(run)]
-            once(run, "Accounts Put here + Return", lambda: run.call("ui_set", panel="Accounts", label="Put here",
-                                                                       text="coins", enter=True), put_said)
+            once(run, "Accounts Put here + Return (into slot 0)", lambda: run.call("ui_set", panel="Accounts",
+                                                                                     label="Put here", text="coins",
+                                                                                     enter=True), put_said)
     # Quest board: a quest opened, its triggers read through the catalog.
     if open_panel(run, "Quest board", "view.quest"):
         run.call("ui_set", panel="Quest board", label="Quest", text="arthur", enter=False)
@@ -286,7 +323,10 @@ def run_panel_actions(run):
             parts = [w for w in panel_widgets(run, "Quest board") if w.get("kind") == "vlist" and "part" in (w.get("label") or "")]
             count = parts[0].get("row_count", 0) if parts else 0
             return count > 0, "%d parts" % count
-        once(run, "Quest board Open (triggers)", lambda: run.call("ui_click", panel="Quest board", label="Open"), quest_parts)
+        # The board is said once, by the read that has every answer (the
+        # Open runs again when the catalog's are in).
+        once(run, "Quest board Open (triggers)", lambda: run.call("ui_click", panel="Quest board", label="Open"), quest_parts,
+             needle="Quest arthur: ")
     # Catalog palette: a Catalog pick added with the hotkey (the pick's record).
     if open_panel(run, "Catalog palette", "view.catalog_palette"):
         run.call("ui_set", panel="Catalog palette", label="Name", text="y7wait", enter=False)
@@ -346,6 +386,16 @@ def run_panel_actions(run):
     run.idle()
     run.call("camera", x=4696, z=3632)
     run.call("wait", until="idle", timeout_ms=run.idle_ms)
+    # The Spawns list follows the selected tile's square (the barrel's,
+    # m50_50, until now), not the camera: a tile of m73_56 selected, as a
+    # user clicks one.
+    run.call("action", action="view.hide_panels")
+    run.idle()
+    run.call("action", action="tool.select")
+    run.call("world_click", x=4696, z=3632, level=0, force=True)
+    run.idle()
+    run.call("action", action="view.hide_panels")
+    run.idle()
     if open_panel(run, "Spawns", "view.spawns"):
         for _ in range(60):
             if status_label(run, "Spawns", "m73_56:"):
@@ -418,8 +468,10 @@ def main():
         "TORIRS_EDITOR_RECENT": os.path.join(settings, "editor_recent.ini").replace("\\", "/"),
         "TORIRS_PREFS": os.path.join(settings, "preferences.ini").replace("\\", "/"),
     })
-    # Every request waits `delay`; a verb is a handful of them in a row.
-    idle_ms = max(30000, args.delay_ms * 40)
+    # Every request waits `delay`; a verb is a handful of them in a row, and
+    # Make copy of combat.rs2 (37 KB) is ~40 splices, then the two saves that
+    # opening it in the user's editor makes: ~65 s at 1.5 s a request.
+    idle_ms = max(30000, args.delay_ms * 80)
     agent = None
     run = None
     try:
@@ -444,13 +496,16 @@ def main():
 
         # 1. make_copy as the first verb after start (with History opened by
         #    the first `state`, which waits for nothing).
-        reply, _ = run.step("make_copy npc:tanner (first verb)", "make_copy", 1, 2, entity="npc:tanner")
-        run.save()
+        # Opening the copy in the user's editor saves it, and its arrow with
+        # it: both on disk, nothing unsaved, whatever the link's timing.
+        reply, _ = run.step("make_copy npc:tanner (first verb)", "make_copy", 1, 0, entity="npc:tanner")
         if reply.get("ok"):
-            check_copy(run, reply, sources0, "make_copy (first verb)")
+            check_copy(run, reply, sources0, "make_copy (first verb), before any Save")
+        run.save()
 
         # 2. add_trigger: one header appended, once.
-        reply, _ = run.step("add_trigger npc:thistle_elder opnpc5", "add_trigger", 1, 1,
+        # Opened in the user's editor, so saved first: nothing unsaved.
+        reply, _ = run.step("add_trigger npc:thistle_elder opnpc5", "add_trigger", 1, 0,
                             entity="npc:thistle_elder", trigger="opnpc5")
         target = reply.get("target") or ""
         run.save()
@@ -519,11 +574,11 @@ def main():
             status_before = run.git_status()
             # Its row takes the place of the row the last Undo undid (a new
             # edit drops the redo tail): the row count stays.
-            reply, _ = run.step("make_copy npc:farmer round %d" % (n + 1), "make_copy", 0, 2, entity="npc:farmer")
-            run.save()
+            reply, _ = run.step("make_copy npc:farmer round %d" % (n + 1), "make_copy", 0, 0, entity="npc:farmer")
             if reply.get("ok"):
                 check_copy(run, reply, sources_now, "make_copy round %d" % (n + 1))
-            run.step("undo the copy round %d" % (n + 1), "action", 0, None, action="edit.undo")
+            # Undo takes both files back in the session: two unsaved documents.
+            run.step("undo the copy round %d" % (n + 1), "action", 0, 2, action="edit.undo")
             run.save()
             run.check(file_bytes(sources) == sources_now and run.git_status() == status_before,
                       "round %d: after Undo and Save the tree is as before the copy" % (n + 1),
