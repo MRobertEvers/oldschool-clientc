@@ -808,7 +808,6 @@ trspk_bake_frame(
     bool stage_open;
     bool sent;
     bool sent_here;
-    uint32_t baked_before;
     assert(bake);
     table = bake->zones;
     scene = *bake->backend.scene;
@@ -827,7 +826,6 @@ trspk_bake_frame(
      * the present's own frame drop_frame + 1). */
     if( table->drop_count > 0u && bake->frame_serial - table->drop_frame > 1u )
         (void)trspk_zone_drops_release(bake, TRSPK_ZONE_DROP_RECORDS);
-    baked_before = table->zones_baked;
     if( table->baking != TRSPK_ZONE_CAP || trspk_bake_zone_next(bake) != TRSPK_ZONE_CAP )
     {
         struct trspk_bake_budget budget;
@@ -895,13 +893,9 @@ trspk_bake_frame(
         ToriDraw_SceneSetStageGpu(
             scene, trspk_zone_filled_bytes(table, bake->caps.vertex_bytes), bake->caps.gpu_world_cap_bytes);
     /* Idle for long (no zone begun, dropped or presented): the free buffers
-     * go, one a step (THE BUFFERS). Idle a while before that, and with no
-     * stage: a buffer is made ahead for the next rebuild, one a step
-     * (trspk_zone_premade_step); never on a frame step that baked. */
+     * go, one a step (THE BUFFERS). */
     if( bake->frame_serial - table->active_frame >= TRSPK_ZONE_IDLE_RELEASE_FRAMES )
         trspk_zone_free_trim(bake, true);
-    else if( !stage_open && table->zones_baked == baked_before )
-        (void)trspk_zone_premade_step(bake);
     trspk_bake_pool_step(bake);
     trspk_bake_prof_frame_end(bake);
 }

@@ -143,7 +143,7 @@ trspk_zone_window_json(
         cap,
         "{\"renderer\":\"%s\",\"what\":\"%s\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%u,"
         "\"uploaded\":%u,\"fresh\":%u,\"kept\":%u,\"kept_bytes\":%llu,\"uploads\":%u,\"bytes\":%llu,\"frames\":%u,"
-        "\"made\":%u,\"reused\":%u,\"reused_up\":%u,\"premade\":%u,\"chunked\":%u,\"pool_mb\":%llu}",
+        "\"made\":%u,\"reused\":%u,\"reused_up\":%u,\"chunked\":%u,\"pool_mb\":%llu}",
         renderer,
         what,
         stats->base_x,
@@ -160,7 +160,6 @@ trspk_zone_window_json(
         stats->buffers_made,
         stats->buffers_reused,
         stats->buffers_reused_up,
-        stats->buffers_premade,
         stats->chunked,
         (unsigned long long)(pool_bytes >> 20));
 }
@@ -178,7 +177,7 @@ trspk_zone_window_text(
     snprintf(buf,
         cap,
         "base=%d,%d size=%d zones=%u uploaded=%u fresh=%u kept=%u kept_kb=%llu uploads=%u kb=%llu frames=%u "
-        "made=%u reused=%u reused_up=%u premade=%u chunked=%u gpu_mb=%llu",
+        "made=%u reused=%u reused_up=%u chunked=%u gpu_mb=%llu",
         stats->base_x,
         stats->base_z,
         stats->size,
@@ -193,7 +192,6 @@ trspk_zone_window_text(
         stats->buffers_made,
         stats->buffers_reused,
         stats->buffers_reused_up,
-        stats->buffers_premade,
         stats->chunked,
         (unsigned long long)(pool_bytes >> 20));
 }

@@ -101,17 +101,14 @@
  *   vertices, go first on every lane: a build in place is paid for out of
  *   the free list, which neither survives nor grows across it (D3D9 and GL3
  *   have no GPU cap). So a rebuild holds the drawn window, the next one and
- *   the free list's cap at most, and at rest the drawn window and the cap. The first
- *   rebuild after a build in place (a login, a teleport) has had no drops:
- *   once the zones are quiet for TRSPK_ZONE_PREMADE_QUIET_FRAMES with no
- *   stage, idle frame steps that baked nothing make ONE buffer each onto the
- *   free list (trspk_zone_premade_step), of the classes of the presented
- *   window's zones in turn, up to the cap: frame steps and counts, so frame
- *   locked it is the same frames every run. After
+ *   the free list's cap at most, and at rest the drawn window and the cap.
+ *   A rebuild after a build in place (a login, a teleport) makes its
+ *   buffers: nothing is made ahead (idle frames that filled the free list to
+ *   its cap put the cap on every resting player's GPU, and on D3D9 the
+ *   blocking rebuild's peak, 2026-12-14). After
  *   TRSPK_ZONE_IDLE_RELEASE_FRAMES frame steps with no zone event the free
- *   list goes, one buffer a step, and nothing is made ahead again until the
- *   next zone event: a player idle for long gives the memory back, and the
- *   next rebuild makes its buffers again.
+ *   list goes, one buffer a step: a player idle for long gives the memory
+ *   back, and the next rebuild makes its buffers again.
  *
  *   Runtime changes do not go through zones: a door opening or a loc removed
  *   HIDES its record (trspk_zone_hide: every lane's MODEL_UNLOAD, ANIM_LOAD
@@ -277,10 +274,6 @@
  * step: 10 minutes at 60 Hz, 5 at 120. A rebuild after that pays for its
  * buffers again; a player standing still gives the memory back. */
 #define TRSPK_ZONE_IDLE_RELEASE_FRAMES 36000u
-/* Frame steps with no zone event before idle frames make buffers ahead for
- * the next rebuild (trspk_zone_premade_step), one a step: the first rebuild
- * after a build in place (a login, a teleport) finds a free list too. */
-#define TRSPK_ZONE_PREMADE_QUIET_FRAMES 120u
 /* Records of dropping zones released a frame step at most (and at least one
  * zone): a window's drops go in a few frames. */
 #define TRSPK_ZONE_DROP_RECORDS 2048u
@@ -384,13 +377,11 @@ struct TRSPK_ZoneWindowStats
      * this present ("present"), or from this present to whole ("whole"). */
     uint32_t frames;
     /* Over the same span: buffers the zones took -- made new, taken off the
-     * free list at their class, or a class up (TRSPK_ZONE_CLASS_UP) -- the
-     * buffers made ahead onto the free list in idle frames (premade), and
+     * free list at their class, or a class up (TRSPK_ZONE_CLASS_UP) -- and
      * bakes that spanned more than one frame step (chunked). */
     uint32_t buffers_made;
     uint32_t buffers_reused;
     uint32_t buffers_reused_up;
-    uint32_t buffers_premade;
     uint32_t chunked;
 };
 
@@ -400,7 +391,6 @@ struct TRSPK_ZoneCounts
     uint32_t buffers_made;
     uint32_t buffers_reused;
     uint32_t buffers_reused_up;
-    uint32_t buffers_premade;
     uint32_t chunked;
 };
 
@@ -472,9 +462,6 @@ struct TRSPK_ZoneTable
     /* The running counts when the last window line was said (a present, or
      * its window becoming whole): the next line's are the difference. */
     struct TRSPK_ZoneCounts counts_mark;
-    /* The presented zone whose class the next premade buffer copies
-     * (trspk_zone_premade_step). */
-    uint32_t premade_cursor;
     /* Presents so far: a lane's cached zone origin is stale when it differs
      * (trspk_zone_origin_changed). */
     uint32_t present_serial;
@@ -494,10 +481,8 @@ struct TRSPK_ZoneTable
     uint32_t zones_requeued;
     uint32_t buffers_made;
     uint32_t buffers_reused;
-    /* Of the reused, those of a larger class than the zone's; and buffers
-     * made ahead in idle frames (trspk_zone_premade_step). */
+    /* Of the reused, those of a larger class than the zone's. */
     uint32_t buffers_reused_up;
-    uint32_t buffers_premade;
     uint32_t buffers_deleted;
     /* Bakes that spanned more than one frame step, and bakes given up part
      * way (their zone dropped, kept or lost to a GPU reset). */
@@ -717,14 +702,6 @@ void
 trspk_zone_counts_take(
     struct TRSPK_ZoneTable* table,
     struct TRSPK_ZoneWindowStats* stats);
-
-/* An idle frame step (no stage, the presented window whole, nothing queued,
- * baking or dropping, the zones quiet for TRSPK_ZONE_PREMADE_QUIET_FRAMES
- * and not yet idle for long): one buffer made onto the free list, of the
- * class of the next presented zone in turn, while the free list is under its
- * cap (and the lane's GPU cap allows). True when one was made. */
-bool
-trspk_zone_premade_step(struct TRSPK_Bake* bake);
 
 /* Dropping zones released, oldest first, until `record_budget` records went
  * (at least one zone, when any is dropping). Returns the zones left. */

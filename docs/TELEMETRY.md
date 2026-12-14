@@ -316,8 +316,7 @@ hash since 49f4a09dc9). Two sides say one line each a window presented:
   (a present's counts are the stage's, a whole's the replace path's) the
   buffers the zones took -- `made` (a new GPU buffer: glBufferData /
   CreateVertexBuffer), `reused` (off the free list), of them `reused_up` (a
-  class larger, TRSPK_ZONE_CLASS_UP), `premade` (made ahead onto the free
-  list in idle frames) -- and `chunked` (zone bakes that spanned
+  class larger, TRSPK_ZONE_CLASS_UP) -- and `chunked` (zone bakes that spanned
   more than one frame step, THE CHUNKED BAKE); and `pool_mb` (`gpu_mb` in the
   lines: the zones' and the free list's GPU buffers, and on the ES3 lanes the
   static group's pages). A stage's `gpu_stage_prepared` counts its pending
