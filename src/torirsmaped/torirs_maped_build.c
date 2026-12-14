@@ -1936,7 +1936,15 @@ build_native_service_poll(
         if( !jobs_process_ended(&native->process, &code) )
             return 1;
         native->tools_phase = 0;
-        if( code != 0 || build_native_service_send(native) != EDITOR_HOST_OK )
+        /* A make that failed may have lost a race with another session's
+         * make of the same tools (two revconfigs opened together): the tools
+         * may be fresh all the same, and the service says so when it starts.
+         * Tried once; a second `tools stale` is the failure. */
+        if( code != 0 )
+            TORIRS_REPORT("torirsmaped: build service: make maped-world-tools exited %d; starting the service "
+                          "anyway (another session may have built the tools)\n",
+                code);
+        if( build_native_service_send(native) != EDITOR_HOST_OK )
         {
             snprintf(line, sizeof(line), "maped-world-pair: the session's tools did not build (make maped-world-tools "
                                          "exited %d; its log: %s)", code, native->log_path);
