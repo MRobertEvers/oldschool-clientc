@@ -92,15 +92,6 @@ ToriRSServer_ServCacheOpen(
         ToriRSServer_ServCacheClose(cache);
         return 0;
     }
-    /* A generation carries the scripts' manifest (file 1 of `inputs`, the
-     * debugger's source hashes) and no input manifest: read when there. */
-    if( cache->generation )
-    {
-        int index = 0;
-        int group = 0;
-        if( TorirsPack_FindNamedGroup(cache->disk, TORIRSPACK_GROUP_INPUTS, &index, &group) )
-            (void)TorirsPack_GroupFilesLoad(cache->disk, index, group, &cache->inputs);
-    }
     {
         struct TorirsPack_GroupFiles names;
         char why[256];

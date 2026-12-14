@@ -2028,6 +2028,27 @@ build_native_service_poll(
     return 0;
 }
 
+/* The session's build service started now (a store session that opens on a
+ * generation it built before): its start loads the compiler's saved state
+ * (seconds), which the first Submit would otherwise wait for. Nothing is
+ * requested; a service already running is left alone. */
+static void
+build_native_service_warm(
+    void* ctx,
+    uint32_t floor)
+{
+    struct build_native* native = ctx;
+    char why[512];
+
+    if( !native->service )
+    {
+        native->service = calloc(1, sizeof(*native->service));
+        assert(native->service);
+    }
+    if( !build_service_ensure(native->service, &native->lane, floor, why, sizeof(why)) )
+        TORIRS_ERR("torirsmaped: %s\n", why);
+}
+
 static enum EditorHost_Status
 build_native_start(
     void* ctx,

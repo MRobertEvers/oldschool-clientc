@@ -8,6 +8,7 @@
 #include "torirs_server_servcache.h"
 
 #include "serverscript/ssvm_provider.h"
+#include "devstore/devstore.h"
 
 #include "dat2disk.h"
 #include "reference_table.h"
@@ -182,9 +183,20 @@ ToriRSServer_ServCacheScriptsLoadFrom(
     assert(cache->disk);
     assert(provider);
     ok = scripts_load(cache->disk, cache->dir, provider, err);
-    /* The stored copy of sscompile's manifest: each source file's hash, for
-     * the debugger's "does this file match the build" (it keeps no
-     * generation; the debugger numbers the tables itself then). */
+    /* sscompile's manifest: each source file's hash, for the debugger's
+     * "does this file match the build" (it keeps no generation; the debugger
+     * numbers the tables itself then). A store's generation keeps it per
+     * compile unit in its own index (devstore.h, index 35), read whole here
+     * once; a packed cache, as file 1 of its `inputs` group. */
+    if( ok && cache->generation )
+    {
+        char* text = NULL;
+        size_t size = 0;
+        if( DevStore_ScriptsManifestText(cache->dir, &text, &size) )
+            SSVM_ProviderLoadManifest(provider, text, size);
+        free(text);
+        return ok;
+    }
     at = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
     if( ok && at >= 0 )
         SSVM_ProviderLoadManifest(provider, (const char*)cache->inputs.data[at], cache->inputs.sizes[at]);
@@ -216,9 +228,11 @@ ToriRSServer_ServCacheScriptsLoadDelta(
     delta.removed = removed;
     delta.count = count;
     ok = scripts_load_any(cache->disk, cache->dir, provider, &delta, err);
-    /* The running table's source hashes stay right for every unit the delta
-     * did not recompile; a packed cache carries the whole manifest. */
-    at = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
+    /* The source hashes: a packed cache carries the whole manifest; a
+     * generation, one group per compile unit, of which only the units of the
+     * scripts the delta lists are read (the running table's hashes stay
+     * right for every other unit). */
+    at = cache->generation ? -1 : TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
     if( ok && at >= 0 )
         SSVM_ProviderLoadManifest(provider, (const char*)cache->inputs.data[at], cache->inputs.sizes[at]);
     else if( ok && running->unit_count > 0 )
@@ -241,5 +255,24 @@ ToriRSServer_ServCacheScriptsLoadDelta(
         SSVM_ProviderLoadManifest(provider, text, at);
         free(text);
     }
+    if( ok && cache->generation )
+        for( int i = 0; i < count; i++ )
+        {
+            const struct SSVM_Script* script = SSVM_ProviderGet(provider, ids[i]);
+            struct SSVM_Provider unit;
+            char* rows = NULL;
+            size_t size = 0;
+
+            if( !script || !script->source_path || removed[i] ||
+                DevStore_ScriptsManifestUnit(cache->dir, script->source_path, &rows, &size) != 1 )
+                continue;
+            memset(&unit, 0, sizeof(unit));
+            if( SSVM_ProviderLoadManifest(&unit, rows, size) > 0 )
+                for( int u = 0; u < provider->unit_count; u++ )
+                    if( strcmp(provider->units[u].path, unit.units[0].path) == 0 )
+                        provider->units[u].hash = unit.units[0].hash;
+            SSVM_ProviderFree(&unit);
+            free(rows);
+        }
     return ok;
 }

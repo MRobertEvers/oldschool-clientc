@@ -216,6 +216,12 @@ session_boot_service(struct ToriRSMapEd* maped)
         if( jobs->pair_built > 0 )
         {
             session_launch(maped);
+#if TORIRSMAPED_JOBS_NATIVE
+            /* The build service starts beside the game server, not at the
+             * first Submit. */
+            if( jobs->store && jobs->have_runner && jobs->runner.start == build_native_start )
+                build_native_service_warm(jobs->runner.ctx, jobs->pair_built);
+#endif
             /* A store session boots on the generation it built last, at
              * once, and then takes what changed in the content while no
              * editor server ran: one Submit that asks the store's catch-up

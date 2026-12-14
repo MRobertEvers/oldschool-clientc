@@ -1408,7 +1408,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
 	torirsserver/torirs_server_servcache_delta.c \
-	$(DEVSTORE_CODEC_SRCS) \
+	$(DEVSTORE_CODEC_SRCS) devstore/devstore_read.c $(DEVSTORE_SCRIPTS_SRCS) \
 	torirsserver/torirs_server_revconfig.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
