@@ -757,7 +757,10 @@ test_watch(const char* scratch)
     (void)ToriRSMapEdCatalog_PersistIn(maped.catalog, dir, 0);
     ToriRSMapEd_LinksPersistIn(&maped, dir, 0);
     ToriRSMapEd_WatchStart(&maped);
-    for( int i = 0; i < 1000000 && (!ToriRSMapEdCatalog_Built(maped.catalog) || !maped.links_loaded || maped.links_job); i++ )
+    /* By time, not by passes: on a busy machine a million passes can go by
+     * before the build's thread is given a turn. */
+    for( double const until = now_ms() + 120000.0;
+         now_ms() < until && (!ToriRSMapEdCatalog_Built(maped.catalog) || !maped.links_loaded || maped.links_job); )
         ToriRSMapEd_Service(&maped);
     check(links_has(&maped, "oploc1", "door_a"), "watch: the links hold a.rs2's header");
     if( !maped.watch )
@@ -873,7 +876,7 @@ test_server_twice(const char* scratch)
     /* First start: builds, answers once built, saves on close. */
     ToriRSMapEd_Open(&maped, root, NULL);
     check(ToriRSMapEdCatalog_PersistIn(maped.catalog, dir, 0) == 0, "server, first start: nothing saved");
-    for( int i = 0; i < 100000 && !ToriRSMapEdCatalog_Built(maped.catalog); i++ )
+    for( double const until = now_ms() + 120000.0; now_ms() < until && !ToriRSMapEdCatalog_Built(maped.catalog); )
         ToriRSMapEd_Service(&maped);
     ask(&maped, TORIRSMAPED_CATALOG_LOC, "door", names, sizeof(names), &flags, &total);
     check(total == 2 && !(flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL), "server, first start: two doors once built");
@@ -893,7 +896,7 @@ test_server_twice(const char* scratch)
     check(total >= 2 && !(flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL),
         "server, second start: the first query answers whole, from the saved index, before any service pass");
     /* The validation runs on the service pass; then the edit is served. */
-    for( int i = 0; i < 100000; i++ )
+    for( double const until = now_ms() + 120000.0; now_ms() < until; )
     {
         struct ToriRSMapEdCatalogPersistState state;
         ToriRSMapEd_Service(&maped);
