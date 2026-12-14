@@ -16,7 +16,6 @@ PROBES={
     'bake-verify':'-DTORIRS_BAKE_VERIFY=1',
     'bake':'-DTORIRS_BAKE_CHAIN_CAPTURE=1',
     'model-chain':'-DTORIRS_MODEL_CHAIN_CAPTURE=1',
-    'placement':'-DTORIRS_PLACEMENT_CAPTURE=1',
     'animation':'-DTORIRS_ANIM_CHAIN_CAPTURE=1',
     'pose-verify':'-DTORIRS_POSE_VERIFY=1',
     'pipeline-pmu':'-DTORIRS_PIPELINE_PMU=1',
