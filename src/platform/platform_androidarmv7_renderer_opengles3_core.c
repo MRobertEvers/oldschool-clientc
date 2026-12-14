@@ -3565,8 +3565,10 @@ es3_renderer_new(
         torirs_env_prep_target_us(), torirs_env_prep_slice_us(),
         TRSPK_PREP_TARGET_US, TRSPK_PREP_SLICE_US);
     {
+        char const* low_memory = torirs_env_low_memory();
         /* Telemetry\'s rebuild_timing source (alias TORIRS_REBUILD_TIMING). */
         renderer->rebuild_log = TORI_TELEM_ON(REBUILD_TIMING);
+        renderer->low_memory = low_memory && low_memory[0] == '1';
     }
     es3_bake_init(renderer);
     renderer->frame_stream_cpu = trspk_vbo_create(0u, renderer->vertex_format);
