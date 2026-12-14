@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""The `_unpack` process (docs/UNPACK.md): `cachepack unpack <rev> <cache> [<previous>]`.
+
+Two tiny caches are packed here from text (no Jagex cache is read), and the
+dump is held to its form and its three proofs:
+
+  1. a full dump states exactly the keys the cache states, in the agreed form
+     (blocks only, no `key=default`, LF, id order), and a second run writes the
+     same bytes;
+  2. a cache unpacked against itself writes nothing: no new records, no
+     `.merge`, no `.removed`;
+  3. a cache with one record added and one changed, unpacked against the
+     previous one, gives exactly that record in `all.npc`, exactly that change
+     in `all.npc.merge` (new block, old block), and the new id's placeholder
+     name in the revision's id table, which starts from the previous one's.
+
+Plus: a record the cache dropped is listed in `.removed` by its old name, and
+`--organized` leaves out what a packsources' files already state (deleting a
+dump that has nothing left).
+
+    python3 tools/test_unpack_dump.py --cachepack 3rd/rscache/tools/cachepack/cachepack
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+FAILS = []
+
+
+def check(cond, what):
+    print(("ok   " if cond else "FAIL ") + what)
+    if not cond:
+        FAILS.append(what)
+
+
+def run(cp, args, what):
+    proc = subprocess.run([cp] + args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    out = proc.stdout.decode("latin-1")
+    if proc.returncode != 0:
+        print(out)
+    check(proc.returncode == 0, what + " (exit %d)" % proc.returncode)
+    return out
+
+
+def keys_of(cp, rev):
+    out = subprocess.check_output([cp, "keys", "--rev", rev, "--types", "npc"]).decode()
+    return [line.split()[1:3] for line in out.splitlines() if line.startswith("npc ")]
+
+
+def block(keys, name, stated):
+    """A full export block (every key, `key=default` where unstated): what
+    `pack` reads."""
+    out = ["[%s]" % name]
+    for key, kind in keys:
+        if key in stated:
+            out.append("%s=%s" % (key, stated[key]))
+        elif kind == "indexed" and key + "1" in stated:
+            out.append("%s1=%s" % (key, stated[key + "1"]))
+        else:
+            out.append(key + "=default")
+    return "\n".join(out) + "\n\n"
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as f:
+        f.write(text.encode("latin-1"))
+
+
+def read(path):
+    with open(path, "rb") as f:
+        return f.read().decode("latin-1")
+
+
+def meta(rev, number):
+    return ("[cache]\ngame = 1\nepoch = 2\nrevision = %d\nquirks = 0\nrev_name = %s\n"
+            % (number, rev))
+
+
+def pack_cache(cp, work, rev, number, records, table, out):
+    """A cache holding `records` (name -> stated keys) at the ids of `table`."""
+    tree = os.path.join(work, "tree_" + rev)
+    shutil.rmtree(tree, ignore_errors=True)
+    keys = keys_of(cp, rev)
+    write(os.path.join(tree, "meta.ini"), meta(rev, number))
+    write(os.path.join(tree, "configs", rev, "all.npc"),
+          "".join(block(keys, n, records[n]) for n in records))
+    write(os.path.join(tree, "configs", rev, "all.npc.compack"), table)
+    run(cp, ["pack", "--src", tree, "--out", out, "--types", "npc"], "pack the %s test cache" % rev)
+
+
+def snapshot(root):
+    files = {}
+    for base, _dirs, names in os.walk(root):
+        for name in names:
+            path = os.path.join(base, name)
+            files[os.path.relpath(path, root).replace(os.sep, "/")] = open(path, "rb").read()
+    return files
+
+
+def unpack_files(root, rev):
+    d = os.path.join(root, "server", "scripts", rev, "_unpack")
+    return sorted(os.listdir(d)) if os.path.isdir(d) else []
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cachepack", required=True)
+    ap.add_argument("--keep", action="store_true", help="leave the scratch folder")
+    args = ap.parse_args()
+    cp = os.path.abspath(args.cachepack)
+
+    work = tempfile.mkdtemp(prefix="unpack_dump_")
+    try:
+        alpha = {"name": "Alpha", "op1": "Talk-to", "model1": "100", "size": "1"}
+        beta = {"name": "Beta", "vislevel": "12", "model1": "101"}
+        alpha2 = dict(alpha, op1="Trade")
+        gamma = {"name": "Gamma", "model1": "102", "op2": "Attack"}
+        prev_cache = os.path.join(work, "cache_prev")
+        new_cache = os.path.join(work, "cache_new")
+        pack_cache(cp, work, "osrs242", 242, {"pu_a": alpha, "pu_b": beta},
+                   "0=pu_a\n1=pu_b\n", prev_cache)
+        pack_cache(cp, work, "osrs243", 243, {"pu_a": alpha2, "pu_b": beta, "pu_c": gamma},
+                   "0=pu_a\n1=pu_b\n2=pu_c\n", new_cache)
+
+        # The content root the unpack writes into: osrs242's id table only.
+        root = os.path.join(work, "root")
+        table_242 = "0=pu_a\n1=pu_b\n"
+        write(os.path.join(root, "meta.ini"), meta("osrs242", 242))
+        write(os.path.join(root, "configs", "osrs242", "all.npc.compack"), table_242)
+        pristine = os.path.join(work, "pristine")
+        shutil.copytree(root, pristine)
+
+        # ---- 1. the full dump: its form, and twice = identical
+        run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump of osrs242")
+        dump = os.path.join(root, "server", "scripts", "osrs242", "_unpack", "all.npc")
+        want = ("[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n"
+                "[pu_b]\nname=Beta\nmodel1=101\nvislevel=12\n\n")
+        got = read(dump) if os.path.exists(dump) else ""
+        check(got == want, "the dump states exactly the cache's keys, blocks only, LF, id order")
+        if got != want:
+            print("got:\n" + got)
+        check("default" not in got and "\r" not in got and not got.startswith("//"),
+              "no key=default line, no CR, no header")
+        check(unpack_files(root, "osrs242") == ["all.npc"], "a full dump writes all.npc alone")
+        check(read(os.path.join(root, "configs", "osrs242", "all.npc.compack")) == table_242,
+              "a table that names every id is not rewritten")
+        first = snapshot(root)
+        run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump again")
+        check(snapshot(root) == first, "unpacking twice writes identical files")
+
+        # ---- 2. a cache against itself: nothing new, no merge file
+        self_root = os.path.join(work, "self")
+        shutil.copytree(pristine, self_root)
+        out = run(cp, ["unpack", "osrs242", prev_cache, prev_cache, "--src", self_root],
+                  "osrs242 against itself")
+        check(unpack_files(self_root, "osrs242") == [],
+              "against itself: no all.npc, no .merge, no .removed")
+        check("0 new, 0 changed, 0 removed" in out, "against itself: the counts say nothing")
+
+        # ---- 3. one added, one changed
+        cmp_root = os.path.join(work, "cmp")
+        shutil.copytree(pristine, cmp_root)
+        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root],
+            "osrs243 against osrs242 (the tree's revision)")
+        d = os.path.join(cmp_root, "server", "scripts", "osrs243", "_unpack")
+        check(unpack_files(cmp_root, "osrs243") == ["all.npc", "all.npc.merge"],
+              "the new revision's _unpack holds all.npc and all.npc.merge only")
+        new_text = read(os.path.join(d, "all.npc")) if os.path.exists(os.path.join(d, "all.npc")) else ""
+        check(new_text == "[npc_2]\nname=Gamma\nmodel1=102\nop2=Attack\n\n",
+              "all.npc is exactly the added record, under its placeholder name")
+        merge_path = os.path.join(d, "all.npc.merge")
+        merge = read(merge_path) if os.path.exists(merge_path) else ""
+        check(merge == ("// --------\n"
+                        "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Trade\n\n"
+                        "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n"),
+              ".merge is exactly the changed record: new block, then old block")
+        table_243 = os.path.join(cmp_root, "configs", "osrs243", "all.npc.compack")
+        lines = [l for l in read(table_243).splitlines() if l and not l.startswith("//")] \
+            if os.path.exists(table_243) else []
+        check(lines == ["0=pu_a", "1=pu_b", "2=npc_2"],
+              "the new revision's table: the previous names carried, the new id's placeholder added")
+        check(read(os.path.join(cmp_root, "configs", "osrs242", "all.npc.compack")) == table_242,
+              "the previous revision's table is untouched")
+        before = snapshot(cmp_root)
+        run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root], "the comparison again")
+        check(snapshot(cmp_root) == before, "the comparison run twice writes identical files")
+
+        # ---- removed: the previous cache had a record this one has not
+        run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
+                 "--src", cmp_root], "osrs242 against osrs243 (a record removed)")
+        d2 = os.path.join(cmp_root, "server", "scripts", "osrs242", "_unpack")
+        check(unpack_files(cmp_root, "osrs242") == ["all.npc.merge", "all.npc.removed"],
+              "a removal: .removed and .merge, no all.npc")
+        removed = os.path.join(d2, "all.npc.removed")
+        check(os.path.exists(removed) and read(removed) == "2=npc_2\n",
+              ".removed names the dropped id by the previous revision's name")
+        check(read(os.path.join(cmp_root, "configs", "osrs242", "all.npc.compack")) == table_242,
+              "no name is written for an id the cache does not hold")
+
+        # ---- --organized: records a packsources' files state are left out
+        org_root = os.path.join(work, "org")
+        shutil.copytree(root, org_root)
+        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu.npc"),
+              "[pu_b]\nname=Beta\n\n")
+        sources = os.path.join(org_root, "pack", "osrs242", "npc.packsources")
+        write(sources, "// npc records\nserver/scripts/osrs242/_unpack/all.npc\n"
+                       "server/scripts/osrs242/area/pu.npc\n")
+        run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
+            "full dump with --organized")
+        org_dump = os.path.join(org_root, "server", "scripts", "osrs242", "_unpack", "all.npc")
+        check(os.path.exists(org_dump) and
+              read(org_dump) == "[pu_a]\nname=Alpha\nmodel1=100\nsize=1\nop1=Talk-to\n\n",
+              "--organized: a record a listed file states is left out")
+        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
+              "[pu_a]\nname=Alpha\n\n")
+        write(sources, "server/scripts/osrs242/_unpack/all.npc\nserver/scripts/osrs242/area/pu.npc\n"
+                       "server/scripts/osrs242/area/pu2.npc\n")
+        run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
+            "full dump with every record organized")
+        check(not os.path.exists(org_dump), "a dump with nothing left is deleted, not written empty")
+        write(sources, "server/scripts/osrs242/area/missing.npc\n")
+        proc = subprocess.run([cp, "unpack", "osrs242", prev_cache, "--src", org_root,
+                               "--organized", sources], stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT)
+        check(proc.returncode != 0, "--organized naming a missing file fails")
+    finally:
+        if args.keep:
+            print("scratch kept: " + work)
+        else:
+            shutil.rmtree(work, ignore_errors=True)
+
+    print("%d check(s) failed" % len(FAILS) if FAILS else "all checks passed")
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

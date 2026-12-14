@@ -11320,3 +11320,14 @@ test-torirspack-server: torirspack-lib
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_server_test
+
+# ---- the _unpack process (package pu, append-only) ----
+# `cachepack unpack <rev> <cache> [<previous cache>]` (docs/UNPACK.md): the raw
+# dump's form, unpack twice = identical, a cache against itself = nothing, one
+# added and one changed record = exactly those. Two tiny caches packed from
+# text in a scratch folder; no Jagex cache, no content tree.
+UNPACK_TEST_PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
+.PHONY: test-unpack-dump
+test-unpack-dump:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_unpack_dump.py --cachepack $(CACHEPACK_BIN)

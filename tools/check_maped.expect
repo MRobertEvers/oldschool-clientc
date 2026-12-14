@@ -219,3 +219,6 @@ test-ssc-service fast
 test-maped-changeset fast
 test-servcache-delta fast
 test-ss-derive fast
+
+# ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
+test-unpack-dump fast
