@@ -33,7 +33,7 @@ enum
      *  whose inv states no size (configs/osrs243/all.inv). */
     TORIRSMAPED_ACCT_CONTAINERS_MAX = 32,
     TORIRSMAPED_ACCT_CONTAINER_SLOTS = 2048,
-    /** Loadouts a lane keeps, and a loadout name's length. */
+    /** Loadouts a session keeps, and a loadout name's length. */
     TORIRSMAPED_ACCT_LOADOUTS_MAX = 64,
     TORIRSMAPED_ACCT_LOADOUT_NAME_MAX = 32,
 };

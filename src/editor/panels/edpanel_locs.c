@@ -878,7 +878,7 @@ Editor_Locs_PlaceSpawn(
     row.is_obj = ui->tools.pick_kind == 2;
     if( !Editor_Catalog_RecordName(ui, kind, ui->tools.pick_id, row.name, sizeof(row.name)) )
     {
-        Editor_UiStatus(ui, "Place refused: %s %d has no record in this lane (a Copy to new that was undone?)",
+        Editor_UiStatus(ui, "Place refused: %s %d has no record in this session (a Copy to new that was undone?)",
             ui->tools.pick_kind == 1 ? "npc" : "obj", ui->tools.pick_id);
         return 0;
     }

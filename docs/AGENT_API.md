@@ -86,7 +86,7 @@ it starts do not inherit them).
 
 The one exception is the PLAY CLIENT an editor's RUN starts: an editor that
 has an agent port gives that client one of its own, so the agent that built a
-lane can go on to play it. See [Driving the play client](#driving-the-play-client).
+session can go on to play it. See [Driving the play client](#driving-the-play-client).
 
 ---
 
@@ -633,7 +633,7 @@ No arguments. What a person reads off the status bar and the panels.
 | `scene` | The loaded scene: its south-west tile and its size in tiles. |
 | `camera` | As the `camera` verb. |
 | `status` | The status bar's sentence (for 6 s after it was said), else `""`. |
-| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart lane; the changes stay pending). |
+| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart world; the changes stay pending). |
 | `live` | The live link: `detached`, `connecting`, `attached`, `failed` (`live_message` says why). |
 | `console_cursor` | A `log` cursor for now. |
 
@@ -1030,7 +1030,7 @@ File on a quest folder, sets it).
 preset, who}`. `preset=zed` (vscode, zed, jetbrains, sublime, neovim,
 notepadpp) or `command="<template>"` chooses it and saves it in
 editor_prefs.ini; TORIRS_EDITOR_OPEN_CMD, when set, still wins and `source`
-says so. `test=true` opens OSRS-Content's README.md (on a lane, which mirrors only the
+says so. `test=true` opens OSRS-Content's README.md (on a session, which mirrors only the
 content root, the root's meta.ini) at line 1 and answers the
 `command` it ran (`dry_run=true`: only the command). Placeholders: `{path}`,
 `{line}`, `{col}`, `{folder}`. Under WSL a template that starts a `.exe` is
@@ -1251,7 +1251,7 @@ other as public chat. Refused when the client is not in the game.
 The line leaves with that frame's packets; what the server does with it shows
 a tick or two later (`game.player`, and `log source=chat since=<chat_cursor>`
 for what it said). A cheat the server does not know says so in chat, or says
-nothing: read the lane's `[debugproc,...]` scripts for the ones it has.
+nothing: read the session's `[debugproc,...]` scripts for the ones it has.
 
 `type` is still how a FIELD of the game is filled (a "Enter amount" prompt, a
 search box): it types where the game's keyboard focus is. Typed into the chat
@@ -1377,9 +1377,9 @@ published by the next panel pass): read again after a `wait`.
 
 ## Driving the play client
 
-RUN (`action file.run`, the Live panel's button) saves, builds the lane,
+RUN (`action file.run`, the Live panel's button) saves, builds the session,
 starts or reloads its servers and starts a PLAY CLIENT: a game client logged
-into the lane as the lane's own account. That client is a second process. When
+into the session as the session's own account. That client is a second process. When
 the editor was started with an agent port, the play client is started with one
 too:
 
@@ -1442,7 +1442,7 @@ On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
 world's pair the way the packaged server is built -- `torirspack build
 pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
 `<lane>/live/cache`, server cache into `<lane>/live/pair/server`, then
-`torirspack stamp-check` -- and the lane's server boots that server cache.
+`torirspack stamp-check` -- and the session's server boots that server cache.
 Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
 The live log (`log source=live`) carries the build; the server's log
 (`<lane>/live/logs/server.log`) says `booting from the server cache
@@ -1713,7 +1713,7 @@ takes it.
 
 **The controlled restart** (Restart world, or a Submit with `restart`): the
 editor server sends CTL_RESTART (control frame 10); the game server says it to
-every player, logs everyone out (which saves them) and exits; the lane boots
+every player, logs everyone out (which saves them) and exits; the session boots
 on the newest built generation; the play client the editor started is started
 again and logs back in at its saved tile. It ends with one line, e.g.
 `restart: done in 23.4 s; generation 7 runs; 1 of 1 player(s) back, 1 at the

@@ -435,7 +435,7 @@ verb_editor(struct AgentCtx* ctx)
             AgentJsonW_KInt(out, "debug", world.debug_port);
             AgentJsonW_ObjEnd(out);
         }
-        else if( embedded && ToriRSMapEd_LanePorts(embedded, ports) )
+        else if( embedded && ToriRSMapEd_BoundPorts(embedded, ports) )
         {
             AgentJsonW_Key(out, "ports");
             AgentJsonW_ObjBegin(out);

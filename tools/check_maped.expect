@@ -157,7 +157,7 @@ test-map-editor-app fast
 test-web-script-panel fast
 test-websession fast
 
-# ---- live editing (lane, panel, world choice) ----
+# ---- live editing (session, panel, world choice) ----
 test-live-editor fast
   windows skip
 test-live-panel fast

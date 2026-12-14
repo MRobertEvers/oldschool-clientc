@@ -133,8 +133,8 @@ enum Editor_HotkeyAction
     /* The Triggers panel's New quest: a quest's folder, its variable, stages
      * and script, opened in the user's editor. */
     EDITOR_HK_FILE_NEW_QUEST,
-    /* The Live panel's Restart lane: what a RUN that added a var asks for. */
-    EDITOR_HK_FILE_RESTART_LANE,
+    /* The Live panel's Restart world: what a RUN that added a var asks for. */
+    EDITOR_HK_FILE_RESTART_WORLD,
     /* The Square map's sweep: up to 3x3 squares opened as the working set. */
     EDITOR_HK_FILE_OPEN_SQUARES,
     /* Edit */

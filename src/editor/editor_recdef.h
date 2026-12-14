@@ -6,7 +6,7 @@
  * configs/osrs243/all.<type> decoded into the record the client draws from.
  *
  * Why this exists. The editor's own client reads the baked cache it booted
- * on, and that cache holds no record a lane made since (Copy to new). Until
+ * on, and that cache holds no record a session made since (Copy to new). Until
  * 2026-11-11 such a record could not be drawn, placed, swapped to or
  * previewed in the editor -- before Save, after Save, after RUN, after a
  * restart -- because every one of those asks the cache for the id. The text
@@ -71,7 +71,7 @@ struct Editor_RecDefReport
     char first_bad[96];
     /** Lines this decoder does not carry (see the header). */
     int skipped;
-    /** Filled by Editor_LaneRecords_Define when it was given the record this
+    /** Filled by Editor_SessionRecords_Define when it was given the record this
      *  one was copied from and the cache's copy of that is resident: the
      *  fields in which the two differ (Editor_RecDef*Diff), 0 when the text
      *  reads exactly as the cache's record does. */

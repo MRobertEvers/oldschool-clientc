@@ -138,7 +138,7 @@ toolrail_hints(
     }
     ToriRSChrome_SetTooltip(ui->chrome, self->button_save, "Save every changed document");
     edp_tooltip_chord(ui, self->button_save, EDITOR_HK_FILE_SAVE_ALL);
-    ToriRSChrome_SetTooltip(ui->chrome, self->button_run, "RUN: save all, build, reload the lane and the play client");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_run, "RUN: save all, build, reload the session and the play client");
     edp_tooltip_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
     ToriRSChrome_SetTooltip(ui->chrome, self->button_new, "New square: coordinates, storage");
     edp_tooltip_chord(ui, self->button_new, EDITOR_HK_FILE_NEW);

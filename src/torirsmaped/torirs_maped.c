@@ -2658,7 +2658,7 @@ handle_save_as(
     if( overlay_count < 0 )
     {
         /* Refused whole, not made without its server half (until
-         * 2026-11-11 a copy in a fresh lane's first two minutes was). */
+         * 2026-11-11 a copy in a fresh session's first two minutes was). */
         TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: the catalog index is still being built\n", key, new_key);
         ToriMem_Free(ToriMem_Editor(), commands);
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_BUSY);

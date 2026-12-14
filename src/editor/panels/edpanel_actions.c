@@ -15,7 +15,7 @@
 #include "engine/torirs_types.h"
 #include "edpanel_ops_stamps.h"
 #include "edpanels.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -155,11 +155,11 @@ actions_loc_arrived(int loc_id)
  * of the two reasons it is (W6, 2026-11-09). While it may still be loading:
  * "still loading; try again in a moment", as before. Once it has been absent
  * ACTIONS_LOC_LOAD_MS: nobody has such a record -- not the cache, and not
- * the lane, whose own records (a loc made by "Copy to new") this window is
- * given from their text the moment they exist (editor/editor_lanerecs.h;
+ * the session, whose own records (a loc made by "Copy to new") this window is
+ * given from their text the moment they exist (editor/editor_sessionrecs.h;
  * until 2026-11-11 it was not, and this sentence said "RUN builds it"). What
  * is left is an id whose record went: a copy that was undone, or a
- * placement of a record another lane made. A harness with no clock (now_ms
+ * placement of a record another session made. A harness with no clock (now_ms
  * 0) keeps the first sentence.
  */
 static void
@@ -172,7 +172,7 @@ actions_loc_absent(
     char gone[EDITOR_CMD_NAME_MAX];
 
     /* A copy undone is known at once: no wait, no "still loading". */
-    if( Editor_LaneRecords_Gone(0, loc_id, gone, sizeof(gone)) )
+    if( Editor_SessionRecords_Gone(0, loc_id, gone, sizeof(gone)) )
     {
         Editor_UiStatus(ui, "%s refused: %.40s (loc %d) is gone: the Copy to new that made it was undone (Ctrl+Y)",
             verb, gone, loc_id);
@@ -203,7 +203,7 @@ actions_loc_absent(
     }
     /* Inside EDITOR_UI_CONSOLE_LINE_MAX with the longest verb and name. */
     Editor_UiStatus(ui,
-        "%s refused: %s has no record in the cache or in this lane (a Copy to new that was undone? Ctrl+Y redoes it)",
+        "%s refused: %s has no record in the cache or in this session (a Copy to new that was undone? Ctrl+Y redoes it)",
         verb, name);
 }
 

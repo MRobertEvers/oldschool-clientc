@@ -1456,7 +1456,7 @@ class Service:
 
     def play_account(self, s, tab=False):
         """The session's play account, as the editor server's own play client
-        gets it (torirs_maped_live.c ToriRSMapEd_LanePlayAccount and
+        gets it (torirs_maped_live.c ToriRSMapEd_SetupPlayAccount and
         play_copy_fixture): `maped<game port>`, whose save is made from the
         fresh-Lumbridge fixture on first use -- a character in the world, not
         a "Set display name" screen. None until the game server has a port."""

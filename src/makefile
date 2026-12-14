@@ -10761,7 +10761,7 @@ test-wasm-link-recipe:
 # object, and make stats none of them but still parses them all). So a make
 # whose goals are ALL in PACK_ONLY_GOALS reads those two tools' .d files and
 # no other. Any other goal beside them, or no goal at all, reads everything.
-PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
+PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-live-seed maped-live-packs \
 	maped-client-cache maped-script-check torirsserver-packs sscompile \
 	maped-world-pair torirsserver-scripts-% pack-revconfig-% torirspack torirspack-lib
 # The last line: the goals maped-world-pair gives the makes under it (a

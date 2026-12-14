@@ -51,7 +51,7 @@ enum
     LIVE_RELOAD_TIMEOUT_S = 180,
     /** A control frame larger than this is a broken peer. */
     LIVE_CTL_PAYLOAD_MAX = 4 * 1024 * 1024,
-    /** Milliseconds between probes of the lane's ports while the play
+    /** Milliseconds between probes of the session's ports while the play
      *  client waits for them (play_service). */
     PLAY_PROBE_PERIOD_MS = 250,
 };
@@ -69,12 +69,12 @@ live_now_ms(void)
 /* ------------------------------------------------------------------ */
 
 /* One agent server per process (agent/agent_server.h), so this is the
- * process's, not a lane's: whether RUN's play client gets an agent port of
+ * process's, not a session's: whether RUN's play client gets an agent port of
  * its own, the driving server's port file ("" = it listens without one), and
  * the port file of the play client last started ("" = it has none). */
 static int g_play_agent_follow;
-static char g_play_agent_editor_file[TORIRSMAPED_LANE_PATH_MAX];
-static char g_play_agent_started[TORIRSMAPED_LANE_PATH_MAX + 32];
+static char g_play_agent_editor_file[TORIRSMAPED_SETUP_PATH_MAX];
+static char g_play_agent_started[TORIRSMAPED_SETUP_PATH_MAX + 32];
 
 void
 ToriRSMapEd_PlayAgentFollow(const char* agent_port_file)
@@ -121,28 +121,28 @@ ToriRSMapEd_PlayAgentPort(void)
     return port;
 }
 
-/** The port a play client fetches the client cache from: a world's lane
+/** The port a play client fetches the client cache from: a world's session
  *  starts no js5_server, the game server's own JS5 store (on the game port)
  *  serves its generation (live_native_open). */
 static int
-live_lane_js5_port(const struct ToriRSMapEdLane* lane)
+live_setup_js5_port(const struct ToriRSMapEdSessionSetup* setup)
 {
-    return jobs_pair_world() ? lane->game_port : lane->js5_port;
+    return jobs_pair_world() ? setup->game_port : setup->js5_port;
 }
 
 int
-ToriRSMapEd_LanePorts(
+ToriRSMapEd_BoundPorts(
     const struct ToriRSMapEd* maped,
     int out_ports[3])
 {
     assert(maped);
     assert(out_ports);
     out_ports[0] = out_ports[1] = out_ports[2] = 0;
-    if( !maped->jobs || !maped->jobs->have_lane )
+    if( !maped->jobs || !maped->jobs->have_setup )
         return 0;
-    out_ports[0] = maped->jobs->lane.game_port;
-    out_ports[1] = live_lane_js5_port(&maped->jobs->lane);
-    out_ports[2] = maped->jobs->lane.io_port;
+    out_ports[0] = maped->jobs->setup.game_port;
+    out_ports[1] = live_setup_js5_port(&maped->jobs->setup);
+    out_ports[2] = maped->jobs->setup.io_port;
     return 1;
 }
 
@@ -242,46 +242,46 @@ ToriRSMapEd_PlayStateName(uint32_t state)
 }
 
 void
-ToriRSMapEd_LanePlayAccount(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupPlayAccount(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* out_user,
     size_t user_size,
     char* out_pass,
     size_t pass_size)
 {
-    assert(lane);
+    assert(setup);
     assert(out_user);
     assert(out_pass);
-    if( lane->play_user[0] )
-        snprintf(out_user, user_size, "%s", lane->play_user);
+    if( setup->play_user[0] )
+        snprintf(out_user, user_size, "%s", setup->play_user);
     else
-        snprintf(out_user, user_size, "maped%d", lane->game_port);
-    if( lane->play_pass[0] )
-        snprintf(out_pass, pass_size, "%s", lane->play_pass);
+        snprintf(out_user, user_size, "maped%d", setup->game_port);
+    if( setup->play_pass[0] )
+        snprintf(out_pass, pass_size, "%s", setup->play_pass);
     else
-        snprintf(out_pass, pass_size, "lane%drun", lane->game_port);
+        snprintf(out_pass, pass_size, "lane%drun", setup->game_port);
 }
 
 void
-ToriRSMapEd_LaneWebPlayUrl(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupWebPlayUrl(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* out,
     size_t out_size)
 {
     char user[16];
     char pass[24];
 
-    assert(lane);
+    assert(setup);
     assert(out);
     out[0] = '\0';
-    if( !lane->io_bin[0] || !lane->io_manifest[0] )
+    if( !setup->io_bin[0] || !setup->io_manifest[0] )
         return;
-    ToriRSMapEd_LanePlayAccount(lane, user, sizeof(user), pass, sizeof(pass));
+    ToriRSMapEd_SetupPlayAccount(setup, user, sizeof(user), pass, sizeof(pass));
     snprintf(out, out_size,
         "http://127.0.0.1:%d/?args=--manifest,manifests/manifest_%s.ini,--connect,127.0.0.1:%d,"
         "--user,%s,--pass,%s&ws=ws://127.0.0.1:%d/&js5_url=ws://127.0.0.1:%d/&idb=maped%d",
-        lane->io_port, lane->rev, lane->game_port, user, pass, lane->game_port, live_lane_js5_port(lane),
-        lane->game_port);
+        setup->io_port, setup->rev, setup->game_port, user, pass, setup->game_port, live_setup_js5_port(setup),
+        setup->game_port);
 }
 
 /* ------------------------------------------------------------------ */
@@ -404,16 +404,16 @@ static void
 jobs_verify_service(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
-    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
-    char cache_base[TORIRSMAPED_LANE_PATH_MAX + 32];
-    char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    char cache_base[TORIRSMAPED_SETUP_PATH_MAX + 32];
+    char log_path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char number[16];
     char* argv[20];
     int argc = 0;
     struct jobs_process process;
     char row[64];
 
-    if( !jobs->store || !jobs->have_lane || !jobs_pair_world() )
+    if( !jobs->store || !jobs->have_setup || !jobs_pair_world() )
         return;
     if( jobs->verify_pid > 0 )
     {
@@ -436,29 +436,29 @@ jobs_verify_service(struct ToriRSMapEd* maped)
         return;
     jobs->verify_wanted = jobs->pair_built;
     /* Already judged (an earlier editor server ran it). */
-    if( DevStore_VerifyLoad(jobs->lane.live_dir, jobs->pair_built, row, sizeof(row)) != DEVSTORE_VERIFY_PENDING )
+    if( DevStore_VerifyLoad(jobs->setup.live_dir, jobs->pair_built, row, sizeof(row)) != DEVSTORE_VERIFY_PENDING )
         return;
-    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", jobs->lane.repo_root,
-        jobs->lane.obj_base[0] ? jobs->lane.obj_base : "build",
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", jobs->setup.repo_root,
+        jobs->setup.obj_base[0] ? jobs->setup.obj_base : "build",
 #ifdef _WIN32
         ".exe"
 #else
         ""
 #endif
     );
-    snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", jobs->lane.repo_root, jobs->lane.rev);
+    snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", jobs->setup.repo_root, jobs->setup.rev);
     snprintf(number, sizeof(number), "%u", (unsigned)jobs->pair_built);
-    snprintf(log_path, sizeof(log_path), "%s/logs/verify.log", jobs->lane.live_dir);
+    snprintf(log_path, sizeof(log_path), "%s/logs/verify.log", jobs->setup.live_dir);
     argv[argc++] = tool;
     argv[argc++] = "verify";
     argv[argc++] = "--repo";
-    argv[argc++] = jobs->lane.repo_root;
+    argv[argc++] = jobs->setup.repo_root;
     argv[argc++] = "--content";
-    argv[argc++] = jobs->lane.content_dir;
+    argv[argc++] = jobs->setup.content_dir;
     argv[argc++] = "--world";
     argv[argc++] = (char*)Editor_AllocPackRevconfigLabel();
     argv[argc++] = "--session";
-    argv[argc++] = jobs->lane.live_dir;
+    argv[argc++] = jobs->setup.live_dir;
     argv[argc++] = "--cache-base";
     argv[argc++] = cache_base;
     argv[argc++] = "--generation";
@@ -507,13 +507,13 @@ jobs_store_verify_service(struct ToriRSMapEd* maped)
     char row[192];
     enum DevStore_Verdict verdict;
 
-    if( !jobs->store || !jobs->have_lane || generation == 0 )
+    if( !jobs->store || !jobs->have_setup || generation == 0 )
         return;
     if( generation == jobs->verify_generation
         && (jobs->verify_verdict != DEVSTORE_VERIFY_PENDING || now - jobs->verify_read_ms < 1000) )
         return;
     jobs->verify_read_ms = now;
-    verdict = DevStore_VerifyLoad(jobs->lane.live_dir, generation, row, sizeof(row));
+    verdict = DevStore_VerifyLoad(jobs->setup.live_dir, generation, row, sizeof(row));
     if( generation == jobs->verify_generation && (uint32_t)verdict == jobs->verify_verdict )
         return;
     jobs->verify_generation = generation;
@@ -662,8 +662,8 @@ jobs_play_account(
 {
     user[0] = '\0';
     pass[0] = '\0';
-    if( jobs->have_lane )
-        ToriRSMapEd_LanePlayAccount(&jobs->lane, user, user_size, pass, pass_size);
+    if( jobs->have_setup )
+        ToriRSMapEd_SetupPlayAccount(&jobs->setup, user, user_size, pass, pass_size);
 }
 
 /** FACT_LIVE_PLAY's payload into `payload` (empty on entry). */
@@ -679,8 +679,8 @@ jobs_live_play_payload(
 
     jobs_play_account(jobs, user, sizeof(user), pass, sizeof(pass));
     url[0] = '\0';
-    if( jobs->have_lane )
-        ToriRSMapEd_LaneWebPlayUrl(&jobs->lane, url, sizeof(url));
+    if( jobs->have_setup )
+        ToriRSMapEd_SetupWebPlayUrl(&jobs->setup, url, sizeof(url));
     ToriRSMapEd_PutU32(payload, jobs->play_state);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->play_browser);
     ToriRSMapEd_PutString(payload, user);
@@ -785,7 +785,7 @@ jobs_play_poll(struct ToriRSMapEd* maped)
         return 0;
     jobs->play_pid = 0;
     jobs->play_exit = status;
-    jobs->play_wait_lane = 0;
+    jobs->play_wait_setup = 0;
     jobs_play_note(jobs, TORIRSMAPED_PLAY_EXITED, "the play client exited (%s %d)",
         status < 0 ? "signal" : "status", status < 0 ? -status : status);
     return 1;
@@ -833,7 +833,7 @@ jobs_play_observe(struct ToriRSMapEd* maped)
         {
             jobs->play_slot = found->slot;
             jobs->play_generation = found->generation;
-            jobs->play_wait_lane = 0;
+            jobs->play_wait_setup = 0;
             jobs_play_note(jobs, TORIRSMAPED_PLAY_ONLINE, "%s as %s at %d,%d level %d%s",
                 relogged ? "logged in again" : "logged in", user, found->x, found->z, found->level,
                 jobs->play_pid > 0 || jobs->play_browser ? "" : " (a client this server did not start)");
@@ -852,7 +852,7 @@ jobs_play_observe(struct ToriRSMapEd* maped)
     return jobs->play_state != before;
 }
 
-/** Spawn now (the lane's ports are up). */
+/** Spawn now (the session's ports are up). */
 static enum EditorHost_Status
 jobs_play_spawn(
     struct ToriRSMapEd* maped,
@@ -867,7 +867,7 @@ jobs_play_spawn(
     memset(&spec, 0, sizeof(spec));
     jobs_play_account(jobs, spec.user, sizeof(spec.user), spec.pass, sizeof(spec.pass));
     why[0] = '\0';
-    jobs->play_wait_lane = 0;
+    jobs->play_wait_setup = 0;
     status = jobs->play.start(jobs->play.ctx, &spec, &pid, why, why_size);
     if( status != EDITOR_HOST_OK )
     {
@@ -888,7 +888,7 @@ jobs_play_spawn(
 }
 
 /** Start the play client (a running one is stopped first). Waits for the
- *  lane's ports without blocking: the spawn happens in a later service pass
+ *  session's ports without blocking: the spawn happens in a later service pass
  *  when they are not up yet. */
 static enum EditorHost_Status
 jobs_play_start(
@@ -901,12 +901,12 @@ jobs_play_start(
     why[0] = '\0';
     if( jobs->play_browser )
     {
-        snprintf(why, why_size, "a browser window plays this lane (its own tab)");
+        snprintf(why, why_size, "a browser window plays this session (its own tab)");
         return EDITOR_HOST_UNSUPPORTED;
     }
-    if( !jobs->have_play || !jobs->have_lane )
+    if( !jobs->have_play || !jobs->have_setup )
     {
-        snprintf(why, why_size, "no play client is configured (the lane has no play binary, or this host "
+        snprintf(why, why_size, "no play client is configured (the session has no play binary, or this host "
                                 "cannot start processes)");
         return EDITOR_HOST_UNSUPPORTED;
     }
@@ -915,11 +915,11 @@ jobs_play_start(
     jobs->play_pid = 0;
     if( !jobs->play.ready(jobs->play.ctx) )
     {
-        jobs->play_wait_lane = 1;
+        jobs->play_wait_setup = 1;
         jobs->play_wait_deadline = time(NULL) + 60;
         jobs->play_probe_ms = live_now_ms();
         jobs->play_x = jobs->play_z = jobs->play_level = -1;
-        jobs_play_note(jobs, TORIRSMAPED_PLAY_STARTING, "waiting for the lane's game and JS5 ports");
+        jobs_play_note(jobs, TORIRSMAPED_PLAY_STARTING, "waiting for the session's game and JS5 ports");
         return EDITOR_HOST_OK;
     }
     return jobs_play_spawn(maped, why, why_size);
@@ -935,7 +935,7 @@ jobs_play_stop(
     if( jobs->have_play && jobs->play_pid > 0 )
         jobs->play.stop(jobs->play.ctx);
     jobs->play_pid = 0;
-    jobs->play_wait_lane = 0;
+    jobs->play_wait_setup = 0;
     jobs->play_x = jobs->play_z = jobs->play_level = -1;
     jobs_play_note(jobs, TORIRSMAPED_PLAY_NONE, "%s", message);
 }
@@ -947,18 +947,18 @@ live_send_players_request(struct ToriRSMapEd* maped)
     live_send(maped, TORIRSMAPED_CTL_PLAYERS, NULL);
 }
 
-/** 1 when RUN builds the lane's world PAIR (maped-world-pair) and a launch
+/** 1 when RUN builds the session's world PAIR (maped-world-pair) and a launch
  *  boots the game server on it (TORIRSSERVER_SERVER_CACHE). Such a server
  *  reloads the pair whole or not at all (ToriRSServer_ServCacheReload), so
  *  its RESTART_NEEDED applied nothing; a script-pack server's applied what it
  *  could. */
 static int
-jobs_lane_pair(void)
+jobs_setup_pair(void)
 {
     return Editor_AllocActiveWorld() != NULL;
 }
 
-/** The running Submit's snapshot runs now (its reload applied, or the lane
+/** The running Submit's snapshot runs now (its reload applied, or the session
  *  booted on its build): what it held leaves the pending lists -- the first
  *  mark_* entries of each. What was saved while it ran stays owed to the next
  *  Submit: it was not in this one's build (it was cleared with the rest until
@@ -1027,7 +1027,7 @@ jobs_restart_owed_booted(struct ToriRSMapEd* maped)
     jobs->restart_owed_squares = jobs->restart_owed_spawns = jobs->restart_owed_archives = 0;
     jobs->restart_owed_others = 0;
     snprintf(line, sizeof(line),
-        "the lane's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
+        "the session's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
         "its reload could not apply run now",
         squares, spawns, archives);
     TORIRS_LOG("torirsmaped: %s\n", line);
@@ -1035,52 +1035,52 @@ jobs_restart_owed_booted(struct ToriRSMapEd* maped)
 }
 
 /**
- * 1 when the lane has something to launch on: a server pack, a script pack
+ * 1 when the session has something to launch on: a server pack, a script pack
  * and a client cache under the live dir, and no packs or client-cache build
  * whose last run failed. Else 0 and `why` says what to do. A server started
- * on a lane RUN never built dies at once ("no server pack at <live>/servpack")
+ * on a session RUN never built dies at once ("no server pack at <live>/servpack")
  * and the panel used to show only its exit status (owner, 2026-11-02).
  */
 static int
-jobs_lane_built(
+jobs_setup_built(
     const struct ToriRSMapEdJobs* jobs,
     char* why,
     size_t why_size)
 {
 #if TORIRSMAPED_JOBS_NATIVE
     static const char* const needed_tree[] = { "servpack/pack.manifest", "scripts/pack.manifest", "cache" };
-    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
 
-    /* A world's lane launches on the newest generation that built
+    /* A world's session launches on the newest generation that built
      * (maped-world-pair): a failed build since left it as it was, so the
-     * lane still has a pair to run (Restart lane after a failed RUN). */
+     * session still has a pair to run (Restart world after a failed RUN). */
     if( jobs_pair_world() )
     {
         if( jobs->pair_built > 0 )
             return 1;
         if( jobs->build_failed_what )
-            snprintf(why, why_size, "the world's pair has never built on this lane (the last build failed: its "
+            snprintf(why, why_size, "the world's pair has never built on this session (the last build failed: its "
                                     "lines are in the log): fix it and RUN");
         else
-            snprintf(why, why_size, "the world's pair has not been built on this lane (no %s/pair/<generation>): "
-                                    "press RUN -- it builds the pair, then launches the lane and the play client",
-                jobs->lane.live_dir);
+            snprintf(why, why_size, "the world's pair has not been built on this session (no %s/pair/<generation>): "
+                                    "press RUN -- it builds the pair, then launches the session and the play client",
+                jobs->setup.live_dir);
         return 0;
     }
     if( jobs->build_failed_what )
     {
         snprintf(why, why_size, "the last %s build failed (its lines are in the log): fix it and RUN; the "
-                                "lane is not launched on a failed build",
+                                "session is not launched on a failed build",
             ToriRSMapEd_BuildWhatName(jobs->build_failed_what));
         return 0;
     }
     for( size_t i = 0; i < sizeof(needed_tree) / sizeof(needed_tree[0]); i++ )
     {
-        snprintf(path, sizeof(path), "%s/%s", jobs->lane.live_dir, needed_tree[i]);
+        snprintf(path, sizeof(path), "%s/%s", jobs->setup.live_dir, needed_tree[i]);
         if( access(path, F_OK) != 0 )
         {
-            snprintf(why, why_size, "the lane has not been built (no %s): press RUN -- it builds the packs "
-                                    "and the client cache, then launches the lane and the play client",
+            snprintf(why, why_size, "the session has not been built (no %s): press RUN -- it builds the packs "
+                                    "and the client cache, then launches the session and the play client",
                 path);
             return 0;
         }
@@ -1093,8 +1093,8 @@ jobs_lane_built(
     return 1;
 }
 
-/** Launch the lane's servers and start dialling their game port (the
- *  LIVE_ATTACH launch path, and RUN's when the lane is down). */
+/** Launch the session's servers and start dialling their game port (the
+ *  LIVE_ATTACH launch path, and RUN's when the session is down). */
 static enum EditorHost_Status
 jobs_live_launch(
     struct ToriRSMapEd* maped,
@@ -1111,13 +1111,13 @@ jobs_live_launch(
         snprintf(why, why_size, "this editor server has no live link");
         return EDITOR_HOST_UNSUPPORTED;
     }
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
     {
-        snprintf(why, why_size, "launch needs a lane (none is bound)");
+        snprintf(why, why_size, "launch needs a session (none is bound)");
         return EDITOR_HOST_UNSUPPORTED;
     }
     jobs_pair_load(jobs);
-    if( !jobs_lane_built(jobs, why, why_size) )
+    if( !jobs_setup_built(jobs, why, why_size) )
     {
         snprintf(jobs->message, sizeof(jobs->message), "not launched: %s", why);
         jobs_live_broadcast_status(maped);
@@ -1128,7 +1128,7 @@ jobs_live_launch(
     memset(&target, 0, sizeof(target));
     target.launch = 1;
     snprintf(target.host, sizeof(target.host), "127.0.0.1");
-    target.port = jobs->lane.game_port;
+    target.port = jobs->setup.game_port;
     /* A world boots the newest generation that built. */
     if( jobs_pair_world() )
     {
@@ -1147,20 +1147,20 @@ jobs_live_launch(
     jobs->live_state = TORIRSMAPED_LIVE_CONNECTING;
     jobs->launched = 1;
     jobs->hello_sent = 0;
-    /* It boots on the lane's last build: a world's RUN that could not reload
+    /* It boots on the session's last build: a world's RUN that could not reload
      * that build is applied when this server answers (its HELLO). */
     jobs->restart_launch = jobs->restart_owed;
     if( jobs_pair_world() )
     {
         jobs->pair_launching = jobs->pair_built;
-        /* A failed build since: said, so "Restart lane" after it does not
+        /* A failed build since: said, so "Restart world" after it does not
          * read as a launch of what failed. */
         snprintf(jobs->message, sizeof(jobs->message), "launched on generation %u%s; connecting to %s",
             (unsigned)jobs->pair_built,
             jobs->build_failed_what ? ", the last good build (the last build failed; its changes are not in it)"
                                     : "",
             jobs->address);
-        TORIRS_LOG("torirsmaped: launching the lane on generation %u (%s)\n", (unsigned)jobs->pair_built,
+        TORIRS_LOG("torirsmaped: launching the session on generation %u (%s)\n", (unsigned)jobs->pair_built,
             target.server_cache);
     }
     else
@@ -1170,19 +1170,19 @@ jobs_live_launch(
     return EDITOR_HOST_OK;
 }
 
-/** 1 when the lane can be launched from here (a lane with a server binary
+/** 1 when the session can be launched from here (a session with a server binary
  *  and a link to dial it with). */
 static int
-jobs_lane_launchable(const struct ToriRSMapEdJobs* jobs)
+jobs_setup_launchable(const struct ToriRSMapEdJobs* jobs)
 {
-    return jobs->have_link && jobs->have_lane && jobs->lane.server_bin[0];
+    return jobs->have_link && jobs->have_setup && jobs->setup.server_bin[0];
 }
 
 /* ---- RUN's reload ----------------------------------------------------------- */
 
 /** RUN's last step (RUN_STEP_PLAY): the play client after the reload (or the
  *  launch), then RUN_DONE with the reload's outcome and what the play client
- *  did. `relaunched`: the lane was just launched, so a client from before is
+ *  did. `relaunched`: the session was just launched, so a client from before is
  *  connected to nothing and starts again. */
 static void
 jobs_run_play_decide(
@@ -1209,22 +1209,22 @@ jobs_run_play_decide(
     {
         char url[1024];
         url[0] = '\0';
-        if( jobs->have_lane )
-            ToriRSMapEd_LaneWebPlayUrl(&jobs->lane, url, sizeof(url));
+        if( jobs->have_setup )
+            ToriRSMapEd_SetupWebPlayUrl(&jobs->setup, url, sizeof(url));
         if( jobs->play_state == TORIRSMAPED_PLAY_ONLINE && !relaunched )
             snprintf(note, sizeof(note), "reloaded in the running browser client (%s at %d,%d)", user,
                 jobs->play_x, jobs->play_z);
         else if( url[0] )
             snprintf(note, sizeof(note), "open the play tab: %.300s", url);
         else
-            snprintf(note, sizeof(note), "no play tab: the lane serves no web page (no io_server)");
+            snprintf(note, sizeof(note), "no play tab: the session serves no web page (no io_server)");
     }
     else if( !jobs->have_play )
-        snprintf(note, sizeof(note), "no play client (the lane has no play binary)");
+        snprintf(note, sizeof(note), "no play client (the session has no play binary)");
     else if( relaunched )
     {
         status = jobs_play_start(maped, why, sizeof(why));
-        snprintf(note, sizeof(note), status == EDITOR_HOST_OK ? "play client started as %s on the launched lane"
+        snprintf(note, sizeof(note), status == EDITOR_HOST_OK ? "play client started as %s on the launched session"
                                                               : "the play client did not start: %s",
             status == EDITOR_HOST_OK ? user : why);
     }
@@ -1232,7 +1232,7 @@ jobs_run_play_decide(
         snprintf(note, sizeof(note), "reloaded in the running client (%s at %d,%d, no relog)", user,
             jobs->play_x, jobs->play_z);
     else if( jobs->play_state == TORIRSMAPED_PLAY_STARTING
-             && (jobs->play_wait_lane || !jobs->players_known || time(NULL) - jobs->play_started < 120) )
+             && (jobs->play_wait_setup || !jobs->players_known || time(NULL) - jobs->play_started < 120) )
         snprintf(note, sizeof(note), jobs->players_known
                                          ? "the play client is still logging in (it loads the new content)"
                                          : "the play client runs (pid %d; this server does not report its "
@@ -1268,7 +1268,7 @@ jobs_run_play_decide(
     ToriRSMapEd_BufFree(&restart);
 }
 
-/** The reload landed (or the lane was launched on the new build): keep its
+/** The reload landed (or the session was launched on the new build): keep its
  *  outcome for RUN_DONE and go to the play step -- after one fresh player
  *  list when the server reports them. */
 static void
@@ -1307,7 +1307,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdBuf payload;
-    char manifest[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char manifest[TORIRSMAPED_SETUP_PATH_MAX + 32];
 
     if( !jobs->have_link || jobs->live_state != TORIRSMAPED_LIVE_ATTACHED )
     {
@@ -1327,14 +1327,14 @@ jobs_run_reload(struct ToriRSMapEd* maped)
                 NULL, 0);
             return;
         }
-        if( !jobs_lane_launchable(jobs) )
+        if( !jobs_setup_launchable(jobs) )
         {
             jobs_run_finish(maped, EDITOR_HOST_UNSUPPORTED, TORIRSMAPED_RUN_STEP_RELOAD,
-                "no live server is attached (LIVE_ATTACH first); the packs are built. Launch the lane first",
+                "no live server is attached (LIVE_ATTACH first); the packs are built. Launch the session first",
                 NULL, NULL, 0);
             return;
         }
-        /* The lane is down (or launched and not answering yet -- no login has
+        /* The session is down (or launched and not answering yet -- no login has
          * built its world, so nothing is on it): (re)launch it on what this
          * RUN just built. A fresh server boots from those packs and the
          * play client's JS5 serves that cache, so nothing is owed a reload. */
@@ -1342,7 +1342,7 @@ jobs_run_reload(struct ToriRSMapEd* maped)
         if( status != EDITOR_HOST_OK )
         {
             char message[384];
-            snprintf(message, sizeof(message), "the lane was not up and did not launch: %s", why);
+            snprintf(message, sizeof(message), "the session was not up and did not launch: %s", why);
             jobs_run_finish(maped, status, TORIRSMAPED_RUN_STEP_RELOAD, message, NULL, NULL, 0);
             return;
         }
@@ -1350,17 +1350,17 @@ jobs_run_reload(struct ToriRSMapEd* maped)
         if( jobs_pair_world() )
         {
             char message[128];
-            snprintf(message, sizeof(message), "the lane was not up: launched it on the new pair, generation %u",
+            snprintf(message, sizeof(message), "the session was not up: launched it on the new pair, generation %u",
                 (unsigned)jobs->pair_built);
             jobs_run_play_step(maped, message, NULL, NULL, 0, 1);
         }
         else
-            jobs_run_play_step(maped, "the lane was not up: launched it on the new packs and cache", NULL, NULL, 0,
+            jobs_run_play_step(maped, "the session was not up: launched it on the new packs and cache", NULL, NULL, 0,
                 1);
         return;
     }
-    if( jobs->have_lane )
-        snprintf(manifest, sizeof(manifest), "%s/scripts/pack.manifest", jobs->lane.live_dir);
+    if( jobs->have_setup )
+        snprintf(manifest, sizeof(manifest), "%s/scripts/pack.manifest", jobs->setup.live_dir);
     else
         manifest[0] = '\0';
 
@@ -1382,11 +1382,11 @@ jobs_run_reload(struct ToriRSMapEd* maped)
     for( int i = 0; i < jobs->pending_spawn_count; i++ )
         ToriRSMapEd_PutString(&payload, jobs->pending_spawns[i]);
     /* Control version 2: the pair to switch to. A world's RUN names the
-     * generation it just built; a tree lane names none (its server re-reads
+     * generation it just built; a tree session names none (its server re-reads
      * the folders it runs). */
     if( jobs_pair_world() && jobs->pair_built > 0 )
     {
-        char dir[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char dir[TORIRSMAPED_SETUP_PATH_MAX + 64];
         jobs->pair_reloading = jobs->pair_built;
         jobs_pair_path(jobs, jobs->pair_built, "server", dir, sizeof(dir));
         ToriRSMapEd_PutString(&payload, dir);
@@ -1575,7 +1575,7 @@ live_fact(
             jobs_pair_sweep(jobs);
             /* In the Live log in every build (TORIRS_LOG is compiled out of
              * a release one). */
-            snprintf(line, sizeof(line), "world pair: the lane's server runs generation %u",
+            snprintf(line, sizeof(line), "world pair: the session's server runs generation %u",
                 (unsigned)jobs->pair_running);
             live_line(maped, line, (uint32_t)strlen(line));
         }
@@ -1662,7 +1662,7 @@ live_fact(
         /* A world's server that applied the reload runs the generation it
          * named, and has closed every file of the one before: that one goes
          * now. RESTART_NEEDED or FAILED: it runs what it ran (the new one is
-         * kept as the newest built, what Restart lane boots). */
+         * kept as the newest built, what Restart world boots). */
         {
             uint32_t const named = jobs->pair_reloading;
             jobs->pair_reloading = 0;
@@ -1694,10 +1694,10 @@ live_fact(
          * pair whole or not at all: it applied NOTHING ("nothing applied: the
          * rebuilt cache changes what this world reads at boot only"). That
          * RUN is not done -- it ends RUN_STEP_RESTART, keeps every pending
-         * change, and the boot on the new build (Restart lane) applies them.
+         * change, and the boot on the new build (Restart world) applies them.
          * Reported as done, the RUN said success for a server that ran none
          * of it, and the next RUN no longer named what it had built. */
-        if( status == 1 && restart_count > 0 && jobs_lane_pair() )
+        if( status == 1 && restart_count > 0 && jobs_setup_pair() )
         {
             char message[256];
             jobs->restart_owed = 1;
@@ -1708,7 +1708,7 @@ live_fact(
             snprintf(message, sizeof(message),
                 "nothing applied: the game server must restart on the new build (%u reason(s)); %s", restart_count,
                 jobs->launched ? "Restart world boots it on that build, which applies it"
-                               : "restart it where it runs, on this lane's build, then attach again");
+                               : "restart it where it runs, on this session's build, then attach again");
             live_send_status_request(maped);
             jobs_run_finish(maped, EDITOR_HOST_REFUSED, TORIRSMAPED_RUN_STEP_RESTART, message, counts, &restart,
                 restart_count);
@@ -1857,7 +1857,7 @@ jobs_live_server_log_tail(
 {
 #if TORIRSMAPED_JOBS_NATIVE
     struct ToriRSMapEdJobs* jobs = maped->jobs;
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char text[8192];
     const char* lines[JOBS_FAILURE_LINES];
     int count = 0;
@@ -1866,9 +1866,9 @@ jobs_live_server_log_tail(
     size_t got;
     char line[700];
 
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
         return;
-    snprintf(path, sizeof(path), "%s/logs/server.log", jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/logs/server.log", jobs->setup.live_dir);
     file = fopen(path, "rb");
     if( !file )
         return;
@@ -1892,7 +1892,7 @@ jobs_live_server_log_tail(
     }
     if( count == 0 )
         return;
-    snprintf(line, sizeof(line), "the lane's game server log (%s) ends:", path);
+    snprintf(line, sizeof(line), "the session's game server log (%s) ends:", path);
     live_line(maped, line, (uint32_t)strlen(line));
     for( int i = count > JOBS_FAILURE_LINES ? count - JOBS_FAILURE_LINES : 0; i < count; i++ )
     {
@@ -1933,12 +1933,12 @@ live_service(struct ToriRSMapEd* maped)
             if( was_launched )
                 jobs_live_server_log_tail(maped, message, sizeof(message));
             jobs_live_drop(maped, TORIRSMAPED_LIVE_FAILED, message);
-            if( was_launched && jobs->play_wait_lane )
+            if( was_launched && jobs->play_wait_setup )
             {
-                /* It was waiting for this lane's ports: they never come. */
-                jobs->play_wait_lane = 0;
+                /* It was waiting for this session's ports: they never come. */
+                jobs->play_wait_setup = 0;
                 jobs_play_note(jobs, TORIRSMAPED_PLAY_EXITED,
-                    "the lane's game server did not come up; the play client was not started");
+                    "the session's game server did not come up; the play client was not started");
                 jobs_live_broadcast_play(maped);
             }
             jobs_live_broadcast_status(maped);
@@ -2038,14 +2038,14 @@ live_service(struct ToriRSMapEd* maped)
 }
 
 /** The play client's half of a service pass: reap it, spawn it once the
- *  lane's ports are up, finish a RUN whose player list never came. */
+ *  session's ports are up, finish a RUN whose player list never came. */
 static void
 play_service(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     int changed = 0;
 
-    if( jobs->have_play && jobs->play_wait_lane && live_now_ms() - jobs->play_probe_ms >= PLAY_PROBE_PERIOD_MS )
+    if( jobs->have_play && jobs->play_wait_setup && live_now_ms() - jobs->play_probe_ms >= PLAY_PROBE_PERIOD_MS )
     {
         jobs->play_probe_ms = live_now_ms();
         if( jobs->play.ready(jobs->play.ctx) )
@@ -2056,9 +2056,9 @@ play_service(struct ToriRSMapEd* maped)
         }
         else if( time(NULL) > jobs->play_wait_deadline )
         {
-            jobs->play_wait_lane = 0;
+            jobs->play_wait_setup = 0;
             jobs_play_note(jobs, TORIRSMAPED_PLAY_EXITED,
-                "the lane's game and JS5 ports did not come up in 60 s; the play client was not started");
+                "the session's game and JS5 ports did not come up in 60 s; the play client was not started");
             changed = 1;
         }
     }
@@ -2128,9 +2128,9 @@ handle_live(
         }
         if( mode == 1 )
         {
-            if( !jobs->have_lane )
+            if( !jobs->have_setup )
             {
-                live_unavailable(maped, "launch needs a lane (none is bound)");
+                live_unavailable(maped, "launch needs a session (none is bound)");
                 return;
             }
             snprintf(jobs->ticket, sizeof(jobs->ticket), "%s", ticket);
@@ -2186,22 +2186,22 @@ handle_live(
             else
                 snprintf(jobs->message, sizeof(jobs->message), "detached");
             jobs->live_state = TORIRSMAPED_LIVE_DETACHED;
-            /* The lane's servers stopped: its play client would sit on a
+            /* The session's servers stopped: its play client would sit on a
              * dead connection. It goes with them. */
             if( was_launched && jobs->play_pid > 0 )
             {
-                jobs_play_stop(maped, "stopped with the lane");
+                jobs_play_stop(maped, "stopped with the session");
                 jobs_live_broadcast_play(maped);
             }
             /* No client of ours, yet a login was seen: one the stopped
              * server still held -- a play client that crashed leaves its
              * session until the logout timer -- or someone else's. Either
              * way it went with that server. Left ONLINE, the Play that
-             * Restart lane sends next answered "already logged in" and no
+             * Restart world sends next answered "already logged in" and no
              * play client came back (2026-12-12). */
             else if( was_launched && !jobs->play_browser && jobs->play_state != TORIRSMAPED_PLAY_NONE )
             {
-                jobs_play_stop(maped, "its login went with the lane's server");
+                jobs_play_stop(maped, "its login went with the session's server");
                 jobs_live_broadcast_play(maped);
             }
         }
@@ -2223,11 +2223,11 @@ handle_live(
             if( jobs->play_pid > 0 )
                 jobs->play.stop(jobs->play.ctx);
             jobs->play_pid = 0;
-            jobs->play_wait_lane = 0;
+            jobs->play_wait_setup = 0;
             jobs->play_browser = 1;
             (void)jobs_play_observe(maped);
             if( jobs->play_state != TORIRSMAPED_PLAY_ONLINE )
-                jobs_play_note(jobs, TORIRSMAPED_PLAY_NONE, "a browser window plays this lane");
+                jobs_play_note(jobs, TORIRSMAPED_PLAY_NONE, "a browser window plays this session");
         }
         else if( action == TORIRSMAPED_PLAY_STOP )
             jobs_play_stop(maped, "stopped");
@@ -2240,16 +2240,16 @@ handle_live(
                 jobs->play_x, jobs->play_z);
         }
         else if( action == TORIRSMAPED_PLAY_START && jobs->play_state == TORIRSMAPED_PLAY_STARTING
-                 && (jobs->play_pid > 0 || jobs->play_wait_lane) )
+                 && (jobs->play_pid > 0 || jobs->play_wait_setup) )
             ; /* on its way in: the line already says so */
         else
         {
-            /* START or RESTART: the lane must be up for it to log into. A
-             * lane that is down is launched (it boots on whatever its last
+            /* START or RESTART: the session must be up for it to log into. A
+             * session that is down is launched (it boots on whatever its last
              * build left in the live dir). */
             enum EditorHost_Status status = EDITOR_HOST_OK;
             if( (jobs->live_state == TORIRSMAPED_LIVE_DETACHED || jobs->live_state == TORIRSMAPED_LIVE_FAILED)
-                && jobs_lane_launchable(jobs) && !jobs->play_browser && jobs->have_play )
+                && jobs_setup_launchable(jobs) && !jobs->play_browser && jobs->have_play )
                 status = jobs_live_launch(maped, why, sizeof(why));
             if( status == EDITOR_HOST_OK )
                 status = jobs_play_start(maped, why, sizeof(why));
@@ -2374,7 +2374,7 @@ ToriRSMapEd_Busy(const struct ToriRSMapEd* maped)
     jobs = maped->jobs;
     return jobs->building || jobs->run_step != TORIRSMAPED_RUN_STEP_IDLE || jobs->submit_running.id
            || jobs->submit_waiting.id || jobs->restart_phase
-           || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
+           || jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_setup
            || (maped->catalog && ToriRSMapEdCatalog_Working(maped->catalog));
 }
 
@@ -2416,25 +2416,25 @@ ToriRSMapEd_SetLiveLink(
 /* ------------------------------------------------------------------ */
 
 /**
- * Write a client manifest for the lane from lane->play_manifest: the
- * [cache:boot] dir becomes `cache_dir`, [net:boot] dials the lane's game
+ * Write a client manifest for the session from setup->play_manifest: the
+ * [cache:boot] dir becomes `cache_dir`, [net:boot] dials the session's game
  * port on 127.0.0.1 over tcp, and with `absolute` every "../" or "./" value
  * is made absolute against the source's directory (the copy lives elsewhere).
  */
 static int
 play_manifest_write(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const char* out_path,
     const char* cache_dir,
     int absolute,
     char* why,
     size_t why_size)
 {
-    char source_dir[TORIRSMAPED_LANE_PATH_MAX];
+    char source_dir[TORIRSMAPED_SETUP_PATH_MAX];
     char line[4096];
     char section[128] = "";
-    char world_revconfig[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
-    char world_revconfig_ui[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
+    char world_revconfig[TORIRSMAPED_SETUP_PATH_MAX + 64] = "";
+    char world_revconfig_ui[TORIRSMAPED_SETUP_PATH_MAX + 64] = "";
     const char* slash;
     FILE* in;
     FILE* out;
@@ -2451,9 +2451,9 @@ play_manifest_write(
         const char* world = Editor_AllocActiveWorld();
 
         snprintf(world_revconfig, sizeof(world_revconfig), "%s/revconfig/%s/client_revconfig_%s.ini",
-            lane->repo_root, world, world);
+            setup->repo_root, world, world);
         snprintf(world_revconfig_ui, sizeof(world_revconfig_ui), "%s/revconfig/%s/client_revconfig_%s_ui.ini",
-            lane->repo_root, world, world);
+            setup->repo_root, world, world);
         if( stat(world_revconfig, &st) != 0 || stat(world_revconfig_ui, &st) != 0 )
         {
             snprintf(why, why_size, "world %s has no client revconfig for its play client (%s and its _ui)", world,
@@ -2470,10 +2470,10 @@ play_manifest_write(
                 world, world);
         }
     }
-    in = fopen(lane->play_manifest, "rb");
+    in = fopen(setup->play_manifest, "rb");
     if( !in )
     {
-        snprintf(why, why_size, "cannot read the play manifest %s: %s", lane->play_manifest, strerror(errno));
+        snprintf(why, why_size, "cannot read the play manifest %s: %s", setup->play_manifest, strerror(errno));
         return 0;
     }
     out = fopen(out_path, "wb");
@@ -2483,14 +2483,14 @@ play_manifest_write(
         fclose(in);
         return 0;
     }
-    slash = strrchr(lane->play_manifest, '/');
+    slash = strrchr(setup->play_manifest, '/');
     if( slash )
-        snprintf(source_dir, sizeof(source_dir), "%.*s", (int)(slash - lane->play_manifest), lane->play_manifest);
+        snprintf(source_dir, sizeof(source_dir), "%.*s", (int)(slash - setup->play_manifest), setup->play_manifest);
     else
         snprintf(source_dir, sizeof(source_dir), ".");
-    fprintf(out, "; Written by ToriRSMapEd for the live lane's play client from\n; %s\n; (cache dir, net "
+    fprintf(out, "; Written by ToriRSMapEd for the live session's play client from\n; %s\n; (cache dir, net "
                  "host and port%s rewritten; regenerated at every start).\n\n",
-        lane->play_manifest, absolute ? ", relative paths" : "");
+        setup->play_manifest, absolute ? ", relative paths" : "");
     while( fgets(line, sizeof(line), in) )
     {
         size_t length = strlen(line);
@@ -2510,7 +2510,7 @@ play_manifest_write(
         else if( strcmp(section, "[net:boot]") == 0 && strncmp(line, "host=", 5) == 0 )
             fprintf(out, "host=127.0.0.1\n");
         else if( strcmp(section, "[net:boot]") == 0 && strncmp(line, "port=", 5) == 0 )
-            fprintf(out, "port=%d\n", lane->game_port);
+            fprintf(out, "port=%d\n", setup->game_port);
         else if( strcmp(section, "[net:boot]") == 0 && strncmp(line, "transport=", 10) == 0 )
             fprintf(out, "transport=tcp\n");
         else if( world_revconfig[0] && strcmp(section, "[ui:boot]") == 0 && strncmp(line, "client_revconfig=", 17) == 0 )
@@ -2539,20 +2539,20 @@ play_manifest_write(
 
 int
 ToriRSMapEd_PlayManifestWrite(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const char* out_path,
     char* why,
     size_t why_size)
 {
-    char live[TORIRSMAPED_LANE_PATH_MAX + 256];
-    char cache[TORIRSMAPED_LANE_PATH_MAX + 300];
+    char live[TORIRSMAPED_SETUP_PATH_MAX + 256];
+    char cache[TORIRSMAPED_SETUP_PATH_MAX + 300];
 
-    assert(lane);
+    assert(setup);
     assert(out_path);
     assert(why);
-    build_resolve(lane->live_dir, live, sizeof(live));
+    build_resolve(setup->live_dir, live, sizeof(live));
     snprintf(cache, sizeof(cache), "%s/play/cache", live);
-    return play_manifest_write(lane, out_path, cache, 1, why, why_size);
+    return play_manifest_write(setup, out_path, cache, 1, why, why_size);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2620,18 +2620,18 @@ live_all_digits(const char* text)
 }
 
 int
-ToriRSMapEd_LaneLaunchRev(
-    const struct ToriRSMapEdLane* lane,
-    struct ToriRSMapEdLaneRev* out,
+ToriRSMapEd_SetupLaunchRev(
+    const struct ToriRSMapEdSessionSetup* setup,
+    struct ToriRSMapEdLaunchRev* out,
     char* why,
     size_t why_size)
 {
-    assert(lane);
+    assert(setup);
     assert(out);
     assert(why);
     memset(out, 0, sizeof(*out));
     why[0] = '\0';
-    if( jobs_lane_pair() )
+    if( jobs_setup_pair() )
     {
         /* The world's own files, pack/<name>/ of the pack revconfig the
          * editor was started on (Editor_AllocWorld reads the same one). */
@@ -2639,7 +2639,7 @@ ToriRSMapEd_LaneLaunchRev(
         char pack[sizeof(out->server_revconfig)];
         struct stat st;
 
-        snprintf(pack, sizeof(pack), "%s/pack/%s/pack_revconfig_%s.ini", lane->content_dir, name, name);
+        snprintf(pack, sizeof(pack), "%s/pack/%s/pack_revconfig_%s.ini", setup->content_dir, name, name);
         if( !live_ini_value(pack, "[pack]", "revision", out->revision, sizeof(out->revision)) )
         {
             snprintf(why, why_size, "cannot read world %s's pack revconfig %s: %s", name, pack, strerror(errno));
@@ -2649,7 +2649,7 @@ ToriRSMapEd_LaneLaunchRev(
         if( !live_all_digits(out->revision) || !out->rev[0] )
         {
             snprintf(why, why_size,
-                "world %s's pack revconfig %s states no [pack] revision or [sources] rev: the lane is not "
+                "world %s's pack revconfig %s states no [pack] revision or [sources] rev: the session is not "
                 "launched on a guessed revision",
                 name, pack);
             return 0;
@@ -2657,12 +2657,12 @@ ToriRSMapEd_LaneLaunchRev(
         /* Without it the server boots on its default wire (osrs239 on the
          * torirs pair, 2026-12-12) and refuses every client of the world. */
         snprintf(out->server_revconfig, sizeof(out->server_revconfig), "%s/pack/%s/server_revconfig_%s.ini",
-            lane->content_dir, name, name);
+            setup->content_dir, name, name);
         if( stat(out->server_revconfig, &st) != 0 )
         {
             snprintf(why, why_size,
                 "world %s has no server revconfig (%s): its game server would boot on the wrong wire, so the "
-                "lane is not launched",
+                "session is not launched",
                 name, out->server_revconfig);
             out->server_revconfig[0] = '\0';
             return 0;
@@ -2670,17 +2670,17 @@ ToriRSMapEd_LaneLaunchRev(
         return 1;
     }
     {
-        const char* digits = lane->rev;
+        const char* digits = setup->rev;
         while( *digits && (*digits < '0' || *digits > '9') )
             digits++;
-        snprintf(out->rev, sizeof(out->rev), "%s", lane->rev);
+        snprintf(out->rev, sizeof(out->rev), "%s", setup->rev);
         snprintf(out->revision, sizeof(out->revision), "%s", digits);
         if( !live_all_digits(out->revision) )
         {
             snprintf(why, why_size,
-                "the lane's revision \"%s\" carries no number for js5_server's --revision: the lane is not "
+                "the session's revision \"%s\" carries no number for js5_server's --revision: the session is not "
                 "launched on a guessed revision",
-                lane->rev);
+                setup->rev);
             out->revision[0] = '\0';
             return 0;
         }
@@ -2709,8 +2709,8 @@ enum
 
 struct live_native
 {
-    int have_lane;
-    struct ToriRSMapEdLane lane;
+    int have_setup;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdLiveTarget target;
     int fd;
     int connecting;
@@ -2753,7 +2753,7 @@ live_socket_nonblocking(int fd)
 static void
 live_mkdirs(const char* path)
 {
-    char partial[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char partial[TORIRSMAPED_SETUP_PATH_MAX + 64];
     size_t used = 0;
 
     for( const char* scan = path; *scan && used + 1 < sizeof(partial); scan++ )
@@ -2771,33 +2771,33 @@ live_mkdirs(const char* path)
 }
 
 /**
- * The tree io_server's --boot-root is for a browser playing the lane:
+ * The tree io_server's --boot-root is for a browser playing the session:
  * <live>/play/web/manifests/manifest_<rev>.ini (the play manifest with its
  * relative paths kept and dir=../cache), <live>/play/web/cache, a link to the
- * lane's cache (io_server opens only a cache inside its boot root), and
+ * session's cache (io_server opens only a cache inside its boot root), and
  * <live>/play/web/revconfig, a link to the repository's revconfig/ the
  * manifest's relative paths name. `out_root` gets <live>/play/web.
  */
-static void play_copy_fixture(const struct ToriRSMapEdLane* lane, const char* live, const char* user);
+static void play_copy_fixture(const struct ToriRSMapEdSessionSetup* setup, const char* live, const char* user);
 
 static void
 live_web_play_prepare(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const char* cache_dir,
     char* out_root,
     size_t out_size)
 {
-    char live[TORIRSMAPED_LANE_PATH_MAX + 256];
-    char path[TORIRSMAPED_LANE_PATH_MAX + 512];
-    char target[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char live[TORIRSMAPED_SETUP_PATH_MAX + 256];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 512];
+    char target[TORIRSMAPED_SETUP_PATH_MAX + 64];
     char why[512];
 
-    build_resolve(lane->live_dir, live, sizeof(live));
+    build_resolve(setup->live_dir, live, sizeof(live));
     snprintf(out_root, out_size, "%s/play/web", live);
     snprintf(path, sizeof(path), "%s/play/web/manifests", live);
     live_mkdirs(path);
     snprintf(path, sizeof(path), "%s/play/web/revconfig", live);
-    snprintf(target, sizeof(target), "%s/revconfig", lane->repo_root);
+    snprintf(target, sizeof(target), "%s/revconfig", setup->repo_root);
     if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
     snprintf(path, sizeof(path), "%s/play/web/cache", live);
@@ -2808,8 +2808,8 @@ live_web_play_prepare(
         (void)rmdir(path);
     if( access(path, F_OK) != 0 && !ToriRSMapEdSession_LinkDirectory(target, path) )
         TORIRS_LOG("torirsmaped: cannot link %s -> %s: %s\n", path, target, strerror(errno));
-    snprintf(path, sizeof(path), "%s/play/web/manifests/manifest_%s.ini", live, lane->rev);
-    if( !play_manifest_write(lane, path, "../cache", 0, why, sizeof(why)) )
+    snprintf(path, sizeof(path), "%s/play/web/manifests/manifest_%s.ini", live, setup->rev);
+    if( !play_manifest_write(setup, path, "../cache", 0, why, sizeof(why)) )
         TORIRS_LOG("torirsmaped: the web play manifest: %s\n", why);
 }
 
@@ -2891,42 +2891,42 @@ live_native_open(
     native->target = *target;
     if( target->launch )
     {
-        const struct ToriRSMapEdLane* lane = &native->lane;
+        const struct ToriRSMapEdSessionSetup* setup = &native->setup;
         char port[3][16];
-        char env[10][TORIRSMAPED_LANE_PATH_MAX + 192];
+        char env[10][TORIRSMAPED_SETUP_PATH_MAX + 192];
         const char* extra_env[12];
         int env_count = 0;
         /* The toolchain's directory in front of PATH, as the build that
-         * linked these binaries had it (jobs_lane_path_env): without it a
+         * linked these binaries had it (jobs_setup_path_env): without it a
          * Windows server cannot load libwinpthread-1.dll. NULL: no change. */
-        char* const path_env = jobs_lane_path_env(lane);
+        char* const path_env = jobs_setup_path_env(setup);
         const char* const path_only_env[2] = { path_env, NULL };
-        char cache[TORIRSMAPED_LANE_PATH_MAX + 64];
-        char logs[3][TORIRSMAPED_LANE_PATH_MAX + 32];
-        char web_root[TORIRSMAPED_LANE_PATH_MAX + 32];
-        struct ToriRSMapEdLaneRev rev;
+        char cache[TORIRSMAPED_SETUP_PATH_MAX + 64];
+        char logs[3][TORIRSMAPED_SETUP_PATH_MAX + 32];
+        char web_root[TORIRSMAPED_SETUP_PATH_MAX + 32];
+        struct ToriRSMapEdLaunchRev rev;
 
-        if( !native->have_lane || !lane->server_bin[0] )
+        if( !native->have_setup || !setup->server_bin[0] )
         {
             free(path_env);
-            snprintf(why, why_size, "launch needs the lane's torirsserver binary");
+            snprintf(why, why_size, "launch needs the session's torirsserver binary");
             return EDITOR_HOST_UNSUPPORTED;
         }
         /* The wire and the revision the servers are told, from the world's
          * own revconfigs; nothing is started on a guess. */
-        if( !ToriRSMapEd_LaneLaunchRev(lane, &rev, why, why_size) )
+        if( !ToriRSMapEd_SetupLaunchRev(setup, &rev, why, why_size) )
         {
             free(path_env);
             return EDITOR_HOST_REFUSED;
         }
-        snprintf(port[0], sizeof(port[0]), "%d", lane->game_port);
-        snprintf(port[1], sizeof(port[1]), "%d", lane->js5_port);
-        snprintf(port[2], sizeof(port[2]), "%d", lane->io_port);
+        snprintf(port[0], sizeof(port[0]), "%d", setup->game_port);
+        snprintf(port[1], sizeof(port[1]), "%d", setup->js5_port);
+        snprintf(port[2], sizeof(port[2]), "%d", setup->io_port);
         if( target->client_cache[0] )
             snprintf(cache, sizeof(cache), "%s", target->client_cache);
         else
-            snprintf(cache, sizeof(cache), "%s/cache", lane->live_dir);
-        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", lane->content_dir);
+            snprintf(cache, sizeof(cache), "%s/cache", setup->live_dir);
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", setup->content_dir);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CACHE=%s", cache);
         if( rev.server_revconfig[0] )
         {
@@ -2949,53 +2949,53 @@ live_native_open(
              * revconfig's scripts line is read from there (a store's
              * generation names none: the server reads all of it from the
              * generation itself). */
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", setup->live_dir);
         }
         else
         {
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS=%s/scripts", lane->live_dir);
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_PACK_DIR=%s/servpack", lane->live_dir);
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS=%s/scripts", setup->live_dir);
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_PACK_DIR=%s/servpack", setup->live_dir);
         }
-        /* The lane's accounts and saves (the play account's among them) stay
-         * in the lane, never in whatever directory the editor runs from. */
-        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SAVES=%s/saves", lane->live_dir);
-        /* A dev lane: the play client goes straight into the world rather
+        /* The session's accounts and saves (the play account's among them) stay
+         * in the session, never in whatever directory the editor runs from. */
+        snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SAVES=%s/saves", setup->live_dir);
+        /* A dev session: the play client goes straight into the world rather
          * than waiting on the welcome screen's Play. */
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SKIP_WELCOME=1");
-        /* A dev lane, again: whoever plays it may type ::commands (::tele,
-         * ::cam, ::mapinstance, the lane's own [debugproc]s). The server
+        /* A dev session, again: whoever plays it may type ::commands (::tele,
+         * ::cam, ::mapinstance, the session's own [debugproc]s). The server
          * takes a cheat only from staff, and the client only SENDS a typed
          * "::line" as a cheat when its login said staff -- otherwise it is
          * said aloud as chat, or dropped, and nothing answers: a tester's
          * "::tele ..." in the play client did nothing at all (2026-11-11).
-         * The editor already moves and inspects this lane's players through
+         * The editor already moves and inspects this session's players through
          * the control link, so this hands out nothing it did not have.
          * TORIRSSERVER_STAFF_LEVEL set in the editor's own environment (0
          * included) is inherited as it is and wins. */
         if( !getenv("TORIRSSERVER_STAFF_LEVEL") )
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_STAFF_LEVEL=2");
-        if( lane->debug_port > 0 && lane->debug_token[0] )
-            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_DEBUG_TOKEN=%s", lane->debug_token);
+        if( setup->debug_port > 0 && setup->debug_token[0] )
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_DEBUG_TOKEN=%s", setup->debug_token);
         for( int i = 0; i < env_count; i++ )
             extra_env[i] = env[i];
         extra_env[env_count] = path_env;
         extra_env[env_count + 1] = NULL;
-        snprintf(logs[0], sizeof(logs[0]), "%s/logs", lane->live_dir);
+        snprintf(logs[0], sizeof(logs[0]), "%s/logs", setup->live_dir);
         live_mkdirs(logs[0]);
-        snprintf(logs[0], sizeof(logs[0]), "%s/saves", lane->live_dir);
+        snprintf(logs[0], sizeof(logs[0]), "%s/saves", setup->live_dir);
         live_mkdirs(logs[0]);
-        snprintf(logs[0], sizeof(logs[0]), "%s/logs/server.log", lane->live_dir);
-        snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", lane->live_dir);
-        snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", lane->live_dir);
+        snprintf(logs[0], sizeof(logs[0]), "%s/logs/server.log", setup->live_dir);
+        snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", setup->live_dir);
+        snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", setup->live_dir);
         {
             /* An editor session's server (torirs_maped_session.h): the script
              * debugger on the session's port (its token in the environment,
              * not on a command line other accounts can read), and --dev, so
              * no password check and no account server on a fixed port. */
             char debug_port[16];
-            char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL, NULL, NULL, NULL };
-            snprintf(debug_port, sizeof(debug_port), "%d", lane->debug_port);
-            if( lane->debug_port > 0 )
+            char* argv[] = { (char*)setup->server_bin, port[0], (char*)"--rev", rev.rev, NULL, NULL, NULL, NULL };
+            snprintf(debug_port, sizeof(debug_port), "%d", setup->debug_port);
+            if( setup->debug_port > 0 )
             {
                 argv[4] = (char*)"--dev";
                 argv[5] = (char*)"--debug-port";
@@ -3003,54 +3003,54 @@ live_native_open(
             }
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
-                snprintf(why, why_size, "cannot start %s: %s", lane->server_bin, strerror(errno));
+                snprintf(why, why_size, "cannot start %s: %s", setup->server_bin, strerror(errno));
                 free(path_env);
                 return EDITOR_HOST_IO_ERROR;
             }
         }
-        /* Not in a world's lane: there the game server's own JS5 store (on
+        /* Not in a world's session: there the game server's own JS5 store (on
          * the game port) serves the play client, and it switches to a new
          * generation's client cache at the tick the world does, before the
          * CACHE_INVALIDATE that sends clients to ask for it. A js5_server
          * beside it would serve the folder it was started on -- a cache the
          * world no longer runs, held open so it could not be deleted. */
-        if( lane->js5_bin[0] && !rev.server_revconfig[0] )
+        if( setup->js5_bin[0] && !rev.server_revconfig[0] )
         {
-            char* argv[] = { (char*)lane->js5_bin, (char*)"--cache", cache, (char*)"--revision",
+            char* argv[] = { (char*)setup->js5_bin, (char*)"--cache", cache, (char*)"--revision",
                 rev.revision, (char*)"--port", port[1], (char*)"--max-pending", (char*)"65535", NULL };
             if( !jobs_process_start(argv, path_only_env, logs[1], &native->launched[1]) )
             {
-                snprintf(why, why_size, "cannot start %s: %s", lane->js5_bin, strerror(errno));
+                snprintf(why, why_size, "cannot start %s: %s", setup->js5_bin, strerror(errno));
                 live_native_stop_launched(native);
                 free(path_env);
                 return EDITOR_HOST_IO_ERROR;
             }
         }
-        if( lane->io_bin[0] && lane->io_manifest[0] )
+        if( setup->io_bin[0] && setup->io_manifest[0] )
         {
             /* --boot-root is the web play tree (live_web_play_prepare): the
              * page boots manifests/manifest_<rev>.ini from it, which names
-             * the lane's game port and (through the tree's link) its cache.
+             * the session's game port and (through the tree's link) its cache.
              * No --manifest preopen: io_server reads a preopen's file from
              * its working directory but resolves the cache it names under
              * the boot root, and the page's first request opens it anyway. */
-            char* argv[] = { (char*)lane->io_bin, (char*)"--root", (char*)lane->io_root, (char*)"--port", port[2],
+            char* argv[] = { (char*)setup->io_bin, (char*)"--root", (char*)setup->io_root, (char*)"--port", port[2],
                 (char*)"--boot-root", web_root, NULL };
-            live_web_play_prepare(lane, cache, web_root, sizeof(web_root));
-            /* A browser plays as the lane's account too: give it the
+            live_web_play_prepare(setup, cache, web_root, sizeof(web_root));
+            /* A browser plays as the session's account too: give it the
              * fixture's first save, as the native play client gets, or the
              * play tab opens on "Set display name" in a new character. */
             {
                 char user[64];
                 char pass[64];
-                char live[TORIRSMAPED_LANE_PATH_MAX + 256];
-                build_resolve(lane->live_dir, live, sizeof(live));
-                ToriRSMapEd_LanePlayAccount(lane, user, sizeof(user), pass, sizeof(pass));
-                play_copy_fixture(lane, live, user);
+                char live[TORIRSMAPED_SETUP_PATH_MAX + 256];
+                build_resolve(setup->live_dir, live, sizeof(live));
+                ToriRSMapEd_SetupPlayAccount(setup, user, sizeof(user), pass, sizeof(pass));
+                play_copy_fixture(setup, live, user);
             }
             if( !jobs_process_start(argv, path_only_env, logs[2], &native->launched[2]) )
             {
-                snprintf(why, why_size, "cannot start %s: %s", lane->io_bin, strerror(errno));
+                snprintf(why, why_size, "cannot start %s: %s", setup->io_bin, strerror(errno));
                 live_native_stop_launched(native);
                 free(path_env);
                 return EDITOR_HOST_IO_ERROR;
@@ -3091,7 +3091,7 @@ live_native_poll(
                 snprintf(why, why_size,
                     "the launched game server exited (status %d) before it answered: Windows could not find a DLL "
                     "%s imports",
-                    status, native->lane.server_bin);
+                    status, native->setup.server_bin);
                 return -1;
             }
 #endif
@@ -3229,7 +3229,7 @@ enum
 
 struct play_native
 {
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct jobs_process process;
 };
 
@@ -3261,29 +3261,29 @@ play_native_ready(void* ctx)
     struct play_native* play = ctx;
 
     assert(play);
-    if( !play_port_open(play->lane.game_port) )
+    if( !play_port_open(play->setup.game_port) )
         return 0;
     if( jobs_pair_world() )
-        return 1; /* its JS5 is the game port's (live_lane_js5_port) */
-    return !play->lane.js5_bin[0] || play_port_open(play->lane.js5_port);
+        return 1; /* its JS5 is the game port's (live_setup_js5_port) */
+    return !play->setup.js5_bin[0] || play_port_open(play->setup.js5_port);
 }
 
 /** The fixture as the account's first save: copied once (a save the server
  *  wrote since is the player's), its `name =` the account's. */
 static void
 play_copy_fixture(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const char* live,
     const char* user)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 128];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 128];
     char line[4096];
     char file[64];
     size_t used = 0;
     FILE* in;
     FILE* out;
 
-    if( !lane->play_fixture[0] )
+    if( !setup->play_fixture[0] )
         return;
     for( const char* scan = user; *scan && used + 1 < sizeof(file); scan++ )
     {
@@ -3299,11 +3299,11 @@ play_copy_fixture(
     snprintf(path, sizeof(path), "%s/saves/%s.ini", live, file);
     if( access(path, F_OK) == 0 )
         return;
-    in = fopen(lane->play_fixture, "rb");
+    in = fopen(setup->play_fixture, "rb");
     if( !in )
     {
         TORIRS_LOG("torirsmaped: play client: no fixture save %s (%s): the account starts as a new "
-                   "character\n", lane->play_fixture, strerror(errno));
+                   "character\n", setup->play_fixture, strerror(errno));
         return;
     }
     out = fopen(path, "wb");
@@ -3379,13 +3379,13 @@ play_native_start(
         "TORIRS_BMP_SERIES", "TORIRS_PRESENT_BMP*", "TORIRS_SCREENSHOT*", "TORIRS_SHOT_FRAME", "TORIRS_EDITOR_*",
         "TORIRS_PREFS", "TORIRSMAPED_*", NULL };
     struct play_native* play = ctx;
-    const struct ToriRSMapEdLane* lane;
-    char live[TORIRSMAPED_LANE_PATH_MAX + 256];
-    char path[TORIRSMAPED_LANE_PATH_MAX + 320];
-    char manifest[TORIRSMAPED_LANE_PATH_MAX + 320];
-    char log_path[TORIRSMAPED_LANE_PATH_MAX + 320];
+    const struct ToriRSMapEdSessionSetup* setup;
+    char live[TORIRSMAPED_SETUP_PATH_MAX + 256];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 320];
+    char manifest[TORIRSMAPED_SETUP_PATH_MAX + 320];
+    char log_path[TORIRSMAPED_SETUP_PATH_MAX + 320];
     char js5_port[16];
-    char extra_store[PLAY_ENV_MAX][TORIRSMAPED_LANE_PATH_MAX + 64];
+    char extra_store[PLAY_ENV_MAX][TORIRSMAPED_SETUP_PATH_MAX + 64];
     const char* extra[PLAY_ENV_MAX + 1];
     int extra_count = 0;
     char** env;
@@ -3397,18 +3397,18 @@ play_native_start(
     assert(spec);
     assert(out_pid);
     assert(why);
-    lane = &play->lane;
+    setup = &play->setup;
     jobs_process_stop(&play->process, 3000);
 #ifdef _WIN32
-    if( access(lane->play_bin, F_OK) != 0 ) /* Windows has no execute bit */
+    if( access(setup->play_bin, F_OK) != 0 ) /* Windows has no execute bit */
 #else
-    if( access(lane->play_bin, X_OK) != 0 )
+    if( access(setup->play_bin, X_OK) != 0 )
 #endif
     {
-        snprintf(why, why_size, "the play client %s is not an executable (%s)", lane->play_bin, strerror(errno));
+        snprintf(why, why_size, "the play client %s is not an executable (%s)", setup->play_bin, strerror(errno));
         return EDITOR_HOST_UNSUPPORTED;
     }
-    build_resolve(lane->live_dir, live, sizeof(live));
+    build_resolve(setup->live_dir, live, sizeof(live));
     snprintf(path, sizeof(path), "%s/play/cache", live);
     live_mkdirs(path);
     snprintf(path, sizeof(path), "%s/saves", live);
@@ -3416,9 +3416,9 @@ play_native_start(
     snprintf(path, sizeof(path), "%s/logs", live);
     live_mkdirs(path);
     snprintf(manifest, sizeof(manifest), "%s/play/manifest.ini", live);
-    if( !ToriRSMapEd_PlayManifestWrite(lane, manifest, why, why_size) )
+    if( !ToriRSMapEd_PlayManifestWrite(setup, manifest, why, why_size) )
         return EDITOR_HOST_IO_ERROR;
-    play_copy_fixture(lane, live, spec->user);
+    play_copy_fixture(setup, live, spec->user);
 
     snprintf(extra_store[extra_count], sizeof(extra_store[0]), "TORIRS_PREFS=%s/play/preferences.ini", live);
     extra[extra_count] = extra_store[extra_count];
@@ -3439,18 +3439,18 @@ play_native_start(
         }
     }
     extra[extra_count] = NULL;
-    snprintf(js5_port, sizeof(js5_port), "%d", live_lane_js5_port(lane));
+    snprintf(js5_port, sizeof(js5_port), "%d", live_setup_js5_port(setup));
     snprintf(log_path, sizeof(log_path), "%s/logs/play.log", live);
     {
         /* The last client's log is kept beside (a restart is often "why did
          * it die"). */
-        char previous[TORIRSMAPED_LANE_PATH_MAX + 320];
+        char previous[TORIRSMAPED_SETUP_PATH_MAX + 320];
         snprintf(previous, sizeof(previous), "%s/logs/play.prev.log", live);
         remove(previous); /* Win32's rename keeps an existing target */
         (void)rename(log_path, previous);
     }
     env = jobs_env_build(extra, drop);
-    argv[argc++] = (char*)lane->play_bin;
+    argv[argc++] = (char*)setup->play_bin;
     argv[argc++] = (char*)"--manifest";
     argv[argc++] = manifest;
     argv[argc++] = (char*)"--js5";
@@ -3480,13 +3480,13 @@ play_native_start(
     free(env);
     if( !started )
     {
-        snprintf(why, why_size, "cannot start %s: %s", lane->play_bin, strerror(errno));
+        snprintf(why, why_size, "cannot start %s: %s", setup->play_bin, strerror(errno));
         g_play_agent_started[0] = '\0';
         return EDITOR_HOST_IO_ERROR;
     }
     *out_pid = play->process.pid;
     TORIRS_LOG("torirsmaped: play client pid %d: %s --manifest %s --js5-port %d --user %s (log %s)%s%s\n",
-        play->process.pid, lane->play_bin, manifest, live_lane_js5_port(lane), spec->user, log_path,
+        play->process.pid, setup->play_bin, manifest, live_setup_js5_port(setup), spec->user, log_path,
         g_play_agent_started[0] ? ", agent port file " : "", g_play_agent_started);
     return EDITOR_HOST_OK;
 }
@@ -3530,19 +3530,19 @@ play_native_free(void* ctx)
 int
 ToriRSMapEd_PlayLauncherNative(
     struct ToriRSMapEdPlayLauncher* out,
-    const struct ToriRSMapEdLane* lane)
+    const struct ToriRSMapEdSessionSetup* setup)
 {
     assert(out);
-    assert(lane);
+    assert(setup);
 
     memset(out, 0, sizeof(*out));
 #if TORIRSMAPED_JOBS_NATIVE
-    if( !lane->play_bin[0] || !g_jobs_spawner )
+    if( !setup->play_bin[0] || !g_jobs_spawner )
         return 0;
     {
         struct play_native* play = calloc(1, sizeof(*play));
         assert(play);
-        play->lane = *lane;
+        play->setup = *setup;
         out->ctx = play;
         out->ready = play_native_ready;
         out->start = play_native_start;
@@ -3575,7 +3575,7 @@ ToriRSMapEd_SetPlayLauncher(
     memset(&jobs->play, 0, sizeof(jobs->play));
     jobs->have_play = 0;
     jobs->play_pid = 0;
-    jobs->play_wait_lane = 0;
+    jobs->play_wait_setup = 0;
     jobs->play_state = TORIRSMAPED_PLAY_NONE;
     jobs->play_x = jobs->play_z = jobs->play_level = -1;
     if( launcher )
@@ -3592,7 +3592,7 @@ ToriRSMapEd_SetPlayLauncher(
 int
 ToriRSMapEd_LiveLinkNative(
     struct ToriRSMapEdLiveLink* out,
-    const struct ToriRSMapEdLane* lane)
+    const struct ToriRSMapEdSessionSetup* setup)
 {
     assert(out);
 
@@ -3602,10 +3602,10 @@ ToriRSMapEd_LiveLinkNative(
         struct live_native* native = calloc(1, sizeof(*native));
         assert(native);
         native->fd = -1;
-        if( lane )
+        if( setup )
         {
-            native->lane = *lane;
-            native->have_lane = 1;
+            native->setup = *setup;
+            native->have_setup = 1;
         }
         out->ctx = native;
         out->open = live_native_open;
@@ -3617,7 +3617,7 @@ ToriRSMapEd_LiveLinkNative(
         return 1;
     }
 #else
-    (void)lane;
+    (void)setup;
     return 0;
 #endif
 }
@@ -3672,7 +3672,7 @@ live_env_port(
 }
 
 /*
- * The lane's launch settings past ToriRSMapEd_LaneDefaults, from the
+ * The session's launch settings past ToriRSMapEd_SetupDefaults, from the
  * environment (every one optional):
  *
  *   TORIRSMAPED_LIVE_SERVER_BIN   the game server LIVE_ATTACH launch starts
@@ -3688,26 +3688,26 @@ live_env_port(
  *   TORIRSMAPED_LIVE_PLAY_USER, TORIRSMAPED_LIVE_PLAY_PASS   the play account
  */
 static void
-live_lane_from_env(struct ToriRSMapEdLane* lane)
+live_setup_from_env(struct ToriRSMapEdSessionSetup* setup)
 {
-    assert(lane);
-    live_env_path("TORIRSMAPED_LIVE_SERVER_BIN", lane->server_bin, sizeof(lane->server_bin));
-    live_env_path("TORIRSMAPED_LIVE_JS5_BIN", lane->js5_bin, sizeof(lane->js5_bin));
-    live_env_path("TORIRSMAPED_LIVE_IO_BIN", lane->io_bin, sizeof(lane->io_bin));
-    live_env_path("TORIRSMAPED_LIVE_IO_MANIFEST", lane->io_manifest, sizeof(lane->io_manifest));
-    live_env_path("TORIRSMAPED_LIVE_IO_ROOT", lane->io_root, sizeof(lane->io_root));
-    live_env_path("TORIRSMAPED_LIVE_BASE_CACHE", lane->base_cache, sizeof(lane->base_cache));
-    live_env_port("TORIRSMAPED_LIVE_GAME_PORT", &lane->game_port);
-    live_env_port("TORIRSMAPED_LIVE_JS5_PORT", &lane->js5_port);
-    live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
-    live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
-    live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
-    live_env_path("TORIRSMAPED_LIVE_OBJ_BASE", lane->obj_base, sizeof(lane->obj_base));
-    live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
-    live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
-    live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));
-    live_env_path("TORIRSMAPED_LIVE_PLAY_USER", lane->play_user, sizeof(lane->play_user));
-    live_env_path("TORIRSMAPED_LIVE_PLAY_PASS", lane->play_pass, sizeof(lane->play_pass));
+    assert(setup);
+    live_env_path("TORIRSMAPED_LIVE_SERVER_BIN", setup->server_bin, sizeof(setup->server_bin));
+    live_env_path("TORIRSMAPED_LIVE_JS5_BIN", setup->js5_bin, sizeof(setup->js5_bin));
+    live_env_path("TORIRSMAPED_LIVE_IO_BIN", setup->io_bin, sizeof(setup->io_bin));
+    live_env_path("TORIRSMAPED_LIVE_IO_MANIFEST", setup->io_manifest, sizeof(setup->io_manifest));
+    live_env_path("TORIRSMAPED_LIVE_IO_ROOT", setup->io_root, sizeof(setup->io_root));
+    live_env_path("TORIRSMAPED_LIVE_BASE_CACHE", setup->base_cache, sizeof(setup->base_cache));
+    live_env_port("TORIRSMAPED_LIVE_GAME_PORT", &setup->game_port);
+    live_env_port("TORIRSMAPED_LIVE_JS5_PORT", &setup->js5_port);
+    live_env_port("TORIRSMAPED_LIVE_IO_PORT", &setup->io_port);
+    live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &setup->debug_port);
+    live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", setup->debug_token, sizeof(setup->debug_token));
+    live_env_path("TORIRSMAPED_LIVE_OBJ_BASE", setup->obj_base, sizeof(setup->obj_base));
+    live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", setup->play_bin, sizeof(setup->play_bin));
+    live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", setup->play_manifest, sizeof(setup->play_manifest));
+    live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", setup->play_fixture, sizeof(setup->play_fixture));
+    live_env_path("TORIRSMAPED_LIVE_PLAY_USER", setup->play_user, sizeof(setup->play_user));
+    live_env_path("TORIRSMAPED_LIVE_PLAY_PASS", setup->play_pass, sizeof(setup->play_pass));
 }
 
 /** 1 when `path` is absolute: "/x", and on Windows "C:/x", "C:\x" or "\x"
@@ -3724,17 +3724,17 @@ live_path_absolute(const char* path)
 }
 
 int
-ToriRSMapEd_LaneTakesMapInstances(const struct ToriRSMapEdLane* lane)
+ToriRSMapEd_SetupTakesMapInstances(const struct ToriRSMapEdSessionSetup* setup)
 {
-    char procs[TORIRSMAPED_LANE_PATH_MAX + 96];
+    char procs[TORIRSMAPED_SETUP_PATH_MAX + 96];
     FILE* file;
 
-    assert(lane);
-    /* A lane with no game server of its own to start: whatever answers on
+    assert(setup);
+    /* A session with no game server of its own to start: whatever answers on
      * its port is somebody else's, and the link cannot ask it. */
-    if( !lane->server_bin[0] )
+    if( !setup->server_bin[0] )
         return 0;
-    snprintf(procs, sizeof(procs), "%s/server/scripts/" TORIRSMAPED_MAP_INSTANCE_PROCS, lane->content_dir);
+    snprintf(procs, sizeof(procs), "%s/server/scripts/" TORIRSMAPED_MAP_INSTANCE_PROCS, setup->content_dir);
     file = fopen(procs, "rb");
     if( !file )
         return 0;
@@ -3750,10 +3750,10 @@ ToriRSMapEd_BindLiveFromEnv(
 {
     const char* live_dir = getenv("TORIRSMAPED_LIVE_DIR");
     char default_dir[1024];
-    char repo_abs[TORIRSMAPED_LANE_PATH_MAX];
-    char content_abs[TORIRSMAPED_LANE_PATH_MAX];
-    char live_abs[TORIRSMAPED_LANE_PATH_MAX];
-    struct ToriRSMapEdLane lane;
+    char repo_abs[TORIRSMAPED_SETUP_PATH_MAX];
+    char content_abs[TORIRSMAPED_SETUP_PATH_MAX];
+    char live_abs[TORIRSMAPED_SETUP_PATH_MAX];
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildRunner runner;
     struct ToriRSMapEdLiveLink link;
 
@@ -3762,7 +3762,7 @@ ToriRSMapEd_BindLiveFromEnv(
     assert(content_dir);
     /* Absolute, all three: the builds run `make -C <repo>/src`, so a path
      * relative to this process's directory names something else there. A
-     * manifest's `repo_root=..` arrives as "manifests/.." and the lane's base
+     * manifest's `repo_root=..` arrives as "manifests/.." and the session's base
      * cache became src/manifests/../cache.osrs242 -- a client cache built
      * from nothing (master index 29 bytes), and a play client that logged in
      * and crashed on the missing interfaces table (2026-11-02). */
@@ -3770,9 +3770,9 @@ ToriRSMapEd_BindLiveFromEnv(
     build_resolve(content_dir, content_abs, sizeof(content_abs));
     repo_root = repo_abs;
     content_dir = content_abs;
-    /* Unset: the lane lives under the repo's build tree, so RUN works from
+    /* Unset: the session lives under the repo's build tree, so RUN works from
      * the default profile with nothing configured (the owner hit RUN with no
-     * lane bound and nothing happened, 2026-11-02). Set but empty: no lane,
+     * session bound and nothing happened, 2026-11-02). Set but empty: no session,
      * the same rule as TORIRS_EDITOR_LAYOUT. */
     if( !live_dir )
     {
@@ -3789,18 +3789,18 @@ ToriRSMapEd_BindLiveFromEnv(
 #if TORIRSMAPED_JOBS_NATIVE
         if( !live_path_absolute(live_abs) )
         {
-            char cwd[TORIRSMAPED_LANE_PATH_MAX];
+            char cwd[TORIRSMAPED_SETUP_PATH_MAX];
             if( getcwd(cwd, sizeof(cwd)) )
                 snprintf(live_abs, sizeof(live_abs), "%.500s/%.500s", cwd, live_dir);
         }
 #endif
         live_dir = live_abs;
     }
-    ToriRSMapEd_LaneDefaults(&lane, repo_root, content_dir, live_dir);
-    live_lane_from_env(&lane);
-    if( !ToriRSMapEd_SetLane(maped, &lane) )
+    ToriRSMapEd_SetupDefaults(&setup, repo_root, content_dir, live_dir);
+    live_setup_from_env(&setup);
+    if( !ToriRSMapEd_BindSetup(maped, &setup) )
         return 0;
-    if( !ToriRSMapEd_BuildRunnerNative(&runner, &lane) || !ToriRSMapEd_LiveLinkNative(&link, &lane) )
+    if( !ToriRSMapEd_BuildRunnerNative(&runner, &setup) || !ToriRSMapEd_LiveLinkNative(&link, &setup) )
     {
         if( runner.free_ )
             runner.free_(runner.ctx);
@@ -3808,7 +3808,7 @@ ToriRSMapEd_BindLiveFromEnv(
     }
     ToriRSMapEd_SetBuildRunner(maped, &runner);
     ToriRSMapEd_SetLiveLink(maped, &link);
-    /* A lane outside a session (the live e2e's) with a development store:
+    /* A live dir outside a session (the live e2e's) with a development store:
      * its builds are told what changed, as a session's are. */
     if( maped->jobs->store && maped->writable && !maped->changes )
     {
@@ -3816,16 +3816,16 @@ ToriRSMapEd_BindLiveFromEnv(
         if( !maped->watch )
             ToriRSMapEd_WatchStart(maped);
     }
-    if( ToriRSMapEd_LaneTakesMapInstances(&lane) )
+    if( ToriRSMapEd_SetupTakesMapInstances(&setup) )
         maped->capabilities |= TORIRSMAPED_CAP_MAP_INSTANCE;
     else
         maped->capabilities &= ~(uint32_t)TORIRSMAPED_CAP_MAP_INSTANCE;
     {
         struct ToriRSMapEdPlayLauncher play;
-        if( ToriRSMapEd_PlayLauncherNative(&play, &lane) )
+        if( ToriRSMapEd_PlayLauncherNative(&play, &setup) )
             ToriRSMapEd_SetPlayLauncher(maped, &play);
     }
-    TORIRS_LOG("torirsmaped: live lane %s (builds write there; RUN reloads the attached server)\n",
+    TORIRS_LOG("torirsmaped: live session %s (builds write there; RUN reloads the attached server)\n",
         live_dir);
     return 1;
 }

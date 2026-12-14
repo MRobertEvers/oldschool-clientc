@@ -551,7 +551,7 @@ ToriRSMapEdCatalog_Refresh(
 
 /** Only maps/ and the worlds' maps/<world> are re-stated (~11,900 files, ~0.2 s on
  *  Windows), and the next query sweeps the whole tree. For a change whose
- *  files nobody can name: a lane's Discard. A save names its files and calls
+ *  files nobody can name: a session's Discard. A save names its files and calls
  *  ToriRSMapEdCatalog_RefreshPaths instead. */
 int
 ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog);

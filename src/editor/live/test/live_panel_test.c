@@ -11,7 +11,7 @@
  *   - Teleport to selection -> `tele level_mx_mz_lx_lz` for the player;
  *   - the cheat line -> the peer runs it, the line is cleared;
  *   - RUN -> the run line reads done, the log lists the build lines, and the
- *     play line follows the lane's play client (a fake launcher): RUN starts
+ *     play line follows the session's play client (a fake launcher): RUN starts
  *     it, the peer's player list logs it in, the next RUN reads "reloaded in
  *     the running client"; Stop and Play;
  *   - Build packs -> FACT_BUILD_DONE folded;
@@ -400,7 +400,7 @@ main(
     char content[1024];
     char live[1024];
     char text[256];
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildMock* mock;
     struct ToriRSMapEdBuildRunner runner;
     struct ToriRSMapEdLiveLink link;
@@ -445,7 +445,7 @@ main(
     /* The editor server starts its children through the host's spawner, as
      * the client and torirsmaped hand it theirs (torirs_maped_build.h). */
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    /* Set but empty: ToriRSMapEd_Open binds no default lane or live link
+    /* Set but empty: ToriRSMapEd_Open binds no default session or live link
      * (ToriRSMapEd_BindLiveFromEnv), so the link bound below is the first,
      * not a replacement -- a replaced link starts the panel at "detached:
      * the live link was replaced", and the status label is found by its
@@ -468,11 +468,11 @@ main(
     g_maped = calloc(1, sizeof(*g_maped));
     assert(g_maped);
     ToriRSMapEd_Open(g_maped, content, repo_root);
-    ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
-    check(ToriRSMapEd_SetLane(g_maped, &lane), "lane bound");
+    ToriRSMapEd_SetupDefaults(&setup, repo_root, content, live);
+    check(ToriRSMapEd_BindSetup(g_maped, &setup), "session bound");
     mock = calloc(1, sizeof(*mock));
     assert(mock);
-    mock->lane = lane;
+    mock->setup = setup;
     {
         static const char* const lines[] = { "compiled  server/scripts/x.rs2 — edited", "== packs: ok" };
         static const uint32_t archives[] = { 2, 16 };
@@ -483,7 +483,7 @@ main(
     }
     ToriRSMapEd_BuildRunnerMock(&runner, mock);
     ToriRSMapEd_SetBuildRunner(g_maped, &runner);
-    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "native link");
+    check(ToriRSMapEd_LiveLinkNative(&link, &setup), "native link");
     ToriRSMapEd_SetLiveLink(g_maped, &link);
     {
         struct ToriRSMapEdPlayLauncher fake;

@@ -8,12 +8,12 @@
 # here name no such variable, recipes use them freely.
 MAPED_CLIENT_SRCS += editor/panels/edpanel_picker_find.c editor/panels/edpanel_picker_nav.c
 
-# Content-free: a synthetic atlas (the surface, a dungeon, Unmapped, a lane,
+# Content-free: a synthetic atlas (the surface, a dungeon, Unmapped, a session,
 # the instance space) handed to the registered Squares panel over the real
 # chrome model, as test-editor-chords boots it. Find over every form, the
 # arrows over the atlas (and the K rows they resolve through), the strip's
 # collapse rule and its chips, the detail pane's rows measured against their
-# tracks, Recent, the Area dropdown's lane and instance rows. Links the
+# tracks, Recent, the Area dropdown's session and instance rows. Links the
 # client's objects minus main.o.
 .PHONY: test-editor-picker
 test-editor-picker:

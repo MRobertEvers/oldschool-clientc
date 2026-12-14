@@ -20,7 +20,7 @@
 #include "editor/builder/builder_panels.h"
 #include "editor/builder/builder_shell.h"
 #include "editor/editor_derive.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "editor/accounts/accounts_panel.h"
 #include "app/app_camera_clamp.h"
 #include "editor/editor_view.h"
@@ -277,9 +277,9 @@ app_map_editor_shutdown(struct App* app)
     /* The var preview is the editor's: the world resolves with the
      * player's vars again once it closes. */
     (void)VarPManager_SetPreview(&app->varps, NULL, 0);
-    /* The lane's records stop being defined from a session that is closing
-     * (editor/editor_lanerecs.h). */
-    Editor_LaneRecords_Detach();
+    /* The session's records stop being defined from a session that is closing
+     * (editor/editor_sessionrecs.h). */
+    Editor_SessionRecords_Detach();
     /* The embedded server's loopback listener, before the session it serves
      * goes (app/app_editor_view.c). */
     EditorView_AppShutdown(app);
@@ -1737,7 +1737,7 @@ app_map_editor_close_square(
 
 /**
  * Load the working set the Square map's Open squares asked for: those
- * squares together, in place of what the window shows. A square from a lane
+ * squares together, in place of what the window shows. A square from a session
  * (or a created one) opens in the mirror by its full key first, as a single
  * open does; the camera goes to the first square's centre once it lands.
  */
@@ -1811,7 +1811,7 @@ app_map_editor_open_square_set(
  *
  * Replace opens the one square; add keeps every square the document has open
  * and adds this one (a world load names its whole square list). A square from
- * a lane (or one DOC_CREATE just made) is opened in the mirror by its full
+ * a session (or one DOC_CREATE just made) is opened in the mirror by its full
  * key first and its provider records seeded from the document, because the
  * load's own seeding only reads maps/ by coordinates.
  */
@@ -2008,7 +2008,7 @@ app_map_editor_open_pending_square(struct App* app)
     count++;
 
     /* Every square already in the mirror seeds the provider from the
-     * document (an open lane square, a created one, unsaved edits). */
+     * document (an open session square, a created one, unsaved edits). */
     {
         struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
         for( int i = 0; i < count; i++ )
@@ -2505,12 +2505,12 @@ app_map_editor_flush(struct App* app)
     Editor_PumpFacts(app->map_editor->session);
     FrameStats_Span(FRAME_STATS_PUMP, t);
     t = FrameStats_Now();
-    /* A lane record the world may show was decoded again from its text (a
+    /* A session record the world may show was decoded again from its text (a
      * field set in the Record panel, a copy undone or redone,
-     * editor/editor_lanerecs.h): what stands of it was built from the old
+     * editor/editor_sessionrecs.h): what stands of it was built from the old
      * record, and only a bake of the window shows the new one -- the floor
      * records' rule, and its flag. */
-    if( Editor_LaneRecords_Tick() )
+    if( Editor_SessionRecords_Tick() )
         app_mapeditor_state(app)->edit.floor_rebake = 1;
     app_map_editor_flush_edits(app);
     FrameStats_Span(FRAME_STATS_EDIT_FLUSH, t);
@@ -4052,7 +4052,7 @@ app_map_editor_world_click(
         return;
     }
 
-    /* Place player: the lane's play account onto the tile, through the
+    /* Place player: the session's play account onto the tile, through the
      * Accounts panel's server request (::tele online, the save offline; the
      * answer lands in the console). Nothing of the document changes. */
     if( tool == EDITOR_TOOL_PLACE_PLAYER )

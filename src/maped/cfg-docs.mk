@@ -41,7 +41,7 @@ test-editor-cmd test-editor-jm2 test-editor-region-ops test-editor-npc test-edit
 
 # The codec: the byte-exact round trip over every configs/osrs243/all.* and every
 # server/scripts/**/configs/*.{loc,npc,obj,varp,varbit,enum,struct,param,inv}
-# (plus the typed files elsewhere and the lanes' configs, counted apart), an
+# (plus the typed files elsewhere and the sessions' configs, counted apart), an
 # edit-and-undo probe on real records, the edit operations, and CFG_FIELD /
 # CFG_BLOCK through Editor_CmdApply and the undo stack. Read-only.
 .PHONY: test-editor-cfg

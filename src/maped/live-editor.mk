@@ -26,7 +26,7 @@ MAPED_CLIENT_SRCS += $(LIVE_HOST_SRCS)
 # the same cachepack run: a second one loaded the names and opened the cache
 # again for one archive.
 #
-#   make -C src maped-client-cache MAPED_LIVE_CACHE=<lane live dir>/cache \
+#   make -C src maped-client-cache MAPED_LIVE_CACHE=<session live dir>/cache \
 #       [TORIRSSERVER_CONTENT_DIR=<tree>] [MAPED_MAP_ARCHIVES=<list>]
 #
 # Refuses a live cache inside the content tree: the tree is a build's input.
@@ -66,7 +66,7 @@ endif
 # ---------------------------------------------------------------------------
 # RUN's build (torirsmaped/torirs_maped_build.h TORIRSMAPED_BUILD_RUN): the
 # packs and the client cache at once. They share no output and no input they
-# write, and on a fresh lane each is a full repack of about 20 s, one after the
+# write, and on a fresh session each is a full repack of about 20 s, one after the
 # other -- RUN's "extremely long time before the client opens" (owner,
 # 2026-11-02): the first RUN of the day into build/live/default took 17:52 ->
 # 17:53:43 on this Mac. The cachepack tool is built once, serially, before the
@@ -80,7 +80,7 @@ endif
 # failed ("[torirsserver-packs]", "[maped-client-cache]"): the RUN message
 # reads them (torirs_maped_build.c).
 #
-# A BRAND-NEW lane (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT)
+# A BRAND-NEW session (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT)
 # is seeded from the tree's own pack outputs,
 # incremental state included, and the build then brings it up to date -- a copy
 # of a few hundred MB instead of a 20 s repack of the server pack and a 3 s
@@ -91,21 +91,21 @@ endif
 #       TORIRSSERVER_SCRIPT_OUT=<live>/scripts \
 #       SERVPACK_OUT=<live>/servpack MAPED_LIVE_CACHE=<live>/cache [MAPED_MAP_ARCHIVES=<list>] \
 #       TORIRSSERVER_CACHE_BASE=<base cache> MAPED_CACHE_REV=<rev, e.g. osrs243> OBJVERIFY_SKIP=1
-.PHONY: maped-lane-seed
-maped-lane-seed:
+.PHONY: maped-live-seed
+maped-live-seed:
 	@seed() { \
 		dst="$$1"; src="$$2"; what="$$3"; \
 		[ -n "$$dst" ] || return 0; \
 		[ ! -e "$$dst/pack.manifest" ] || return 0; \
 		[ -e "$$src/pack.manifest" ] || return 0; \
-		[ ! -e "$$src/.pack.lock" ] || { echo "maped-lane-seed: $$what: the tree's is being written ($$src/.pack.lock); building it instead"; return 0; }; \
+		[ ! -e "$$src/.pack.lock" ] || { echo "maped-live-seed: $$what: the tree's is being written ($$src/.pack.lock); building it instead"; return 0; }; \
 		rm -rf "$$dst"; mkdir -p "$$(dirname "$$dst")"; cp -R "$$src" "$$dst" && rm -f "$$dst/.pack.lock"; \
-		echo "maped-lane-seed: $$what seeded from $$src"; \
+		echo "maped-live-seed: $$what seeded from $$src"; \
 	}; \
 	seed "$(SERVPACK_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/pack" "server pack"; \
 	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack"
 
-# The manifest's pack revconfig, regenerated from the lane's tree before
+# The manifest's pack revconfig, regenerated from the session's tree before
 # anything packs (the owner's ruling of 2026-12-11): a Save that adds a name
 # (New quest) or a world's own record or square leaves pack/<name>/'s
 # generated files stale, and check-pack-revconfigs stays strict. The same
@@ -126,7 +126,7 @@ maped-pack-revconfig:
 # or reloads that pair (torirs_maped_live.c). The tree's `cachepack pack
 # --src` and the server pack stay for a manifest with no world: they build the
 # tree's layout, which holds none of a world's records or squares.
-# MAPED_WORLD is MAPED_PACK_REVCONFIG when the lane's tree gives it a folder
+# MAPED_WORLD is MAPED_PACK_REVCONFIG when the session's tree gives it a folder
 # of its own (configs/<world>/.revision), else empty.
 #
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
@@ -245,17 +245,17 @@ test-editor: test-torirspack-submit
 
 ifneq ($(MAPED_WORLD),)
 # A world: BUILD packs, the client cache and RUN all build the one pair.
-.PHONY: maped-lane-packs
-maped-lane-packs: maped-world-pair
+.PHONY: maped-live-packs
+maped-live-packs: maped-world-pair
 else
-# BUILD packs on a lane: the seed, then the tree's own packs target.
-.PHONY: maped-lane-packs
-maped-lane-packs: maped-lane-seed | maped-pack-revconfig
+# BUILD packs on a session: the seed, then the tree's own packs target.
+.PHONY: maped-live-packs
+maped-live-packs: maped-live-seed | maped-pack-revconfig
 	@$(MAKE) --no-print-directory torirsserver-packs
 endif
 
 .PHONY: maped-run-build maped-run-tools
-maped-run-tools: maped-lane-seed
+maped-run-tools: maped-live-seed
 	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 
 # No id step: a var or record of ours is a bare line of pack/<rev>/<ns>.names and
@@ -286,7 +286,7 @@ endif
 # test BuildRunner records the make lines and answers from a script; a python
 # MOCK CONTROL-LINK PEER (editor/live/test/mock_control_peer.py, brief section
 # 4 over real TCP) stands in for the game server, attached by address and then
-# LAUNCHED as the lane's torirsserver beside a fake js5_server. Covers RUN's
+# LAUNCHED as the session's torirsserver beside a fake js5_server. Covers RUN's
 # sequencing (save -> packs -> client cache -> reload -> RUN_DONE ->
 # LIVE_STATUS) and its stop at the first failure, cheat, subscribe, the gate
 # ticket, detach and the launched processes' lifetime, plus the client model,

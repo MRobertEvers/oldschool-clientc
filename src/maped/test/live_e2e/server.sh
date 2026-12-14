@@ -1,19 +1,19 @@
 #!/bin/sh
-# The live lane's "game server" for the end to end (run.sh): the editor
-# server's LIVE_ATTACH launch (and RUN's, with the lane down) starts this as
+# The live session's "game server" for the end to end (run.sh): the editor
+# server's LIVE_ATTACH launch (and RUN's, with the session down) starts this as
 # `<server_bin> <port> --rev <rev>` with the environment it gives a real
 # torirsserver: TORIRSSERVER_CONTENT / _CACHE, and on a world the pair it
 # built (TORIRSSERVER_SERVER_CACHE=<live>/pair/server,
-# TORIRSSERVER_SERVER_REVCONFIG); on a tree lane _SCRIPTS / _PACK_DIR.
+# TORIRSSERVER_SERVER_REVCONFIG); on a tree session _SCRIPTS / _PACK_DIR.
 #
 # What it starts is $LIVE_E2E_DIR/server_mode's word:
 #   bot   (the default) a scriptrun whose one bot ($LIVE_E2E_BOT, bot.lua) is
 #         ALREADY logged in when a RUN lands, with the control link on the
-#         lane's game port, so the reload reaches the very world the bot plays
+#         session's game port, so the reload reaches the very world the bot plays
 #         in. Paced at LIVE_E2E_TICK_MS a tick (a live server's clock is 600)
 #         so a build that takes minutes is a few hundred ticks of its patience.
 #   real  the real torirsserver ($LIVE_E2E_SERVER_BIN) on the same arguments
-#         and environment: what Restart lane boots for a person, with nobody
+#         and environment: what Restart world boots for a person, with nobody
 #         logged in.
 port="$1"
 : "${LIVE_E2E_REPO:?}" "${LIVE_E2E_DIR:?}" "${LIVE_E2E_OBJ:=build_opt}" "${LIVE_E2E_TICK_MS:=200}"

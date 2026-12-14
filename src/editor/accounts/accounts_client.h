@@ -3,7 +3,7 @@
 
 /*
  * The client half of the accounts module (torirsmaped/torirs_maped_accounts.h
- * defines the frames): what the editor server last said about the lane's
+ * defines the frames): what the editor server last said about the session's
  * accounts (FACT_ACCOUNTS), the account one window looks at (FACT_ACCOUNT),
  * the content's quest rows (FACT_QUESTS) and the status lines. Fed frames,
  * never a socket: an Editor_AccountsTransport carries the requests up and
@@ -152,7 +152,7 @@ struct Editor_AccountQuest
 struct Editor_AccountsModel
 {
     /* ---- FACT_ACCOUNTS ---- */
-    /** EDITOR_HOST_UNSUPPORTED while the server has no lane. */
+    /** EDITOR_HOST_UNSUPPORTED while the server has no session. */
     uint32_t list_status;
     char live_dir[1024];
     char play_account[64];

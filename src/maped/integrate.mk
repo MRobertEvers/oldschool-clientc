@@ -7,14 +7,14 @@
 # An editor on a WORLD saves, RUNs and sees its changes in the running game
 # server (src/maped/test/live_e2e/run.sh): the editor server on a writable
 # MIRROR of the content tree with --pack-revconfig pack_revconfig_<world>.ini,
-# RUN building the world's pair (maped-world-pair) and launching the lane on
+# RUN building the world's pair (maped-world-pair) and launching the session on
 # it, a scriptrun bot logged in at Lumbridge (control link on the game port)
 # beside a real js5_server. Check compiles the world's scripts.sources; a
 # [debugproc] body edit is hot-swapped and its cheat says the new line; a loc
 # placed in the bot's square re-read with one REBUILD to the bot; a spawn added
 # and removed, an npc made by Copy to new and spawned, seen live by the
 # never-relogged bot; an enum edit
-# applies nothing until Restart lane boots the REAL torirsserver on the new
+# applies nothing until Restart world boots the REAL torirsserver on the new
 # pair, which answers the control link with nobody logged in, and the pending
 # set clears; every path the run changed is the world's. Writes only under
 # $(OBJ_DIR)/tmp/live_<world> (removed when it passes; LIVE_E2E_KEEP=1 keeps
@@ -36,8 +36,8 @@ maped-live-e2e-revision: torirsmaped torirsmapedctl sscompile
 	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_OBJ_BASE=$(PLATFORM_OBJ_BASE) sh maped/test/live_e2e/run_revision.sh
 
 # ---------------------------------------------------------------------------
-# The same lane with a REAL torirsserver and the REAL play client
-# (src/maped/test/live_e2e/run_play.sh): a RUN with the lane down launches it
+# The same session with a REAL torirsserver and the REAL play client
+# (src/maped/test/live_e2e/run_play.sh): a RUN with the session down launches it
 # on what it built and starts the play client (the client binary this make
 # links, $(PLATFORM_TARGET), headless); a second RUN reloads the square into
 # the still-logged-in client (login count stays 1); a RUN after the client was

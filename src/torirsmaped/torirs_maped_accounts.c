@@ -1,5 +1,5 @@
 /*
- * Accounts: the lane's player saves managed from the editor
+ * Accounts: the session's player saves managed from the editor
  * (torirs_maped_accounts.h has the wire and the rules). Compiled into
  * torirs_maped.c after torirs_maped_live.c: it reads the jobs' player list
  * (who is online) and sends cheats on the control link.
@@ -7,7 +7,7 @@
  * Three layers, bottom up:
  *   - pure pieces: the stat table, the save codec, the quest arms parser
  *     (exported, tested by accounts_test.c);
- *   - the registry and the per-lane state: `<live>/accounts.ini`, the
+ *   - the registry and the per-session state: `<live>/accounts.ini`, the
  *     snapshots a `::checkpoint` writes, the login watch;
  *   - the request handlers and the service pass.
  */
@@ -260,7 +260,7 @@ ToriRSMapEd_AcctConstantFind(
 /* The per-server state                                                */
 /* ------------------------------------------------------------------ */
 
-#define ACCT_PATH_MAX (TORIRSMAPED_LANE_PATH_MAX + 256)
+#define ACCT_PATH_MAX (TORIRSMAPED_SETUP_PATH_MAX + 256)
 #define ACCT_SNAPSHOTS_MAX 32
 #define ACCT_SEEN_MAX 32
 #define ACCT_QUESTS_MAX 320
@@ -368,7 +368,7 @@ acct_state_drop(struct ToriRSMapEd* maped)
         }
 }
 
-/** The lane's live dir, resolved; 0 when no lane is bound. */
+/** The session's live dir, resolved; 0 when no session is bound. */
 static int
 acct_live_dir(
     struct ToriRSMapEd* maped,
@@ -378,12 +378,12 @@ acct_live_dir(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
 
     assert(jobs);
-    if( !jobs->have_lane || !jobs->lane.live_dir[0] )
+    if( !jobs->have_setup || !jobs->setup.live_dir[0] )
     {
         out[0] = '\0';
         return 0;
     }
-    build_resolve(jobs->lane.live_dir, out, out_size);
+    build_resolve(jobs->setup.live_dir, out, out_size);
     return 1;
 }
 
@@ -438,7 +438,7 @@ acct_registry_load(
     if( !ToriRSMapEd_AcctSaveLoad(&state->registry, state->registry_path) )
     {
         static const char header[] =
-            "; ToriRSMapEd accounts (torirs_maped_accounts.h): the lane's play account,\n"
+            "; ToriRSMapEd accounts (torirs_maped_accounts.h): the session's play account,\n"
             "; the passwords of accounts made in the editor, and the cheats queued for\n"
             "; accounts that were offline when they were asked (flushed at their login).\n";
         ToriRSMapEd_AcctSaveParse(&state->registry, header, sizeof(header) - 1);
@@ -467,7 +467,7 @@ acct_registry_write(struct acct_state* state)
     return 1;
 }
 
-/** The password the editor knows for `file`: made here, or the lane's
+/** The password the editor knows for `file`: made here, or the session's
  *  default play account's. */
 static int
 acct_password_for(
@@ -477,18 +477,18 @@ acct_password_for(
     size_t out_size)
 {
     struct ToriRSMapEdJobs* jobs = state->maped->jobs;
-    struct ToriRSMapEdLane plain;
+    struct ToriRSMapEdSessionSetup plain;
     char user[16];
     char pass[24];
 
     if( ToriRSMapEd_AcctSaveGet(&state->registry, "passwords", file, out, out_size) && out[0] )
         return 1;
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
         return 0;
-    plain = jobs->lane;
+    plain = jobs->setup;
     plain.play_user[0] = '\0';
     plain.play_pass[0] = '\0';
-    ToriRSMapEd_LanePlayAccount(&plain, user, sizeof(user), pass, sizeof(pass));
+    ToriRSMapEd_SetupPlayAccount(&plain, user, sizeof(user), pass, sizeof(pass));
     if( live_name_equal(user, file) )
     {
         snprintf(out, out_size, "%s", pass);
@@ -589,7 +589,7 @@ acct_online_row(
     return NULL;
 }
 
-/** The lane's play account as a save file name. */
+/** The session's play account as a save file name. */
 static void
 acct_play_file(
     struct ToriRSMapEd* maped,
@@ -2296,7 +2296,7 @@ acct_handle_loadout_save(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctLoadoutName(loadout_text, name, sizeof(name));
@@ -2323,7 +2323,7 @@ acct_handle_loadout_save(
         if( acct_loadout_names(state, names, TORIRSMAPED_ACCT_LOADOUTS_MAX) >= TORIRSMAPED_ACCT_LOADOUTS_MAX )
         {
             ToriRSMapEd_AcctSaveFree(&values.save);
-            acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the lane keeps %d loadouts: delete one first",
+            acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the session keeps %d loadouts: delete one first",
                 TORIRSMAPED_ACCT_LOADOUTS_MAX);
             return;
         }
@@ -2387,7 +2387,7 @@ acct_handle_loadout_delete(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, "", "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, "", "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctLoadoutName(loadout_text, name, sizeof(name));
@@ -3242,9 +3242,9 @@ acct_make_save(
 
 /**
  * The play account before its first login has no save. An offline edit of
- * it (Place player above all) seeds the save from the lane's play fixture,
+ * it (Place player above all) seeds the save from the session's play fixture,
  * as the play client's first start would (play_copy_fixture), instead of
- * refusing "no save" -- the owner placed the player on a fresh lane and got
+ * refusing "no save" -- the owner placed the player on a fresh session and got
  * nothing but the refusal (2026-11-06). 1 when `file` is the play account
  * and its save now exists; 0 otherwise (`why` says what failed, "" when
  * `file` is simply not the play account).
@@ -3268,9 +3268,9 @@ acct_seed_play_save(
     jobs_play_account(maped->jobs, user, sizeof(user), pass, sizeof(pass));
     if( strcmp(play, file) != 0 || !user[0] )
         return 0;
-    /* A fixture the lane names but does not have: a new character, as the
+    /* A fixture the session names but does not have: a new character, as the
      * play client's first start would make. */
-    fixture = maped->jobs->lane.play_fixture;
+    fixture = maped->jobs->setup.play_fixture;
     if( fixture[0] && access(fixture, F_OK) != 0 )
         fixture = "";
     return acct_make_save(state, live, fixture, file, user, pass, why, why_size);
@@ -3298,7 +3298,7 @@ acct_handle_set_with(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3386,7 +3386,7 @@ acct_handle_set_with(
         }
         acct_status_edit(maped, session, request, EDITOR_HOST_OK, file, &edit, "offline: %s saves/%s.ini (%s%s)",
             edit.save_changed ? "wrote" : "no change to", file, edit.what,
-            seeded ? "; the play account's first save, from the lane's fixture" : "");
+            seeded ? "; the play account's first save, from the session's fixture" : "");
     }
     ToriRSMapEd_AcctSaveFree(&values.save);
     acct_broadcast_view(state, NULL, file);
@@ -3481,7 +3481,7 @@ acct_handle_create(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     problem = ToriRSMapEd_AcctCredentialsProblem(name, password);
@@ -3511,7 +3511,7 @@ acct_handle_create(
     else if( source_name[0] )
         snprintf(source, sizeof(source), "%s", source_name);
     else
-        snprintf(source, sizeof(source), "%s", maped->jobs->lane.play_fixture);
+        snprintf(source, sizeof(source), "%s", maped->jobs->setup.play_fixture);
     if( !acct_make_save(state, live, source, file, name, password, why, sizeof(why)) )
     {
         acct_status(maped, session, request, EDITOR_HOST_IO_ERROR, file, "%s", why);
@@ -3538,7 +3538,7 @@ acct_handle_delete(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3568,10 +3568,10 @@ acct_handle_delete(
     ToriRSMapEd_AcctSaveRemove(&state->registry, "passwords", file);
     acct_queue_clear(state, file);
     acct_play_file(maped, play, sizeof(play));
-    if( strcmp(play, file) == 0 && maped->jobs->lane.play_user[0] )
+    if( strcmp(play, file) == 0 && maped->jobs->setup.play_user[0] )
     {
-        maped->jobs->lane.play_user[0] = '\0';
-        maped->jobs->lane.play_pass[0] = '\0';
+        maped->jobs->setup.play_user[0] = '\0';
+        maped->jobs->setup.play_pass[0] = '\0';
         ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_user");
         ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_pass");
         jobs_live_broadcast_play(maped);
@@ -3597,7 +3597,7 @@ acct_handle_use(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3607,10 +3607,10 @@ acct_handle_use(
         acct_status(maped, session, request, EDITOR_HOST_ABSENT, file, "no account %s", name);
         return;
     }
-    if( strlen(file) >= sizeof(jobs->lane.play_user) )
+    if( strlen(file) >= sizeof(jobs->setup.play_user) )
     {
         acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the play account name is at most %d characters",
-            (int)sizeof(jobs->lane.play_user) - 1);
+            (int)sizeof(jobs->setup.play_user) - 1);
         return;
     }
     if( !acct_password_for(state, file, pass, sizeof(pass)) )
@@ -3619,17 +3619,17 @@ acct_handle_use(
             "the editor knows no password for %s: make the account here (New account) to use it for RUN", file);
         return;
     }
-    /* A password the lane cannot hold whole would log in with its first 23
+    /* A password the session cannot hold whole would log in with its first 23
      * characters: refused, as the name is above. (One made here is 8 to 20;
      * a longer one is a hand-edited accounts.ini.) */
-    if( strlen(pass) >= sizeof(jobs->lane.play_pass) )
+    if( strlen(pass) >= sizeof(jobs->setup.play_pass) )
     {
         acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the play account's password is at most %d characters",
-            (int)sizeof(jobs->lane.play_pass) - 1);
+            (int)sizeof(jobs->setup.play_pass) - 1);
         return;
     }
-    snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", file);
-    snprintf(jobs->lane.play_pass, sizeof(jobs->lane.play_pass), "%s", pass);
+    snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", file);
+    snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
     ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_user", file);
     ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_pass", pass);
     acct_registry_write(state);
@@ -3794,19 +3794,19 @@ ToriRSMapEd_AccountsService(struct ToriRSMapEd* maped)
     if( !state->registry_loaded )
         acct_registry_load(state, live);
 
-    /* The remembered play account, onto the lane (again, if the lane was
+    /* The remembered play account, onto the session (again, if the session was
      * rebound under it). */
     {
         char user[64];
         char pass[64];
         if( ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_user", user, sizeof(user)) && user[0]
             && ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_pass", pass, sizeof(pass)) && pass[0]
-            && strlen(user) < sizeof(jobs->lane.play_user) && strlen(pass) < sizeof(jobs->lane.play_pass)
-            && (strcmp(jobs->lane.play_user, user) != 0 || strcmp(jobs->lane.play_pass, pass) != 0) )
+            && strlen(user) < sizeof(jobs->setup.play_user) && strlen(pass) < sizeof(jobs->setup.play_pass)
+            && (strcmp(jobs->setup.play_user, user) != 0 || strcmp(jobs->setup.play_pass, pass) != 0) )
         {
-            snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", user);
-            snprintf(jobs->lane.play_pass, sizeof(jobs->lane.play_pass), "%s", pass);
-            TORIRS_LOG("torirsmaped: accounts: the lane's play account is %s (accounts.ini)\n", user);
+            snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", user);
+            snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
+            TORIRS_LOG("torirsmaped: accounts: the session's play account is %s (accounts.ini)\n", user);
         }
     }
 

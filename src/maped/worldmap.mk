@@ -17,7 +17,7 @@ MAPED_CLIENT_SRCS += editor/editor_worldmap.c game/rs_worldmap_overview.c
 # and chunk records, the box filter, north up, the window edges), the
 # picture's composition (dimmed squares, black where the map has nothing, the
 # grid), and -- with the picker and the chrome linked, content-free -- the
-# level of detail by zoom, the GRAPH item budget, instance space and lanes,
+# level of detail by zoom, the GRAPH item budget, instance space and sessions,
 # and the visible-first polling against fake services.
 .PHONY: test-editor-worldmap
 test-editor-worldmap:

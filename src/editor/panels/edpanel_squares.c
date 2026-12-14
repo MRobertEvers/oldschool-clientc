@@ -4390,7 +4390,7 @@ Editor_SquarePicker_Place(
     self->place_scratch = scratch;
     if( !self->fetched )
     {
-        /* The atlas is the catalog index's, and a fresh lane builds that for
+        /* The atlas is the catalog index's, and a fresh session builds that for
          * a minute or two: the Place is owed, not refused (it used to say
          * "is the server reachable?" of a server that had just answered). */
         self->place_waiting = 1;

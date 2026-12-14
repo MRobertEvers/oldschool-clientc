@@ -182,7 +182,7 @@ session_launch(struct ToriRSMapEd* maped)
     if( status == EDITOR_HOST_OK )
         snprintf(line, sizeof(line), "game server starting on generation %u (game port %d, debugger 127.0.0.1:%d): %.400s",
             (unsigned)maped->jobs->pair_built, maped->session_info->ports[TORIRSMAPED_SESSION_PORT_GAME],
-            maped->session_info->ports[TORIRSMAPED_SESSION_PORT_DEBUG], maped->jobs->lane.server_bin);
+            maped->session_info->ports[TORIRSMAPED_SESSION_PORT_DEBUG], maped->jobs->setup.server_bin);
     else
         snprintf(line, sizeof(line), "the game server was not started: %s", why);
     session_say(maped, line);
@@ -197,7 +197,7 @@ session_boot_service(struct ToriRSMapEd* maped)
 
     if( maped->session_boot == SESSION_BOOT_START )
     {
-        if( !jobs_lane_launchable(jobs) )
+        if( !jobs_setup_launchable(jobs) )
         {
             session_say(maped, "no game server for this session: the editor server has no torirsserver to start "
                                "(build it, or set TORIRSMAPED_LIVE_SERVER_BIN)");

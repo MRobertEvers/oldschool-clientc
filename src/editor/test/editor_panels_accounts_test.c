@@ -1,11 +1,11 @@
 /*
  * The Accounts panel (editor/accounts/accounts_panel.c), headless, against
- * the real chrome model and an embedded ToriRSMapEd with a lane, over a small
+ * the real chrome model and an embedded ToriRSMapEd with a session, over a small
  * content tree and a live dir written under the directory given:
  *
  *   ./editor_panels_accounts_test <tmp-dir> <repo-root>
  *
- * The panel lists the lane's accounts; a stat edit from the Stats tab writes
+ * The panel lists the session's accounts; a stat edit from the Stats tab writes
  * the save (offline) and the list rows follow; Move and the Place player tool
  * write the position; Find resolves a varp through the catalog and Set writes
  * it; the Quests tab lists the rows with their states and a mark is queued;
@@ -519,7 +519,7 @@ test_panel(const char* root)
         return;
 
     /* The list arrives and the first (only) account is shown. */
-    CHECK(settle(list_arrived, 200), "the lane's accounts arrive (%d row(s), status %u)", g_model->row_count,
+    CHECK(settle(list_arrived, 200), "the session's accounts arrive (%d row(s), status %u)", g_model->row_count,
         g_model->list_status);
     CHECK(g_chrome.widgets[dropdown].option_count == 1 && strcmp(g_chrome.widgets[dropdown].options[0], "tester") == 0,
         "the dropdown lists tester (%d)", g_chrome.widgets[dropdown].option_count);
@@ -562,10 +562,10 @@ test_panel(const char* root)
     activate(button_move);
     CHECK(settle(view_moved, 200) && g_model->view.x == 3222 && g_model->view.z == 3218 && file_has(save, "x = 3222\nz = 3218\n"),
         "Move writes the position (%d,%d)", g_model->view.x, g_model->view.z);
-    /* The lane's default play account has never logged in: Place player
+    /* The session's default play account has never logged in: Place player
      * makes its first save (workbench 7.1) instead of refusing. */
     g_want_serial = g_model->status_serial;
-    CHECK(Editor_Accounts_PlacePlayer(&g_ui, 3300, 3300, 0), "Place player for the lane's default play account");
+    CHECK(Editor_Accounts_PlacePlayer(&g_ui, 3300, 3300, 0), "Place player for the session's default play account");
     CHECK(settle(status_moved, 200) && g_model->last_status == EDITOR_HOST_OK && console_has(&g_ui, "first save"),
         "the default play account's first save is made, and the console says so (%s)", g_model->last_message);
     CHECK(settle(NULL, 20) && g_model->row_count == 2, "the list now has its save too (%d)", g_model->row_count);
@@ -940,7 +940,7 @@ main(
     write_fixture(root);
     snprintf(content, sizeof(content), "%s/content", root);
     snprintf(g_live, sizeof(g_live), "%s/live", root);
-    /* The embedded server binds the lane from the environment (nothing in
+    /* The embedded server binds the session from the environment (nothing in
      * it is launched: the binaries are never run by this test). */
     setenv("TORIRSMAPED_LIVE_DIR", g_live, 1);
     setenv("TORIRSMAPED_LIVE_SERVER_BIN", "/nonexistent/torirsserver", 1);
@@ -952,7 +952,7 @@ main(
     }
     Editor_OpenHost(&g_editor, &host, content, &g_profile);
     CHECK(g_editor.writable, "the tmp tree is writable");
-    CHECK((g_editor.capabilities & TORIRSMAPED_CAP_LIVE) != 0, "the embedded server bound the lane (live capability)");
+    CHECK((g_editor.capabilities & TORIRSMAPED_CAP_LIVE) != 0, "the embedded server bound the session (live capability)");
     /* The catalog over the small tree, so names resolve at once. */
     ToriRSMapEdCatalog_Refresh(Editor_HostMapEdEmbedServer(&host)->catalog, 1, NULL);
     test_panel(root);

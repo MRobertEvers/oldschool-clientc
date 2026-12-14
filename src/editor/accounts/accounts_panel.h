@@ -3,20 +3,20 @@
 
 /*
  * The Accounts panel (module "accounts", View > Accounts; docs/MAPED_STATUS.md
- * "Accounts"): the lane's accounts and, per account, everything a save holds
+ * "Accounts"): the session's accounts and, per account, everything a save holds
  * -- edited through the editor server, which applies each edit online (a
- * cheat on the attached lane) or offline (the save file) and says which
+ * cheat on the attached session) or offline (the save file) and says which
  * (torirsmaped/torirs_maped_accounts.h). Every edit applies at once; there is
  * no Apply / Revert.
  *
- *   (above tabs)   the dropdown of the lane's saves and one status line
+ *   (above tabs)   the dropdown of the session's saves and one status line
  *                  ("online at x,z level n: edits are cheats..." / "offline:
  *                  edits write the save"). Nothing else repeats on the tabs.
- *   Account        the lane line; Refresh (online: a server checkpoint), Use
+ *   Account        the session line; Refresh (online: a server checkpoint), Use
  *                  for RUN / Play, Duplicate, Delete; the position: x z level
  *                  + Move, To selection, Place player tool (arms
  *                  EDITOR_TOOL_PLACE_PLAYER: the next world click puts the
- *                  lane's PLAY account there, which stands on the hovered
+ *                  session's PLAY account there, which stands on the hovered
  *                  tile in its own body and gear until then); Name +
  *                  Password (+ Fixture) + New account.
  *   Items          the account builder. Container: Equipment (the game's
@@ -31,7 +31,7 @@
  *                  Catalog pick; Set, Remove, Clear container. Online a Set
  *                  is ::item (worn: then ::wield); the bank, Remove and other
  *                  containers are offline only.
- *   Loadouts       the lane's named loadouts (worn items + backpack): the
+ *   Loadouts       the session's named loadouts (worn items + backpack): the
  *                  list, the selected one's gear drawn, Name; Save current
  *                  gear (from the shown account), Apply to account, Delete
  *                  loadout.
@@ -93,14 +93,14 @@ Editor_Accounts_Show(
     const char* name);
 
 /**
- * The Place player tool's click: put the lane's PLAY account on absolute tile
+ * The Place player tool's click: put the session's PLAY account on absolute tile
  * (x, z, level) -- ACCOUNT_PLACE, which the server applies as ::tele when the
  * account is online and as the save's position when it is not (an account
- * that has never logged in gets its first save from the lane's fixture);
+ * that has never logged in gets its first save from the session's fixture);
  * the answer is logged ("accounts: ... online: ::tele ..." / "offline:
  * wrote ..."). 1
  * when sent; 0 with a console line when this window has no Accounts panel,
- * the server has no lane, or the play account is not known yet.
+ * the server has no session, or the play account is not known yet.
  */
 /**
  * The PLAY account's look (its body, colours and worn items) for Place

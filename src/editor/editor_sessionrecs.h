@@ -1,24 +1,24 @@
-#ifndef SRC_EDITOR_EDITOR_LANERECS_H
-#define SRC_EDITOR_EDITOR_LANERECS_H
+#ifndef SRC_EDITOR_EDITOR_SESSIONRECS_H
+#define SRC_EDITOR_EDITOR_SESSIONRECS_H
 
 /**
- * The lane's own records in the editor's client: a loc / npc / obj the
+ * The session's own records in the editor's client: a loc / npc / obj the
  * session's cache does not hold, defined from the text the authority holds
  * (editor_recdef.h), so it is drawn, placed, swapped to, selected and
  * previewed like any record of the cache.
  *
  * Two ways a record gets here:
  *
- *   Editor_LaneRecords_Define   "Copy to new" just made it (Editor_CopyRecord
+ *   Editor_SessionRecords_Define   "Copy to new" just made it (Editor_CopyRecord
  *                               calls this): defined before anything asks.
  *   the provider's miss         a record of an earlier session, met when a
  *                               square that places it loads or a panel asks
  *                               for it (CacheProvider_SetAbsentRecordSource).
- *                               Its name is the lane's name table's
+ *                               Its name is the session's name table's
  *                               (pack/<rev>/<type>.names: `id=name`), its fields
  *                               the CFG document "<type>:<name>".
  *
- * and one way it stays right: Editor_LaneRecords_Tick, once a frame,
+ * and one way it stays right: Editor_SessionRecords_Tick, once a frame,
  * compares each defined record's CFG document revision with the one it was
  * decoded from. A field set in the Record panel, an undo, a redo: the record
  * is decoded again and REPLACES the old one in the provider (retired, not
@@ -34,17 +34,17 @@
 
 struct CacheProvider;
 
-/** Start defining lane records for `provider` from `editor`'s documents.
- *  Both are borrowed until Editor_LaneRecords_Detach. */
+/** Start defining session records for `provider` from `editor`'s documents.
+ *  Both are borrowed until Editor_SessionRecords_Detach. */
 void
-Editor_LaneRecords_Attach(
+Editor_SessionRecords_Attach(
     struct Editor* editor,
     struct CacheProvider* provider);
 
 /** Stop: the provider's source is unregistered. Records already defined stay
  *  the provider's. NULL-state tolerant (a teardown). */
 void
-Editor_LaneRecords_Detach(void);
+Editor_SessionRecords_Detach(void);
 
 /**
  * Define (or define again) record `id` of `kind` (enum
@@ -59,7 +59,7 @@ Editor_LaneRecords_Detach(void);
  * unless this decoder and the cache's have drifted apart.
  */
 int
-Editor_LaneRecords_Define(
+Editor_SessionRecords_Define(
     int kind,
     int id,
     const char* name,
@@ -69,12 +69,12 @@ Editor_LaneRecords_Define(
 /** Once a frame. 1 when a defined record changed or went since the last
  *  call: what the world shows of it is stale. */
 int
-Editor_LaneRecords_Tick(void);
+Editor_SessionRecords_Tick(void);
 
 /** 1 when record (`kind`, `id`) is one this module defined and still holds;
  *  `name` (may be NULL) gets its record name. */
 int
-Editor_LaneRecords_Name(
+Editor_SessionRecords_Name(
     int kind,
     int id,
     char* name,
@@ -84,7 +84,7 @@ Editor_LaneRecords_Name(
  *  gone since (the copy that made it was undone); `name` (may be NULL) gets
  *  its record name. A pick of it says so at once, not "still loading". */
 int
-Editor_LaneRecords_Gone(
+Editor_SessionRecords_Gone(
     int kind,
     int id,
     char* name,

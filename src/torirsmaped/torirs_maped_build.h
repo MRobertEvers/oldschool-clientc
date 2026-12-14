@@ -61,11 +61,11 @@
  *             string detail (the unit being built, the play client's state)
  *          at every step change and at most four times a second in between.
  *          The estimate weighs each step by its duration in the last RUN that
- *          finished on this lane (<live>/run_times.ini) and, for the build,
+ *          finished on this session (<live>/run_times.ini) and, for the build,
  *          by the units it has reported against that RUN's count.
  *
  * Build and live facts go to EVERY v2 connection (design #protocol): they
- * describe the shared tree and the shared live lane, so every window's Live
+ * describe the shared tree and the shared live session, so every window's Live
  * panel shows the same run.
  *
  * BUILD NOTE: torirs_maped_build.c is compiled INTO torirs_maped.c (an
@@ -116,7 +116,7 @@ enum ToriRSMapEdBuildWhat
     /** Workbench 6.6 (design section 9: Check runs on the server pump as a
      *  BUILD job): `make -C src maped-script-check
      *  MAPED_CHECK_DIR=<live>/check` (src/maped/records.mk) stages the
-     *  lane's server/scripts under <live>/check as the builders' compile
+     *  session's server/scripts under <live>/check as the builders' compile
      *  check does (editor/builder/builder_ssc.h), writes every script
      *  document the server holds UNSAVED over the stage (the server puts
      *  them in <live>/check/puts first), runs sscompile and prints one
@@ -131,7 +131,7 @@ enum ToriRSMapEdBuildWhat
      *  FACT_BUILD_* stream, both builds' units and archives. */
     TORIRSMAPED_BUILD_RUN = 5,
     /* 16..: the quest board's jobs (workbench 6.7; src/maped/shop-quest.mk).
-     * Each names one quest; neither touches the lane's packs or cache, and
+     * Each names one quest; neither touches the session's packs or cache, and
      * neither is a RUN step. */
     /** `make -C src maped-quest-scaffold MAPED_QUEST=<id>`:
      *  tools/quest_gate/new_quest.py <id> writes test/quests/<id>.lua. */
@@ -228,7 +228,7 @@ enum ToriRSMapEdSubmitOrigin
     TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_OPEN,
 };
 
-/** When the outcome is restart needed, restart the lane's game server on the
+/** When the outcome is restart needed, restart the session's game server on the
  *  new build at once (the controlled restart, torirs_maped_live.h) instead of
  *  leaving it to Restart world. */
 #define TORIRSMAPED_SUBMIT_FLAG_AUTO_RESTART 1u
@@ -358,7 +358,7 @@ enum ToriRSMapEdRunStep
     TORIRSMAPED_RUN_STEP_RELOAD = 4,
     /** Every step succeeded. */
     TORIRSMAPED_RUN_STEP_DONE = 5,
-    /** After the reload: the lane's play client is checked (is it on the
+    /** After the reload: the session's play client is checked (is it on the
      *  server?) and started or restarted (torirs_maped_live.h "The play
      *  client"). Runs between RELOAD and DONE; numbered after DONE so DONE
      *  keeps the value every older peer compares against. */
@@ -374,7 +374,7 @@ enum ToriRSMapEdRunStep
      *  world's server reloads its pair whole or not at all
      *  (torirs_server_servcache_reload.c), so its RESTART_NEEDED takes
      *  nothing live; the restart rows say why. The pending set is kept until
-     *  a launch boots on that build (Restart lane). Distinct from DONE with
+     *  a launch boots on that build (Restart world). Distinct from DONE with
      *  restart rows: there the reload took live what it could. */
     TORIRSMAPED_RUN_STEP_RESTART = 8,
 };
@@ -388,7 +388,7 @@ ToriRSMapEd_BuildWhatName(uint32_t what);
 
 enum
 {
-    TORIRSMAPED_LANE_PATH_MAX = 1024,
+    TORIRSMAPED_SETUP_PATH_MAX = 1024,
     /** Squares one client build repacks by name. */
     TORIRSMAPED_BUILD_SQUARES_MAX = 512,
     /** A tool line longer than this is cut (the rest of it is dropped). */
@@ -396,9 +396,9 @@ enum
 };
 
 /**
- * The live LANE: where a build reads, where it writes, and what a launched
+ * The live SESSION: where a build reads, where it writes, and what a launched
  * live server runs. Everything a build writes lands under `live_dir`, which
- * must not be inside `content_dir` (ToriRSMapEd_LaneValid):
+ * must not be inside `content_dir` (ToriRSMapEd_SetupValid):
  *
  *   <live_dir>/scripts         the script pack (TORIRSSERVER_SCRIPT_OUT)
  *   <live_dir>/servpack        the server pack (SERVPACK_OUT)
@@ -412,23 +412,23 @@ enum
  * The packs read the content tree's name tables (pack/<rev>/<ns>.names) and
  * number them as they build: nothing writes an id back into the tree.
  */
-struct ToriRSMapEdLane
+struct ToriRSMapEdSessionSetup
 {
     /** Repository root: builds run `make -C <repo_root>/src ...`. */
-    char repo_root[TORIRSMAPED_LANE_PATH_MAX];
+    char repo_root[TORIRSMAPED_SETUP_PATH_MAX];
     /** The content tree the builds read (TORIRSSERVER_CONTENT_DIR). */
-    char content_dir[TORIRSMAPED_LANE_PATH_MAX];
-    char live_dir[TORIRSMAPED_LANE_PATH_MAX];
+    char content_dir[TORIRSMAPED_SETUP_PATH_MAX];
+    char live_dir[TORIRSMAPED_SETUP_PATH_MAX];
     /** The client cache a first client build copies (--base); "" = none. */
-    char base_cache[TORIRSMAPED_LANE_PATH_MAX];
+    char base_cache[TORIRSMAPED_SETUP_PATH_MAX];
     /** "osrs243". */
     char rev[16];
     /** The `make` to run; "" = "make". */
-    char make[TORIRSMAPED_LANE_PATH_MAX];
+    char make[TORIRSMAPED_SETUP_PATH_MAX];
     /** Directories put in front of PATH for a build ("" = none): on Windows
      *  the repository's MinGW toolchain and the directory of the sh.exe that
      *  src/makefile's POSIX recipes run under, as build_windows.ps1 sets. */
-    char build_path[TORIRSMAPED_LANE_PATH_MAX * 2];
+    char build_path[TORIRSMAPED_SETUP_PATH_MAX * 2];
     /** PLATFORM_OBJ_BASE the builds run with ("" = the makefile's own): an
      *  editor session's, the object folder its own binaries came from, so a
      *  build uses (and relinks) those tools and no others. */
@@ -436,12 +436,12 @@ struct ToriRSMapEdLane
 
     /* What LIVE_ATTACH launch starts (torirs_maped_live.h). "" binaries are
      * not started; the game server is required. */
-    char server_bin[TORIRSMAPED_LANE_PATH_MAX];
-    char js5_bin[TORIRSMAPED_LANE_PATH_MAX];
-    char io_bin[TORIRSMAPED_LANE_PATH_MAX];
+    char server_bin[TORIRSMAPED_SETUP_PATH_MAX];
+    char js5_bin[TORIRSMAPED_SETUP_PATH_MAX];
+    char io_bin[TORIRSMAPED_SETUP_PATH_MAX];
     /** io_server's --manifest and --root; io_server is skipped without one. */
-    char io_manifest[TORIRSMAPED_LANE_PATH_MAX];
-    char io_root[TORIRSMAPED_LANE_PATH_MAX];
+    char io_manifest[TORIRSMAPED_SETUP_PATH_MAX];
+    char io_root[TORIRSMAPED_SETUP_PATH_MAX];
     int game_port;
     int js5_port;
     int io_port;
@@ -452,22 +452,22 @@ struct ToriRSMapEdLane
     char debug_token[72];
 
     /* The play client (torirs_maped_live.h "The play client"): a game client
-     * logged into the lane's server through its JS5. "" play_bin = none. */
-    char play_bin[TORIRSMAPED_LANE_PATH_MAX];
+     * logged into the session's server through its JS5. "" play_bin = none. */
+    char play_bin[TORIRSMAPED_SETUP_PATH_MAX];
     /** The client manifest the play manifest is written from (its cache dir,
      *  net host and port and relative paths rewritten). */
-    char play_manifest[TORIRSMAPED_LANE_PATH_MAX];
+    char play_manifest[TORIRSMAPED_SETUP_PATH_MAX];
     /** The save copied in as the play account's first save, so it does not
      *  start on Tutorial Island; "" = none (a fresh character). */
-    char play_fixture[TORIRSMAPED_LANE_PATH_MAX];
+    char play_fixture[TORIRSMAPED_SETUP_PATH_MAX];
     /** The play account; "" = derived from the game port
-     *  (ToriRSMapEd_LanePlayAccount). */
+     *  (ToriRSMapEd_SetupPlayAccount). */
     char play_user[16];
     char play_pass[24];
 };
 
 /**
- * Fill a lane from its roots with every derived path at its default: the
+ * Fill a session from its roots with every derived path at its default: the
  * pack outputs under `live_dir`, the binaries under `<repo_root>/src/
  * build_opt/` (io_server under build/), ports 43620 (game), 43621 (js5),
  * 43622 (io), base cache `<repo_root>/cache.<rev>`; the play client
@@ -475,19 +475,19 @@ struct ToriRSMapEdLane
  * the `test/quests/fixtures/fresh_lumbridge.ini` save.
  */
 void
-ToriRSMapEd_LaneDefaults(
-    struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupDefaults(
+    struct ToriRSMapEdSessionSetup* setup,
     const char* repo_root,
     const char* content_dir,
     const char* live_dir);
 
-/** 1 when the lane may be bound: every root set, and live_dir is not the
+/** 1 when the session may be bound: every root set, and live_dir is not the
  *  content tree or under it (compared after resolving both). 0 with the
- *  reason in `why`. A lane comes from a flag or an environment variable, so
+ *  reason in `why`. A session comes from a flag or an environment variable, so
  *  a bad one is an answer, not an assert. */
 int
-ToriRSMapEd_LaneValid(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupValid(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* why,
     size_t why_size);
 
@@ -574,13 +574,13 @@ ToriRSMapEd_SetBuildRunner(
     struct ToriRSMapEd* maped,
     const struct ToriRSMapEdBuildRunner* runner);
 
-/** Bind the lane the build steps and RUN use (pack paths, the reload's
+/** Bind the session the build steps and RUN use (pack paths, the reload's
  *  script manifest, launch). Copied. Returns 0 (and binds nothing) for an
- *  invalid lane. */
+ *  invalid session. */
 int
-ToriRSMapEd_SetLane(
+ToriRSMapEd_BindSetup(
     struct ToriRSMapEd* maped,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
 
 /* ---- the commands ---------------------------------------------------------- */
 
@@ -592,18 +592,18 @@ enum
 /** One command: argv plus the files it reads that the runner writes first. */
 struct ToriRSMapEdBuildCommand
 {
-    char argv[TORIRSMAPED_BUILD_ARGV_MAX][TORIRSMAPED_LANE_PATH_MAX + 64];
+    char argv[TORIRSMAPED_BUILD_ARGV_MAX][TORIRSMAPED_SETUP_PATH_MAX + 64];
     int argc;
 };
 
 /**
- * The command a job runs on `lane` -- the ONE place the make line is spelled,
+ * The command a job runs on `setup` -- the ONE place the make line is spelled,
  * used by the native runner to spawn and by the test runner to record.
  * Returns 0 for a `what` no command exists for.
  */
 int
 ToriRSMapEd_BuildCommand(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const struct ToriRSMapEdBuildJob* job,
     struct ToriRSMapEdBuildCommand* out);
 
@@ -619,7 +619,7 @@ ToriRSMapEd_BuildCommandFormat(
  *  `maps=<(x << 8) | z>` row each (cachepack --archive-list). 1 on success. */
 int
 ToriRSMapEd_BuildWriteMapList(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const struct ToriRSMapEdBuildJob* job);
 
 /** Feed `<cache>/client.changed` text (cp_incremental.h) to sink->archive,
@@ -691,7 +691,7 @@ ToriRSMapEd_BuildLineUnit(
 struct LaunchSessions_Spawner;
 
 /**
- * Who starts the editor server's children -- the builds, the lane's game
+ * Who starts the editor server's children -- the builds, the session's game
  * server, js5_server and io_server, the play client -- for every server in
  * this process: the host's LaunchSessions_SystemSpawner()
  * (platform/launch_sessions.h; posix_spawn on Linux and macOS, CreateProcess
@@ -713,7 +713,7 @@ ToriRSMapEd_SetSpawner(const struct LaunchSessions_Spawner* spawner);
 int
 ToriRSMapEd_BuildRunnerNative(
     struct ToriRSMapEdBuildRunner* out,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
 
 /** The test runner's script for one `what`: what it prints and answers. */
 struct ToriRSMapEdBuildMockScript
@@ -736,13 +736,13 @@ enum
 
 /**
  * The test runner. Never spawns anything: `start` formats the command the
- * native runner WOULD run (ToriRSMapEd_BuildCommand on `lane`) into
+ * native runner WOULD run (ToriRSMapEd_BuildCommand on `setup`) into
  * `commands`, and the job then answers from `scripts[what]`. Host-owned
  * (free_ NULL); it must outlive the server it is bound to.
  */
 struct ToriRSMapEdBuildMock
 {
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildMockScript scripts[TORIRSMAPED_BUILD_WHAT_LAST + 1];
     char commands[TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX][4096];
     uint32_t command_whats[TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX];

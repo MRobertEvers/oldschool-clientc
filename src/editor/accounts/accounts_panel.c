@@ -2,7 +2,7 @@
  * The Accounts panel (accounts_panel.h). A chrome WINDOW, hidden until the
  * View menu opens it; everything it shows is the Editor_AccountsModel the
  * transport's facts fill, and every button is one request. Which path an
- * edit takes (a cheat on the attached lane, or the save file) is the
+ * edit takes (a cheat on the attached session, or the save file) is the
  * server's decision; the Log shows its answer.
  *
  * Only the account picker and its one-line status sit above the tabs; each
@@ -195,7 +195,7 @@ struct AccountsPanel
     int label_status;
     int tabs;
     /* Account */
-    int label_lane;
+    int label_session;
     int button_refresh;
     int button_use;
     int button_duplicate;
@@ -1423,7 +1423,7 @@ acct_options(
     if( self->option_count == 0 )
     {
         snprintf(self->names[0], sizeof(self->names[0]), "%s",
-            self->model.list_status == EDITOR_HOST_OK ? "(no accounts: New account)" : "(no lane)");
+            self->model.list_status == EDITOR_HOST_OK ? "(no accounts: New account)" : "(no session)");
         self->options[0] = self->names[0];
         ToriRSChrome_DropdownSetOptions(ui->chrome, self->dropdown_account, self->options, 1, 0);
         return;
@@ -1809,16 +1809,16 @@ acct_refresh(
         acct_follow_list(ui, self);
         acct_options(ui, self);
         if( m->list_status != EDITOR_HOST_OK )
-            snprintf(text, sizeof(text), "no lane: start torirsmaped with --live-dir (or set TORIRSMAPED_LIVE_DIR)");
+            snprintf(text, sizeof(text), "no session: start torirsmaped with --live-dir (or set TORIRSMAPED_LIVE_DIR)");
         else
         {
             char tip[TORIRS_CHROME_LABEL_MAX];
-            snprintf(text, sizeof(text), "%d account(s); lane %s; play account %s", m->row_count,
+            snprintf(text, sizeof(text), "%d account(s); session %s; play account %s", m->row_count,
                 m->attached ? "attached" : "not attached", m->play_account);
             snprintf(tip, sizeof(tip), "%.60s/saves", m->live_dir);
-            ToriRSChrome_SetTooltip(ui->chrome, self->label_lane, tip);
+            ToriRSChrome_SetTooltip(ui->chrome, self->label_session, tip);
         }
-        ToriRSChrome_SetText(ui->chrome, self->label_lane, text);
+        ToriRSChrome_SetText(ui->chrome, self->label_session, text);
         self->shown_list_serial = m->list_serial;
     }
     if( list_changed || view_changed )
@@ -2662,7 +2662,7 @@ Editor_Accounts_RegisterWith(
     assert(self->tabs >= 0);
 
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ACCT_TAB_ACCOUNT);
-    self->label_lane = ToriRSChrome_Label(chrome, self->panel, "asking the server for its lane...");
+    self->label_session = ToriRSChrome_Label(chrome, self->panel, "asking the server for its session...");
     self->button_refresh = ToriRSChrome_Button(chrome, self->panel, "Refresh");
     self->button_use = ToriRSChrome_Button(chrome, self->panel, "Use for RUN / Play");
     ToriRSChrome_SetTooltip(chrome, self->button_use, "RUN and Play log in as this account (needs its password)");
@@ -2687,7 +2687,7 @@ Editor_Accounts_RegisterWith(
     self->input_password = ToriRSChrome_TextInput(chrome, self->panel, "Password", "");
     ToriRSChrome_SetTooltip(chrome, self->input_password, "8 to 20 characters with a letter and a digit, not the name");
     self->input_fixture = ToriRSChrome_TextInput(chrome, self->panel, "Fixture", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_fixture, "The save a new account starts from (empty: the lane's)");
+    ToriRSChrome_SetTooltip(chrome, self->input_fixture, "The save a new account starts from (empty: the session's)");
     self->button_new = ToriRSChrome_Button(chrome, self->panel, "New account");
 
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ACCT_TAB_ITEMS);
@@ -2965,7 +2965,7 @@ Editor_Accounts_PlacePlayer(
     {
         if( !self->list_asked )
             acct_ask_list(ui, self);
-        Editor_UiLog(ui, "accounts: the lane's play account is not known yet (no lane bound, or the list has not arrived)");
+        Editor_UiLog(ui, "accounts: the session's play account is not known yet (no session bound, or the list has not arrived)");
         return 0;
     }
     memset(&payload, 0, sizeof(payload));

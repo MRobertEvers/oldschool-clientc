@@ -1,4 +1,4 @@
-# Accounts (docs/MAPED_STATUS.md "Accounts"): the lane's player saves managed
+# Accounts (docs/MAPED_STATUS.md "Accounts"): the session's player saves managed
 # from the editor -- the daemon module torirsmaped/torirs_maped_accounts.c
 # (compiled INTO torirsmaped/torirs_maped.c after the live half, so no link
 # line names it), the client model editor/accounts/accounts_client.c, the
@@ -14,7 +14,7 @@ MAPED_CLIENT_SRCS += editor/accounts/accounts_client.c editor/accounts/accounts_
 
 # The daemon module's pure pieces (the save codec, the quest arms parser, the
 # stat table) and its requests against a real ToriRSMapEd over a scratch
-# content tree with a lane beside it -- list, create, every offline SET key,
+# content tree with a session beside it -- list, create, every offline SET key,
 # the quest queue, use, duplicate, delete -- then the ONLINE path against the
 # python mock control-link peer (editor/live/test/mock_control_peer.py): a
 # SET becomes a cheat the peer logs plus a checkpoint request, the queue
@@ -40,7 +40,7 @@ endif
 test-torirsmaped-daemon: test-accounts
 test-editor: test-accounts
 
-# Accounts against a REAL lane (the real torirsserver, js5_server and play
+# Accounts against a REAL session (the real torirsserver, js5_server and play
 # client, as maped-live-e2e-play): an account made and edited offline, logged
 # in as the play account, edited online (cheats + the server's checkpoint),
 # a queued quest cheat flushed at its next login. Writes only under
@@ -54,7 +54,7 @@ maped-live-e2e-accounts: torirsmaped torirsmapedctl torirsserver js5-server ssco
 		sh maped/test/live_e2e/run_accounts.sh
 
 # The panel, headless, against the real chrome model and an embedded
-# ToriRSMapEd with a lane over a fixture tree + live dir the test writes under
+# ToriRSMapEd with a session over a fixture tree + live dir the test writes under
 # $(OBJ_DIR)/tmp/editor_panels_accounts: the list, a stat edit writing the
 # save, Move and the Place player tool, Find + Set through the catalog, the
 # Quests rows and a queued mark, the Items slots (by name, from the Catalog

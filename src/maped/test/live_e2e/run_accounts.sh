@@ -1,14 +1,14 @@
 #!/bin/sh
-# Accounts against a REAL lane: the real torirsserver and js5_server on the
-# lane's packs and cache, the real play client logged in as an account made
+# Accounts against a REAL session: the real torirsserver and js5_server on the
+# session's packs and cache, the real play client logged in as an account made
 # here (docs/MAPED_STATUS.md "Accounts"; make -C src maped-live-e2e-accounts).
 #
 #   src/maped/test/live_e2e/run_accounts.sh
 #
-# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir lane/.
+# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir live/.
 # 2. account-new makes `acctb` from fresh_lumbridge.ini; account-use makes it
 #    the play account; an OFFLINE account-set writes attack 40 into its save.
-# 3. live-attach launch starts the lane's servers; `play` logs the client in
+# 3. live-attach launch starts the session's servers; `play` logs the client in
 #    as acctb (its first login claims the password) -- the server reads the
 #    edited save: attack 40 is on the character.
 # 4. ONLINE: account-set cooking 60 is ::setlevel; the daemon's ::checkpoint
@@ -62,19 +62,19 @@ done
 
 before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 rm -rf "$dir"
-mkdir -p "$dir/lane"
+mkdir -p "$dir/live"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
-cp -R "$content_src/server/pack" "$dir/lane/servpack"
-# The lane's compiled scripts, compiled here from the mirror: the tree no
+cp -R "$content_src/server/pack" "$dir/live/servpack"
+# The session's compiled scripts, compiled here from the mirror: the tree no
 # longer keeps a server/scripts/build/ to copy (a session compiles into its
-# own folder), and without them the lane reads as never built.
+# own folder), and without them the session reads as never built.
 # (Made first: sscompile takes its lock in --out before it makes the folder.)
-mkdir -p "$dir/lane/scripts"
-"$repo/src/$sobj/sscompile" --src "$dir/content/server/scripts/$content_rev" --out "$dir/lane/scripts" \
+mkdir -p "$dir/live/scripts"
+"$repo/src/$sobj/sscompile" --src "$dir/content/server/scripts/$content_rev" --out "$dir/live/scripts" \
     --content-root "$dir/content" > "$dir/sscompile.log" 2>&1 \
     || { say "sscompile failed (its log: $dir/sscompile.log)"; tail -5 "$dir/sscompile.log"; exit 2; }
-cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
-say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
+cp -R "$repo/cache.$content_rev/" "$dir/live/cache"
+say "live dir ready: $(du -sh "$dir/live" | cut -f1)"
 
 # The game server runs as a session's does (`--dev`, torirs_maped_session.h):
 # no password checks, and a play client that stops is logged out at once.
@@ -85,7 +85,7 @@ TORIRSMAPED_LIVE_GAME_PORT="$game_port" TORIRSMAPED_LIVE_JS5_PORT="$js5_port" \
 TORIRSMAPED_PLAY_ENV_SDL_VIDEODRIVER="${LIVE_E2E_VIDEO:-dummy}" \
 TORIRSMAPED_PLAY_ENV_TORIRS_PLUGINS=0 \
     "$repo/src/$obj/torirsmaped" "$maped_port" --content-dir "$dir/content" --repo-root "$repo" \
-    --live-dir "$dir/lane" > "$dir/maped.log" 2>&1 &
+    --live-dir "$dir/live" > "$dir/maped.log" 2>&1 &
 maped_pid=$!
 trap 'kill $maped_pid 2>/dev/null' EXIT INT TERM
 n=0
@@ -101,17 +101,17 @@ $ctl account-use $user > "$dir/use.log" 2>&1
 check "account-use makes it the play account" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/use.log")"
 $ctl account-set $user stats.attack 40 > "$dir/set_offline.log" 2>&1
 check "offline: stats.attack 40 writes the save" $(has "$dir/set_offline.log" "offline: wrote saves/$user.ini" && echo 1 || echo 0) "$(tail -1 "$dir/set_offline.log")"
-check "the save holds attack 40 (xp 37224)" $(has "$dir/lane/saves/$user.ini" "0 = 40 372240" && echo 1 || echo 0) ""
+check "the save holds attack 40 (xp 37224)" $(has "$dir/live/saves/$user.ini" "0 = 40 372240" && echo 1 || echo 0) ""
 
-# 3. The lane and the client. The main torirsserver first answers the
+# 3. The session and the client. The main torirsserver first answers the
 # control link when its world is built, at the first login: the launch's
 # attach is only complete once `play` has logged the client in, so the verb's
 # own wait is not awaited here (it would time out without a player).
 $ctl live-attach launch > "$dir/attach.log" 2>&1 &
 attach_pid=$!
 n=0
-until [ -f "$dir/lane/logs/server.log" ] || [ $n -gt 30 ]; do n=$((n + 1)); sleep 1; done
-check "live-attach launch starts the lane's server" $([ -f "$dir/lane/logs/server.log" ] && echo 1 || echo 0) "$(head -1 "$dir/lane/logs/server.log" 2>/dev/null)"
+until [ -f "$dir/live/logs/server.log" ] || [ $n -gt 30 ]; do n=$((n + 1)); sleep 1; done
+check "live-attach launch starts the session's server" $([ -f "$dir/live/logs/server.log" ] && echo 1 || echo 0) "$(head -1 "$dir/live/logs/server.log" 2>/dev/null)"
 started=$(date +%s)
 $ctl play 300 > "$dir/play.log" 2>&1
 rc=$?
@@ -119,7 +119,7 @@ say "the play client logged in $(( $(date +%s) - started ))s after launch"
 check "play logs the client in as $user" $([ $rc = 0 ] && has "$dir/play.log" "$user" && echo 1 || echo 0) "$(grep '^play: state' "$dir/play.log" | tail -1)"
 wait $attach_pid 2>/dev/null
 check "the launch's attach completed with the login" $(has "$dir/attach.log" "attached" && echo 1 || echo 0) "$(grep -i 'attached' "$dir/attach.log" | tail -1)"
-[ $rc = 0 ] || { tail -20 "$dir/lane/logs/play.log"; tail -20 "$dir/lane/logs/server.log"; }
+[ $rc = 0 ] || { tail -20 "$dir/live/logs/play.log"; tail -20 "$dir/live/logs/server.log"; }
 sleep 3
 $ctl accounts > "$dir/list_online.log" 2>&1
 check "accounts lists $user online" $(grep -q "^  $user *online" "$dir/list_online.log" && echo 1 || echo 0) "$(grep "^  $user" "$dir/list_online.log")"
@@ -161,11 +161,11 @@ $ctl account-view $user > "$dir/view_final.log" 2>&1
 check "strength 33 reached the character" $(has "$dir/view_final.log" "strength=33/" && echo 1 || echo 0) "$(grep -o 'strength=[0-9/]*' "$dir/view_final.log")"
 check "the queued questmark ran: Sheep Shearer complete" $(has "$dir/view_final.log" "quest complete: quest_sheepshearer" && echo 1 || echo 0) "$(grep 'queued' "$dir/view_final.log" | head -1)"
 check "the queue is empty" $(has "$dir/view_final.log" "queued (0):" && echo 1 || echo 0) ""
-grep -c "logged in (pid" "$dir/lane/logs/server.log" > "$dir/logins.txt" 2>/dev/null
+grep -c "logged in (pid" "$dir/live/logs/server.log" > "$dir/logins.txt" 2>/dev/null
 check "two logins on the server" $([ "$(cat "$dir/logins.txt")" = 2 ] && echo 1 || echo 0) "logins $(cat "$dir/logins.txt")"
 
 $ctl live-detach > "$dir/detach.log" 2>&1
-check "live-detach stops the lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
+check "live-detach stops the session" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
 check "OSRS-Content pack/$content_rev/*.names untouched" $([ "$(cat "$content_src/pack/$content_rev"/*.names | cksum)" = "$before_names" ] && echo 1 || echo 0) ""
 kill $maped_pid 2>/dev/null
 wait $maped_pid 2>/dev/null

@@ -1,20 +1,20 @@
 #!/bin/sh
-# The live lane with a REAL game server and the REAL play client, end to end
+# The live session with a REAL game server and the REAL play client, end to end
 # (docs/MAPED_STATUS.md "The live lane end to end", the play client).
 #
 #   src/maped/test/live_e2e/run_play.sh      (make -C src maped-live-e2e-play)
 #
-# run.sh's lane plays a scriptrun bot, which refuses a real client; this one
-# is the lane as the Live panel launches it for a person: the real
-# torirsserver and js5_server on the lane's packs and cache, and the play
-# client (src/torirs, LIVE_E2E_PLAY_BIN) logged in through the lane's JS5 as
-# the lane's dev account, with the fresh_lumbridge save so it does not start
+# run.sh's session plays a scriptrun bot, which refuses a real client; this one
+# is the session as the Live panel launches it for a person: the real
+# torirsserver and js5_server on the session's packs and cache, and the play
+# client (src/torirs, LIVE_E2E_PLAY_BIN) logged in through the session's JS5 as
+# the session's dev account, with the fresh_lumbridge save so it does not start
 # on Tutorial Island. Everything is written under src/<obj>/tmp/live_play/;
 # OSRS-Content is only read.
 #
-# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir lane/.
-# 2. tile-height spike A, `run` with the lane DOWN: the RUN saves, builds both
-#    packs and the client cache, finds no server, launches the lane on what it
+# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir live/.
+# 2. tile-height spike A, `run` with the session DOWN: the RUN saves, builds both
+#    packs and the client cache, finds no server, launches the session on what it
 #    just built and starts the play client; `play` waits until the server lists
 #    the account. The main torirsserver builds its world at that login (the
 #    control link answers before it).
@@ -56,7 +56,7 @@ check() {
     if [ "$2" = 1 ]; then printf 'live-e2e-play: %-60s ok   %s\n' "$1" "$3"
     else printf 'live-e2e-play: %-60s FAILED   %s\n' "$1" "$3"; fails=$((fails + 1)); fi
 }
-logins() { grep -c " logged in (pid" "$dir/lane/logs/server.log" 2>/dev/null; }
+logins() { grep -c " logged in (pid" "$dir/live/logs/server.log" 2>/dev/null; }
 play_pid() { sed -n 's/^play: state .* pid \([0-9-]*\) exit .*/\1/p' "$1" | tail -1; }
 
 for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
@@ -68,7 +68,7 @@ before_map=$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")
 before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 
 rm -rf "$dir"
-mkdir -p "$dir/lane"
+mkdir -p "$dir/live"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
 # A hook over the mirror (LIVE_E2E_MIRROR_HOOK=<command>, run with the mirror's
 # path): the mirror's files follow OSRS-Content, so another session's
@@ -77,10 +77,10 @@ python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
 if [ -n "${LIVE_E2E_MIRROR_HOOK:-}" ]; then
     $LIVE_E2E_MIRROR_HOOK "$dir/content" || { say "the mirror hook failed"; exit 2; }
 fi
-cp -R "$content_src/server/pack" "$dir/lane/servpack"
-cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
-cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
-say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
+cp -R "$content_src/server/pack" "$dir/live/servpack"
+cp -R "$content_src/server/scripts/build" "$dir/live/scripts"
+cp -R "$repo/cache.$content_rev/" "$dir/live/cache"
+say "live dir ready: $(du -sh "$dir/live" | cut -f1)"
 
 shots_env=""
 if [ -n "${LIVE_E2E_SHOTS:-}" ]; then
@@ -100,9 +100,9 @@ TORIRSMAPED_PLAY_ENV_SDL_VIDEODRIVER="${LIVE_E2E_VIDEO:-dummy}" \
 TORIRSMAPED_PLAY_ENV_TORIRS_PLUGINS=0 \
 TORIRSMAPED_PLAY_ENV_TORIRS_CACHE_INVALIDATE_DEBUG=1 \
     "$repo/src/$obj/torirsmaped" "$maped_port" --content-dir "$dir/content" --repo-root "$repo" \
-    --live-dir "$dir/lane" > "$dir/maped.log" 2>&1 &
+    --live-dir "$dir/live" > "$dir/maped.log" 2>&1 &
 maped_pid=$!
-# The daemon's SIGTERM closes it; its Close stops the lane and the play client.
+# The daemon's SIGTERM closes it; its Close stops the session and the play client.
 trap 'kill $maped_pid 2>/dev/null' EXIT INT TERM
 n=0
 until grep -q "serving" "$dir/maped.log" 2>/dev/null; do
@@ -110,22 +110,22 @@ until grep -q "serving" "$dir/maped.log" 2>/dev/null; do
     sleep 1
 done
 
-# (A) a spike with the lane down: RUN launches it and starts the play client.
+# (A) a spike with the session down: RUN launches it and starts the play client.
 $ctl tile-height 50 50 0 22 23 120 > "$dir/edit_a.log" 2>&1
 check "TILE A on m50_50 is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_a.log")"
 started=$(date +%s)
 $ctl run 3600 > "$dir/run_a.log" 2>&1
 rc=$?
 say "RUN (A) took $(( $(date +%s) - started ))s"
-check "RUN (A) with the lane down finishes" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_a.log")"
+check "RUN (A) with the session down finishes" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_a.log")"
 grep '^RUN done' "$dir/run_a.log" | grep -q "launched it on the new packs and cache; play client started as $user"
-check "RUN (A) launched the lane and started the play client" $([ $? = 0 ] && echo 1 || echo 0) ""
+check "RUN (A) launched the session and started the play client" $([ $? = 0 ] && echo 1 || echo 0) ""
 started=$(date +%s)
 $ctl play 300 > "$dir/play_a.log" 2>&1
 rc=$?
 say "the play client logged in $(( $(date +%s) - started ))s after RUN (A)"
-check "the play client logs into the lane" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^play: state' "$dir/play_a.log" | tail -1)"
-[ $rc = 0 ] || { tail -30 "$dir/lane/logs/play.log"; tail -20 "$dir/lane/logs/server.log"; }
+check "the play client logs into the session" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^play: state' "$dir/play_a.log" | tail -1)"
+[ $rc = 0 ] || { tail -30 "$dir/live/logs/play.log"; tail -20 "$dir/live/logs/server.log"; }
 pid_a=$(play_pid "$dir/play_a.log")
 check "one login on the server" $([ "$(logins)" = 1 ] && echo 1 || echo 0) "logins $(logins)"
 $ctl live-cheat "$user" "tele 0_50_50_22_18" > "$dir/tele.log" 2>&1
@@ -136,7 +136,7 @@ $ctl live-cheat "$user" "tele 0_50_50_22_18" > "$dir/tele.log" 2>&1
 sleep "${LIVE_E2E_SETTLE:-75}"
 
 # (B) another spike: the attached server reloads; the client takes it live.
-inval_before=$(grep -c "cache invalidate" "$dir/lane/logs/play.log" 2>/dev/null)
+inval_before=$(grep -c "cache invalidate" "$dir/live/logs/play.log" 2>/dev/null)
 $ctl tile-height 50 50 0 25 23 120 > "$dir/edit_b.log" 2>&1
 check "TILE B on m50_50 is accepted" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/edit_b.log")"
 started=$(date +%s)
@@ -149,15 +149,15 @@ check "RUN (B) reloaded the square" $([ $? = 0 ] && echo 1 || echo 0) ""
 grep '^RUN done' "$dir/run_b.log" | grep -q "reloaded in the running client ($user at"
 check "RUN (B) reads \"reloaded in the running client\"" $([ $? = 0 ] && echo 1 || echo 0) ""
 sleep 3
-inval_after=$(grep -c "cache invalidate" "$dir/lane/logs/play.log" 2>/dev/null)
+inval_after=$(grep -c "cache invalidate" "$dir/live/logs/play.log" 2>/dev/null)
 check "the play client took CACHE_INVALIDATE live" $([ "$inval_after" -gt "$inval_before" ] && echo 1 || echo 0) \
     "$inval_before -> $inval_after trace line(s)"
-grep -q "cache invalidate: index 5, 1 archive(s): 1 dropped" "$dir/lane/logs/play.log"
+grep -q "cache invalidate: index 5, 1 archive(s): 1 dropped" "$dir/live/logs/play.log"
 check "it dropped its copy of the square" $([ $? = 0 ] && echo 1 || echo 0) \
-    "$(grep 'cache invalidate: index 5' "$dir/lane/logs/play.log" | tail -1)"
-grep -q "cache invalidate: js5 fetched 5/" "$dir/lane/logs/play.log"
+    "$(grep 'cache invalidate: index 5' "$dir/live/logs/play.log" | tail -1)"
+grep -q "cache invalidate: js5 fetched 5/" "$dir/live/logs/play.log"
 check "and fetched the rewritten square over JS5" $([ $? = 0 ] && echo 1 || echo 0) \
-    "$(grep 'js5 fetched 5/' "$dir/lane/logs/play.log" | tail -1)"
+    "$(grep 'js5 fetched 5/' "$dir/live/logs/play.log" | tail -1)"
 check "still one login after RUN (B): no relog" $([ "$(logins)" = 1 ] && echo 1 || echo 0) "logins $(logins)"
 kill -0 "$pid_a" 2>/dev/null
 check "the same play client process (pid $pid_a) is alive" $([ $? = 0 ] && echo 1 || echo 0) ""
@@ -177,12 +177,12 @@ check "a second login on the server" $([ "$(logins)" = 2 ] && echo 1 || echo 0) 
 pid_c=$(play_pid "$dir/play_c.log")
 
 $ctl live-detach > "$dir/detach.log" 2>&1
-check "LIVE_DETACH stops the launched lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
+check "LIVE_DETACH stops the launched session" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
 sleep 1
 kill -0 "$pid_c" 2>/dev/null
-check "the play client stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) "pid $pid_c"
-pgrep -f "js5_server --cache $dir/lane/cache" > /dev/null
-check "js5_server stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) ""
+check "the play client stopped with the session" $([ $? = 0 ] && echo 0 || echo 1) "pid $pid_c"
+pgrep -f "js5_server --cache $dir/live/cache" > /dev/null
+check "js5_server stopped with the session" $([ $? = 0 ] && echo 0 || echo 1) ""
 
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""

@@ -1,6 +1,6 @@
 /*
  * A loc / npc / obj record from its text block (editor/editor_recdef.h): what
- * the editor's client draws a lane-made record from.
+ * the editor's client draws a session-made record from.
  *
  *   make -C src test-editor-recdef
  *

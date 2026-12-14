@@ -1218,17 +1218,17 @@ shop_test_landed(
     }
     if( !live->play_account[0] )
     {
-        shop_say(ui, self, "Test: RUN done, but the lane has no play account to send to %s", owner);
+        shop_say(ui, self, "Test: RUN done, but the session has no play account to send to %s", owner);
         return;
     }
     /* ::goto is the engine's own teleport (torirs_server_world.c); one tile
      * east of the spawn, so the owner is the npc in reach. */
     snprintf(line, sizeof(line), "goto %d %d %d", self->test_x + 1, self->test_z, self->test_level);
     /* Through the Live panel (its console logs the cheat, as its own); it
-     * sends one only to an attached lane. */
+     * sends one only to an attached session. */
     if( live->state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        shop_say(ui, self, "Test: RUN done, but the live lane is not attached (Live: Attach); teleport %s by hand to %d,%d",
+        shop_say(ui, self, "Test: RUN done, but the live session is not attached (Live: Attach); teleport %s by hand to %d,%d",
             live->play_account, self->test_x, self->test_z);
         return;
     }

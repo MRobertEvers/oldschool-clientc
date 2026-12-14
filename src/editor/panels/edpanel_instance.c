@@ -14,7 +14,7 @@
  *   Storage      maps/ or a world's maps/<world>, as New square.
  *   Name         the .wma's area, the trigger's directory, a collection.
  *   Map area     worldmap/areas/<name>.wma, or none (hidden).
- *   Entry        a runtime map instance (the default when the lane's server
+ *   Entry        a runtime map instance (the default when the session's server
  *                reports TORIRSMAPED_CAP_MAP_INSTANCE: each player who
  *                enters gets a private copy stamped from the template), a
  *                teleport trigger (everyone into the template itself), none;
@@ -362,7 +362,7 @@ instance_validate_npc(
 }
 
 /** What Create would make that will not work as it stands, said and not
- *  refused: a name the lane's catalog does not have (a record made this
+ *  refused: a name the session's catalog does not have (a record made this
  *  session is not indexed until it is saved; Check scripts fails until it
  *  is), else a loc whose category's trigger the new one takes over, else a
  *  trigger loc with no first option for a player to click. */
@@ -398,7 +398,7 @@ instance_validate_note(
     if( n > 0 )
     {
         snprintf(check->note, sizeof(check->note),
-            "note: this lane has no %s named %.40s%s%s%s%.40s yet; Check scripts will say so until it does", kinds[0],
+            "note: this session has no %s named %.40s%s%s%s%.40s yet; Check scripts will say so until it does", kinds[0],
             missing[0], n > 1 ? ", no " : "", n > 1 ? kinds[1] : "", n > 1 ? " " : "", n > 1 ? missing[1] : "");
         return;
     }
@@ -546,7 +546,7 @@ Editor_InstanceValidate(
     if( form->entry == EDITOR_INSTANCE_ENTRY_RUNTIME && !form->runtime_capable )
     {
         snprintf(check->message, sizeof(check->message),
-            "runtime map instance: the lane's server does not report map instances; use a teleport trigger");
+            "runtime map instance: the session's server does not report map instances; use a teleport trigger");
         return 0;
     }
     if( form->entry == EDITOR_INSTANCE_ENTRY_RUNTIME && (plan->w > 2 || plan->h > 2) )
@@ -783,7 +783,7 @@ instance_loc_category(
 }
 
 /**
- * What the lane's catalog says of `name` (a record of `kind`), asked once
+ * What the session's catalog says of `name` (a record of `kind`), asked once
  * per name: KNOWN with its id, ABSENT, and for a loc (`trigger` 1) TAKEN
  * when the tree already declares its [oploc1,<name>], or CATEGORY when it
  * declares its category's [oploc1,_<category>], with where. UNCHECKED for a
@@ -1355,7 +1355,7 @@ Editor_Instance_Open(struct EditorUi* ui)
     memset(self->facts, 0, sizeof(self->facts));
     instance_open_selection(ui, self);
     ToriRSChrome_RadioSelect(ui->chrome, self->radio_map[0]);
-    /* The entry: a private copy per player wherever the lane's server takes
+    /* The entry: a private copy per player wherever the session's server takes
      * map instances (TORIRSMAPED_CAP_MAP_INSTANCE: this tree's torirsserver
      * over a content tree with the map_instance procs, torirs_maped_live.c),
      * else the teleport into the template, the runtime chip disabled and
@@ -1365,7 +1365,7 @@ Editor_Instance_Open(struct EditorUi* ui)
     ToriRSChrome_SetDisabled(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME], !instance_runtime_capable(ui));
     ToriRSChrome_SetTooltip(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME],
         instance_runtime_capable(ui) ? "Each player who enters gets a private copy of the template"
-                                     : "The lane's server reports no map instances");
+                                     : "The session's server reports no map instances");
     Editor_SquarePicker_Mark(ui, 0, 0, 0, 0);
     self->shown = 1;
     self->checked_valid = 0;
@@ -2259,7 +2259,7 @@ instance_activate(
     }
     if( widget == self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME] && !instance_runtime_capable(ui) )
     {
-        Editor_UiStatus(ui, "Runtime map instance unavailable: the lane's server reports no map instances");
+        Editor_UiStatus(ui, "Runtime map instance unavailable: the session's server reports no map instances");
         ToriRSChrome_RadioSelect(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_TELEPORT]);
         instance_check(ui, self, 1);
         return 1;
@@ -2324,7 +2324,7 @@ Editor_Instance_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->input_name, "Area name, script directory, collection");
     self->radio_map[0] = ToriRSChrome_Radio(chrome, self->panel, "Map area: add a .wma", INSTANCE_GROUP_MAP, 1);
     self->radio_map[1] = ToriRSChrome_Radio(chrome, self->panel, "Map area: none (hidden)", INSTANCE_GROUP_MAP, 0);
-    /* The runtime entry first: it is the default wherever the lane's server
+    /* The runtime entry first: it is the default wherever the session's server
      * takes map instances (Editor_Instance_Open). */
     self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME] =
         ToriRSChrome_Radio(chrome, self->panel, "Entry: runtime map instance", INSTANCE_GROUP_ENTRY, 0);

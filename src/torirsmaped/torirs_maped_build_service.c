@@ -42,12 +42,12 @@ struct build_service
     char* out;
     size_t out_size;
     size_t out_at;
-    char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char log_path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     FILE* log;
     char partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t partial_length;
     /** Its stdout: the answers. */
-    char out_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char out_path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     FILE* answers;
     char answer_partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t answer_partial_length;
@@ -288,20 +288,20 @@ build_service_free(struct build_service* service)
     free(service);
 }
 
-/** The service of `lane` (its session folder, content tree, world and the
+/** The service of `setup` (its session folder, content tree, world and the
  *  session's tools), started when it does not run. `floor`: the lowest
  *  generation a game server or play client of the session runs. 1 running. */
 static int
 build_service_ensure(
     struct build_service* service,
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     uint32_t floor,
     char* why,
     size_t why_size)
 {
-    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
-    char cache_base[TORIRSMAPED_LANE_PATH_MAX + 32];
-    char logs[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    char cache_base[TORIRSMAPED_SETUP_PATH_MAX + 32];
+    char logs[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char floor_text[16];
     char* argv[20];
     int argc = 0;
@@ -315,20 +315,20 @@ build_service_ensure(
         return 1;
     if( service->running == 0 && service->log )
         build_service_stop(service, 0);
-    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
-        lane->obj_base[0] ? lane->obj_base : "build", exe);
-    snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", lane->repo_root, lane->rev);
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", setup->repo_root,
+        setup->obj_base[0] ? setup->obj_base : "build", exe);
+    snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", setup->repo_root, setup->rev);
     snprintf(floor_text, sizeof(floor_text), "%u", (unsigned)floor);
     argv[argc++] = tool;
     argv[argc++] = "serve";
     argv[argc++] = "--repo";
-    argv[argc++] = (char*)lane->repo_root;
+    argv[argc++] = (char*)setup->repo_root;
     argv[argc++] = "--content";
-    argv[argc++] = (char*)lane->content_dir;
+    argv[argc++] = (char*)setup->content_dir;
     argv[argc++] = "--world";
     argv[argc++] = (char*)Editor_AllocPackRevconfigLabel();
     argv[argc++] = "--session";
-    argv[argc++] = (char*)lane->live_dir;
+    argv[argc++] = (char*)setup->live_dir;
     argv[argc++] = "--cache-base";
     argv[argc++] = cache_base;
     if( floor > 0 )
@@ -337,10 +337,10 @@ build_service_ensure(
         argv[argc++] = floor_text;
     }
     argv[argc] = NULL;
-    snprintf(logs, sizeof(logs), "%s/logs", lane->live_dir);
+    snprintf(logs, sizeof(logs), "%s/logs", setup->live_dir);
     jobs_mkdir(logs);
-    snprintf(service->log_path, sizeof(service->log_path), "%s/logs/devstore.log", lane->live_dir);
-    snprintf(service->out_path, sizeof(service->out_path), "%s/logs/devstore.out", lane->live_dir);
+    snprintf(service->log_path, sizeof(service->log_path), "%s/logs/devstore.log", setup->live_dir);
+    snprintf(service->out_path, sizeof(service->out_path), "%s/logs/devstore.out", setup->live_dir);
     if( !build_service_spawn(service, argv, service->out_path, service->log_path) )
     {
         snprintf(why, why_size, "the build service %s did not start", tool);

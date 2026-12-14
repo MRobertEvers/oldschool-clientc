@@ -720,7 +720,7 @@ test_problems(void)
     CHECK(Editor_ProblemsParseLine("sscompile: quests/q.rs2:3: warning: unused label", &row)
               && row.severity == EDITOR_PROBLEM_WARNING && strcmp(row.text, "unused label") == 0,
         "parse: sscompile's prefix, and a warning");
-    CHECK(Editor_ProblemsParseLine("error: no lane bound", &row) && row.file[0] == '\0', "parse: a placeless error");
+    CHECK(Editor_ProblemsParseLine("error: no session bound", &row) && row.file[0] == '\0', "parse: a placeless error");
     CHECK(!Editor_ProblemsParseLine("make: *** [maped-run-build] Error 2", &row)
               && !Editor_ProblemsParseLine("compiled 3184, failed 0", &row)
               && !Editor_ProblemsParseLine("see build log: /a b/c.log:12: x", &row),
@@ -1079,7 +1079,7 @@ main(
 {
     struct EditorHost host;
     struct ToriRSMapEd* maped;
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildRunner runner;
 
     if( argc < 2 )
@@ -1106,11 +1106,11 @@ main(
     maped = Editor_HostMapEdEmbedServer(&host);
     assert(maped);
     g_maped = maped;
-    ToriRSMapEd_LaneDefaults(&lane, g_repo, g_content, g_live);
-    CHECK(ToriRSMapEd_SetLane(maped, &lane), "the lane binds");
+    ToriRSMapEd_SetupDefaults(&setup, g_repo, g_content, g_live);
+    CHECK(ToriRSMapEd_BindSetup(maped, &setup), "the session binds");
     g_mock = calloc(1, sizeof(*g_mock));
     assert(g_mock);
-    g_mock->lane = lane;
+    g_mock->setup = setup;
     ToriRSMapEd_BuildRunnerMock(&runner, g_mock);
     ToriRSMapEd_SetBuildRunner(maped, &runner);
 

@@ -769,7 +769,7 @@ Editor_Record_Retarget(
  * The record name (the pack symbol a spawn row and a script write) of the
  * loc / npc / obj `id` of `kind` (TORIRSMAPED_CATALOG_LOC..OBJ): the server
  * catalog's, else the one this window defined itself when the record was
- * made here (Copy to new; editor/editor_lanerecs.h). 1 with `name` filled;
+ * made here (Copy to new; editor/editor_sessionrecs.h). 1 with `name` filled;
  * 0 when nobody knows the id.
  */
 int

@@ -3,7 +3,7 @@
  * byte for byte, the quest arms parser, the stat table; then the requests
  * against a real ToriRSMapEd (raw in-process connections, the live test's
  * shape) over a small content tree written under the scratch dir, with a
- * lane beside it: list, create (refusals, the save, the registry), every
+ * session beside it: list, create (refusals, the save, the registry), every
  * offline SET key, the quest queue, use, duplicate, delete; and the ONLINE
  * path against the python mock control-link peer (editor/live/test/
  * mock_control_peer.py): a `join` makes the account online, a SET becomes a
@@ -997,7 +997,7 @@ static void
 test_server(const char* scratch, const char* peer_script, const char* repo_root)
 {
     static struct ToriRSMapEd* maped;
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdLiveLink link;
     struct conn a;
     struct conn b;
@@ -1035,15 +1035,15 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(wait_fact(&a, TORIRSMAPED_FACT_HELLO, 2000) >= 0 && wait_fact(&b, TORIRSMAPED_FACT_HELLO, 2000) >= 0,
         "server: two connections said hello");
 
-    /* No lane: every request answers UNSUPPORTED. */
+    /* No session: every request answers UNSUPPORTED. */
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNTS_LIST, NULL);
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
-    check(at >= 0, "no lane: ACCOUNTS_LIST is answered");
+    check(at >= 0, "no session: ACCOUNTS_LIST is answered");
     if( at >= 0 )
     {
         decode_list(&a.facts[at], &list);
-        check(list.status == EDITOR_HOST_UNSUPPORTED && list.count == 0, "no lane: the list says UNSUPPORTED");
+        check(list.status == EDITOR_HOST_UNSUPPORTED && list.count == 0, "no session: the list says UNSUPPORTED");
     }
     ToriRSMapEd_PutString(&payload, "x");
     ToriRSMapEd_PutString(&payload, "Secret123x");
@@ -1051,17 +1051,17 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_CREATE, &payload);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_CREATE, &status, 2000) >= 0 && status.status == EDITOR_HOST_UNSUPPORTED
-              && strstr(status.message, "no lane"),
-        "no lane: CREATE is refused and says why");
+              && strstr(status.message, "no session"),
+        "no session: CREATE is refused and says why");
 
-    /* The lane: a live dir beside the content, no binaries. */
-    ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
-    lane.server_bin[0] = '\0';
-    lane.play_bin[0] = '\0';
-    lane.js5_bin[0] = '\0';
-    snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s", fixture);
-    check(ToriRSMapEd_SetLane(maped, &lane), "lane: bound");
-    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "lane: native link");
+    /* The session: a live dir beside the content, no binaries. */
+    ToriRSMapEd_SetupDefaults(&setup, repo_root, content, live);
+    setup.server_bin[0] = '\0';
+    setup.play_bin[0] = '\0';
+    setup.js5_bin[0] = '\0';
+    snprintf(setup.play_fixture, sizeof(setup.play_fixture), "%s", fixture);
+    check(ToriRSMapEd_BindSetup(maped, &setup), "session: bound");
+    check(ToriRSMapEd_LiveLinkNative(&link, &setup), "session: native link");
     ToriRSMapEd_SetLiveLink(maped, &link);
     /* The catalog over the scratch tree, built now: names and varbit
      * definitions answer at once. */
@@ -1071,17 +1071,17 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNTS_LIST, NULL);
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
-    check(at >= 0, "list: answered with a lane");
+    check(at >= 0, "list: answered with a session");
     if( at >= 0 )
     {
         decode_list(&a.facts[at], &list);
         check(list.status == EDITOR_HOST_OK && list.count == 0 && strcmp(list.play, "maped43620") == 0
                   && strstr(list.live, "/live") && !list.attached,
-            "list: empty, the lane's default play account, not attached");
+            "list: empty, the session's default play account, not attached");
     }
 
     /* The play account before its first login: Place player seeds its save
-     * from the lane's fixture and writes the position, instead of "no
+     * from the session's fixture and writes the position, instead of "no
      * save". Another account without a save is still ABSENT (below). */
     ToriRSMapEd_PutString(&payload, "maped43620");
     ToriRSMapEd_PutU32(&payload, 3100);
@@ -1091,7 +1091,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_PLACE, &payload);
     snprintf(path, sizeof(path), "%s/saves/maped43620.ini", live);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_PLACE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK
-              && strstr(status.message, "offline: wrote") && strstr(status.message, "first save, from the lane's fixture"),
+              && strstr(status.message, "offline: wrote") && strstr(status.message, "first save, from the session's fixture"),
         "place: the play account's first save is made from the fixture");
     check(file_has(path, "name = maped43620\n") && file_has(path, "x = 3100\nz = 3300\nlevel = 1\n")
               && file_has(path, "281 = 1000\n"),

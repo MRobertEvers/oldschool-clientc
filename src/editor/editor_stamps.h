@@ -10,9 +10,9 @@
  * WHERE THEY LIVE: one file per stamp, `<content_dir>/editor/stamps/<name>.stamp`
  * (TEXT document key "stamp:<name>"), and the list of them,
  * `editor/stamps/index.txt` (key "stamps:index"), in the content tree beside
- * the AREAS and PALETTES documents and for their reasons: lane files like
- * everything else (design #scenes: a stamp made in a scratch lane publishes
- * with the lane, or dies with it), and nothing that builds the game reads
+ * the AREAS and PALETTES documents and for their reasons: session files like
+ * everything else (design #scenes: a stamp made in a scratch session publishes
+ * with the session, or dies with it), and nothing that builds the game reads
  * `editor/`.
  *
  *     # ToriRSMapEd stamp (editor/stamps/<name>.stamp).

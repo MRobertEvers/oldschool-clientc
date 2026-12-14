@@ -98,11 +98,11 @@ of the two is live; the Camera table below says which keys each has).
 | Open up to 3x3 squares, swept on the Square map (a drag over the map picks them; Open opens them together as the working set, in place of what is open) | Ctrl+O | G |
 | Close a square: the focused one, else the one the camera is over (drops it from what the window shows, through the save guard; refused for the only square shown; also the Squares pane's Close square and the map's right-click row) | unbound | G |
 | New instance: a template of the open squares and its entry script (the New instance dialog over the open set, or the Square map's selection when it has one; a loc selected in the World becomes the trigger) | unbound | G |
-| New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `server/scripts/osrs243/quests/quest_<name>` with `configs/quest_<name>.varp`, `configs/quest_<name>.constant` and `scripts/quest_<name>.rs2`, written through the documents and saved, so on a lane they are the lane's own; with no name typed it puts the caret in Quest name) | unbound | G |
+| New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `server/scripts/osrs243/quests/quest_<name>` with `configs/quest_<name>.varp`, `configs/quest_<name>.constant` and `scripts/quest_<name>.rs2`, written through the documents and saved, so on a session they are the session's own; with no name typed it puts the caret in Quest name) | unbound | G |
 | Save the players, restart on the newest build, log them back in (Restart world, was Restart lane: what a Submit whose outcome is restart needed asks for, such as a new variable or enum; nothing is rebuilt) | unbound | G |
 
 File also lists **Recent squares**: the last ten squares opened in this
-window (newest first, a lane square as `<lane>/m50_50`), remembered per user
+window (newest first, a session square as `<session>/m50_50`), remembered per user
 in `editor_recent.ini` beside `editor_layout.ini` (`TORIRS_EDITOR_RECENT`,
 the same path rule; never in the content tree). A row opens that square as
 the picker's Open does (the save guard first). The command palette lists the
@@ -202,7 +202,7 @@ The pointer (workbench 6.3, design section 7):
 | Move loc | M | G |
 | Rotate loc (tool) | T | G |
 | Delete loc (tool) | X | G |
-| Place player (the lane's play account onto the clicked tile) | P | G |
+| Place player (the session's play account onto the clicked tile) | P | G |
 | Paint path (the palette's overlay laid along a drag) | H | G |
 | Roughen (seeded height noise under the brush, the step its amplitude) | U | G |
 | Scatter locs (the selected locs' ids, else the catalog's pick, dropped on the brush's free tiles at a density; Alt-drag takes them off) | B | G |
@@ -587,7 +587,7 @@ menu still act on the open dialogue graph.
 | Delete the selected keyframe of the shown path | (unbound) | G |
 | The selected keyframe plays one earlier | (unbound) | G |
 | The selected keyframe plays one later | (unbound) | G |
-| Play the shown path on the live lane's play account (::cam) | (unbound) | G |
+| Play the shown path on the live session's play account (::cam) | (unbound) | G |
 
 The Camera path panel's verbs (View > Camera path, `view.campath`), on the
 path it shows: what its Add keyframe, Update keyframe, Go to, Preview / Stop,
