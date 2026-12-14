@@ -73,7 +73,7 @@ def key_of(line):
         return ("symbol", parts[1] + ":" + parts[2], " ".join(parts[3:]))
     if head == "spawn":
         return ("spawn " + parts[1], parts[2], " ".join(parts[3:]))
-    return (head, "", " ".join(parts[1:]))
+    return (head, parts[1] if len(parts) > 1 else "", " ".join(parts[2:]))
 
 
 def load(path):

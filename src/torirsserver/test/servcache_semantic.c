@@ -48,6 +48,7 @@
 #include "torirs_server_servpack.h"
 #include "torirs_server_shop.h"
 
+#include "datatypes/dat2_configs.h"
 #include "rscache_register.h"
 #include "rscache_serverpack.h"
 
