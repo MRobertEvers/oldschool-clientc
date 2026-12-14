@@ -2097,6 +2097,36 @@ torirspack_command(
                 if( !ok )
                     fprintf(stderr, "torirspack: the generation's server half: %s\n", why);
             }
+            /* An added server record's name, from the layout this build
+             * loaded: a live world takes it into its symbol table. */
+            for( int r = 0; ok && r < gen_delta.server_record_count; r++ )
+            {
+                struct DevStore_DeltaRecord* rec = &gen_delta.server_records[r];
+
+                if( rec->change != DEVSTORE_ADDED || rec->name )
+                    continue;
+                for( int i = 0; i < session.config.index_count && !rec->name; i++ )
+                {
+                    const struct RSCache_PackRevIndex* index = &session.config.indexes[i];
+
+                    if( index->id != 2 )
+                        continue;
+                    for( int g = 0; g < index->group_count; g++ )
+                    {
+                        const struct RSCache_PackRevRecord* found;
+
+                        if( !index->groups[g].type || (int)index->groups[g].id != rec->type )
+                            continue;
+                        found = RSCache_PackRevRecordFind(index->groups[g].type, (uint32_t)rec->id);
+                        if( found && found->name )
+                        {
+                            rec->name = strdup(found->name);
+                            assert(rec->name);
+                        }
+                        break;
+                    }
+                }
+            }
             if( ok && gen_delta.client_group_count == 0 && gen_delta.server_group_count == 0 )
             {
                 DevStore_WriterAbort(gen_writer);
