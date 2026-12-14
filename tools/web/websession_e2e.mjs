@@ -165,6 +165,39 @@ try {
       `the wasm editor takes world ${WORLD} from the editor server, through the service`);
     check(!has('editor', /memory access out of bounds|RuntimeError|Aborted\(/), 'no crash in the editor page');
     await editor.screenshot({ path: path.join(OUT, 'ws_03_editor.png') });
+
+    /* 2b. A second load of the editor (the browser holds the first's caches):
+     *     its first square within the boot budget, the boot panel gone, and
+     *     no cache group fetched again -- the reference tables, the resident
+     *     tables and the config store come from what the first load kept
+     *     (app_boot.c, task_dat2_resident_load.c), the module from the HTTP
+     *     cache. The budget is twice the warm boot measured on this test's
+     *     own renderer (WEBSESSION_BOOT_BUDGET_MS overrides). */
+    const again = await ctx.newPage();
+    const againLog = [];
+    again.on('console', (m) => againLog.push(m.text()));
+    await again.goto(new URL(opened.editor_url, BASE).href);
+    const square = await again.waitForFunction(() => {
+      const m = performance.getEntriesByType('mark').find((e) => e.name === 'torirs:world_loaded');
+      return m ? m.startTime : null;
+    }, null, { timeout: 60000, polling: 100 }).then((h) => h.jsonValue()).catch(() => null);
+    await sleep(1500);
+    const budget = Number(process.env.WEBSESSION_BOOT_BUDGET_MS || 2000);
+    check(square !== null && square < budget, `a second load shows its first square within ${budget} ms`,
+      square === null ? 'no torirs:world_loaded mark in 60 s' : `${Math.round(square)} ms from navigation`);
+    const tel = await again.evaluate(() => (window.__torirs_telemetry ? window.__torirs_telemetry() : null)).catch(() => null);
+    const sent = tel && tel.js5 ? tel.js5.sent : -1;
+    const written = tel && tel.idb ? tel.idb.written : -1;
+    check(sent >= 0 && sent <= 1 && written === 0, 'a second load fetches no unchanged cache group (the master index at most)',
+      `js5 groups sent ${sent}, database writes ${written}`);
+    check(againLog.some((l) => /resident: table 12 held.*kept from an earlier boot/.test(l)) &&
+      againLog.some((l) => /cfgstore: \d+ bytes kept from an earlier boot/.test(l)),
+      'a second load takes the resident tables and the config store the first one kept');
+    const panel = await again.evaluate(() => window.torirsEditorShell && window.torirsEditorShell.state().boot).catch(() => null);
+    check(!!panel && panel.done && !panel.failed, 'the boot panel showed the boot and went at the first square', JSON.stringify(panel));
+    check(!againLog.some((l) => /boot files MISSING/.test(l)), 'no boot file is missing');
+    fs.writeFileSync(path.join(OUT, 'editor_again_console.txt'), againLog.join('\n'));
+    await again.close();
   }
 
   /* 3. A play tab on the same origin, as the session's own account: in the

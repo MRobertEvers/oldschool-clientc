@@ -55,6 +55,41 @@ fills the window under one bar (`src/web/editor_shell.{mjs,css}`):
 
 The renderer-failure notice sits under the bar.
 
+### The boot
+
+Until the first square is drawn a panel over the canvas says what the page is
+doing, in plain words, with a bar: downloading the editor, starting it,
+connecting to the editor server, loading the client's tables, loading the
+configs, loading the map (the client's boot marks, `performance.mark
+"torirs:*"`, and the session's own state: a session still building its pair
+says so). A boot that cannot go on says why and what to do there: the service
+does not answer, the session failed, the editor server does not answer, the
+module could not start; no WebGL2 is a note (the editor then draws in
+software). The page never asks the device-check question; a session's play tab
+shows it without waiting for the answer.
+
+What makes a second load fast (measured 2026-12-13 on a real GPU, localhost:
+first square 1.47 s -> 0.59 s warm, 3.07 s -> 2.5 s cold; docs in the WP wb
+report):
+
+- The service serves the page's files with an ETag and `no-cache` (a 304 on an
+  unchanged file) and gzipped (`.br`/`.gz` beside a file are used when the
+  build wrote them; otherwise the gzip is made once per file version, the big
+  ones when the service starts). The browser then keeps the module's compiled
+  code between loads.
+- index.html starts `WebAssembly.compileStreaming(fetch('torirs.wasm'))` and
+  preloads the boot's scripts before anything else; the boot INIs are fetched
+  together.
+- The client keeps the resident tables (clientscripts, interfaces, fonts) and
+  the built CS2 config store as derived records in the browser's database,
+  named by what they were made from (the groups' CRCs; the containers and the
+  module's ETag), so a later boot reads two records instead of 11,000 groups
+  and a build (`TORIRS_BOOT_KEEP=0` turns it off). A Submit that changed one
+  of those groups names another record.
+- `/s/<w>/boot-etags?root=script/plugins` lists the ETags of the boot's script
+  files: a stored copy whose ETag is listed is used without asking again (the
+  plugin loader reads them one after another).
+
 ## The editor's link
 
 The editor (wasm) and the server speak the maped wire over ONE WebSocket,
@@ -71,7 +106,9 @@ still carries its byte offset in its direction: the old synchronous read
 (POST `/maped/sync` while a C call waits) is built only with
 `-DTORIRS_MAPED_WEB_SYNC`, for comparison. `?maped_transport=xhr` keeps the old one-XHR-per-frame pipe, for
 comparison. `--test-latency-ms N` delays every relayed editor-wire message
-by N ms in each direction (a stand-in for a network).
+by N ms in each direction (a stand-in for a network);
+`--test-network-latency-ms N` delays everything (every HTTP answer 2N, every
+relayed WebSocket chunk N: JS5, the game, the editor wire).
 
 Measured 2026-12-13 (headless Chromium, d3d11, 1280x800, the editor idle on
 torirs after boot; 20 synthetic key presses each; frame = requestAnimationFrame

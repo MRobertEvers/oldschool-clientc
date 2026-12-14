@@ -167,6 +167,9 @@ function start(world) {
   };
   document.addEventListener('click', (ev) => { if (!menu.contains(ev.target)) { closeMenu(); } });
 
+  /* ---- the boot: what the page is doing until the first square shows --------- */
+  const boot = bootPanel(world);
+
   /* ---- state: the service's session, the editor server's Submit facts ------------ */
   let session = null;
   let progress = null;
@@ -201,7 +204,12 @@ function start(world) {
     document.title = `${world} – ToriRS Map Editor`;
   };
   const poll = async () => {
-    try { session = await (await fetch(api, { cache: 'no-store' })).json(); } catch (e) { /* the next one */ }
+    try {
+      session = await (await fetch(api, { cache: 'no-store' })).json();
+      boot.session(session);
+    } catch (e) {
+      boot.unreachable();
+    }
     paint();
   };
   poll();
@@ -261,5 +269,140 @@ function start(world) {
     if (ev.detail.op === 'debug') { debugState = ev.detail.state || 'detached'; paint(); }
   });
   window.torirsEditorShell = { submit: (scripts) => submit(scripts ? SUBMIT_SCOPE.SCRIPTS : SUBMIT_SCOPE.EVERYTHING),
-    state: () => ({ text: state.textContent, session, lastSubmit, progress, debugState }) };
+    state: () => ({ text: state.textContent, session, lastSubmit, progress, debugState, boot: boot.state() }) };
+}
+
+/*
+ * The boot panel: over the canvas from the first paint until the first square
+ * is drawn, in the editor's own colours, saying in plain words what the page
+ * is doing -- downloading, starting, connecting, loading the map -- with a bar
+ * that moves through those steps. The steps are the client's boot marks
+ * (performance.mark "torirs:*": index.html's module fetch and compile,
+ * boot_telemetry.c's marks from main() on) and the session's own state (a
+ * session still building its pair says so). It goes once the first frame
+ * after the map's first scene is on screen.
+ *
+ * A boot that cannot go on says why and what to do, here, instead of a blank
+ * canvas: the service not answering, the session failed, the module or the
+ * editor server refused (torirs_host.js dispatches torirs-boot-failed), and
+ * no WebGL (the editor still runs, on the software renderer, slower).
+ */
+
+function bootPanel(world) {
+  /* (Here, not at module level: start() runs before the module's later consts exist.) */
+  const BOOT_STEPS = [
+    /* mark, fraction of the bar when it is reached, the words once it is */
+    ['torirs:wasm_fetch', 0.05, 'Downloading the editor'],
+    ['torirs:wasm_compiled', 0.30, 'Starting the editor'],
+    ['torirs:app_init', 0.40, 'Starting the editor'],
+    ['torirs:frame_loop', 0.50, 'Connecting to the editor server'],
+    ['torirs:resident:start', 0.55, 'Loading the client’s tables'],
+    ['torirs:cfgstore:gather', 0.70, 'Loading the configs'],
+    ['torirs:world_load', 0.85, 'Loading the map'],
+  ];
+  const phase = el('div', { class: 'phase', id: 'shell-boot-phase' }, 'Downloading the editor');
+  const fill = el('div', { class: 'fill' });
+  const detail = el('div', { class: 'detail', id: 'shell-boot-detail' }, '');
+  const panel = el('div', { id: 'shell-boot', role: 'status', 'aria-live': 'polite' },
+    el('div', { class: 'card' },
+      el('div', { class: 'head' }, el('span', { class: 'title' }, 'Opening '), el('span', { class: 'rev' }, world)),
+      phase, el('div', { class: 'bar' }, fill), detail));
+  document.body.append(panel);
+  const st = { step: -1, done: false, failed: null, building: null, t0: performance.now() };
+  const show = () => {
+    if (st.failed) { return; }
+    const s = BOOT_STEPS[Math.max(0, st.step)];
+    let words = st.step < 0 ? 'Downloading the editor' : s[2];
+    let frac = st.step < 0 ? 0.02 : s[1];
+    if (st.building && st.step < 3) {
+      words = st.building;
+    }
+    phase.textContent = `${words}…`;
+    fill.style.width = `${Math.round(frac * 100)}%`;
+  };
+  const reach = (name) => {
+    const i = BOOT_STEPS.findIndex(([n]) => n === name);
+    if (i > st.step) { st.step = i; show(); }
+    if (name === 'torirs:world_loaded' && !st.done) {
+      /* The scene is built; the next frame draws it. */
+      fill.style.width = '100%';
+      requestAnimationFrame(() => requestAnimationFrame(finish));
+    }
+  };
+  const finish = () => {
+    if (st.done || st.failed) { return; }
+    st.done = true;
+    st.ms = Math.round(performance.now());
+    panel.classList.add('gone');
+    setTimeout(() => { panel.hidden = true; }, 250);
+  };
+  const fail = (title, what, todo, kind) => {
+    if (st.done) { return; }
+    st.failed = { title, what, kind: kind || 'stop' };
+    panel.classList.add('failed');
+    phase.textContent = title;
+    detail.textContent = '';
+    detail.append(el('div', { class: 'what' }, what || ''), el('div', { class: 'todo' }, todo || ''));
+  };
+  try {
+    for (const m of performance.getEntriesByType('mark')) { reach(m.name); }
+    new PerformanceObserver((list) => { for (const e of list.getEntries()) { reach(e.name); } })
+      .observe({ entryTypes: ['mark'] });
+  } catch (e) { /* no observer: the panel goes with the first square below */ }
+  /* A boot that loads no map (an editor without a square) still ends. */
+  const watch = setInterval(() => {
+    if (st.done || st.failed) { clearInterval(watch); return; }
+    const marks = performance.getEntriesByType('mark').map((m) => m.name);
+    if (marks.includes('torirs:ready:game') && performance.now() - st.t0 > 1500 && !marks.includes('torirs:world_load')) {
+      finish();
+    }
+  }, 500);
+  /* No WebGL2: not a stop (the client falls back), but it is why the editor is slow. */
+  try {
+    if (!document.createElement('canvas').getContext('webgl2')) {
+      detail.textContent = 'This browser gives no WebGL2: the editor draws with the software renderer, which is '
+        + 'slower. Turn on hardware acceleration in the browser’s settings and reload.';
+    }
+  } catch (e) { /* the check itself is optional */ }
+  const failed = (ev) => {
+    const d = ev.detail || {};
+    if (d.kind === 'module') {
+      fail('The editor could not start in this browser', d.detail,
+        'Reload the page. If it fails again, the web build may be incomplete: run make -C src web on the host.');
+    } else if (d.kind === 'daemon') {
+      fail('The editor server does not answer', d.detail,
+        'Open the session again from the front page (All revconfigs), or restart the session service.');
+    } else {
+      fail('The editor stopped while starting', d.detail, 'Reload the page; the Developer button shows the client log.');
+    }
+  };
+  window.addEventListener('torirs-boot-failed', failed);
+  if (window.torirsBootFailure) { failed({ detail: window.torirsBootFailure }); }
+  return {
+    state: () => ({ step: st.step, done: st.done, ms: st.ms || null, failed: st.failed, phase: phase.textContent }),
+    unreachable: () => {
+      if (!st.done) {
+        fail('The session service does not answer', 'The page cannot reach the service that runs this world’s servers.',
+          'Check that tools/websession/websession.py is still running on the host, then reload.', 'unreachable');
+      }
+    },
+    session: (s) => {
+      if (st.done || !s) { return; }
+      /* The service answers again: the boot goes on where it was. */
+      if (st.failed && st.failed.kind === 'unreachable') {
+        st.failed = null;
+        panel.classList.remove('failed');
+        detail.textContent = '';
+      }
+      if (s.state === 'failed') {
+        fail(`The ${world} session failed to start`, s.reason || 'its editor server stopped',
+          'Session ▾ > All revconfigs, then Open it again; its log is under build/sessions/ on the host.');
+        return;
+      }
+      const server = s.server || s.state;
+      st.building = server === 'building' ? `Building ${world}’s world${s.progress ? ` (${s.progress})` : ''}`
+        : server === 'booting' ? `Starting ${world}’s game server` : null;
+      show();
+    },
+  };
 }
