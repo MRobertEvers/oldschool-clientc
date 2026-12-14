@@ -241,6 +241,17 @@ struct Editor
      *  views (editor_view_state.h): its one writer path is
      *  EditorViewStateLink_Set; Editor_OpenHost initialises it. */
     struct EditorViewStateLink view_state;
+
+    /** Moves when a document already in the mirror was filled again from the
+     *  server (Editor_ReloadDocAsync: its file changed outside the editor). A
+     *  panel that keeps a parse of a document keys on it with last_cmd_seq. */
+    uint32_t reload_serial;
+
+    /** REQ_UNSAVED_LIST, asked once after the host opens (a window that
+     *  joined a session holds none of the edits before it): its ticket while
+     *  on its way, taken in stream order by the answer hook. */
+    int unsaved_asked;
+    uint32_t unsaved_ticket;
 };
 
 /**
@@ -335,6 +346,15 @@ Editor_OpenDocAsync(
 /** DOC_OPENs begun by Editor_OpenDocAsync and not yet answered. */
 int
 Editor_OpensPending(const struct Editor* editor);
+
+/** Fill (kind, key) again from the server, without waiting: its file changed
+ *  outside the editor and the server read it again (FACT_CATALOG_CHANGED).
+ *  Only a document the mirror holds with no unsaved edits; 1 when asked. */
+int
+Editor_ReloadDocAsync(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key);
 
 /** 1 while an edit, Undo, Redo, create or copy this window sent is not yet
  *  answered. The mirror marks a document unsaved only when the edit's echo

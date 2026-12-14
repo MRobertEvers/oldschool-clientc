@@ -199,6 +199,8 @@ maped_open(
            | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_CHANGED;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
+    /* A joining window asks what is unsaved (REQ_UNSAVED_LIST). */
+    maped->capabilities |= TORIRSMAPED_CAP_UNSAVED_LIST;
     /* The world it serves, and the editor links over its tree
      * (torirs_maped_links_wire.c): a client never reads the tree itself. */
     maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
@@ -1472,6 +1474,41 @@ handle_doc_open(
             &size);
         ToriMem_Free(ToriMem_Editor(), text);
     }
+}
+
+/** REQ_UNSAVED_LIST: every document the authority holds unsaved, so a
+ *  window that joined after the edits counts them (torirs_maped.h). */
+static void
+handle_unsaved_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t length)
+{
+    struct ToriRSMapEdBuf out;
+    struct Editor_DocRef* rows;
+    int count;
+    int const max = 4096;
+
+    if( length != 0 )
+    {
+        session->alive = 0;
+        return;
+    }
+    rows = ToriMem_Alloc(ToriMem_Editor(), sizeof(*rows) * (size_t)max);
+    assert(rows);
+    count = Editor_DocUnsavedList(&maped->doc, rows, max);
+    if( count > max )
+        count = max;
+    memset(&out, 0, sizeof(out));
+    ToriRSMapEd_PutU32(&out, (uint32_t)count);
+    for( int i = 0; i < count; i++ )
+    {
+        ToriRSMapEd_PutU32(&out, (uint32_t)rows[i].kind);
+        ToriRSMapEd_PutString(&out, rows[i].key);
+    }
+    send_buf(session, TORIRSMAPED_FACT_UNSAVED_LIST, &out);
+    ToriRSMapEd_BufFree(&out);
+    ToriMem_Free(ToriMem_Editor(), rows);
 }
 
 static void
@@ -3142,6 +3179,11 @@ handle_frame(
     if( v2 && type == TORIRSMAPED_REQ_CATALOG_REVALIDATE )
     {
         handle_catalog_revalidate(session, maped);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_UNSAVED_LIST )
+    {
+        handle_unsaved_list(session, maped, length);
         return;
     }
     if( v2

@@ -361,6 +361,13 @@ Editor_HostLocalArmLaunches(void);
 int
 Editor_HostLocalLaunchHeld(char kind);
 
+/** 1 while one of this process's windows (the page, on the web) has the
+ *  focus, 0 while another program's has it, -1 where that cannot be told.
+ *  The editor asks its server to look over the tree when it comes back
+ *  (Editor_HostMapEdCatalogRevalidate). */
+int
+Editor_HostLocalWindowFocused(void);
+
 /** Where the template Open in editor runs comes from now: 'e' the
  *  environment (TORIRS_EDITOR_OPEN_CMD), 'p' the preference, 'd' the
  *  built-in default; the template itself in `out` (may be NULL). */
@@ -1557,6 +1564,17 @@ Editor_HostMapEdAskFileRead(
     enum EditorHost_Status* out_status,
     const struct EditorHost_FileData** out_data);
 
+/** The TORIRSMAPED_FILES_READ_MAX bytes of `rel` from `offset`: a file
+ *  longer than one read is asked a slice at a time (each slice its own
+ *  answer; `total` says how long the file is). */
+int
+Editor_HostMapEdAskFileReadAt(
+    struct EditorHost* host,
+    const char* rel,
+    uint32_t offset,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data);
+
 /* ---- actions that found their document still on its way ------------------
  *
  * edp_ensure_doc notes each time an action asked for a document still on its
@@ -1648,6 +1666,93 @@ Editor_HostMapEdCatalogQueryCached(
     uint32_t page,
     uint32_t page_size,
     struct EditorHost_CatalogPage* out_page);
+
+/* ---- files changed outside the editor ------------------------------------
+ *
+ * The editor server watches its content tree (torirs_maped_watch.c): a .rs2
+ * or a record file the owner writes in their own text editor is read again
+ * within a second and broadcast as FACT_CATALOG_CHANGED to every window that
+ * asked (Editor_HostMapEdCatalogWatch). On that fact the link forgets every
+ * catalog, record, file and query answer it kept (the next Ask asks again)
+ * and gathers what the fact named for the window: the files, and the open
+ * documents that changed on disk -- read again on the server when they held
+ * no unsaved edits, kept (with the file's text) when they did.
+ */
+
+/** One document FACT_CATALOG_CHANGED named. */
+struct EditorHost_OutsideDoc
+{
+    enum Editor_DocKind kind;
+    char key[EDITOR_DOC_KEY_MAX];
+    /** 0 read again on the server; 1 it holds unsaved edits and was kept;
+     *  2 saved but the undo history splices it, kept. */
+    uint32_t state;
+    /** States 1 and 2: the file's text now (NULL when it was too long to
+     *  send). Owned. */
+    char* disk;
+    size_t disk_length;
+};
+
+struct EditorHost_Outside
+{
+    /** FACT_CATALOG_CHANGED facts gathered (0: none since the last Take). */
+    int facts;
+    /** Content-relative files named, once each (owned strings), and how many
+     *  were named in all (more than are kept past EDITOR_HOST_OUTSIDE_PATHS). */
+    char** paths;
+    int path_count;
+    int path_total;
+    struct EditorHost_OutsideDoc* docs;
+    int doc_count;
+    uint32_t catalog_revision;
+    uint32_t links_revision;
+};
+
+#define EDITOR_HOST_OUTSIDE_PATHS 64
+
+void
+Editor_HostOutsideFree(struct EditorHost_Outside* outside);
+
+/** Ask the server for FACT_CATALOG_CHANGED (a CATALOG_QUERY with
+ *  TORIRSMAPED_CATALOG_WATCH), once per link; nothing for a server without
+ *  TORIRSMAPED_CAP_CATALOG_CHANGED. 1 when it was asked (now or before). */
+int
+Editor_HostMapEdCatalogWatch(struct EditorHost* host);
+
+/** The window regained focus: the server sweeps its tree now (a change its
+ *  watcher missed follows as FACT_CATALOG_CHANGED). Sent without waiting;
+ *  nothing for a server without the capability. 1 when sent. */
+int
+Editor_HostMapEdCatalogRevalidate(struct EditorHost* host);
+
+/** REQ_UNSAVED_LIST (torirs_maped.h): what the server holds unsaved, asked
+ *  right after HELLO by a window (one that joined a session saw none of the
+ *  edits before it). 0 for a server without TORIRSMAPED_CAP_UNSAVED_LIST. */
+uint32_t
+Editor_HostMapEdUnsavedListBegin(struct EditorHost* host);
+
+/** Its answer: 0 while on its way; 1 with `*out_rows` (owned by the caller,
+ *  ToriMem_Editor) and `*out_count` (0 and NULL when none, or the link
+ *  failed), the ticket let go. Legal inside the fact drain (takes, never
+ *  waits). */
+int
+Editor_HostMapEdUnsavedListTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    struct Editor_DocRef** out_rows,
+    int* out_count);
+
+/** Moves by one for every FACT_CATALOG_CHANGED this link took. A panel that
+ *  keeps what it asked compares it, and asks again when it moved. */
+uint32_t
+Editor_HostMapEdOutsideSerial(const struct EditorHost* host);
+
+/** What came since the last Take, into `out` (the caller frees it with
+ *  Editor_HostOutsideFree); 0 with `out` empty when nothing came. */
+int
+Editor_HostMapEdOutsideTake(
+    struct EditorHost* host,
+    struct EditorHost_Outside* out);
 
 /**
  * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the

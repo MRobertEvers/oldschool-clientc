@@ -148,6 +148,9 @@ struct remote_pending
     uint32_t run_left;
     uint32_t run_refused;
     uint32_t run_status;
+    /** An Accounts fence (Editor_HostMapEdAccountsSend): the link's own,
+     *  cleared when its answer comes; nobody polls it. */
+    int fence;
 };
 
 /** Lookups a connection keeps answers for: a panel's rows plus its detail. */
@@ -181,6 +184,12 @@ struct remote_ask
     uint32_t raw_flags;
     double answered_ms;
     double touched_ms;
+    /** Its answer was read before a FACT_CATALOG_CHANGED that came after it
+     *  (outside_take_fact): taken, it is already stale. */
+    int outdated;
+    /** Asked again after FACT_CATALOG_CHANGED: until the new answer is in, the
+     *  old one is not served (a panel that rebuilt from it would keep it). */
+    int hold;
 };
 
 struct maped_remote
@@ -259,6 +268,15 @@ struct maped_remote
      *  for Editor_HostMapEdAccountsTake, oldest first. */
     struct stashed_fact* accounts_head;
     struct stashed_fact* accounts_tail;
+    /** FACT_CATALOG_CHANGED (files changed outside the editor), gathered
+     *  until Editor_HostMapEdOutsideTake: how many came, and what they named
+     *  (paths once each, documents by their newest state). */
+    uint32_t outside_serial;
+    struct EditorHost_Outside outside;
+    /** The CATALOG_QUERY that asked for those facts was sent (once). */
+    int outside_watching;
+    /** Accounts fences not yet answered (Editor_HostMapEdAccountsSend). */
+    int fences;
 };
 
 static int
@@ -280,9 +298,15 @@ is_broadcast(uint32_t type)
      * (torirs_maped_build.h, torirs_maped_accounts.h), so one can arrive in
      * the middle of any request's exchange. */
     return type == TORIRSMAPED_FACT_CMD || type == TORIRSMAPED_FACT_STATE
-           || type == TORIRSMAPED_FACT_SAVED
-           || type == TORIRSMAPED_FACT_CATALOG_SQUARES_CHANGED || is_live_fact(type) || is_accounts_fact(type);
+           || type == TORIRSMAPED_FACT_SAVED || type == TORIRSMAPED_FACT_CATALOG_SQUARES_CHANGED
+           || type == TORIRSMAPED_FACT_CATALOG_CHANGED || is_live_fact(type) || is_accounts_fact(type);
 }
+
+static void
+outside_take_fact(
+    struct maped_remote* remote,
+    const uint8_t* body,
+    uint32_t length);
 
 /** Keep one live-editor fact for Editor_HostMapEdLiveTake. */
 static void
@@ -848,6 +872,10 @@ reply_type_for(uint32_t request)
         return TORIRSMAPED_FACT_FILE_READ;
     if( request == TORIRSMAPED_REQ_IMPORT )
         return TORIRSMAPED_FACT_IMPORT;
+    if( request == TORIRSMAPED_REQ_CATALOG_REVALIDATE )
+        return TORIRSMAPED_FACT_CATALOG_REVALIDATE;
+    if( request == TORIRSMAPED_REQ_UNSAVED_LIST )
+        return TORIRSMAPED_FACT_UNSAVED_LIST;
     /* Revconfig management (torirs_maped_revconfig.h): tickets. */
     if( request == TORIRSMAPED_REQ_REVCONFIG_NAME )
         return TORIRSMAPED_FACT_REVCONFIG_NAME;
@@ -904,6 +932,8 @@ Editor_HostMapEdRequestName(uint32_t request)
         { TORIRSMAPED_REQ_CATALOG_RECORD, "CATALOG_RECORD" },
         { TORIRSMAPED_REQ_CATALOG_SQUARES, "CATALOG_SQUARES" },
         { TORIRSMAPED_REQ_CATALOG_USES, "CATALOG_USES" },
+        { TORIRSMAPED_REQ_CATALOG_REVALIDATE, "CATALOG_REVALIDATE" },
+        { TORIRSMAPED_REQ_UNSAVED_LIST, "UNSAVED_LIST" },
         { TORIRSMAPED_REQ_WORLD, "WORLD" },
         { TORIRSMAPED_REQ_LINKS, "LINKS" },
         { TORIRSMAPED_REQ_FILE_LIST, "FILE_LIST" },
@@ -984,7 +1014,12 @@ pending_fail_all(struct maped_remote* remote)
         if( !record->ticket || !record->awaiting )
             continue;
         record->awaiting = 0;
-        if( record->released )
+        if( record->fence )
+        {
+            remote->fences--;
+            pending_clear(record);
+        }
+        else if( record->released )
             pending_clear(record);
         else if( record->state == EDITOR_HOST_REQUEST_PENDING )
         {
@@ -1079,6 +1114,13 @@ pending_complete(
         return 1;
     }
     record->awaiting = 0;
+    if( record->fence )
+    {
+        /* Every fact the Accounts request before it made is in. */
+        remote->fences--;
+        pending_clear(record);
+        return 1;
+    }
     if( record->released )
     {
         pending_clear(record);
@@ -1166,7 +1208,12 @@ pump_frames(
             }
         }
         facts++;
-        if( !sink && is_broadcast(type) )
+        if( type == TORIRSMAPED_FACT_CATALOG_CHANGED )
+            /* Taken here, sink or not: the cached answers it makes stale
+             * must not be served one frame longer, and the window reads
+             * what it named with Editor_HostMapEdOutsideTake. */
+            outside_take_fact(remote, body, length);
+        else if( !sink && is_broadcast(type) )
             /* No sink: kept in arrival order for the next DrainFacts, which
              * routes every kind as a wait for an answer always did. */
             stash_broadcast(remote, type, body, length);
@@ -1332,6 +1379,7 @@ request_changes_something(uint32_t type)
              || type == TORIRSMAPED_REQ_CATALOG_SQUARES || type == TORIRSMAPED_REQ_CATALOG_USES
              || type == TORIRSMAPED_REQ_WORLD || type == TORIRSMAPED_REQ_LINKS
              || type == TORIRSMAPED_REQ_FILE_LIST || type == TORIRSMAPED_REQ_FILE_READ
+             || type == TORIRSMAPED_REQ_CATALOG_REVALIDATE || type == TORIRSMAPED_REQ_UNSAVED_LIST
              || type == TORIRSMAPED_REQ_BYE);
 }
 
@@ -1942,6 +1990,7 @@ remote_free(void* user_data)
         ToriMem_Free(ToriMem_Editor(), remote->pending[i].reply);
     ToriMem_Free(ToriMem_Editor(), remote->atlas_changed);
     ToriMem_Free(ToriMem_Editor(), remote->revconfigs);
+    Editor_HostOutsideFree(&remote->outside);
     while( remote->live_head )
     {
         struct stashed_fact* next = remote->live_head->next;
@@ -3071,14 +3120,48 @@ kept_take(struct stashed_fact** head, struct stashed_fact** tail, uint32_t* out_
     return 1;
 }
 
+/*
+ * The Accounts requests have no answer frame: what they make (a list, a
+ * view, a status) is broadcast as facts, to the asker among others. So that
+ * "nothing asked of the server is unanswered" (Editor_HostMapEdLinkBusy, the
+ * agent's `wait until=settled`) is exact for them too, each is followed by a
+ * FENCE: a request with an answer and no effect (DOC_CLOSE of no document,
+ * answered ABSENT), which the server answers after it has handled the
+ * Accounts request before it -- so when the fence's answer is in, every fact
+ * that request sent this connection is in front of it. The wire is unchanged,
+ * and any server answers it. (A change the game server makes later, an edit
+ * of an online player, comes when it comes: no request waits for it.)
+ */
+static void
+accounts_fence(struct maped_remote* remote)
+{
+    uint8_t payload[8];
+    uint32_t ticket;
+    struct remote_pending* record;
+
+    ToriRSMapEd_WriteU32(payload, (uint32_t)EDITOR_DOC_TEXT);
+    ToriRSMapEd_WriteU32(payload + 4, 0); /* the empty key: no document */
+    ticket = request_begin(remote, TORIRSMAPED_REQ_DOC_CLOSE, payload, sizeof(payload), REMOTE_OP_TIMEOUT_MS, 0);
+    if( ticket == 0 || ticket == REMOTE_TICKET_NONE )
+        return;
+    record = pending_find(remote, ticket);
+    assert(record);
+    record->fence = 1;
+    remote->fences++;
+}
+
 int
 Editor_HostMapEdAccountsSend(struct EditorHost* host, uint32_t type, const uint8_t* payload, uint32_t length)
 {
     struct maped_remote* remote = as_remote(host);
+    int sent;
     assert(payload || length == 0);
     assert(type >= TORIRSMAPED_REQ_ACCOUNTS_RANGE_FIRST);
     assert(type <= TORIRSMAPED_REQ_ACCOUNTS_RANGE_LAST);
-    return send_intent(remote, type, payload, length);
+    sent = send_intent(remote, type, payload, length);
+    if( sent )
+        accounts_fence(remote);
+    return sent;
 }
 
 int
@@ -4176,10 +4259,16 @@ Editor_HostMapEdLinkBusy(const struct EditorHost* host)
      * next drain (Editor_PumpFacts), not yet. */
     if( remote->stash_head )
         return "answers that came in are not applied yet";
+    /* An Accounts request (no answer frame of its own: its fence), and the
+     * facts it sent that the Accounts panel has not taken yet. */
+    if( remote->fences > 0 )
+        return "an Accounts request is unanswered";
+    if( remote->accounts_head )
+        return "Accounts facts came in and are not applied yet";
     for( int i = 0; i < REMOTE_PENDING_MAX; i++ )
     {
         const struct remote_pending* record = &remote->pending[i];
-        if( !record->ticket || record->released )
+        if( !record->ticket || record->released || record->fence )
             continue;
         /* A lookup (a row's name, a preview) changes nothing the window holds
          * when it lands, and the rows on screen ask again every
@@ -4867,7 +4956,9 @@ ask_poll(
         ask->status = status;
         ask->have = 1;
         ask->ticket = 0;
-        ask->answered_ms = remote_now_ms();
+        ask->answered_ms = ask->outdated ? 0.0 : remote_now_ms();
+        ask->hold = ask->outdated;
+        ask->outdated = 0;
         return;
     }
     {
@@ -4906,7 +4997,9 @@ ask_poll(
     ask->status = status;
     ask->have = 1;
     ask->ticket = 0;
-    ask->answered_ms = remote_now_ms();
+    ask->answered_ms = ask->outdated ? 0.0 : remote_now_ms();
+    ask->hold = ask->outdated;
+    ask->outdated = 0;
 }
 
 static int
@@ -4935,7 +5028,7 @@ ask_run(
         (void)Editor_HostMapEdPump(host);
     ask_poll(host, ask);
     if( ask->ticket || (ask->have && now - ask->answered_ms < fresh) )
-        return ask->have;
+        return ask->ticket && ask->hold ? 0 : ask->have;
     if( remote->embed && ask->what < 3 )
     {
         /* A server in this process answers inside the call either way: asked
@@ -4957,7 +5050,7 @@ ask_run(
         memset(&payload, 0, sizeof(payload));
         ToriRSMapEd_PutString(&payload, ask->text);
         if( ask->what == 4 )
-            ToriRSMapEd_PutU32(&payload, 0);
+            ToriRSMapEd_PutU32(&payload, ask->page); /* the offset (AskFileReadAt) */
         ToriRSMapEd_PutU32(&payload, ask->what == 3 ? TORIRSMAPED_FILES_LIST_MAX : TORIRSMAPED_FILES_READ_MAX);
         ask->ticket = request_begin(remote, ask->what == 3 ? TORIRSMAPED_REQ_FILE_LIST : TORIRSMAPED_REQ_FILE_READ,
             ToriRSMapEd_BufPeek(&payload), (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
@@ -4981,7 +5074,7 @@ ask_run(
         (void)Editor_HostMapEdPump(host);
         ask_poll(host, ask);
     }
-    return ask->have;
+    return ask->ticket && ask->hold ? 0 : ask->have;
 }
 
 int
@@ -5165,6 +5258,35 @@ Editor_HostMapEdAskFileList(
 }
 
 int
+Editor_HostMapEdAskFileReadAt(
+    struct EditorHost* host,
+    const char* rel,
+    uint32_t offset,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct remote_ask* ask;
+
+    assert(rel);
+    assert(out_status);
+    assert(out_data);
+    *out_data = NULL;
+    if( !(remote->capabilities & TORIRSMAPED_CAP_FILES) )
+    {
+        *out_status = EDITOR_HOST_UNSUPPORTED;
+        return 1;
+    }
+    /* The offset is the entry's page: each slice its own answer. */
+    ask = ask_entry(host, 4, 0, 0, rel, 0, offset, 0);
+    if( !ask_run(host, ask) )
+        return 0;
+    *out_status = ask->status;
+    *out_data = &ask->file;
+    return 1;
+}
+
+int
 Editor_HostMapEdAskFileRead(
     struct EditorHost* host,
     const char* rel,
@@ -5188,5 +5310,296 @@ Editor_HostMapEdAskFileRead(
         return 0;
     *out_status = ask->status;
     *out_data = &ask->file;
+    return 1;
+}
+
+/* ---- files changed outside the editor (FACT_CATALOG_CHANGED) ------------ */
+
+void
+Editor_HostOutsideFree(struct EditorHost_Outside* outside)
+{
+    if( !outside )
+        return;
+    for( int i = 0; i < outside->path_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), outside->paths[i]);
+    ToriMem_Free(ToriMem_Editor(), outside->paths);
+    for( int i = 0; i < outside->doc_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), outside->docs[i].disk);
+    ToriMem_Free(ToriMem_Editor(), outside->docs);
+    memset(outside, 0, sizeof(*outside));
+}
+
+/** One path into the gathered list, once. */
+static void
+outside_add_path(
+    struct EditorHost_Outside* outside,
+    const char* path)
+{
+    for( int i = 0; i < outside->path_count; i++ )
+        if( strcmp(outside->paths[i], path) == 0 )
+            return;
+    outside->path_total++;
+    if( outside->path_count >= EDITOR_HOST_OUTSIDE_PATHS )
+        return;
+    if( !outside->paths )
+    {
+        outside->paths = ToriMem_Calloc(ToriMem_Editor(), EDITOR_HOST_OUTSIDE_PATHS, sizeof(*outside->paths));
+        assert(outside->paths);
+    }
+    outside->paths[outside->path_count] = ToriMem_Strdup(ToriMem_Editor(), path);
+    assert(outside->paths[outside->path_count]);
+    outside->path_count++;
+}
+
+/** One document into the gathered list; a later fact about it replaces the
+ *  earlier (its newest state is the one that holds). */
+static void
+outside_add_doc(
+    struct EditorHost_Outside* outside,
+    uint32_t kind,
+    const char* key,
+    uint32_t state,
+    const char* disk,
+    size_t disk_length)
+{
+    struct EditorHost_OutsideDoc* doc = NULL;
+
+    for( int i = 0; i < outside->doc_count && !doc; i++ )
+        if( (uint32_t)outside->docs[i].kind == kind && strcmp(outside->docs[i].key, key) == 0 )
+            doc = &outside->docs[i];
+    if( !doc )
+    {
+        outside->docs =
+            ToriMem_Realloc(ToriMem_Editor(), outside->docs, (size_t)(outside->doc_count + 1) * sizeof(*outside->docs));
+        assert(outside->docs);
+        doc = &outside->docs[outside->doc_count++];
+        memset(doc, 0, sizeof(*doc));
+    }
+    ToriMem_Free(ToriMem_Editor(), doc->disk);
+    doc->kind = (enum Editor_DocKind)kind;
+    snprintf(doc->key, sizeof(doc->key), "%s", key);
+    doc->state = state;
+    doc->disk = NULL;
+    doc->disk_length = 0;
+    if( state != 0 && disk_length > 0 )
+    {
+        doc->disk = ToriMem_Alloc(ToriMem_Editor(), disk_length + 1);
+        assert(doc->disk);
+        memcpy(doc->disk, disk, disk_length);
+        doc->disk[disk_length] = '\0';
+        doc->disk_length = disk_length;
+    }
+}
+
+/**
+ * FACT_CATALOG_CHANGED: `u32 catalog_revision, u32 links_revision, u32 count,
+ * count x string path`, then (a server that reads documents again) `u32 n,
+ * n x (u32 kind, string key, u32 state, string disk)`. Every kept catalog,
+ * record, file and query answer goes stale: the next Ask asks again, and an
+ * answer read off the wire before this fact (not yet taken by its asker) is
+ * stale the moment it is taken. Answers still to come were made after the
+ * change (the server answers in order) and stand.
+ */
+static void
+outside_take_fact(
+    struct maped_remote* remote,
+    const uint8_t* body,
+    uint32_t length)
+{
+    struct ToriRSMapEdReader reader;
+    uint32_t catalog_revision;
+    uint32_t links_revision;
+    uint32_t count;
+
+    for( int i = 0; remote->asks && i < REMOTE_ASK_MAX; i++ )
+    {
+        struct remote_ask* ask = &remote->asks[i];
+        if( !ask->what )
+            continue;
+        if( ask->ticket )
+        {
+            struct remote_pending* record = pending_find(remote, ask->ticket);
+            if( record && record->state != EDITOR_HOST_REQUEST_PENDING )
+                ask->outdated = 1;
+        }
+        else if( ask->have )
+        {
+            ask->answered_ms = 0.0;
+            ask->hold = 1;
+        }
+    }
+    remote->outside_serial++;
+    remote->outside.facts++;
+
+    ToriRSMapEd_ReaderInit(&reader, body, length);
+    catalog_revision = ToriRSMapEd_GetU32(&reader);
+    links_revision = ToriRSMapEd_GetU32(&reader);
+    count = ToriRSMapEd_GetU32(&reader);
+    /* A path is at least its 4-byte length: bounds a hostile count. */
+    if( reader.bad || count > length / 4 )
+    {
+        TORIRS_LOG("editor: dropping a malformed FACT_CATALOG_CHANGED (its caches are forgotten all the same)\n");
+        return;
+    }
+    remote->outside.catalog_revision = catalog_revision;
+    remote->outside.links_revision = links_revision;
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        char path[1024];
+        ToriRSMapEd_GetString(&reader, path, sizeof(path));
+        if( !reader.bad )
+            outside_add_path(&remote->outside, path);
+    }
+    if( reader.bad || reader.at >= reader.length )
+        return; /* a server that names no documents */
+    count = ToriRSMapEd_GetU32(&reader);
+    if( reader.bad || count > length / 16 )
+        return;
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        char key[EDITOR_DOC_KEY_MAX];
+        uint32_t const kind = ToriRSMapEd_GetU32(&reader);
+        uint32_t state;
+        uint32_t disk_length;
+        const char* disk;
+
+        ToriRSMapEd_GetString(&reader, key, sizeof(key));
+        state = ToriRSMapEd_GetU32(&reader);
+        /* The file's text, read in place (it may be long). */
+        disk_length = ToriRSMapEd_GetU32(&reader);
+        if( reader.bad || disk_length > reader.length - reader.at || kind >= EDITOR_DOC_KIND_COUNT )
+            break;
+        disk = (const char*)(reader.data + reader.at);
+        reader.at += disk_length;
+        outside_add_doc(&remote->outside, kind, key, state, disk, disk_length);
+    }
+}
+
+int
+Editor_HostMapEdCatalogWatch(struct EditorHost* host)
+{
+    struct maped_remote* remote = as_remote(host);
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    if( remote->outside_watching )
+        return 1;
+    /* An older server reads no such flag and sends no such fact: nothing. */
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_CHANGED) )
+        return 0;
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEd_PutU32(&payload, TORIRSMAPED_CATALOG_ANY);
+    ToriRSMapEd_PutString(&payload, "");
+    ToriRSMapEd_PutU32(&payload, TORIRSMAPED_CATALOG_WATCH);
+    ToriRSMapEd_PutU32(&payload, 0);
+    ToriRSMapEd_PutU32(&payload, 1);
+    ticket = request_begin(remote, TORIRSMAPED_REQ_CATALOG_QUERY, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), REMOTE_OP_TIMEOUT_MS, 0);
+    ToriRSMapEd_BufFree(&payload);
+    if( ticket == 0 )
+        return 0;
+    /* Only the flag matters: the page is not wanted. */
+    Editor_HostMapEdRequestRelease(host, ticket);
+    remote->outside_watching = 1;
+    return 1;
+}
+
+int
+Editor_HostMapEdCatalogRevalidate(struct EditorHost* host)
+{
+    struct maped_remote* remote = as_remote(host);
+    uint32_t ticket;
+
+    if( !(remote->capabilities & TORIRSMAPED_CAP_CATALOG_CHANGED) )
+        return 0;
+    ticket = request_begin(remote, TORIRSMAPED_REQ_CATALOG_REVALIDATE, NULL, 0, REMOTE_OP_TIMEOUT_MS, 0);
+    if( ticket == 0 )
+        return 0;
+    /* What it finds comes as FACT_CATALOG_CHANGED; its own answer is only
+     * "asked". */
+    Editor_HostMapEdRequestRelease(host, ticket);
+    return 1;
+}
+
+uint32_t
+Editor_HostMapEdOutsideSerial(const struct EditorHost* host)
+{
+    return as_remote(host)->outside_serial;
+}
+
+int
+Editor_HostMapEdOutsideTake(
+    struct EditorHost* host,
+    struct EditorHost_Outside* out)
+{
+    struct maped_remote* remote = as_remote(host);
+
+    assert(out);
+    *out = remote->outside;
+    memset(&remote->outside, 0, sizeof(remote->outside));
+    return out->facts > 0;
+}
+
+/* ---- what the server holds unsaved (REQ_UNSAVED_LIST) -------------------- */
+
+uint32_t
+Editor_HostMapEdUnsavedListBegin(struct EditorHost* host)
+{
+    struct maped_remote* remote = as_remote(host);
+    uint32_t ticket;
+
+    if( !(remote->capabilities & TORIRSMAPED_CAP_UNSAVED_LIST) )
+        return 0;
+    ticket = request_begin(remote, TORIRSMAPED_REQ_UNSAVED_LIST, NULL, 0, REMOTE_OP_TIMEOUT_MS, 0);
+    return ticket == REMOTE_TICKET_NONE ? 0 : ticket;
+}
+
+int
+Editor_HostMapEdUnsavedListTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    struct Editor_DocRef** out_rows,
+    int* out_count)
+{
+    const uint8_t* body = NULL;
+    uint32_t length = 0;
+    struct ToriRSMapEdReader reader;
+    enum EditorHost_RequestState state;
+    uint32_t count;
+
+    assert(out_rows);
+    assert(out_count);
+    *out_rows = NULL;
+    *out_count = 0;
+    state = Editor_HostMapEdRequestPoll(host, ticket, &body, &length);
+    if( state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    if( state == EDITOR_HOST_REQUEST_DONE )
+    {
+        ToriRSMapEd_ReaderInit(&reader, body, length);
+        count = ToriRSMapEd_GetU32(&reader);
+        /* A row is at least 8 bytes: bounds a hostile count. */
+        if( !reader.bad && count <= length / 8 && count > 0 )
+        {
+            struct Editor_DocRef* rows = ToriMem_Calloc(ToriMem_Editor(), count, sizeof(*rows));
+            assert(rows);
+            for( uint32_t i = 0; i < count && !reader.bad; i++ )
+            {
+                uint32_t const kind = ToriRSMapEd_GetU32(&reader);
+                rows[i].kind = (enum Editor_DocKind)kind;
+                ToriRSMapEd_GetString(&reader, rows[i].key, sizeof(rows[i].key));
+                if( kind >= EDITOR_DOC_KIND_COUNT )
+                    reader.bad = 1;
+            }
+            if( ToriRSMapEd_ReaderDone(&reader) )
+            {
+                *out_rows = rows;
+                *out_count = (int)count;
+            }
+            else
+                ToriMem_Free(ToriMem_Editor(), rows);
+        }
+    }
+    Editor_HostMapEdRequestRelease(host, ticket);
     return 1;
 }

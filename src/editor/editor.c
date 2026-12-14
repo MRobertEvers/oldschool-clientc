@@ -1040,6 +1040,15 @@ Editor_PumpFacts(struct Editor* editor)
     sink.on_saved = mirror_on_saved;
     sink.on_state = mirror_on_state;
     sink.on_resync = mirror_on_resync;
+    /* Once: what the server holds unsaved, for a window that joined after
+     * the edits (taken by the answer hook, in stream order). */
+    if( !editor->unsaved_asked && Editor_HostIsMapEd(&editor->host) )
+    {
+        editor->unsaved_asked = 1;
+        editor->unsaved_ticket = Editor_HostMapEdUnsavedListBegin(&editor->host);
+        if( editor->unsaved_ticket )
+            Editor_HostMapEdRequestNotify(&editor->host, editor->unsaved_ticket);
+    }
     if( editor->history_intent || editor->intent_count > 0 )
     {
         int const drained = Editor_HostMapEdDrainFacts(&editor->host, &sink);
@@ -1213,6 +1222,35 @@ mirror_fill(
     struct Editor* editor,
     const struct EditorHost_DocText* text);
 
+/** REQ_UNSAVED_LIST was answered, here where it falls among the facts (an
+ *  echo before it was counted already, a save after it forgets what it
+ *  wrote): every document the server holds unsaved that this mirror does
+ *  not hold is counted as the edits it never saw would have counted it. */
+static void
+unsaved_take(struct Editor* editor)
+{
+    struct Editor_DocRef* rows = NULL;
+    int count = 0;
+    int noted = 0;
+
+    (void)Editor_HostMapEdUnsavedListTake(&editor->host, editor->unsaved_ticket, &rows, &count);
+    editor->unsaved_ticket = 0;
+    for( int i = 0; i < count; i++ )
+    {
+        struct Editor_DocHandle handle;
+        const char* key = doc_key_canonical(rows[i].kind, rows[i].key);
+        /* A document this mirror holds carries the server's flag already. */
+        if( Editor_DocFind(&editor->doc, rows[i].kind, key, &handle) && Editor_DocHandleLoaded(&handle) )
+            continue;
+        Editor_DocNoteUnheld(&editor->doc, rows[i].kind, key);
+        noted++;
+    }
+    if( count > 0 )
+        TORIRS_LOG("editor: the editor server holds %d document%s unsaved (%d not open here)\n", count,
+            count == 1 ? "" : "s", noted);
+    ToriMem_Free(ToriMem_Editor(), rows);
+}
+
 /** A DOC_OPEN begun by Editor_OpenDocAsync was answered: fill the mirror here,
  *  where the answer falls among the facts (echoes after it apply to the text
  *  it carries). 1 when `ticket` was one of those. */
@@ -1232,8 +1270,12 @@ open_on_answer(
         (void)Editor_HostMapEdDocOpenTake(&editor->host, ticket, &status, &text);
         open->ticket = 0;
         if( status == EDITOR_HOST_OK && mirror_fill(editor, &text) )
-            /* Done: the slot goes (the last one moves into it). */
+        {
+            /* Done: the slot goes (the last one moves into it). A reader
+             * keyed on the document's text reads it again. */
             *open = editor->opens[--editor->open_count];
+            editor->reload_serial++;
+        }
         else
         {
             TORIRS_ERR("editor: cannot open %s (status %d)\n", open->key, (int)status);
@@ -1263,6 +1305,11 @@ intent_on_answer(
     assert(editor);
     if( open_on_answer(editor, ticket) )
         return;
+    if( ticket == editor->unsaved_ticket )
+    {
+        unsaved_take(editor);
+        return;
+    }
     /* Only this queue begins notify requests, and the server answers them in
      * the order they were sent: the answer is the head's. */
     assert(editor->intent_count > 0);
@@ -1468,6 +1515,40 @@ Editor_OpenDocAsync(
         if( editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 )
             return editor->opens[i].ticket != 0 ? 0 : -1;
     return -1;
+}
+
+int
+Editor_ReloadDocAsync(
+    struct Editor* editor,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct Editor_DocHandle handle;
+    struct Editor_PendingOpen* open;
+    uint32_t ticket;
+
+    assert(editor);
+    assert(key);
+    /* A square is not a text the watcher reads again; a document with
+     * unsaved edits here is never replaced from the file. */
+    if( kind == EDITOR_DOC_SQUARE || !Editor_DocFind(&editor->doc, kind, key, &handle)
+        || !Editor_DocHandleLoaded(&handle) || Editor_DocHandleDirty(&handle) )
+        return 0;
+    for( int i = 0; i < editor->open_count; i++ )
+        if( editor->opens[i].kind == kind && strcmp(editor->opens[i].key, key) == 0 && editor->opens[i].ticket != 0 )
+            return 1; /* asked already: its answer carries the new text */
+    if( editor->open_count == EDITOR_OPENS_MAX || strlen(key) >= sizeof(editor->opens[0].key) )
+        return 0;
+    ticket = Editor_HostMapEdDocOpenBegin(&editor->host, kind, key);
+    if( ticket == 0 )
+        return 0;
+    Editor_HostMapEdRequestNotify(&editor->host, ticket);
+    open = &editor->opens[editor->open_count++];
+    memset(open, 0, sizeof(*open));
+    open->kind = kind;
+    snprintf(open->key, sizeof(open->key), "%s", key);
+    open->ticket = ticket;
+    return 1;
 }
 
 const char*

@@ -276,6 +276,14 @@ struct TriggersPanel
     char links_world[64];
     struct ToriRSMapEdLink* links_rows;
     int links_count;
+    /** The shown rows asked again after files changed outside the editor
+     *  (links_outside_follow): its ticket (0 none), the links_serial it was
+     *  asked under, and ui->outside.serial last seen. */
+    uint32_t links_refresh_ticket;
+    uint32_t links_refresh_serial;
+    uint32_t links_outside_serial;
+    /** ui->outside.serial the trigger rows were last read under. */
+    uint32_t rows_outside_serial;
     int label_links;
     int list_links;
     int button_link_trigger;
@@ -3818,6 +3826,112 @@ links_drop_pending(
     ToriMem_Free(ToriMem_Editor(), dropped);
 }
 
+uint32_t
+Editor_Links_Ask(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req)
+{
+    struct ToriRSMapEdLinksQuery query;
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(ui);
+    assert(req);
+    memset(&query, 0, sizeof(query));
+    query.op = links_op_for(req);
+    snprintf(query.type, sizeof(query.type), "%s", req->type);
+    snprintf(query.name, sizeof(query.name), "%s", req->name);
+    snprintf(query.category, sizeof(query.category), "%s", req->category);
+    snprintf(query.trigger, sizeof(query.trigger), "%s",
+        req->trigger && req->trigger[0] ? req->trigger : links_default_trigger(req->type));
+    snprintf(query.feature, sizeof(query.feature), "%s", req->feature ? req->feature : "");
+    snprintf(query.quest, sizeof(query.quest), "%s", req->quest ? req->quest : "");
+    snprintf(query.file, sizeof(query.file), "%s", req->file ? req->file : "");
+    query.x = req->x;
+    query.z = req->z;
+    query.level = req->level;
+    query.has_tile = req->has_tile;
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEd_LinksQueryEncode(&payload, &query);
+    ticket = Editor_HostMapEdRequestBegin(&ui->editor->host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+int
+Editor_Links_AskTake(
+    struct EditorUi* ui,
+    uint32_t ticket,
+    const struct Editor_LinksRequest* req,
+    struct ToriRSMapEdLinksAnswer* out)
+{
+    const uint8_t* body = NULL;
+    uint32_t length = 0;
+    enum EditorHost_RequestState state;
+
+    assert(ui);
+    assert(req);
+    assert(out);
+    state = Editor_HostMapEdRequestPoll(&ui->editor->host, ticket, &body, &length);
+    if( state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    if( !ToriRSMapEd_LinksAnswerDecode(links_op_for(req), state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length, out) )
+    {
+        out->status = EDITOR_HOST_IO_ERROR;
+        out->count = 0;
+    }
+    Editor_HostMapEdRequestRelease(&ui->editor->host, ticket);
+    return 1;
+}
+
+/** Files changed outside the editor: the rows the Links list shows are asked
+ *  again (the same question, nothing opened or written) on a ticket of their
+ *  own, so a link action or an agent verb waiting on the panel's question is
+ *  never displaced; a link action made meanwhile wins and the answer is let
+ *  go. */
+static void
+links_outside_follow(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    if( self->links_outside_serial != ui->outside.serial )
+    {
+        self->links_outside_serial = ui->outside.serial;
+        if( self->links_count > 0 && self->links_req.action != EDITOR_LINKS_ADD_TRIGGER
+            && self->links_req.action != EDITOR_LINKS_MAKE_COPY && self->links_req.action != EDITOR_LINKS_OPEN_QUEST )
+        {
+            if( self->links_refresh_ticket != 0 )
+                Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_refresh_ticket);
+            self->links_refresh_ticket = Editor_Links_Ask(ui, &self->links_req);
+            self->links_refresh_serial = self->links_serial;
+        }
+    }
+    if( self->links_refresh_ticket == 0 )
+        return;
+    {
+        struct ToriRSMapEdLinksAnswer* answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*answer));
+        assert(answer);
+        if( Editor_Links_AskTake(ui, self->links_refresh_ticket, &self->links_req, answer) )
+        {
+            self->links_refresh_ticket = 0;
+            if( answer->status == EDITOR_HOST_OK && self->links_refresh_serial == self->links_serial
+                && self->links_ticket == 0 && !self->links_answer_held )
+            {
+                int const n = answer->count < LINKS_ROWS_MAX ? answer->count : LINKS_ROWS_MAX;
+                memcpy(self->links_rows, answer->rows, (size_t)n * sizeof(*self->links_rows));
+                self->links_count = n;
+                ToriRSChrome_VListSetCount(ui->chrome, self->list_links, n);
+                Editor_UiLog(ui, "editor: links: %s%s%s asked again after an edit outside the editor: %d row%s",
+                    self->links_req.type, self->links_req.name[0] ? ":" : "", self->links_req.name, n,
+                    n == 1 ? "" : "s");
+            }
+        }
+        ToriRSMapEd_LinksAnswerFree(answer);
+        ToriMem_Free(ToriMem_Editor(), answer);
+    }
+}
+
 int
 Editor_Links_Start(
     struct EditorUi* ui,
@@ -3826,8 +3940,6 @@ Editor_Links_Start(
     struct Editor_LinksResult* out)
 {
     struct TriggersPanel* self;
-    struct ToriRSMapEdLinksQuery query;
-    struct ToriRSMapEdBuf payload;
     char why[512];
 
     assert(ui);
@@ -3888,25 +4000,7 @@ Editor_Links_Start(
         return 1;
     }
 
-    memset(&query, 0, sizeof(query));
-    query.op = links_op_for(req);
-    snprintf(query.type, sizeof(query.type), "%s", req->type);
-    snprintf(query.name, sizeof(query.name), "%s", req->name);
-    snprintf(query.category, sizeof(query.category), "%s", req->category);
-    snprintf(query.trigger, sizeof(query.trigger), "%s",
-        req->trigger && req->trigger[0] ? req->trigger : links_default_trigger(req->type));
-    snprintf(query.feature, sizeof(query.feature), "%s", req->feature ? req->feature : "");
-    snprintf(query.quest, sizeof(query.quest), "%s", req->quest ? req->quest : "");
-    snprintf(query.file, sizeof(query.file), "%s", req->file ? req->file : "");
-    query.x = req->x;
-    query.z = req->z;
-    query.level = req->level;
-    query.has_tile = req->has_tile;
-    memset(&payload, 0, sizeof(payload));
-    ToriRSMapEd_LinksQueryEncode(&payload, &query);
-    self->links_ticket = Editor_HostMapEdRequestBegin(&ui->editor->host, TORIRSMAPED_REQ_LINKS,
-        ToriRSMapEd_BufPeek(&payload), (uint32_t)ToriRSMapEd_BufAvailable(&payload), 0);
-    ToriRSMapEd_BufFree(&payload);
+    self->links_ticket = Editor_Links_Ask(ui, req);
 
     /* The request, with its strings the panel's own: the caller's go away. */
     self->links_req = *req;
@@ -4390,6 +4484,7 @@ triggers_tick(
         triggers_hints(ui, self);
     /* A link hotkey's answer comes whether the panel is up or not. */
     links_poll(ui, self);
+    links_outside_follow(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
     self->wanted = 1;
@@ -4415,6 +4510,12 @@ triggers_tick(
             triggers_edited_path(self, self->subject, edited, sizeof(edited)) ? triggers_doc(ui, edited) : NULL;
         if( (doc != NULL) != self->edited_open || (doc && doc->revision != self->edited_revision) )
             self->dirty = 1;
+    }
+    /* A script changed outside the editor: the rows read again. */
+    if( self->rows_outside_serial != ui->outside.serial )
+    {
+        self->rows_outside_serial = ui->outside.serial;
+        self->dirty = 1;
     }
     if( self->dirty )
         triggers_rebuild(ui, self);

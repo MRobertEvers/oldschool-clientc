@@ -137,6 +137,18 @@ struct RecordPanel
     int input_find;
     int check_changed;
     int label_dirty;
+    /** A layer's file changed outside the editor while it holds unsaved
+     *  edits here: what happened, Reload (the file's text, one undo step)
+     *  and Keep mine. Hidden otherwise. */
+    int label_outside;
+    int button_outside_reload;
+    int button_outside_keep;
+    /** ui->outside.serial and editor->reload_serial the rows were built
+     *  under: either moved, the record is read again from its documents. */
+    uint32_t outside_serial;
+    uint32_t reload_serial;
+    /** The layer document the banner is about ("" none). */
+    char outside_key[EDITOR_DOC_KEY_MAX];
     int list;
     int label_field;
     int input_field;
@@ -2006,6 +2018,40 @@ record_layers_retry(
     (void)Editor_Record_Open(ui, self->kind, name);
 }
 
+/** Files changed outside the editor: the rows again from the documents
+ *  (the server read a clean layer again, and the mirror took it), and the
+ *  banner when a layer with unsaved edits here changed on disk. */
+static void
+record_outside_follow(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    const struct EditorHost_OutsideDoc* conflict = NULL;
+    int hidden;
+
+    if( !ui->editor )
+        return;
+    if( self->outside_serial != ui->outside.serial || self->reload_serial != ui->editor->reload_serial )
+    {
+        self->outside_serial = ui->outside.serial;
+        self->reload_serial = ui->editor->reload_serial;
+        self->built = 0;
+    }
+    for( int l = 0; l < self->record.layer_count && !conflict; l++ )
+        conflict = Editor_UiOutsideConflict(ui, EDITOR_DOC_CFG, self->record.layers[l].doc_key);
+    hidden = conflict == NULL;
+    if( conflict && strcmp(conflict->key, self->outside_key) != 0 )
+    {
+        char line[TORIRS_CHROME_INPUT_MAX];
+        snprintf(line, sizeof(line), "%s changed outside the editor, and you have unsaved edits to it here.", conflict->key);
+        ToriRSChrome_SetText(ui->chrome, self->label_outside, line);
+    }
+    snprintf(self->outside_key, sizeof(self->outside_key), "%s", conflict ? conflict->key : "");
+    ToriRSChrome_SetHidden(ui->chrome, self->label_outside, hidden);
+    ToriRSChrome_SetHidden(ui->chrome, self->button_outside_reload, hidden);
+    ToriRSChrome_SetHidden(ui->chrome, self->button_outside_keep, hidden);
+}
+
 static void
 record_tick(
     struct EditorUi* ui,
@@ -2030,6 +2076,7 @@ record_tick(
         ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
         return;
     }
+    record_outside_follow(ui, self);
     record_fresh(ui, self);
     role = record_tab_role(ui, self, &layer);
     if( ToriRSChrome_PanelActiveTab(ui->chrome, self->panel) != self->shown_tab )
@@ -2163,6 +2210,12 @@ record_activate(
             Editor_Triggers_Follow(ui);
         else
             Editor_UiStatus(ui, "Triggers refused: this window has no Triggers panel");
+        return 1;
+    }
+    if( widget == self->button_outside_reload || widget == self->button_outside_keep )
+    {
+        if( self->outside_key[0] )
+            (void)Editor_UiOutsideResolve(ui, EDITOR_DOC_CFG, self->outside_key, widget == self->button_outside_reload);
         return 1;
     }
     if( widget == self->button_check )
@@ -2331,6 +2384,14 @@ Editor_Record_Register(struct EditorUi* ui)
     self->check_changed = ToriRSChrome_Checkbox(chrome, self->panel, "changed only", 0);
     ToriRSChrome_SetTooltip(chrome, self->check_changed, "Only the fields changed since the record opened or was saved");
     self->label_dirty = ToriRSChrome_Label(chrome, self->panel, "");
+    self->label_outside = ToriRSChrome_Paragraph(chrome, self->panel, "");
+    self->button_outside_reload = ToriRSChrome_Button(chrome, self->panel, "Reload");
+    ToriRSChrome_SetTooltip(chrome, self->button_outside_reload, "The file's text, as one edit: Undo brings yours back");
+    self->button_outside_keep = ToriRSChrome_Button(chrome, self->panel, "Keep mine");
+    ToriRSChrome_SetTooltip(chrome, self->button_outside_keep, "Your unsaved edits stay; Save writes them over the file");
+    ToriRSChrome_SetHidden(chrome, self->label_outside, 1);
+    ToriRSChrome_SetHidden(chrome, self->button_outside_reload, 1);
+    ToriRSChrome_SetHidden(chrome, self->button_outside_keep, 1);
     self->list = ToriRSChrome_VListCells(chrome, self->panel,
         "-" TORIRS_CHROME_CELL_SEP_STR "field" TORIRS_CHROME_CELL_SEP_STR "value" TORIRS_CHROME_CELL_SEP_STR
         TORIRS_CHROME_CELL_SEP_STR "source",

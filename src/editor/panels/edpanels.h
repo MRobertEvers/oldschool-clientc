@@ -1723,6 +1723,25 @@ Editor_Links_Take(
     uint32_t serial,
     struct Editor_LinksResult* out);
 
+/** `req`'s question alone, on a ticket of the caller's (no panel state, no
+ *  opening or writing): several can be in flight at once (the agent's
+ *  `links` asks its three parts together). The caller polls it with
+ *  Editor_Links_AskTake. */
+uint32_t
+Editor_Links_Ask(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req);
+
+/** Ask's answer into `out` (free it with ToriRSMapEd_LinksAnswerFree): 0
+ *  while it is on its way, 1 when taken (the ticket is let go; a link that
+ *  failed answers status IO_ERROR). */
+int
+Editor_Links_AskTake(
+    struct EditorUi* ui,
+    uint32_t ticket,
+    const struct Editor_LinksRequest* req,
+    struct ToriRSMapEdLinksAnswer* out);
+
 /** A link hotkey on the selection; the status bar says what it did. */
 int
 Editor_Links_Hotkey(
