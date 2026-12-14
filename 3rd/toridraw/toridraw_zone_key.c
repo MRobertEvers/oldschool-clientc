@@ -26,15 +26,18 @@
 #include "toridraw_zone_key.h"
 
 #include "toridraw_face_infos.h"
+#include "toridraw_shared_model.h"
 #include "toridraw_texture_mapping.h"
 
 #include <assert.h>
 #include <stdint.h>
+#include <stddef.h>
 #include <string.h>
 
 #define TD_KEY_K1 0x9E3779B97F4A7C15ull
 #define TD_KEY_K2 0xC2B2AE3D27D4EB4Full
 #define TD_KEY_K3 0x165667B19E3779F9ull
+#define TD_KEY_NONE 0x6E6F6E65ull /* "none" */
 
 static inline uint64_t
 td_key_rotl(
@@ -64,115 +67,156 @@ ToriDraw_KeyMix(
     return h;
 }
 
-/* `bytes` bytes at `data` into `h`, the length with them: two lanes of 8-byte
- * words (independent chains: the multiply's latency is paid once for two),
- * the tail zero-padded. Little-endian everywhere this runs (x86, ARM, wasm),
- * and the worker and the game thread agree because they run the same code
- * on the same data. */
-static uint64_t
-td_key_bytes(
-    uint64_t h,
+/* A running hash of many arrays: two lanes of 8-byte words (independent
+ * chains: the multiply's latency is paid once for two), each array's tail
+ * zero-padded and its length folded in after it, an absent one a word of its
+ * own -- no finalising per array (a terrain tile is two dozen arrays of a few
+ * bytes). Little-endian everywhere this runs (x86, ARM, wasm); the worker and
+ * the game thread agree because they run the same code on the same data. */
+struct td_key_state
+{
+    uint64_t a;
+    uint64_t b;
+};
+
+static inline void
+td_key_word(
+    struct td_key_state* s,
+    uint64_t word)
+{
+    s->a = td_key_round(s->a, word);
+}
+
+/* An optional array: its presence and, present, its `count` elements. */
+static void
+td_key_array(
+    struct td_key_state* s,
     const void* data,
-    size_t bytes)
+    size_t count,
+    size_t element_bytes)
 {
     const unsigned char* p = (const unsigned char*)data;
-    uint64_t a = h ^ TD_KEY_K3;
-    uint64_t b = h + TD_KEY_K1;
+    size_t const bytes = count * element_bytes;
     size_t i = 0;
+    if( !data || count == 0u )
+    {
+        td_key_word(s, TD_KEY_NONE);
+        return;
+    }
     for( ; i + 16u <= bytes; i += 16u )
     {
         uint64_t w0;
         uint64_t w1;
         memcpy(&w0, p + i, 8u);
         memcpy(&w1, p + i + 8u, 8u);
-        a = td_key_round(a, w0);
-        b = td_key_round(b, w1);
+        s->a = td_key_round(s->a, w0);
+        s->b = td_key_round(s->b, w1);
     }
     if( i < bytes )
     {
         uint64_t tail[2] = { 0u, 0u };
         memcpy(tail, p + i, bytes - i);
-        a = td_key_round(a, tail[0]);
-        b = td_key_round(b, tail[1]);
+        s->a = td_key_round(s->a, tail[0]);
+        s->b = td_key_round(s->b, tail[1]);
     }
-    h = ToriDraw_KeyMix(a, b);
-    return ToriDraw_KeyMix(h, (uint64_t)bytes);
+    s->b = td_key_round(s->b, (uint64_t)bytes ^ TD_KEY_K3);
 }
 
-/* An optional array: its presence and, present, its `count` elements. */
 static uint64_t
-td_key_array(
-    uint64_t h,
-    const void* data,
-    size_t count,
-    size_t element_bytes)
+td_key_end(struct td_key_state const* s)
 {
-    if( !data || count == 0u )
-        return ToriDraw_KeyMix(h, 0x6E6F6E65ull); /* "none" */
-    return td_key_bytes(ToriDraw_KeyMix(h, 0x736F6D65ull), data, count * element_bytes);
+    return ToriDraw_KeyMix(ToriDraw_KeyMix(s->a, s->b), s->b ^ TD_KEY_K1);
+}
+
+/* The face arrays (TORIDRAW_SHARED_FACE_FIELDS: what a lent-faces placement
+ * borrows), with their counts: hashed apart from the placement's own arrays,
+ * so a loan's set is hashed once (ToriDraw_ModelLentFacesFacesHash). */
+uint64_t
+ToriDraw_ModelFacesHash(const struct ToriDraw_Model* m)
+{
+    struct td_key_state s = { TD_KEY_K1, TD_KEY_K2 };
+    size_t faces;
+    size_t textured;
+    assert(m);
+    faces = m->face_count > 0 ? (size_t)m->face_count : 0u;
+    textured = m->textured_face_count > 0 ? (size_t)m->textured_face_count : 0u;
+    td_key_word(&s, ((uint64_t)faces << 32) | (uint64_t)textured);
+    td_key_array(&s, m->face_indices_a, faces, sizeof(*m->face_indices_a));
+    td_key_array(&s, m->face_indices_b, faces, sizeof(*m->face_indices_b));
+    td_key_array(&s, m->face_indices_c, faces, sizeof(*m->face_indices_c));
+    td_key_array(&s, m->face_colors, faces, sizeof(*m->face_colors));
+    td_key_array(&s, m->face_textures, faces, sizeof(*m->face_textures));
+    td_key_array(&s, m->face_alphas, faces, sizeof(*m->face_alphas));
+    td_key_array(&s, m->face_priorities, (faces + 1u) / 2u, sizeof(*m->face_priorities));
+    td_key_array(&s, m->face_z_offsets, faces, sizeof(*m->face_z_offsets));
+    td_key_array(&s, m->textured_p_coordinate, textured, sizeof(*m->textured_p_coordinate));
+    td_key_array(&s, m->textured_m_coordinate, textured, sizeof(*m->textured_m_coordinate));
+    td_key_array(&s, m->textured_n_coordinate, textured, sizeof(*m->textured_n_coordinate));
+    td_key_array(&s, m->texture_render_types, textured, sizeof(*m->texture_render_types));
+    td_key_array(&s, m->face_texture_coords, faces, sizeof(*m->face_texture_coords));
+    return td_key_end(&s);
+}
+
+/* What a model's arrays not lent with its faces say: the placement's own --
+ * its vertices (relative to the placement, which the zone key adds), its lit
+ * corner colours, its face types, and the per-model flags and priority. */
+static uint64_t
+td_model_private_hash(const struct ToriDraw_Model* m)
+{
+    struct td_key_state s = { TD_KEY_K2, TD_KEY_K3 };
+    size_t const faces = m->face_count > 0 ? (size_t)m->face_count : 0u;
+    size_t const vertices = m->vertex_count > 0 ? (size_t)m->vertex_count : 0u;
+    td_key_word(&s,
+        (uint64_t)vertices | ((uint64_t)m->flags << 32) | ((uint64_t)m->tile_sort_kernel << 40) |
+            ((uint64_t)m->model_priority << 48));
+    td_key_array(&s, m->vertices_x, vertices, sizeof(*m->vertices_x));
+    td_key_array(&s, m->vertices_y, vertices, sizeof(*m->vertices_y));
+    td_key_array(&s, m->vertices_z, vertices, sizeof(*m->vertices_z));
+    td_key_array(&s, m->face_colors_a, faces, sizeof(*m->face_colors_a));
+    td_key_array(&s, m->face_colors_b, faces, sizeof(*m->face_colors_b));
+    td_key_array(&s, m->face_colors_c, faces, sizeof(*m->face_colors_c));
+    td_key_array(&s,
+        m->face_infos.words,
+        m->face_infos.words ? ToriDraw_FaceInfosWordCount(m->face_infos.count) : 0u,
+        sizeof(*m->face_infos.words));
+    /* Its count and what it says of the faces; not whether it is borrowed. */
+    td_key_word(&s,
+        (uint64_t)m->face_infos.count | ((uint64_t)(m->face_infos.flags & ~TORIDRAW_FACEINFOS_SHARED) << 32));
+    return td_key_end(&s);
 }
 
 uint64_t
 ToriDraw_ModelContentHash(struct ToriDraw_ModelHandle handle)
 {
     const struct ToriDraw_Model* m;
-    size_t faces;
-    size_t vertices;
-    size_t textured;
+    uint64_t faces_hash;
     uint64_t h;
     assert(ToriDraw_ModelKindIsFull(handle.kind));
+    /* A shared model is one object for N placements, read only: hashed once
+     * (the store's entry keeps it). */
+    if( handle.kind == TORIDRAWMK_MODEL_SHARED && handle.u.shared->content_hash != 0u )
+        return handle.u.shared->content_hash;
     m = ToriDraw_ModelRead(handle);
     assert(m);
-    faces = m->face_count > 0 ? (size_t)m->face_count : 0u;
-    vertices = m->vertex_count > 0 ? (size_t)m->vertex_count : 0u;
-    textured = m->textured_face_count > 0 ? (size_t)m->textured_face_count : 0u;
-
-    /* Counts and the per-model bytes every bake may read; not the kind (who
-     * owns the arrays is not what they hold). */
-    h = ToriDraw_KeyMix(TD_KEY_K3, (uint64_t)vertices);
-    h = ToriDraw_KeyMix(h, (uint64_t)faces);
-    h = ToriDraw_KeyMix(h, (uint64_t)textured);
-    h = ToriDraw_KeyMix(h,
-        (uint64_t)m->flags | ((uint64_t)m->tile_sort_kernel << 8) | ((uint64_t)m->model_priority << 16));
-
-    /* The geometry: positions relative to the placement, which the zone key
-     * adds. */
-    h = td_key_array(h, m->vertices_x, vertices, sizeof(*m->vertices_x));
-    h = td_key_array(h, m->vertices_y, vertices, sizeof(*m->vertices_y));
-    h = td_key_array(h, m->vertices_z, vertices, sizeof(*m->vertices_z));
-    h = td_key_array(h, m->face_indices_a, faces, sizeof(*m->face_indices_a));
-    h = td_key_array(h, m->face_indices_b, faces, sizeof(*m->face_indices_b));
-    h = td_key_array(h, m->face_indices_c, faces, sizeof(*m->face_indices_c));
-
-    /* The colours as lit, the per-face state a bake or a pass classifies by,
-     * and the texture inputs. */
-    h = td_key_array(h, m->face_colors_a, faces, sizeof(*m->face_colors_a));
-    h = td_key_array(h, m->face_colors_b, faces, sizeof(*m->face_colors_b));
-    h = td_key_array(h, m->face_colors_c, faces, sizeof(*m->face_colors_c));
-    h = td_key_array(h, m->face_colors, faces, sizeof(*m->face_colors));
-    h = td_key_array(h, m->face_alphas, faces, sizeof(*m->face_alphas));
-    h = td_key_array(h, m->face_priorities, (faces + 1u) / 2u, sizeof(*m->face_priorities));
-    h = td_key_array(h, m->face_z_offsets, faces, sizeof(*m->face_z_offsets));
-    h = td_key_array(h,
-        m->face_infos.words,
-        m->face_infos.words ? ToriDraw_FaceInfosWordCount(m->face_infos.count) : 0u,
-        sizeof(*m->face_infos.words));
-    /* Its count and what it says of the faces; not whether it is borrowed. */
-    h = ToriDraw_KeyMix(h,
-        (uint64_t)m->face_infos.count | ((uint64_t)(m->face_infos.flags & ~TORIDRAW_FACEINFOS_SHARED) << 32));
-    h = td_key_array(h, m->face_textures, faces, sizeof(*m->face_textures));
-    h = td_key_array(h, m->face_texture_coords, faces, sizeof(*m->face_texture_coords));
-    h = td_key_array(h, m->textured_p_coordinate, textured, sizeof(*m->textured_p_coordinate));
-    h = td_key_array(h, m->textured_m_coordinate, textured, sizeof(*m->textured_m_coordinate));
-    h = td_key_array(h, m->textured_n_coordinate, textured, sizeof(*m->textured_n_coordinate));
-    h = td_key_array(h, m->texture_render_types, textured, sizeof(*m->texture_render_types));
+    /* The face arrays a placement borrows are hashed once for every
+     * placement that borrows them (the loan's set keeps it). The same value
+     * as an owner's: the kind is not in the key. */
+    faces_hash = handle.kind == TORIDRAWMK_MODEL_LENT_FACES ? ToriDraw_ModelLentFacesFacesHash(handle.u.lent)
+                                                            : ToriDraw_ModelFacesHash(m);
+    h = ToriDraw_KeyMix(ToriDraw_KeyMix(TD_KEY_K3, faces_hash), td_model_private_hash(m));
     if( handle.kind == TORIDRAWMK_MODEL_HD )
     {
         const struct ToriDraw_ModelHD* hd = (const struct ToriDraw_ModelHD*)handle.u.model.model;
-        h = td_key_array(h, hd->texture_mappings, textured, sizeof(*hd->texture_mappings));
+        size_t const textured = m->textured_face_count > 0 ? (size_t)m->textured_face_count : 0u;
+        struct td_key_state s = { h, TD_KEY_K1 };
+        td_key_array(&s, hd->texture_mappings, textured, sizeof(*hd->texture_mappings));
+        h = td_key_end(&s);
     }
     /* Never 0: 0 is "not hashed yet" on an element. */
-    return h | 1u;
+    h |= 1u;
+    if( handle.kind == TORIDRAWMK_MODEL_SHARED )
+        handle.u.shared->content_hash = h;
+    return h;
 }
 
 uint64_t

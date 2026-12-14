@@ -552,6 +552,9 @@ struct ToriDraw_SharedModel
     struct ToriDraw_SharedModelStore* store;
     struct ToriDraw_SharedModel* next;
     int64_t key;
+    /** Its content hash (ToriDraw_ModelContentHash, the zones' keys), 0 until
+     *  a zone keys a placement of it: taken once for N placements. */
+    uint64_t content_hash;
     /** Placements holding this model. The store is not one of them. */
     int holders;
     /** Per face, 1 when its texture lies off its own plane (the Post-TFA

@@ -15,9 +15,15 @@ ToriDraw_KeyMix(
 
 /* What a bake reads of a model -- its geometry, lit colours, per-face state
  * and texture inputs -- as a 64-bit hash, never 0. The same for the same
- * content whichever kind holds it (owned, shared, lent faces). */
+ * content whichever kind holds it (owned, shared, lent faces); a shared
+ * model's and a loan's face arrays are hashed once. */
 uint64_t
 ToriDraw_ModelContentHash(struct ToriDraw_ModelHandle model);
+
+/* The face arrays alone (TORIDRAW_SHARED_FACE_FIELDS, with the counts): what
+ * ToriDraw_ModelContentHash folds in for them. */
+uint64_t
+ToriDraw_ModelFacesHash(const struct ToriDraw_Model* model);
 
 /* A zone's key: Begin, an Element for each of its records in sending order
  * (its model's content hash and its position relative to the zone's origin),
