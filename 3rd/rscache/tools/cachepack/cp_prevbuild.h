@@ -299,6 +299,9 @@ struct CP_PrevBuild
      * name tables (table -3) alone: what the gathering hangs on. An asset
      * index's statements (a world's first copy of a square) are table -4. */
     int records_same;
+    /* The asset indexes whose statement file moved, one bit each (0..63):
+     * the others' statements are the same. */
+    uint64_t asset_statements_moved;
     int32_t line_group; /* cp_prevbuild_note_line's group, -1: none pending */
     uint64_t line_hash;
     /* cp_prevbuild_layout_table: the name tables, and the index each is read

@@ -668,6 +668,77 @@ type_read(
  * (the build service): its g_prev, never read back from a file. */
 static int g_held;
 
+int
+cp_records_held_names_hash(
+    const char* path,
+    uint64_t* out)
+{
+    char want[4096];
+
+    assert(path);
+    assert(out);
+    if( !g_held || !cp_path_canonical(path, want, sizeof(want)) )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+    {
+        for( int i = 0; g_prev[t].present && i < g_prev[t].file_count; i++ )
+        {
+            const struct rec_file* f = &g_prev[t].files[i];
+            char have[4096];
+            uint64_t sum = 0;
+
+            if( !f->path || !cp_path_canonical(f->path, have, sizeof(have)) || strcmp(have, want) != 0 )
+                continue;
+            /* torirspack_submit.c's order-free hash of a file's block names. */
+            for( int b = 0; b < f->block_count; b++ )
+            {
+                uint64_t h = 1469598103934665603ull;
+
+                for( const char* c = f->blocks[b].name; *c; c++ )
+                    h = (h ^ (uint8_t)*c) * 1099511628211ull;
+                sum += h * 0x9E3779B97F4A7C15ull;
+            }
+            *out = sum ^ ((uint64_t)f->block_count * 0xC2B2AE3D27D4EB4Full);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int
+cp_records_write_held(const char* path)
+{
+    char fresh[1400];
+    FILE* f;
+    uint32_t count = 0;
+    int ok;
+
+    assert(path);
+    if( !g_held || g_started )
+        return 0;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        count += g_prev[t].present ? 1 : 0;
+    snprintf(fresh, sizeof(fresh), "%s.new", path);
+    cp_track_suspend();
+    f = fopen(fresh, "wb");
+    ok = f && fwrite(REC_MAGIC, 1, 8, f) == 8 && w_u32(f, count);
+    for( int t = 0; ok && t < CP_TYPE_COUNT; t++ )
+    {
+        if( g_prev[t].present )
+            ok = type_write(f, t, &g_prev[t]);
+    }
+    if( f && fclose(f) != 0 )
+        ok = 0;
+    remove(path);
+    if( !ok || rename(fresh, path) != 0 )
+    {
+        remove(fresh);
+        ok = 0;
+    }
+    cp_track_resume();
+    return ok;
+}
+
 void
 cp_records_start_held(void)
 {

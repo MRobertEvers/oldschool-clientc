@@ -262,6 +262,7 @@ cp_rev_open(
     assert(!g_rv.open);
     memset(err, 0, sizeof(*err));
     memset(&g_rv, 0, sizeof(g_rv));
+    cp_exact_stated_drop();
 
     if( !content )
         return rv_fail(err, config->path, 0, "[sources] content is not stated");
@@ -1428,6 +1429,10 @@ rv_prepare_configs(struct rv_build* b)
     struct CP_PrevBuild* pb = ctx->prevbuild;
     struct RSCache_Dat2Edit* edit = RSCache_Dat2EditNew(ctx->cache.disk);
     int n = b->index->group_count;
+
+    /* The service's stand-in is read back by this process alone. */
+    if( ctx->resident )
+        RSCache_Dat2EditSetCompression(edit, RSCACHE_ARCHIVE_COMPRESSION_NONE);
     const struct CP_Unit** taken = calloc((size_t)n + 1, sizeof(*taken));
     uint8_t** bytes = calloc((size_t)n + 1, sizeof(*bytes));
     uint32_t* sizes = calloc((size_t)n + 1, sizeof(*sizes));
@@ -2665,6 +2670,10 @@ rv_open_group(
                        "%s: the replayed reference table has no entry for it", ref->group->name);
     named = (b->table->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS) != 0;
     format->compression = RSCACHE_ARCHIVE_COMPRESSION_GZIP;
+    /* The service's exact build: a stated group is compressed by the finish
+     * the way its statement says; packed here as it is, not compressed twice. */
+    if( b->ctx->resident && b->ctx->rev_empty_base[0] && cp_exact_group_stated(b->ctx, b->table_id, id) )
+        format->compression = RSCACHE_ARCHIVE_COMPRESSION_NONE;
     format->version = g->has_version ? g->version
                                      : (uint32_t)RSCache_ReferenceTableVersion(b->table, id);
     format->name_hash = named && RSCache_ReferenceTableHasArchive(b->table, id)

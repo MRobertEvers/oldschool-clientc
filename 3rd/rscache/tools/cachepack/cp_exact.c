@@ -1535,6 +1535,24 @@ static struct
 } g_held;
 
 static void exact_memo_index(struct exact_memo* m);
+static int exact_memo_write(const struct exact_memo* m, const char* path, uint64_t dat2_size);
+
+int
+cp_exact_memo_write_held(
+    const char* path,
+    uint32_t generation)
+{
+    int on = g_held.on;
+    int ok;
+
+    assert(path);
+    if( !g_held.have )
+        return 0;
+    g_held.on = 0;
+    ok = exact_memo_write(&g_held.memo, path, EXACT_MEMO_GENERATION | generation);
+    g_held.on = on;
+    return ok;
+}
 
 void
 cp_exact_memo_hold(
@@ -1826,6 +1844,50 @@ cp_exact_previous_container(
         return NULL;
     }
     return bytes;
+}
+
+/* ---- what the statements state, asked before the finish ------------------------ */
+
+/* Each table's statements, loaded on first ask and kept (the build service
+ * asks them every build); cp_exact_stated_drop forgets them. */
+static struct
+{
+    int loaded[CP_EXACT_TABLES];
+    struct cp_exact_table tables[CP_EXACT_TABLES];
+} g_stated;
+
+void
+cp_exact_stated_drop(void)
+{
+    for( int t = 0; t < CP_EXACT_TABLES; t++ )
+    {
+        if( g_stated.loaded[t] )
+            exact_table_free(&g_stated.tables[t]);
+    }
+    memset(&g_stated, 0, sizeof(g_stated));
+}
+
+int
+cp_exact_group_stated(
+    struct CP_Ctx* ctx,
+    int table,
+    int id)
+{
+    assert(ctx);
+    if( table < 0 || table >= CP_EXACT_TABLES || !ctx->cache.disk )
+        return 0;
+    if( !g_stated.loaded[table] )
+    {
+        char path[1400];
+
+        exact_path(ctx, ctx->cache.disk, table, path, sizeof(path));
+        cp_track_suspend();
+        if( exact_table_load(path, &g_stated.tables[table]) < 0 )
+            memset(&g_stated.tables[table], 0, sizeof(g_stated.tables[table]));
+        cp_track_resume();
+        g_stated.loaded[table] = 1;
+    }
+    return exact_find(&g_stated.tables[table], id) != NULL;
 }
 
 /* ---- side by side ------------------------------------------------------------- */

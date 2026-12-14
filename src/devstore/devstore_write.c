@@ -1688,6 +1688,10 @@ dw_take_half(
         /* Not written by a partial build: the parent's, as it was. */
         if( partial && !rt )
             continue;
+        /* The scripts manifest's index is no build's: the service publishes
+         * it group by group (devstore_scripts.h), a pack never holds it. */
+        if( t == DEVSTORE_SCRIPTS_MANIFEST_INDEX && !rt )
+            continue;
         if( rt )
             pair->store.get(pair->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &new_raw, &new_size);
         if( bt )

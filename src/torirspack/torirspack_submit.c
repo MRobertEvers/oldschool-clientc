@@ -10,6 +10,7 @@
  * drift apart.
  */
 #include "torirspack_submit.h"
+#include "torirspack_gen.h"
 
 #include "../devstore/devstore.h"
 
@@ -23,6 +24,7 @@
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -33,10 +35,10 @@
 #include <sys/stat.h>
 #include <time.h>
 
+#include <dirent.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
-#include <dirent.h>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -517,8 +519,15 @@ submit_quote(
 #endif
 
 /* Runs argv (searched on PATH) to its end: its exit status, or -1 when it
- * could not start. `log`: its stdout and stderr go to that file; NULL: they
- * are this process's. */
+ * could not start. `log`: its stdout and stderr go to that file; NULL: both go
+ * to this process's stderr.
+ *
+ * A child never shares serve's stdin or stdout. Stdin is the editor server's
+ * pipe with a read pending on it: on Windows a synchronous pipe handle queues
+ * every query behind that read, so a child that asks about its stdin at start
+ * (python does) waits until the editor sends a byte. Stdout carries the
+ * protocol: a child's line there would corrupt an answer. So stdin is the null
+ * device, and on Windows the child inherits those two handles only. */
 static int
 submit_run(
     const struct submit_argv* argv,
@@ -531,9 +540,13 @@ submit_run(
         size_t const size = 32768;
         char* line = malloc(size);
         size_t at = 0;
-        STARTUPINFOA startup;
+        SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
+        STARTUPINFOEXA startup;
         PROCESS_INFORMATION process;
-        HANDLE log_handle = NULL;
+        HANDLE in;
+        HANDLE out = INVALID_HANDLE_VALUE;
+        HANDLE handles[2];
+        SIZE_T list_size = 0;
         DWORD code = 1;
         BOOL started;
 
@@ -551,30 +564,57 @@ submit_run(
             free(line);
             return -1;
         }
-        memset(&startup, 0, sizeof(startup));
-        startup.cb = sizeof(startup);
-        startup.dwFlags = STARTF_USESTDHANDLES;
-        startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
-        startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
-        startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        in = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+            FILE_ATTRIBUTE_NORMAL, NULL);
+        assert(in != INVALID_HANDLE_VALUE);
         if( log )
         {
-            SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
-            log_handle = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
+            out = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
                 CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-            if( log_handle == INVALID_HANDLE_VALUE )
+            if( out == INVALID_HANDLE_VALUE )
             {
                 fprintf(stderr, "maped-world-pair: cannot write %s\n", log);
+                CloseHandle(in);
                 free(line);
                 return -1;
             }
-            startup.hStdOutput = log_handle;
-            startup.hStdError = log_handle;
         }
-        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
+        else
+        {
+            HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
+
+            if( err == NULL || err == INVALID_HANDLE_VALUE ||
+                !DuplicateHandle(GetCurrentProcess(), err, GetCurrentProcess(), &out, 0, TRUE, DUPLICATE_SAME_ACCESS) )
+                out = CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING,
+                    FILE_ATTRIBUTE_NORMAL, NULL);
+            assert(out != INVALID_HANDLE_VALUE);
+        }
+        handles[0] = in;
+        handles[1] = out;
+        memset(&startup, 0, sizeof(startup));
+        startup.StartupInfo.cb = sizeof(startup);
+        startup.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        startup.StartupInfo.hStdInput = in;
+        startup.StartupInfo.hStdOutput = out;
+        startup.StartupInfo.hStdError = out;
+        InitializeProcThreadAttributeList(NULL, 1, 0, &list_size);
+        startup.lpAttributeList = malloc(list_size);
+        assert(startup.lpAttributeList);
+        if( !InitializeProcThreadAttributeList(startup.lpAttributeList, 1, 0, &list_size) ||
+            !UpdateProcThreadAttribute(startup.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handles,
+                sizeof(handles), NULL, NULL) )
+        {
+            fprintf(stderr, "maped-world-pair: cannot limit the handles %s inherits (error %lu)\n", argv->v[0],
+                (unsigned long)GetLastError());
+            abort();
+        }
+        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, EXTENDED_STARTUPINFO_PRESENT, NULL, NULL,
+            &startup.StartupInfo, &process);
+        DeleteProcThreadAttributeList(startup.lpAttributeList);
+        free(startup.lpAttributeList);
         free(line);
-        if( log_handle )
-            CloseHandle(log_handle);
+        CloseHandle(in);
+        CloseHandle(out);
         if( !started )
             return -1;
         WaitForSingleObject(process.hProcess, INFINITE);
@@ -593,6 +633,12 @@ submit_run(
             return -1;
         if( pid == 0 )
         {
+            int none = open("/dev/null", O_RDONLY);
+
+            if( none < 0 )
+                _exit(126);
+            dup2(none, 0);
+            close(none);
             if( log )
             {
                 int fd = open(log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -602,6 +648,8 @@ submit_run(
                 dup2(fd, 2);
                 close(fd);
             }
+            else
+                dup2(2, 1);
             execvp(argv->v[0], argv->v);
             _exit(127);
         }
@@ -1212,23 +1260,93 @@ submit_blocks_recorded(
     return found;
 }
 
+/* A world's map square file (maps/<world>/<sq>.jm2|.jl2|.filepack, or a file
+ * of its folder maps/<world>/<sq>/): 1 with the square's name. */
+static int
+submit_square_of(
+    const char* path,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    char head[256];
+    const char* at;
+    size_t n;
+
+    snprintf(head, sizeof(head), "/maps/%s/", world);
+    at = strstr(path, head);
+    if( !at )
+        return 0;
+    at += strlen(head);
+    n = strcspn(at, "./");
+    if( n == 0 || n >= out_size || at[0] != 'm' )
+        return 0;
+    snprintf(out, out_size, "%.*s", (int)n, at);
+    return 1;
+}
+
+/* 1 when the world's maps pack list names square `square` in the world's
+ * own folder (what pack_revconfig_init writes for a square the world copied;
+ * the editor writes the line itself when it makes the copy). */
+static int
+submit_square_listed(
+    const char* content,
+    const char* world,
+    const char* square)
+{
+    char path[SUBMIT_PATH];
+    char want[300];
+    size_t length = 0;
+    char* text;
+    int listed;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/5_maps.pack", content, world);
+    snprintf(want, sizeof(want), " %s file(\"%s/%s\")", square, world, square);
+    text = submit_read_whole(path, &length);
+    listed = text && strstr(text, want) != NULL;
+    free(text);
+    return listed;
+}
+
 /* 1 when no trusted-listed file can move what pack_revconfig_init writes. */
 static int
-submit_blocks_unchanged(const char* session)
+submit_blocks_unchanged(
+    const char* session,
+    const char* content,
+    const char* world)
 {
     int count = 0;
     const char* const* paths = cp_prevbuild_trusted_paths(&count);
     char index[SUBMIT_PATH];
+    char own_pack[SUBMIT_PATH];
 
     if( !paths || count == 0 )
         return 0;
     snprintf(index, sizeof(index), "%s/blocks.tsv", session);
+    snprintf(own_pack, sizeof(own_pack), "/pack/%s/", world);
     for( int i = 0; i < count; i++ )
     {
         uint64_t before = 0;
         uint64_t now;
         int found;
+        char square[128];
 
+        /* Its own output (the editor writes a square's line itself). */
+        if( strstr(paths[i], own_pack) )
+            continue;
+        /* A square of the world's: the folder writes its line when the
+         * world copies it (and drops it when the copy goes). */
+        if( submit_square_of(paths[i], world, square, sizeof(square)) )
+        {
+            int present = submit_kind(paths[i]) != 0;
+
+            if( present != submit_square_listed(content, world, square) )
+            {
+                printf("maped-world-pair: %s: the maps pack list does not say so yet\n", paths[i]);
+                return 0;
+            }
+            continue;
+        }
         if( submit_blockless(paths[i]) )
         {
             if( submit_kind(paths[i]) != 1 )
@@ -1236,7 +1354,12 @@ submit_blocks_unchanged(const char* session)
             continue;
         }
         now = submit_block_names_hash(paths[i], &found);
-        if( !found || !submit_blocks_recorded(index, paths[i], &before) || before != now )
+        /* Not recorded since the generator last ran: the record index the
+         * service holds says what blocks the file had. */
+        if( found && !submit_blocks_recorded(index, paths[i], &before) &&
+            !cp_records_held_names_hash(paths[i], &before) )
+            return 0;
+        if( !found || before != now )
             return 0;
     }
     return 1;
@@ -1884,6 +2007,153 @@ TorirsPack_SubmitCompilerSave(void)
         printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
 }
 
+/* ---- what a generator wrote, for the trusted list ----------------------------
+ *
+ * The generators (pack_revconfig_init.py, worldmap_regen.py) write files of
+ * the content tree that no request lists: the pack folder a world's first
+ * copy of a square adds a line to, a square's world map geography. Under a
+ * trusted list the build would take them as unchanged, so their folders are
+ * listed before and after a generator runs, and every file that came, went or
+ * moved joins the trusted list.
+ */
+struct submit_listing
+{
+    int count;
+    int capacity;
+    char** paths;
+    long long* sizes;
+    long long* mtimes;
+};
+
+static void
+submit_listing_walk(
+    const char* dir,
+    struct submit_listing* out)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char path[SUBMIT_PATH];
+        long long size = 0;
+        long long mtime = 0;
+        int kind = 0;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( !submit_stat(path, &size, &mtime, &kind) )
+            continue;
+        if( kind == 2 )
+        {
+            submit_listing_walk(path, out);
+            continue;
+        }
+        if( out->count == out->capacity )
+        {
+            out->capacity = out->capacity ? out->capacity * 2 : 64;
+            out->paths = realloc(out->paths, (size_t)out->capacity * sizeof(*out->paths));
+            out->sizes = realloc(out->sizes, (size_t)out->capacity * sizeof(*out->sizes));
+            out->mtimes = realloc(out->mtimes, (size_t)out->capacity * sizeof(*out->mtimes));
+            assert(out->paths);
+            assert(out->sizes);
+            assert(out->mtimes);
+        }
+        out->paths[out->count] = strdup(path);
+        assert(out->paths[out->count]);
+        out->sizes[out->count] = size;
+        out->mtimes[out->count] = mtime;
+        out->count++;
+    }
+    closedir(handle);
+}
+
+static void
+submit_listing_free(struct submit_listing* l)
+{
+    for( int i = 0; i < l->count; i++ )
+        free(l->paths[i]);
+    free(l->paths);
+    free(l->sizes);
+    free(l->mtimes);
+    memset(l, 0, sizeof(*l));
+}
+
+static int
+submit_listing_find(
+    const struct submit_listing* l,
+    const char* path)
+{
+    for( int i = 0; i < l->count; i++ )
+    {
+        if( strcmp(l->paths[i], path) == 0 )
+            return i;
+    }
+    return -1;
+}
+
+/* The files of `dirs` that moved since `before` (a listing of them), into
+ * the trusted list; `before` is freed. */
+static void
+submit_listing_trust_moved(
+    struct submit_listing* before,
+    const char* const* dirs,
+    int dir_count,
+    const char* tool)
+{
+    struct submit_listing after;
+    const char* const* listed;
+    int listed_count = 0;
+    char** paths;
+    int count = 0;
+
+    memset(&after, 0, sizeof(after));
+    for( int d = 0; d < dir_count; d++ )
+        submit_listing_walk(dirs[d], &after);
+    listed = cp_prevbuild_trusted_paths(&listed_count);
+    paths = malloc(((size_t)listed_count + (size_t)after.count + (size_t)before->count + 1) * sizeof(char*));
+    assert(paths);
+    for( int i = 0; i < listed_count; i++ )
+        paths[count++] = (char*)listed[i];
+    for( int i = 0; i < after.count; i++ )
+    {
+        int at = submit_listing_find(before, after.paths[i]);
+
+        if( at < 0 || before->sizes[at] != after.sizes[i] || before->mtimes[at] != after.mtimes[i] )
+        {
+            paths[count++] = after.paths[i];
+            printf("maped-world-pair: %s wrote %s: listed for the build\n", tool, after.paths[i]);
+        }
+    }
+    for( int i = 0; i < before->count; i++ )
+    {
+        if( submit_listing_find(&after, before->paths[i]) < 0 )
+        {
+            paths[count++] = before->paths[i];
+            printf("maped-world-pair: %s removed %s: listed for the build\n", tool, before->paths[i]);
+        }
+    }
+    if( count > listed_count )
+    {
+        /* cp_prevbuild_trust_changed copies the paths, and replaces the
+         * list the first listed_count of them point into: copied first. */
+        for( int i = 0; i < listed_count; i++ )
+        {
+            paths[i] = strdup(paths[i]);
+            assert(paths[i]);
+        }
+        cp_prevbuild_trust_changed((const char* const*)paths, count);
+        for( int i = 0; i < listed_count; i++ )
+            free(paths[i]);
+    }
+    free(paths);
+    submit_listing_free(&after);
+    submit_listing_free(before);
+}
+
 static int submit_compile_resident(const char* content, const char* sources, const char* scripts, const char* rev,
     const struct submit_world* layout, const char* sscompile, const char* self, const char* const* listed,
     int listed_count, int catch_up, int* out_moved);
@@ -2344,6 +2614,9 @@ submit_compile_resident(
     printf("maped-world-pair: scripts compiled in this process in %.3f s: %d unit(s), %d script(s) changed, "
            "%d removed\n",
         submit_now() - started, result->compiled_count, result->changed_count, result->removed_count);
+    if( result->compiled_count )
+        TorirsPack_Progress("scripts: %d unit(s) compiled, %d script(s) changed, %d removed", result->compiled_count,
+            result->changed_count, result->removed_count);
     /* Until a build packs it. */
     if( *out_moved )
         g_ssc.open_unpacked = 1;
@@ -2365,7 +2638,12 @@ TorirsPack_Submit(
     char session[SUBMIT_PATH] = "";
     char scripts[SUBMIT_PATH] = "";
     char sscompile[SUBMIT_PATH] = "";
+#ifdef _WIN32
+    /* Windows has no python3 but the Store's alias, which may never answer. */
+    char python[SUBMIT_PATH] = "python";
+#else
     char python[SUBMIT_PATH] = "python3";
+#endif
     /* --trusted: the caller (the development store's build service) knows
      * what changed and has said so to the build (cp_prevbuild_trust_changed):
      * no "nothing moved" walk of every step's stamps first. */
@@ -2642,7 +2920,7 @@ TorirsPack_Submit(
         int count = 0;
         const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
 
-        trusted_names_same = trusted && submit_blocks_unchanged(session);
+        trusted_names_same = trusted && submit_blocks_unchanged(session, content, world);
         trusted_scripts_same = trusted_names_same;
         for( int i = 0; listed && i < count; i++ )
         {
@@ -2700,7 +2978,22 @@ TorirsPack_Submit(
         return 1;
     }
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
-    rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+    {
+        struct submit_listing before;
+        char dir[SUBMIT_PATH];
+        const char* dirs[1];
+
+        memset(&before, 0, sizeof(before));
+        snprintf(dir, sizeof(dir), "%s/worldmap/geography/%s", content, world);
+        dirs[0] = dir;
+        if( trusted )
+            submit_listing_walk(dir, &before);
+        rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+        if( trusted && rc == 0 && !skipped )
+            submit_listing_trust_moved(&before, dirs, 1, "worldmap_regen");
+        else
+            submit_listing_free(&before);
+    }
     av_free(&wm_args);
     if( rc != 0 )
     {
@@ -2734,10 +3027,23 @@ TorirsPack_Submit(
         }
         else
         {
+            struct submit_listing before;
+            char dir[SUBMIT_PATH];
+            const char* dirs[1];
+
+            memset(&before, 0, sizeof(before));
+            snprintf(dir, sizeof(dir), "%s/pack/%s", content, world);
+            dirs[0] = dir;
+            if( trusted )
+                submit_listing_walk(dir, &before);
             rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log,
                 "pack_revconfig_init", &skipped);
             if( rc == 0 && trusted )
                 submit_blocks_record(session);
+            if( trusted && rc == 0 && !skipped )
+                submit_listing_trust_moved(&before, dirs, 1, "pack_revconfig_init");
+            else
+                submit_listing_free(&before);
         }
         av_free(&pk_args);
         {

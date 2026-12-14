@@ -1481,6 +1481,40 @@ resident_settle(int ok)
     g_res.next_memo_set = 0;
 }
 
+int
+TorirsPack_ResidentSnapshot(
+    const char* state_path,
+    uint32_t generation)
+{
+    char path[1300];
+    int ok;
+
+    assert(state_path);
+    if( !g_res.have || !g_res.server )
+        return 0;
+    snprintf(path, sizeof(path), "%s.reads", state_path);
+    ok = cp_units_write(&g_res.units, path);
+    snprintf(path, sizeof(path), "%s.records", state_path);
+    ok = ok && cp_records_write_held(path);
+    snprintf(path, sizeof(path), "%s.gathered", state_path);
+    ok = ok && TorirsPack_ServerGatheredWrite(g_res.server, path);
+    if( ok )
+    {
+        char fresh[1320];
+        char memo[1300];
+
+        /* server_memo_write writes `.new` beside the memo's own name. */
+        ok = server_memo_write(path, &g_res.memo);
+        server_memo_path(path, memo, sizeof(memo));
+        snprintf(fresh, sizeof(fresh), "%s.new", memo);
+        remove(memo);
+        ok = ok && rename(fresh, memo) == 0;
+    }
+    snprintf(path, sizeof(path), "%s.memo", state_path);
+    ok = ok && cp_exact_memo_write_held(path, generation);
+    return ok;
+}
+
 static int
 write_server(
     struct Session* s,
@@ -2120,6 +2154,7 @@ torirspack_command(
         if( !reused )
         {
             printf("torirspack: the layout is loaded again: %s\n", why);
+            TorirsPack_Progress("the layout is loaded again: %s", why);
             resident_close();
         }
     }
