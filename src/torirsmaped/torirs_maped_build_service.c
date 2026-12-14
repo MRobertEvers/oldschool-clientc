@@ -116,8 +116,15 @@ build_service_spawn(
     startup.hStdInput = read_end;
     startup.hStdOutput = out;
     startup.hStdError = log;
+    /* Out of the job this server runs in when that job allows it, so the
+     * service is in this server's job alone and ends with it; inside it
+     * otherwise (a nested job holds it all the same). */
     started = CreateProcessA(argv[0], command, NULL, NULL, TRUE,
-        CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW, NULL, NULL, &startup, &process);
+        CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB, NULL, NULL,
+        &startup, &process);
+    if( !started )
+        started = CreateProcessA(argv[0], command, NULL, NULL, TRUE,
+            CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW, NULL, NULL, &startup, &process);
     CloseHandle(log);
     CloseHandle(out);
     CloseHandle(read_end);
@@ -133,7 +140,10 @@ build_service_spawn(
         memset(&limits, 0, sizeof(limits));
         limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
         SetInformationJobObject(service->job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
-        AssignProcessToJobObject(service->job, process.hProcess);
+        if( !AssignProcessToJobObject(service->job, process.hProcess) )
+            TORIRS_ERR("torirsmaped: build service: not in this server's job (error %lu): it ends at the end of its "
+                       "input, or when this server stops it\n",
+                (unsigned long)GetLastError());
     }
     ResumeThread(process.hThread);
     CloseHandle(process.hThread);
