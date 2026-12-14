@@ -2793,7 +2793,13 @@ ToriDraw_SceneSetZoneFacts(
     for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING && !slot; i++ )
         if( !scene->zone_facts_pending[i].set )
             slot = &scene->zone_facts_pending[i];
-    /* One a pool, and only so many pools build at once. */
+    /* Full: a deck's (a world-entity view's pool: never zoned, its facts
+     * never taken) makes room. View 0's static pool's and the deferred
+     * pool's (a stage's) are never given up. */
+    for( int i = 0; i < TORIDRAW_ZONE_FACTS_PENDING && !slot; i++ )
+        if( scene->zone_facts_pending[i].pool != TORIDRAW_SCENE_POOL_STATIC &&
+            !td_scene_pool_deferred(scene, scene->zone_facts_pending[i].pool) )
+            slot = &scene->zone_facts_pending[i];
     assert(slot);
     td_zone_facts_release(slot);
     slot->bytes = TORIDRAW_MALLOC(bytes);
