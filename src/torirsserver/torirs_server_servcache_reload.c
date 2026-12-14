@@ -1334,6 +1334,47 @@ reload_plan(
     return 1;
 }
 
+/*
+ * THE ONE PLACE a reload's path is decided. A world that booted on a
+ * development store's generation (a map-editor session) moves only to the
+ * same or a later generation of the same store, by the deltas between them:
+ * the store built it from the content the running one was built from plus
+ * the changes its deltas list, and its verifier checks that, so what a packed
+ * pair has to prove about itself here (its layout against the pack revconfig
+ * as it is now, its inputs against the tree) it does not. A world that booted
+ * on a packed pair (no store) is re-read by diffing the two pairs. Anything
+ * else is the editor server's bug, and asserts: a session never diffs.
+ */
+enum reload_path
+{
+    RELOAD_BY_DELTA,
+    RELOAD_BY_DIFF,
+};
+
+static enum reload_path
+reload_path_choose(
+    const struct ToriRSServerReloadJob* job,
+    const struct ToriRSServerCache* cache,
+    char* session,
+    char* running,
+    size_t size)
+{
+    if( job->running_generation && cache->generation )
+    {
+        int const same_store = ToriRSServer_StoreSessionOf(job->dir, session, size)
+                               && ToriRSServer_StoreSessionOf(job->running_dir, running, size)
+                               && strcmp(session, running) == 0;
+        assert(same_store);
+        assert(cache->generation >= job->running_generation);
+        return RELOAD_BY_DELTA;
+    }
+    /* One booted on a generation never reloads a packed pair, nor the
+     * reverse. */
+    assert(!job->running_generation);
+    assert(!cache->generation);
+    return RELOAD_BY_DIFF;
+}
+
 /* Steps 2-4, on the worker: check the rebuilt pair, take what changed (its
  * delta), and prepare every change. 1 with the plan ready to apply (or
  * holding nothing to apply), 0 after the result says why (FAILED or
@@ -1361,15 +1402,13 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     }
     job->phase_ms[0] = reload_now_ms() - t;
     t = reload_now_ms();
-    /* A later generation of the store the running one came from: the store
-     * built it from the content the running one was built from, plus the
-     * changes its deltas list, and its verifier checks that; what a packed
-     * pair has to prove about itself here (its layout against the pack
-     * revconfig as it is now, its inputs against the tree) it does not. */
-    following = cache->generation && job->running_generation && cache->generation > job->running_generation
-                && ToriRSServer_StoreSessionOf(dir, session, sizeof(session))
-                && ToriRSServer_StoreSessionOf(job->running_dir, running, sizeof(running))
-                && strcmp(session, running) == 0;
+    following = reload_path_choose(job, cache, session, running, sizeof(session)) == RELOAD_BY_DELTA;
+    if( following )
+        ToriRSServer_ReloadLine(result, "reload: by delta, generation %u -> %u of the store in %s",
+                                (unsigned)job->running_generation, (unsigned)cache->generation, session);
+    else
+        ToriRSServer_ReloadLine(result, "reload: a packed pair, by diff against the running one (no development "
+                                        "store)");
     if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
     {
         refuse(result,
