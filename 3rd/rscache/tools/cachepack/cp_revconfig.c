@@ -7,6 +7,7 @@
 #include "cp_assets.h"
 #include "cp_incremental.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 #include "tool_profile.h"
 #include "tool_posix_compat.h"
 
@@ -1016,6 +1017,9 @@ rv_config_type(
     struct CP_Group base;
     int have_base;
     int capacity;
+    int delta;
+    struct RSCache_FileList* previous = NULL;
+    const struct CP_Unit* previous_unit = NULL;
 
     if( t < 0 )
         return rv_fail(&b->pending, group->pack, group->line, "%s is not a config type cachepack "
@@ -1033,10 +1037,41 @@ rv_config_type(
     if( !ok || failed )
         return rv_fail(&b->pending, group->pack, group->line,
                        "%s: %d record(s) failed to encode (see above)", type->name, failed);
+    /* Only the records that moved were packed (cp_records.h): every other
+     * record's file is the previous build's, from its group. */
+    delta = cp_records_was_delta(t);
+    if( delta )
+    {
+        uint32_t size = 0;
+        uint8_t* bytes;
+
+        previous_unit = cp_prevbuild_previous_group(ctx->prevbuild, (int32_t)group->id);
+        bytes = previous_unit && previous_unit->file_count > 0
+                    ? cp_exact_previous_container(ctx, b->table_id, (int)group->id, &size)
+                    : NULL;
+        if( bytes )
+        {
+            uint32_t payload_size = 0;
+            uint8_t* payload = cp_exact_container_payload(bytes, size, &payload_size);
+
+            previous = payload ? RSCache_FileListNewFromDecode((char*)payload, (int)payload_size,
+                                                               previous_unit->file_count)
+                               : NULL;
+            free(payload);
+            free(bytes);
+        }
+        if( !previous || previous->file_count != previous_unit->file_count )
+        {
+            if( previous )
+                RSCache_FileListFree(previous);
+            return rv_fail(&b->pending, group->pack, group->line,
+                           "%s: the previous build's group does not read back", type->name);
+        }
+    }
 
     /* A wide type's group is rewritten file by file even with nothing put:
      * its base records may need the wide layout (rv_widen_base). */
-    if( puts == 0 && !((t == CP_TYPE_LOC && (g_rv.wide & RSCACHE_WIDE_LOC)) ||
+    if( puts == 0 && !delta && !((t == CP_TYPE_LOC && (g_rv.wide & RSCACHE_WIDE_LOC)) ||
                        (t == CP_TYPE_NPC && (g_rv.wide & RSCACHE_WIDE_NPC)) ||
                        (t == CP_TYPE_OBJ && (g_rv.wide & RSCACHE_WIDE_OBJ))) )
     {
@@ -1061,7 +1096,7 @@ rv_config_type(
 
     memset(&base, 0, sizeof(base));
     have_base = cp_group_open(ctx, (enum CP_TypeId)t, &base);
-    capacity = puts + (have_base ? base.count : 0);
+    capacity = puts + (have_base ? base.count : 0) + (previous ? previous->file_count : 0);
 
     /*
      * Every candidate as (id, rank): the base group's records rank 0, the puts
@@ -1084,6 +1119,21 @@ rv_config_type(
             all[n].size = (uint32_t)(size > 0 ? size : 0);
             n++;
         }
+        /* The previous build's files of the records not packed again, as
+         * written (a wide one is already wide: rank 0 alone is widened). A
+         * planned record's old file goes: it is put again, or it is gone. */
+        for( int i = 0; previous && i < previous->file_count; i++ )
+        {
+            int id = previous_unit->file_ids[i];
+
+            if( cp_records_planned_id(t, id) )
+                continue;
+            all[n].id = (uint32_t)id;
+            all[n].rank = 1;
+            all[n].data = (const uint8_t*)previous->files[i];
+            all[n].size = (uint32_t)previous->file_sizes[i];
+            n++;
+        }
         for( int i = 0; i < puts; i++ )
         {
             int archive;
@@ -1099,7 +1149,7 @@ rv_config_type(
                                "%s put a record into config group %d", type->name, archive);
             }
             all[n].id = (uint32_t)file;
-            all[n].rank = 1 + i;
+            all[n].rank = 2 + i;
             n++;
         }
         qsort(all, (size_t)n, sizeof(*all), rv_candidate_cmp);
@@ -1137,6 +1187,8 @@ rv_config_type(
     }
     if( have_base )
         cp_group_free(&base);
+    if( previous )
+        RSCache_FileListFree(previous);
     /* On the empty stand-in the records also go into it (committed after
      * every type, rv_prepare_configs): the scripts compile later against what
      * the cache holds -- param types, dbtable columns -- and a base would have
@@ -1303,6 +1355,7 @@ rv_prepare_configs(struct rv_build* b)
     int ok = 1;
     int types_taken = 0;
     int types_packed = 0;
+    int types_delta = 0;
 
     assert(edit);
     assert(taken);
@@ -1344,11 +1397,30 @@ rv_prepare_configs(struct rv_build* b)
             struct CP_ReadSet other;
             int* ids = NULL;
 
+            const struct CP_Unit* previous = NULL;
+
             memset(&own, 0, sizeof(own));
             memset(&other, 0, sizeof(other));
+            /* Its unit the same but for its own record files and names: only
+             * the records that moved are packed (cp_records.h). */
+            if( common )
+            {
+                previous = cp_prevbuild_previous_group(pb, (int32_t)group->id);
+                if( previous && (previous->file_count <= 0 || !previous->file_ids ||
+                                 !cp_prevbuild_line_same(previous, rv_group_line_hash(group))) )
+                    previous = NULL;
+            }
+            cp_records_want(ctx, t, previous);
             cp_type_record_begin(&record, ctx, t, group->type, b->bit);
             ok = rv_config_type(b, group, edit, &any_put);
             cp_type_record_end(&record, 0, &own, &other);
+            /* The other records' lookups and tables, which this pack did not
+             * ask again, stay the unit's; and what the index read for them. */
+            if( ok && cp_records_was_delta(t) )
+            {
+                cp_records_carry_reads(previous, &own);
+                types_delta++;
+            }
             cp_prevbuild_index_add(pb, &other);
             if( ok && g->file_ids )
             {
@@ -1417,6 +1489,24 @@ rv_prepare_configs(struct rv_build* b)
         cp_exact_passthrough(b->table_id, (int)group->id);
         cp_prevbuild_note_line(pb, (int32_t)group->id, rv_group_line_hash(group));
         cp_prevbuild_group_reused(pb, taken[i]);
+    }
+    /* A type packed record by record read on first use only what its
+     * records needed: what the index read for the others the last time stays
+     * the index's (those reads are still the same: the index's are). */
+    if( ok && types_delta )
+    {
+        const struct CP_Unit* before =
+            cp_prevbuild_previous_unit(pb, CP_UNIT_INDEX, pb->index_table, 0);
+        struct CP_ReadSet same;
+
+        memset(&same, 0, sizeof(same));
+        for( int r = 0; before && r < before->reads.count; r++ )
+        {
+            if( cp_read_same(&before->reads.reads[r]) )
+                cp_read_set_add(&same, &before->reads.reads[r]);
+        }
+        cp_prevbuild_index_add(pb, &same);
+        cp_read_set_free(&same);
     }
     for( int i = 0; i < n; i++ )
         free(bytes[i]);

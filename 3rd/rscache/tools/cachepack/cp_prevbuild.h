@@ -134,6 +134,13 @@ cp_track_works(void);
 int
 cp_read_same(const struct CP_Read* read);
 
+/** What the file system says of file `path` now, as a read would note it
+ *  (`out->path` is left NULL: the caller names it). */
+void
+cp_read_describe_file(
+    const char* path,
+    struct CP_Read* out);
+
 /** Every read of `set` the same (an empty set is). */
 int
 cp_read_set_same(const struct CP_ReadSet* set);

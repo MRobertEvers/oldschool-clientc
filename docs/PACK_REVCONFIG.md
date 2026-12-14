@@ -2808,9 +2808,49 @@ a group whose payload is byte for byte the previous build's
 `RSCache_PackBuildEncodeHook`). A script Submit's torirspack went from ~4.5 s
 to ~2.9 s.
 
-Not reused yet: a type's records one by one within its group (an edited
-type merges and encodes all of its records again: loc ~10 s of 64,000
-records), and the server's records and spawns (re-encoded every time).
+**The config records, record by record** (2026-12-14, package p7;
+`cachepack/cp_records.h`). An edited type no longer merges and encodes all
+of its records again (a loc field edit: the 89 MB all.loc and the 11 MB
+server_fields.generated.loc parsed, 64,000 locs merged and encoded twice,
+~10 s on Linux). Every build keeps `<state>.records`: per type, each record
+file as the build read it (a CP_Read: size, mtime, the racy rule's content
+hash) with its blocks in file order (name, offset, length, a hash of the
+block's bytes), what the merge learns from the export (the keys it states,
+and states more than once), every record name with its id, the client-key
+entries each record's lines used, the records whose server half leaves a
+field to a default, and the names of its own type each record's encoding
+asked for. A following build plans the type: a file the file system says is
+as recorded is not read; one that moved is read whole and its blocks
+compared; the records whose blocks came, went or moved, whose id moved,
+whose encoding asked for one of those, and `[default]`, are "the plan's
+records". A half (client or server) whose unit is the same but for the
+type's own record files, its name table, its walk and its layout records
+packs the plan's records alone: their blocks read from their recorded
+offsets (an unchanged all.loc is never read whole), merged into a set
+seeded with what the export teaches, through the same checks and encoders;
+every other record's client file is the previous group's (by id) and its
+server body and band the previous gathering's (by name). The traps: the
+stand-in gets every record from the assembled group, as before; the
+client-key check runs on exactly the blocks it ran on for the plan's
+records and the other records' entries are replayed, so the stale-entry
+check sees every entry; the other records' lookups (`@L`) and the tables
+they named are carried into the unit, and the index's reads for them into
+the index. A type whose merge learns a list key above the export (cp_merge's
+remember_multi: it changes how every later record merges) is packed whole,
+and a plan whose records would teach one is packed whole again. The export
+moving, a file that does not parse, a type the previous build kept no index
+for, or `--verify-content` (no previous index is read) pack the type whole.
+`TORIRSPACK_REUSE_WHY=1` says why a type was packed whole.
+
+A loc field edit's following build went from 16-18 s to ~7.5 s on Linux
+(the loc type from ~10 s to ~0.7 s, the gathering's loc from ~3 s to 0.1 s);
+the rest is what any config edit costs (the exact finish re-stating every
+group, the server output, the units). A following build also keeps the
+previous reads' stat answers it took side by side for the whole build
+(POSIX): when the client folder cannot be linked whole, every asset group's
+reads were asked again one at a time (~2 s).
+
+Not reused yet: the server's records and spawns (re-encoded every time).
 
 ## Live reload from the server cache
 

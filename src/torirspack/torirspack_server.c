@@ -7,6 +7,7 @@
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_incremental.h"
 #include "cp_prevbuild.h"
+#include "cp_records.h"
 
 #include "archive.h"
 #include "dat2disk.h"
@@ -231,6 +232,8 @@ struct TorirsPack_Server
     int gathered_common;
     struct CP_ReadSet* gathered_common_reads;
     int gathered_taken;
+    /* Types gathered record by record (cp_records.h). */
+    int gathered_delta;
     /* TorirsPack_ServerReuseScripts: the previous server cache, and the inputs
      * whose bytes it vouched for (a script blob vouched for keeps its
      * previous compressed group). */
@@ -960,7 +963,33 @@ int
 TorirsPack_ServerGatheredTaken(const struct TorirsPack_Server* server)
 {
     assert(server);
-    return server->gathered_taken;
+    return server->gathered_taken + server->gathered_delta;
+}
+
+/* The previous gathering's entries of the records this one did not gather
+ * again, moved onto `to` (cp_records.h). */
+static void
+ts_list_take_unplanned(
+    struct ts_list* to,
+    struct ts_list* from,
+    int cp)
+{
+    for( int i = 0; i < from->count; i++ )
+    {
+        struct ts_entry* e = &from->items[i];
+
+        if( cp_records_planned(cp, e->name) )
+            continue;
+        if( to->count == to->capacity )
+        {
+            to->capacity = to->capacity ? to->capacity * 2 : 256;
+            to->items = realloc(to->items, (size_t)to->capacity * sizeof(*to->items));
+            assert(to->items);
+        }
+        to->items[to->count++] = *e;
+        e->name = NULL;
+        e->data = NULL;
+    }
 }
 
 void
@@ -1116,6 +1145,9 @@ TorirsPack_ServerCollect(
             struct CP_ReadSet other;
             int others_before[64];
             int moved = 0;
+            const struct CP_Unit* u =
+                present[t] ? cp_prevbuild_previous_unit(ctx->prevbuild, CP_UNIT_GROUP, -2, cp) : NULL;
+            int delta;
 
             /* A type's half lands in its own lists only: kept to that, the
              * lists of one type are its gathering alone. */
@@ -1123,6 +1155,9 @@ TorirsPack_ServerCollect(
                 others_before[k] = server->types[k].bodies.count + server->types[k].bands.count;
             memset(&own, 0, sizeof(own));
             memset(&other, 0, sizeof(other));
+            /* Its unit the same but for its own record files and names: the
+             * records that moved are gathered, the rest taken (cp_records.h). */
+            cp_records_want(ctx, cp, u);
             cp_type_record_begin(&record, ctx, cp, type->layout, server->bit);
             if( cp_server_pack_type(ctx, (enum CP_TypeId)cp, "", &total, &membership_errors) < 0 )
             {
@@ -1130,7 +1165,17 @@ TorirsPack_ServerCollect(
                         type->layout->name);
                 ok = 0;
             }
+            delta = ok && cp_records_was_delta(cp);
+            if( delta )
+            {
+                /* `[default]` was gathered again with the planned records. */
+                ts_list_take_unplanned(&type->bodies, &saved[t].bodies, cp);
+                ts_list_take_unplanned(&type->bands, &saved[t].bands, cp);
+                server->gathered_delta++;
+            }
             cp_type_record_end(&record, membership_errors - before, &own, &other);
+            if( delta )
+                cp_records_carry_reads(u, &own);
             for( int k = 0; k < server->type_count && k < 64; k++ )
                 moved |= k != t && others_before[k] != server->types[k].bodies.count +
                                                            server->types[k].bands.count;
