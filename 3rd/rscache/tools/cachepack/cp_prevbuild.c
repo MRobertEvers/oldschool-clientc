@@ -2858,6 +2858,12 @@ cp_prevbuild_reads_unchanged(
 int
 cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 {
+    struct reads_check check;
+    int total = 0;
+    int files = 0;
+    int at = 0;
+    int same = 1;
+
     assert(pb);
     if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
@@ -2867,24 +2873,67 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
     listing_prefetch_reads(&pb->previous, 0);
     g_listing_dirs = 1;
 #endif
+    /* The client's units (the server's, table < 0, are not its reads): every
+     * file read asked side by side first (one after another it was most of a
+     * second of a Windows Submit where only a script moved; 2026-12-14), then
+     * the reads in order, so the one said is the first that moved. */
+    for( int i = 0; i < pb->previous.count; i++ )
+        total += pb->previous.units[i].reads.count;
+    check.reads = malloc(((size_t)total + 1) * sizeof(*check.reads));
+    check.moved = malloc(((size_t)total + 1) * sizeof(*check.moved));
+    assert(check.reads);
+    assert(check.moved);
     for( int i = 0; i < pb->previous.count; i++ )
     {
         const struct CP_Unit* u = &pb->previous.units[i];
 
-        /* The client's units: the server's (table < 0) are not its reads. */
-        if( u->kind != CP_UNIT_SESSION && u->table >= 0 &&
-            !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
         {
-            /* The build asks each group's reads again, one at a time: from
-             * the answers just taken side by side (a loc edit's following
-             * build spent 2 s of 8 asking them again; package p7). They are
-             * the file system as the build began, as a fresh stat would be
-             * a moment later; cp_prevbuild_end drops them. */
-#ifdef _WIN32
-            g_listing_dirs = 0;
-#endif
-            return 0;
+            if( u->reads.reads[r].kind == CP_READ_FILE && u->reads.reads[r].path[0] != '@' )
+                check.reads[files++] = &u->reads.reads[r];
         }
+    }
+    g_busy++;
+    cp_parallel_for(files, reads_check_one, &check);
+    g_busy--;
+    for( int i = 0; same && i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; same && r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+            const char* moved;
+
+            if( read->kind == CP_READ_FILE && read->path[0] != '@' )
+                moved = check.moved[at++];
+            else
+                moved = read_moved_any(read);
+            if( moved )
+            {
+                printf("torirspack: %s not reused: %s: %s\n", "the client folder (linked whole)",
+                       read->path, moved);
+                same = 0;
+            }
+        }
+    }
+    free(check.reads);
+    free(check.moved);
+    if( !same )
+    {
+        /* The build asks each group's reads again, one at a time: from the
+         * answers just taken side by side (a loc edit's following build spent
+         * 2 s of 8 asking them again; package p7). They are the file system
+         * as the build began, as a fresh stat would be a moment later;
+         * cp_prevbuild_end drops them. */
+#ifdef _WIN32
+        g_listing_dirs = 0;
+#endif
+        return 0;
     }
 #ifndef _WIN32
     stat_snapshot_drop();

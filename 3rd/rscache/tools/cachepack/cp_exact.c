@@ -302,6 +302,9 @@ rawout_open(
     w->dat = fopen(path, "wb");
     if( !w->dat )
         return 0;
+    /* A sector is 520 bytes: through stdio's 4 KB buffer the whole cache was
+     * ~80,000 writes (2026-12-14). */
+    setvbuf(w->dat, NULL, _IOFBF, 1 << 20);
     /* Sector 0 is "absent" to every index reader. */
     if( fwrite(zero, 1, SECTOR, w->dat) != SECTOR )
         return 0;
@@ -1861,6 +1864,16 @@ finish_decode(
     struct finish_job* job = &batch->jobs[i];
     const struct cp_exact_group* g = job->g;
 
+    if( job->through )
+    {
+        uint32_t body = container_end(job->bytes, job->size);
+
+        if( body && (uint32_t)RSCache_Crc32Buffer(job->bytes, body) == job->through->final_crc )
+            return;
+        /* Not the bytes its memo recorded: decoded like any other. */
+        job->through = NULL;
+        job->decode = 1;
+    }
     if( !job->decode )
         return;
     /* A writer stores a keyed group plain or encrypted (a base copy): try it
@@ -1913,7 +1926,9 @@ finish_encode(
     job->body = container_end(job->final, job->final_size);
     if( !job->body )
         return;
-    job->crc = (uint32_t)RSCache_Crc32Buffer(job->final, job->body);
+    /* A group taken whole was checked against its recorded CRC already. */
+    job->crc = job->through ? job->through->final_crc
+                            : (uint32_t)RSCache_Crc32Buffer(job->final, job->body);
     if( job->uncompressed < 0 )
         job->uncompressed = job->final[0] == 0 ? (int)be32(job->final + 1)
                                                : (int)be32(job->final + 5);
@@ -2097,16 +2112,9 @@ cp_exact_finish(
                      (job->through->keyed &&
                       memcmp(job->through->key, job->key, sizeof(job->through->key)) != 0)) )
                     job->through = NULL;
-                /* And they are what was recorded: a stage that marked a group
-                 * and then packed it afresh leaves other bytes here. */
-                if( job->through )
-                {
-                    uint32_t body = container_end(job->bytes, job->size);
-
-                    if( !body ||
-                        (uint32_t)RSCache_Crc32Buffer(job->bytes, body) != job->through->final_crc )
-                        job->through = NULL;
-                }
+                /* And they are what was recorded (finish_decode checks the
+                 * CRC side by side): a stage that marked a group and then
+                 * packed it afresh leaves other bytes here. */
                 job->decode = job->g && !job->through;
                 job->entry.table = t;
                 job->entry.id = id;
