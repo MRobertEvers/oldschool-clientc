@@ -271,6 +271,8 @@ struct Session
     int gen_partial;
     int gen_scripts_unchanged;
     int gen_spawns_unchanged;
+    /* The build service's build (g_res). */
+    int resident;
 };
 
 /* One load, with this server's policy; then the carried lines and the pin
@@ -941,7 +943,7 @@ write_server_record(
          * source against) is sscompile's new one; the input manifest stays.
          * The service's generation keeps it in an index of its own instead
          * (devstore.h, DEVSTORE_SCRIPTS_MANIFEST_INDEX): the group is carried. */
-        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] && !g_res.resident )
+        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] && !s->resident )
         {
             size_t size = 0;
             char* text = read_scripts_manifest(s, &size);
@@ -2309,6 +2311,7 @@ torirspack_command(
             C->gen_number = DevStore_WriterGeneration(gen_writer);
             S->gen_partial = C->gen_partial && previous_server;
             S->gen_scripts_unchanged = gen_scripts_unchanged;
+            S->resident = resident;
             /* No spawn list in the trusted list: the spawns index stands. */
             {
                 int count = 0;

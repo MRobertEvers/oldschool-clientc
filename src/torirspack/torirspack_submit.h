@@ -59,6 +59,7 @@ void TorirsPack_SubmitCompilerSave(void);
 /** Close it, its state saved first when `save`. */
 void TorirsPack_SubmitCompilerClose(int save);
 
+#include <stddef.h>
 #include <stdint.h>
 
 /** After a resident Submit's compile: 1 with the script ids that moved
