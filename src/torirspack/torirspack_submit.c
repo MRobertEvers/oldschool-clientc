@@ -1213,23 +1213,93 @@ submit_blocks_recorded(
     return found;
 }
 
+/* A world's map square file (maps/<world>/<sq>.jm2|.jl2|.filepack, or a file
+ * of its folder maps/<world>/<sq>/): 1 with the square's name. */
+static int
+submit_square_of(
+    const char* path,
+    const char* world,
+    char* out,
+    size_t out_size)
+{
+    char head[256];
+    const char* at;
+    size_t n;
+
+    snprintf(head, sizeof(head), "/maps/%s/", world);
+    at = strstr(path, head);
+    if( !at )
+        return 0;
+    at += strlen(head);
+    n = strcspn(at, "./");
+    if( n == 0 || n >= out_size || at[0] != 'm' )
+        return 0;
+    snprintf(out, out_size, "%.*s", (int)n, at);
+    return 1;
+}
+
+/* 1 when the world's maps pack list names square `square` in the world's
+ * own folder (what pack_revconfig_init writes for a square the world copied;
+ * the editor writes the line itself when it makes the copy). */
+static int
+submit_square_listed(
+    const char* content,
+    const char* world,
+    const char* square)
+{
+    char path[SUBMIT_PATH];
+    char want[300];
+    size_t length = 0;
+    char* text;
+    int listed;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/5_maps.pack", content, world);
+    snprintf(want, sizeof(want), " %s file(\"%s/%s\")", square, world, square);
+    text = submit_read_whole(path, &length);
+    listed = text && strstr(text, want) != NULL;
+    free(text);
+    return listed;
+}
+
 /* 1 when no trusted-listed file can move what pack_revconfig_init writes. */
 static int
-submit_blocks_unchanged(const char* session)
+submit_blocks_unchanged(
+    const char* session,
+    const char* content,
+    const char* world)
 {
     int count = 0;
     const char* const* paths = cp_prevbuild_trusted_paths(&count);
     char index[SUBMIT_PATH];
+    char own_pack[SUBMIT_PATH];
 
     if( !paths || count == 0 )
         return 0;
     snprintf(index, sizeof(index), "%s/blocks.tsv", session);
+    snprintf(own_pack, sizeof(own_pack), "/pack/%s/", world);
     for( int i = 0; i < count; i++ )
     {
         uint64_t before = 0;
         uint64_t now;
         int found;
+        char square[128];
 
+        /* Its own output (the editor writes a square's line itself). */
+        if( strstr(paths[i], own_pack) )
+            continue;
+        /* A square of the world's: the folder writes its line when the
+         * world copies it (and drops it when the copy goes). */
+        if( submit_square_of(paths[i], world, square, sizeof(square)) )
+        {
+            int present = submit_kind(paths[i]) != 0;
+
+            if( present != submit_square_listed(content, world, square) )
+            {
+                printf("maped-world-pair: %s: the maps pack list does not say so yet\n", paths[i]);
+                return 0;
+            }
+            continue;
+        }
         if( submit_blockless(paths[i]) )
         {
             if( submit_kind(paths[i]) != 1 )
@@ -2793,7 +2863,7 @@ TorirsPack_Submit(
         int count = 0;
         const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
 
-        trusted_names_same = trusted && submit_blocks_unchanged(session);
+        trusted_names_same = trusted && submit_blocks_unchanged(session, content, world);
         trusted_scripts_same = trusted_names_same;
         for( int i = 0; listed && i < count; i++ )
         {

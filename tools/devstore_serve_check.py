@@ -54,7 +54,10 @@ class Service:
                 "--python", a.python]
         self.log = open(log, "ab")
         self.session = session
-        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, bufsize=0)
+        env = dict(os.environ)
+        env["TORIRSPACK_TIMES"] = "1"  # the step times in the log, for whoever reads it
+        self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.log, bufsize=0,
+                                  env=env)
         self.rid = 0
 
     def current(self):
