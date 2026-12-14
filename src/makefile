@@ -7370,10 +7370,9 @@ test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/t
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
-# The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
-# The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
-# budget, hold-back, staging after the adds, the replace path, in place,
-# cancel, release, the heap rule, determinism, the GPU pool.
+# The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones, against a
+# fake back end: the after-frame budget, the frame-locked rule, a withheld
+# frame, the retained group's page pool, the stage decision's rules.
 # test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
 # objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
 # which an OPT=0 link needs (LTO dropped the calls at OPT=1).
@@ -7383,10 +7382,11 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
 
-# The zoned static world (3rd/trspk/core/trspk_zone.h) against a fake back end:
-# the table, the queue under the budget, prepared and present, the buffers'
-# frames in flight, held records, kept zones and hides, a GPU loss,
-# determinism.
+# The static world's zones (3rd/trspk/core/trspk_zone.h) against a fake back
+# end: the table, the queue under the budget, prepared and present, the
+# buffers' frames in flight and their bound, held records, kept zones and
+# hides, a GPU loss, determinism, the largest window; and the scene's side
+# (toridraw_scene.c) fed to it.
 .PHONY: test-trspk-zone
 test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_zone_test $(TORIMEM_SRCS) \
@@ -7395,8 +7395,7 @@ test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 	./$(OBJ_DIR)/trspk_zone_test
 
 # The same tests in a BAKE_PROFILING build (the telemetry source bake_profile):
-# its reports, every test's, byte for byte against the ones the profile made
-# before the port (render/test/trspk_bake_profile_golden.txt).
+# every report one well-formed JSON object, and the captures closed whole.
 .PHONY: test-trspk-bake-profile
 test-trspk-bake-profile: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_BAKE_PROFILING=1 -o $(OBJ_DIR)/trspk_bake_profile_test $(TORIMEM_SRCS) \

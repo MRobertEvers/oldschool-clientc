@@ -1,5 +1,5 @@
 /*
- * The zoned static world (3rd/trspk/core/trspk_zone.h) against a fake back
+ * The static world's zones (3rd/trspk/core/trspk_zone.h) against a fake back
  * end: a clock the bakes advance, buffers that are only numbered, bakes and
  * uploads that are only counted. No GL.
  *
@@ -29,14 +29,14 @@ static int g_failures;
     } while( 0 )
 
 /* The scene's pool a stage is "sent" from: an empty one, so the stage is all
- * sent in one step (the zoned scene's own sending is toridraw_scene_test's). */
+ * sent in one step (the scene's own sending is test_scene_*'s, below). */
 #define FAKE_STAGE_POOL TORIDRAW_SCENE_POOL_STATIC_VIEW(3)
-#define FAKE_BUFFERS 4096
+#define FAKE_BUFFERS 8192
 #define LOG_MAX 100000
 
 struct Fake
 {
-    struct TRSPK_WorldBuild build;
+    struct TRSPK_PrepBudget prep;
     struct TRSPK_Bake bake;
     struct ToriDraw_Scene* scene;
     uint64_t now;
@@ -86,53 +86,11 @@ fake_now(void* ctx)
 }
 
 static void
-fake_bake(
-    void* ctx,
-    struct TRSPK_WorldSlot* slot,
-    int record)
-{
-    (void)ctx;
-    (void)slot;
-    (void)record;
-    /* A zoned lane's world build is empty: nothing of it is ever baked. */
-    assert(0 && "the world build of a zoned lane baked a record");
-}
-
-static uint64_t
-fake_upload(
-    void* ctx,
-    enum TRSPK_BakeSide side,
-    bool* out_complete)
-{
-    (void)ctx;
-    (void)side;
-    *out_complete = true;
-    return 0u;
-}
-
-static void
-fake_stage_reserve(
-    void* ctx,
-    uint64_t vertices)
-{
-    (void)ctx;
-    (void)vertices;
-    assert(0 && "a zoned lane reserved a stage");
-}
-
-static void
-fake_stage_release(void* ctx)
-{
-    struct Fake* f = (struct Fake*)ctx;
-    trspk_world_build_stage_release(&f->build);
-}
-
-static void
 fake_stage_prepared(
     void* ctx,
-    int batch_id)
+    int stage_id)
 {
-    (void)batch_id;
+    (void)stage_id;
     ((struct Fake*)ctx)->prepared++;
 }
 
@@ -140,11 +98,11 @@ static uint32_t
 fake_buffer_create(
     void* ctx,
     uint32_t vertices,
-    bool arena)
+    bool zone)
 {
     struct Fake* f = (struct Fake*)ctx;
     uint32_t buffer;
-    CHECK(arena, "a zone's buffer is made as a world buffer (arena)");
+    CHECK(zone, "a zone's buffer is made as a zone's");
     if( f->refuse_buffers )
         return 0u;
     buffer = ++f->next_buffer;
@@ -246,20 +204,15 @@ fake_init(
     memset(f, 0, sizeof(*f));
     f->now = 1000000u;
     f->sixteenths_us_per_vertex = 16u; /* 1 us a vertex */
-    trspk_world_build_init(&f->build, TRSPK_VERTEX_FORMAT_ES3_OS241TFA, NULL, NULL, TRSPK_PREP_TARGET_US_WEBGL2,
-        TRSPK_PREP_SLICE_US_WEBGL2);
+    trspk_prep_budget_init(&f->prep, NULL, NULL, TRSPK_PREP_TARGET_US_WEBGL2, TRSPK_PREP_SLICE_US_WEBGL2);
     f->scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     assert(f->scene);
-    ToriDraw_SceneSetBatchStaging(f->scene, true);
+    ToriDraw_SceneSetStageSupported(f->scene, true);
     memset(&backend, 0, sizeof(backend));
     backend.ctx = f;
     backend.now_us = fake_now;
-    backend.bake = fake_bake;
-    backend.upload = fake_upload;
-    backend.stage_reserve = fake_stage_reserve;
     backend.scene = &f->scene;
     backend.stage_prepared = fake_stage_prepared;
-    backend.stage_release = fake_stage_release;
     backend.buffer_create = fake_buffer_create;
     backend.buffer_delete = fake_buffer_delete;
     backend.zone_bake = fake_zone_bake;
@@ -269,11 +222,8 @@ fake_init(
     memset(&caps, 0, sizeof(caps));
     caps.stage_prebake = stage_prebake;
     caps.vertex_bytes = 16u;
-    caps.arena_pages = 4u;
-    caps.free_after_upload = true;
-    caps.zoned = true;
     caps.zone_format = TRSPK_VERTEX_FORMAT_ES3_OS241TFA;
-    trspk_bake_init(&f->bake, &f->build, &backend, caps);
+    trspk_bake_init(&f->bake, &f->prep, &backend, caps);
 }
 
 static void
@@ -281,7 +231,6 @@ fake_free(struct Fake* f)
 {
     trspk_bake_pool_release(&f->bake);
     trspk_bake_free(&f->bake);
-    trspk_world_build_free(&f->build);
     ToriDraw_SceneFree(f->scene);
     f->scene = NULL;
 }
@@ -399,9 +348,10 @@ stage_open(
 {
     if( f->scene->deferred_pool_plus1 == 0 )
         ToriDraw_SceneSetDeferredPool(f->scene, FAKE_STAGE_POOL);
-    ToriDraw_SceneStageBatchBegin(f->scene, FAKE_STAGE_POOL);
+    ToriDraw_SceneSetZoneWindow(f->scene, FAKE_STAGE_POOL, 4000, 4000, 8);
+    ToriDraw_SceneStageBegin(f->scene, FAKE_STAGE_POOL);
     if( sent )
-        while( !ToriDraw_SceneStageBatchStep(f->scene, 1000) )
+        while( !ToriDraw_SceneStageStep(f->scene, 1000) )
         {
         }
 }
@@ -409,8 +359,8 @@ stage_open(
 static void
 stage_close(struct Fake* f)
 {
-    ToriDraw_SceneStageBatchForget(f->scene);
-    ToriDraw_SceneSetBatchStaging(f->scene, true);
+    ToriDraw_SceneStageForget(f->scene);
+    ToriDraw_SceneSetStageSupported(f->scene, true);
 }
 
 /* ---- the tests ------------------------------------------------------------ */
@@ -418,18 +368,20 @@ stage_close(struct Fake* f)
 static void
 test_class_sizes(void)
 {
-    printf("TEST: buffer size classes are 2^k and 3*2^(k-1), at most a third of one spare\n");
+    printf("TEST: buffer size classes are 2^k, 1.25, 1.5 and 1.75 x 2^k, at most a fifth of one spare\n");
     CHECK(trspk_zone_class_vertices(1u) == TRSPK_ZONE_CLASS_MIN, "the smallest class");
     CHECK(trspk_zone_class_vertices(1024u) == 1024u, "exact");
-    CHECK(trspk_zone_class_vertices(1025u) == 1536u, "3*2^9");
-    CHECK(trspk_zone_class_vertices(1537u) == 2048u, "2^11");
-    CHECK(trspk_zone_class_vertices(40000u) == 49152u, "3*2^14");
+    CHECK(trspk_zone_class_vertices(1025u) == 1280u, "1.25*2^10");
+    CHECK(trspk_zone_class_vertices(1281u) == 1536u, "1.5*2^10");
+    CHECK(trspk_zone_class_vertices(1537u) == 1792u, "1.75*2^10");
+    CHECK(trspk_zone_class_vertices(1793u) == 2048u, "2^11");
+    CHECK(trspk_zone_class_vertices(40000u) == 40960u, "1.25*2^15");
     for( uint32_t v = 1u; v < 300000u; v += 997u )
     {
         uint32_t const c = trspk_zone_class_vertices(v);
         CHECK(c >= v, "a class holds what it is for (%u -> %u)", v, c);
-        CHECK(c <= TRSPK_ZONE_CLASS_MIN || (uint64_t)(c - v) * 3u <= (uint64_t)c,
-            "at most a third of a buffer spare (%u -> %u)", v, c);
+        CHECK(c <= TRSPK_ZONE_CLASS_MIN || (uint64_t)(c - v) * 5u <= (uint64_t)c,
+            "at most a fifth of a buffer spare (%u -> %u)", v, c);
     }
 }
 
@@ -545,17 +497,17 @@ test_present_partial_not_prepared(void)
     send_window(&f, 1, 0, 3, 2u, 400, 200u); /* 240,000 vertices a zone */
     (void)frame(&f, 0u);
     CHECK(f.bake.zones->queue_count > 0u, "not every pending zone baked yet");
-    CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "not sent: not prepared");
-    while( !ToriDraw_SceneStageBatchStep(f.scene, 1000) )
+    CHECK(!ToriDraw_SceneStagePrepared(f.scene), "not sent: not prepared");
+    while( !ToriDraw_SceneStageStep(f.scene, 1000) )
     {
     }
     (void)frame(&f, 0u);
     CHECK(!trspk_zone_pending_uploaded(f.bake.zones), "a pending zone is still queued");
-    CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "sent, a zone not up: not prepared");
+    CHECK(!ToriDraw_SceneStagePrepared(f.scene), "sent, a zone not up: not prepared");
     CHECK(f.prepared == 0, "not said");
-    for( int i = 0; i < 20 && !ToriDraw_SceneStageBatchPrepared(f.scene); i++ )
+    for( int i = 0; i < 20 && !ToriDraw_SceneStagePrepared(f.scene); i++ )
         (void)frame(&f, 0u);
-    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "every pending zone up: prepared");
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "every pending zone up: prepared");
     CHECK(f.prepared == 1, "said once (%d)", f.prepared);
     /* The swap: the old zones of the new window's coordinates go, then the
      * present. The drawn ones outside it stay live, undrawn. */
@@ -755,13 +707,13 @@ test_stage_survives_in_place(void)
     CHECK(f.bake.zones->zones[0].pending, "the stage's zone is still pending after another window's present");
     CHECK(!f.bake.zones->zones[1].pending, "the presented one is not");
     (void)frame(&f, 0u);
-    while( !ToriDraw_SceneStageBatchStep(f.scene, 1000) )
+    while( !ToriDraw_SceneStageStep(f.scene, 1000) )
     {
     }
     (void)frame(&f, 0u);
-    CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "not on the frame step the scene says sent");
+    CHECK(!ToriDraw_SceneStagePrepared(f.scene), "not on the frame step the scene says sent");
     (void)frame(&f, 0u);
-    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "on the next");
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "on the next");
     CHECK(trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 1u) == false ||
               trspk_zone_element_elsewhere(f.bake.zones, element_of(30, 30, 0), 0u) == false,
         "an element of one zone only is nowhere else");
@@ -781,7 +733,7 @@ test_low_memory(void)
     (void)frame(&f, 0u);
     (void)frame(&f, 0u);
     CHECK(f.uploads == 0, "nothing baked before the present");
-    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "prepared: the swap does not wait");
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "prepared: the swap does not wait");
     trspk_zone_present(&f.bake, 0, 0, 2);
     CHECK(trspk_bake_world_pending(&f.bake), "the replace path");
     (void)frame(&f, 0u);
@@ -832,14 +784,14 @@ test_gpu_reset(void)
     trspk_zone_present(&f.bake, 0, 0, 2);
     (void)frame(&f, 0u);
     CHECK(f.uploads == 4, "four zones up");
-    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    trspk_bake_gpu_reset(&f.bake);
     CHECK(zones_in(&f, TRSPK_ZONE_QUEUED) == 4, "every zone queued again");
     CHECK(trspk_bake_world_pending(&f.bake), "the replace path");
     CHECK(f.buffers_deleted == 0, "lost buffers are forgotten, not deleted");
     (void)frame(&f, 0u);
     CHECK(f.uploads == 8 && !trspk_bake_world_pending(&f.bake), "up again");
     /* A refused buffer: the zone waits, and is baked again later. */
-    trspk_bake_event(&f.bake, TRSPK_BAKE_EV_GPU_RESET);
+    trspk_bake_gpu_reset(&f.bake);
     f.refuse_buffers = true;
     (void)frame(&f, 0u);
     CHECK(zones_in(&f, TRSPK_ZONE_QUEUED) == 4 && trspk_bake_world_pending(&f.bake), "refused: still queued");
@@ -893,12 +845,12 @@ test_determinism(void)
     fake_free(&b);
 }
 
-/* ---- the scene's side: what a zoned scene sends, fed to the module --------- */
+/* ---- the scene's side: what the scene sends, fed to the module ------------ */
 
 #include "toridraw_model.h"
 
 /* What the scene sent since the last feed, counted, and given to the module
- * as a zoned lane would (es3_zone_* in the WebGL2 core). */
+ * as a lane would (es3_zone_* in the WebGL2 core). */
 struct Feed
 {
     int zone_begins;
@@ -908,7 +860,7 @@ struct Feed
     int adds;
     int model_loads;
     int model_unloads;
-    int batch_events; /* BATCH_BEGIN / END / STAGE_BEGIN / SWAP: never, zoned */
+    int world_clears;
     int first_x;
     int first_z;
     int present_x;
@@ -953,12 +905,11 @@ feed(
             out->present_size = ev->zone.size;
             trspk_zone_present(&f->bake, ev->zone.x, ev->zone.z, ev->zone.size);
             break;
-        case TORIDRAW_EVENT_BATCH_MODEL_ADD:
+        case TORIDRAW_EVENT_ZONE_MODEL_ADD:
         {
             struct ToriDraw_SceneElement* element = ToriDraw_SceneElementGet(f->scene, ev->element_id);
             struct ToriDraw_Position position;
-            CHECK(ev->zone.zoned, "every add of a zoned scene is a zone's");
-            if( !ev->zone.zoned || !element )
+            if( !element )
                 break;
             /* As torirs_frame.c translates it: less the zone's origin. */
             position = element->world_position;
@@ -981,11 +932,8 @@ feed(
         case TORIDRAW_EVENT_SCENE_RESET:
             trspk_zone_drop_all(&f->bake);
             break;
-        case TORIDRAW_EVENT_BATCH_BEGIN:
-        case TORIDRAW_EVENT_BATCH_END:
-        case TORIDRAW_EVENT_BATCH_STAGE_BEGIN:
-        case TORIDRAW_EVENT_BATCH_SWAP:
-            out->batch_events++;
+        case TORIDRAW_EVENT_WORLD_CLEAR:
+            out->world_clears++;
             break;
         default:
             break;
@@ -1044,37 +992,19 @@ test_scene_in_place(void)
     printf("TEST: scene, in place -- the window's zones, nearest the centre first, then the present\n");
     fake_init(&f, true);
     trspk_bake_host_frame_begin(true);
-    ToriDraw_SceneSetZoneCommands(f.scene, true);
     ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3200, 3304, 104);
-    ToriDraw_SceneBatchBegin(f.scene);
+    ToriDraw_SceneWorldBegin(f.scene);
     for( int x = 64; x < 104 * 128; x += 128 * 7 )
         for( int z = 64; z < 104 * 128; z += 128 * 9 )
         {
-            struct ToriDraw_SceneBatchElementHandle handle = ToriDraw_SceneBatchAddElement(f.scene);
-            struct ToriDraw_ModelHandle model;
             assert(n < 300);
-            memset(&model, 0, sizeof(model));
-            model.kind = TORIDRAWMK_MODEL;
-            model.u.model.model = ToriDraw_ModelNew(3, 2, 0);
-            ToriDraw_SceneElementSetModel(f.scene, handle.id, model);
-            ToriDraw_SceneElementSetPosition(f.scene, handle.id, x, -200, z, 0);
-            ids[n++] = handle.id;
+            ids[n++] = scene_element(&f, TORIDRAW_SCENE_POOL_STATIC, x, z);
         }
     /* An element just west of the window: clamped into its first zone. */
-    {
-        struct ToriDraw_SceneBatchElementHandle handle = ToriDraw_SceneBatchAddElement(f.scene);
-        struct ToriDraw_ModelHandle model;
-        memset(&model, 0, sizeof(model));
-        model.kind = TORIDRAWMK_MODEL;
-        model.u.model.model = ToriDraw_ModelNew(3, 2, 0);
-        ToriDraw_SceneElementSetModel(f.scene, handle.id, model);
-        ToriDraw_SceneElementSetPosition(f.scene, handle.id, -40, -200, 500, 0);
-        ids[n++] = handle.id;
-    }
-    ToriDraw_SceneBatchEnd(f.scene);
+    ids[n++] = scene_element(&f, TORIDRAW_SCENE_POOL_STATIC, -40, 500);
+    ToriDraw_SceneWorldEnd(f.scene);
     CHECK(ToriDraw_SceneWorldPending(f.scene), "a build in place blanks the world until the renderer has it");
     feed(&f, &fed);
-    CHECK(fed.batch_events == 0, "no batch command to a zoned renderer (%d)", fed.batch_events);
     CHECK(fed.zone_begins == 169 && fed.zone_ends == 169, "13 x 13 zones (%d)", fed.zone_begins);
     CHECK(fed.adds == n, "every element once (%d of %d)", fed.adds, n);
     CHECK(fed.first_x == 400 + 6 && fed.first_z == 413 + 6, "the centre zone first (%d, %d)", fed.first_x,
@@ -1087,10 +1017,9 @@ test_scene_in_place(void)
     for( int i = 0; i < n; i++ )
         CHECK(drawn_at(&f, ids[i]), "element %d is drawn where the scene has it", ids[i]);
     /* A renderer switch: the next renderer is sent the window again. */
-    ToriDraw_SceneStageBatchForget(f.scene);
+    ToriDraw_SceneStageForget(f.scene);
     trspk_zone_drop_all(&f.bake); /* the old renderer's table went with it */
-    ToriDraw_SceneSetBatchStaging(f.scene, true);
-    ToriDraw_SceneSetZoneCommands(f.scene, true);
+    ToriDraw_SceneSetStageSupported(f.scene, true);
     ToriDraw_SceneReemitRendererLoads(f.scene);
     feed(&f, &fed);
     CHECK(fed.zone_begins == 169 && fed.adds == n && fed.presents == 1 && fed.zone_drops == 0,
@@ -1115,13 +1044,12 @@ test_scene_staged(void)
     printf("TEST: scene, staged -- zones a step, prepared, the swap's drops and present; a change hides\n");
     fake_init(&f, true);
     trspk_bake_host_frame_begin(true);
-    ToriDraw_SceneSetZoneCommands(f.scene, true);
     /* The drawn scene, in place. */
     ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3200, 3200, 104);
-    ToriDraw_SceneBatchBegin(f.scene);
+    ToriDraw_SceneWorldBegin(f.scene);
     for( int i = 0; i < 20; i++ )
         live[i] = scene_element(&f, TORIDRAW_SCENE_POOL_STATIC, 64 + 600 * i, 64 + 500 * i);
-    ToriDraw_SceneBatchEnd(f.scene);
+    ToriDraw_SceneWorldEnd(f.scene);
     feed(&f, &fed);
     while( trspk_bake_world_pending(&f.bake) )
         (void)frame(&f, 0u);
@@ -1130,20 +1058,19 @@ test_scene_staged(void)
     for( int i = 0; i < 40; i++ )
         staged[i] = scene_element(&f, FAKE_STAGE_POOL, 64 + 300 * i, 64 + 250 * i);
     ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3208, 3200, 104);
-    ToriDraw_SceneStageBatchBegin(f.scene, FAKE_STAGE_POOL);
-    while( !ToriDraw_SceneStageBatchStep(f.scene, 8) )
+    ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
+    while( !ToriDraw_SceneStageStep(f.scene, 8) )
     {
         steps++;
         feed(&f, &fed);
-        CHECK(fed.batch_events == 0, "no batch command");
         (void)frame(&f, 0u);
-        CHECK(!ToriDraw_SceneStageBatchPrepared(f.scene), "not prepared before every zone is sent");
+        CHECK(!ToriDraw_SceneStagePrepared(f.scene), "not prepared before every zone is sent");
     }
     CHECK(steps > 1, "sent over several steps (%d)", steps);
     feed(&f, &fed);
     (void)frame(&f, 0u);
     (void)frame(&f, 0u);
-    CHECK(ToriDraw_SceneStageBatchPrepared(f.scene), "sent and every zone up: prepared");
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "sent and every zone up: prepared");
     CHECK(trspk_zone_find(f.bake.zones, staged[3], 0, 0) < 0, "the next scene is not drawn before the present");
     CHECK(drawn_at(&f, live[3]), "the drawn scene still is");
     /* Changed after its zone went: hidden at once. */
@@ -1188,8 +1115,8 @@ test_scene_staged(void)
     for( int i = 0; i < 10; i++ )
         (void)scene_element(&f, FAKE_STAGE_POOL, 64 + 900 * i, 64);
     ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3216, 3200, 104);
-    ToriDraw_SceneStageBatchBegin(f.scene, FAKE_STAGE_POOL);
-    (void)ToriDraw_SceneStageBatchStep(f.scene, 4);
+    ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
+    (void)ToriDraw_SceneStageStep(f.scene, 4);
     feed(&f, &fed);
     {
         int const sent = fed.zone_begins;
@@ -1200,6 +1127,211 @@ test_scene_staged(void)
             sent);
     }
     CHECK(!trspk_bake_world_pending(&f.bake), "the drawn window is untouched");
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
+/* A renderer started before any world was built (the login screen, a switch
+ * there): there is no window, so no zone is sent, nothing is presented, and
+ * the frame is not blanked for a window that is not coming. */
+static void
+test_scene_replay_before_any_world(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    printf("TEST: scene, a renderer's replay before any world was built sends no zone\n");
+    fake_init(&f, true);
+    (void)scene_element(&f, TORIDRAW_SCENE_POOL_DYNAMIC, 64, 64);
+    feed(&f, &fed);
+    ToriDraw_SceneStageForget(f.scene);
+    ToriDraw_SceneSetStageSupported(f.scene, true);
+    ToriDraw_SceneReemitRendererLoads(f.scene);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "no window: the frame is not blanked");
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 0 && fed.presents == 0, "no zone, no present (%d %d)", fed.zone_begins, fed.presents);
+    CHECK(fed.model_loads == 1, "the dynamic element is loaded per element (%d)", fed.model_loads);
+    fake_free(&f);
+}
+
+/* No renderer reads the scene (Soft3D): nothing of the static world is
+ * planned or queued; a retained renderer switched to later is sent it whole. */
+static void
+test_scene_no_renderer(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    int id;
+    printf("TEST: scene, Soft3D -- no zone planned or queued; a later retained renderer is sent the window\n");
+    fake_init(&f, true);
+    ToriDraw_SceneStageForget(f.scene); /* Soft3D says no stage */
+    ToriDraw_SceneSetRendererResources(f.scene, false);
+    ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3200, 3200, 104);
+    ToriDraw_SceneWorldBegin(f.scene);
+    id = scene_element(&f, TORIDRAW_SCENE_POOL_STATIC, 1000, 1000);
+    ToriDraw_SceneWorldEnd(f.scene);
+    CHECK(!ToriDraw_SceneWorldPending(f.scene), "nothing blanked for a renderer that does not stage");
+    CHECK(f.scene->zones_sent_count == 0, "no zone recorded as sent (%d)", f.scene->zones_sent_count);
+    CHECK(!ToriDraw_SceneElementGet(f.scene, id)->pending_zone_add, "nothing left pending");
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 0 && fed.adds == 0 && fed.presents == 0, "no zone event queued (%d %d %d)", fed.zone_begins,
+        fed.adds, fed.presents);
+    ToriDraw_SceneSetRendererResources(f.scene, true);
+    ToriDraw_SceneSetStageSupported(f.scene, true);
+    ToriDraw_SceneReemitRendererLoads(f.scene);
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 169 && fed.adds == 1 && fed.presents == 1, "the retained renderer is sent the window");
+    trspk_bake_host_frame_begin(true);
+    for( int i = 0; i < 10 && trspk_bake_world_pending(&f.bake); i++ )
+        (void)frame(&f, 0u);
+    trspk_bake_host_frame_begin(false);
+    CHECK(drawn_at(&f, id), "and draws it where the scene has it");
+    fake_free(&f);
+}
+
+/* The event queue full of other events: the static world's are still queued
+ * (a renderer that missed a ZONE_BEGIN would be told to drop a zone it never
+ * had); the others past the cap are dropped as ever. */
+static void
+test_scene_world_events_past_the_cap(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    int id;
+    int loads = 0;
+    printf("TEST: scene, the queue at its cap -- the static world's events are still queued\n");
+    fake_init(&f, true);
+    id = ToriDraw_SceneElementAddPool(f.scene, TORIDRAW_SCENE_POOL_DYNAMIC);
+    while( ToriDraw_SceneEvents(f.scene)->count < TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE )
+    {
+        struct ToriDraw_ModelHandle handle;
+        memset(&handle, 0, sizeof(handle));
+        handle.kind = TORIDRAWMK_MODEL;
+        handle.u.model.model = ToriDraw_ModelNew(3, 1, 0);
+        ToriDraw_SceneElementSetModel(f.scene, id, handle);
+        loads++;
+    }
+    {
+        struct ToriDraw_ModelHandle handle;
+        memset(&handle, 0, sizeof(handle));
+        handle.kind = TORIDRAWMK_MODEL;
+        handle.u.model.model = ToriDraw_ModelNew(3, 1, 0);
+        ToriDraw_SceneElementSetModel(f.scene, id, handle);
+    }
+    CHECK(ToriDraw_SceneEvents(f.scene)->count == TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE, "a load past the cap is dropped");
+    ToriDraw_SceneSetZoneWindow(f.scene, TORIDRAW_SCENE_POOL_STATIC, 3200, 3200, 104);
+    ToriDraw_SceneWorldBegin(f.scene);
+    (void)scene_element(&f, TORIDRAW_SCENE_POOL_STATIC, 2000, 3000);
+    ToriDraw_SceneWorldEnd(f.scene);
+    CHECK(ToriDraw_SceneEvents(f.scene)->count == TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE + 169 * 2 + 1 + 1,
+        "every zone's BEGIN and END, the add and the present queued past the cap (%d)",
+        ToriDraw_SceneEvents(f.scene)->count - TORIDRAW_SCENE_EVENT_QUEUE_MAX_SIZE);
+    feed(&f, &fed);
+    CHECK(fed.zone_begins == 169 && fed.zone_ends == 169 && fed.adds == 1 && fed.presents == 1,
+        "and reach the renderer whole (%d %d %d %d)", fed.zone_begins, fed.zone_ends, fed.adds, fed.presents);
+    (void)loads;
+    fake_free(&f);
+}
+
+/* The largest window a scene sends (TORIDRAW_ZONE_WINDOW_MAX_SIDE: 64 zones,
+ * a 512-tile editor or offline load) in place, and a staged 13 x 13 beside
+ * it: the table holds both (TRSPK_ZONE_CAP), the present picks the window's
+ * cells, and its loops run to the highest slot in use. */
+static void
+test_largest_window(void)
+{
+    struct Fake f;
+    int const side = TORIDRAW_ZONE_WINDOW_MAX_SIDE;
+    printf("TEST: the largest window (%d x %d zones) in place and a stage beside it fit the table\n", side, side);
+    CHECK((uint32_t)(side * side + 13 * 13) <= TRSPK_ZONE_CAP, "the cap holds the largest window and a stage");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    send_window(&f, 1000, 1000, side, 1u, 1, 10u);
+    trspk_zone_present(&f.bake, 1000, 1000, side);
+    CHECK(f.last_present.zones == (uint32_t)(side * side), "every cell presented (%u)", f.last_present.zones);
+    CHECK(f.bake.zones->high == (uint32_t)(side * side), "the loops' bound is the slots in use (%u)", f.bake.zones->high);
+    for( int i = 0; i < 100 && trspk_bake_world_pending(&f.bake); i++ )
+        (void)frame(&f, 0u);
+    CHECK(!trspk_bake_world_pending(&f.bake), "whole");
+    stage_open(&f, false);
+    send_window(&f, 2000, 2000, 13, 2u, 1, 10u);
+    CHECK(f.bake.zones->high == (uint32_t)(side * side + 169), "the stage beside it (%u)", f.bake.zones->high);
+    drop_window(&f, 1000, 1000, side, 1u);
+    trspk_zone_present(&f.bake, 2000, 2000, 13);
+    CHECK(f.last_present.zones == 169u, "the stage's window presented (%u)", f.last_present.zones);
+    CHECK(f.bake.zones->high <= (uint32_t)(side * side + 169), "dropped slots below the stage's stay free");
+    stage_close(&f);
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
+/* THE BUFFERS over a session of staged rebuilds of uneven zones: the free
+ * list never holds more than one presented window's buffers once a window
+ * is whole, and a rebuild holds little beyond the drawn window and the next
+ * one (a miss pays for its new buffer out of the free list). */
+static void
+test_buffers_bounded(void)
+{
+    struct Fake f;
+    uint32_t seed = 12345u;
+    uint64_t worst_ratio_pct = 0u;
+    printf("TEST: zone buffers over 12 staged rebuilds: the free list within a window, the peak near two windows\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    for( int rebuild = 0; rebuild < 12; rebuild++ )
+    {
+        int const bx = rebuild * 3;
+        uint64_t drawn = 0u;
+        uint64_t pending = 0u;
+        uint64_t high_before;
+        if( rebuild > 0 )
+            stage_open(&f, false);
+        /* The next window: zones of 1 to 40 records of 50 to 600 faces. */
+        for( int z = 0; z < 13; z++ )
+            for( int x = 0; x < 13; x++ )
+            {
+                seed = seed * 1103515245u + 12345u;
+                send_zone(&f, bx + x, z, (uint64_t)rebuild + 1u, 1 + (int)((seed >> 16) % 40u),
+                    50u + (seed >> 8) % 550u);
+            }
+        high_before = f.bake.zones->buffer_vertices_high;
+        f.bake.zones->buffer_vertices_high = f.bake.zones->buffer_vertices;
+        for( int i = 0; i < 200 && !trspk_zone_pending_uploaded(f.bake.zones); i++ )
+            (void)frame(&f, 0u);
+        for( uint32_t zz = 0u; zz < f.bake.zones->high; zz++ )
+        {
+            struct TRSPK_Zone const* zone = &f.bake.zones->zones[zz];
+            if( zone->presented )
+                drawn += zone->buffer_vertices;
+            else if( zone->pending )
+                pending += zone->buffer_vertices;
+        }
+        if( rebuild > 0 )
+        {
+            uint64_t const ratio_pct = f.bake.zones->buffer_vertices_high * 100u / (drawn + pending);
+            if( ratio_pct > worst_ratio_pct )
+                worst_ratio_pct = ratio_pct;
+            CHECK(f.bake.zones->buffer_vertices_high <= drawn + pending + drawn / 4u,
+                "rebuild %d: peak %llu vertices over the drawn %llu and the next %llu", rebuild,
+                (unsigned long long)f.bake.zones->buffer_vertices_high, (unsigned long long)drawn,
+                (unsigned long long)pending);
+            drop_window(&f, bx - 3, 0, 13, (uint64_t)rebuild);
+            stage_close(&f);
+        }
+        trspk_zone_present(&f.bake, bx, 0, 13);
+        for( int i = 0; i < 50 && trspk_bake_world_pending(&f.bake); i++ )
+            (void)frame(&f, 0u);
+        for( int i = 0; i < 2 * (int)TRSPK_BAKE_FRAMES_IN_FLIGHT; i++ )
+            (void)frame(&f, 0u);
+        CHECK(f.bake.zones->free_vertices <= f.bake.zones->free_vertices_cap,
+            "rebuild %d: the free list holds %llu vertices, past one window's %llu", rebuild,
+            (unsigned long long)f.bake.zones->free_vertices, (unsigned long long)f.bake.zones->free_vertices_cap);
+        if( high_before > f.bake.zones->buffer_vertices_high )
+            f.bake.zones->buffer_vertices_high = high_before;
+    }
+    printf("   peak %llu MB of buffers at 16 B, %u made, %u reused, %u deleted; worst peak %llu%% of the two windows\n",
+        (unsigned long long)(f.bake.zones->buffer_vertices_high * 16u >> 20), f.bake.zones->buffers_made,
+        f.bake.zones->buffers_reused, f.bake.zones->buffers_deleted, (unsigned long long)worst_ratio_pct);
+    CHECK(f.bake.zones->buffers_reused > 0u, "buffers are reused");
     trspk_bake_host_frame_begin(false);
     fake_free(&f);
 }
@@ -1222,6 +1354,11 @@ main(void)
     test_determinism();
     test_scene_in_place();
     test_scene_staged();
+    test_scene_replay_before_any_world();
+    test_scene_no_renderer();
+    test_scene_world_events_past_the_cap();
+    test_largest_window();
+    test_buffers_bounded();
     if( g_failures )
     {
         printf("trspk_zone_test: %d FAILED\n", g_failures);
