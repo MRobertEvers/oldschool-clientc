@@ -7,6 +7,8 @@
 # OBJ_DIR and CFLAGS exist: rule lines here name no such variable, recipes
 # use them freely.
 MAPED_SERVER_SRCS += torirsmaped/torirs_maped_watch_set.c
+# The delta, the build service's texts (src/maped/devstore.mk, expanded late).
+MAPED_SERVER_SRCS += $(DEVSTORE_CODEC_SRCS)
 
 .PHONY: test-maped-changeset
 test-maped-changeset:
