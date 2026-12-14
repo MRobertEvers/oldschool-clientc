@@ -1481,6 +1481,11 @@ static struct
     uint32_t mask;
 } g_trust;
 
+/* Per index: 1 when a trusted-changed path is among the previous build's
+ * reads of it (its index unit and its group units). Made once per build. */
+static int8_t g_table_touched[64];
+static int g_table_touched_made;
+
 static uint32_t
 trust_hash(const char* s)
 {
@@ -3237,11 +3242,6 @@ cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
             pb->reused++;
     }
 }
-
-/* Per index: 1 when a trusted-changed path is among the previous build's
- * reads of it (its index unit and its group units). Made once per build. */
-static int8_t g_table_touched[64];
-static int g_table_touched_made;
 
 static void
 table_touched_make(struct CP_PrevBuild* pb)
