@@ -190,6 +190,19 @@ def main():
         os.remove(log)
     started = time.time()
 
+    # The service refuses tools older than a source (`tools stale`); a
+    # checkout just before this run leaves sources inside the stamp's racy
+    # window: past it, stamped again (what `make maped-world-tools` does).
+    here = os.path.dirname(os.path.abspath(a.torirspack))
+    stamp = os.path.join(here, "torirspack.tools.stamp")
+    listing = os.path.join(here, "torirspack.tools.list")
+    for _ in range(3):
+        if subprocess.call([a.torirspack, "tools-check", stamp], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL) == 0:
+            break
+        time.sleep(2.1)
+        subprocess.call([a.torirspack, "tools-stamp", stamp, listing], stdout=subprocess.DEVNULL)
+
     # 1. A first build, then one request per everyday edit.
     s = Service(a, session, log)
     first = s.ask([])
