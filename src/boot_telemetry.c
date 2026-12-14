@@ -4,11 +4,26 @@
 #include "platform/platform_window.h"
 
 #include <assert.h>
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
 
 static struct ToriRS_BootMark g_marks[TORIRS_BOOT_MARKS];
+
+#ifdef __EMSCRIPTEN__
+/* The same moment on the page's own clock (performance.mark "torirs:<name>"),
+ * so a browser boot reads as one timeline from navigation start: the page's
+ * fetches, the module's compile and these marks side by side. */
+// clang-format off
+EM_JS(void, boot_telemetry_page_mark, (char const* name), {
+    if( typeof performance !== 'undefined' && performance.mark )
+        performance.mark('torirs:' + UTF8ToString(name));
+});
+// clang-format on
+#endif
 static int g_mark_count;
 static int g_mark_dropped;
 
@@ -31,6 +46,9 @@ ToriRS_BootTelemetry_Mark(char const* name)
     strncpy(mark->name, name, sizeof(mark->name) - 1);
     mark->name[sizeof(mark->name) - 1] = '\0';
     mark->at_ms = PlatformWindow_Ticks64(); /* wall-clock: a boot telemetry stamp */
+#ifdef __EMSCRIPTEN__
+    boot_telemetry_page_mark(mark->name);
+#endif
 }
 
 void

@@ -531,6 +531,93 @@ app_boot_cfgstore_finish(struct Task_AppBoot* self)
             st.obj_cond_ops);
 }
 
+/*
+ * THE BUILT STORE, KEPT. The build above is the same work on every boot of
+ * the same cache: on the web it is ~0.6 s of a 2 s warm boot (2026-12-13,
+ * WP wb). So a browser keeps the finished block as a derived record
+ * (asyncio.h TORIRS_IOK_DERIVED_*: scoped to the cache by the executor) and
+ * a later boot takes it instead of building, when it was built from the same
+ * containers by the same module:
+ *
+ *   name = cfgstore-<FNV-1a 64 of every gathered container (table, archive,
+ *          bytes, file ids), the block's magic and version, and the page's
+ *          module tag (TORIRS_MODULE_TAG, torirs.wasm's ETag)>.bin
+ *
+ * A Submit that changed a config changes its container, so the name, so the
+ * store is built again; a rebuilt client changes the tag. A record that does
+ * not read as a whole block of that build (magic, version, size, digest) is
+ * ignored and the store is built. On by default where there is a module tag
+ * (the web page sets it); TORIRS_BOOT_KEEP=0 is the off switch, =1 turns
+ * it on without a tag (a desktop run, a test).
+ */
+static int
+app_boot_cfgstore_cache_name(struct Task_AppBoot* self)
+{
+    char const* env = getenv("TORIRS_BOOT_KEEP");
+    char const* tag = getenv("TORIRS_MODULE_TAG");
+    uint64_t h = 1469598103934665603ull;
+    struct CfgStore_Containers const* c = &self->cfgstore_containers;
+
+    assert(self);
+    self->cfgstore_cache_name[0] = '\0';
+    if( env && env[0] == '0' )
+        return 0;
+    if( !(env && env[0] == '1') && !(tag && tag[0]) )
+        return 0;
+#define APP_FNV(byte) (h = (h ^ (uint8_t)(byte)) * 1099511628211ull)
+    {
+        uint32_t const head[2] = { CFGSTORE_MAGIC, CFGSTORE_VERSION };
+        for( size_t i = 0; i < sizeof(head); i++ )
+            APP_FNV(((uint8_t const*)head)[i]);
+    }
+    for( char const* t = tag ? tag : ""; *t; t++ )
+        APP_FNV(*t);
+    for( int i = 0; i < c->count; i++ )
+    {
+        struct CfgStore_Container const* it = &c->items[i];
+        int32_t const fields[4] = { it->table, it->archive, it->size, it->file_count };
+        for( size_t k = 0; k < sizeof(fields); k++ )
+            APP_FNV(((uint8_t const*)fields)[k]);
+        for( int k = 0; k < it->size; k++ )
+            APP_FNV(it->bytes[k]);
+        for( size_t k = 0; k < (size_t)it->file_count * sizeof(int); k++ )
+            APP_FNV(((uint8_t const*)it->file_ids)[k]);
+    }
+#undef APP_FNV
+    snprintf(self->cfgstore_cache_name, sizeof(self->cfgstore_cache_name), "cfgstore-%016llx.bin",
+        (unsigned long long)h);
+    return 1;
+}
+
+/* A kept block, if it reads as a whole one of this build: the provider takes
+ * it (a page of its own, as the build's is) and the containers go. */
+static int
+app_boot_cfgstore_adopt(
+    struct Task_AppBoot* self,
+    void const* bytes,
+    int size)
+{
+    struct CfgStore const* kept = bytes;
+    size_t page_bytes;
+    uint8_t* block;
+
+    assert(self);
+    assert(bytes);
+    if( size < (int)sizeof(struct CfgStore) || kept->magic != CFGSTORE_MAGIC || kept->version != CFGSTORE_VERSION ||
+        kept->total_bytes != (uint32_t)size || CfgStore_Digest(kept) != kept->digest )
+        return 0;
+    page_bytes = (size_t)size < (size_t)TORIMEM_PAGE_MIN_BYTES ? (size_t)TORIMEM_PAGE_MIN_BYTES : (size_t)size;
+    block = ToriMem_PageAlloc(ToriMem_Assets(), page_bytes);
+    assert(block);
+    memset(block + size, 0, page_bytes - (size_t)size);
+    memcpy(block, bytes, (size_t)size);
+    CacheProvider_SetCfgStore(self->app->provider, (struct CfgStore*)block);
+    fprintf(stderr, "cfgstore: %d bytes kept from an earlier boot (%s), digest %08x\n", size,
+        self->cfgstore_cache_name, kept->digest);
+    CfgStore_ContainersFree(&self->cfgstore_containers);
+    return 1;
+}
+
 /* The preload, handed to the await once (TASK_AWAITEX evaluates it only
  * while no child is held). */
 static struct ToriRS_Task*
@@ -618,6 +705,21 @@ Task_AppBoot_Run(
     if( app->cfg.cache_kind != APP_CACHE_DAT1 && !CacheProvider_HasCfgStore(app->provider) )
     {
         PT_TASK_AWAITSELF(CreateTask_Dat2CfgStoreGather(app->provider, &self->cfgstore_containers));
+        /* The block an earlier boot built from these same containers. */
+        if( app_boot_cfgstore_cache_name(self) )
+        {
+            ToriRS_IO_QueueDerivedRead(io, 0, self->cfgstore_cache_name);
+            PT_YIELD(&self->pt);
+            {
+                struct ToriRS_IOItem* item = ToriRS_IO_TaskSlot(io, 0);
+                if( item->error_code == 0 && item->data )
+                    (void)app_boot_cfgstore_adopt(self, item->data, item->data_size);
+                ToriRS_IO_ClearItem(item);
+            }
+        }
+    }
+    if( app->cfg.cache_kind != APP_CACHE_DAT1 && !CacheProvider_HasCfgStore(app->provider) )
+    {
         ToriRS_BootTelemetry_Mark("cfgstore:build");
         self->cfgstore_staged =
             CfgStore_StagedNew(&self->cfgstore_containers, CacheProvider_Profile(app->provider));
@@ -634,6 +736,16 @@ Task_AppBoot_Run(
         }
         app_boot_cfgstore_finish(self);
         ToriRS_BootTelemetry_Mark("cfgstore:built");
+        /* Kept for the next boot (an optimisation: a failed write is the
+         * old state, a build next time). */
+        if( self->cfgstore_cache_name[0] )
+        {
+            struct CfgStore const* built = CacheProvider_CfgStore(app->provider);
+            ToriRS_IO_QueueDerivedWrite(io, 0, self->cfgstore_cache_name, (void*)built, (int)built->total_bytes);
+            PT_YIELD(&self->pt);
+            ToriRS_IO_ClearItem(ToriRS_IO_TaskSlot(io, 0));
+            self->cfgstore_cache_name[0] = '\0';
+        }
     }
 
     /* This stage's place in the profile's own list, where it declares

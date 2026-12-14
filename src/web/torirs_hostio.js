@@ -249,6 +249,19 @@
       return scan.settled !== null && !scan.settled.has(path) && !storedFiles.has(path);
     };
 
+    /* This session's listing of the boot's folders: a path's ETag, null for
+     * a path under a listed folder that is not there, undefined where the
+     * listing cannot say (no listing, another folder, a listing cut short). */
+    async function listedEtag(path) {
+      const pending = typeof window !== 'undefined' ? window.torirsBootEtags : null;
+      if (!pending) { return undefined; }
+      const listing = await pending;
+      if (!listing || !listing.files || !Array.isArray(listing.roots)) { return undefined; }
+      if (!listing.roots.some(root => path.startsWith(`${root}/`))) { return undefined; }
+      if (Object.prototype.hasOwnProperty.call(listing.files, path)) { return listing.files[path]; }
+      return listing.truncated ? undefined : null;
+    }
+
     /* Files already settled against the server this session. A plugin asks
      * for its assets every frame; one conditional request per path per session
      * is the price of never running a stale script, and the rest are local. */
@@ -312,6 +325,17 @@
         if (denied.has(path)) { return null; }
         const held = fileKnownAbsent(path) ? null : await idb.fileEntry(path);
         if (held && settled.has(path)) { return held.bytes; }
+        /* The server's listing of this file's folder (torirs_host.js
+         * torirsBootEtags) already answered "still this one?" for every file
+         * in it at once: a copy with the listed ETag is current, and a path
+         * the listing does not have is not there. Not stale: the listing was
+         * asked this session. */
+        const listed = await listedEtag(path);
+        if (listed === null) { denied.add(path); return null; }
+        if (held && listed !== undefined && held.etag === listed) {
+          settled.add(path);
+          return held.bytes;
+        }
 
         let fetched;
         try {

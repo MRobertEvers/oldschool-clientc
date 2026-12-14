@@ -505,6 +505,9 @@ struct Task_AppBoot
     struct CfgStore_Containers cfgstore_containers;
     struct CfgStore_Staged* cfgstore_staged;
     uint64_t cfgstore_slice_t0;
+    /** The built store kept as a derived record (app_boot_cfgstore_cache_name):
+     *  its name for this gather, "" when the boot keeps none. */
+    char cfgstore_cache_name[48];
     /** The "Loading config" step: the login's config groups
      *  (app_login_warm_wanted): the one being read, its join, how many were
      *  split, when the step began. */

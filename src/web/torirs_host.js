@@ -354,6 +354,19 @@
   const ioUrl = params.get('io') || (pageDir + 'io');
   const bootUrl = ioUrl.replace(/\/io$/, '/boot');
   const statsUrl = ioUrl.replace(/\/io$/, '/stats');
+  /*
+   * The ETags of the boot's script files, asked once at the start (the
+   * session service's /boot-etags; a server without the route answers 404
+   * and nothing changes): the plugin loader reads plugins.ini and then each
+   * plugin's file one after another, and each first read in a session used
+   * to revalidate on its own -- eleven round trips before the map loads. A
+   * stored copy whose ETag is listed is used without asking again
+   * (torirs_hostio.js readFile). Started here, in parallel with the boot
+   * files, so it has answered long before the client reads a plugin.
+   */
+  window.torirsBootEtags = fetch(`${bootUrl}-etags?root=script/plugins`, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .catch(() => null);
   /* io_server's origin, which is also where the dat1 proxy answers. Derived
    * from the one endpoint the page was given rather than configured again, so
    * all four routes are the same server by construction. */
@@ -490,6 +503,14 @@
 
   /* A boot that stopped (the map editor's daemon is not up) keeps its one
    * line in the status bar: the frame's heap/cache line must not replace it. */
+  /* A boot that cannot go on, said to the page's own UI (the editor page's
+   * boot panel, editor_shell.mjs) as well as in the log: `kind` is module,
+   * daemon, config or start. Kept for a listener that comes later. */
+  function bootFailed(kind, detail) {
+    window.torirsBootFailure = { kind, detail };
+    window.dispatchEvent(new CustomEvent('torirs-boot-failed', { detail: window.torirsBootFailure }));
+  }
+
   let haltedStatus = null;
   function setStatus(text) {
     if (haltedStatus) { text = haltedStatus; }
@@ -519,6 +540,7 @@
   const boot = {
     loaded: [],
     missing: [],
+    absent: [],
     /** Files the server confirmed unchanged (304), and files served from the
      *  stored copy because nothing answered. */
     revalidated: 0,
@@ -574,7 +596,7 @@
      * IndexedDB build has no IO server, and its page may be served by anything
      * that hands out files.
      */
-    async fetch(path) {
+    async fetch(path, optional) {
       const cached = await ToriRS_IDB.bootGet(path);
       let bytes = null;
       let sawResponse = false;
@@ -604,6 +626,10 @@
           this.loaded.push(path + (cached ? ' (changed)' : ''));
           return bytes;
         }
+        /* The session service's boot route says it looked in the repository
+         * and the file is not there: the bare path beside the page cannot
+         * have it either, and asking costs a round trip. */
+        if (response.status === 404 && response.headers.get('X-Torirs-Boot') === 'absent') { break; }
       }
 
       if (cached) {
@@ -614,7 +640,9 @@
         if (!sawResponse) { this.offline++; }
         return cached.bytes;
       }
-      this.missing.push(path);
+      /* An optional file (a lane's generated roles INI) that is not there
+       * is how that lane boots; only a file main() needs is "missing". */
+      if (optional) { this.absent.push(path); } else { this.missing.push(path); }
       return null;
     },
 
@@ -745,10 +773,10 @@
       let cliUi = null;
       let cliCache = null;
 
-      const take = async (path) => {
+      const take = async (path, optional) => {
         if (!path || path.charAt(0) === '/' || seen[path]) { return null; }
         seen[path] = true;
-        return await this.fetch(path);
+        return await this.fetch(path, optional);
       };
 
       function argumentTakesValue(argument) {
@@ -797,19 +825,24 @@
             const cache = this.iniValue(bytes, 'client_revconfig');
             if (ui) { self.sourceUi = dir + ui; }
             if (cache) { self.sourceCache = dir + cache; }
+            /* Every RevConfig INI the manifest names, together: they are
+             * independent, and one after another they cost a round trip
+             * each before the module could start. */
+            const wanted = [];
             for (const rel of this.revconfigPaths(bytes)) {
-              await take(dir + rel);
+              wanted.push(take(dir + rel));
               /* A dat2 lane's cache INI chains its generated sibling, the
                * [iface:] and [role:] sections of client_revconfig_<rev>_roles.gen.ini
                * (revconfig/revconfig_refs.c, engine/uitree_role_load.c), which
                * main() opens by the derived name. Not fetched, the page booted
                * without the 81 roles it names (chat_modal_host, the dialog
                * rows) that the plugin drive and dialog_continue read. A lane
-               * with none 404s here and boots as before. */
+               * with none 404s here and boots as before: optional. */
               if (/(^|\/)client_revconfig_[^/]*\.ini$/.test(rel) && !/_ui\.ini$/.test(rel)) {
-                await take(dir + rel.replace(/\.ini$/, '_roles.gen.ini'));
+                wanted.push(take(dir + rel.replace(/\.ini$/, '_roles.gen.ini'), true));
               }
             }
+            await Promise.all(wanted);
             // Additional CLI paths keep CLI/CWD semantics; unlike typed
             // revconfig keys they are not relative to the manifest directory.
             await takeArgFiles(this.clientArgs(bytes));
@@ -940,6 +973,8 @@
    * machine, at the manifest's port. */
   let editorMapedArg = null;
   window.torirsMapedProxyBase = `${cacheBase}/maped`;
+  /* The ping, when the page asked it while the module started (heapReady). */
+  let editorEarlyPing = null;
 
   async function editorDaemonBoot() {
     if (!editorManifest || editorView.socketUrl || args.indexOf('--maped') >= 0) {
@@ -951,7 +986,7 @@
     let answer = null;
     let detail = '';
     try {
-      answer = await fetch(ping, { cache: 'no-store' });
+      answer = await (editorEarlyPing || fetch(ping, { cache: 'no-store' }));
       detail = (await answer.text()).trim();
     } catch (err) {
       detail = String(err && err.message ? err.message : err);
@@ -964,6 +999,7 @@
       log(line, true);
       haltedStatus = line;
       setStatus(line);
+      bootFailed('daemon', why);
       return false;
     }
     editorMapedArg = `tcp://127.0.0.1:${editorPort}`;
@@ -1045,6 +1081,7 @@
         Module.callMain(args);
       } catch (err) {
         log(`torirs: main() did not start — ${err && err.message ? err.message : err}`, true);
+        bootFailed('start', String(err && err.message ? err.message : err));
       }
     },
   };
@@ -1121,6 +1158,37 @@
    * appeared to work was two mains deep.
    */
   Module.noInitialRun = true;
+
+  /*
+   * The module the page started compiling while it loaded (index.html,
+   * window.torirsWasm: a streaming compile begun before the device check,
+   * the boot files and torirs.js, which used to come one after another
+   * first). Instantiated here with the runtime's imports. A page without
+   * it, or a compile the browser refused, falls back to the runtime's own
+   * streaming instantiation of torirs.wasm.
+   */
+  /* The module's version (its ETag), for the records the client keeps
+   * derived from its own work (TORIRS_MODULE_TAG: app_boot.c's kept config
+   * store): a rebuilt module never reads what an older one wrote. Known
+   * before the module runs: the headers arrive before the body is compiled. */
+  let moduleTag = '';
+  if (window.torirsWasm && window.torirsWasm.tag) { window.torirsWasm.tag.then(tag => { moduleTag = tag; }); }
+  if (window.torirsWasm && window.torirsWasm.module) {
+    Module.instantiateWasm = (imports, receive) => {
+      window.torirsWasm.module
+        .then(module => WebAssembly.instantiate(module, imports).then(instance => receive(instance, module)))
+        .catch(err => {
+          log(`torirs: the early compile of torirs.wasm failed (${err && err.message}); fetching it again`, true);
+          WebAssembly.instantiateStreaming(fetch('torirs.wasm', { credentials: 'same-origin' }), imports)
+            .then(out => receive(out.instance, out.module))
+            .catch(err2 => {
+              log(`torirs: torirs.wasm could not be instantiated -- ${err2 && err2.message}`, true);
+              bootFailed('module', String(err2 && err2.message));
+            });
+        });
+      return {};
+    };
+  }
 
   /*
    * Where the game socket goes, when the manifest's host and port cannot say.
@@ -1577,6 +1645,20 @@
   const heapReady = (async () => {
     const PAGES_PER_MB = 16;
     await boot.gather();
+    /* A page told its JS5 endpoint (the editor page: ?js5_url=) reads a
+     * dat2 cache: its socket, handshake and the master index -- which the
+     * first reference table read waits for (torirs_js5.js referenceServed) --
+     * are asked now, while the module starts, not a few round trips into
+     * main(). The revision is the manifest's, known from here on. */
+    if (params.get('js5_url')) {
+      try { js5Producer().masterIndex().catch(() => null); } catch (err) { /* the read itself will say */ }
+    }
+    /* The editor server's ping too (editorDaemonBoot): one round trip that
+     * main() used to wait for after the module was up. */
+    if (editorManifest && !editorView.socketUrl && args.indexOf('--maped') < 0) {
+      editorEarlyPing = fetch(`${window.torirsMapedProxyBase}/ping?port=${editorPort}`, { cache: 'no-store' });
+      editorEarlyPing.catch(() => null);
+    }
     const memory = boot.memory();
     heapReserve.memory = memory;
     const unstated = Object.keys(memory).filter(key => memory[key] === null);
@@ -1587,6 +1669,7 @@
       log(line, true);
       haltedStatus = line;
       setStatus(line);
+      bootFailed('config', line);
       return false;
     }
     const forced = parseInt(params.get('heap') || '', 10);
@@ -1916,6 +1999,7 @@
     /* What heapReserve got, for a background rebuild's check that a second
      * world build fits beside the first (app_world_stage_heap_fits). */
     if (heapReserve.mb) { ENV.TORIRS_HEAP_RESERVE_MB = String(heapReserve.mb); }
+    if (moduleTag) { ENV.TORIRS_MODULE_TAG = moduleTag; }
     /* The device check's OK (torirs_devicecheck.js), for app_boot.c to store
      * as the Limit Framerate and renderer picks. The renderer only when its
      * flag is the one booting: a command-line flag outranks the check. */
