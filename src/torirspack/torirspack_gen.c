@@ -1038,6 +1038,7 @@ TorirsPack_Verify(
         DevStore_HalfDir(g.session, generation, (enum DevStore_Half)k, half_dir, sizeof(half_dir));
         snprintf(expected, sizeof(expected), "%s/%s", pair, half);
         snprintf(actual, sizeof(actual), "%s/%s", mat, half);
+        gen_mkdir(actual);
         if( !DevStore_Materialize(half_dir, actual, why, sizeof(why)) )
         {
             verdict = "failed";
