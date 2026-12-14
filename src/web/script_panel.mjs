@@ -51,8 +51,8 @@
  * server/scripts/<rev>/ script every world on the revision compiles, or
  * another world's) opens read-only, with Make this world's copy for an
  * official .rs2 (as the Triggers panel's: the file copied under
- * server/scripts/<world>/replaces/, its arrow appended to
- * pack/<world>/scripts.sources, both unsaved until Save).
+ * server/scripts/<world>/replaces/, unsaved until Save; the save names it in
+ * pack/<world>/scripts.sources in place of the official file).
  */
 
 import {
@@ -63,7 +63,7 @@ import {
 } from './vendor/codemirror.bundle.mjs';
 import {
   MapedLink, REQ, FACT, DOC, STATUS, Writer, encodeSplice, decodeFactCmd, decodeDocText, decodeSaved,
-  decodeStatus, splicesFor, charIndexOfByte, bytesEqual, linksFileHash, utf8, encodeSubmit, decodeFactSubmit,
+  decodeStatus, splicesFor, charIndexOfByte, bytesEqual, utf8, encodeSubmit, decodeFactSubmit,
   SUBMIT_SCOPE, SUBMIT_STATE, SUBMIT_OUTCOME
 } from './maped_wire.mjs';
 import { treeSitterHighlight, highlightTheme, grammarFor } from './script_highlight.mjs';
@@ -713,17 +713,17 @@ function newFilePath() {
   return `server/scripts/${world}/${feature}/scripts/${name}.rs2`;
 }
 
-/** Whether a line of the world's scripts.sources already compiles `path`. */
+/** Whether the world's scripts.sources names `path` (it names every file). */
 function compiled(path) {
-  return !!compileSet && (compileSet.files.includes(path) || compileSet.folders.some((d) => path.startsWith(`${d}/`)));
+  return !!compileSet && compileSet.files.includes(path);
 }
 
 function updateNewWhere() {
   const path = newFilePath();
   $('btn-new').disabled = !path || !connected;
   $('new-where').textContent = !path ? 'lower-case letters, digits and _: server/scripts/<world>/<feature>/scripts/<name>.rs2'
-    : compiled(path) ? `${path} (compiled: ${world}'s scripts.sources names its folder)`
-      : `${path} (its line is added to pack/${world}/scripts.sources)`;
+    : compiled(path) ? `${path} (compiled: ${world}'s scripts.sources names it)`
+      : `${path} (saving it adds its line to pack/${world}/scripts.sources)`;
 }
 
 async function newFile() {
@@ -731,16 +731,8 @@ async function newFile() {
   if (!path) { return; }
   const d = await diskState(path);
   if (d && d.exists) { say(`${path} exists; opened it`); open(path); return; }
-  if (!compiled(path)) {
-    const sources = await fetchDoc(`sources:${world}`);
-    if (sources === null) { say(`pack/${world}/scripts.sources could not be opened`, true); return; }
-    const line = `${sources.length && !sources.endsWith('\n') ? '\n' : ''}${path}\n`;
-    for (const s of splicesFor(sources, sources.length, sources.length, line)) {
-      request(REQ.CMD, encodeSplice(DOC.TEXT, `sources:${world}`, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, `pack/${world}/scripts.sources`));
-    }
-  }
   open(path);
-  say(`new file ${path}: Save creates it on the server${compiled(path) ? '' : ` (and Save all writes its line in pack/${world}/scripts.sources)`}`);
+  say(`new file ${path}: Save creates it on the server${compiled(path) ? '' : `, and its line in pack/${world}/scripts.sources`}`);
   if (compileSet && !compileSet.files.includes(path)) { compileSet.files.push(path); renderFiles(); }
 }
 
@@ -761,9 +753,9 @@ function undoRedo(type) {
 /**
  * Make this world's copy of the official script in `tab`: the bytes the
  * server has for it go to server/scripts/<world>/replaces/<path below the
- * revision folder>, and the arrow (with the official file's hash, as
- * torirs_maped_links.c ToriRSMapEd_LinksPlanCopy writes it) is appended to
- * pack/<world>/scripts.sources. One undo step; Save writes both.
+ * revision folder>. One undo step; Save writes it, and that save names the
+ * copy in pack/<world>/scripts.sources in place of the official file, with
+ * the official file's hash on a note above it (editor_host_local.c).
  */
 async function makeCopy(tab) {
   if (!world) { say('no world: the page did not say which world it edits', true); return; }
@@ -771,9 +763,7 @@ async function makeCopy(tab) {
   const official = `server/scripts/${tab.key.slice(4)}`;
   const copyKey = `rs2:${world}/replaces/${below}`;
   const copyPath = `server/scripts/${world}/replaces/${below}`;
-  const sources = await fetchDoc(`sources:${world}`);
-  if (sources === null) { say(`pack/${world}/scripts.sources could not be opened`, true); return; }
-  if (sources.includes(`${official} -> `)) {
+  if (compiled(copyPath)) {
     say(`${world} already compiles its copy of ${official}; opened it`);
     open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);
     return;
@@ -781,17 +771,12 @@ async function makeCopy(tab) {
   const officialText = tab.confirmed;
   const existing = await fetchDoc(copyKey);
   if (existing) { say(`${copyPath} already exists; not overwritten`, true); open(copyKey); return; }
-  const hash = linksFileHash(utf8.encode(officialText));
-  const arrow = `${sources.length && !sources.endsWith('\n') ? '\n' : ''}// official-hash ${hash} of ${official} when the copy was made\n${official} -> ${copyPath}\n`;
   request(REQ.STROKE, new Writer().u32(1).done());
   for (const s of splicesFor('', 0, 0, officialText)) {
     request(REQ.CMD, encodeSplice(DOC.TEXT, copyKey, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, copyPath));
   }
-  for (const s of splicesFor(sources, sources.length, sources.length, arrow)) {
-    request(REQ.CMD, encodeSplice(DOC.TEXT, `sources:${world}`, s.offset, s.before, s.after), (st) => onForeignCmdStatus(st, `pack/${world}/scripts.sources`));
-  }
   request(REQ.STROKE, new Writer().u32(0).done());
-  say(`made ${copyPath} and its arrow in pack/${world}/scripts.sources (unsaved: Save all writes them)`);
+  say(`made ${copyPath} (unsaved: Save all writes it, and names it in pack/${world}/scripts.sources in place of ${official})`);
   open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);
 }
 

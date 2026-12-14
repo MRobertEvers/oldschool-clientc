@@ -28,13 +28,15 @@
 #define TORIRSMAPED_LINKS_NAME_MAX 96
 #define TORIRSMAPED_LINKS_ROOTS_MAX 16
 
-/** One `<official> -> <copy>` line of scripts.sources. */
+/** A world's copy of an official script: a listed
+ *  server/scripts/<w>/replaces/<p>, which the world builds in place of the
+ *  revision's server/scripts/<rev>/<p> (the list names the copy, not both). */
 struct ToriRSMapEdArrow
 {
     char official[TORIRSMAPED_LINKS_PATH_MAX];
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
-    /** The official file's hash recorded on the comment line above the
-     *  arrow when Make this world's copy wrote it ("" when none was). */
+    /** The official file's hash on the `// official-hash` note above the
+     *  copy's line, written when the copy was made ("" when none was). */
     char hash[24];
 };
 
@@ -50,34 +52,28 @@ struct ToriRSMapEdCompileSet
     /** Content-relative .rs2 paths, sorted, each once. */
     char** files;
     int file_count;
-    /** Content-relative .spawn paths under the spawn roots, sorted. */
+    /** Content-relative .spawn paths pack/<world>/spawns.sources names,
+     *  sorted. */
     char** spawns;
     int spawn_count;
     struct ToriRSMapEdArrow* arrows;
     int arrow_count;
-    /** `[sources] configs` and `spawns`, content-relative, in their order. */
+    /** `[sources] configs`, content-relative, in their order. */
     char config_roots[TORIRSMAPED_LINKS_ROOTS_MAX][TORIRSMAPED_LINKS_PATH_MAX];
     int config_root_count;
-    char spawn_roots[TORIRSMAPED_LINKS_ROOTS_MAX][TORIRSMAPED_LINKS_PATH_MAX];
-    int spawn_root_count;
 };
 
 /**
- * Which files world `world` compiles: pack/<world>/scripts.sources resolved
- * against `content_dir` --
- *
- *   `server/scripts/x/`          every .rs2 under it, as sscompile --sources
- *                                walks a directory line: names starting '.'
- *                                skipped, a folder below holding `.revision`
- *                                not entered (the root itself is);
- *   `server/scripts/x/y.rs2`     that file;
- *   `<official> -> <copy>`       the official file out, the copy in;
- *   `//`, `;`, `#` lines         comments (a `// official-hash` comment just
- *                                above an arrow is kept as that arrow's hash);
- *
- * and the record and spawn roots of its pack revconfig. 1 on success; 0 with
- * `why` (no such world, no scripts.sources). `out` is ToriRSMapEd_CompileSetFree'd
- * by the caller either way.
+ * Which files world `world` compiles: pack/<world>/scripts.sources, one path
+ * from the content root per line (its .rs2 lines are the set; .constant and
+ * .dbtable lines are the compiler's, not scripts), `//`, `;`, `#` lines
+ * comments; a listed copy server/scripts/<w>/replaces/<p> is an arrow from the
+ * revision's server/scripts/<rev>/<p> (its hash from the `// official-hash`
+ * note above it). The spawn files are pack/<world>/spawns.sources's, and the
+ * record roots its pack revconfig's. A folder line or an `<official> ->
+ * <copy>` line is the old form: refused, naming the line. 1 on success; 0
+ * with `why` (no such world, no list, an old-form line). `out` is
+ * ToriRSMapEd_CompileSetFree'd by the caller either way.
  */
 int
 ToriRSMapEd_CompileSetLoad(
@@ -511,23 +507,19 @@ struct ToriRSMapEdCopyPlan
 {
     enum ToriRSMapEdCopyStatus status;
     char official[TORIRSMAPED_LINKS_PATH_MAX];
-    /** server/scripts/<world>/replaces/<path below the revision folder>. */
+    /** server/scripts/<world>/replaces/<path below the revision folder>.
+     *  Saving it puts its line in pack/<world>/scripts.sources in place of
+     *  the official file's (editor_host_local.c: the save writes the list). */
     char copy[TORIRSMAPED_LINKS_PATH_MAX];
-    /** What to append to pack/<world>/scripts.sources: the hash comment and
-     *  the arrow, each ending in '\n'. */
-    char sources_text[3 * TORIRSMAPED_LINKS_PATH_MAX];
     char hash[24];
-    /** "torirs_extras" when another world lists this world's folder and
-     *  must restate the arrow ("" otherwise). */
-    char restate_in[64];
     char why[320];
 };
 
 /**
  * Plan Make this world's copy of official script `official_rel`: refused for
  * anything but an .rs2 the world compiles from the revision's folder (a
- * .spawn too is refused: the packer reads spawn roots by folder and does not
- * read arrow lines, so a copy would spawn twice). Writes nothing.
+ * .spawn is refused too: a world changes an official square's spawns in its
+ * own edited spawn file). Writes nothing.
  */
 enum ToriRSMapEdCopyStatus
 ToriRSMapEd_LinksPlanCopy(
@@ -568,8 +560,7 @@ ToriRSMapEd_LinksOfficialChanged(
  *               PLAN_ADD:  i32 rule, string rel, string header, string note,
  *                          string copy_of, i32 copy_line
  *               PLAN_COPY: u32 copy status, string official, string copy,
- *                          string sources_text, string hash,
- *                          string restate_in, string why, i32 line,
+ *                          string hash, string why, i32 line,
  *                          bytes official_text (the official file, for the
  *                          copy's document)
  *

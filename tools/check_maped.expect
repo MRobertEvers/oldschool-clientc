@@ -213,3 +213,8 @@ test-devstore-serve slow timeout=1800
 # ---- the script compiler kept resident (src/serverscript/ssc_service.h,
 # ---- src/devstore/devstore_scripts.c; append-only) ----
 test-ssc-service fast
+
+# ---- a world's lists name every file (tools/revconfig_lists.py; package pl,
+# ---- append-only) ----
+test-revconfig-lists fast
+test-editor-lists fast

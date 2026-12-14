@@ -655,9 +655,7 @@ handle_links(
         ToriRSMapEd_PutU32(&out, (uint32_t)copy.status);
         ToriRSMapEd_PutString(&out, copy.official);
         ToriRSMapEd_PutString(&out, copy.copy);
-        ToriRSMapEd_PutString(&out, copy.sources_text);
         ToriRSMapEd_PutString(&out, copy.hash);
-        ToriRSMapEd_PutString(&out, copy.restate_in);
         ToriRSMapEd_PutString(&out, copy.why);
         ToriRSMapEd_PutU32(&out, (uint32_t)line);
         /* size_plus: 0 when the official file could not be read. */

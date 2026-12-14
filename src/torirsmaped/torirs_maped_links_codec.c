@@ -90,9 +90,7 @@ ToriRSMapEd_LinksAnswerDecode(
         out->copy.status = (enum ToriRSMapEdCopyStatus)ToriRSMapEd_GetU32(&reader);
         ToriRSMapEd_GetString(&reader, out->copy.official, sizeof(out->copy.official));
         ToriRSMapEd_GetString(&reader, out->copy.copy, sizeof(out->copy.copy));
-        ToriRSMapEd_GetString(&reader, out->copy.sources_text, sizeof(out->copy.sources_text));
         ToriRSMapEd_GetString(&reader, out->copy.hash, sizeof(out->copy.hash));
-        ToriRSMapEd_GetString(&reader, out->copy.restate_in, sizeof(out->copy.restate_in));
         ToriRSMapEd_GetString(&reader, out->copy.why, sizeof(out->copy.why));
         out->copy_line = (int)ToriRSMapEd_GetU32(&reader);
         size_plus = ToriRSMapEd_GetU32(&reader);

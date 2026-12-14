@@ -149,7 +149,7 @@ test_server_root(const char* content)
 
     /* The world w1: its own folder. */
     snprintf(path, sizeof(path), "%s/pack/w1/pack_revconfig_w1.ini", content);
-    write_text_file(path, "[sources]\nconfigs = configs configs/w1\nspawns = server/scripts/t server/scripts/w1\n");
+    write_text_file(path, "[sources]\nconfigs = configs configs/w1\n");
     Editor_AllocSetPackRevconfig("pack_revconfig_w1.ini");
     Editor_AllocSetActiveWorld(content);
     check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "w1") == 0,
@@ -162,8 +162,9 @@ test_server_root(const char* content)
     check(Editor_HostTreeRevision(content, root, sizeof(root)) && strcmp(root, "t") == 0,
         "server root: the generated spawns stay the revision's");
 
-    /* The scripted spawns w1 previews: t's and its own, not w2's, which it
-     * does not list; another folder's edited suppressions are carried. */
+    /* The scripted spawns w1 previews: the files its spawns.sources names
+     * (t's and its own), not w2's, which it does not name; another folder's
+     * edited suppressions are carried. */
     {
         struct EditorHost second;
         struct EditorHost_Blob blob = { NULL, 0 };
@@ -185,11 +186,13 @@ test_server_root(const char* content)
         write_text_file(path, "==== NPC ====\nsheep_w1 3202 3202 0\n");
         snprintf(path, sizeof(path), "%s/server/scripts/w2/quest/w2.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_w2 3203 3203 0\n");
+        snprintf(path, sizeof(path), "%s/pack/w1/spawns.sources", content);
+        write_text_file(path, "// w1\nserver/scripts/t/quest/base.spawn\nserver/scripts/w1/quest/w1.spawn\n");
         Editor_HostOpenLocal(&second, content, NULL);
         check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
                   && blob.data && strstr(blob.data, "sheep_base") && strstr(blob.data, "sheep_w1")
                   && !strstr(blob.data, "sheep_w2"),
-            "scripted spawns: a world previews the folders its spawns line lists, never another world's");
+            "scripted spawns: a world previews the files its spawns.sources names, never another world's");
         Editor_HostBlobFree(&blob);
         Editor_HostClose(&second);
 
@@ -272,7 +275,7 @@ test_long_world(
     snprintf(path, sizeof(path), "%s/pack/%s", content, world);
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
-    write_text_file(path, "[sources]\nconfigs = configs configs/w\nspawns = server/scripts/t\n");
+    write_text_file(path, "[sources]\nconfigs = configs configs/w\n");
     snprintf(path, sizeof(path), "%s/configs/%s", content, world);
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);

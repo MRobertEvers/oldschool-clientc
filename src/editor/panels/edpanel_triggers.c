@@ -3393,49 +3393,35 @@ links_doc_ready(
     return edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
 }
 
-/** Make this world's copy: the official bytes to the copy's document, the
- *  arrow (and its hash line) to the world's scripts.sources -- and to
- *  `restate`'s when given -- in one stroke, so it is one undo step and the
- *  unsaved list shows every file. -1 (nothing edited) while one of those
- *  documents is on its way. */
+/** Make this world's copy: the official bytes to the copy's document, one
+ *  stroke, one undo step. Saving the copy makes the file, and that save puts
+ *  its line in the world's pack/<world>/scripts.sources in place of the
+ *  official file's (editor_host_local.c, Editor_HostListFor). -1 (nothing
+ *  edited) while the document is on its way. */
 static int
 links_write_copy(
     struct EditorUi* ui,
     struct TriggersPanel* self,
     const struct ToriRSMapEdCopyPlan* plan,
-    const char* restate,
     const char* bytes,
     size_t length)
 {
     char key[EDITOR_DOC_KEY_MAX];
-    char sources_key[EDITOR_DOC_KEY_MAX];
-    char restate_key[EDITOR_DOC_KEY_MAX];
     char label[300];
     int ok;
-    int ready;
 
     /* The official file's bytes came with the server's answer: this window
      * reads no content tree. */
     if( !bytes )
         return 0;
     snprintf(key, sizeof(key), "rs2:%s", plan->copy + 15);
-    snprintf(sources_key, sizeof(sources_key), "sources:%s", self->links_world);
-    snprintf(restate_key, sizeof(restate_key), "sources:%s", restate && restate[0] ? restate : "");
-    /* Each asked (no short cut): their opens go out together. */
-    ready = links_doc_ready(ui, key);
-    ready = links_doc_ready(ui, sources_key) && ready;
-    if( restate && restate[0] )
-        ready = links_doc_ready(ui, restate_key) && ready;
-    if( !ready )
+    if( !links_doc_ready(ui, key) )
         return -1;
     snprintf(label, sizeof(label), "Make %s's copy of %s", self->links_world, plan->official);
     g_links_sent = 0;
     Editor_StrokeBegin(ui->editor);
     Editor_HistoryLabel(ui->editor, label);
     ok = links_append_doc(ui, key, bytes, length);
-    ok = ok && links_append_doc(ui, sources_key, plan->sources_text, strlen(plan->sources_text));
-    if( ok && restate && restate[0] )
-        ok = links_append_doc(ui, restate_key, plan->sources_text, strlen(plan->sources_text));
     Editor_StrokeEnd(ui->editor);
     if( !ok && g_links_sent > 0 )
     {
@@ -3572,9 +3558,8 @@ links_finish(
         if( req->dry_run )
         {
             snprintf(out->status, sizeof(out->status),
-                "Would copy %s to %s and add its arrow to pack/%s/scripts.sources%s%s%s", official, out->copy.copy,
-                out->world, out->copy.restate_in[0] ? ". " : "", out->copy.restate_in[0] ? out->copy.restate_in : "",
-                out->copy.restate_in[0] ? " lists this world's folder and must restate the arrow (restate=true)" : "");
+                "Would copy %s to %s, named in pack/%s/scripts.sources in place of the official file", official,
+                out->copy.copy, out->world);
             out->ok = 1;
             return 1;
         }
@@ -3584,8 +3569,7 @@ links_finish(
             return 0;
         }
         {
-            int const wrote = links_write_copy(ui, self, &out->copy, req->restate ? out->copy.restate_in : NULL,
-                answer->official_text, answer->official_length);
+            int const wrote = links_write_copy(ui, self, &out->copy, answer->official_text, answer->official_length);
             if( wrote < 0 )
             {
                 /* Nothing edited: it runs again when its documents are in
@@ -3598,39 +3582,22 @@ links_finish(
             if( wrote == 0 )
             {
                 snprintf(out->status, sizeof(out->status), "Make this world's copy refused: the editor server did "
-                                                           "not take the copy or the arrow (nothing was kept)");
+                                                           "not take the copy (nothing was kept)");
                 return 0;
             }
         }
-#if !defined(__EMSCRIPTEN__)
-        {
-            /* Opening the copy saves it (the user's editor reads the disk),
-             * so its arrow is saved with it, first: a copy on disk without
-             * its arrow is compiled BESIDE the official file by the world's
-             * folder line (`server/scripts/<world>/`). Each save is queued
-             * behind the stroke, so it writes the stroke whatever this frame
-             * has heard back. (The web opens the server's own document in its
-             * Script panel and saves neither.) */
-            char key[EDITOR_DOC_KEY_MAX];
-            snprintf(key, sizeof(key), "sources:%s", self->links_world);
-            (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
-            if( req->restate && out->copy.restate_in[0] )
-            {
-                snprintf(key, sizeof(key), "sources:%s", out->copy.restate_in);
-                (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
-            }
-        }
-#endif
+        /* Opening the copy saves it (the user's editor reads the disk); the
+         * save puts its line in the world's list in place of the official
+         * file's. (The web opens the server's own document in its Script
+         * panel and saves nothing.) */
         (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
-        snprintf(out->status, sizeof(out->status), "Made %s and its arrow (%s)%s%s%s", out->copy.copy,
+        snprintf(out->status, sizeof(out->status), "Made %s (%s)", out->copy.copy,
 #if defined(__EMSCRIPTEN__)
-            "unsaved: Save writes both",
+            "unsaved: Save writes it, and its line in place of the official file's in the world's scripts.sources"
 #else
-            "saved: your editor opens the file",
+            "saved, and named in the world's scripts.sources in place of the official file: your editor opens it"
 #endif
-            out->copy.restate_in[0] && !req->restate ? ". Warning: " : "",
-            out->copy.restate_in[0] && !req->restate ? out->copy.restate_in : "",
-            out->copy.restate_in[0] && !req->restate ? " lists this world's folder: restate the arrow there too" : "");
+        );
         triggers_say(ui, self, out->status);
         out->ok = 1;
         return 1;
@@ -4056,18 +4023,6 @@ links_write_docs_ready(
     {
         snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy + 15);
         ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
-        /* The answer's world, not the panel's: links_world is set from the
-         * answer only when it is finished, so the first Make copy after start
-         * asked for "sources:" (no such document: "ready"), then wrote the
-         * copy with the world's scripts.sources still on its way -- half a
-         * write, and its re-run the copy a second time (2026-12-13). */
-        snprintf(key, sizeof(key), "sources:%s", self->links_answer->world);
-        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
-        if( self->links_req.restate && self->links_answer->copy.restate_in[0] )
-        {
-            snprintf(key, sizeof(key), "sources:%s", self->links_answer->copy.restate_in);
-            ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
-        }
     }
     return ready;
 }
