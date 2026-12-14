@@ -1550,6 +1550,147 @@ check_fail(
     return -1;
 }
 
+#if defined(_WIN32)
+/*
+ * The check's answer for an input from its folder's listing, each folder
+ * listed once (FindFirstFileEx, large fetch): a stat() and then
+ * GetFileAttributesEx for the full-resolution mtime were two calls for each
+ * of ~60,000 inputs, most of the ~13-25 s a game server's reload spent
+ * "prepared off the tick" on Windows after a Submit that changed nothing
+ * (2026-12-13). The same size and FILETIME (file_mtime_ns reads it). A
+ * reparse point, or anything not a plain file, is left to stat().
+ */
+struct ListedEntry
+{
+    char* name;
+    long long size;
+    long long mtime;
+    int plain;
+};
+
+struct ListedDir
+{
+    char* dir;
+    int found;
+    struct ListedEntry* entries;
+    int count;
+};
+
+struct ListedDirs
+{
+    struct ListedDir* dirs;
+    int count;
+    int capacity;
+};
+
+static int
+listed_order(const void* a, const void* b)
+{
+    return _stricmp(((const struct ListedEntry*)a)->name, ((const struct ListedEntry*)b)->name);
+}
+
+static const struct ListedDir*
+listed_dir(struct ListedDirs* cache, const char* dir)
+{
+    char pattern[PATH_CAP * 2 + 4];
+    WIN32_FIND_DATAA found;
+    HANDLE handle;
+    struct ListedDir* l;
+    int capacity = 0;
+
+    /* The manifest lists a folder's files together: the last folder first. */
+    for( int i = cache->count - 1; i >= 0; i-- )
+    {
+        if( _stricmp(cache->dirs[i].dir, dir) == 0 )
+            return &cache->dirs[i];
+    }
+    if( cache->count == cache->capacity )
+    {
+        cache->capacity = cache->capacity ? cache->capacity * 2 : 256;
+        cache->dirs = realloc(cache->dirs, (size_t)cache->capacity * sizeof(*cache->dirs));
+        assert(cache->dirs);
+    }
+    l = &cache->dirs[cache->count++];
+    memset(l, 0, sizeof(*l));
+    l->dir = strdup(dir);
+    assert(l->dir);
+    snprintf(pattern, sizeof(pattern), "%s/*", dir);
+    handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
+                              FIND_FIRST_EX_LARGE_FETCH);
+    if( handle == INVALID_HANDLE_VALUE )
+        return l;
+    l->found = 1;
+    do
+    {
+        struct ListedEntry* e;
+
+        if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+            continue;
+        if( l->count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 64;
+            l->entries = realloc(l->entries, (size_t)capacity * sizeof(*l->entries));
+            assert(l->entries);
+        }
+        e = &l->entries[l->count++];
+        e->name = strdup(found.cFileName);
+        assert(e->name);
+        e->size = ((long long)found.nFileSizeHigh << 32) | found.nFileSizeLow;
+        e->mtime = filetime_ns(&found.ftLastWriteTime);
+        e->plain = !(found.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
+    } while( FindNextFileA(handle, &found) );
+    FindClose(handle);
+    if( l->count > 1 )
+        qsort(l->entries, (size_t)l->count, sizeof(*l->entries), listed_order);
+    return l;
+}
+
+/* 1 and `path`'s size and mtime when its folder's listing holds it as a
+ * plain file. */
+static int
+listed_file(struct ListedDirs* cache, const char* path, long long* size, long long* mtime)
+{
+    char dir[PATH_CAP * 2];
+    const char* slash = NULL;
+    const struct ListedDir* l;
+    struct ListedEntry key;
+    const struct ListedEntry* hit;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            slash = c;
+    }
+    if( !slash || (size_t)(slash - path) >= sizeof(dir) )
+        return 0;
+    snprintf(dir, sizeof(dir), "%.*s", (int)(slash - path), path);
+    l = listed_dir(cache, dir);
+    if( !l->found || !l->count )
+        return 0;
+    key.name = (char*)(slash + 1);
+    hit = bsearch(&key, l->entries, (size_t)l->count, sizeof(*l->entries), listed_order);
+    if( !hit || !hit->plain )
+        return 0;
+    *size = hit->size;
+    *mtime = hit->mtime;
+    return 1;
+}
+
+static void
+listed_free(struct ListedDirs* cache)
+{
+    for( int i = 0; i < cache->count; i++ )
+    {
+        for( int e = 0; e < cache->dirs[i].count; e++ )
+            free(cache->dirs[i].entries[e].name);
+        free(cache->dirs[i].entries);
+        free(cache->dirs[i].dir);
+    }
+    free(cache->dirs);
+    memset(cache, 0, sizeof(*cache));
+}
+#endif
+
 int
 TorirsPackInputs_Check(
     const char* text,
@@ -1685,6 +1826,11 @@ TorirsPackInputs_Check(
         check.slots[slot] = i;
     }
 
+#if defined(_WIN32)
+    struct ListedDirs listed;
+
+    memset(&listed, 0, sizeof(listed));
+#endif
     for( int i = 0; i < check.count; i++ )
     {
         const struct Entry* entry = &check.entries[i];
@@ -1694,6 +1840,19 @@ TorirsPackInputs_Check(
         long long size = 0;
 
         path_open(content_dir, entry->path, path, sizeof(path));
+#if defined(_WIN32)
+        {
+            long long listed_size;
+            long long listed_mtime;
+
+            if( listed_file(&listed, path, &listed_size, &listed_mtime) && listed_size == entry->size &&
+                listed_mtime == entry->mtime )
+            {
+                hints->checked++;
+                continue;
+            }
+        }
+#endif
         if( stat(path, &info) != 0 || (info.st_mode & S_IFDIR) )
         {
             check.differences++;
@@ -1715,6 +1874,9 @@ TorirsPackInputs_Check(
         check.differences++;
         report(user, "edited", entry->path);
     }
+#if defined(_WIN32)
+    listed_free(&listed);
+#endif
     walk_all(content_dir, spawns, blobs, walk, check_new, &check);
 
     free(check.slots);

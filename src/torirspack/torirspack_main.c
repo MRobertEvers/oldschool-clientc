@@ -83,6 +83,7 @@
 #include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
+#include "torirspack_submit.h"
 
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "../torirsserver/torirs_pack_lock.h"
@@ -126,6 +127,9 @@ exact_empty_remove(const char* dir)
     char path[1300];
 
     assert(dir);
+    /* The writer may still hold the stand-in's files open (dat2disk.h): on
+     * Windows they would not delete. */
+    RSCache_Dat2DiskWriteFlush();
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
     remove(path);
     for( int i = 0; i <= 255; i++ )
@@ -133,7 +137,13 @@ exact_empty_remove(const char* dir)
         snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, i);
         remove(path);
     }
-    remove(dir);
+    /* rmdir, not remove(): msvcrt's remove() deletes no folder, and every
+     * Windows pair kept an empty client.exact-empty beside its client. */
+#if defined(_WIN32)
+    _rmdir(dir);
+#else
+    rmdir(dir);
+#endif
 }
 
 /* The master-index CRC of the cache in `dir`, from its own reference tables. */
@@ -176,6 +186,9 @@ usage(void)
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
+            "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
+            "                         [--sscompile EXE] [--python EXE]   (torirspack_submit.h)\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
             "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n"
@@ -1411,8 +1424,8 @@ stamp_check(
     return ok;
 }
 
-int
-main(
+static int
+torirspack_command(
     int argc,
     char** argv)
 {
@@ -1436,7 +1449,6 @@ main(
     int is_server;
     int is_build;
 
-    setvbuf(stdout, NULL, _IOLBF, 0);
     if( argc < 3 )
     {
         usage();
@@ -1961,4 +1973,19 @@ main(
         printf("torirspack: %s checks\n", path);
     session_free(&session);
     return ok ? 0 : 1;
+}
+
+int
+main(
+    int argc,
+    char** argv)
+{
+    setvbuf(stdout, NULL, _IOLBF, 0);
+    /* The editor's Submit build: the scripts, the generators and this
+     * build, in one program (torirspack_submit.h). */
+    if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
+        return TorirsPack_Submit(argc, argv, torirspack_command);
+    if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "world-args") == 0) )
+        return TorirsPack_SubmitTool(argc, argv);
+    return torirspack_command(argc, argv);
 }

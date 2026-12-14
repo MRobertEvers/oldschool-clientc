@@ -458,6 +458,18 @@ def measure(content, count):
 
 
 def main(argv):
+    """With --unchanged-stamp FILE (tools/unchanged_stamp.py): skip the run
+    when nothing it read moved; its own --state is its memo, not an input."""
+    if "--unchanged-stamp" in argv:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import unchanged_stamp
+        state = argv[argv.index("--state") + 1] if "--state" in argv[:-1] else None
+        return unchanged_stamp.run(argv, generate_main, "worldmap_regen",
+                                   leave_out=(state, state + ".tmp") if state else ())
+    return generate_main(argv)
+
+
+def generate_main(argv):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--content", required=True)
     ap.add_argument("--world")

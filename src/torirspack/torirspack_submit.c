@@ -1,0 +1,1452 @@
+/*
+ * torirspack submit (torirspack_submit.h): the map editor's Submit build of a
+ * world's pair without a makefile parse.
+ *
+ * Why it is a program and not a make recipe: on Windows a Submit that changed
+ * one script spent ~7 s in make itself (its parse, the tools' sub-make that
+ * found them up to date, the shell lines) and ~1 s in each python start
+ * (2026-12-13, package p6), against seconds of real work. Both callers, the
+ * editor server and `make maped-world-pair`, run this, so the steps cannot
+ * drift apart.
+ */
+#include "torirspack_submit.h"
+
+#include <assert.h>
+#include <errno.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <time.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/wait.h>
+#include <unistd.h>
+#endif
+
+#define SUBMIT_PATH 2048
+#define SUBMIT_ARGS 64
+#define SUBMIT_ROOTS 16
+/* tools/unchanged_stamp.py */
+#define SUBMIT_STAMP_HEADER "pack-revconfig-stamp 1"
+#define SUBMIT_RACY_NS 2000000000LL
+
+/* ------------------------------------------------------------------ */
+/* Argument lists                                                      */
+/* ------------------------------------------------------------------ */
+
+struct submit_argv
+{
+    char* v[SUBMIT_ARGS + 1];
+    int n;
+};
+
+static void
+av_add(
+    struct submit_argv* a,
+    const char* s)
+{
+    assert(a);
+    assert(s);
+    assert(a->n < SUBMIT_ARGS);
+    a->v[a->n] = strdup(s);
+    assert(a->v[a->n]);
+    a->n++;
+    a->v[a->n] = NULL;
+}
+
+static void
+av_free(struct submit_argv* a)
+{
+    for( int i = 0; i < a->n; i++ )
+        free(a->v[i]);
+    a->n = 0;
+    a->v[0] = NULL;
+}
+
+/* ------------------------------------------------------------------ */
+/* Files                                                               */
+/* ------------------------------------------------------------------ */
+
+/* One spelling of a path for messages and arguments: forward slashes, no
+ * trailing slash (the makefile's $(abspath) spelling of the same folder). */
+static void
+submit_slashes(char* path)
+{
+    size_t n;
+
+    for( char* p = path; *p; p++ )
+    {
+        if( *p == '\\' )
+            *p = '/';
+    }
+    n = strlen(path);
+    while( n > 1 && path[n - 1] == '/' )
+        path[--n] = '\0';
+}
+
+#ifdef _WIN32
+static int
+submit_wide(
+    const char* path,
+    wchar_t* out,
+    int out_count)
+{
+    return MultiByteToWideChar(CP_UTF8, 0, path, -1, out, out_count) > 0;
+}
+#endif
+
+/* Size and full-resolution mtime (ns since the epoch) as python's os.stat
+ * gives them: 0 when the path does not exist. *kind: 1 file, 2 folder. */
+static int
+submit_stat(
+    const char* path,
+    long long* size,
+    long long* mtime_ns,
+    int* kind)
+{
+#ifdef _WIN32
+    wchar_t wide[SUBMIT_PATH];
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    unsigned long long ticks;
+
+    if( !submit_wide(path, wide, SUBMIT_PATH) || !GetFileAttributesExW(wide, GetFileExInfoStandard, &data) )
+        return 0;
+    ticks = ((unsigned long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
+    *size = (long long)(((unsigned long long)data.nFileSizeHigh << 32) | data.nFileSizeLow);
+    *mtime_ns = ((long long)ticks - 116444736000000000LL) * 100;
+    *kind = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? 2 : 1;
+    return 1;
+#else
+    struct stat info;
+
+    if( stat(path, &info) != 0 )
+        return 0;
+    *size = (long long)info.st_size;
+#if defined(__APPLE__)
+    *mtime_ns = (long long)info.st_mtimespec.tv_sec * 1000000000LL + info.st_mtimespec.tv_nsec;
+#else
+    *mtime_ns = (long long)info.st_mtim.tv_sec * 1000000000LL + info.st_mtim.tv_nsec;
+#endif
+    *kind = S_ISDIR(info.st_mode) ? 2 : S_ISREG(info.st_mode) ? 1 : 0;
+    return 1;
+#endif
+}
+
+static int
+submit_kind(const char* path)
+{
+    long long size;
+    long long mtime;
+    int kind = 0;
+
+    if( !submit_stat(path, &size, &mtime, &kind) )
+        return 0;
+    return kind;
+}
+
+static int
+submit_name_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+/* python's "%016x" % hash_text("\0".join(sorted(os.listdir(path)))), or "-"
+ * when the folder cannot be listed. */
+static void
+submit_dir_hash(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    char** names = NULL;
+    int count = 0;
+    int capacity = 0;
+    unsigned long long h = 1469598103934665603ULL;
+
+#ifdef _WIN32
+    wchar_t wide[SUBMIT_PATH + 4];
+    WIN32_FIND_DATAW found;
+    HANDLE find;
+    char pattern[SUBMIT_PATH + 4];
+
+    snprintf(pattern, sizeof(pattern), "%s\\*", path);
+    if( !submit_wide(pattern, wide, SUBMIT_PATH + 4) )
+    {
+        snprintf(out, out_size, "-");
+        return;
+    }
+    find = FindFirstFileExW(wide, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+    if( find == INVALID_HANDLE_VALUE )
+    {
+        snprintf(out, out_size, "-");
+        return;
+    }
+    do
+    {
+        char name[MAX_PATH * 4];
+        if( wcscmp(found.cFileName, L".") == 0 || wcscmp(found.cFileName, L"..") == 0 )
+            continue;
+        if( WideCharToMultiByte(CP_UTF8, 0, found.cFileName, -1, name, (int)sizeof(name), NULL, NULL) <= 0 )
+            continue;
+        if( count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 64;
+            names = realloc(names, (size_t)capacity * sizeof(*names));
+            assert(names);
+        }
+        names[count] = strdup(name);
+        assert(names[count]);
+        count++;
+    } while( FindNextFileW(find, &found) );
+    FindClose(find);
+#else
+    DIR* dir = opendir(path);
+    struct dirent* entry;
+
+    if( !dir )
+    {
+        snprintf(out, out_size, "-");
+        return;
+    }
+    while( (entry = readdir(dir)) != NULL )
+    {
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        if( count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 64;
+            names = realloc(names, (size_t)capacity * sizeof(*names));
+            assert(names);
+        }
+        names[count] = strdup(entry->d_name);
+        assert(names[count]);
+        count++;
+    }
+    closedir(dir);
+#endif
+    if( count > 1 )
+        qsort(names, (size_t)count, sizeof(*names), submit_name_compare);
+    for( int i = 0; i < count; i++ )
+    {
+        if( i > 0 )
+            h = (h ^ 0u) * 1099511628211ULL;
+        for( const unsigned char* p = (const unsigned char*)names[i]; *p; p++ )
+            h = (h ^ *p) * 1099511628211ULL;
+        free(names[i]);
+    }
+    free(names);
+    snprintf(out, out_size, "%016llx", h);
+}
+
+static char*
+submit_read_whole(
+    const char* path,
+    size_t* length)
+{
+    FILE* file = fopen(path, "rb");
+    char* text;
+    long size;
+
+    if( !file )
+        return NULL;
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        return NULL;
+    }
+    text = malloc((size_t)size + 1);
+    assert(text);
+    if( fread(text, 1, (size_t)size, file) != (size_t)size )
+    {
+        free(text);
+        fclose(file);
+        return NULL;
+    }
+    fclose(file);
+    text[size] = '\0';
+    *length = (size_t)size;
+    return text;
+}
+
+/* ------------------------------------------------------------------ */
+/* The python generators' stamp (tools/unchanged_stamp.py)             */
+/* ------------------------------------------------------------------ */
+
+int
+TorirsPack_StampUnchanged(
+    const char* stamp_path,
+    int argc,
+    const char* const* argv)
+{
+    size_t length = 0;
+    char* text;
+    char* line;
+    char* next;
+    long long began;
+    int same = 1;
+
+    assert(stamp_path);
+    assert(argv || argc == 0);
+
+    text = submit_read_whole(stamp_path, &length);
+    if( !text )
+        return 0;
+    /* A stamp python wrote on Windows ends its lines "\r\n". */
+    {
+        char* to = text;
+        for( const char* from = text; *from; from++ )
+        {
+            if( *from != '\r' )
+                *to++ = *from;
+        }
+        *to = '\0';
+    }
+    /* The head: "<header> <began ns> <argv joined by 0x1f>". */
+    next = strchr(text, '\n');
+    if( next )
+        *next++ = '\0';
+    line = text;
+    if( strncmp(line, SUBMIT_STAMP_HEADER " ", strlen(SUBMIT_STAMP_HEADER) + 1) != 0 )
+    {
+        free(text);
+        return 0;
+    }
+    line += strlen(SUBMIT_STAMP_HEADER) + 1;
+    began = strtoll(line, &line, 10);
+    if( *line != ' ' )
+    {
+        free(text);
+        return 0;
+    }
+    line++;
+    for( int i = 0; i < argc && same; i++ )
+    {
+        size_t const n = strlen(argv[i]);
+        if( strncmp(line, argv[i], n) != 0 )
+            same = 0;
+        line += same ? n : 0;
+        if( same && i + 1 < argc )
+            same = *line++ == '\x1f';
+    }
+    if( !same || *line != '\0' )
+    {
+        if( getenv("TORIRSPACK_REUSE_WHY") )
+            printf("maped-world-pair: %s: recorded for other arguments\n", stamp_path);
+        free(text);
+        return 0;
+    }
+    while( same && next && *next )
+    {
+        char* rest;
+
+        line = next;
+        next = strchr(line, '\n');
+        if( next )
+            *next++ = '\0';
+        if( !line[0] )
+            continue;
+        if( line[1] != ' ' )
+        {
+            same = 0;
+            break;
+        }
+        rest = line + 2;
+        if( line[0] == 'F' )
+        {
+            long long size_stated = strtoll(rest, &rest, 10);
+            long long mtime_stated = strtoll(rest, &rest, 10);
+            long long size;
+            long long mtime;
+            int kind = 0;
+            if( *rest != ' ' )
+            {
+                same = 0;
+                break;
+            }
+            rest++;
+            if( !submit_stat(rest, &size, &mtime, &kind) )
+                same = size_stated == -1;
+            else
+                same = size == size_stated && mtime == mtime_stated && mtime_stated + SUBMIT_RACY_NS < began;
+        }
+        else if( line[0] == 'D' )
+        {
+            char stated[32];
+            char now[32];
+            char* space = strchr(rest, ' ');
+            if( !space || (size_t)(space - rest) >= sizeof(stated) )
+            {
+                same = 0;
+                break;
+            }
+            snprintf(stated, sizeof(stated), "%.*s", (int)(space - rest), rest);
+            submit_dir_hash(space + 1, now, sizeof(now));
+            same = strcmp(stated, now) == 0;
+        }
+        else if( line[0] == 'E' )
+        {
+            int const stated = (int)strtol(rest, &rest, 10);
+            if( *rest != ' ' )
+            {
+                same = 0;
+                break;
+            }
+            same = submit_kind(rest + 1) == stated;
+        }
+        else
+            same = 0;
+        if( !same && getenv("TORIRSPACK_REUSE_WHY") )
+            printf("maped-world-pair: %s: moved: %c %s\n", stamp_path, line[0], rest);
+    }
+    free(text);
+    return same;
+}
+
+/* ------------------------------------------------------------------ */
+/* Child processes                                                     */
+/* ------------------------------------------------------------------ */
+
+#ifdef _WIN32
+/* One argument as CommandLineToArgvW reads it back. */
+static void
+submit_quote(
+    const char* arg,
+    char* out,
+    size_t out_size,
+    size_t* at)
+{
+    int plain = arg[0] != '\0';
+
+    for( const char* p = arg; *p; p++ )
+    {
+        if( *p == ' ' || *p == '\t' || *p == '"' )
+            plain = 0;
+    }
+    if( plain )
+    {
+        *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "%s", arg);
+        return;
+    }
+    *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "\"");
+    for( const char* p = arg;; p++ )
+    {
+        int slashes = 0;
+        while( *p == '\\' )
+        {
+            slashes++;
+            p++;
+        }
+        if( !*p )
+        {
+            for( int i = 0; i < slashes * 2; i++ )
+                *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "\\");
+            break;
+        }
+        if( *p == '"' )
+            slashes = slashes * 2 + 1;
+        for( int i = 0; i < slashes; i++ )
+            *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "\\");
+        *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "%c", *p);
+    }
+    *at += (size_t)snprintf(out + *at, *at < out_size ? out_size - *at : 0, "\"");
+}
+#endif
+
+/* Runs argv (searched on PATH) to its end: its exit status, or -1 when it
+ * could not start. `log`: its stdout and stderr go to that file; NULL: they
+ * are this process's. */
+static int
+submit_run(
+    const struct submit_argv* argv,
+    const char* log)
+{
+    fflush(stdout);
+    fflush(stderr);
+#ifdef _WIN32
+    {
+        size_t const size = 32768;
+        char* line = malloc(size);
+        size_t at = 0;
+        STARTUPINFOA startup;
+        PROCESS_INFORMATION process;
+        HANDLE log_handle = NULL;
+        DWORD code = 1;
+        BOOL started;
+
+        assert(line);
+        line[0] = '\0';
+        for( int i = 0; i < argv->n; i++ )
+        {
+            if( i > 0 )
+                at += (size_t)snprintf(line + at, at < size ? size - at : 0, " ");
+            submit_quote(argv->v[i], line, size, &at);
+        }
+        if( at >= size )
+        {
+            fprintf(stderr, "maped-world-pair: the command line of %s is too long\n", argv->v[0]);
+            free(line);
+            return -1;
+        }
+        memset(&startup, 0, sizeof(startup));
+        startup.cb = sizeof(startup);
+        startup.dwFlags = STARTF_USESTDHANDLES;
+        startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+        startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+        startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+        if( log )
+        {
+            SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
+            log_handle = CreateFileA(log, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, &inherit,
+                CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+            if( log_handle == INVALID_HANDLE_VALUE )
+            {
+                fprintf(stderr, "maped-world-pair: cannot write %s\n", log);
+                free(line);
+                return -1;
+            }
+            startup.hStdOutput = log_handle;
+            startup.hStdError = log_handle;
+        }
+        started = CreateProcessA(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
+        free(line);
+        if( log_handle )
+            CloseHandle(log_handle);
+        if( !started )
+            return -1;
+        WaitForSingleObject(process.hProcess, INFINITE);
+        if( !GetExitCodeProcess(process.hProcess, &code) )
+            code = 1;
+        CloseHandle(process.hThread);
+        CloseHandle(process.hProcess);
+        return (int)code;
+    }
+#else
+    {
+        pid_t pid = fork();
+        int status = 0;
+
+        if( pid < 0 )
+            return -1;
+        if( pid == 0 )
+        {
+            if( log )
+            {
+                int fd = open(log, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if( fd < 0 )
+                    _exit(126);
+                dup2(fd, 1);
+                dup2(fd, 2);
+                close(fd);
+            }
+            execvp(argv->v[0], argv->v);
+            _exit(127);
+        }
+        while( waitpid(pid, &status, 0) < 0 )
+        {
+            if( errno != EINTR )
+                return -1;
+        }
+        if( WIFEXITED(status) )
+            return WEXITSTATUS(status) == 127 ? -1 : WEXITSTATUS(status);
+        return 128 + (WIFSIGNALED(status) ? WTERMSIG(status) : 0);
+    }
+#endif
+}
+
+/* ------------------------------------------------------------------ */
+/* The world's layout (tools/revconfig_new.py world_layout)            */
+/* ------------------------------------------------------------------ */
+
+struct submit_world
+{
+    char rev[64];
+    char roots[SUBMIT_ROOTS][256];
+    int root_count;
+    char wide[256];
+};
+
+static void
+submit_trim(char* s)
+{
+    size_t n = strlen(s);
+    char* start = s;
+
+    while( n > 0 && (s[n - 1] == ' ' || s[n - 1] == '\t' || s[n - 1] == '\r' || s[n - 1] == '\n') )
+        s[--n] = '\0';
+    while( *start == ' ' || *start == '\t' )
+        start++;
+    if( start != s )
+        memmove(s, start, strlen(start) + 1);
+}
+
+/* `key` of `[section]` in the ini at `path`, as python's configparser with
+ * inline_comment_prefixes=(";",) reads a one-line value; 0 when it is not
+ * there. */
+static int
+submit_ini_get(
+    const char* path,
+    const char* section,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    FILE* file = fopen(path, "rb");
+    char line[4096];
+    int in_section = 0;
+    int found = 0;
+
+    if( !file )
+        return 0;
+    while( !found && fgets(line, sizeof(line), file) )
+    {
+        char* eq;
+        char name[256];
+
+        if( line[0] == ';' || line[0] == '#' )
+            continue;
+        if( line[0] == '[' )
+        {
+            char* close = strchr(line, ']');
+            in_section = close && (size_t)(close - line - 1) == strlen(section)
+                         && strncmp(line + 1, section, strlen(section)) == 0;
+            continue;
+        }
+        if( !in_section || line[0] == ' ' || line[0] == '\t' )
+            continue;
+        eq = strchr(line, '=');
+        if( !eq || (size_t)(eq - line) >= sizeof(name) )
+            continue;
+        snprintf(name, sizeof(name), "%.*s", (int)(eq - line), line);
+        submit_trim(name);
+        if( strcmp(name, key) != 0 )
+            continue;
+        snprintf(out, out_size, "%s", eq + 1);
+        /* An inline comment needs whitespace before its `;` (configparser). */
+        for( char* p = out; *p; p++ )
+        {
+            if( *p == ';' && p > out && (p[-1] == ' ' || p[-1] == '\t') )
+            {
+                *p = '\0';
+                break;
+            }
+        }
+        submit_trim(out);
+        found = 1;
+    }
+    fclose(file);
+    return found;
+}
+
+static int
+submit_labelled(const char* name)
+{
+    if( strncmp(name, "osrs", 4) != 0 || !name[4] )
+        return 0;
+    for( const char* p = name + 4; *p; p++ )
+    {
+        if( *p < '0' || *p > '9' )
+            return 0;
+    }
+    return 1;
+}
+
+static int
+submit_world_layout(
+    const char* content,
+    const char* world,
+    struct submit_world* out,
+    char* why,
+    size_t why_size)
+{
+    char path[SUBMIT_PATH];
+    char value[4096];
+
+    memset(out, 0, sizeof(*out));
+    snprintf(path, sizeof(path), "%s/pack/%s", content, world);
+    if( submit_kind(path) != 2 )
+    {
+        snprintf(why, why_size, "no world %s: pack/%s/ does not exist", world, world);
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+    if( submit_kind(path) == 1 )
+    {
+        char meta[SUBMIT_PATH];
+        char* at = value;
+
+        if( !submit_ini_get(path, "sources", "rev", out->rev, sizeof(out->rev)) || !out->rev[0] )
+        {
+            snprintf(meta, sizeof(meta), "%s/meta.ini", content);
+            submit_ini_get(meta, "cache", "rev_name", out->rev, sizeof(out->rev));
+        }
+        if( !submit_ini_get(path, "sources", "configs", value, sizeof(value)) )
+            value[0] = '\0';
+        while( *at )
+        {
+            char own[128];
+            char* token;
+            while( *at == ' ' || *at == '\t' )
+                at++;
+            if( !*at )
+                break;
+            token = at;
+            while( *at && *at != ' ' && *at != '\t' )
+                at++;
+            if( *at )
+                *at++ = '\0';
+            snprintf(own, sizeof(own), "configs/%s", out->rev);
+            if( strncmp(token, "configs/", 8) != 0 || strcmp(token, own) == 0 )
+                continue;
+            if( out->root_count == SUBMIT_ROOTS )
+            {
+                snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini names more than %d world roots", world, world,
+                    SUBMIT_ROOTS);
+                return 0;
+            }
+            snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "%s", token);
+        }
+        if( !submit_ini_get(path, "ids", "wide", out->wide, sizeof(out->wide)) || !out->wide[0] )
+            snprintf(out->wide, sizeof(out->wide), "none");
+        if( !out->rev[0] )
+        {
+            snprintf(why, why_size, "pack/%s/pack_revconfig_%s.ini states no [sources] rev and meta.ini no rev_name",
+                world, world);
+            return 0;
+        }
+        return 1;
+    }
+    /* A world not generated yet: the directory lines of its scripts.sources
+     * (the first is the revision's folder, each later one a world whose
+     * configs/<x>/ is a root). */
+    {
+        FILE* file;
+        char line[1024];
+        int dirs = 0;
+
+        snprintf(path, sizeof(path), "%s/pack/%s/scripts.sources", content, world);
+        file = fopen(path, "rb");
+        while( file && fgets(line, sizeof(line), file) )
+        {
+            size_t n;
+            char name[256];
+            submit_trim(line);
+            n = strlen(line);
+            if( !n || line[0] == '#' || strncmp(line, "//", 2) == 0 || strstr(line, "->") || line[n - 1] != '/' )
+                continue;
+            name[0] = '\0';
+            if( strncmp(line, "server/scripts/", 15) == 0 && !strchr(line + 15, '/')[1]
+                && (size_t)(strchr(line + 15, '/') - (line + 15)) < sizeof(name) )
+                snprintf(name, sizeof(name), "%.*s", (int)(strchr(line + 15, '/') - (line + 15)), line + 15);
+            if( dirs++ == 0 )
+            {
+                if( name[0] )
+                    snprintf(out->rev, sizeof(out->rev), "%s", name);
+                else
+                {
+                    char meta[SUBMIT_PATH];
+                    snprintf(meta, sizeof(meta), "%s/meta.ini", content);
+                    submit_ini_get(meta, "cache", "rev_name", out->rev, sizeof(out->rev));
+                }
+                continue;
+            }
+            if( name[0] && out->root_count < SUBMIT_ROOTS )
+            {
+                char marker[SUBMIT_PATH];
+                snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", content, name);
+                if( submit_kind(marker) == 1 )
+                    snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "configs/%s", name);
+            }
+        }
+        if( file )
+            fclose(file);
+        if( dirs == 0 )
+        {
+            snprintf(why, why_size, "pack/%s/ has neither pack_revconfig_%s.ini nor a scripts.sources with "
+                                    "directory lines",
+                world, world);
+            return 0;
+        }
+        if( out->root_count == 0 )
+            snprintf(out->roots[out->root_count++], sizeof(out->roots[0]), "configs/%s", world);
+        snprintf(out->wide, sizeof(out->wide), "none");
+        return 1;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* The tools                                                           */
+/* ------------------------------------------------------------------ */
+
+/* The newest file directly in `dir` (its mtime), and its name. */
+static void
+submit_newest_in(
+    const char* dir,
+    long long* newest,
+    char* name,
+    size_t name_size)
+{
+#ifdef _WIN32
+    char pattern[SUBMIT_PATH];
+    WIN32_FIND_DATAA found;
+    HANDLE find;
+
+    snprintf(pattern, sizeof(pattern), "%s/*", dir);
+    find = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+    if( find == INVALID_HANDLE_VALUE )
+        return;
+    do
+    {
+        unsigned long long ticks;
+        long long ns;
+        size_t n = strlen(found.cFileName);
+        if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+            continue;
+        if( !(n > 2 && (strcmp(found.cFileName + n - 2, ".c") == 0 || strcmp(found.cFileName + n - 2, ".h") == 0)) )
+            continue;
+        ticks = ((unsigned long long)found.ftLastWriteTime.dwHighDateTime << 32) | found.ftLastWriteTime.dwLowDateTime;
+        ns = ((long long)ticks - 116444736000000000LL) * 100;
+        if( ns > *newest )
+        {
+            *newest = ns;
+            snprintf(name, name_size, "%s/%s", dir, found.cFileName);
+        }
+    } while( FindNextFileA(find, &found) );
+    FindClose(find);
+#else
+    DIR* d = opendir(dir);
+    struct dirent* entry;
+
+    if( !d )
+        return;
+    while( (entry = readdir(d)) != NULL )
+    {
+        char path[SUBMIT_PATH];
+        long long size;
+        long long ns;
+        int kind = 0;
+        size_t n = strlen(entry->d_name);
+        if( !(n > 2 && (strcmp(entry->d_name + n - 2, ".c") == 0 || strcmp(entry->d_name + n - 2, ".h") == 0)) )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( !submit_stat(path, &size, &ns, &kind) || kind != 1 )
+            continue;
+        if( ns > *newest )
+        {
+            *newest = ns;
+            snprintf(name, name_size, "%s", path);
+        }
+    }
+    closedir(d);
+#endif
+}
+
+/* 0 (and the sentence) when `tool` is missing; says so when a source file of
+ * the folders it is built from is newer than it, and goes on. */
+static int
+submit_tool_check(
+    const char* tool,
+    const char* what,
+    const char* repo,
+    const char* const* dirs)
+{
+    long long size;
+    long long built;
+    long long newest = 0;
+    int kind = 0;
+    char newest_name[SUBMIT_PATH] = "";
+
+    if( !submit_stat(tool, &size, &built, &kind) || kind != 1 )
+    {
+        printf("maped-world-pair: %s is missing (%s): a Submit does not build the tools; build them with `make -C "
+               "src %s` or open the revconfig again\n",
+            tool, what, what);
+        return 0;
+    }
+    if( !repo )
+        return 1;
+    for( int i = 0; dirs[i]; i++ )
+    {
+        char dir[SUBMIT_PATH];
+        snprintf(dir, sizeof(dir), "%s/%s", repo, dirs[i]);
+        submit_newest_in(dir, &newest, newest_name, sizeof(newest_name));
+    }
+    if( newest > built )
+        printf("maped-world-pair: %s is older than %s: this Submit uses it as built (a Submit does not build the "
+               "tools; `make -C src %s` does)\n",
+            tool, newest_name, what);
+    return 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* The removal of a failed build's folder                              */
+/* ------------------------------------------------------------------ */
+
+static void
+submit_remove_tree(const char* path)
+{
+#ifdef _WIN32
+    char pattern[SUBMIT_PATH];
+    WIN32_FIND_DATAA found;
+    HANDLE find;
+
+    snprintf(pattern, sizeof(pattern), "%s/*", path);
+    find = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, 0);
+    if( find != INVALID_HANDLE_VALUE )
+    {
+        do
+        {
+            char child[SUBMIT_PATH];
+            if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+                continue;
+            snprintf(child, sizeof(child), "%s/%s", path, found.cFileName);
+            /* A junction or link is removed as itself, never followed. */
+            if( (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                && !(found.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) )
+                submit_remove_tree(child);
+            else if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+                RemoveDirectoryA(child);
+            else
+            {
+                SetFileAttributesA(child, FILE_ATTRIBUTE_NORMAL);
+                DeleteFileA(child);
+            }
+        } while( FindNextFileA(find, &found) );
+        FindClose(find);
+    }
+    RemoveDirectoryA(path);
+#else
+    DIR* dir = opendir(path);
+    struct dirent* entry;
+
+    if( dir )
+    {
+        while( (entry = readdir(dir)) != NULL )
+        {
+            char child[SUBMIT_PATH];
+            struct stat info;
+            if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+                continue;
+            snprintf(child, sizeof(child), "%s/%s", path, entry->d_name);
+            if( lstat(child, &info) == 0 && S_ISDIR(info.st_mode) )
+                submit_remove_tree(child);
+            else
+                unlink(child);
+        }
+        closedir(dir);
+    }
+    rmdir(path);
+#endif
+}
+
+static int
+submit_mkdirs(const char* path)
+{
+    char partial[SUBMIT_PATH];
+    size_t const n = strlen(path);
+
+    if( n >= sizeof(partial) )
+        return 0;
+    memcpy(partial, path, n + 1);
+    for( size_t i = 1; i <= n; i++ )
+    {
+        if( partial[i] == '/' || partial[i] == '\0' )
+        {
+            char const saved = partial[i];
+            partial[i] = '\0';
+            /* "C:" is a drive, not a folder to make. */
+            if( !(i == 2 && partial[1] == ':') && submit_kind(partial) != 2 )
+            {
+#ifdef _WIN32
+                CreateDirectoryA(partial, NULL);
+#else
+                mkdir(partial, 0777);
+#endif
+            }
+            partial[i] = saved;
+        }
+    }
+    return submit_kind(path) == 2;
+}
+
+/* ------------------------------------------------------------------ */
+/* The Submit                                                          */
+/* ------------------------------------------------------------------ */
+
+static double
+submit_now(void)
+{
+#ifdef _WIN32
+    LARGE_INTEGER count;
+    LARGE_INTEGER frequency;
+    QueryPerformanceCounter(&count);
+    QueryPerformanceFrequency(&frequency);
+    return (double)count.QuadPart / (double)frequency.QuadPart;
+#else
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+#endif
+}
+
+static void
+submit_usage(void)
+{
+    fprintf(stderr, "usage: torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
+                    "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
+                    "                         [--sscompile EXE] [--python EXE]\n");
+}
+
+int
+TorirsPack_SubmitTool(
+    int argc,
+    char** argv)
+{
+    assert(argv);
+    assert(argc >= 2);
+    /* torirspack stamp-unchanged <stamp> [<the generator's arguments>...]:
+     * exit 0 when the stamp holds for them (tools/test_unchanged_stamp.py
+     * holds this check to python's). */
+    if( strcmp(argv[1], "stamp-unchanged") == 0 && argc >= 3 )
+        return TorirsPack_StampUnchanged(argv[2], argc - 3, (const char* const*)(argv + 3)) ? 0 : 1;
+    /* torirspack world-args <content> <world> pack|scripts: what
+     * `tools/revconfig_new.py make-args` prints (the same test holds them
+     * equal for every world of a tree). */
+    if( strcmp(argv[1], "world-args") == 0 && argc == 5 )
+    {
+        struct submit_world layout;
+        char content[SUBMIT_PATH];
+        char why[1024];
+        snprintf(content, sizeof(content), "%s", argv[2]);
+        submit_slashes(content);
+        if( !submit_world_layout(content, argv[3], &layout, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirspack: %s\n", why);
+            return 1;
+        }
+        if( strcmp(argv[4], "pack") == 0 )
+        {
+            printf("--wire %s", layout.rev);
+            for( int r = 0; r < layout.root_count; r++ )
+                printf(" --world-client %s", layout.roots[r]);
+            if( strcmp(layout.wide, "none") != 0 )
+                printf(" --wide %s", layout.wide);
+            printf("\n");
+            return 0;
+        }
+        printf("--pack %s/pack/%s --pack %s/configs/%s", content, layout.rev, content, layout.rev);
+        for( int r = 0; r < layout.root_count; r++ )
+            printf(" --pack %s/%s", content, layout.roots[r]);
+        printf("\n");
+        return 0;
+    }
+    fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
+                    "       torirspack world-args <content> <world> pack|scripts\n");
+    return 2;
+}
+
+/* A python generator under its --unchanged-stamp: skipped without starting
+ * python when the stamp holds. Returns its status (0 when skipped). */
+static int
+submit_generator(
+    const char* python,
+    const char* repo,
+    const char* script,
+    const struct submit_argv* args,
+    const char* stamp,
+    const char* log,
+    const char* tool,
+    int* skipped)
+{
+    struct submit_argv run;
+    char path[SUBMIT_PATH];
+    int rc;
+
+    *skipped = 0;
+    if( TorirsPack_StampUnchanged(stamp, args->n, (const char* const*)args->v) )
+    {
+        *skipped = 1;
+        if( log )
+        {
+            FILE* file = fopen(log, "wb");
+            if( file )
+            {
+                fprintf(file, "%s: nothing it reads moved since %s: left as it is\n", tool, stamp);
+                fclose(file);
+            }
+        }
+        return 0;
+    }
+    memset(&run, 0, sizeof(run));
+    av_add(&run, python);
+    snprintf(path, sizeof(path), "%s/tools/%s", repo, script);
+    av_add(&run, path);
+    for( int i = 0; i < args->n; i++ )
+        av_add(&run, args->v[i]);
+    av_add(&run, "--unchanged-stamp");
+    av_add(&run, stamp);
+    rc = submit_run(&run, log);
+    if( rc < 0 )
+        printf("maped-world-pair: cannot start %s (for %s)\n", python, script);
+    av_free(&run);
+    return rc < 0 ? 1 : rc;
+}
+
+int
+TorirsPack_Submit(
+    int argc,
+    char** argv,
+    TorirsPack_CommandFn command)
+{
+    char content[SUBMIT_PATH] = "";
+    char world[128] = "";
+    char pair_out[SUBMIT_PATH] = "";
+    char previous[SUBMIT_PATH] = "";
+    char repo[SUBMIT_PATH] = "";
+    char cache_base[SUBMIT_PATH] = "";
+    char session[SUBMIT_PATH] = "";
+    char scripts[SUBMIT_PATH] = "";
+    char sscompile[SUBMIT_PATH] = "";
+    char python[SUBMIT_PATH] = "python3";
+    char path[SUBMIT_PATH];
+    char why[1024];
+    struct submit_world layout;
+    struct submit_argv args;
+    double const started = submit_now();
+    double mark;
+    int skipped;
+    int rc;
+
+    assert(argv);
+    assert(command);
+    for( int i = 2; i < argc; i++ )
+    {
+        struct
+        {
+            const char* flag;
+            char* out;
+            size_t size;
+        } const flags[] = {
+            { "--content", content, sizeof(content) },
+            { "--world", world, sizeof(world) },
+            { "--pair-out", pair_out, sizeof(pair_out) },
+            { "--pair-previous", previous, sizeof(previous) },
+            { "--repo", repo, sizeof(repo) },
+            { "--cache-base", cache_base, sizeof(cache_base) },
+            { "--session", session, sizeof(session) },
+            { "--scripts", scripts, sizeof(scripts) },
+            { "--sscompile", sscompile, sizeof(sscompile) },
+            { "--python", python, sizeof(python) },
+        };
+        int known = 0;
+        for( size_t f = 0; f < sizeof(flags) / sizeof(flags[0]); f++ )
+        {
+            if( strcmp(argv[i], flags[f].flag) == 0 && i + 1 < argc )
+            {
+                snprintf(flags[f].out, flags[f].size, "%s", argv[++i]);
+                known = 1;
+                break;
+            }
+        }
+        if( !known )
+        {
+            submit_usage();
+            return 2;
+        }
+    }
+    if( !content[0] || !world[0] || !repo[0] || !cache_base[0] )
+    {
+        submit_usage();
+        return 2;
+    }
+    submit_slashes(content);
+    submit_slashes(repo);
+    submit_slashes(cache_base);
+    /* The refusals `make maped-world-pair` made, in its words. */
+    snprintf(path, sizeof(path), "%s/configs/%s/.revision", content, world);
+    if( submit_labelled(world) || submit_kind(path) != 1 )
+    {
+        printf("maped-world-pair: %s is not a world (no configs/%s/.revision)\n", world, world);
+        return 2;
+    }
+    if( !pair_out[0] )
+    {
+        printf("maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required\n");
+        return 2;
+    }
+    submit_slashes(pair_out);
+    snprintf(path, sizeof(path), "%s/server", pair_out);
+    {
+        char client[SUBMIT_PATH];
+        snprintf(client, sizeof(client), "%s/client", pair_out);
+        if( submit_kind(path) || submit_kind(client) )
+        {
+            printf("maped-world-pair: %s already holds a pair: every build writes a new folder\n", pair_out);
+            return 2;
+        }
+    }
+    /* <session>/pair/<generation>: the session folder is two up. */
+    if( !session[0] )
+    {
+        char* slash;
+        snprintf(session, sizeof(session), "%s", pair_out);
+        for( int up = 0; up < 2; up++ )
+        {
+            slash = strrchr(session, '/');
+            if( slash && slash != session )
+                *slash = '\0';
+        }
+    }
+    submit_slashes(session);
+    if( !scripts[0] )
+        snprintf(scripts, sizeof(scripts), "%s/scripts", session);
+    submit_slashes(scripts);
+    if( !sscompile[0] )
+    {
+        /* Beside this program (src/<objdir>/). */
+        const char* slash = strrchr(argv[0], '/');
+        const char* back = strrchr(argv[0], '\\');
+        if( back && (!slash || back > slash) )
+            slash = back;
+#ifdef _WIN32
+        snprintf(sscompile, sizeof(sscompile), "%.*ssscompile.exe", slash ? (int)(slash - argv[0] + 1) : 0, argv[0]);
+#else
+        snprintf(sscompile, sizeof(sscompile), "%.*ssscompile", slash ? (int)(slash - argv[0] + 1) : 0, argv[0]);
+#endif
+    }
+    if( previous[0] )
+    {
+        char a[SUBMIT_PATH];
+        char b[SUBMIT_PATH];
+        submit_slashes(previous);
+        snprintf(a, sizeof(a), "%s/client/pack.stamp", previous);
+        snprintf(b, sizeof(b), "%s/pack.state", previous);
+        snprintf(path, sizeof(path), "%s/server", previous);
+        /* Followed only when it holds a complete pair. */
+        if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
+            previous[0] = '\0';
+    }
+    {
+        static const char* const ssc_dirs[] = { "src/serverscript", NULL };
+        static const char* const pack_dirs[] = { "src/torirspack", "3rd/rscache/tools/cachepack", "3rd/rscache/src",
+            NULL };
+        char self[SUBMIT_PATH];
+#ifdef _WIN32
+        if( !GetModuleFileNameA(NULL, self, sizeof(self)) )
+            snprintf(self, sizeof(self), "%s", argv[0]);
+#else
+        snprintf(self, sizeof(self), "%s", argv[0]);
+#endif
+        if( !submit_tool_check(sscompile, "sscompile", repo, ssc_dirs) )
+            return 1;
+        submit_tool_check(self, "torirspack", repo, pack_dirs);
+    }
+    if( !submit_world_layout(content, world, &layout, why, sizeof(why)) )
+    {
+        printf("maped-world-pair: %s\n", why);
+        return 1;
+    }
+
+    /* 1. The world's scripts (src/makefile torirsserver-scripts-%). */
+    mark = submit_now();
+    if( !submit_mkdirs(scripts) )
+    {
+        printf("maped-world-pair: cannot make %s\n", scripts);
+        return 1;
+    }
+    memset(&args, 0, sizeof(args));
+    av_add(&args, sscompile);
+    av_add(&args, "--sources");
+    snprintf(path, sizeof(path), "%s/pack/%s/scripts.sources", content, world);
+    av_add(&args, path);
+    av_add(&args, "--out");
+    av_add(&args, scripts);
+    av_add(&args, "--pack");
+    snprintf(path, sizeof(path), "%s/pack/%s", content, layout.rev);
+    av_add(&args, path);
+    av_add(&args, "--pack");
+    snprintf(path, sizeof(path), "%s/configs/%s", content, layout.rev);
+    av_add(&args, path);
+    for( int r = 0; r < layout.root_count; r++ )
+    {
+        av_add(&args, "--pack");
+        snprintf(path, sizeof(path), "%s/%s", content, layout.roots[r]);
+        av_add(&args, path);
+    }
+    av_add(&args, "--content-root");
+    av_add(&args, content);
+    rc = submit_run(&args, NULL);
+    av_free(&args);
+    if( rc != 0 )
+    {
+        if( rc < 0 )
+            printf("maped-world-pair: cannot start %s\n", sscompile);
+        printf("maped-world-pair: the scripts did not compile (sscompile exit %d)\n", rc);
+        return 1;
+    }
+    printf("maped-world-pair: scripts compiled in %.2f s\n", submit_now() - mark);
+
+    /* 2. The world map (tools/worldmap_regen.py). */
+    mark = submit_now();
+    if( !submit_mkdirs(session) )
+    {
+        printf("maped-world-pair: cannot make %s\n", session);
+        return 1;
+    }
+    memset(&args, 0, sizeof(args));
+    av_add(&args, "--content");
+    av_add(&args, content);
+    av_add(&args, "--world");
+    av_add(&args, world);
+    av_add(&args, "--state");
+    snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
+    av_add(&args, path);
+    av_add(&args, "--quiet");
+    snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
+    rc = submit_generator(python, repo, "worldmap_regen.py", &args, path, NULL, "worldmap_regen", &skipped);
+    av_free(&args);
+    if( rc != 0 )
+    {
+        printf("maped-world-pair: the world map's regeneration failed (exit %d)\n", rc);
+        return 1;
+    }
+    printf("maped-world-pair: world map %s in %.2f s\n",
+        skipped ? "unchanged (nothing it reads moved; python not started)" : "regenerated", submit_now() - mark);
+
+    /* 3. The pack folder (src/makefile PACK_REVCONFIG_INIT,
+     *    PACK_REVCONFIG_WORLD_ARGS and `make-args <world> pack`). */
+    mark = submit_now();
+    memset(&args, 0, sizeof(args));
+    av_add(&args, "--content");
+    av_add(&args, content);
+    av_add(&args, "--name");
+    av_add(&args, world);
+    av_add(&args, "--pure");
+    av_add(&args, "--base");
+    av_add(&args, cache_base);
+    av_add(&args, "--client-revconfig");
+    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
+    av_add(&args, path);
+    av_add(&args, "--scripts");
+    snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
+    av_add(&args, path);
+    av_add(&args, "--wire");
+    av_add(&args, layout.rev);
+    for( int r = 0; r < layout.root_count; r++ )
+    {
+        av_add(&args, "--world-client");
+        av_add(&args, layout.roots[r]);
+    }
+    if( strcmp(layout.wide, "none") != 0 )
+    {
+        av_add(&args, "--wide");
+        av_add(&args, layout.wide);
+    }
+    av_add(&args, "--force");
+    {
+        char stamp[SUBMIT_PATH];
+        char log[SUBMIT_PATH];
+        snprintf(stamp, sizeof(stamp), "%s/pack-revconfig.stamp", session);
+        snprintf(log, sizeof(log), "%s/pack-revconfig.log", session);
+        rc = submit_generator(python, repo, "pack_revconfig_init.py", &args, stamp, log, "pack_revconfig_init",
+            &skipped);
+        av_free(&args);
+        {
+            size_t length = 0;
+            char* text = submit_read_whole(log, &length);
+            if( rc != 0 )
+            {
+                if( text )
+                    fputs(text, stdout);
+                printf("maped-world-pair: pack/%s did not regenerate (exit %d)\n", world, rc);
+                free(text);
+                return 1;
+            }
+            if( text && strchr(text, '\n') )
+                *strchr(text, '\n') = '\0';
+            printf("maped-world-pair: pack/%s regenerated: %s (%.2f s%s)\n", world, text ? text : "",
+                submit_now() - mark, skipped ? ", python not started" : "");
+            free(text);
+        }
+    }
+
+    /* 4. The pair, in this process. */
+    mark = submit_now();
+    if( !submit_mkdirs(pair_out) )
+    {
+        printf("maped-world-pair: cannot make %s\n", pair_out);
+        return 1;
+    }
+    {
+        char ini[SUBMIT_PATH];
+        char client[SUBMIT_PATH];
+        char server[SUBMIT_PATH];
+        char state[SUBMIT_PATH];
+        char prev_client[SUBMIT_PATH];
+        char prev_server[SUBMIT_PATH];
+        char prev_state[SUBMIT_PATH];
+        char* build[20];
+        int n = 0;
+
+        snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+        snprintf(client, sizeof(client), "%s/client", pair_out);
+        snprintf(server, sizeof(server), "%s/server", pair_out);
+        snprintf(state, sizeof(state), "%s/pack.state", pair_out);
+        build[n++] = argv[0];
+        build[n++] = "build";
+        build[n++] = ini;
+        build[n++] = "--exact";
+        build[n++] = "--client-out";
+        build[n++] = client;
+        build[n++] = "--server-out";
+        build[n++] = server;
+        build[n++] = "--state";
+        build[n++] = state;
+        if( previous[0] )
+        {
+            snprintf(prev_client, sizeof(prev_client), "%s/client", previous);
+            snprintf(prev_server, sizeof(prev_server), "%s/server", previous);
+            snprintf(prev_state, sizeof(prev_state), "%s/pack.state", previous);
+            build[n++] = "--previous-client";
+            build[n++] = prev_client;
+            build[n++] = "--previous-server";
+            build[n++] = prev_server;
+            build[n++] = "--previous-state";
+            build[n++] = prev_state;
+        }
+        build[n++] = "--scripts-dir";
+        build[n++] = scripts;
+        build[n] = NULL;
+        /* The command line, as make echoed it: what a log reader (and the
+         * live end to end) reads to see which generation it followed. */
+        printf("maped-world-pair: torirspack");
+        for( int i = 1; i < n; i++ )
+            printf(" %s", build[i]);
+        printf("\n");
+        fflush(stdout);
+        rc = command(n, build);
+        fflush(stdout);
+        fflush(stderr);
+        if( rc == 0 )
+        {
+            char* check[5] = { argv[0], "stamp-check", client, server, NULL };
+            rc = command(4, check);
+        }
+        if( rc != 0 )
+        {
+            submit_remove_tree(pair_out);
+            printf("maped-world-pair: the pair did not build: %s removed\n", pair_out);
+            return 1;
+        }
+    }
+    printf("maped-world-pair: pair built in %.2f s; the Submit's build took %.2f s\n", submit_now() - mark,
+        submit_now() - started);
+    return 0;
+}

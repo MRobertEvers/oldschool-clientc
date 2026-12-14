@@ -214,8 +214,55 @@ daemon_on_stop(int signal_number)
     g_daemon_stop = 1;
 }
 
+/* How long a stopping server may take to close (its game server stopped,
+ * session.json removed) before it ends anyway. A clean close takes seconds. */
+#define TORIRSMAPED_STOP_LIMIT_S 30
+
+#ifdef _WIN32
+static DWORD WINAPI
+stop_watchdog(LPVOID seconds)
+{
+    Sleep((DWORD)(uintptr_t)seconds * 1000u);
+    fprintf(stderr, "torirsmaped: stopping took more than %u s; ending now\n", (unsigned)(uintptr_t)seconds);
+    fflush(stderr);
+    TerminateProcess(GetCurrentProcess(), 3);
+    return 0;
+}
+
+static void
+stop_watchdog_arm(unsigned seconds)
+{
+    HANDLE thread = CreateThread(NULL, 0, stop_watchdog, (LPVOID)(uintptr_t)seconds, 0, NULL);
+    if( thread )
+        CloseHandle(thread);
+}
+#else
+static void
+stop_watchdog_fired(int signal_number)
+{
+    static const char line[] = "torirsmaped: stopping took too long; ending now\n";
+    (void)signal_number;
+    (void)!write(2, line, sizeof(line) - 1);
+    _exit(3);
+}
+
+static void
+stop_watchdog_arm(unsigned seconds)
+{
+    signal(SIGALRM, stop_watchdog_fired);
+    alarm(seconds);
+}
+#endif
+
 /** --parent-pid's process (0 = none). */
 static int g_parent_pid;
+
+#ifdef _WIN32
+/* The parent's handle, opened once: a pid asked of again after the parent
+ * ended can name a new process (Windows reuses pids soon), which would keep
+ * this server up for good. */
+static HANDLE g_parent_handle;
+#endif
 
 /** 1 while --parent-pid's process still runs. */
 static int
@@ -225,13 +272,11 @@ parent_alive(void)
         return 1;
 #ifdef _WIN32
     {
-        HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)g_parent_pid);
-        DWORD waited;
-        if( !process )
+        if( !g_parent_handle )
+            g_parent_handle = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)g_parent_pid);
+        if( !g_parent_handle )
             return 0;
-        waited = WaitForSingleObject(process, 0);
-        CloseHandle(process);
-        return waited == WAIT_TIMEOUT;
+        return WaitForSingleObject(g_parent_handle, 0) == WAIT_TIMEOUT;
     }
 #else
     /* Reparented (to init or a subreaper) once the parent is gone. */
@@ -660,6 +705,13 @@ main(
 
     serve_forever(&maped, listener);
 
+    /* The editor is gone (or a stop was asked): end cleanly, but end. The
+     * window that started this server waits 3 s for it and then lets it go
+     * (EditorServerChild_Leave: it may serve windows that joined), so from
+     * here nothing else would ever stop a close that hangs; on Windows a
+     * server outlived its editor after `quit` (2026-12-13) and had to be
+     * stopped by pid. Its children are in jobs that end with it. */
+    stop_watchdog_arm(TORIRSMAPED_STOP_LIMIT_S);
     ToriRSMapEd_ListenerClose(listener);
     ToriRSMapEd_Close(&maped);
     return 0;

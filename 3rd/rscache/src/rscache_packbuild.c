@@ -542,6 +542,9 @@ RSCache_PackBuild(
     /* The writer keeps handles by directory name; one left from an earlier
      * build of a directory since removed would write into a deleted file. */
     RSCache_Dat2DiskWriteFlush();
+    /* Nothing reads the folder until every index is written: no flush per
+     * archive (RSCache_Dat2DiskWriteBatch). */
+    RSCache_Dat2DiskWriteBatch(1);
     for( int i = 0; ok && i < config->index_count; i++ )
     {
         const struct RSCache_PackRevIndex* index = &config->indexes[i];
@@ -549,6 +552,7 @@ RSCache_PackBuild(
         if( index->outputs & (1u << output) )
             ok = pb_build_index(config, output, index, source, out_dir, options, err);
     }
+    RSCache_Dat2DiskWriteBatch(0);
     RSCache_Dat2DiskWriteFlush();
     if( !ok )
         return 0;

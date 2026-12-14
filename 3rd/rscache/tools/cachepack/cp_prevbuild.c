@@ -173,12 +173,22 @@ dir_relevant(const char* dir)
  * `*out_count`. 0 when it does not list. "." and ".." are not names, nor is a
  * name dir_name_ignored says no reused unit reads by listing, nor a folder
  * that holds nothing else (dir_relevant). */
+#ifdef _WIN32
+/* Below, with the listings: the signature from a listing the check filled. */
+static int g_listing_dirs;
+static int listing_signature(const char* path, int64_t* out_count, uint64_t* out_hash);
+#endif
+
 static int
 dir_signature(
     const char* path,
     int64_t* out_count,
     uint64_t* out_hash)
 {
+#ifdef _WIN32
+    if( g_listing_dirs )
+        return listing_signature(path, out_count, out_hash);
+#endif
     DIR* handle = opendir(path);
     struct dirent* entry;
     char** names = NULL;
@@ -304,77 +314,277 @@ listing_index_grow(void)
     }
 }
 
-static const struct listing*
-listing_of(const char* dir)
+/* `dir`'s listing, filled from the file system into `l` (no table). */
+static void
+listing_fill(
+    struct listing* l,
+    const char* dir)
 {
-    uint32_t slot;
-    struct listing* l;
     char pattern[2200];
     WIN32_FIND_DATAA found;
     HANDLE handle;
     int capacity = 0;
 
-    if( !g_listing_slots )
-        listing_index_grow();
-    slot = dir_hash(dir) & g_listing_mask;
-    while( g_listing_slots[slot] )
-    {
-        l = &g_listings[g_listing_slots[slot] - 1];
-        if( _stricmp(l->dir, dir) == 0 )
-            return l;
-        slot = (slot + 1) & g_listing_mask;
-    }
-    if( g_listing_count == g_listing_capacity )
-    {
-        g_listing_capacity = g_listing_capacity ? g_listing_capacity * 2 : 256;
-        g_listings = realloc(g_listings, (size_t)g_listing_capacity * sizeof(*g_listings));
-        assert(g_listings);
-    }
-    l = &g_listings[g_listing_count];
     memset(l, 0, sizeof(*l));
     l->dir = strdup(dir);
     assert(l->dir);
     snprintf(pattern, sizeof(pattern), "%s/*", dir[0] ? dir : ".");
     handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
                               FIND_FIRST_EX_LARGE_FETCH);
-    if( handle != INVALID_HANDLE_VALUE )
+    if( handle == INVALID_HANDLE_VALUE )
+        return;
+    l->found = 1;
+    do
     {
-        l->found = 1;
-        do
-        {
-            struct listed* e;
+        struct listed* e;
 
-            if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
-                continue;
-            if( l->count == capacity )
-            {
-                capacity = capacity ? capacity * 2 : 64;
-                l->entries = realloc(l->entries, (size_t)capacity * sizeof(*l->entries));
-                assert(l->entries);
-            }
-            e = &l->entries[l->count++];
-            e->name = strdup(found.cFileName);
-            assert(e->name);
-            e->size = ((int64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow;
-            e->mtime = ((uint64_t)found.ftLastWriteTime.dwHighDateTime << 32) |
-                       found.ftLastWriteTime.dwLowDateTime;
-            e->is_dir = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-        } while( FindNextFileA(handle, &found) );
-        FindClose(handle);
-        if( l->count > 1 )
-            qsort(l->entries, (size_t)l->count, sizeof(*l->entries), listed_order);
+        if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+            continue;
+        if( l->count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 64;
+            l->entries = realloc(l->entries, (size_t)capacity * sizeof(*l->entries));
+            assert(l->entries);
+        }
+        e = &l->entries[l->count++];
+        e->name = strdup(found.cFileName);
+        assert(e->name);
+        e->size = ((int64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow;
+        e->mtime = ((uint64_t)found.ftLastWriteTime.dwHighDateTime << 32) |
+                   found.ftLastWriteTime.dwLowDateTime;
+        e->is_dir = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    } while( FindNextFileA(handle, &found) );
+    FindClose(handle);
+    if( l->count > 1 )
+        qsort(l->entries, (size_t)l->count, sizeof(*l->entries), listed_order);
+}
+
+static struct listing*
+listing_find(const char* dir)
+{
+    uint32_t slot;
+
+    if( !g_listing_slots )
+        listing_index_grow();
+    for( slot = dir_hash(dir) & g_listing_mask; g_listing_slots[slot];
+         slot = (slot + 1) & g_listing_mask )
+    {
+        struct listing* l = &g_listings[g_listing_slots[slot] - 1];
+
+        if( _stricmp(l->dir, dir) == 0 )
+            return l;
     }
-    g_listing_count++;
+    return NULL;
+}
+
+/* `l` (filled) into the table, which owns it from here. */
+static struct listing*
+listing_insert(const struct listing* l)
+{
+    uint32_t slot;
+
+    if( g_listing_count == g_listing_capacity )
+    {
+        g_listing_capacity = g_listing_capacity ? g_listing_capacity * 2 : 256;
+        g_listings = realloc(g_listings, (size_t)g_listing_capacity * sizeof(*g_listings));
+        assert(g_listings);
+    }
+    g_listings[g_listing_count++] = *l;
     if( (uint32_t)g_listing_count * 2 > g_listing_mask + 1 )
         listing_index_grow();
     else
     {
-        slot = dir_hash(dir) & g_listing_mask;
+        slot = dir_hash(l->dir) & g_listing_mask;
         while( g_listing_slots[slot] )
             slot = (slot + 1) & g_listing_mask;
         g_listing_slots[slot] = g_listing_count;
     }
-    return l;
+    return &g_listings[g_listing_count - 1];
+}
+
+static const struct listing*
+listing_of(const char* dir)
+{
+    struct listing* l = listing_find(dir);
+    struct listing fresh;
+
+    if( l )
+        return l;
+    listing_fill(&fresh, dir);
+    return listing_insert(&fresh);
+}
+
+/*
+ * The folders a following build is about to ask of, listed side by side
+ * before it asks (cp_prevbuild_all_same): one FindFirstFileEx per folder was
+ * still a second of a Windows Submit where nothing changed, one folder after
+ * another on the main thread (2026-12-13, package p6). The workers each fill
+ * their own listing; the table is filled after, on this thread.
+ */
+struct listing_job
+{
+    const char* dir;
+    struct listing l;
+};
+
+static void
+listing_prefetch_one(
+    void* user,
+    int i)
+{
+    struct listing_job* job = &((struct listing_job*)user)[i];
+
+    listing_fill(&job->l, job->dir);
+}
+
+static void
+listings_prefetch(
+    struct listing_job* jobs,
+    int count)
+{
+    cp_parallel_for(count, listing_prefetch_one, jobs);
+    for( int i = 0; i < count; i++ )
+    {
+        /* Two jobs for one folder (spelled with another case): the first. */
+        if( listing_find(jobs[i].dir) )
+        {
+            for( int k = 0; k < jobs[i].l.count; k++ )
+                free(jobs[i].l.entries[k].name);
+            free(jobs[i].l.entries);
+            free(jobs[i].l.dir);
+            continue;
+        }
+        listing_insert(&jobs[i].l);
+    }
+}
+
+/* dir_signature's answer from `path`'s listing (the same names, kinds and
+ * order: FindFirstFile is what MinGW's readdir lists with), used while
+ * g_listing_dirs is set (cp_prevbuild_all_same, which filled the listings
+ * side by side). */
+static int
+listing_signature(
+    const char* path,
+    int64_t* out_count,
+    uint64_t* out_hash)
+{
+    const struct listing* l = listing_of(path);
+    char** names;
+    int count = 0;
+    uint64_t hash = 1469598103934665603ull;
+
+    if( !l->found )
+        return 0;
+    names = malloc((size_t)(l->count + 1) * sizeof(*names));
+    assert(names);
+    for( int i = 0; i < l->count; i++ )
+    {
+        const struct listed* e = &l->entries[i];
+
+        if( dir_name_ignored(e->name) )
+            continue;
+        if( e->is_dir )
+        {
+            char child[2400];
+
+            snprintf(child, sizeof(child), "%s/%s", path, e->name);
+            if( !dir_relevant(child) )
+                continue;
+        }
+        names[count++] = e->name;
+    }
+    if( count > 1 )
+        qsort(names, (size_t)count, sizeof(*names), name_order);
+    for( int i = 0; i < count; i++ )
+        hash = fnv64(hash, names[i], strlen(names[i]) + 1);
+    free(names);
+    *out_count = count;
+    *out_hash = hash;
+    return 1;
+}
+
+/* Every folder the previous build's client units read in (a file's folder,
+ * a listed folder), listed side by side. */
+static void
+listing_prefetch_reads(const struct CP_Units* units)
+{
+    struct listing_job* jobs = NULL;
+    int count = 0;
+    int capacity = 0;
+    int32_t* seen = NULL;
+    uint32_t mask = 0;
+
+    for( int i = 0; i < units->count; i++ )
+    {
+        const struct CP_Unit* u = &units->units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+            char dir[2048];
+            const char* slash = NULL;
+            uint32_t slot;
+            int known = 0;
+
+            if( read->path[0] == '@' || (read->kind != CP_READ_FILE && read->kind != CP_READ_DIR) )
+                continue;
+            if( read->kind == CP_READ_DIR )
+                snprintf(dir, sizeof(dir), "%s", read->path);
+            else
+            {
+                for( const char* c = read->path; *c; c++ )
+                {
+                    if( *c == '/' || *c == '\\' )
+                        slash = c;
+                }
+                snprintf(dir, sizeof(dir), "%.*s", slash ? (int)(slash - read->path) : 0, read->path);
+            }
+            if( listing_find(dir) )
+                continue;
+            if( (uint32_t)count * 2 + 2 > mask )
+            {
+                mask = mask ? mask * 2 + 1 : 4095;
+                free(seen);
+                seen = calloc((size_t)mask + 1, sizeof(*seen));
+                assert(seen);
+                for( int k = 0; k < count; k++ )
+                {
+                    slot = dir_hash(jobs[k].dir) & mask;
+                    while( seen[slot] )
+                        slot = (slot + 1) & mask;
+                    seen[slot] = k + 1;
+                }
+            }
+            for( slot = dir_hash(dir) & mask; seen[slot]; slot = (slot + 1) & mask )
+            {
+                if( _stricmp(jobs[seen[slot] - 1].dir, dir) == 0 )
+                {
+                    known = 1;
+                    break;
+                }
+            }
+            if( known )
+                continue;
+            if( count == capacity )
+            {
+                capacity = capacity ? capacity * 2 : 256;
+                jobs = realloc(jobs, (size_t)capacity * sizeof(*jobs));
+                assert(jobs);
+            }
+            memset(&jobs[count], 0, sizeof(jobs[count]));
+            jobs[count].dir = strdup(dir);
+            assert(jobs[count].dir);
+            seen[slot] = ++count;
+        }
+    }
+    if( count > 0 )
+        listings_prefetch(jobs, count);
+    for( int k = 0; k < count; k++ )
+        free((char*)jobs[k].dir);
+    free(jobs);
+    free(seen);
 }
 
 static void
@@ -2110,6 +2320,9 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
         return 0;
 #ifndef _WIN32
     stat_snapshot_take(&pb->previous);
+#else
+    listing_prefetch_reads(&pb->previous);
+    g_listing_dirs = 1;
 #endif
     for( int i = 0; i < pb->previous.count; i++ )
     {
@@ -2121,12 +2334,16 @@ cp_prevbuild_all_same(struct CP_PrevBuild* pb)
         {
 #ifndef _WIN32
             stat_snapshot_drop();
+#else
+            g_listing_dirs = 0;
 #endif
             return 0;
         }
     }
 #ifndef _WIN32
     stat_snapshot_drop();
+#else
+    g_listing_dirs = 0;
 #endif
     return pb->previous.count > 0;
 }

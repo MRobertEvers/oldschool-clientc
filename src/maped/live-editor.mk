@@ -153,11 +153,13 @@ MAPED_WORLD_SCRIPTS ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..)
 # --unchanged-stamp: a Submit that moved none of it skips the regeneration).
 MAPED_SESSION_DIR ?= $(if $(MAPED_PAIR_OUT),$(abspath $(MAPED_PAIR_OUT)/../..),$(abspath $(OBJ_DIR))/tmp)
 #
-# One make: the scripts' compile, the pack folder's regeneration and the pair
-# build are this recipe's own lines, not sub-makes (each sub-make read the
-# whole makefile again, ~1.2 s on Linux); only the tools step
-# (maped-world-tools) is one, for its lock.
-maped_pair_previous = $(if $(MAPED_PAIR_PREVIOUS),$(if $(and $(wildcard $(MAPED_PAIR_PREVIOUS)/client/pack.stamp),$(wildcard $(MAPED_PAIR_PREVIOUS)/server),$(wildcard $(MAPED_PAIR_PREVIOUS)/pack.state)),--previous-client $(abspath $(MAPED_PAIR_PREVIOUS))/client --previous-server $(abspath $(MAPED_PAIR_PREVIOUS))/server --previous-state $(abspath $(MAPED_PAIR_PREVIOUS))/pack.state,),)
+# The steps (the scripts' compile, the world map's and the pack folder's
+# regeneration, the pair build and its stamp check) are ONE program,
+# `torirspack submit` (src/torirspack/torirspack_submit.h), which the editor
+# server runs itself for every Submit after the session's first: on Windows
+# this make's parse, its tools' sub-make and its shell lines were ~7 s of a
+# Submit that changed one script (2026-12-13). This target is that program
+# after the tools step (a hand build, and a session's first build).
 
 # The tools every session's build runs (sscompile, torirspack) are the
 # repository's, shared by every editor session at once: two builds that relink
@@ -181,27 +183,11 @@ maped-world-tools:
 maped-world-pair: maped-world-tools
 	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
 	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
-	@test ! -e "$(MAPED_PAIR_OUT)/server" -a ! -e "$(MAPED_PAIR_OUT)/client" || { echo "maped-world-pair: $(MAPED_PAIR_OUT) already holds a pair: every build writes a new folder" >&2; exit 2; }
-	@packs="$$($(WORLD_ARGS) $(MAPED_WORLD) scripts)" || exit 1; \
-	mkdir -p $(MAPED_WORLD_SCRIPTS) && \
-	$(abspath $(SSC_BIN)) --sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD)/scripts.sources \
-		--out $(MAPED_WORLD_SCRIPTS) $$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
-	@cd $(REPO_ROOT) && python3 tools/worldmap_regen.py --content $(abspath $(TORIRSSERVER_CONTENT_DIR)) \
-		--world $(MAPED_WORLD) --state $(MAPED_SESSION_DIR)/worldmap_regen.state --quiet
-	@args="$$($(WORLD_ARGS) $(MAPED_WORLD) pack)" || exit 1; mkdir -p $(MAPED_SESSION_DIR); \
-	log=$(MAPED_SESSION_DIR)/pack-revconfig.log; \
-	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$(MAPED_WORLD)) $$args --force \
-		--unchanged-stamp $(MAPED_SESSION_DIR)/pack-revconfig.stamp > $$log 2>&1 \
-		|| { cat $$log; exit 1; }; \
-	echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated: $$(head -1 $$log)"
-	@mkdir -p $(MAPED_PAIR_OUT)
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
-		--client-out $(abspath $(MAPED_PAIR_OUT))/client --server-out $(abspath $(MAPED_PAIR_OUT))/server \
-		--state $(abspath $(MAPED_PAIR_OUT))/pack.state $(maped_pair_previous) \
-		--scripts-dir $(MAPED_WORLD_SCRIPTS) || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_PAIR_OUT))/client \
-		$(abspath $(MAPED_PAIR_OUT))/server || { rm -rf "$(MAPED_PAIR_OUT)"; exit 1; }
+	$(abspath $(TORIRSPACK_BIN)) submit --content $(abspath $(TORIRSSERVER_CONTENT_DIR)) \
+		--world $(MAPED_WORLD) --pair-out $(abspath $(MAPED_PAIR_OUT)) \
+		$(if $(MAPED_PAIR_PREVIOUS),--pair-previous $(abspath $(MAPED_PAIR_PREVIOUS))) \
+		--session $(MAPED_SESSION_DIR) --scripts $(MAPED_WORLD_SCRIPTS) --repo $(REPO_ROOT) \
+		--cache-base $(abspath $(TORIRSSERVER_CACHE_BASE)) --sscompile $(abspath $(SSC_BIN))
 
 # The build's world against the editor's (editor_alloc.h Editor_AllocWorld,
 # whose own cases are in test-editor-alloc), on a fixture tree: the pack
@@ -231,6 +217,16 @@ test-maped-world:
 	else echo "FAIL: the refusal does not name configs/half/.revision: $$(cat "$$d/half.log")"; fail=1; fi; \
 	exit $$fail
 test-editor: test-maped-world
+
+# The Submit driver's two checks against their python twins
+# (tools/test_unchanged_stamp.py): the generators' stamp (held and not held
+# alike, the racy rule) and each world's arguments (tools/revconfig_new.py
+# make-args).
+.PHONY: test-torirspack-submit
+test-torirspack-submit: torirspack
+	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/test_unchanged_stamp.py \
+		$(abspath $(TORIRSPACK_BIN)) $(TORIRSSERVER_CONTENT_DIR)
+test-editor: test-torirspack-submit
 
 ifneq ($(MAPED_WORLD),)
 # A world: BUILD packs, the client cache and RUN all build the one pair.

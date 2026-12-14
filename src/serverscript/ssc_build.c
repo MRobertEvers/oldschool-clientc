@@ -1408,6 +1408,59 @@ walk_sources(
         if( path_is_within(dir, excludes[i]) )
             return;
     }
+#ifdef _WIN32
+    /* Windows: each `.rs2`'s size and write time from the listing itself
+     * (FindFirstFileEx, large fetch): a stat() and the full-resolution mtime
+     * after it were two more calls a file, most of the walk's second on a
+     * Submit that changed one script (2026-12-13). The same paths, kinds and
+     * mtimes (stat_mtime_ns reads the same FILETIME). */
+    {
+        char pattern[1100];
+        WIN32_FIND_DATAA found;
+        HANDLE find;
+
+        (void)handle;
+        (void)entry;
+        snprintf(pattern, sizeof(pattern), "%s/*", dir);
+        find = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
+            FIND_FIRST_EX_LARGE_FETCH);
+        if( find == INVALID_HANDLE_VALUE )
+            return;
+        do
+        {
+            char path[1024];
+            size_t const length = strlen(found.cFileName);
+
+            if( found.cFileName[0] == '.' )
+                continue;
+            snprintf(path, sizeof(path), "%s/%s", dir, found.cFileName);
+            if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
+            {
+                if( !ssc_revision_dir(path) )
+                    walk_sources(build, path, excludes, exclude_count, list);
+                continue;
+            }
+            if( length < 4 || strcmp(found.cFileName + length - 4, ".rs2") != 0 )
+                continue;
+            if( path_excluded(path, excludes, exclude_count) )
+                continue;
+            if( list->count == list->capacity )
+            {
+                list->capacity = list->capacity ? list->capacity * 2 : 1024;
+                list->files = (struct WalkFile*)ToriMem_Realloc(
+                    ToriMem_Compiler(), list->files, (size_t)list->capacity * sizeof(*list->files));
+                assert(list->files);
+            }
+            list->files[list->count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
+            list->files[list->count].size =
+                (int64_t)(((uint64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow);
+            list->files[list->count].mtime = filetime_ns(&found.ftLastWriteTime);
+            list->count++;
+        } while( FindNextFileA(find, &found) );
+        FindClose(find);
+        return;
+    }
+#endif
     handle = opendir(dir);
     if( !handle )
         return;
@@ -1622,10 +1675,134 @@ observe_input(void* context, const char* path, int is_dir)
  * Has any file the symbol table was built from changed since the last build?
  * Writes up to `max` names of changed inputs into `changed` for the log.
  */
+#ifdef _WIN32
+/*
+ * Windows: a previous input's size and write time from its folder's listing
+ * (FindFirstFileEx, large fetch, each folder once per check): a stat() and
+ * then GetFileAttributesEx for the full-resolution mtime were two calls a
+ * file, most of the check's second on a Submit that changed nothing
+ * (2026-12-13). The answer is the one stat_mtime_ns reads (the same FILETIME).
+ */
+struct InputListed
+{
+    char* name;
+    int64_t size;
+    int64_t mtime;
+    int is_dir;
+};
+
+struct InputListing
+{
+    char* dir;
+    int found;
+    struct InputListed* entries;
+    int count;
+};
+
+static int
+input_listed_order(const void* a, const void* b)
+{
+    return _stricmp(((const struct InputListed*)a)->name, ((const struct InputListed*)b)->name);
+}
+
+static const struct InputListing*
+input_listing_of(struct InputListing** listings, int* count, int* capacity, const char* dir)
+{
+    char pattern[1200];
+    WIN32_FIND_DATAA found;
+    HANDLE handle;
+    struct InputListing* l;
+    int entry_capacity = 0;
+
+    /* The inputs come folder by folder (they are sorted): the last listing
+     * first, then the rest. */
+    for( int i = *count - 1; i >= 0; i-- )
+    {
+        if( _stricmp((*listings)[i].dir, dir) == 0 )
+            return &(*listings)[i];
+    }
+    if( *count == *capacity )
+    {
+        *capacity = *capacity ? *capacity * 2 : 64;
+        *listings = (struct InputListing*)realloc(*listings, (size_t)*capacity * sizeof(**listings));
+        assert(*listings);
+    }
+    l = &(*listings)[(*count)++];
+    memset(l, 0, sizeof(*l));
+    l->dir = strdup(dir);
+    assert(l->dir);
+    snprintf(pattern, sizeof(pattern), "%s/*", dir);
+    handle = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL, FIND_FIRST_EX_LARGE_FETCH);
+    if( handle == INVALID_HANDLE_VALUE )
+        return l;
+    l->found = 1;
+    do
+    {
+        struct InputListed* e;
+        if( strcmp(found.cFileName, ".") == 0 || strcmp(found.cFileName, "..") == 0 )
+            continue;
+        if( l->count == entry_capacity )
+        {
+            entry_capacity = entry_capacity ? entry_capacity * 2 : 64;
+            l->entries = (struct InputListed*)realloc(l->entries, (size_t)entry_capacity * sizeof(*l->entries));
+            assert(l->entries);
+        }
+        e = &l->entries[l->count++];
+        e->name = strdup(found.cFileName);
+        assert(e->name);
+        e->size = (int64_t)(((uint64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow);
+        e->mtime = filetime_ns(&found.ftLastWriteTime);
+        e->is_dir = (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+    } while( FindNextFileA(handle, &found) );
+    FindClose(handle);
+    if( l->count > 1 )
+        qsort(l->entries, (size_t)l->count, sizeof(*l->entries), input_listed_order);
+    return l;
+}
+
+/* 1 and the file's size and mtime when the listing of its folder holds it as
+ * a file (not a folder, not a link: those are asked of stat as before). */
+static int
+input_listed(struct InputListing** listings, int* count, int* capacity, const char* path, int64_t* size,
+    int64_t* mtime)
+{
+    char dir[1100];
+    const char* slash = NULL;
+    const struct InputListing* l;
+    struct InputListed key;
+    const struct InputListed* hit;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            slash = c;
+    }
+    if( !slash || (size_t)(slash - path) >= sizeof(dir) )
+        return 0;
+    snprintf(dir, sizeof(dir), "%.*s", (int)(slash - path), path);
+    l = input_listing_of(listings, count, capacity, dir);
+    if( !l->found || !l->count )
+        return 0;
+    key.name = (char*)(slash + 1);
+    hit = (const struct InputListed*)bsearch(&key, l->entries, (size_t)l->count, sizeof(*l->entries),
+        input_listed_order);
+    if( !hit || hit->is_dir )
+        return 0;
+    *size = hit->size;
+    *mtime = hit->mtime;
+    return 1;
+}
+#endif
+
 static int
 inputs_changed(struct Build* build, const char** changed, int max)
 {
     int count = 0;
+#ifdef _WIN32
+    struct InputListing* listings = NULL;
+    int listing_count = 0;
+    int listing_capacity = 0;
+#endif
 
     for( int i = 0; i < build->previous.input_count; i++ )
     {
@@ -1633,6 +1810,16 @@ inputs_changed(struct Build* build, const char** changed, int max)
         struct stat info;
         int moved;
 
+#ifdef _WIN32
+        {
+            int64_t size;
+            int64_t mtime;
+            if( !input->is_dir && !build->options->verify_content
+                && input_listed(&listings, &listing_count, &listing_capacity, input->path, &size, &mtime)
+                && size == input->size && mtime == input->mtime )
+                continue;
+        }
+#endif
         if( stat(input->path, &info) != 0 )
         {
             moved = !input->is_dir || input->mtime != 0;
@@ -1660,6 +1847,16 @@ inputs_changed(struct Build* build, const char** changed, int max)
             count++;
         }
     }
+#ifdef _WIN32
+    for( int l = 0; l < listing_count; l++ )
+    {
+        for( int e = 0; e < listings[l].count; e++ )
+            free(listings[l].entries[e].name);
+        free(listings[l].entries);
+        free(listings[l].dir);
+    }
+    free(listings);
+#endif
     return count;
 }
 

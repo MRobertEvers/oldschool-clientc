@@ -428,12 +428,18 @@ RSCache_Dat2DiskDat2FileAppendArchive(
  * update is a syscall and drops its buffer: fseek(SEEK_END), ftell and a seek
  * back were several syscalls per archive, ~a third of a pack's wall time
  * re-writing a 254 MB client).
+ * And each handle's file length as this code left it (-1: unknown, asked of
+ * fstat): only this code writes through the handle, so the length after a
+ * write is known. An fstat per archive was two of every archive's five
+ * syscalls on Windows (fstat there is three), 0.4 s of a following server
+ * build's 57,000 groups (2026-12-13).
  */
 static struct
 {
     char directory[1024];
     FILE* file;
     long long pos;
+    long long size;
 } g_dat2_write;
 
 static struct
@@ -442,6 +448,7 @@ static struct
     int table_id;
     FILE* file;
     long long pos;
+    long long size;
 } g_idx_write;
 
 /* The length of a stream's file, everything written flushed; -1 when fstat
@@ -479,6 +486,15 @@ dat2disk_write_at(
     return 0;
 }
 
+/* RSCache_Dat2DiskWriteBatch: no fflush per archive while set. */
+static int g_write_batch;
+
+void
+RSCache_Dat2DiskWriteBatch(int on)
+{
+    g_write_batch = on;
+}
+
 void
 RSCache_Dat2DiskWriteFlush(void)
 {
@@ -506,6 +522,10 @@ dat2disk_open_rw(const char* path)
 
     if( !f )
         f = fopen(path, "w+b");
+    /* A batch (RSCache_Dat2DiskWriteBatch) writes through the stream's
+     * buffer: msvcrt's 4 KB one is a WriteFile every few sectors. */
+    if( f )
+        setvbuf(f, NULL, _IOFBF, 1 << 20);
     return f;
 }
 
@@ -526,6 +546,7 @@ dat2disk_dat2_handle(const char* directory)
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", directory);
     g_dat2_write.file = dat2disk_open_rw(path);
     g_dat2_write.pos = -1;
+    g_dat2_write.size = -1;
     if( !g_dat2_write.file )
         return NULL;
     snprintf(g_dat2_write.directory, sizeof(g_dat2_write.directory), "%s", directory);
@@ -550,6 +571,7 @@ dat2disk_idx_handle(const char* directory, int table_id)
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", directory, table_id);
     g_idx_write.file = dat2disk_open_rw(path);
     g_idx_write.pos = -1;
+    g_idx_write.size = -1;
     if( !g_idx_write.file )
         return NULL;
     snprintf(g_idx_write.directory, sizeof(g_idx_write.directory), "%s", directory);
@@ -577,7 +599,8 @@ RSCache_Dat2DiskWriteArchive(
     /* The archive goes at the end, sector-aligned; sector 0 is reserved on a
      * fresh file (the index reader treats it as "absent", so an archive placed
      * there would be invisible). */
-    long long end = dat2disk_stream_size(dat2_file);
+    long long end = g_dat2_write.size >= 0 ? g_dat2_write.size : dat2disk_stream_size(dat2_file);
+    g_dat2_write.size = -1;
     if( end < 0 || dat2disk_write_at(dat2_file, &g_dat2_write.pos, end) != 0 )
     {
         RSCache_Dat2DiskWriteFlush();
@@ -628,13 +651,15 @@ RSCache_Dat2DiskWriteArchive(
         }
     }
     /* Flush rather than close: the bytes have to be visible to a reader opening
-     * this path separately, but the handle is worth keeping. */
-    if( fflush(dat2_file) != 0 )
+     * this path separately, but the handle is worth keeping. A batch's are
+     * read only after it ends (RSCache_Dat2DiskWriteBatch). */
+    if( !g_write_batch && fflush(dat2_file) != 0 )
     {
         RSCache_Dat2DiskWriteFlush();
         return -1;
     }
     g_dat2_write.pos = end;
+    g_dat2_write.size = end;
 
     FILE* index_file = dat2disk_idx_handle(directory, table_id);
     if( !index_file )
@@ -644,8 +669,9 @@ RSCache_Dat2DiskWriteArchive(
     {
         uint8_t entry[INDEX_ENTRY_SIZE] = { 0 };
         long long offset = (long long)archive_id * INDEX_ENTRY_SIZE;
-        long long size = dat2disk_stream_size(index_file);
+        long long size = g_idx_write.size >= 0 ? g_idx_write.size : dat2disk_stream_size(index_file);
 
+        g_idx_write.size = -1;
         if( size < 0 )
             return -1;
         if( size < offset )
@@ -677,12 +703,13 @@ RSCache_Dat2DiskWriteArchive(
         if( dat2disk_write_at(index_file, &g_idx_write.pos, offset) != 0 )
             return -1;
         if( fwrite(entry, 1, INDEX_ENTRY_SIZE, index_file) != INDEX_ENTRY_SIZE ||
-            fflush(index_file) != 0 )
+            (!g_write_batch && fflush(index_file) != 0) )
         {
             g_idx_write.pos = -1;
             return -1;
         }
         g_idx_write.pos = offset + INDEX_ENTRY_SIZE;
+        g_idx_write.size = size > offset + INDEX_ENTRY_SIZE ? size : offset + INDEX_ENTRY_SIZE;
     }
     return 0;
 }
