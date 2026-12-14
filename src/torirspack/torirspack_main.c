@@ -2077,7 +2077,8 @@ main(
      * build, in one program (torirspack_submit.h). */
     if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
         return TorirsPack_Submit(argc, argv, torirspack_command);
-    if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "world-args") == 0) )
+    if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
+                      strcmp(argv[1], "world-args") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
     return torirspack_command(argc, argv);
 }

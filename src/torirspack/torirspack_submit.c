@@ -1063,6 +1063,20 @@ TorirsPack_SubmitTool(
      * holds this check to python's). */
     if( strcmp(argv[1], "stamp-unchanged") == 0 && argc >= 3 )
         return TorirsPack_StampUnchanged(argv[2], argc - 3, (const char* const*)(argv + 3)) ? 0 : 1;
+    /* torirspack reads-unchanged <state>.reads: the "no change" check of a
+     * pair build's reads, alone (the same test holds it to the racy rule):
+     * exit 0 when every file read is the same, 1 and the first that moved. */
+    if( strcmp(argv[1], "reads-unchanged") == 0 && argc == 3 )
+    {
+        char why[1024];
+        if( cp_prevbuild_reads_unchanged(argv[2], why, sizeof(why)) )
+        {
+            printf("unchanged\n");
+            return 0;
+        }
+        printf("moved: %s\n", why);
+        return 1;
+    }
     /* torirspack world-args <content> <world> pack|scripts: what
      * `tools/revconfig_new.py make-args` prints (the same test holds them
      * equal for every world of a tree). */
@@ -1095,6 +1109,7 @@ TorirsPack_SubmitTool(
         return 0;
     }
     fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
+                    "       torirspack reads-unchanged <state>.reads\n"
                     "       torirspack world-args <content> <world> pack|scripts\n");
     return 2;
 }
