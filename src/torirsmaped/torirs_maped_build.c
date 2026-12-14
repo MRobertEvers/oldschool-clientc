@@ -262,6 +262,14 @@ struct ToriRSMapEdJobs
     int store;
     /** The Submit in flight is of scripts only. */
     int run_scripts_only;
+    /** The store's verifier on the generation the world runs (or the newest
+     *  built while none runs): which generation, its verdict
+     *  (enum DevStore_Verdict) and the verdict's first row; when it was
+     *  last read (FACT_LIVE_STATUS carries them). */
+    uint32_t verify_generation;
+    uint32_t verify_verdict;
+    char verify_row[192];
+    int64_t verify_read_ms;
     /** The generation a launch booted, until its HELLO makes it running. */
     uint32_t pair_launching;
     /** The generation the reload in flight names. */

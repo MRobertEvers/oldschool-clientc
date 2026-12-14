@@ -45,6 +45,8 @@ struct LivePanel
     int panel;
     int label_status;
     int label_run;
+    /** The store's generation and the verifier's verdict on it. */
+    int label_store;
     /** The RUN bar under the run line, hidden while no RUN is in flight. */
     int progress;
     /** The same bar as a small window at the foot of the MAIN window (a
@@ -251,6 +253,22 @@ live_refresh(
             snprintf(text, sizeof(text), "pending: %u square(s), %u spawn file(s), %u archive(s)",
                 m->pending_squares, m->pending_spawns, m->pending_archives);
         ToriRSChrome_SetText(ui->chrome, self->label_run, text);
+
+        /* The verifier's verdict on the generation the world runs: a
+         * mismatch is the one thing here that says the fast path lied. */
+        if( m->store_generation == 0 )
+            text[0] = '\0';
+        else if( m->verify_verdict == 1 )
+            snprintf(text, sizeof(text), "generation %u: verified", (unsigned)m->store_generation);
+        else if( m->verify_verdict == 2 )
+            snprintf(text, sizeof(text), "!! generation %u: MISMATCH: %s", (unsigned)m->store_generation,
+                m->verify_row);
+        else if( m->verify_verdict == 3 )
+            snprintf(text, sizeof(text), "generation %u: not verified: %s", (unsigned)m->store_generation,
+                m->verify_row);
+        else
+            snprintf(text, sizeof(text), "generation %u: checking ...", (unsigned)m->store_generation);
+        ToriRSChrome_SetText(ui->chrome, self->label_store, text);
 
         ToriRSChrome_SetDisabled(ui->chrome, self->button_attach, running || connecting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_launch, running || connecting);
@@ -920,6 +938,7 @@ Editor_Live_RegisterWith(
     assert(self->panel >= 0);
     self->label_status = ToriRSChrome_Label(ui->chrome, self->panel, "detached");
     self->label_run = ToriRSChrome_Label(ui->chrome, self->panel, "");
+    self->label_store = ToriRSChrome_Label(ui->chrome, self->panel, "");
     self->label_debug = ToriRSChrome_Label(ui->chrome, self->panel, "debugger: not on this server");
     self->progress = ToriRSChrome_Progress(ui->chrome, self->panel, "RUN", "", 0);
     ToriRSChrome_SetHidden(ui->chrome, self->progress, 1);

@@ -369,6 +369,63 @@ jobs_live_status_payload(
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_square_count);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_spawn_count);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_archive_count);
+    /* The development store: the generation shown and its verdict. */
+    ToriRSMapEd_PutU32(payload, jobs->store ? jobs->verify_generation : 0);
+    ToriRSMapEd_PutU32(payload, jobs->verify_verdict);
+    ToriRSMapEd_PutString(payload, jobs->verify_row);
+}
+
+/*
+ * The store's verifier (devstore.h, "the verifier"): it rebuilds a
+ * generation from nothing in the background and compares; its verdict is
+ * gen/<n>/verify. Read once a second while it is pending, for the generation
+ * the world runs; a change goes to every window (FACT_LIVE_STATUS) and the
+ * Live log. A MISMATCH is said loudly: a changed set missed a file, or the
+ * incremental build has a bug, and the world runs bytes the content does not
+ * make.
+ */
+static void
+jobs_store_verify_service(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+    uint32_t const generation = jobs->pair_running ? jobs->pair_running : jobs->pair_built;
+    int64_t const now = jobs_now_ms();
+    char row[192];
+    enum DevStore_Verdict verdict;
+
+    if( !jobs->store || !jobs->have_lane || generation == 0 )
+        return;
+    if( generation == jobs->verify_generation
+        && (jobs->verify_verdict != DEVSTORE_VERIFY_PENDING || now - jobs->verify_read_ms < 1000) )
+        return;
+    jobs->verify_read_ms = now;
+    verdict = DevStore_VerifyLoad(jobs->lane.live_dir, generation, row, sizeof(row));
+    if( generation == jobs->verify_generation && (uint32_t)verdict == jobs->verify_verdict )
+        return;
+    jobs->verify_generation = generation;
+    jobs->verify_verdict = (uint32_t)verdict;
+    snprintf(jobs->verify_row, sizeof(jobs->verify_row), "%s", row);
+    {
+        char line[400];
+        if( verdict == DEVSTORE_VERIFY_OK )
+            snprintf(line, sizeof(line), "store: generation %u verified (a build from nothing is the same, byte for byte)",
+                (unsigned)generation);
+        else if( verdict == DEVSTORE_VERIFY_MISMATCH )
+            snprintf(line, sizeof(line), "store: VERIFY MISMATCH on generation %u: %s -- the world runs bytes its content "
+                                         "does not make; Submit again with Restart, and report it",
+                (unsigned)generation, row[0] ? row : "(no row)");
+        else if( verdict == DEVSTORE_VERIFY_FAILED )
+            snprintf(line, sizeof(line), "store: the verifier could not check generation %u: %s", (unsigned)generation,
+                row[0] ? row : "(no row)");
+        else
+            snprintf(line, sizeof(line), "store: generation %u: the verifier is checking it", (unsigned)generation);
+        if( verdict == DEVSTORE_VERIFY_MISMATCH )
+            TORIRS_ERR("torirsmaped: %s\n", line);
+        else
+            TORIRS_LOG("torirsmaped: %s\n", line);
+        live_line(maped, line, (uint32_t)strlen(line));
+    }
+    jobs_live_broadcast_status(maped);
 }
 
 static void
@@ -2160,6 +2217,7 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
     jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
+    jobs_store_verify_service(maped);
     /* The catalog's warm build and freshness sweeps, a slice at a time
      * (torirs_maped_catalog.h ToriRSMapEdCatalog_Service). */
     if( maped->catalog )

@@ -175,6 +175,9 @@ apply_status(
     next.pending_squares = ToriRSMapEd_GetU32(reader);
     next.pending_spawns = ToriRSMapEd_GetU32(reader);
     next.pending_archives = ToriRSMapEd_GetU32(reader);
+    next.store_generation = ToriRSMapEd_GetU32(reader);
+    next.verify_verdict = ToriRSMapEd_GetU32(reader);
+    get_text(reader, next.verify_row, sizeof(next.verify_row));
     if( !ToriRSMapEd_ReaderDone(reader) )
         return 0;
     if( strcmp(next.message, model->message) != 0 && next.message[0] )

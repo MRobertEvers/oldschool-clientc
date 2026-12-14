@@ -66,6 +66,13 @@ struct Editor_LiveModel
     uint32_t pending_squares;
     uint32_t pending_spawns;
     uint32_t pending_archives;
+    /** The development store (0: the session keeps none): the generation
+     *  the world runs, the verifier's verdict on it (enum DevStore_Verdict:
+     *  0 checking, 1 verified, 2 MISMATCH, 3 could not check) and its first
+     *  row. */
+    uint32_t store_generation;
+    uint32_t verify_verdict;
+    char verify_row[192];
     /** Bumps on every status. */
     int status_serial;
 
