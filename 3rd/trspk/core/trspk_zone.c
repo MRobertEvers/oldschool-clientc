@@ -21,7 +21,7 @@ trspk_zone_table_new(enum TRSPK_VertexFormat format)
     memset(table, 0, sizeof(*table));
     table->open = TRSPK_ZONE_CAP;
     table->baking = TRSPK_ZONE_CAP;
-    /* Nothing measured yet: the lane's keep bytes (trspk_zone_free_cap_update). */
+    /* Nothing measured yet: the keep vertices (trspk_zone_free_cap_update). */
     table->need_vertices[0] = UINT64_MAX;
     table->need_vertices[1] = UINT64_MAX;
     table->free_record = -1;
@@ -287,13 +287,12 @@ void
 trspk_zone_free_cap_update(struct TRSPK_Bake* bake)
 {
     struct TRSPK_ZoneTable* table = bake->zones;
-    uint64_t const keep_bytes =
-        bake->caps.low_memory ? TRSPK_ZONE_FREE_KEEP_BYTES_LOW : TRSPK_ZONE_FREE_KEEP_BYTES;
-    uint64_t const keep = keep_bytes / bake->caps.vertex_bytes;
+    uint64_t const keep =
+        bake->caps.low_memory ? TRSPK_ZONE_FREE_KEEP_VERTICES_LOW : TRSPK_ZONE_FREE_KEEP_VERTICES;
     uint64_t need;
     /* What the window just presented took, and the one before it: a rebuild
      * needs about what the last ones did (a walk sends a few columns of
-     * zones; a teleport or a first build, a whole window: the keep bytes
+     * zones; a teleport or a first build, a whole window: the keep vertices
      * bound it). */
     if( table->taken_vertices > 0u )
     {
@@ -325,6 +324,52 @@ trspk_zone_buffer_release(
     table->free_count++;
     table->free_vertices += vertices;
     trspk_zone_free_trim(bake, false);
+}
+
+bool
+trspk_zone_premade_step(struct TRSPK_Bake* bake)
+{
+    struct TRSPK_ZoneTable* table;
+    uint32_t const quiet = bake->frame_serial - bake->zones->active_frame;
+    uint32_t class_vertices = 0u;
+    uint32_t buffer;
+    assert(bake);
+    table = bake->zones;
+    /* Idle: a window up and whole, nothing to bake, drop or show, the zones
+     * quiet a while -- and not idle so long the free list went
+     * (TRSPK_ZONE_IDLE_RELEASE_FRAMES: that memory is given back, not made
+     * again). */
+    if( table->window_size == 0 || !table->window_whole || table->queue_count > 0u ||
+        table->baking != TRSPK_ZONE_CAP || table->drop_count > 0u || quiet < TRSPK_ZONE_PREMADE_QUIET_FRAMES ||
+        quiet >= TRSPK_ZONE_IDLE_RELEASE_FRAMES || table->free_count >= TRSPK_ZONE_FREE_MAX )
+        return false;
+    /* The class of the next presented zone with a buffer, in slot order: the
+     * window's own mix of sizes is the best guess of the next one's. */
+    for( uint32_t n = 0u; n < table->high && class_vertices == 0u; n++ )
+    {
+        struct TRSPK_Zone const* zone;
+        table->premade_cursor = table->premade_cursor + 1u < table->high ? table->premade_cursor + 1u : 0u;
+        zone = &table->zones[table->premade_cursor];
+        if( zone->presented && zone->buffer )
+            class_vertices = zone->buffer_vertices;
+    }
+    if( class_vertices == 0u || table->free_vertices + class_vertices > table->free_vertices_cap )
+        return false;
+    if( bake->caps.gpu_world_cap_bytes > 0u &&
+        (table->buffer_vertices + class_vertices) * bake->caps.vertex_bytes > bake->caps.gpu_world_cap_bytes )
+        return false;
+    buffer = bake->backend.buffer_create(bake->backend.ctx, class_vertices, true);
+    if( !buffer )
+        return false;
+    table->buffers_premade++;
+    table->buffer_vertices += class_vertices;
+    if( table->buffer_vertices > table->buffer_vertices_high )
+        table->buffer_vertices_high = table->buffer_vertices;
+    /* Never drawn: written from now. Not a zone event (the idle clock runs
+     * on). */
+    trspk_zone_buffer_release(bake, buffer, class_vertices, bake->frame_serial);
+    trspk_bake_prof_pool(bake);
+    return true;
 }
 
 void
@@ -837,16 +882,22 @@ trspk_zone_any_presented(struct TRSPK_ZoneTable const* table)
 }
 
 void
-trspk_zone_counts_since(
-    struct TRSPK_ZoneTable const* table,
+trspk_zone_counts_take(
+    struct TRSPK_ZoneTable* table,
     struct TRSPK_ZoneWindowStats* stats)
 {
     assert(table);
     assert(stats);
-    stats->buffers_made = table->buffers_made - table->counts_at_present.buffers_made;
-    stats->buffers_reused = table->buffers_reused - table->counts_at_present.buffers_reused;
-    stats->buffers_reused_up = table->buffers_reused_up - table->counts_at_present.buffers_reused_up;
-    stats->chunked = table->zones_chunked - table->counts_at_present.chunked;
+    stats->buffers_made = table->buffers_made - table->counts_mark.buffers_made;
+    stats->buffers_reused = table->buffers_reused - table->counts_mark.buffers_reused;
+    stats->buffers_reused_up = table->buffers_reused_up - table->counts_mark.buffers_reused_up;
+    stats->buffers_premade = table->buffers_premade - table->counts_mark.buffers_premade;
+    stats->chunked = table->zones_chunked - table->counts_mark.chunked;
+    table->counts_mark.buffers_made = table->buffers_made;
+    table->counts_mark.buffers_reused = table->buffers_reused;
+    table->counts_mark.buffers_reused_up = table->buffers_reused_up;
+    table->counts_mark.buffers_premade = table->buffers_premade;
+    table->counts_mark.chunked = table->zones_chunked;
 }
 
 void
@@ -925,11 +976,7 @@ trspk_zone_present(
     stats.uploads = table->since_uploads;
     stats.bytes = table->since_bytes;
     stats.frames = table->since_begun ? bake->frame_serial - table->since_first_frame : 0u;
-    trspk_zone_counts_since(table, &stats);
-    table->counts_at_present.buffers_made = table->buffers_made;
-    table->counts_at_present.buffers_reused = table->buffers_reused;
-    table->counts_at_present.buffers_reused_up = table->buffers_reused_up;
-    table->counts_at_present.chunked = table->zones_chunked;
+    trspk_zone_counts_take(table, &stats);
     table->present_serial++;
     table->since_begun = false;
     table->since_uploads = 0u;

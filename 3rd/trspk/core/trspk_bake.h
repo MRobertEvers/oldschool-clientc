@@ -129,7 +129,7 @@ struct TRSPK_BakeCaps
     /* The zone scratch's vertex: the lane's world vertex. */
     enum TRSPK_VertexFormat zone_format;
     /* The player's low memory mode (TORIRS_LOW_MEMORY): the zones' free list
-     * keeps less (TRSPK_ZONE_FREE_KEEP_BYTES_LOW). */
+     * keeps less (TRSPK_ZONE_FREE_KEEP_VERTICES_LOW). */
     bool low_memory;
 };
 
