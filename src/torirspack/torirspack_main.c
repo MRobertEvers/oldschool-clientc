@@ -2236,6 +2236,8 @@ main(
     /* The development store's build and its service (torirspack_gen.h). */
     if( argc >= 2 && strcmp(argv[1], "gen") == 0 )
         return TorirsPack_Gen(argc, argv, torirspack_command);
+    if( argc >= 2 && strcmp(argv[1], "verify") == 0 )
+        return TorirsPack_Verify(argc, argv, torirspack_command);
     if( argc >= 2 && strcmp(argv[1], "serve") == 0 )
         return TorirsPack_Serve(argc, argv, torirspack_command);
     /* The development store's commands (torirspack_devstore.h). */
