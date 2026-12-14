@@ -985,6 +985,20 @@ app_client_triggers_world_loaded(
     struct App* app,
     struct World* world);
 
+/* The LOC_ADD pass of a staged scene, resolved a slice a call while its swap
+ * waits (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
+ * only the locs with a script. */
+void
+App_ClientTriggersPrepare(
+    struct App* app,
+    struct World* staged,
+    uint64_t job);
+
+/* Job `job`'s staged scene was swapped in whole (WorldBuilder_HotSwap): the
+ * commit's LOC_ADD pass may use what was prepared for it, if all of it was. */
+void
+App_ClientTriggersSwapped(uint64_t job);
+
 void
 app_client_triggers_refire(struct App* app);
 

@@ -3020,6 +3020,7 @@ app_world_job_commit(struct App* app)
     if( swapped )
     {
         WorldBuilder_HotSwap(root->builder, job->stage_builder);
+        App_ClientTriggersSwapped(job->t_begin_us);
     }
     else
     {
@@ -3278,6 +3279,9 @@ app_world_job_commit_when_ready(
              * commit's carried-over loc changes and the next ones look up
              * by tile (World_SceneryFindAt). */
             World_SceneryTilesPrepare(job->stage_world);
+            /* And which of its locs have a LOC_ADD script (a slice a
+             * frame), so the commit's finish fires only those. */
+            App_ClientTriggersPrepare(app, job->stage_world, job->t_begin_us);
         }
         return 0;
     }
@@ -3786,7 +3790,10 @@ app_run_background_floor(struct App* app)
     if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
         World_ArenasReap();
     /* The models a swap buried (WorldBuilder_HotSwap): freed in chunks while
-     * the floor's slice lasts. A chunk of 512 measured ~0.07 ms. */
+     * the floor's slice lasts. A chunk is 64: one of 512 (~0.07 ms when it
+     * was measured) was 1.3 ms of the frame after a rebuild's commit on
+     * WebGL2 (2026-12-14, models with lent faces), past the slice it is
+     * checked against. */
     if( app->scene && app->scene->graveyard_count > 0 )
     {
         /* Deterministic mode frees the whole graveyard in the frame after
@@ -3794,7 +3801,7 @@ app_run_background_floor(struct App* app)
          * allocation reuses, must not be the wall clock's choice. */
         int const all = App_FrameLocked(app);
         uint64_t const until = PlatformWindow_TicksUs() + APP_GRAVEYARD_SLICE_US;
-        while( ToriDraw_SceneGraveyardDrain(app->scene, 512) > 0 && (all || PlatformWindow_TicksUs() < until) )
+        while( ToriDraw_SceneGraveyardDrain(app->scene, 64) > 0 && (all || PlatformWindow_TicksUs() < until) )
             ;
     }
     if( !app->background_runner.queue->head )
