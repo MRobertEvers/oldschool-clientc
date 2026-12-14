@@ -930,7 +930,7 @@ def generate(content, out_name, base, force=False, scripts=None,
                "; half is what the group lines' tables name, nothing else.\n"
                "content = %s\n%s"
                "configs = %s\n%s"
-               "%s%s%s"
+               "%s%s"
                % (rel(content, out_dir),
                   ("rev = %s\n" % rev_name) if rev_name else "",
                   " ".join(roots),
