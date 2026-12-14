@@ -469,6 +469,11 @@ main(
             revconfig = argv[++i];
         else if( strcmp(argv[i], "--read-only") == 0 )
             read_only = 1;
+        else if( strcmp(argv[i], "--verify-catalog") == 0 )
+            /* Debug: once the session's saved catalog index is validated,
+             * build one from nothing beside it and log every difference
+             * (torirs_maped_catalog.h, TORIRSMAPED_CATALOG_PERSIST_VERIFY). */
+            setenv("TORIRSMAPED_VERIFY_CATALOG", "1", 1);
         else if( strcmp(argv[i], "--lane") == 0 )
         {
             fprintf(stderr, "torirsmaped: --lane is gone: editor lanes were replaced by sessions -- open the "
@@ -487,7 +492,7 @@ main(
             fprintf(
                 stderr,
                 "usage: torirsmaped [port] [--content-dir <dir>] [--repo-root <dir>] "
-                "[--revconfig <name> [--read-only]] "
+                "[--revconfig <name> [--read-only]] [--verify-catalog] "
                 "[--view-binary <torirs> --view-manifest <editor.ini>] [--live-dir <dir>] "
                 "[--pack-revconfig <pack_revconfig_<world>.ini>] [--port-file <path>] "
                 "[--parent-pid <pid>]\n");

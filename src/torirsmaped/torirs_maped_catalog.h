@@ -781,6 +781,104 @@ ToriRSMapEdCatalog_EncodeSquares(
     int with_locs,
     struct ToriRSMapEdBuf* out);
 
+/* ---- the saved index (torirs_maped_catalog_persist.c) ----------------- */
+
+/**
+ * An editor session's catalog is saved in its session folder,
+ * `<session>/catalog/index.bin` (never in the content tree), and a start
+ * serves from it at once: ToriRSMapEdCatalog_PersistIn loads it (one read,
+ * every section checksummed and range-checked; ~100 ms for the owner's
+ * tree), and the first service pass begins a freshness sweep that validates
+ * it against the tree in the background -- every source whose size or
+ * full-resolution mtime differs, and every racy one (an mtime not 2 s older
+ * than the moment it was taken: docs/PACK_REVCONFIG.md's rule), is parsed
+ * again, a new file is parsed, a gone one dropped, and the merge redone; a
+ * square that changed broadcasts the atlas as a save does. Meanwhile every
+ * request answers from the loaded index. Any doubt about the file (another
+ * format, schema, tree or world; a checksum; a count) is a build from
+ * nothing, as before, logged with the reason.
+ *
+ * The index is written behind: once it has not changed for 1.5 s after a
+ * merge (a save's RefreshPaths, a sweep that found a change, the first
+ * build), on a writer thread, to a temporary file renamed over the old one;
+ * and on ToriRSMapEdCatalog_Free.
+ */
+enum ToriRSMapEdCatalogPersistFlag
+{
+    /** Once the served index is validated, build one from nothing on a
+     *  worker thread and log every difference between their canonical
+     *  dumps (torirsmaped --verify-catalog; TORIRSMAPED_VERIFY_CATALOG=1). */
+    TORIRSMAPED_CATALOG_PERSIST_VERIFY = 1,
+    /** Do not load the saved file: build from nothing (and save that). */
+    TORIRSMAPED_CATALOG_PERSIST_FRESH = 2,
+};
+
+/** Save the index in `dir` (made when first written) and load what is
+ *  there. Call once, before the first service pass or request. Returns 1
+ *  when the index is served from the saved file now. */
+int
+ToriRSMapEdCatalog_PersistIn(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* dir,
+    uint32_t flags);
+
+/** Write the index now, on this thread, if it changed since it was last
+ *  written and can be written (built, no sweep in flight, no unsaved
+ *  record). Returns 1 when it wrote. */
+int
+ToriRSMapEdCatalog_PersistFlush(struct ToriRSMapEdCatalog* catalog);
+
+struct ToriRSMapEdCatalogPersistState
+{
+    /** The index came from the saved file; times a file was refused. */
+    int loaded;
+    int rejected;
+    /** The validation sweep has not ended yet; sweeps that ended. */
+    int validating;
+    int validated;
+    /** What the last validation parsed again and dropped (-1: it rebuilt). */
+    int validate_parsed;
+    int validate_removed;
+    int writes;
+    /** Verify builds compared, and the differing lines of the last. */
+    int verified;
+    int verify_differences;
+    double load_ms;
+    double validate_ms;
+    /** Why the saved file was not used ("" when it was). */
+    char why[512];
+};
+
+void
+ToriRSMapEdCatalog_PersistState(
+    const struct ToriRSMapEdCatalog* catalog,
+    struct ToriRSMapEdCatalogPersistState* out);
+
+/**
+ * The canonical dump: everything the index answers with, in an order that
+ * does not depend on how the index was built (records by kind, name and id
+ * with each contribution behind them, then the world folders, the areas and
+ * the atlas). Two indexes over one tree agree exactly when their dumps are
+ * equal. Builds the index first when there is none. Free with
+ * ToriRSMapEdCatalog_DumpFree.
+ */
+char*
+ToriRSMapEdCatalog_Dump(
+    struct ToriRSMapEdCatalog* catalog,
+    size_t* out_length);
+
+void
+ToriRSMapEdCatalog_DumpFree(char* dump);
+
+/** Build an index of the same tree from nothing, on this thread, and
+ *  compare canonical dumps. Returns the number of differing lines (0: the
+ *  same) with the first few in `first_differences`. */
+int
+ToriRSMapEdCatalog_VerifyNow(
+    struct ToriRSMapEdCatalog* catalog,
+    char* first_differences,
+    size_t size);
+
 /* ---- direct lookups (the test, and anything in-process) -------------- */
 
 /** The query engine behind CATALOG_QUERY: matching record indices, sorted
