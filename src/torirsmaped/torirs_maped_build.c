@@ -270,6 +270,13 @@ struct ToriRSMapEdJobs
     uint32_t verify_verdict;
     /** When the reload in flight was sent (jobs_now_ms), for the log's split. */
     int64_t reload_sent_ms;
+    /** The store's verifier, run by this server (`torirspack verify`): one at
+     *  a time, only while no Submit runs (a Submit stops it), on the newest
+     *  generation built (verify_wanted); verify_running is the one it checks. */
+    int verify_pid;
+    int verify_group;
+    uint32_t verify_running;
+    uint32_t verify_wanted;
     char verify_row[192];
     int64_t verify_read_ms;
     /** The generation a launch booted, until its HELLO makes it running. */
@@ -2463,6 +2470,17 @@ jobs_free(struct ToriRSMapEd* maped)
             jobs->play.free_(jobs->play.ctx);
     }
     ToriRSMapEd_BufFree(&jobs->run_restart);
+    /* The store's verifier is this server's child too. */
+#if TORIRSMAPED_JOBS_NATIVE
+    if( jobs->verify_pid > 0 )
+    {
+        struct jobs_process verifier;
+        verifier.pid = jobs->verify_pid;
+        verifier.group = jobs->verify_group;
+        jobs_process_stop(&verifier, 2000);
+        jobs->verify_pid = 0;
+    }
+#endif
     if( jobs->have_runner )
     {
         if( jobs->building && jobs->runner.cancel )
@@ -4105,6 +4123,10 @@ jobs_run_finish(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdBuf payload;
 
+    /* What this Submit's saves wrote, into the catalog now that the job no
+     * longer waits on it (jobs_run_start). */
+    if( maped->catalog )
+        catalog_saved(maped);
     /* A scripts-only job's steps are not a whole Submit's: they would make
      * the next full one's estimate read seconds. */
     if( status == EDITOR_HOST_OK && jobs->submit_running.scope != TORIRSMAPED_SUBMIT_SCRIPTS )
@@ -4237,8 +4259,10 @@ jobs_run_start(
     jobs_run_step_enter(maped, TORIRSMAPED_RUN_STEP_SAVE);
     jobs->run_scripts_only = scripts_only;
     status = jobs_run_save(maped, scripts_only, &saved, &failed);
-    /* The files those saves wrote (none: nothing is touched). */
-    catalog_saved(maped);
+    /* The files those saves wrote go into the catalog when the Submit ends
+     * (jobs_run_finish): its merge takes 0.2-0.6 s, which a Submit would
+     * otherwise wait for before its build starts. The build is told them
+     * through the changed set (saved_path_add), not the catalog. */
     /* The snapshot: what of the pending lists this job's build holds. A
      * scripts-only build holds none of them (the queue let it run only
      * while they were empty). */
