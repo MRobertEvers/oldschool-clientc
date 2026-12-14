@@ -3551,6 +3551,17 @@ app_minimap_level(
 void
 app_world_map_poll(struct App* app);
 
+/* A background rebuild's staged World is whole: bake its minimap now, for the
+ * commit to publish (app_world_load.c, THE PREBAKE). Once per World. */
+void
+App_WorldMapPrebake(
+    struct App* app,
+    struct World* world);
+
+/* Forget a prebaked minimap (a cancelled job; the commit's own use). */
+void
+App_WorldMapPrebakeDrop(void);
+
 void
 app_world_load_begin(
     struct App* app,

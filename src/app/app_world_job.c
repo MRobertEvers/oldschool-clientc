@@ -84,8 +84,22 @@ PlatformWindow_ThreadCpuUs(void);
 
 static struct AppWorldStuck g_world_stuck;
 
+static void
+app_world_retired_free(void);
+
 /* What the floor spends freeing a swapped-out scene's models per frame. */
 #define APP_GRAVEYARD_SLICE_US 500u
+
+/*
+ * A world job past its deadline, or whose window is full (the pump waits for
+ * it), is given this much of every frame's floor instead of
+ * APP_BACKGROUND_FLOOR_US, in real time -- never finished in one frame, which
+ * on a slow device was the 300-900 ms frame of a rebuild (6x CPU throttle,
+ * 2026-12-14). Only past APP_WORLD_JOB_FINISH_CAP_US from its start is it
+ * finished at once, as before: a job slices cannot move along.
+ */
+#define APP_BACKGROUND_BOOST_US 6000u
+#define APP_WORLD_JOB_FINISH_CAP_US 10000000u
 
 #define APP_WORLD_JOB_DEADLINE_MS_DEFAULT 600
 
@@ -351,6 +365,7 @@ app_background_runner_free(struct App* app)
     /* App_Shutdown cancelled the job before it freed the World and the
      * scene the job writes to. */
     assert(!WorldRebuildJob_Pending(&app->world_job));
+    app_world_retired_free();
     app_world_local_load_free(app);
     ToriRS_TaskQueue_Free(app->background_runner.queue);
     ToriRS_IOBatch_Free(app->background_runner.io);
@@ -1058,6 +1073,8 @@ struct TaskWorker_Threaded_WorldRebuild
     uint64_t read_busy_us;
     uint64_t wait_us;
     uint64_t wait_from_us;
+    /* The scene half's read, timed across its yields. */
+    uint64_t step_from_us;
     int64_t part_bytes;
     /* What reading the parts allocated on this thread: blocks made in the
      * scene's and toridraw's groups from the first part to the last read
@@ -1986,19 +2003,27 @@ TaskWorker_Threaded_WorldRebuild_Run(
         }
         else
         {
-            uint64_t const t0 = app_wr_now_us();
-
-            /* The scene half, whole: its last part is in. */
+            /* The scene half, whole: its last part is in. Read in three steps
+             * with a yield between them where the slice is spent: the World,
+             * the painter, the hidden placements (one step was 6-8 ms of a
+             * frame unthrottled, 35-87 ms at 6x CPU throttle). */
             assert(self->part == self->built.part_count - 1);
             assert(self->built.scene_part_first <= self->part);
+            self->step_from_us = app_wr_now_us();
             World_WireSceneGet(&self->in, job->stage_world);
             app_world_rebuild_scene_read_fixup(self, job->stage_world);
+            self->read_busy_us += app_wr_now_us() - self->step_from_us;
+            PT_TASK_YIELD_IF_SPENT();
+            self->step_from_us = app_wr_now_us();
             painter_wire_get(&self->in, job->stage_builder->paint->painter, app_world_rebuild_remap, self);
+            self->read_busy_us += app_wr_now_us() - self->step_from_us;
+            PT_TASK_YIELD_IF_SPENT();
+            self->step_from_us = app_wr_now_us();
             WorldBuilder_WireHiddenGet(&self->in, job->stage_builder);
             assert(self->in.at == self->in.size);
             app_world_rebuild_scene_bytes_free(self);
             self->scene_size = 0;
-            self->read_busy_us += app_wr_now_us() - t0;
+            self->read_busy_us += app_wr_now_us() - self->step_from_us;
         }
         TaskWorker_Threaded_BlockFree(self->held);
         self->held = NULL;
@@ -2271,6 +2296,8 @@ app_world_job_stage_release(struct App* app)
 
     assert(!job->client);
     assert(!job->stage_task);
+    /* A minimap baked from this stage is the stage's (a commit has used it). */
+    App_WorldMapPrebakeDrop();
     if( job->stage_builder )
     {
         if( WorldBuilder_BuildActive(job->stage_builder) )
@@ -2298,6 +2325,67 @@ app_world_job_stage_free(struct App* app)
 {
     app_world_job_stage_release(app);
     WorldRebuildJob_DropVarps(&app->world_job);
+}
+
+/*
+ * The old scene a commit swapped out, freed after the commit frame: its
+ * builder at the next frame's floor, its World at the one after (builder
+ * before world: the builder references the world it built). Measured 0.4-0.7
+ * ms of the commit frame unthrottled, 5-14 ms at 6x CPU throttle
+ * (stage_free). Nothing references either after the swap; a new job frees
+ * them at once before it can make a stage of its own (app_world_retired_free).
+ */
+static struct
+{
+    struct World* world;
+    struct WorldBuilder* builder;
+} g_retired;
+
+static void
+app_world_retired_free(void)
+{
+    WorldBuilder_Free(g_retired.builder);
+    g_retired.builder = NULL;
+    if( g_retired.world )
+        World_Free(g_retired.world);
+    g_retired.world = NULL;
+}
+
+/* One of the retired pair a frame, from the floor. */
+static void
+app_world_retired_step(void)
+{
+    if( g_retired.builder )
+    {
+        WorldBuilder_Free(g_retired.builder);
+        g_retired.builder = NULL;
+    }
+    else if( g_retired.world )
+    {
+        World_Free(g_retired.world);
+        g_retired.world = NULL;
+    }
+}
+
+/* The commit's end: as app_world_job_stage_free, but the swapped-out World
+ * and builder are retired (app_world_retired_step), not freed here. */
+static void
+app_world_job_stage_retire(struct App* app)
+{
+    struct WorldRebuildJob* job = &app->world_job;
+
+    assert(job->stage_builder);
+    assert(job->stage_world);
+    assert(!WorldBuilder_BuildActive(job->stage_builder));
+    app_world_retired_free();
+    ToriDraw_SceneClearPool(app->scene, job->stage_builder->static_pool);
+    ToriDraw_SceneClearPool(app->scene, job->stage_builder->dynamic_pool);
+    ToriDraw_SceneSetDeferredPool(app->scene, -1);
+    g_retired.builder = job->stage_builder;
+    g_retired.world = job->stage_world;
+    job->stage_builder = NULL;
+    job->stage_world = NULL;
+    app_world_job_stage_free(app);
 }
 
 /*
@@ -2686,6 +2774,9 @@ App_WorldJobStart(
         "the job keeps the packet's grid");
 
     now = TaskRunner_Now(&app->background_runner);
+    /* The last commit's old scene, if its frames have not freed it yet: gone
+     * before this job can make a stage of its own. */
+    app_world_retired_free();
 
     WorldRebuildJob_Begin(job, chunks_xz, chunk_count, zone_x, zone_z, zones, now);
     g_job_done_seen_us = 0;
@@ -2942,8 +3033,12 @@ app_world_job_commit(struct App* app)
      * decision's estimate (WorldRebuildStageCost) and the summary. */
     job->heap_both = app_world_heap_tracked();
     /* The old scene (the swap left it on the staging side) and everything
-     * that kept the job's own: one scene resident from here on. */
-    app_world_job_stage_free(app);
+     * that kept the job's own: one scene resident from here on -- its World
+     * and builder freed over the next two frames. */
+    if( swapped )
+        app_world_job_stage_retire(app);
+    else
+        app_world_job_stage_free(app);
     if( swapped )
         WorldRebuildJob_StageCostNote(&s_stage_cost, job->heap_at_start, job->heap_both,
             ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
@@ -3135,9 +3230,18 @@ app_world_job_commit_when_ready(
     int forced)
 {
     enum WorldRebuildSwap const swap = app_world_job_swap_now(app, forced);
+    struct WorldRebuildJob const* job = &app->world_job;
 
     if( swap == WORLD_REBUILD_SWAP_WAIT )
+    {
+        /* The staged World is whole and nothing writes it before the swap:
+         * its minimap is baked now, in a frame that only waits, rather than
+         * in the commit's (app_world_load.c, THE PREBAKE). */
+        if( !job->stage_crowded && job->stage_world && job->stage_builder &&
+            !WorldBuilder_BuildActive(job->stage_builder) )
+            App_WorldMapPrebake(app, job->stage_world);
         return 0;
+    }
     app->rebuild_window.swap = (int)swap;
     if( swap >= WORLD_REBUILD_SWAP_FORCED_RIG )
         TORIRS_LOG(
@@ -3205,6 +3309,10 @@ App_WorldJobPoll(struct App* app)
 
         /* Past its deadline, or its window full (App_WorldWindowFull). */
         if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
+            return 0;
+        /* In real time it goes on in slices, boosted (app_world_job_boosted):
+         * a full window waits in the pump, frames keep coming. */
+        if( !App_FrameLocked(app) && now - job->t_begin_us < APP_WORLD_JOB_FINISH_CAP_US )
             return 0;
         /* On a worker thread there is nothing to promote: the work is the
          * thread's and nothing here waits for it. Only a full window, which
@@ -3614,10 +3722,25 @@ app_background_step_report(struct App* app)
     }
 }
 
+/* The world job is late (past its deadline, or its window full) and is
+ * stepped in real time: its floor is boosted (APP_BACKGROUND_BOOST_US). */
+static int
+app_world_job_boosted(struct App* app)
+{
+    struct WorldRebuildJob const* job = &app->world_job;
+
+    if( !WorldRebuildJob_Pending(job) || App_FrameLocked(app) || WorldRebuildJob_TasksDone(job) )
+        return 0;
+    return App_WorldWindowFull(app) ||
+           WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner)));
+}
+
 void
 app_run_background_floor(struct App* app)
 {
     assert(app);
+    /* The last commit's old scene, a piece a frame. */
+    app_world_retired_step();
     /* A retired world's arena ends once nothing of it can still be freed: the
      * graveyard below holds its models until they are. */
     if( World_ArenasRetired() > 0 && (!app->scene || app->scene->graveyard_count == 0) )
@@ -3638,7 +3761,8 @@ app_run_background_floor(struct App* app)
         return;
     app_contract_note_background_floor();
     g_job_tally.in_floor = 1;
-    app_deferred_floor_pass(app, app_background_deadline(app, APP_BACKGROUND_FLOOR_US));
+    app_deferred_floor_pass(
+        app, app_background_deadline(app, app_world_job_boosted(app) ? APP_BACKGROUND_BOOST_US : APP_BACKGROUND_FLOOR_US));
     g_job_tally.in_floor = 0;
     app_background_step_report(app);
 }
