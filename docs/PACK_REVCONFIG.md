@@ -2724,13 +2724,23 @@ copy of a square (`5_maps.pack`'s line `file("torirs/m50_50")`) builds its
 one group, and a record's new name rebuilds the configs index and what reads
 it, not every index.
 
-**The editor's Submit build** (`maped-world-pair`, src/maped/live-editor.mk)
-is one make: the scripts' compile, the pack folder's regeneration and the
-pair build are its own lines (each sub-make read the whole makefile again,
-~1.2 s), only the tools step a sub-make (for its lock). The regeneration
-(tools/pack_revconfig_init.py `--unchanged-stamp <session>/pack-revconfig.stamp`)
-records every file it opened, folder it listed and path it asked about, and
-the next Submit skips it when each is as recorded, under the racy rule.
+**The editor's Submit build** is one program, `torirspack submit`
+(src/torirspack/torirspack_submit.h): the scripts' compile (sscompile, a
+child), the world map's and the pack folder's regeneration (the two python
+generators) and the pair build with its stamp check (in its own process).
+`make maped-world-pair` (src/maped/live-editor.mk) is the tools step under its
+lock and then that program; the editor server runs `make` for a session's
+first build only, and the program itself for every Submit after it (on
+Windows make's parse, the tools' sub-make and the shell lines were ~7 s of a
+one-script Submit). A Submit never builds the tools: one missing is refused in
+a sentence, one older than a source it is built from is said and used. Each
+generator runs under `--unchanged-stamp <session>/<name>.stamp`
+(tools/unchanged_stamp.py): the run records every file it opened or stat'ed,
+folder it listed and path it asked about, and the next Submit skips it when
+each is as recorded, under the racy rule. The driver makes that check in C
+first and starts no python when it holds (a second of python start-up each on
+Windows); `make test-torirspack-submit` holds the C check, and the driver's
+reading of a world's layout, to their python twins.
 
 **The config records, type by type** (2026-12-13, package p5). An edit to a
 record (the Record panel, Copy to new, a floor recoloured, a shop's stock)

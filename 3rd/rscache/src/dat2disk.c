@@ -486,6 +486,15 @@ dat2disk_write_at(
     return 0;
 }
 
+/* RSCache_Dat2DiskWriteBatch: no fflush per archive while set. */
+static int g_write_batch;
+
+void
+RSCache_Dat2DiskWriteBatch(int on)
+{
+    g_write_batch = on;
+}
+
 void
 RSCache_Dat2DiskWriteFlush(void)
 {
@@ -513,6 +522,10 @@ dat2disk_open_rw(const char* path)
 
     if( !f )
         f = fopen(path, "w+b");
+    /* A batch (RSCache_Dat2DiskWriteBatch) writes through the stream's
+     * buffer: msvcrt's 4 KB one is a WriteFile every few sectors. */
+    if( f )
+        setvbuf(f, NULL, _IOFBF, 1 << 20);
     return f;
 }
 
@@ -638,8 +651,9 @@ RSCache_Dat2DiskWriteArchive(
         }
     }
     /* Flush rather than close: the bytes have to be visible to a reader opening
-     * this path separately, but the handle is worth keeping. */
-    if( fflush(dat2_file) != 0 )
+     * this path separately, but the handle is worth keeping. A batch's are
+     * read only after it ends (RSCache_Dat2DiskWriteBatch). */
+    if( !g_write_batch && fflush(dat2_file) != 0 )
     {
         RSCache_Dat2DiskWriteFlush();
         return -1;
@@ -689,7 +703,7 @@ RSCache_Dat2DiskWriteArchive(
         if( dat2disk_write_at(index_file, &g_idx_write.pos, offset) != 0 )
             return -1;
         if( fwrite(entry, 1, INDEX_ENTRY_SIZE, index_file) != INDEX_ENTRY_SIZE ||
-            fflush(index_file) != 0 )
+            (!g_write_batch && fflush(index_file) != 0) )
         {
             g_idx_write.pos = -1;
             return -1;

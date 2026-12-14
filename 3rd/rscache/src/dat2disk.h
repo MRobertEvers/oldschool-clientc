@@ -671,6 +671,16 @@ RSCache_Dat2DiskIndexFileWriteRecord(
 void
 RSCache_Dat2DiskWriteFlush(void);
 
+/**
+ * A batch of RSCache_Dat2DiskWriteArchive calls whose bytes nobody reads
+ * until it ends (a pack build into a fresh folder, rscache_packbuild.c): on,
+ * a write is not flushed one archive at a time (two WriteFile calls of every
+ * archive on Windows, ~0.5 s of a server output's 57,000 groups); off, and
+ * RSCache_Dat2DiskWriteFlush, before the folder is read.
+ */
+void
+RSCache_Dat2DiskWriteBatch(int on);
+
 
 /**
  * Write one already-framed archive container into a cache directory.
