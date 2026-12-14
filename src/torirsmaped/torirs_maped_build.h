@@ -507,6 +507,13 @@ struct ToriRSMapEdBuildJob
      *  generation (torirs_maped_watch_set.h), NULL outside a writable
      *  session. */
     const struct ToriRSMapEdChangeList* changes;
+    /** A world's build in a session that keeps a development store
+     *  (src/devstore/devstore.h): the build is a request to the session's
+     *  build service, `pair_generation` the generation it is expected to
+     *  publish. */
+    int store;
+    /** A Submit of scripts only (DEVSTORE_SCOPE_SCRIPTS). */
+    int scripts_only;
 };
 
 /** Where a running build reports. */
