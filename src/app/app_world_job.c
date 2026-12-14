@@ -1354,6 +1354,11 @@ app_world_rebuild_read_element(
     el->anim_seq_id = rec.anim_seq_id;
     el->anim_frame = rec.anim_frame;
     el->anim_cycle = rec.anim_cycle;
+    /* The model's content hash the worker took (its zone's key is made of
+     * it, toridraw_zone_key.c): after every change above, which it outlives
+     * only while the model is unchanged. */
+    if( hnd.kind != TORIDRAWMK_NONE && rec.content_hash != 0u )
+        ToriDraw_SceneElementSetContentHash(scene, id, rec.content_hash);
 }
 
 /* The staging World and builder, as a staging build had them: a World of the

@@ -727,7 +727,10 @@ wr_keyset_add(
 }
 
 /* One element: its record, then its model (whole, by key, or its private half
- * by key), a key's model or faces written the first time a part names it. */
+ * by key), a key's model or faces written the first time a part names it.
+ * The record carries its model's content hash, taken here, on this thread
+ * (toridraw_zone_key.c): the client keys its zones from it without hashing a
+ * model of the scene again on the game thread. */
 static void
 wr_put_element(
     struct ToriDraw_WireOut* out,
@@ -742,6 +745,10 @@ wr_put_element(
     assert(el);
     assert(!el->dynamic);
     assert(!el->secondary_animation);
+    /* Taken once: the parts' planning puts each element twice (its size,
+     * then its part), and the element keeps the hash. */
+    if( ToriDraw_ModelKindIsFull(el->model.kind) )
+        (void)ToriDraw_SceneElementContentHash(scene, element_id);
     /* The record with no address in it: the model and the tracks travel as
      * what they are, below. */
     memcpy(&rec, el, sizeof(rec));
