@@ -953,7 +953,7 @@
   /* The last session ended cleanly having built a world: one more clean
    * session for the low-memory rule's count. */
   const previousCleanRebuilt = !!(previous && previous.clean && !previousDeath &&
-    (previous.events || []).some(ev => ev && (ev.k === 'world_job_commit' || ev.k === 'world_swap' || ev.k === 'gpu_world_end')));
+    (previous.events || []).some(ev => ev && (ev.k === 'world_job_commit' || ev.k === 'world_swap')));
   /* The build the last session ran: its module's size (the `module` event). */
   const previousBuild = (() => {
     const m = previous && (previous.events || []).find(ev => ev && ev.k === 'module');
@@ -1052,14 +1052,12 @@
     try { d = JSON.parse(detail); } catch (err) { /* keep the string */ }
     recordModule();
     if (STACK_KINDS.has(kind) && d && typeof d === 'object') { d.stack = wasmStack(); }
-    /* Sent at once: a world that will not come (world_stuck, an END the
-     * renderer refused) is what a player sees as a black view. */
-    const urgent = (kind === 'gpu_world_alloc' && d && d.ok === 0) || kind === 'world_stuck' ||
-      kind === 'gpu_world_end_refused';
+    /* Sent at once: a world that will not come (world_stuck, a zone buffer
+     * the GL refused) is what a player sees as a black view. */
+    const urgent = (kind === 'gpu_world_alloc' && d && d.ok === 0) || kind === 'world_stuck';
     if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
-    if (kind === 'gpu_world_end' || kind === 'gpu_world_swap' || kind === 'world_load_finish' ||
-        kind === 'gpu_stage_prepared') {
+    if (kind === 'world_load_finish' || kind === 'gpu_stage_prepared') {
       memTreeWanted = kind;
     }
   };

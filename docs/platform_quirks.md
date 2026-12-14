@@ -388,7 +388,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Status:** Resolved guardrail
 - **Applies to:** Desktop `--opengl3` / `--opengl3-zbuffer` (core profile)
 - **Behavior:** `gl3_release_gpu_mesh_buffers` (fired by `BATCH3D_CLEAR`, i.e.
-  every world load) resets the mesh VBOs and the shared EBO with
+  every world load; since 2026-12-13 `WORLD_CLEAR`, the retained group only) resets the mesh VBOs and the shared EBO with
   `glBufferData(NULL)` on the *same* buffer objects. It must never
   `glDeleteBuffers` + `glGenBuffers` them: `GL_ELEMENT_ARRAY_BUFFER` binding is
   VAO state, and deleting a buffer detaches it only from the VAO bound at that
@@ -1503,7 +1503,8 @@ that layout. A lane on another format refuses the flag at parse time.
   the worker never writes a model; results and face orders are published
   with a release and read with an acquire; the worker is joined before
   `ToriRS_FrameEnd` (pending poses freed there) and before
-  `es3p_render_frame_prefill` (the world build's bake). `take` is asked for
+  `es3p_render_frame_bake` (the zones' bake; `_prefill`, the world build's,
+  until 2026-12-13). `take` is asked for
   every DRAW_MODEL in dispatch order, before any early return, so results
   pair with asks by count.
 - **Sharing the second core:** main tells the lane every frame whether the

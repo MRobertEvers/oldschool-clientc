@@ -269,8 +269,9 @@ draws nothing — the right failure for a truncated command list.
 Command kinds ([`src/render/torirs_render.h`](src/render/torirs_render.h)):
 state (`BEGIN/END_2D/3D`, `CLEAR_RECT`, `FILL_RECT`), resources
 (`MODEL/ANIM/TEX/SPRITE/FONT_LOAD` + `_UNLOAD`), drawing (`DRAW_MODEL`,
-`DRAW_MODEL_WIDGET`, `SPRITE`, `FONT`, `LINE`, `POLYGON_*`), and reserved
-GPU batching (`BATCH3D_*`, `TEX/SPRITE/FONT_BEGIN/END`).
+`DRAW_MODEL_WIDGET`, `SPRITE`, `FONT`, `LINE`, `POLYGON_*`), the static world
+as zones for the GPU renderers (`ZONE_BEGIN/END/DROP`, `BATCH3D_MODEL_ADD`,
+`WORLD_PRESENT`, `WORLD_CLEAR`), and 2D batching (`TEX/SPRITE/FONT_BEGIN/END`).
 
 **Backends** — each drains the identical stream:
 
