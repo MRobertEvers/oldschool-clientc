@@ -750,6 +750,48 @@ ToriRSMapEd_BuildCommand(
     if( !packs && !client )
         return 0;
 
+    /* A world's pair after the session's first build: the Submit driver
+     * that `make maped-world-pair` runs after its tools step, run directly
+     * from the session's object folder (src/maped/live-editor.mk). Its
+     * failures read as the recipe's did ("maped-world-pair: ...", the
+     * tools' own lines). */
+    if( job->tools_built && lane->obj_base[0] && Editor_AllocActiveWorld() && job->pair_generation > 0 )
+    {
+        char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char generation[16];
+#ifdef _WIN32
+        const char* const exe = ".exe";
+#else
+        const char* const exe = "";
+#endif
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root, lane->obj_base, exe);
+        build_arg(out, "%s%s", tool, "");
+        build_arg(out, "submit%s%s", "", "");
+        build_arg(out, "--content%s%s", "", "");
+        build_arg(out, "%s%s", lane->content_dir, "");
+        build_arg(out, "--world%s%s", "", "");
+        build_arg(out, "%s%s", Editor_AllocPackRevconfigLabel(), "");
+        snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
+        build_arg(out, "--pair-out%s%s", "", "");
+        build_arg(out, "%s/pair/%s", lane->live_dir, generation);
+        if( job->pair_previous > 0 )
+        {
+            snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
+            build_arg(out, "--pair-previous%s%s", "", "");
+            build_arg(out, "%s/pair/%s", lane->live_dir, generation);
+        }
+        build_arg(out, "--repo%s%s", "", "");
+        build_arg(out, "%s%s", lane->repo_root, "");
+        /* make's TORIRSSERVER_CACHE_BASE for a world: the revision's cache
+         * in the repository. */
+        build_arg(out, "--cache-base%s%s", "", "");
+        build_arg(out, "%s/cache.%s", lane->repo_root, lane->rev);
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", lane->repo_root, lane->obj_base, exe);
+        build_arg(out, "--sscompile%s%s", "", "");
+        build_arg(out, "%s%s", tool, "");
+        return 1;
+    }
+
     build_arg(out, "%s%s", lane->make[0] ? lane->make : "make", "");
     build_arg(out, "-C%s%s", "", "");
     build_arg(out, "%s/src%s", lane->repo_root, "");
@@ -1656,6 +1698,11 @@ struct build_native
      *  build (NULL when there was none), diffed against the one it wrote. */
     char* servpack_before;
     size_t servpack_before_length;
+    /** The session's tools are built: a `make maped-world-pair` of this
+     *  server got past its maped-world-tools step (the recipe's driver
+     *  spoke, "maped-world-pair: ..."). Later world builds run the driver
+     *  without make (ToriRSMapEdBuildJob.tools_built). */
+    int tools_built;
 };
 
 static enum EditorHost_Status
@@ -1673,8 +1720,12 @@ build_native_start(
     assert(job);
     assert(!native->running);
 
-    if( !ToriRSMapEd_BuildCommand(&native->lane, job, &command) )
-        return EDITOR_HOST_UNSUPPORTED;
+    {
+        struct ToriRSMapEdBuildJob direct = *job;
+        direct.tools_built = native->tools_built;
+        if( !ToriRSMapEd_BuildCommand(&native->lane, &direct, &command) )
+            return EDITOR_HOST_UNSUPPORTED;
+    }
     native->job = *job;
     native->job.square_count =
         job->square_count < TORIRSMAPED_BUILD_SQUARES_MAX ? job->square_count : TORIRSMAPED_BUILD_SQUARES_MAX;
@@ -1728,11 +1779,12 @@ build_native_line(
     const char* line)
 {
     char unit[512];
+    if( strncmp(line, "maped-world-pair: ", 18) == 0 && native->job.pair_generation > 0 )
+        native->tools_built = 1;
     if( sink->line )
         sink->line(sink->user, line);
     if( sink->unit && ToriRSMapEd_BuildLineUnit(line, unit, sizeof(unit)) )
         sink->unit(sink->user, unit);
-    (void)native;
 }
 
 /* After a packs build: every server-pack archive whose manifest line moved

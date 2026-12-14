@@ -497,6 +497,12 @@ struct ToriRSMapEdBuildJob
     /** The last good generation the build follows (torirspack build
      *  --previous-*: it reads that pair and never changes it); 0 none. */
     uint32_t pair_previous;
+    /** 1 when this server's builds already built the tools for the session
+     *  (`make maped-world-pair` ran its maped-world-tools step): a world's
+     *  pair build is then `torirspack submit` itself (torirspack_submit.h),
+     *  with no make, its parse and its tools' sub-make (~7 s of a one-script
+     *  Submit on Windows, 2026-12-13). The runner sets it; 0 from a caller. */
+    int tools_built;
 };
 
 /** Where a running build reports. */

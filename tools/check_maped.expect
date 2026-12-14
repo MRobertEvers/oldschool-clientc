@@ -163,6 +163,9 @@ test-live-editor fast
   windows skip
 test-live-panel fast
 test-maped-world fast
+# The Submit driver (torirspack submit): its stamp check and world arguments
+# held to their python twins.
+test-torirspack-submit fast
 
 # ---- the cache, the server pack ----
 test-edit-world full

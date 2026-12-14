@@ -802,6 +802,42 @@ world_pair_checks(
         if( !strstr(line, " MAPED_PACK_REVCONFIG=tw ") )
             fprintf(stderr, "  got %s\n", line);
     }
+    {
+        /* A world's pair build is `make maped-world-pair` until the session's
+         * tools are built, then the Submit driver itself, from the session's
+         * object folder, with the same folders (torirspack_submit.h). */
+        struct ToriRSMapEdLane own = lane;
+        struct ToriRSMapEdBuildJob job;
+        struct ToriRSMapEdBuildCommand command;
+        char line[4096];
+        char want[1024];
+        snprintf(own.obj_base, sizeof(own.obj_base), "build_t");
+        memset(&job, 0, sizeof(job));
+        job.what = TORIRSMAPED_BUILD_RUN;
+        job.pair_generation = 3;
+        job.pair_previous = 2;
+        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: RUN has a command");
+        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
+        check(strstr(line, " maped-world-pair ") == NULL && strstr(line, " maped-run-build ") != NULL,
+            "world: the session's first pair build is make's (its tools step)");
+        job.tools_built = 1;
+        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: a later RUN has a command");
+        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
+        snprintf(want, sizeof(want), "%s/src/build_t_opt/torirspack", own.repo_root);
+        check(strncmp(line, want, strlen(want)) == 0 && strstr(line, " submit --content "),
+            "world: a later pair build runs torirspack submit, no make");
+        snprintf(want, sizeof(want), " --world tw --pair-out %s/pair/3 --pair-previous %s/pair/2 ", own.live_dir,
+            own.live_dir);
+        check(strstr(line, want) != NULL, "world: it names the world, the generation and the one it follows");
+        snprintf(want, sizeof(want), " --sscompile %s/src/build_t_opt/sscompile", own.repo_root);
+        check(strstr(line, want) != NULL, "world: and the session's own sscompile");
+        if( !strstr(line, " submit --content ") || !strstr(line, want) )
+            fprintf(stderr, "  got %s\n", line);
+        own.obj_base[0] = '\0';
+        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: RUN without an object folder");
+        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
+        check(strstr(line, " maped-run-build ") != NULL, "world: with no object folder named, make finds the tools");
+    }
 
     maped = calloc(1, sizeof(*maped));
     assert(maped);
