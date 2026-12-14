@@ -23,12 +23,16 @@
 #
 # The builds from nothing are what take the time (two minutes each), so they
 # run at the end, side by side (JOBS at once; default a quarter of the
-# cores, 1 on Windows, where they run at once per case as before): each case
-# keeps a snapshot of the tree as it stood, hard links of every file but the
-# compiled scripts (copied: sscompile rewrites them in place). Every edit and
-# put-back replaces a file (sed -i, cp --remove-destination), never writing
-# into a linked one. CASES: quick (one case per edit kind: the full tier),
-# racy (the racy cases), all (the default: the slow tier).
+# cores, 1 on Windows, where they run at once per case as before: a snapshot
+# there, 236,000 hard links, took minutes per case): each case keeps a
+# snapshot of the tree as it stood, hard links of every file but the compiled
+# scripts (copied: sscompile rewrites them in place). Every edit and put-back
+# replaces a file (sed -i, cp --remove-destination, `append`; the pack folder
+# is unlinked before it is regenerated), never writing into a linked one. A
+# second run on the same content takes the kept references (REF_CACHE below)
+# and builds nothing from nothing, on every platform. CASES: quick (one case
+# per edit kind and the record cases: the full tier), records (the record
+# cases), racy (the racy cases), all (the default: the slow tier).
 # make -C src test-torirspack-incremental runs it (CASES=quick:
 # test-torirspack-incremental-quick).
 set -u
@@ -46,11 +50,120 @@ esac
 [ "$JOBS" -ge 1 ] 2>/dev/null || JOBS=1
 names=()
 
+# The builds from nothing depend on the content and the case list, not on the
+# packer under test (whose job is to write the same bytes): with REF_CACHE (a
+# folder) and REF_KEY (what names the content: the makefile passes its
+# commit, and none when the checkout has changes), each case's reference --
+# a list of its pair's files and their checksums -- and the first pair are
+# kept there and taken by the next run of the same cases on the same content.
+# A packer change that moves the bytes a build from nothing writes FAILS
+# against them: bump REF_EPOCH when that is the intent.
+REF_EPOCH=1
+refdir=""
+if [ -n "${REF_CACHE:-}" ] && [ -n "${REF_KEY:-}" ]; then
+	refdir="$REF_CACHE/$(printf '%s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" | cksum | cut -d' ' -f1)"
+	mkdir -p "$refdir"
+fi
+# manifest <pair dir>: its files (inputs.stat aside: a hint holding the
+# build's own start time) and their checksums, in path order.
+manifest() {
+	(cd "$1" && find client server pack.state -type f ! -name inputs.stat -exec cksum {} + | LC_ALL=C sort -k3)
+}
+
 compile() {
 	mkdir -p "$TREE/server/scripts/build_$WORLD"
 	"$SSC" --sources "$TREE/pack/$WORLD/scripts.sources" --out "$TREE/server/scripts/build_$WORLD" \
 		--pack "$TREE/pack/$REV" --pack "$TREE/configs/$REV" --pack "$TREE/configs/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
+}
+
+# regen: the world's pack folder regenerated from the tree, as a Submit does
+# before its build (tools/pack_revconfig_init.py): a record's new name, or a
+# world's first copy of a revision record, moves its tables and pack lines.
+# REGEN_REPO is the repository (the makefile passes it); without it the record
+# cases that need it are skipped.
+regen() {
+	local args
+	# The snapshots (pair) hard-link the tree, and the generator writes the
+	# pack folder in place: the folder gets files of its own first.
+	cp -a "$TREE/pack/$WORLD" "$TREE/pack/$WORLD.unlinked"
+	rm -rf "${TREE:?}/pack/${WORLD:?}"
+	mv "$TREE/pack/$WORLD.unlinked" "$TREE/pack/$WORLD"
+	args="$(cd "$REGEN_REPO" && python3 tools/revconfig_new.py --content "$TREE" make-args "$WORLD" pack)" ||
+		{ echo "FAIL: revconfig_new.py make-args"; exit 1; }
+	(cd "$REGEN_REPO" && python3 tools/pack_revconfig_init.py --content "$TREE" --name "$WORLD" --pure \
+		--base "${REGEN_BASE:-$REGEN_REPO/cache.$REV}" \
+		--client-revconfig "$REGEN_REPO/revconfig/$WORLD/client_revconfig_$WORLD.ini" \
+		--scripts "$TREE/server/scripts/build_$WORLD" $args --force) > "$S/regen.log" 2>&1 ||
+		{ echo "FAIL: pack_revconfig_init.py (see $S/regen.log)"; exit 1; }
+}
+
+# pin <names file> <name>: a new record's line, as Copy to new writes it: the
+# id after the highest the world's table pins (a world's client records are
+# pinned: pack_revconfig_init.py refuses a bare name there).
+pin() { append "$1" "$(( $(sed -n 's/^\([0-9][0-9]*\)=.*/\1/p' "$1" | sort -n | tail -1) + 1 ))=$2"; }
+
+# append <file> <text>: the file replaced by itself and the text, never written
+# into (a snapshot may hold a link to it).
+append() { { cat "$1"; printf '%s\n' "$2"; } > "$1.appended" && mv "$1.appended" "$1"; }
+
+# block <file> <record>: the record's block (its [name] line to the next).
+block() { awk -v want="[$2]" '$0 == want { on = 1; print; next } /^\[/ { on = 0 } on' "$1"; }
+
+# records: the editor's record edits, one config type each, then Copy to new
+# of an npc and of a loc (a new name in a world table), the copy renamed and
+# deleted, and a floor recoloured as the world's own copy of a revision
+# record (its file, its name table and the pack line that excepts it). Each
+# is built following the previous case and from nothing, and compared.
+records() {
+	local npc=configs/$WORLD/thistle.npc loc=configs/$WORLD/thistle.loc
+	case_ "an npc record's field" "$npc" 's/^name=Elder Bramwen$/name=Elder Bramwyn/'
+	case_ "a loc record's field" "$loc" 's/^name=Cellar door$/name=Cellar hatch/'
+	case_ "an enum's value" "configs/$WORLD/torirslive.enum" 's/^val=0,5 fps$/val=0,6 fps/'
+	case_ "a shop's stock (an inv record)" \
+		"server/scripts/$REV/minigames/minigame_motherlode/configs/motherlode_shop.inv" \
+		's/^stock1=motherlode_reward_hat,100,1$/stock1=motherlode_reward_hat,99,1/'
+	if [ -z "${REGEN_REPO:-}" ]; then
+		echo "skip the record cases that regenerate the pack folder: no REGEN_REPO"
+		return
+	fi
+	# Copy to new of an npc as the editor saves it (torirsmapedctl cfg-copy):
+	# the client section a new file of the world's records, the server section
+	# a new file under edited/, the name pinned; the copy renamed; deleted.
+	local snpc=server/scripts/$WORLD/thistle/thistle_elder/configs/thistle_elder.npc
+	local sloc=server/scripts/$WORLD/thistle/thistle_cellar_door/configs/thistle_cellar_door.loc
+	local cnew=configs/$WORLD/thistle_elder_p5.npc
+	local snew=server/scripts/$WORLD/edited/thistle_elder_p5/configs/thistle_elder_p5.npc
+	local f
+	cp -p "$TREE/configs/$WORLD/npc.names" "$S/saved_npc.names"
+	block "$TREE/$npc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$cnew"
+	mkdir -p "$(dirname "$TREE/$snew")"
+	block "$TREE/$snpc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$snew"
+	pin "$TREE/configs/$WORLD/npc.names" thistle_elder_p5
+	regen; pair "Copy to new of an npc (a new name, new files)"
+	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" "$TREE/$snew"
+	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/configs/$WORLD/npc.names"
+	regen; pair "a record renamed"
+	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
+	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
+	cp -p --remove-destination "$S/saved_npc.names" "$TREE/configs/$WORLD/npc.names"
+	regen; pair "a record deleted"
+	# Copy to new of a loc, deleted by the next case's put-back.
+	for f in "$loc" "$sloc" "configs/$WORLD/loc.names"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
+	for f in "$loc" "$sloc"; do
+		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
+	done
+	pin "$TREE/configs/$WORLD/loc.names" thistle_cellar_door_p5
+	regen; pair "Copy to new of a loc (a new name)"
+	for f in "$loc" "$sloc" "configs/$WORLD/loc.names"; do
+		cp -p --remove-destination "$S/saved_$(basename "$f")" "$TREE/$f"
+	done
+	# A floor recoloured: the world's own copy of the revision's underlay_63.
+	printf '[underlay_63]\ncolour=0x4060E0\n' > "$TREE/configs/$WORLD/underlay_63.underlay"
+	printf '// floors\n63=underlay_63\n' > "$TREE/configs/$WORLD/underlay.names"
+	regen; pair "a floor recoloured (the world's own underlay)"
+	rm -f "$TREE/configs/$WORLD/underlay_63.underlay" "$TREE/configs/$WORLD/underlay.names"
+	regen
 }
 
 # build <dir> [previous dir] [tree]: the pair into <dir>, timed.
@@ -85,12 +198,27 @@ pair() {
 	step=$((step + 1))
 	compile
 	local tinc=$(build "$S/inc$step" "$prev")
+	# build's own exit leaves only its subshell: the case stops here.
+	[ -n "$tinc" ] || { echo "FAIL $name: the following build failed"; exit 1; }
 	echo "     $name: following build ${tinc} ms ($(grep -h 'asset group(s) taken' "$S/inc$step.log" | sed 's/^torirspack: //'))"
 	names[$step]=$name
-	if [ "$JOBS" -le 1 ]; then
+	if [ -n "$refdir" ] && [ -f "$refdir/$step.ref" ]; then
+		manifest "$S/inc$step" > "$S/inc$step.ref"
+		if cmp -s "$refdir/$step.ref" "$S/inc$step.ref"; then
+			echo "ok   $name: the pair a build that follows writes is the pair a build from nothing writes (kept reference)"
+		else
+			echo "FAIL $name: the pair differs from the kept reference ($refdir/$step.ref):"
+			diff "$refdir/$step.ref" "$S/inc$step.ref" | head -5; fail=1
+		fi
+		names[$step]=""
+		[ -n "$prev" ] && [ "$prev" != "$S/first" ] && rm -rf "$prev" "$prev.log"
+	elif [ "$JOBS" -le 1 ]; then
 		local tcold=$(build "$S/cold$step")
+		[ -n "$tcold" ] || { echo "FAIL $name: the build from nothing failed"; exit 1; }
 		echo "     $name: from nothing ${tcold} ms"
+		local before=$fail
 		same "$S/cold$step" "$S/inc$step" "$name"
+		[ -n "$refdir" ] && [ $fail = $before ] && manifest "$S/cold$step" > "$refdir/$step.ref"
 		[ -n "$prev" ] && rm -rf "$prev" "$prev.log"
 		rm -rf "$S/cold$step" "$S/cold$step.log"
 	else
@@ -107,6 +235,7 @@ cold_all() {
 	local k running=0 t0=$(date +%s)
 	# In batches of JOBS (no `wait -n`: macOS's bash 3.2 has none).
 	for k in $(seq 1 "$step"); do
+		[ -n "${names[$k]}" ] || continue
 		build "$S/cold$k" "" "$S/tree$k" > "$S/cold$k.ms" &
 		running=$((running + 1))
 		if [ "$running" -ge "$JOBS" ]; then wait; running=0; fi
@@ -114,7 +243,11 @@ cold_all() {
 	wait
 	echo "     $step build(s) from nothing, $JOBS at once: $(( $(date +%s) - t0 )) s"
 	for k in $(seq 1 "$step"); do
-		same "$S/cold$k" "$S/inc$k" "${names[$k]}"
+		if [ -n "${names[$k]}" ]; then
+			local before=$fail
+			same "$S/cold$k" "$S/inc$k" "${names[$k]}"
+			[ -n "$refdir" ] && [ $fail = $before ] && manifest "$S/cold$k" > "$refdir/$k.ref"
+		fi
 		rm -rf "$S/cold$k" "$S/cold$k.log" "$S/tree$k" "$S/inc$k" "$S/inc$k.log"
 	done
 }
@@ -202,7 +335,13 @@ case_() {
 }
 
 compile
-build "$S/first" > /dev/null
+if [ -n "$refdir" ] && [ -f "$refdir/first/pack.state" ]; then
+	rm -rf "$S/first"; cp -a "$refdir/first" "$S/first"
+	echo "     the first pair: kept ($refdir/first)"
+else
+	echo "     the first pair, from nothing: $(build "$S/first") ms"
+	[ -n "$refdir" ] && { rm -rf "$refdir/first"; cp -a "$S/first" "$refdir/first"; }
+fi
 prev="$S/first"
 cases=${CASES:-all}
 if [ "$cases" = quick ]; then
@@ -214,7 +353,7 @@ added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check
 own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 jl2 '$a 0 8 35: 65476 10 0'
 own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
 	18_worldmapgeography.pack worldmapgeo_12850 wmg 's/^0: s u48$/0: s u49/'
-# last: its put-back rebuilds the configs index again, for no case after it
+records
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 fi
 if [ "$cases" = all ]; then
@@ -224,6 +363,7 @@ case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_
 case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 40: 312 10 1/'
 case_ "a revision square's .jl2" "maps/$REV/m50_50.jl2" 's/^0 5 57: 301 10$/0 5 57: 301 10 1/'
 case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
+records
 case_ "everything put back" "" ""
 added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_incremental_check.rs2" \
 	'[proc,hw26_incremental_check]() mes("torirspack incremental check");'
@@ -232,6 +372,10 @@ added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check
 own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 jl2 '$a 0 8 35: 65476 10 0'
 own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
 	18_worldmapgeography.pack worldmapgeo_12850 wmg 's/^0: s u48$/0: s u49/'
+fi
+if [ "$cases" = records ]; then
+records
+case_ "everything put back" "" ""
 fi
 if [ "$cases" = all ] || [ "$cases" = racy ]; then
 racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \

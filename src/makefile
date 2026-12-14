@@ -9496,6 +9496,9 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 INCREMENTAL_CASES ?= all
 INCREMENTAL_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/incremental$(if $(filter quick,$(INCREMENTAL_CASES)),_quick)
 INCREMENTAL_CHECK_TREE = $(INCREMENTAL_CHECK_DIR)/tree
+# The builds from nothing, kept per content commit and case list (the
+# script's REF_CACHE): a second run on the same content builds none.
+INCREMENTAL_REF_CACHE ?= $(abspath $(OBJ_DIR))/tmp/incremental_refs
 INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENTAL_CHECK_TREE) \
 	$(INCREMENTAL_CHECK_DIR)/scratch)
 test-torirspack-incremental-quick:
@@ -9506,7 +9509,13 @@ test-torirspack-incremental: torirspack sscompile
 	@if [ "$(word 1,$(INCREMENTAL_CHECK_ARGS))" = "$(INCREMENTAL_CHECK_TREE)" ]; then mkdir -p $(INCREMENTAL_CHECK_TREE) && \
 		echo "test-torirspack-incremental: syncing a private copy of the tree" && \
 		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(INCREMENTAL_CHECK_TREE)/; fi
-	CASES=$(INCREMENTAL_CASES) bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
+	@key="$$(git -C $(TORIRSSERVER_CONTENT_DIR) rev-parse HEAD 2>/dev/null)"; \
+	if [ -n "$$(git -C $(TORIRSSERVER_CONTENT_DIR) status --porcelain 2>/dev/null | head -1)" ]; then \
+		echo "test-torirspack-incremental: the content checkout has changes: no kept references"; key=; fi; \
+	[ -n "$$key" ] && key="$$key $(word 1,$(INCREMENTAL_CHECK_ARGS))"; \
+	CASES=$(INCREMENTAL_CASES) REGEN_REPO=$(REPO_ROOT) REGEN_BASE=$(TORIRSSERVER_CACHE_BASE) \
+		REF_CACHE=$(INCREMENTAL_REF_CACHE) REF_KEY="$$key" \
+		bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
 		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
 		$(word 2,$(INCREMENTAL_CHECK_ARGS))
 
