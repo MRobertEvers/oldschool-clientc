@@ -25,7 +25,7 @@ TaskWorker_SoundRender_ClientOpen(
     assert(client);
     assert(profile);
     memset(&start, 0, sizeof(start));
-    start.profile = *profile;
+    start.profile = TaskWorker_WireProfile_Of(profile);
     start.sound_id = sound_id;
     if( TaskWorker_ClientChoose(io, TASKWORKER_KIND_SOUND_RENDER, 0) == TASKWORKER_IMPL_INLINE )
     {
@@ -116,7 +116,7 @@ TaskWorker_SoundRender_ClientRenderEffect(
     int queue_delay)
 {
     struct TaskWorker_SoundRenderTrimmed* head;
-    struct RSCache const* profile;
+    struct RSCache profile;
     uint32_t bound;
     uint32_t size;
 
@@ -128,10 +128,10 @@ TaskWorker_SoundRender_ClientRenderEffect(
         return;
     }
     /* A thread is sent the record encoded, behind its lead-in. */
-    profile = &((struct TaskWorker_SoundRenderStart const*)client->start)->profile;
+    profile = TaskWorker_WireProfile_Bind(&((struct TaskWorker_SoundRenderStart const*)client->start)->profile);
     bound = RSCache_SoundEffectEncodeBound(effect);
     head = TaskWorker_Threaded_BlockNew((int)sizeof(*head) + (int)bound);
-    size = RSCache_SoundEffectEncode(profile, effect, (uint8_t*)(head + 1), bound);
+    size = RSCache_SoundEffectEncode(&profile, effect, (uint8_t*)(head + 1), bound);
     assert(size > 0);
     assert(size <= bound);
     head->queue_delay = queue_delay;

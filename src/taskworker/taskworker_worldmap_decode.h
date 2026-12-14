@@ -52,6 +52,7 @@
  */
 
 #include "taskworker/taskworker.h"
+#include "taskworker/taskworker_profile.h"
 
 #include <rscache.h>
 
@@ -93,7 +94,7 @@ enum TaskWorker_WorldMapDecodeStatus
  * the texture archive's, follow, each only when the client read it. */
 struct TaskWorker_WorldMapDecodeStart
 {
-    struct RSCache profile;
+    struct TaskWorker_WireProfile profile;
     int32_t composite_archive; /* -1: none */
     int32_t texture_archive;   /* -1: none */
     int32_t composite_size;    /* 0: the half reads it from the store */
