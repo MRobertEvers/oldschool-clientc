@@ -5,6 +5,7 @@
 #include "cp_assets.h"
 #include "cp_import.h"
 #include "cp_exact.h"
+#include "cp_unpack.h"
 #include "rscache_serverpack.h"
 #include "cache_write.h"
 #include "tool_profile.h"
@@ -26,6 +27,9 @@ usage(void)
         stderr,
         "cachepack — unpack an OldSchool cache into editable source, and pack it back.\n"
         "\n"
+        "  cachepack unpack REV CACHE [PREVIOUS_CACHE [--previous-rev NAME]] --src DIR\n"
+        "                   [--types a,b] [--organized PACKSOURCES]...\n"
+        "                   (the _unpack raw dump: server/scripts/REV/_unpack/, docs/UNPACK.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--compare DIR] [--compare-rev NAME]\n"
         "                   [--assets[=models,songs]] [--binary[=1,2]]\n"
@@ -493,6 +497,138 @@ pack_revconfig(
     return ok ? 0 : 1;
 }
 
+/*
+ * `cachepack unpack <rev> <cache> [<previous cache>] --src <content root>`: the
+ * `_unpack` process (cp_unpack.h, docs/UNPACK.md). Only the raw dump, the id
+ * tables' new names and the stored order are written; the flag form below
+ * (`unpack --cache --rev --src`) is the old whole-tree export.
+ */
+static int
+unpack_dump_command(
+    int argc,
+    char** argv)
+{
+    const char* rev = argv[2];
+    const char* cache_dir = NULL;
+    const char* previous_dir = NULL;
+    const char* previous_rev = NULL;
+    const char* src_dir = NULL;
+    const char* types_csv = NULL;
+    const char* organized[64];
+    int organized_count = 0;
+    int warn_limit = 20;
+    char meta_rev[128] = "";
+    int at = 3;
+    int rc = 1;
+
+    if( at < argc && argv[at][0] != '-' )
+        cache_dir = argv[at++];
+    if( at < argc && argv[at][0] != '-' )
+        previous_dir = argv[at++];
+    for( ; at < argc; at++ )
+    {
+        const char* arg = argv[at];
+
+        if( at + 1 >= argc )
+        {
+            fprintf(stderr, "cachepack: unpack: %s needs a value\n", arg);
+            return 1;
+        }
+        if( strcmp(arg, "--src") == 0 )
+            src_dir = argv[++at];
+        else if( strcmp(arg, "--previous-rev") == 0 )
+            previous_rev = argv[++at];
+        else if( strcmp(arg, "--types") == 0 )
+            types_csv = argv[++at];
+        else if( strcmp(arg, "--warn") == 0 )
+            warn_limit = atoi(argv[++at]);
+        else if( strcmp(arg, "--organized") == 0 )
+        {
+            if( organized_count == (int)(sizeof(organized) / sizeof(organized[0])) )
+            {
+                fprintf(stderr, "cachepack: unpack: too many --organized files\n");
+                return 1;
+            }
+            organized[organized_count++] = argv[++at];
+        }
+        else
+        {
+            fprintf(stderr, "cachepack: unpack: unknown option %s\n", arg);
+            return 1;
+        }
+    }
+    if( !cache_dir || !src_dir )
+    {
+        fprintf(stderr, "usage: cachepack unpack <rev> <cache> [<previous cache> [--previous-rev "
+                        "<rev>]] --src <content root> [--types a,b] [--organized <packsources>]...\n");
+        return 1;
+    }
+    if( previous_rev && !previous_dir )
+    {
+        fprintf(stderr, "cachepack: unpack: --previous-rev without a previous cache\n");
+        return 1;
+    }
+    /* The revision a new one is introduced over is the tree's own, unless said. */
+    if( previous_dir && !previous_rev )
+    {
+        load_meta_rev_name(src_dir, meta_rev, sizeof(meta_rev));
+        if( !meta_rev[0] )
+        {
+            fprintf(stderr, "cachepack: unpack: %s/meta.ini names no rev_name; pass "
+                            "--previous-rev\n", src_dir);
+            return 1;
+        }
+        previous_rev = meta_rev;
+    }
+
+    struct CP_Selection sel = { .all = true, .mask = 0 };
+    if( types_csv && !parse_types(types_csv, &sel) )
+        return 1;
+
+    struct CP_Ctx ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.warn_limit = warn_limit;
+    snprintf(ctx.srcdir, sizeof(ctx.srcdir), "%s", src_dir);
+    if( !tool_resolve_profile(rev, NULL, NULL, NULL, NULL, &ctx.profile) )
+        return 1;
+    snprintf(ctx.rev_name, sizeof(ctx.rev_name), "%s", rev);
+    /* The unpacked revision's folders (configs/<rev>/, pack/<rev>/), whatever
+     * revision the tree's meta.ini names. */
+    cp_tree_rev(src_dir, rev);
+    if( !cp_names_load(&ctx.names, src_dir) )
+        return 1;
+    if( !tool_dat2_open(cache_dir, &ctx.profile, &ctx.cache) )
+        goto out_names;
+    ctx.cache_open = true;
+    snprintf(ctx.cache_dir, sizeof(ctx.cache_dir), "%s", cache_dir);
+    tool_print_profile(cache_dir, &ctx.profile);
+    printf("Typed %d param(s) from the cache\n", cp_param_types_from_cache(&ctx));
+    if( previous_dir )
+    {
+        if( !tool_resolve_profile(previous_rev, NULL, NULL, NULL, NULL, &ctx.compare_profile) ||
+            !tool_dat2_open(previous_dir, &ctx.compare_profile, &ctx.compare) )
+            goto out_cache;
+        ctx.compare_open = true;
+        printf("Previous revision: %s (%s)\n", previous_dir, previous_rev);
+    }
+    {
+        struct CP_UnpackDumpOptions opts;
+
+        memset(&opts, 0, sizeof(opts));
+        opts.previous_rev = previous_dir ? previous_rev : NULL;
+        opts.organized = organized;
+        opts.organized_count = organized_count;
+        rc = cp_unpack_dump_run(&ctx, &sel, &opts) ? 0 : 1;
+    }
+    if( ctx.compare_open )
+        tool_dat2_close(&ctx.compare);
+out_cache:
+    tool_dat2_close(&ctx.cache);
+out_names:
+    cp_names_free(&ctx.names);
+    return rc;
+}
+
 int
 main(int argc, char** argv)
 {
@@ -548,6 +684,8 @@ main(int argc, char** argv)
         return cp_import_command(argc - 2, argv + 2);
     if( strcmp(command, "exact") == 0 )
         return cp_exact_command(argc, argv);
+    if( strcmp(command, "unpack") == 0 && argc >= 3 && argv[2][0] != '-' )
+        return unpack_dump_command(argc, argv);
     const char* cache_dir = NULL;
     const char* out_dir = NULL;
     const char* base_dir = NULL;
