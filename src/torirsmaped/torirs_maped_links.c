@@ -5,6 +5,7 @@
  */
 
 #include "torirsmaped/torirs_maped_links.h"
+#include "torirsmaped/torirs_maped_dirlist.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -13,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 /* ---- small helpers -------------------------------------------------------------- */
 
@@ -198,8 +200,8 @@ links_walk(
     struct LinksList* out)
 {
     char path[1400];
-    DIR* handle;
-    struct dirent* entry;
+    struct TRDirList handle;
+    struct TRDirEntry entry;
 
     snprintf(path, sizeof(path), "%s/%s", content_dir, rel_dir);
     if( !is_root )
@@ -209,27 +211,33 @@ links_walk(
         if( links_is_file(marker) )
             return;
     }
-    handle = opendir(path);
-    if( !handle )
+    /* The listing says which entries are folders (TRDirList): no stat per
+     * file on Windows, nor where readdir knows the kind. */
+    if( !TRDir_Open(&handle, path) )
         return;
-    while( (entry = readdir(handle)) != NULL )
+    while( TRDir_Next(&handle, &entry) )
     {
         char rel[1400];
-        char full[2900];
+        int is_dir = entry.is_dir;
 
-        if( entry->d_name[0] == '.' )
+        if( entry.name[0] == '.' )
             continue;
-        snprintf(rel, sizeof(rel), "%s/%s", rel_dir, entry->d_name);
-        snprintf(full, sizeof(full), "%s/%s", content_dir, rel);
-        if( links_is_dir(full) )
+        snprintf(rel, sizeof(rel), "%s/%s", rel_dir, entry.name);
+        if( is_dir < 0 )
+        {
+            char full[2900];
+            snprintf(full, sizeof(full), "%s/%s", content_dir, rel);
+            is_dir = links_is_dir(full);
+        }
+        if( is_dir )
         {
             links_walk(content_dir, rel, ext, 0, out);
             continue;
         }
-        if( links_ends_with(entry->d_name, ext) && strlen(rel) < TORIRSMAPED_LINKS_PATH_MAX )
+        if( links_ends_with(entry.name, ext) && strlen(rel) < TORIRSMAPED_LINKS_PATH_MAX )
             links_list_add(out, rel);
     }
-    closedir(handle);
+    TRDir_Close(&handle);
 }
 
 /** `line` with the blanks at both ends cut off, in place. */
@@ -545,6 +553,31 @@ index_add(
     h->line = line;
 }
 
+/** The `[trigger,subject]` headers of one file's text (a line starting `[`,
+ *  as the compiler reads one), as file `f`. */
+static void
+index_text(
+    struct ToriRSMapEdTriggerIndex* out,
+    const char* text,
+    int f)
+{
+    int line = 1;
+    for( const char* at = text; *at; line++ )
+    {
+        const char* end = strchr(at, '\n');
+        if( !end )
+            end = at + strlen(at);
+        if( at[0] == '[' )
+        {
+            const char* comma = memchr(at, ',', (size_t)(end - at));
+            const char* close = memchr(at, ']', (size_t)(end - at));
+            if( comma && close && comma < close )
+                index_add(out, at + 1, (size_t)(comma - at - 1), comma + 1, (size_t)(close - comma - 1), f, line);
+        }
+        at = *end ? end + 1 : end;
+    }
+}
+
 int
 ToriRSMapEd_TriggerIndexBuild(
     const char* content_dir,
@@ -569,27 +602,12 @@ ToriRSMapEd_TriggerIndexBuildWith(
     for( int f = 0; f < set->file_count; f++ )
     {
         char* text = session_text ? session_text(ctx, set->files[f]) : NULL;
-        int line = 1;
-
         if( !text )
             text = links_read(content_dir, set->files[f], NULL);
 
         if( !text )
             continue;
-        for( const char* at = text; *at; line++ )
-        {
-            const char* end = strchr(at, '\n');
-            if( !end )
-                end = at + strlen(at);
-            if( at[0] == '[' )
-            {
-                const char* comma = memchr(at, ',', (size_t)(end - at));
-                const char* close = memchr(at, ']', (size_t)(end - at));
-                if( comma && close && comma < close )
-                    index_add(out, at + 1, (size_t)(comma - at - 1), comma + 1, (size_t)(close - comma - 1), f, line);
-            }
-            at = *end ? end + 1 : end;
-        }
+        index_text(out, text, f);
         free(text);
     }
     return out->count;
@@ -827,6 +845,63 @@ ToriRSMapEd_LinksForEntity(
 
 /* ---- config entries ----------------------------------------------------------------- */
 
+/** One config row: `[name]` at `rel`:`line`, of `rank`. */
+static void
+links_config_row(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* rel,
+    const char* name,
+    int rank,
+    int line,
+    struct ToriRSMapEdLink* row)
+{
+    memset(row, 0, sizeof(*row));
+    snprintf(row->header, sizeof(row->header), "[%s]", name);
+    snprintf(row->subject, sizeof(row->subject), "%s", name);
+    snprintf(row->rel, sizeof(row->rel), "%s", rel);
+    row->line = line;
+    row->tier = TORIRSMAPED_LINK_MENTION;
+    row->origin = ToriRSMapEd_LinkOrigin(set, rel);
+    row->config_rank = rank;
+    if( rank == 1 )
+        snprintf(row->note, sizeof(row->note), "%s's own record", set->world);
+    else if( rank == 2 )
+        snprintf(row->note, sizeof(row->note), "%s's own server section", set->world);
+    else if( rank == 3 )
+        links_origin_note(set, rel, row->note, sizeof(row->note));
+    else if( rank == 4 )
+        snprintf(row->note, sizeof(row->note),
+            "the cache record: shared by every world on %s, read-only for one world", set->rev);
+    else
+        snprintf(row->note, sizeof(row->note), "generated: a tool rewrites it");
+}
+
+/** A record file's rank for `set`'s world (LinksConfig's order). */
+static int
+links_config_rank(
+    const struct ToriRSMapEdCompileSet* set,
+    const char* type,
+    const char* rel)
+{
+    char own_configs[200];
+    char own_scripts[200];
+    char cache[200];
+    char rev_configs[200];
+    snprintf(own_configs, sizeof(own_configs), "configs/%s", set->world);
+    snprintf(own_scripts, sizeof(own_scripts), "server/scripts/%s", set->world);
+    snprintf(cache, sizeof(cache), "configs/%s/all.%s", set->rev, type);
+    snprintf(rev_configs, sizeof(rev_configs), "configs/%s", set->rev);
+    if( strstr(rel, ".generated.") != NULL )
+        return 5;
+    if( !set->labelled && links_under(rel, own_configs) )
+        return 1;
+    if( !set->labelled && links_under(rel, own_scripts) )
+        return 2;
+    if( strcmp(rel, cache) == 0 || links_under(rel, rev_configs) )
+        return 4;
+    return 3;
+}
+
 /** Every `[name]` line of `rel` appended as a config row of `rank`. */
 static int
 links_config_scan(
@@ -862,30 +937,11 @@ links_config_scan(
         if( (hit == text || hit[-1] == '\n') && (*after == '\n' || *after == '\r' || *after == '\0'
                                                     || *after == ' ' || *after == '\t') )
         {
-            struct ToriRSMapEdLink* row = &out[count++];
             for( const char* p = scanned ? scanned : text; p < hit; p++ )
                 if( *p == '\n' )
                     line++;
             scanned = hit;
-            memset(row, 0, sizeof(*row));
-            snprintf(row->header, sizeof(row->header), "[%s]", name);
-            snprintf(row->subject, sizeof(row->subject), "%s", name);
-            snprintf(row->rel, sizeof(row->rel), "%s", rel);
-            row->line = line;
-            row->tier = TORIRSMAPED_LINK_MENTION;
-            row->origin = ToriRSMapEd_LinkOrigin(set, rel);
-            row->config_rank = rank;
-            if( rank == 1 )
-                snprintf(row->note, sizeof(row->note), "%s's own record", set->world);
-            else if( rank == 2 )
-                snprintf(row->note, sizeof(row->note), "%s's own server section", set->world);
-            else if( rank == 3 )
-                links_origin_note(set, rel, row->note, sizeof(row->note));
-            else if( rank == 4 )
-                snprintf(row->note, sizeof(row->note),
-                    "the cache record: shared by every world on %s, read-only for one world", set->rev);
-            else
-                snprintf(row->note, sizeof(row->note), "generated: a tool rewrites it");
+            links_config_row(set, rel, name, rank, line, &out[count++]);
         }
         at = after;
     }
@@ -929,20 +985,9 @@ ToriRSMapEd_LinksConfig(
         for( int i = 0; i < files.count; i++ )
         {
             const char* rel = files.items[i];
-            int const generated = strstr(rel, ".generated.") != NULL;
-            int file_rank;
-            if( generated )
-                file_rank = 5;
-            else if( !set->labelled && links_under(rel, own_configs) )
-                file_rank = 1;
-            else if( !set->labelled && links_under(rel, own_scripts) )
-                file_rank = 2;
-            else if( strcmp(rel, cache) == 0 || links_under(rel, rev_configs) )
-                /* The revision's own record files (all.<type>, examine.<type>):
-                 * Jagex's, shared by every world on it. */
-                file_rank = 4;
-            else
-                file_rank = 3;
+            /* The revision's own record files (all.<type>, examine.<type>)
+             * are rank 4: Jagex's, shared by every world on it. */
+            int const file_rank = links_config_rank(set, type, rel);
             if( file_rank == rank )
                 count = links_config_scan(content_dir, set, rel, name, rank, out, count, max);
         }
@@ -1687,4 +1732,1115 @@ ToriRSMapEd_LinksPlanCopy(
     }
     out->status = TORIRSMAPED_COPY_OK;
     return out->status;
+}
+
+/* ---- the saved state (torirs_maped_links.h, "The links' saved state") ---------- */
+
+#define LINKS_STATE_MAGIC "TRSLINKS"
+#define LINKS_STATE_FORMAT 1u
+/** Bump when the compile set or the header parse reads the same bytes
+ *  differently: a saved state from before is then rebuilt, not trusted. */
+#define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-13b"
+/** The packers' racy margin (docs/PACK_REVCONFIG.md, "What unchanged means"). */
+#define LINKS_RACY_NS 2000000000LL
+/** An mtime no file has: a racy file's, saved so the next build reads it. */
+#define LINKS_MTIME_SMUDGED INT64_MIN
+
+static int64_t
+links_wall_ns(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (int64_t)ts.tv_sec * 1000000000 + ts.tv_nsec;
+}
+
+static uint64_t
+links_fnv(
+    uint64_t h,
+    const void* data,
+    size_t length)
+{
+    const unsigned char* p = data;
+    for( size_t i = 0; i < length; i++ )
+        h = (h ^ p[i]) * 1099511628211ull;
+    return h;
+}
+
+static uint64_t
+links_fnv_str(
+    uint64_t h,
+    const char* text)
+{
+    return links_fnv(h, text, strlen(text) + 1);
+}
+
+/** What the state answers with, as one number: the set and every header
+ *  (not the stats): two states with one digest answer every lookup alike. */
+static uint64_t
+links_state_digest(const struct ToriRSMapEdLinksState* state)
+{
+    const struct ToriRSMapEdCompileSet* set = &state->set;
+    uint64_t h = 1469598103934665603ull;
+    h = links_fnv_str(h, set->world);
+    h = links_fnv_str(h, set->rev);
+    h = links_fnv(h, &set->labelled, sizeof(set->labelled));
+    for( int i = 0; i < set->config_root_count; i++ )
+        h = links_fnv_str(h, set->config_roots[i]);
+    h = links_fnv(h, "|", 1);
+    for( int i = 0; i < set->spawn_root_count; i++ )
+        h = links_fnv_str(h, set->spawn_roots[i]);
+    h = links_fnv(h, "|", 1);
+    for( int i = 0; i < set->arrow_count; i++ )
+    {
+        h = links_fnv_str(h, set->arrows[i].official);
+        h = links_fnv_str(h, set->arrows[i].copy);
+        h = links_fnv_str(h, set->arrows[i].hash);
+    }
+    h = links_fnv(h, "|", 1);
+    for( int i = 0; i < set->spawn_count; i++ )
+        h = links_fnv_str(h, set->spawns[i]);
+    h = links_fnv(h, "|", 1);
+    for( int i = 0; i < set->file_count; i++ )
+        h = links_fnv_str(h, set->files[i]);
+    for( int i = 0; i < state->index.count; i++ )
+    {
+        const struct ToriRSMapEdTriggerHeader* hd = &state->index.headers[i];
+        h = links_fnv_str(h, hd->trigger);
+        h = links_fnv_str(h, hd->subject);
+        h = links_fnv(h, &hd->file, sizeof(hd->file));
+        h = links_fnv(h, &hd->line, sizeof(hd->line));
+    }
+    for( int i = 0; i < state->spawn_row_count; i++ )
+    {
+        const struct ToriRSMapEdLinksSpawnRow* row = &state->spawn_rows[i];
+        int const facts[6] = { row->is_obj, row->x, row->z, row->level, row->file, row->line };
+        h = links_fnv_str(h, row->name);
+        h = links_fnv(h, facts, sizeof(facts));
+    }
+    return h;
+}
+
+void
+ToriRSMapEd_LinksStateFree(struct ToriRSMapEdLinksState* state)
+{
+    if( !state )
+        return;
+    ToriRSMapEd_TriggerIndexFree(&state->index);
+    ToriRSMapEd_CompileSetFree(&state->set);
+    free(state->files);
+    free(state->spawn_rows);
+    free(state->spawn_files);
+    memset(state, 0, sizeof(*state));
+}
+
+/** The cached file `rel` of `cache` (its headers usable when its size and
+ *  mtime are unchanged), or -1. */
+static int
+links_cache_find(
+    const struct ToriRSMapEdLinksState* cache,
+    const char* rel)
+{
+    char* const* found;
+    if( !cache || cache->set.file_count == 0 || !cache->files )
+        return -1;
+    found = bsearch(&rel, cache->set.files, (size_t)cache->set.file_count, sizeof(*cache->set.files), links_cmp);
+    return found ? (int)(found - cache->set.files) : -1;
+}
+
+static void
+links_spawn_row_add(
+    struct ToriRSMapEdLinksState* state,
+    const char* name,
+    int is_obj,
+    int x,
+    int z,
+    int level,
+    int file,
+    int line)
+{
+    struct ToriRSMapEdLinksSpawnRow* row;
+    if( state->spawn_row_count == state->spawn_row_cap )
+    {
+        int const cap = state->spawn_row_cap ? state->spawn_row_cap * 2 : 4096;
+        state->spawn_rows = realloc(state->spawn_rows, (size_t)cap * sizeof(*state->spawn_rows));
+        assert(state->spawn_rows);
+        state->spawn_row_cap = cap;
+    }
+    row = &state->spawn_rows[state->spawn_row_count++];
+    snprintf(row->name, sizeof(row->name), "%s", name);
+    row->is_obj = is_obj;
+    row->x = x;
+    row->z = z;
+    row->level = level;
+    row->file = file;
+    row->line = line;
+}
+
+/** A spawn file's rows, as links_spawn_scan reads them. */
+static void
+links_spawn_text(
+    struct ToriRSMapEdLinksState* state,
+    char* text,
+    int file)
+{
+    int is_obj = 0;
+    int line = 1;
+    for( char* at = text; at && *at; line++ )
+    {
+        char* next = strchr(at, '\n');
+        char name[TORIRSMAPED_LINKS_NAME_MAX];
+        int x;
+        int z;
+        int level;
+        if( next )
+            *next++ = '\0';
+        if( strncmp(at, "====", 4) == 0 )
+            is_obj = strstr(at, "OBJ") != NULL;
+        else if( at[0] != '/' && sscanf(at, "%95s %d %d %d", name, &x, &z, &level) == 4 )
+            links_spawn_row_add(state, name, is_obj, x, z, level, file, line);
+        at = next;
+    }
+}
+
+int
+ToriRSMapEd_LinksStateBuild(
+    const char* content_dir,
+    const char* world,
+    const struct ToriRSMapEdLinksState* cache,
+    struct ToriRSMapEdLinksState* out,
+    char* why,
+    size_t why_size)
+{
+    assert(content_dir);
+    assert(world);
+    assert(out);
+    assert(why);
+    memset(out, 0, sizeof(*out));
+    if( !ToriRSMapEd_CompileSetLoad(content_dir, world, &out->set, why, why_size) )
+        return 0;
+    out->files = calloc((size_t)out->set.file_count + 1, sizeof(*out->files));
+    assert(out->files);
+    for( int f = 0; f < out->set.file_count; f++ )
+    {
+        struct ToriRSMapEdLinksFile* file = &out->files[f];
+        char path[1400];
+        int is_dir = 0;
+        int c;
+
+        snprintf(path, sizeof(path), "%s/%s", content_dir, out->set.files[f]);
+        file->header_first = out->index.count;
+        file->stamp_ns = links_wall_ns();
+        if( !TRDir_Stat(path, &file->size, &file->mtime_ns, &is_dir) || is_dir )
+        {
+            file->size = -1;
+            file->mtime_ns = -1;
+            continue;
+        }
+        /* Unchanged by size and full-resolution mtime (inequality only; a
+         * racy file was saved smudged and never compares equal): its
+         * headers are the cache's. */
+        c = links_cache_find(cache, out->set.files[f]);
+        if( c >= 0 && cache->files[c].size == file->size && cache->files[c].mtime_ns == file->mtime_ns )
+        {
+            const struct ToriRSMapEdLinksFile* old = &cache->files[c];
+            for( int h = 0; h < old->header_count; h++ )
+            {
+                const struct ToriRSMapEdTriggerHeader* hd = &cache->index.headers[old->header_first + h];
+                index_add(&out->index, hd->trigger, strlen(hd->trigger), hd->subject, strlen(hd->subject), f,
+                    hd->line);
+            }
+            file->stamp_ns = old->stamp_ns;
+        }
+        else
+        {
+            char* text = links_read(content_dir, out->set.files[f], NULL);
+            out->reread++;
+            if( text )
+            {
+                index_text(&out->index, text, f);
+                free(text);
+            }
+        }
+        file->header_count = out->index.count - file->header_first;
+    }
+    /* The spawn rows the same way: a spawn file unchanged keeps its rows. */
+    out->spawn_files = calloc((size_t)out->set.spawn_count + 1, sizeof(*out->spawn_files));
+    assert(out->spawn_files);
+    for( int f = 0; f < out->set.spawn_count; f++ )
+    {
+        struct ToriRSMapEdLinksFile* file = &out->spawn_files[f];
+        char path[1400];
+        int is_dir = 0;
+        char* const* found = NULL;
+        const char* rel = out->set.spawns[f];
+
+        snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
+        file->header_first = out->spawn_row_count;
+        file->stamp_ns = links_wall_ns();
+        if( !TRDir_Stat(path, &file->size, &file->mtime_ns, &is_dir) || is_dir )
+        {
+            file->size = -1;
+            file->mtime_ns = -1;
+            continue;
+        }
+        if( cache && cache->spawn_files && cache->set.spawn_count > 0 )
+            found = bsearch(&rel, cache->set.spawns, (size_t)cache->set.spawn_count, sizeof(*cache->set.spawns),
+                links_cmp);
+        if( found && cache->spawn_files[found - cache->set.spawns].size == file->size
+            && cache->spawn_files[found - cache->set.spawns].mtime_ns == file->mtime_ns )
+        {
+            const struct ToriRSMapEdLinksFile* old = &cache->spawn_files[found - cache->set.spawns];
+            for( int r = 0; r < old->header_count; r++ )
+            {
+                const struct ToriRSMapEdLinksSpawnRow* row = &cache->spawn_rows[old->header_first + r];
+                links_spawn_row_add(out, row->name, row->is_obj, row->x, row->z, row->level, f, row->line);
+            }
+            file->stamp_ns = old->stamp_ns;
+        }
+        else
+        {
+            char* text = links_read(content_dir, rel, NULL);
+            out->reread++;
+            if( text )
+            {
+                links_spawn_text(out, text, f);
+                free(text);
+            }
+        }
+        file->header_count = out->spawn_row_count - file->header_first;
+    }
+    out->digest = links_state_digest(out);
+    return 1;
+}
+
+int
+ToriRSMapEd_LinksSpawnsIndexed(
+    const struct ToriRSMapEdLinksState* state,
+    const char* type,
+    const char* name,
+    int x,
+    int z,
+    int level,
+    struct ToriRSMapEdLink* out,
+    int max)
+{
+    int const is_obj = strcmp(type, "obj") == 0;
+    int count = 0;
+    int first_pass;
+
+    assert(state);
+    assert(type);
+    assert(name);
+    assert(out || max == 0);
+    /* As LinksSpawns: the rows on the tile first, then the rest. */
+    for( int pass = x >= 0 ? 0 : 1; pass < 2; pass++ )
+    {
+        first_pass = pass == 1 ? count : 0;
+        for( int i = 0; i < state->spawn_row_count && count < max; i++ )
+        {
+            const struct ToriRSMapEdLinksSpawnRow* row = &state->spawn_rows[i];
+            int const tile = row->x == x && row->z == z && row->level == level;
+            struct ToriRSMapEdLink* link;
+            if( row->is_obj != is_obj || strcmp(row->name, name) != 0 )
+                continue;
+            if( pass == 0 && !tile )
+                continue;
+            if( pass == 1 && x >= 0 && tile )
+                continue; /* listed first already */
+            link = &out[count++];
+            memset(link, 0, sizeof(*link));
+            snprintf(link->header, sizeof(link->header), "spawn %s %s %d %d %d", row->is_obj ? "obj" : "npc",
+                row->name, row->x, row->z, row->level);
+            snprintf(link->subject, sizeof(link->subject), "%s", row->name);
+            snprintf(link->rel, sizeof(link->rel), "%s", state->set.spawns[row->file]);
+            link->line = row->line;
+            link->tier = TORIRSMAPED_LINK_MENTION;
+            link->origin = ToriRSMapEd_LinkOrigin(&state->set, link->rel);
+            links_origin_note(&state->set, link->rel, link->note, sizeof(link->note));
+        }
+        (void)first_pass;
+    }
+    return count;
+}
+
+/* -- the file: a header, then a body of u32-length strings and fixed ints -- */
+
+struct links_out
+{
+    unsigned char* data;
+    size_t size;
+    size_t cap;
+};
+
+static void
+links_out_add(
+    struct links_out* out,
+    const void* bytes,
+    size_t length)
+{
+    if( out->size + length > out->cap )
+    {
+        size_t cap = out->cap ? out->cap : 65536;
+        while( cap < out->size + length )
+            cap *= 2;
+        out->data = realloc(out->data, cap);
+        assert(out->data);
+        out->cap = cap;
+    }
+    memcpy(out->data + out->size, bytes, length);
+    out->size += length;
+}
+
+static void
+links_out_u32(
+    struct links_out* out,
+    uint32_t value)
+{
+    links_out_add(out, &value, 4);
+}
+
+static void
+links_out_i64(
+    struct links_out* out,
+    int64_t value)
+{
+    links_out_add(out, &value, 8);
+}
+
+static void
+links_out_str(
+    struct links_out* out,
+    const char* text)
+{
+    uint32_t const n = (uint32_t)strlen(text);
+    links_out_u32(out, n);
+    links_out_add(out, text, n);
+}
+
+struct links_in
+{
+    const unsigned char* data;
+    size_t size;
+    size_t at;
+    int bad;
+};
+
+static uint32_t
+links_in_u32(struct links_in* in)
+{
+    uint32_t value = 0;
+    if( in->bad || in->size - in->at < 4 )
+    {
+        in->bad = 1;
+        return 0;
+    }
+    memcpy(&value, in->data + in->at, 4);
+    in->at += 4;
+    return value;
+}
+
+static int64_t
+links_in_i64(struct links_in* in)
+{
+    int64_t value = 0;
+    if( in->bad || in->size - in->at < 8 )
+    {
+        in->bad = 1;
+        return 0;
+    }
+    memcpy(&value, in->data + in->at, 8);
+    in->at += 8;
+    return value;
+}
+
+/** A string into `out` (`cap` bytes); a longer one marks the input bad. */
+static void
+links_in_str(
+    struct links_in* in,
+    char* out,
+    size_t cap)
+{
+    uint32_t const n = links_in_u32(in);
+    out[0] = '\0';
+    if( in->bad || n >= cap || in->size - in->at < n )
+    {
+        in->bad = 1;
+        return;
+    }
+    memcpy(out, in->data + in->at, n);
+    out[n] = '\0';
+    in->at += n;
+}
+
+static uint64_t
+links_state_schema(void)
+{
+    uint32_t const sizes[] = { (uint32_t)sizeof(struct ToriRSMapEdTriggerHeader),
+        (uint32_t)sizeof(struct ToriRSMapEdArrow), TORIRSMAPED_LINKS_PATH_MAX, TORIRSMAPED_LINKS_NAME_MAX,
+        TORIRSMAPED_LINKS_ROOTS_MAX };
+    uint64_t h = links_fnv_str(1469598103934665603ull, LINKS_STATE_SCHEMA);
+    const char* salt = getenv("TORIRS_CATALOG_SCHEMA_SALT");
+    h = links_fnv(h, sizes, sizeof(sizes));
+    if( salt && salt[0] )
+        h = links_fnv_str(h, salt);
+    return h;
+}
+
+struct links_header
+{
+    char magic[8];
+    uint32_t format;
+    uint32_t pad;
+    uint64_t schema;
+    uint64_t body_size;
+    uint64_t body_sum;
+};
+
+int
+ToriRSMapEd_LinksStateSave(
+    const struct ToriRSMapEdLinksState* state,
+    const char* content_dir,
+    const char* path,
+    char* why,
+    size_t why_size)
+{
+    struct links_out body = { NULL, 0, 0 };
+    struct links_header header;
+    char temp[1500];
+    FILE* file;
+    int ok;
+    const struct ToriRSMapEdCompileSet* set;
+
+    assert(state);
+    assert(content_dir);
+    assert(path);
+    assert(why);
+    set = &state->set;
+    links_out_str(&body, content_dir);
+    links_out_str(&body, set->world);
+    links_out_str(&body, set->rev);
+    links_out_u32(&body, (uint32_t)set->labelled);
+    links_out_u32(&body, (uint32_t)set->config_root_count);
+    for( int i = 0; i < set->config_root_count; i++ )
+        links_out_str(&body, set->config_roots[i]);
+    links_out_u32(&body, (uint32_t)set->spawn_root_count);
+    for( int i = 0; i < set->spawn_root_count; i++ )
+        links_out_str(&body, set->spawn_roots[i]);
+    links_out_u32(&body, (uint32_t)set->arrow_count);
+    for( int i = 0; i < set->arrow_count; i++ )
+    {
+        links_out_str(&body, set->arrows[i].official);
+        links_out_str(&body, set->arrows[i].copy);
+        links_out_str(&body, set->arrows[i].hash);
+    }
+    links_out_u32(&body, (uint32_t)set->spawn_count);
+    for( int i = 0; i < set->spawn_count; i++ )
+    {
+        const struct ToriRSMapEdLinksFile* file = &state->spawn_files[i];
+        links_out_str(&body, set->spawns[i]);
+        links_out_i64(&body, file->size);
+        links_out_i64(&body,
+            file->mtime_ns + LINKS_RACY_NS >= file->stamp_ns ? LINKS_MTIME_SMUDGED : file->mtime_ns);
+        links_out_i64(&body, file->stamp_ns);
+        links_out_u32(&body, (uint32_t)file->header_count);
+        for( int r = 0; r < file->header_count; r++ )
+        {
+            const struct ToriRSMapEdLinksSpawnRow* row = &state->spawn_rows[file->header_first + r];
+            links_out_str(&body, row->name);
+            links_out_u32(&body, (uint32_t)row->is_obj);
+            links_out_u32(&body, (uint32_t)row->x);
+            links_out_u32(&body, (uint32_t)row->z);
+            links_out_u32(&body, (uint32_t)row->level);
+            links_out_u32(&body, (uint32_t)row->line);
+        }
+    }
+    links_out_u32(&body, (uint32_t)set->file_count);
+    for( int f = 0; f < set->file_count; f++ )
+    {
+        const struct ToriRSMapEdLinksFile* file = &state->files[f];
+        links_out_str(&body, set->files[f]);
+        links_out_i64(&body, file->size);
+        /* The racy rule: an mtime not 2 s older than the moment it was taken
+         * may hide a same-size rewrite in its own tick: smudged, so the next
+         * build reads the file. */
+        links_out_i64(&body,
+            file->mtime_ns + LINKS_RACY_NS >= file->stamp_ns ? LINKS_MTIME_SMUDGED : file->mtime_ns);
+        links_out_i64(&body, file->stamp_ns);
+        links_out_u32(&body, (uint32_t)file->header_count);
+        for( int h = 0; h < file->header_count; h++ )
+        {
+            const struct ToriRSMapEdTriggerHeader* hd = &state->index.headers[file->header_first + h];
+            links_out_str(&body, hd->trigger);
+            links_out_str(&body, hd->subject);
+            links_out_u32(&body, (uint32_t)hd->line);
+        }
+    }
+    memset(&header, 0, sizeof(header));
+    memcpy(header.magic, LINKS_STATE_MAGIC, 8);
+    header.format = LINKS_STATE_FORMAT;
+    header.schema = links_state_schema();
+    header.body_size = body.size;
+    header.body_sum = links_fnv(1469598103934665603ull, body.data, body.size);
+    /* A temporary file renamed over the old one: a reader sees one or the
+     * other, never a part. */
+    snprintf(temp, sizeof(temp), "%s.tmp", path);
+    file = fopen(temp, "wb");
+    if( !file )
+    {
+        snprintf(why, why_size, "cannot write %s", temp);
+        free(body.data);
+        return 0;
+    }
+    ok = fwrite(&header, 1, sizeof(header), file) == sizeof(header);
+    ok &= body.size == 0 || fwrite(body.data, 1, body.size, file) == body.size;
+    ok &= fclose(file) == 0;
+    free(body.data);
+    if( !ok )
+    {
+        snprintf(why, why_size, "short write to %s", temp);
+        (void)remove(temp);
+        return 0;
+    }
+#if defined(_WIN32)
+    ok = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING) != 0;
+#else
+    ok = rename(temp, path) == 0;
+#endif
+    if( !ok )
+    {
+        snprintf(why, why_size, "cannot rename %s over %s", temp, path);
+        (void)remove(temp);
+        return 0;
+    }
+    return 1;
+}
+
+int
+ToriRSMapEd_LinksStateLoad(
+    const char* path,
+    const char* content_dir,
+    const char* world,
+    struct ToriRSMapEdLinksState* out,
+    char* why,
+    size_t why_size)
+{
+    struct links_header header;
+    struct links_in in;
+    unsigned char* data;
+    size_t size = 0;
+    char text[TORIRSMAPED_LINKS_PATH_MAX * 8];
+    struct ToriRSMapEdCompileSet* set;
+    uint32_t n;
+
+    assert(path);
+    assert(content_dir);
+    assert(world);
+    assert(out);
+    assert(why);
+    memset(out, 0, sizeof(*out));
+    {
+        FILE* file = fopen(path, "rb");
+        long length;
+        if( !file )
+        {
+            snprintf(why, why_size, "no saved links at %s", path);
+            return 0;
+        }
+        fseek(file, 0, SEEK_END);
+        length = ftell(file);
+        fseek(file, 0, SEEK_SET);
+        data = malloc(length > 0 ? (size_t)length : 1);
+        assert(data);
+        size = length > 0 ? fread(data, 1, (size_t)length, file) : 0;
+        fclose(file);
+    }
+#define LINKS_REJECT(...)                                                                                            \
+    do                                                                                                               \
+    {                                                                                                                \
+        snprintf(why, why_size, __VA_ARGS__);                                                                        \
+        free(data);                                                                                                  \
+        ToriRSMapEd_LinksStateFree(out);                                                                             \
+        return 0;                                                                                                    \
+    } while( 0 )
+    if( size < sizeof(header) )
+        LINKS_REJECT("truncated (%zu bytes)", size);
+    memcpy(&header, data, sizeof(header));
+    if( memcmp(header.magic, LINKS_STATE_MAGIC, 8) != 0 )
+        LINKS_REJECT("not a saved links state");
+    if( header.format != LINKS_STATE_FORMAT )
+        LINKS_REJECT("format %u, this server writes %u", header.format, LINKS_STATE_FORMAT);
+    if( header.schema != links_state_schema() )
+        LINKS_REJECT("written by a server with another links schema");
+    if( header.body_size != size - sizeof(header) )
+        LINKS_REJECT("%zu body bytes where its header says %llu (truncated or grown)", size - sizeof(header),
+            (unsigned long long)header.body_size);
+    if( links_fnv(1469598103934665603ull, data + sizeof(header), (size_t)header.body_size) != header.body_sum )
+        LINKS_REJECT("its checksum fails");
+    in.data = data + sizeof(header);
+    in.size = (size_t)header.body_size;
+    in.at = 0;
+    in.bad = 0;
+    set = &out->set;
+    links_in_str(&in, text, sizeof(text));
+    if( in.bad || strcmp(text, content_dir) != 0 )
+        LINKS_REJECT("written for the content tree %s", text);
+    links_in_str(&in, set->world, sizeof(set->world));
+    if( in.bad || strcmp(set->world, world) != 0 )
+        LINKS_REJECT("written for the world '%s' (now '%s')", set->world, world);
+    links_in_str(&in, set->rev, sizeof(set->rev));
+    set->labelled = (int)links_in_u32(&in);
+    n = links_in_u32(&in);
+    if( n > TORIRSMAPED_LINKS_ROOTS_MAX )
+        LINKS_REJECT("damaged (record roots)");
+    for( uint32_t i = 0; i < n; i++ )
+        links_in_str(&in, set->config_roots[i], sizeof(set->config_roots[i]));
+    set->config_root_count = (int)n;
+    n = links_in_u32(&in);
+    if( n > TORIRSMAPED_LINKS_ROOTS_MAX )
+        LINKS_REJECT("damaged (spawn roots)");
+    for( uint32_t i = 0; i < n; i++ )
+        links_in_str(&in, set->spawn_roots[i], sizeof(set->spawn_roots[i]));
+    set->spawn_root_count = (int)n;
+    n = links_in_u32(&in);
+    if( in.bad || n > in.size / 12 )
+        LINKS_REJECT("damaged (arrows)");
+    set->arrows = calloc((size_t)n + 1, sizeof(*set->arrows));
+    assert(set->arrows);
+    set->arrow_count = (int)n;
+    for( uint32_t i = 0; i < n; i++ )
+    {
+        links_in_str(&in, set->arrows[i].official, sizeof(set->arrows[i].official));
+        links_in_str(&in, set->arrows[i].copy, sizeof(set->arrows[i].copy));
+        links_in_str(&in, set->arrows[i].hash, sizeof(set->arrows[i].hash));
+    }
+    n = links_in_u32(&in);
+    if( in.bad || n > in.size / 4 )
+        LINKS_REJECT("damaged (spawns)");
+    set->spawns = calloc((size_t)n + 1, sizeof(*set->spawns));
+    out->spawn_files = calloc((size_t)n + 1, sizeof(*out->spawn_files));
+    assert(set->spawns);
+    assert(out->spawn_files);
+    for( uint32_t i = 0; i < n && !in.bad; i++ )
+    {
+        struct ToriRSMapEdLinksFile* file = &out->spawn_files[i];
+        uint32_t rows;
+        links_in_str(&in, text, TORIRSMAPED_LINKS_PATH_MAX);
+        set->spawns[set->spawn_count++] = links_strdup(text);
+        if( i > 0 && strcmp(set->spawns[i - 1], set->spawns[i]) >= 0 )
+            LINKS_REJECT("damaged (spawn files out of order)");
+        file->size = links_in_i64(&in);
+        file->mtime_ns = links_in_i64(&in);
+        file->stamp_ns = links_in_i64(&in);
+        file->header_first = out->spawn_row_count;
+        rows = links_in_u32(&in);
+        if( in.bad || rows > in.size / 24 )
+            LINKS_REJECT("damaged (spawn rows)");
+        for( uint32_t r = 0; r < rows && !in.bad; r++ )
+        {
+            char name[TORIRSMAPED_LINKS_NAME_MAX];
+            int facts[5];
+            links_in_str(&in, name, sizeof(name));
+            for( int k = 0; k < 5; k++ )
+                facts[k] = (int)links_in_u32(&in);
+            if( !in.bad )
+                links_spawn_row_add(out, name, facts[0], facts[1], facts[2], facts[3], (int)i, facts[4]);
+        }
+        file->header_count = out->spawn_row_count - file->header_first;
+    }
+    n = links_in_u32(&in);
+    if( in.bad || n > in.size / 4 )
+        LINKS_REJECT("damaged (files)");
+    set->files = calloc((size_t)n + 1, sizeof(*set->files));
+    out->files = calloc((size_t)n + 1, sizeof(*out->files));
+    assert(set->files);
+    assert(out->files);
+    for( uint32_t f = 0; f < n && !in.bad; f++ )
+    {
+        struct ToriRSMapEdLinksFile* file = &out->files[f];
+        uint32_t headers;
+        links_in_str(&in, text, TORIRSMAPED_LINKS_PATH_MAX);
+        set->files[set->file_count++] = links_strdup(text);
+        if( f > 0 && strcmp(set->files[f - 1], set->files[f]) >= 0 )
+            LINKS_REJECT("damaged (files out of order)");
+        file->size = links_in_i64(&in);
+        file->mtime_ns = links_in_i64(&in);
+        file->stamp_ns = links_in_i64(&in);
+        file->header_first = out->index.count;
+        headers = links_in_u32(&in);
+        if( in.bad || headers > in.size / 12 )
+            LINKS_REJECT("damaged (headers)");
+        for( uint32_t h = 0; h < headers && !in.bad; h++ )
+        {
+            char trigger[32];
+            char subject[TORIRSMAPED_LINKS_NAME_MAX];
+            uint32_t line;
+            links_in_str(&in, trigger, sizeof(trigger));
+            links_in_str(&in, subject, sizeof(subject));
+            line = links_in_u32(&in);
+            if( !in.bad )
+                index_add(&out->index, trigger, strlen(trigger), subject, strlen(subject), (int)f, (int)line);
+        }
+        file->header_count = out->index.count - file->header_first;
+    }
+    if( in.bad || in.at != in.size )
+        LINKS_REJECT("damaged (its body does not parse whole)");
+#undef LINKS_REJECT
+    free(data);
+    out->digest = links_state_digest(out);
+    return 1;
+}
+
+char*
+ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state)
+{
+    struct links_out out = { NULL, 0, 0 };
+    char line[1200];
+    const struct ToriRSMapEdCompileSet* set;
+
+    assert(state);
+    set = &state->set;
+#define LINKS_LINE(...)                                                                                              \
+    do                                                                                                               \
+    {                                                                                                                \
+        int const n_ = snprintf(line, sizeof(line), __VA_ARGS__);                                                    \
+        links_out_add(&out, line, n_ > 0 ? (size_t)(n_ < (int)sizeof(line) ? n_ : (int)sizeof(line) - 1) : 0);       \
+    } while( 0 )
+    LINKS_LINE("world %s rev %s labelled %d\n", set->world, set->rev, set->labelled);
+    for( int i = 0; i < set->config_root_count; i++ )
+        LINKS_LINE("configs %s\n", set->config_roots[i]);
+    for( int i = 0; i < set->spawn_root_count; i++ )
+        LINKS_LINE("spawnroot %s\n", set->spawn_roots[i]);
+    for( int i = 0; i < set->arrow_count; i++ )
+        LINKS_LINE("arrow %s -> %s %s\n", set->arrows[i].official, set->arrows[i].copy, set->arrows[i].hash);
+    for( int i = 0; i < set->spawn_count; i++ )
+        LINKS_LINE("spawn %s\n", set->spawns[i]);
+    for( int i = 0; i < state->spawn_row_count; i++ )
+    {
+        const struct ToriRSMapEdLinksSpawnRow* row = &state->spawn_rows[i];
+        LINKS_LINE("row %s %s %d %d %d %s:%d\n", row->is_obj ? "obj" : "npc", row->name, row->x, row->z, row->level,
+            set->spawns[row->file], row->line);
+    }
+    for( int i = 0; i < state->index.count; i++ )
+    {
+        const struct ToriRSMapEdTriggerHeader* hd = &state->index.headers[i];
+        LINKS_LINE("[%s,%s] %s:%d\n", hd->trigger, hd->subject, set->files[hd->file], hd->line);
+    }
+    for( int i = 0; i < set->file_count; i++ )
+        LINKS_LINE("file %s\n", set->files[i]);
+#undef LINKS_LINE
+    links_out_add(&out, "", 1);
+    return (char*)out.data;
+}
+
+/* ---- config rows from candidates (the catalog's) --------------------------------- */
+
+struct links_cand_row
+{
+    int rank;
+    const char* rel;
+    int line;
+    int owned;
+};
+
+static int
+links_cand_row_cmp(
+    const void* a,
+    const void* b)
+{
+    const struct links_cand_row* x = a;
+    const struct links_cand_row* y = b;
+    int c;
+    if( x->rank != y->rank )
+        return x->rank - y->rank;
+    c = strcmp(x->rel, y->rel);
+    if( c )
+        return c;
+    return x->line - y->line;
+}
+
+/** 1 when LinksConfig's walk would list `rel`: under a record root, and no
+ *  folder between the root and the file holds `.revision`. */
+static int
+links_config_walked(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* rel)
+{
+    for( int r = 0; r < set->config_root_count; r++ )
+    {
+        const char* root = set->config_roots[r];
+        size_t n = strlen(root);
+        while( n > 0 && root[n - 1] == '/' )
+            n--;
+        if( !links_under(rel, root) )
+            continue;
+        for( const char* at = strchr(rel + n + 1, '/'); at; at = strchr(at + 1, '/') )
+        {
+            char marker[1500];
+            snprintf(marker, sizeof(marker), "%s/%.*s/.revision", content_dir, (int)(at - rel), rel);
+            if( links_is_file(marker) )
+                return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+int
+ToriRSMapEd_LinksConfigFrom(
+    const char* content_dir,
+    const struct ToriRSMapEdCompileSet* set,
+    const char* type,
+    const char* name,
+    const char* const* rels,
+    const int* lines,
+    int n,
+    struct ToriRSMapEdLink* out,
+    int max)
+{
+    struct links_cand_row* rows;
+    char ext[40];
+    char cache[200];
+    char world_configs[200];
+    int kept = 0;
+    int count = 0;
+
+    assert(content_dir);
+    assert(set);
+    assert(type);
+    assert(name);
+    assert(out || max == 0);
+    assert(rels || n == 0);
+    assert(lines || n == 0);
+    snprintf(ext, sizeof(ext), ".%s", type);
+    snprintf(cache, sizeof(cache), "configs/%s/all.%s", set->rev, type);
+    rows = calloc((size_t)n + 1, sizeof(*rows));
+    assert(rows);
+    snprintf(world_configs, sizeof(world_configs), "configs/%s", set->world);
+    for( int i = 0; i < n; i++ )
+    {
+        if( !links_ends_with(rels[i], ext) && strcmp(rels[i], cache) != 0 )
+            continue;
+        /* The world's own folder is read below, whatever world the catalog
+         * indexed. */
+        if( links_under(rels[i], world_configs) && strcmp(rels[i], cache) != 0 )
+            continue;
+        if( strcmp(rels[i], cache) != 0 && !links_config_walked(content_dir, set, rels[i]) )
+            continue;
+        rows[kept].rank = strcmp(rels[i], cache) == 0 ? 4 : links_config_rank(set, type, rels[i]);
+        rows[kept].rel = rels[i];
+        rows[kept].line = lines[i];
+        rows[kept].owned = 0;
+        kept++;
+    }
+    /* The revision folder's other record files (examine.<type>: the catalog
+     * indexes only its all.<type>) and the world's own folder (the catalog's
+     * world may be another): few, small files, read. */
+    {
+        struct ToriRSMapEdLink* scanned = calloc(64, sizeof(*scanned));
+        int scanned_count = 0;
+        const char* folders[2] = { set->rev, set->world };
+        assert(scanned);
+        for( int k = 0; k < (strcmp(set->rev, set->world) == 0 ? 1 : 2); k++ )
+        {
+            char dir[1400];
+            struct TRDirList list;
+            struct TRDirEntry entry;
+            snprintf(dir, sizeof(dir), "%s/configs/%s", content_dir, folders[k]);
+            if( !TRDir_Open(&list, dir) )
+                continue;
+            while( TRDir_Next(&list, &entry) )
+            {
+                char rel[400];
+                if( entry.name[0] == '.' || !links_ends_with(entry.name, ext) )
+                    continue;
+                snprintf(rel, sizeof(rel), "configs/%s/%s", folders[k], entry.name);
+                if( strcmp(rel, cache) == 0 || !links_config_walked(content_dir, set, rel) )
+                    continue;
+                scanned_count = links_config_scan(content_dir, set, rel, name, links_config_rank(set, type, rel),
+                    scanned, scanned_count, 64);
+            }
+            TRDir_Close(&list);
+        }
+        rows = realloc(rows, (size_t)(kept + scanned_count + 1) * sizeof(*rows));
+        assert(rows);
+        for( int i = 0; i < scanned_count; i++ )
+        {
+            rows[kept].rank = scanned[i].config_rank;
+            rows[kept].rel = links_strdup(scanned[i].rel);
+            rows[kept].line = scanned[i].line;
+            rows[kept].owned = 1;
+            kept++;
+        }
+        free(scanned);
+    }
+    qsort(rows, (size_t)kept, sizeof(*rows), links_cand_row_cmp);
+    for( int i = 0; i < kept && count < max; i++ )
+        links_config_row(set, rows[i].rel, name, rows[i].rank, rows[i].line, &out[count++]);
+    for( int i = 0; i < kept; i++ )
+        if( rows[i].owned )
+            free((char*)rows[i].rel);
+    free(rows);
+    return count;
+}
+
+/* ---- an edit taken in without a walk ---------------------------------------------- */
+
+int
+ToriRSMapEd_LinksStateUpdateFiles(
+    const char* content_dir,
+    struct ToriRSMapEdLinksState* state,
+    const char* const* rels,
+    int n)
+{
+    struct ToriRSMapEdTriggerIndex index;
+    struct ToriRSMapEdLinksState spawns;
+    int changed_files = 0;
+    int changed_spawns = 0;
+    unsigned char* stale_file;
+    unsigned char* stale_spawn;
+
+    assert(content_dir);
+    assert(state);
+    assert(rels || n == 0);
+    stale_file = calloc((size_t)state->set.file_count + 1, 1);
+    stale_spawn = calloc((size_t)state->set.spawn_count + 1, 1);
+    assert(stale_file);
+    assert(stale_spawn);
+    for( int i = 0; i < n; i++ )
+    {
+        const char* rel = rels[i];
+        char path[1400];
+        int64_t size;
+        int64_t mtime;
+        int is_dir = 0;
+        char* const* found;
+        if( links_ends_with(rel, "/scripts.sources") || strstr(rel, "pack_revconfig_") )
+            goto walk;
+        if( !links_ends_with(rel, ".rs2") && !links_ends_with(rel, ".spawn") )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
+        if( !TRDir_Stat(path, &size, &mtime, &is_dir) || is_dir )
+            goto walk; /* gone: the set changes */
+        if( links_ends_with(rel, ".rs2") )
+        {
+            found = state->set.file_count > 0 ? bsearch(&rel, state->set.files, (size_t)state->set.file_count,
+                                                    sizeof(*state->set.files), links_cmp)
+                                              : NULL;
+            if( !found )
+                goto walk; /* a new script: is it compiled? the walk says */
+            if( state->files[found - state->set.files].size != size
+                || state->files[found - state->set.files].mtime_ns != mtime )
+            {
+                stale_file[found - state->set.files] = 1;
+                changed_files = 1;
+            }
+        }
+        else
+        {
+            found = state->set.spawn_count > 0 ? bsearch(&rel, state->set.spawns, (size_t)state->set.spawn_count,
+                                                     sizeof(*state->set.spawns), links_cmp)
+                                               : NULL;
+            if( !found )
+                goto walk;
+            if( state->spawn_files[found - state->set.spawns].size != size
+                || state->spawn_files[found - state->set.spawns].mtime_ns != mtime )
+            {
+                stale_spawn[found - state->set.spawns] = 1;
+                changed_spawns = 1;
+            }
+        }
+    }
+    if( changed_files )
+    {
+        memset(&index, 0, sizeof(index));
+        for( int f = 0; f < state->set.file_count; f++ )
+        {
+            struct ToriRSMapEdLinksFile* file = &state->files[f];
+            int const first = index.count;
+            if( stale_file[f] )
+            {
+                char path[1400];
+                int is_dir = 0;
+                char* text = links_read(content_dir, state->set.files[f], NULL);
+                snprintf(path, sizeof(path), "%s/%s", content_dir, state->set.files[f]);
+                file->stamp_ns = links_wall_ns();
+                if( !TRDir_Stat(path, &file->size, &file->mtime_ns, &is_dir) )
+                {
+                    file->size = -1;
+                    file->mtime_ns = -1;
+                }
+                state->reread++;
+                if( text )
+                {
+                    index_text(&index, text, f);
+                    free(text);
+                }
+            }
+            else
+                for( int h = 0; h < file->header_count; h++ )
+                {
+                    const struct ToriRSMapEdTriggerHeader* hd = &state->index.headers[file->header_first + h];
+                    index_add(&index, hd->trigger, strlen(hd->trigger), hd->subject, strlen(hd->subject), f, hd->line);
+                }
+            file->header_first = first;
+            file->header_count = index.count - first;
+        }
+        ToriRSMapEd_TriggerIndexFree(&state->index);
+        state->index = index;
+    }
+    if( changed_spawns )
+    {
+        memset(&spawns, 0, sizeof(spawns));
+        for( int f = 0; f < state->set.spawn_count; f++ )
+        {
+            struct ToriRSMapEdLinksFile* file = &state->spawn_files[f];
+            int const first = spawns.spawn_row_count;
+            if( stale_spawn[f] )
+            {
+                char path[1400];
+                int is_dir = 0;
+                char* text = links_read(content_dir, state->set.spawns[f], NULL);
+                snprintf(path, sizeof(path), "%s/%s", content_dir, state->set.spawns[f]);
+                file->stamp_ns = links_wall_ns();
+                if( !TRDir_Stat(path, &file->size, &file->mtime_ns, &is_dir) )
+                {
+                    file->size = -1;
+                    file->mtime_ns = -1;
+                }
+                state->reread++;
+                if( text )
+                {
+                    links_spawn_text(&spawns, text, f);
+                    free(text);
+                }
+            }
+            else
+                for( int r = 0; r < file->header_count; r++ )
+                {
+                    const struct ToriRSMapEdLinksSpawnRow* row = &state->spawn_rows[file->header_first + r];
+                    links_spawn_row_add(&spawns, row->name, row->is_obj, row->x, row->z, row->level, f, row->line);
+                }
+            file->header_first = first;
+            file->header_count = spawns.spawn_row_count - first;
+        }
+        free(state->spawn_rows);
+        state->spawn_rows = spawns.spawn_rows;
+        state->spawn_row_count = spawns.spawn_row_count;
+        state->spawn_row_cap = spawns.spawn_row_cap;
+    }
+    free(stale_file);
+    free(stale_spawn);
+    if( changed_files || changed_spawns )
+    {
+        uint64_t const digest = links_state_digest(state);
+        int const moved = digest != state->digest;
+        state->digest = digest;
+        return moved;
+    }
+    return 0;
+walk:
+    free(stale_file);
+    free(stale_spawn);
+    return -1;
 }

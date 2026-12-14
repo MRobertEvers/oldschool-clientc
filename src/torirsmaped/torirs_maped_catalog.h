@@ -219,7 +219,27 @@ enum ToriRSMapEdCatalogFrame
     /** Where a record is used (workbench 6.6; TORIRSMAPED_CAP_CATALOG_USES). */
     TORIRSMAPED_REQ_CATALOG_USES = 44,
     TORIRSMAPED_FACT_CATALOG_USES = 165,
+    /** Broadcast to the connections that asked a CATALOG_QUERY with
+     *  TORIRSMAPED_CATALOG_WATCH (servers with TORIRSMAPED_CAP_CATALOG_CHANGED):
+     *  what the catalog or the editor links answer changed -- a file edited
+     *  outside the editor (the watcher), a validation that found a change,
+     *  a save. Payload: u32 catalog_revision, u32 links_revision, u32 count,
+     *  count * string path (content-relative files changed outside the
+     *  editor that moved something; 0 for a save or a validation). A window
+     *  asks its lists, its record and its links rows again. */
+    TORIRSMAPED_FACT_CATALOG_CHANGED = 166,
+    /** The window regained focus: sweep the tree and rebuild the links now
+     *  (an edit the watcher could not see). Empty body; answered at once
+     *  with FACT_CATALOG_REVALIDATE (u32 status); what it finds follows as
+     *  FACT_CATALOG_CHANGED. Servers with TORIRSMAPED_CAP_CATALOG_CHANGED. */
+    TORIRSMAPED_REQ_CATALOG_REVALIDATE = 45,
+    TORIRSMAPED_FACT_CATALOG_REVALIDATE = 167,
 };
+
+/** The server watches the content tree and sends FACT_CATALOG_CHANGED to a
+ *  connection that asked a CATALOG_QUERY with TORIRSMAPED_CATALOG_WATCH;
+ *  REQ_CATALOG_REVALIDATE is served. */
+#define TORIRSMAPED_CAP_CATALOG_CHANGED (1u << 21)
 
 /** A FACT_CATALOG_USES row's `use`. */
 enum ToriRSMapEdCatalogUse
@@ -326,6 +346,10 @@ enum ToriRSMapEdCatalogQueryFlag
      *  FACT_CATALOG_PAGE with the page flags and the build's progress. Only
      *  to a server with TORIRSMAPED_CAP_CATALOG_PROGRESS. */
     TORIRSMAPED_CATALOG_PROGRESS = 2,
+    /** This connection takes FACT_CATALOG_CHANGED broadcasts from now on
+     *  (only to a server with TORIRSMAPED_CAP_CATALOG_CHANGED; the query is
+     *  answered as without it). */
+    TORIRSMAPED_CATALOG_WATCH = 4,
 };
 
 /** CATALOG_RECORD flags. */
@@ -552,6 +576,27 @@ ToriRSMapEdCatalog_RefreshPaths(
     const char* const* rels,
     int count);
 
+/** Bumped by every merge: what the index answers may have changed. */
+uint32_t
+ToriRSMapEdCatalog_Revision(const struct ToriRSMapEdCatalog* catalog);
+
+/** Sweep the whole tree soon (the next service pass), whatever the refresh
+ *  interval: a folder changed outside the editor, the window regained
+ *  focus, a watcher lost events. */
+void
+ToriRSMapEdCatalog_Revalidate(struct ToriRSMapEdCatalog* catalog);
+
+/** RefreshPaths for files another program may have written (the watcher,
+ *  torirs_maped_watch.c): a named file whose size and full-resolution mtime
+ *  are what the index holds is left alone -- the server's own save already
+ *  took it in -- and only the others are parsed again. Returns 1 when the
+ *  merged index changed. */
+int
+ToriRSMapEdCatalog_RefreshPathsIfChanged(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count);
+
 /**
  * A record the AUTHORITY holds and no file has yet: what SAVE_AS ("Copy to
  * new") made, from the moment it is made until a save writes it. The index
@@ -603,6 +648,21 @@ ToriRSMapEdCatalog_RecordOverlays(
     char (*out)[TORIRSMAPED_CATALOG_OVERLAY_MAX],
     int max);
 
+/** Every `[name]` block of record `name` of config type `type` ("npc") the
+ *  index holds -- the revision's all.<type>, the world's own record files,
+ *  every server overlay -- as content-relative path and 1-based line, in
+ *  merge order: what the editor links' Open config ranks (no file read).
+ *  Returns how many (at most `max`), 0 when there is no such record, -1
+ *  while the index is not there to ask (not built, or its build running). */
+int
+ToriRSMapEdCatalog_RecordLines(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* type,
+    const char* name,
+    char (*rels)[TORIRSMAPED_CATALOG_OVERLAY_MAX * 2],
+    int* lines,
+    int max);
+
 /** 1 once the index has been built: until then nobody holds an atlas, and a
  *  change needs no broadcast. */
 int
@@ -619,6 +679,10 @@ ToriRSMapEdCatalog_Built(const struct ToriRSMapEdCatalog* catalog);
  *  empty partial page and the build's progress) and a CATALOG_SQUARES with
  *  TORIRSMAPED_CATALOG_SQUARES_NOWAIT (answered EDITOR_HOST_BUSY). */
 #define TORIRSMAPED_CATALOG_SLICE_MS 2.0
+/** A saved index's validation sweep, and every freshness sweep of a
+ *  catalog that is saved (an editor session's), takes this much of each
+ *  service pass instead ("The saved index"). */
+#define TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS 16.0
 #define TORIRSMAPED_CATALOG_WARM_SLICE_MS 6.0
 /** Bytes of one large config or overlay file (configs/osrs243/all.loc is 86 MB) a
  *  warm slice reads and parses at most; the parse also stops at the slice's
@@ -664,7 +728,8 @@ ToriRSMapEdCatalog_Building(const struct ToriRSMapEdCatalog* catalog);
  *  perf test (editor_catalog_perf_test.c) checks. */
 struct ToriRSMapEdCatalogCounters
 {
-    /** Files and directories stat'ed, by any scan or freshness check. */
+    /** Files and directories looked at (stat'ed, or taken from the folder
+     *  listing where it carries them), by any scan or freshness check. */
     long stats;
     /** Freshness sweeps (and the warm build) finished, and the service
      *  slices that advanced them; the longest slice. */
@@ -780,6 +845,114 @@ ToriRSMapEdCatalog_EncodeSquares(
     const struct Editor_Doc* doc,
     int with_locs,
     struct ToriRSMapEdBuf* out);
+
+/* ---- the saved index (torirs_maped_catalog_persist.c) ----------------- */
+
+/**
+ * An editor session's catalog is saved in its session folder,
+ * `<session>/catalog/index.bin` (never in the content tree), and a start
+ * serves from it at once: ToriRSMapEdCatalog_PersistIn loads it (one read,
+ * every section checksummed and range-checked; ~100 ms for the owner's
+ * tree), and the first service pass begins a freshness sweep that validates
+ * it against the tree in the background -- every source whose size or
+ * full-resolution mtime differs, and every racy one (an mtime not 2 s older
+ * than the moment it was taken: docs/PACK_REVCONFIG.md's rule), is parsed
+ * again, a new file is parsed, a gone one dropped, and the merge redone; a
+ * square that changed broadcasts the atlas as a save does. Meanwhile every
+ * request answers from the loaded index. Any doubt about the file (another
+ * format, schema, tree or world; a checksum; a count) is a build from
+ * nothing, as before, logged with the reason.
+ *
+ * The index is written behind: once it has not changed for 1.5 s after a
+ * merge (a save's RefreshPaths, a sweep that found a change, the first
+ * build), on a writer thread, to a temporary file renamed over the old one;
+ * and on ToriRSMapEdCatalog_Free.
+ */
+enum ToriRSMapEdCatalogPersistFlag
+{
+    /** Once the served index is validated, build one from nothing on a
+     *  worker thread and log every difference between their canonical
+     *  dumps (torirsmaped --verify-catalog; TORIRSMAPED_VERIFY_CATALOG=1). */
+    TORIRSMAPED_CATALOG_PERSIST_VERIFY = 1,
+    /** Do not load the saved file: build from nothing (and save that). */
+    TORIRSMAPED_CATALOG_PERSIST_FRESH = 2,
+};
+
+/** Save the index in `dir` (made when first written) and load what is
+ *  there. Call once, before the first service pass or request. Returns 1
+ *  when the index is served from the saved file now. */
+int
+ToriRSMapEdCatalog_PersistIn(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* dir,
+    uint32_t flags);
+
+/** Remove the saved catalog and links files of every session folder under
+ *  `sessions_dir` (build/sessions) but `own_dir` that is not open and was
+ *  not opened for `days` days (its files' newest mtime), each said in the
+ *  log. Returns how many folders lost them. */
+int
+ToriRSMapEdCatalog_PruneSessions(
+    const char* sessions_dir,
+    const char* own_dir,
+    int days);
+
+/** Write the index now, on this thread, if it changed since it was last
+ *  written and can be written (built, no sweep in flight, no unsaved
+ *  record). Returns 1 when it wrote. */
+int
+ToriRSMapEdCatalog_PersistFlush(struct ToriRSMapEdCatalog* catalog);
+
+struct ToriRSMapEdCatalogPersistState
+{
+    /** The index came from the saved file; times a file was refused. */
+    int loaded;
+    int rejected;
+    /** The validation sweep has not ended yet; sweeps that ended. */
+    int validating;
+    int validated;
+    /** What the last validation parsed again and dropped (-1: it rebuilt). */
+    int validate_parsed;
+    int validate_removed;
+    int writes;
+    /** Verify builds compared, and the differing lines of the last. */
+    int verified;
+    int verify_differences;
+    double load_ms;
+    double validate_ms;
+    /** Why the saved file was not used ("" when it was). */
+    char why[512];
+};
+
+void
+ToriRSMapEdCatalog_PersistState(
+    const struct ToriRSMapEdCatalog* catalog,
+    struct ToriRSMapEdCatalogPersistState* out);
+
+/**
+ * The canonical dump: everything the index answers with, in an order that
+ * does not depend on how the index was built (records by kind, name and id
+ * with each contribution behind them, then the world folders, the areas and
+ * the atlas). Two indexes over one tree agree exactly when their dumps are
+ * equal. Builds the index first when there is none. Free with
+ * ToriRSMapEdCatalog_DumpFree.
+ */
+char*
+ToriRSMapEdCatalog_Dump(
+    struct ToriRSMapEdCatalog* catalog,
+    size_t* out_length);
+
+void
+ToriRSMapEdCatalog_DumpFree(char* dump);
+
+/** Build an index of the same tree from nothing, on this thread, and
+ *  compare canonical dumps. Returns the number of differing lines (0: the
+ *  same) with the first few in `first_differences`. */
+int
+ToriRSMapEdCatalog_VerifyNow(
+    struct ToriRSMapEdCatalog* catalog,
+    char* first_differences,
+    size_t size);
 
 /* ---- direct lookups (the test, and anything in-process) -------------- */
 

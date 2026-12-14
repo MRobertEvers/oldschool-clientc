@@ -489,7 +489,11 @@
     if (stored && stored.dont_ask) { return 'don’t ask again'; }
     if (read('sessionStorage', TAB_KEY)) { return 'already asked in this tab'; }
     if (window.navigator.webdriver) { return 'automation'; }
-    if (params.has('replay') || params.has('maped') || params.has('editor_view')) { return 'replay or editor'; }
+    /* shell=editor: the session service's map editor page. Its renderer is
+     * the lane's default and its frame rate is not the player's; a question
+     * there would hold the editor's boot until answered. */
+    if (params.has('replay') || params.has('maped') || params.has('editor_view') ||
+        params.get('shell') === 'editor') { return 'replay or editor'; }
     if (window.parent !== window) { return 'embedded'; }
     return null;
   }

@@ -27,6 +27,37 @@
   if (on) { window.torirsCompatLeaving = true; window.location.replace('compat.html' + window.location.search); }
 })();
 </script>
+<!-- Before any stylesheet, which would hold this inline script until it
+     arrived. The boot's chain, asked for at once: these load only after the device
+     check and the boot files (torirs.js after the heap is made), and each
+     would otherwise start its download only then -- a round trip apiece. -->
+<link rel="preload" href="torirs_host.js" as="script">
+<link rel="preload" href="torirs_credentials.js" as="script">
+<link rel="preload" href="torirs.js" as="script">
+<link rel="modulepreload" href="maped_wire.mjs">
+<script>
+/* The module, downloaded and compiled while the page and the boot files load
+ * (torirs_host.js Module.instantiateWasm instantiates it). Streaming: the
+ * compile runs as the bytes arrive, off the main thread, and the browser
+ * keeps the compiled code for the next load. `tag` is the module's version
+ * (its ETag), which scopes what the client stores derived from it. Not on
+ * a page that is leaving for compat.html, nor without WebAssembly. */
+(function () {
+  if (typeof WebAssembly !== 'object' || typeof WebAssembly.compileStreaming !== 'function') { return; }
+  try { if (window.localStorage.getItem('torirs.compat') === '1') { return; } } catch (err) { /* private mode */ }
+  if (new URLSearchParams(window.location.search).get('compat') === '1') { return; }
+  const at = (window.performance && performance.mark) ? (n) => performance.mark(n) : () => {};
+  at('torirs:wasm_fetch');
+  const fetched = fetch('torirs.wasm', { credentials: 'same-origin' });
+  window.torirsWasm = {
+    tag: fetched.then(r => r.headers.get('ETag') || r.headers.get('Last-Modified') || '').catch(() => ''),
+    module: WebAssembly.compileStreaming(fetched).then(m => { at('torirs:wasm_compiled'); return m; }),
+  };
+  /* A refusal is the loader's to handle (it falls back to its own fetch);
+   * an unhandled rejection here would only be noise in the console. */
+  window.torirsWasm.module.catch(() => null);
+})();
+</script>
 <!-- The map editor's page on the session service (?shell=editor,
      editor_shell.css / editor_shell.mjs): set before the body is laid out. -->
 <script>
@@ -1018,7 +1049,17 @@ window.torirsAnnounceReady = () => {
 <script>
 /* A check that throws is a check that did not happen: the game still loads,
  * as it did before there was one. */
-if (!window.torirsCompatLeaving) Promise.resolve().then(() => window.ToriRS_DeviceCheck.run()).catch(err => {
+/* A play tab of a map-editor session (the session service's play URL keeps
+ * its cache under idb=ws_<world>) asks the same question, but does not wait
+ * for the answer: the client boots meanwhile, on its defaults, and the pick
+ * is stored for the next boot. */
+const torirsDeviceCheckWaits = !/^ws_/.test(new URLSearchParams(window.location.search).get('idb') || '');
+if (!window.torirsCompatLeaving) Promise.resolve().then(() => {
+  const asked = window.ToriRS_DeviceCheck.run();
+  if (torirsDeviceCheckWaits) { return asked; }
+  asked.catch(() => null);
+  return null;
+}).catch(err => {
   console.error('[torirs] device check failed:', err);
   const panel = document.getElementById('device-check');
   if (panel) { panel.remove(); }
