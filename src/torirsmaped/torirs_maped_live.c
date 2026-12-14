@@ -2178,6 +2178,9 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
             ToriRSMapEd_PumpTraceSpan("catalog atlas changed", -1, t0);
         }
     }
+    /* Edits made outside the editor, the links' background builds, and
+     * FACT_CATALOG_CHANGED (torirs_maped_watch.c). */
+    ToriRSMapEd_WatchService(maped);
 }
 
 int

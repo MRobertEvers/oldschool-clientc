@@ -1,0 +1,629 @@
+/*
+ * The content tree watched (torirs_maped_catalog.h, "External edits"): the
+ * owner writes .rs2 and record files in their own text editor while the map
+ * editor is open, and the editor shows it within a second, without a panel
+ * having to ask.
+ *
+ * Compiled INTO torirs_maped.c (an #include at its end, after the catalog and
+ * the links): the statics are that unit's.
+ *
+ *   Windows  ReadDirectoryChangesW on the content root with the subtree
+ *            flag: one handle, a thread that blocks in it and queues each
+ *            changed path; an overflowed buffer asks for a sweep.
+ *   Linux    inotify, one watch per folder under the catalog's roots (folders
+ *            made later are added as they appear); at the user's watch limit
+ *            (fs.inotify.max_user_watches) it gives up, says so once, and the
+ *            periodic sweep stays the only way an edit is seen.
+ *   others   (macOS, the web) no watcher: said once; the periodic sweep.
+ *
+ * The service pass takes the queue once nothing has arrived for
+ * MAPED_WATCH_DEBOUNCE_MS (an editor's save is several events: a temporary
+ * file, a rename, a write, an attribute), and hands the paths to the
+ * catalog (ToriRSMapEdCatalog_RefreshPathsIfChanged: a file whose size and
+ * full-resolution mtime the index already holds -- the server's own save,
+ * taken in by its RefreshPaths -- is left alone) and to the links (stale
+ * only when a script, a spawn file or the world's source list differs from
+ * what they hold). A folder made, removed or renamed, or a lost event, asks
+ * for a whole sweep. Whatever changed what the catalog or the links answer
+ * is broadcast as FACT_CATALOG_CHANGED to every window that asked for it.
+ */
+
+#define MAPED_WATCH_DEBOUNCE_MS 60.0
+#define MAPED_WATCH_MAX_QUEUE 4096
+
+#if defined(__linux__) && !defined(__EMSCRIPTEN__)
+#include <sys/inotify.h>
+#define MAPED_WATCH_INOTIFY 1
+#endif
+
+struct ToriRSMapEdWatch
+{
+    char root[1024];
+    /** The changed paths not yet taken (content-relative, '/'), and whether
+     *  any event was lost or named a folder: then a whole sweep. */
+    char** paths;
+    /** Per path: every event for it was a change of contents (never a name
+     *  made, removed or renamed). A folder's own "modified" (a file made in
+     *  it, on NTFS) asks for no sweep: the file's event names the file. */
+    unsigned char* modified_only;
+    int count;
+    int cap;
+    int sweep;
+    double last_event_ms;
+    /** Paths the catalog takes in on the next service pass: its merge is
+     *  the slow half, and a links question in between is answered first. */
+    char** deferred;
+    int deferred_count;
+#if defined(_WIN32)
+    HANDLE dir;
+    HANDLE thread;
+    CRITICAL_SECTION lock;
+    volatile LONG stop;
+#elif defined(MAPED_WATCH_INOTIFY)
+    int fd;
+    int* wds;
+    char** wd_rels;
+    int wd_count;
+    int wd_cap;
+#endif
+};
+
+static void
+watch_queue(
+    struct ToriRSMapEdWatch* watch,
+    const char* rel,
+    int modified)
+{
+    for( int i = 0; i < watch->count; i++ )
+        if( strcmp(watch->paths[i], rel) == 0 )
+        {
+            if( !modified )
+                watch->modified_only[i] = 0;
+            goto stamped;
+        }
+    if( watch->count >= MAPED_WATCH_MAX_QUEUE )
+    {
+        watch->sweep = 1;
+        goto stamped;
+    }
+    if( watch->count == watch->cap )
+    {
+        int const cap = watch->cap ? watch->cap * 2 : 64;
+        watch->paths = ToriMem_Realloc(ToriMem_Editor(), watch->paths, (size_t)cap * sizeof(*watch->paths));
+        watch->modified_only = ToriMem_Realloc(ToriMem_Editor(), watch->modified_only, (size_t)cap);
+        assert(watch->paths);
+        assert(watch->modified_only);
+        watch->cap = cap;
+    }
+    watch->paths[watch->count] = ToriMem_Strdup(ToriMem_Editor(), rel);
+    assert(watch->paths[watch->count]);
+    watch->modified_only[watch->count] = modified ? 1 : 0;
+    watch->count++;
+stamped:
+    watch->last_event_ms = cat_now_ms();
+}
+
+/* ---- Windows: ReadDirectoryChangesW --------------------------------------- */
+
+#if defined(_WIN32)
+static unsigned __stdcall
+watch_thread_main(void* arg)
+{
+    struct ToriRSMapEdWatch* watch = arg;
+    /* DWORD-aligned, as the call requires. */
+    static DWORD buffer[64 * 1024 / sizeof(DWORD)];
+    for( ;; )
+    {
+        DWORD got = 0;
+        BOOL ok = ReadDirectoryChangesW(watch->dir, buffer, sizeof(buffer), TRUE,
+            FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE
+                | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_CREATION,
+            &got, NULL, NULL);
+        if( InterlockedCompareExchange(&watch->stop, 0, 0) )
+            break;
+        EnterCriticalSection(&watch->lock);
+        if( !ok || got == 0 )
+        {
+            /* The buffer overflowed (or the call failed): events were lost. */
+            watch->sweep = 1;
+            watch->last_event_ms = cat_now_ms();
+        }
+        else
+        {
+            const unsigned char* at = (const unsigned char*)buffer;
+            for( ;; )
+            {
+                const FILE_NOTIFY_INFORMATION* info = (const FILE_NOTIFY_INFORMATION*)at;
+                char rel[1024];
+                int const n = WideCharToMultiByte(CP_UTF8, 0, info->FileName, (int)(info->FileNameLength / 2), rel,
+                    (int)sizeof(rel) - 1, NULL, NULL);
+                if( n > 0 )
+                {
+                    rel[n] = '\0';
+                    for( char* c = rel; *c; c++ )
+                        if( *c == '\\' )
+                            *c = '/';
+                    watch_queue(watch, rel, info->Action == FILE_ACTION_MODIFIED);
+                }
+                if( info->NextEntryOffset == 0 )
+                    break;
+                at += info->NextEntryOffset;
+            }
+        }
+        LeaveCriticalSection(&watch->lock);
+        if( !ok )
+            Sleep(200);
+    }
+    ToriMem_ThreadExit();
+    return 0;
+}
+#endif
+
+/* ---- Linux: inotify ---------------------------------------------------------- */
+
+#if defined(MAPED_WATCH_INOTIFY)
+/** Watch `rel` (content-relative folder, "" the root) and every folder
+ *  below it whose name does not start with '.'. 0 at the watch limit. */
+static int
+watch_add_tree(
+    struct ToriRSMapEdWatch* watch,
+    const char* rel)
+{
+    char path[2100];
+    struct TRDirList dir;
+    struct TRDirEntry entry;
+    int wd;
+
+    snprintf(path, sizeof(path), "%s%s%s", watch->root, rel[0] ? "/" : "", rel);
+    wd = inotify_add_watch(watch->fd, path,
+        IN_CLOSE_WRITE | IN_MOVED_FROM | IN_MOVED_TO | IN_CREATE | IN_DELETE | IN_DELETE_SELF | IN_ATTRIB);
+    if( wd < 0 )
+        return errno != ENOSPC && errno != ENOMEM;
+    if( watch->wd_count == watch->wd_cap )
+    {
+        int const cap = watch->wd_cap ? watch->wd_cap * 2 : 1024;
+        watch->wds = ToriMem_Realloc(ToriMem_Editor(), watch->wds, (size_t)cap * sizeof(*watch->wds));
+        watch->wd_rels = ToriMem_Realloc(ToriMem_Editor(), watch->wd_rels, (size_t)cap * sizeof(*watch->wd_rels));
+        assert(watch->wds);
+        assert(watch->wd_rels);
+        watch->wd_cap = cap;
+    }
+    watch->wds[watch->wd_count] = wd;
+    watch->wd_rels[watch->wd_count] = ToriMem_Strdup(ToriMem_Editor(), rel);
+    assert(watch->wd_rels[watch->wd_count]);
+    watch->wd_count++;
+    if( !TRDir_Open(&dir, path) )
+        return 1;
+    while( TRDir_Next(&dir, &entry) )
+    {
+        char below[1100];
+        int is_dir = entry.is_dir;
+        if( entry.name[0] == '.' )
+            continue;
+        snprintf(below, sizeof(below), "%s%s%s", rel, rel[0] ? "/" : "", entry.name);
+        if( is_dir < 0 )
+        {
+            char full[2200];
+            int64_t size;
+            int64_t mtime;
+            snprintf(full, sizeof(full), "%s/%s", watch->root, below);
+            if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
+                continue;
+        }
+        if( is_dir && !watch_add_tree(watch, below) )
+        {
+            TRDir_Close(&dir);
+            return 0;
+        }
+    }
+    TRDir_Close(&dir);
+    return 1;
+}
+
+static const char*
+watch_wd_rel(
+    const struct ToriRSMapEdWatch* watch,
+    int wd)
+{
+    for( int i = 0; i < watch->wd_count; i++ )
+        if( watch->wds[i] == wd )
+            return watch->wd_rels[i];
+    return NULL;
+}
+
+/** Read what inotify has queued, without blocking. */
+static void
+watch_inotify_drain(struct ToriRSMapEdWatch* watch)
+{
+    char buffer[16384] __attribute__((aligned(__alignof__(struct inotify_event))));
+    for( ;; )
+    {
+        ssize_t const got = read(watch->fd, buffer, sizeof(buffer));
+        if( got <= 0 )
+            return;
+        for( char* at = buffer; at < buffer + got; )
+        {
+            const struct inotify_event* event = (const struct inotify_event*)at;
+            const char* dir = watch_wd_rel(watch, event->wd);
+            at += sizeof(*event) + event->len;
+            if( event->mask & IN_Q_OVERFLOW )
+            {
+                watch->sweep = 1;
+                watch->last_event_ms = cat_now_ms();
+                continue;
+            }
+            if( !dir || event->len == 0 || event->name[0] == '.' )
+                continue;
+            {
+                char rel[1100];
+                snprintf(rel, sizeof(rel), "%s%s%s", dir, dir[0] ? "/" : "", event->name);
+                if( (event->mask & IN_ISDIR) && (event->mask & (IN_CREATE | IN_MOVED_TO)) )
+                    (void)watch_add_tree(watch, rel);
+                watch_queue(watch, rel, (event->mask & (IN_CLOSE_WRITE | IN_ATTRIB)) && !(event->mask & IN_ISDIR));
+            }
+        }
+    }
+}
+#endif
+
+/* ---- the server's side ------------------------------------------------------- */
+
+void
+ToriRSMapEd_WatchStart(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdWatch* watch;
+    double const t0 = cat_now_ms();
+
+    assert(maped);
+    assert(!maped->watch);
+    if( getenv("TORIRSMAPED_NO_WATCH") && getenv("TORIRSMAPED_NO_WATCH")[0] == '1' )
+    {
+        TORIRS_REPORT("torirsmaped: watch: off (TORIRSMAPED_NO_WATCH=1): an edit made outside the editor shows at "
+                      "the next sweep\n");
+        return;
+    }
+    watch = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*watch));
+    assert(watch);
+    snprintf(watch->root, sizeof(watch->root), "%s", maped->content_dir);
+#if defined(_WIN32)
+    watch->dir = CreateFileA(watch->root, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+        NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    if( watch->dir == INVALID_HANDLE_VALUE )
+    {
+        TORIRS_REPORT("torirsmaped: watch: cannot watch %s (error %lu): an edit made outside the editor shows at the "
+                      "next sweep\n",
+            watch->root, (unsigned long)GetLastError());
+        ToriMem_Free(ToriMem_Editor(), watch);
+        return;
+    }
+    InitializeCriticalSection(&watch->lock);
+    {
+        uintptr_t const handle = _beginthreadex(NULL, 0, watch_thread_main, watch, 0, NULL);
+        if( handle == 0 )
+        {
+            TORIRS_REPORT("torirsmaped: watch: no thread to watch %s: the periodic sweep only\n", watch->root);
+            CloseHandle(watch->dir);
+            DeleteCriticalSection(&watch->lock);
+            ToriMem_Free(ToriMem_Editor(), watch);
+            return;
+        }
+        watch->thread = (HANDLE)handle;
+    }
+    TORIRS_REPORT("torirsmaped: watch: watching %s (ReadDirectoryChangesW, the whole tree)\n", watch->root);
+#elif defined(MAPED_WATCH_INOTIFY)
+    watch->fd = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
+    if( watch->fd < 0 )
+    {
+        TORIRS_REPORT("torirsmaped: watch: no inotify (%s): an edit made outside the editor shows at the next "
+                      "sweep\n",
+            strerror(errno));
+        ToriMem_Free(ToriMem_Editor(), watch);
+        return;
+    }
+    if( !watch_add_tree(watch, "") )
+    {
+        TORIRS_REPORT("torirsmaped: watch: the inotify watch limit was reached after %d folders "
+                      "(fs.inotify.max_user_watches): not watching; an edit made outside the editor shows at the "
+                      "next sweep\n",
+            watch->wd_count);
+        close(watch->fd);
+        for( int i = 0; i < watch->wd_count; i++ )
+            ToriMem_Free(ToriMem_Editor(), watch->wd_rels[i]);
+        ToriMem_Free(ToriMem_Editor(), watch->wds);
+        ToriMem_Free(ToriMem_Editor(), watch->wd_rels);
+        ToriMem_Free(ToriMem_Editor(), watch);
+        return;
+    }
+    TORIRS_REPORT("torirsmaped: watch: watching %s (inotify, %d folders, %.0f ms)\n", watch->root, watch->wd_count,
+        cat_now_ms() - t0);
+#else
+    TORIRS_REPORT("torirsmaped: watch: no file watcher on this platform: an edit made outside the editor shows at "
+                  "the next sweep\n");
+    ToriMem_Free(ToriMem_Editor(), watch);
+    return;
+#endif
+    (void)t0;
+    maped->watch = watch;
+}
+
+void
+ToriRSMapEd_WatchStop(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdWatch* watch;
+    assert(maped);
+    watch = maped->watch;
+    if( !watch )
+        return;
+    maped->watch = NULL;
+#if defined(_WIN32)
+    InterlockedExchange(&watch->stop, 1);
+    /* The thread blocks in ReadDirectoryChangesW: cancel it. */
+    while( WaitForSingleObject(watch->thread, 50) == WAIT_TIMEOUT )
+        (void)CancelSynchronousIo(watch->thread);
+    CloseHandle(watch->thread);
+    CloseHandle(watch->dir);
+    DeleteCriticalSection(&watch->lock);
+#elif defined(MAPED_WATCH_INOTIFY)
+    close(watch->fd);
+    for( int i = 0; i < watch->wd_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), watch->wd_rels[i]);
+    ToriMem_Free(ToriMem_Editor(), watch->wds);
+    ToriMem_Free(ToriMem_Editor(), watch->wd_rels);
+#endif
+    for( int i = 0; i < watch->count; i++ )
+        ToriMem_Free(ToriMem_Editor(), watch->paths[i]);
+    ToriMem_Free(ToriMem_Editor(), watch->paths);
+    ToriMem_Free(ToriMem_Editor(), watch->modified_only);
+    for( int i = 0; i < watch->deferred_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), watch->deferred[i]);
+    ToriMem_Free(ToriMem_Editor(), watch->deferred);
+    ToriMem_Free(ToriMem_Editor(), watch);
+}
+
+/** Whether `rel` is one the links read and it differs from what they hold. */
+static int
+watch_links_path_changed(
+    struct ToriRSMapEd* maped,
+    const char* rel)
+{
+    const struct ToriRSMapEdLinksState* state = &maped->links_state;
+    size_t const n = strlen(rel);
+    char full[2200];
+    int64_t size = -1;
+    int64_t mtime = -1;
+    int is_dir = 0;
+    char* const* found;
+
+    if( strncmp(rel, "pack/", 5) == 0
+        && (strstr(rel, "/scripts.sources") || strstr(rel, "/pack_revconfig_")) )
+        return 1;
+    if( !(n > 4 && strcmp(rel + n - 4, ".rs2") == 0) && !(n > 6 && strcmp(rel + n - 6, ".spawn") == 0) )
+        return 0;
+    if( !maped->links_loaded )
+        return 1;
+    snprintf(full, sizeof(full), "%s/%s", maped->content_dir, rel);
+    if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
+        return 1; /* gone */
+    if( n > 6 && strcmp(rel + n - 6, ".spawn") == 0 )
+        return 1;
+    found = state->set.file_count > 0
+                ? bsearch(&rel, state->set.files, (size_t)state->set.file_count, sizeof(*state->set.files), links_cmp)
+                : NULL;
+    if( !found )
+        return 1; /* a new script: it may be compiled now */
+    {
+        const struct ToriRSMapEdLinksFile* file = &state->files[found - state->set.files];
+        return file->size != size || file->mtime_ns != mtime;
+    }
+}
+
+/** FACT_CATALOG_CHANGED to every window that asked for it (a CATALOG_QUERY
+ *  with TORIRSMAPED_CATALOG_WATCH). */
+static void
+watch_broadcast(
+    struct ToriRSMapEd* maped,
+    char* const* paths,
+    int count)
+{
+    struct ToriRSMapEdBuf out;
+    int sent = 0;
+    memset(&out, 0, sizeof(out));
+    ToriRSMapEd_PutU32(&out, ToriRSMapEdCatalog_Revision(maped->catalog));
+    ToriRSMapEd_PutU32(&out, maped->links_revision);
+    ToriRSMapEd_PutU32(&out, (uint32_t)count);
+    for( int i = 0; i < count; i++ )
+        ToriRSMapEd_PutString(&out, paths[i]);
+    for( int i = 0; i < TORIRSMAPED_SESSION_MAX; i++ )
+    {
+        struct ToriRSMapEdSession* session = maped->sessions[i];
+        if( !session || !session->alive || !session->catalog_changed )
+            continue;
+        send_buf(session, TORIRSMAPED_FACT_CATALOG_CHANGED, &out);
+        sent++;
+    }
+    ToriRSMapEd_BufFree(&out);
+    (void)sent;
+}
+
+void
+ToriRSMapEd_WatchService(struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdWatch* watch = maped->watch;
+    char** paths = NULL;
+    unsigned char* modified_only = NULL;
+    int count = 0;
+    int sweep = 0;
+
+    assert(maped);
+    /* Last pass's paths, to the catalog (only those whose size or mtime it
+     * does not already hold: its own saves were taken in by RefreshPaths). */
+    if( watch && watch->deferred_count > 0 && maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog) )
+    {
+        double const t0 = cat_now_ms();
+        uint32_t const maps = ToriRSMapEdCatalog_MapsRevision(maped->catalog);
+        int const changed = ToriRSMapEdCatalog_RefreshPathsIfChanged(
+            maped->catalog, (const char* const*)watch->deferred, watch->deferred_count);
+        if( ToriRSMapEdCatalog_MapsRevision(maped->catalog) != maps )
+            catalog_atlas_changed(maped, 0);
+        if( changed )
+            TORIRS_REPORT("torirsmaped: watch: catalog took in %d file(s) changed outside the editor (%.0f ms)\n",
+                watch->deferred_count, cat_now_ms() - t0);
+        for( int i = 0; i < watch->deferred_count; i++ )
+            ToriMem_Free(ToriMem_Editor(), watch->deferred[i]);
+        ToriMem_Free(ToriMem_Editor(), watch->deferred);
+        watch->deferred = NULL;
+        watch->deferred_count = 0;
+    }
+    if( watch && maped->catalog )
+    {
+#if defined(MAPED_WATCH_INOTIFY)
+        watch_inotify_drain(watch);
+#endif
+#if defined(_WIN32)
+        EnterCriticalSection(&watch->lock);
+#endif
+        if( (watch->count > 0 || watch->sweep) && cat_now_ms() - watch->last_event_ms >= MAPED_WATCH_DEBOUNCE_MS )
+        {
+            paths = watch->paths;
+            modified_only = watch->modified_only;
+            count = watch->count;
+            sweep = watch->sweep;
+            watch->paths = NULL;
+            watch->modified_only = NULL;
+            watch->count = 0;
+            watch->cap = 0;
+            watch->sweep = 0;
+        }
+#if defined(_WIN32)
+        LeaveCriticalSection(&watch->lock);
+#endif
+    }
+    if( count > 0 || sweep )
+    {
+        double const t0 = cat_now_ms();
+        int links = 0;
+        int changed = 0;
+        int kept = 0;
+        /* A folder (made, gone, renamed) cannot be named to RefreshPaths:
+         * its files are found by a sweep. */
+        for( int i = 0; i < count; i++ )
+        {
+            char full[2200];
+            int64_t size;
+            int64_t mtime;
+            int is_dir = 0;
+            const char* base = strrchr(paths[i], '/');
+            snprintf(full, sizeof(full), "%s/%s", maped->content_dir, paths[i]);
+            if( TRDir_Stat(full, &size, &mtime, &is_dir) ? is_dir && !modified_only[i]
+                                                         : !strchr(base ? base : paths[i], '.') )
+                sweep = 1;
+            if( watch_links_path_changed(maped, paths[i]) )
+                links = 1;
+        }
+        if( sweep )
+        {
+            ToriRSMapEdCatalog_Revalidate(maped->catalog);
+            links = 1;
+        }
+        if( links && !sweep && maped->links_loaded && !maped->links_job && !maped->links_stale )
+        {
+            /* Scripts and spawn files the links hold, edited: read just
+             * those, no walk. A file made or gone needs the walk. */
+            int const r = ToriRSMapEd_LinksStateUpdateFiles(maped->content_dir, &maped->links_state,
+                (const char* const*)paths, count);
+            if( r >= 0 )
+            {
+                if( r > 0 )
+                {
+                    maped->links_revision++;
+                    if( maped->links_path[0] )
+                    {
+                        char why[512];
+                        if( !ToriRSMapEd_LinksStateSave(&maped->links_state, maped->content_dir, maped->links_path,
+                                why, sizeof(why)) )
+                            TORIRS_ERR("torirsmaped: links: could not save %s: %s\n", maped->links_path, why);
+                    }
+                }
+                links = r > 0 ? 2 : 0;
+            }
+        }
+        /* The catalog on the next pass: its merge is the slow half (~0.2-0.6
+         * s on the owner's tree), and a links question asked meanwhile is
+         * answered first. */
+        if( count > 0 && watch )
+        {
+            watch->deferred = ToriMem_Realloc(ToriMem_Editor(), watch->deferred,
+                (size_t)(watch->deferred_count + count) * sizeof(*watch->deferred));
+            assert(watch->deferred);
+            for( int i = 0; i < count; i++ )
+            {
+                watch->deferred[watch->deferred_count] = ToriMem_Strdup(ToriMem_Editor(), paths[i]);
+                assert(watch->deferred[watch->deferred_count]);
+                watch->deferred_count++;
+            }
+        }
+        if( links == 1 )
+        {
+            maped->links_stale = 1;
+            maped->links_stale_serial++;
+        }
+        /* Only the paths that changed something go out (the server's own
+         * writes come back as events too, and change nothing). */
+        for( int i = 0; i < count; i++ )
+        {
+            if( links )
+                paths[kept++] = paths[i];
+            else
+                ToriMem_Free(ToriMem_Editor(), paths[i]);
+        }
+        count = kept;
+        if( links || sweep )
+            TORIRS_REPORT("torirsmaped: watch: %d script/spawn file(s) changed outside the editor%s%s (%.0f ms)\n",
+                count, links == 1 ? ": links rebuilding" : links == 2 ? ": links updated" : "",
+                sweep ? "; sweeping the tree" : "", cat_now_ms() - t0);
+        (void)changed;
+    }
+    /* The links follow (a rebuild after an edit, a validation's end). */
+    ToriRSMapEd_LinksService(maped);
+    /* What the catalog or the links answer moved (an edit taken in, a
+     * validation that found one, a save): the windows that asked hear it. */
+    if( maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog) )
+    {
+        uint32_t const catalog_revision = ToriRSMapEdCatalog_Revision(maped->catalog);
+        if( catalog_revision != maped->watch_catalog_revision || maped->links_revision != maped->watch_links_revision
+            || count > 0 )
+        {
+            int const first = maped->watch_catalog_revision == 0 && maped->watch_links_revision == 0;
+            maped->watch_catalog_revision = catalog_revision;
+            maped->watch_links_revision = maped->links_revision;
+            if( !first || count > 0 )
+                watch_broadcast(maped, paths, count);
+        }
+    }
+    for( int i = 0; i < count; i++ )
+        ToriMem_Free(ToriMem_Editor(), paths[i]);
+    ToriMem_Free(ToriMem_Editor(), paths);
+    ToriMem_Free(ToriMem_Editor(), modified_only);
+}
+
+/** REQ_CATALOG_REVALIDATE (the window regained focus): sweep the tree and
+ *  rebuild the links now; answered at once with FACT_CATALOG_REVALIDATE
+ *  (u32 status), the changes follow as FACT_CATALOG_CHANGED. */
+static void
+handle_catalog_revalidate(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped)
+{
+    struct ToriRSMapEdBuf out;
+    memset(&out, 0, sizeof(out));
+    if( maped->catalog )
+        ToriRSMapEdCatalog_Revalidate(maped->catalog);
+    if( maped->links_loaded )
+    {
+        maped->links_stale = 1;
+        maped->links_stale_serial++;
+    }
+    ToriRSMapEd_PutU32(&out, EDITOR_HOST_OK);
+    send_buf(session, TORIRSMAPED_FACT_CATALOG_REVALIDATE, &out);
+    ToriRSMapEd_BufFree(&out);
+}

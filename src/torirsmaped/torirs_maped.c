@@ -137,6 +137,11 @@ static void handle_links(
     struct ToriRSMapEd* maped,
     const uint8_t* body,
     uint32_t length);
+/* The content tree's watcher and REQ_CATALOG_REVALIDATE (torirs_maped_watch.c,
+ * compiled into this unit last). */
+static void handle_catalog_revalidate(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped);
 /* Import a chunk (torirs_maped_import_wire.c, compiled into this unit last). */
 static void handle_import(
     struct ToriRSMapEdSession* session,
@@ -191,7 +196,7 @@ maped_open(
     maped->capabilities
         |= TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS
            | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT
-           | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT;
+           | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_CHANGED;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
     /* The world it serves, and the editor links over its tree
@@ -245,8 +250,9 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         /* Stops a running build and whatever the live link launched. */
         jobs_free(maped);
         acct_state_drop(maped);
-        ToriRSMapEd_TriggerIndexFree(&maped->links_index);
-        ToriRSMapEd_CompileSetFree(&maped->links_set);
+        ToriRSMapEd_WatchStop(maped);
+        ToriRSMapEd_LinksClose(maped);
+        ToriRSMapEd_LinksStateFree(&maped->links_state);
         maped->links_loaded = 0;
         maped->open = 0;
     }
@@ -2613,6 +2619,21 @@ handle_catalog(
     (void)ToriRSMapEdCatalog_PendingSync(catalog, &maped->doc);
     if( type == TORIRSMAPED_REQ_CATALOG_QUERY )
     {
+        /* u32 kind, string filter, u32 flags: a TORIRSMAPED_CATALOG_WATCH
+         * asker hears FACT_CATALOG_CHANGED from now on. */
+        if( length >= 8 )
+        {
+            uint32_t const filter = (uint32_t)body[4] | ((uint32_t)body[5] << 8) | ((uint32_t)body[6] << 16)
+                                    | ((uint32_t)body[7] << 24);
+            if( filter <= length - 8 && length - 8 - filter >= 4 )
+            {
+                const uint8_t* f = body + 8 + filter;
+                uint32_t const flags =
+                    (uint32_t)f[0] | ((uint32_t)f[1] << 8) | ((uint32_t)f[2] << 16) | ((uint32_t)f[3] << 24);
+                if( flags & TORIRSMAPED_CATALOG_WATCH )
+                    session->catalog_changed = 1;
+            }
+        }
         ok = ToriRSMapEdCatalog_HandleQuery(catalog, body, length, &out);
         fact = TORIRSMAPED_FACT_CATALOG_PAGE;
     }
@@ -2700,6 +2721,7 @@ catalog_saved(struct ToriRSMapEd* maped)
         return;
     /* A saved script or scripts.sources changes what the links find. */
     maped->links_stale = 1;
+    maped->links_stale_serial++;
     if( ToriRSMapEdCatalog_Built(catalog) )
     {
         uint32_t const maps = ToriRSMapEdCatalog_MapsRevision(catalog);
@@ -3066,6 +3088,11 @@ handle_frame(
         handle_live(session, maped, type, body, length);
         return;
     }
+    if( v2 && type == TORIRSMAPED_REQ_CATALOG_REVALIDATE )
+    {
+        handle_catalog_revalidate(session, maped);
+        return;
+    }
     if( v2
         && (type == TORIRSMAPED_REQ_CATALOG_QUERY || type == TORIRSMAPED_REQ_CATALOG_RECORD
             || type == TORIRSMAPED_REQ_CATALOG_SQUARES || type == TORIRSMAPED_REQ_CATALOG_USES) )
@@ -3282,6 +3309,7 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+#include "torirs_maped_watch.c"
 #include "torirs_maped_files.c"
 #include "torirs_maped_files_wire.c"
 
