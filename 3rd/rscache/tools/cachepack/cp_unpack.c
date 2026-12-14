@@ -185,6 +185,26 @@ unpack_record(
     return 1;
 }
 
+/* The order file's header: which records have a row (cp_order.h). */
+static void
+order_header(
+    FILE* out,
+    enum CP_TypeId type_id)
+{
+    const char* name = cp_type(type_id)->name;
+
+    if( cp_order_full_rows(type_id) )
+        fprintf(out,
+                "// The stored opcode order of every %s record, by id: the opcodes the cache\n"
+                "// stated, in the order it stored them. Grammar: cp_order.h.\n\n",
+                name);
+    else
+        fprintf(out,
+                "// The stored opcode order of each %s record whose cache bytes are not what\n"
+                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
+                name, name);
+}
+
 /*
  * What pack writes for record `id`: its text, as pack reads it, encoded.
  * Returns the size, or 0.
@@ -362,10 +382,7 @@ unpack_type(
             fprintf(stderr, "cachepack: cannot write %s: %s\n", path, strerror(errno));
             exit(1);
         }
-        fprintf(order_out,
-                "// The stored opcode order of each %s record whose cache bytes are not what\n"
-                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
-                type->name, type->name);
+        order_header(order_out, type_id);
         order_buffer = malloc(64 * 1024);
         assert(order_buffer);
     }
@@ -1201,10 +1218,7 @@ dump_type(
             *strrchr(dir, '/') = '\0';
             ensure_dir_p(dir);
         }
-        fprintf(dump_file_out(&order),
-                "// The stored opcode order of each %s record whose cache bytes are not what\n"
-                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
-                type->name, type->name);
+        order_header(dump_file_out(&order), type_id);
         order_buffer = malloc(64 * 1024);
         assert(order_buffer);
     }
