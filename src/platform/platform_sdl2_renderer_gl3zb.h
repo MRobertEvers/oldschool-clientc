@@ -152,11 +152,11 @@ GL3ZB_Rev241End3D(struct ToriPlatformSDL2_Renderer_GL3* renderer);
 /** One world model's faces the client's way: a two-pass model's in priority
  *  order as an opaque and a translucent run; any other model's opaque faces
  *  into the order-free chain and its blended faces in depth-bucket order.
- *  `projected` as GL3ZB_SubmitModel's. `projector`: a Post-TFA world
- *  record's faces in the build's projector stream -- or, `group` a zone's
- *  binding (GL3_ZONE_BINDING), in its zone's -- or NULL (face f is then
- *  vertices vertex_base + 3f of `group`); a run is split where the stream
- *  changes, so the order holds across the two. */
+ *  `projected` as GL3ZB_SubmitModel's. `projector`: a Post-TFA zone
+ *  record's faces in its zone's projector stream (`group` is then the zone's
+ *  binding, GL3_ZONE_BINDING + zone), or NULL (face f is then vertices
+ *  vertex_base + 3f of `group`); a run is split where the stream changes, so
+ *  the order holds across the two. */
 void
 GL3ZB_SubmitModelRev241(
     struct ToriPlatformSDL2_Renderer_GL3* renderer,

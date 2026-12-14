@@ -133,8 +133,8 @@ ToriPlatformSDL2_Renderer_GL3_SetPick(struct ToriPlatformSDL2_Renderer_GL3* gl3,
 void
 ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* gl3, struct ToriRS_Frame* frame);
 
-/* The host's work so far this frame, before RenderFrame: the world build's
- * prefill fills what is left of its target (the prefill in RenderFrame). */
+/* The host's work so far this frame, before RenderFrame: the after-frame
+ * bake of the zones fills what is left of its target (core/trspk_prep.h). */
 void
 ToriPlatformSDL2_Renderer_GL3_SetFrameElapsed(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
@@ -149,7 +149,7 @@ ToriPlatformSDL2_Renderer_GL3_TimingReport(
     uint64_t present_us);
 
 /** One command outside a frame (a replay seek's held frame, its resource
- *  commands: loads, unloads, the zoned world's), as the handle's own frame
+ *  commands: loads, unloads, the zones'), as the handle's own frame
  *  would take it. */
 void
 ToriPlatformSDL2_Renderer_GL3_Execute(

@@ -393,8 +393,8 @@ gl3_osrs_face_key_cmp(const void* lhs, const void* rhs)
 
 /*
  * One model's faces, written as runs in the order given. Face f is vertices
- * vertex_base + 3f of `group`, except a Post-TFA world record's projector
- * face, which is in its build's projector stream (GL3WorldProjector): a run
+ * vertex_base + 3f of `group`, except a Post-TFA zone record's projector
+ * face, which is in its zone's projector stream (GL3WorldProjector): a run
  * ends where the stream changes and the next goes on after it, so the order
  * holds across the two. A run goes to the opaque chain, or is queued as a run
  * of `kind` for the ordered pass.
@@ -459,11 +459,10 @@ gl3_run_face(
     uint32_t* destination;
     if( writer->projector && writer->projector->rank[face] != GL3_PROJECTOR_RANK_NONE )
     {
-        /* A zone's record's run is in its zone's buffer (core/trspk_zone.h);
-         * a build's, in the build's. */
-        group = gl3_binding_is_zone(writer->group)
-                    ? GL3_ZONE_PROJECTOR_BINDING + (writer->group - GL3_ZONE_BINDING)
-                    : TRSPK_VBO_GROUP_WORLD_PROJECTOR;
+        /* Only a zone's record has a projector run, in its zone's buffer
+         * (core/trspk_zone.h). */
+        assert(gl3_binding_is_zone(writer->group));
+        group = GL3_ZONE_PROJECTOR_BINDING + (writer->group - GL3_ZONE_BINDING);
         first = writer->projector->first + 3u * (uint32_t)writer->projector->rank[face];
     }
     if( writer->written > 0u && group != writer->run_group )

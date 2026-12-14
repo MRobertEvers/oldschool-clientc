@@ -126,14 +126,13 @@ gl3_os241_bake_pose(
 }
 
 /*
- * A WORLD RECORD into its build (`vbo` in the common vertex) at `base`: three
- * common vertices per face, except a face whose texture lies off its own
- * plane (trspk_toridraw_face_needs_projector), whose triplet there is
- * degenerate (corner A three times: never indexed) and whose three projector
- * vertices are appended after the record, in face order, in the same buffer
- * (trspk_os241_place_projector_run). A straight append: no lookup, no dedup.
- * `out` (the record's pose entry) is told where they went; a record baked
- * again into its entry takes its old run when the count is the same.
+ * A ZONE RECORD into its zone's scratch (`vbo` in the common vertex) at
+ * `base`: three common vertices per face, except a face whose texture lies
+ * off its own plane (trspk_toridraw_face_needs_projector), whose triplet
+ * there is degenerate (corner A three times: never indexed) and whose three
+ * projector vertices are appended after the record, in face order, in the
+ * same scratch (trspk_os241_place_projector_run). A straight append: no
+ * lookup, no dedup. `out` (the record's, empty) is told where they went.
  */
 static void
 gl3_os241_bake_record(
@@ -154,6 +153,8 @@ gl3_os241_bake_record(
     assert(vbo);
     assert(triangles);
     assert(out);
+    assert(out->rank == NULL);
+    assert(out->faces == 0u);
     assert(vbo->format == TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA);
 
     trspk_toridraw_placement_init(&placement, world_position);
@@ -186,23 +187,10 @@ gl3_os241_bake_record(
             v->wy_c, v->wz_c, gl3_os241_rgba(v->argb_c), v->uv.u3, v->uv.v3, face.word);
     }
     trspk_vbo_mark_dirty_range(vbo, base, face_count * 3u);
-    renderer->os241_common_faces += (uint64_t)(face_count - projector_faces);
-    ToriMem_Free(ToriMem_Renderer(), out->rank);
-    out->rank = NULL;
     if( projector_faces == 0u )
-    {
-        out->faces = 0u;
-        out->first = 0u;
         return;
-    }
 
-    if( out->faces == projector_faces )
-    {
-        slot = out->first * TRSPK_ES3_OS241_PROJECTOR_SLOTS;
-        trspk_vbo_materialize(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
-    }
-    else
-        slot = trspk_os241_place_projector_run(vbo, projector_faces);
+    slot = trspk_os241_place_projector_run(vbo, projector_faces);
     for( uint32_t face_index = 0u; face_index < face_count; face_index++ )
     {
         struct GL3Os241Face face;
@@ -217,29 +205,9 @@ gl3_os241_bake_record(
             &face, trspk_toridraw_os241_face_projector(model_handle, face_index, &placement, &face.verts, projector));
     }
     trspk_vbo_mark_dirty_range(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
-    renderer->os241_projector_faces += projector_faces;
     out->first = slot / TRSPK_ES3_OS241_PROJECTOR_SLOTS;
     out->faces = projector_faces;
     out->rank = rank;
-}
-
-static void
-gl3_os241_world_record_bake(
-    struct ToriPlatformSDL2_Renderer_GL3* renderer,
-    struct TRSPK_WorldSlot* w,
-    int r)
-{
-    struct TRSPK_WorldRecord const* record = &w->records[r];
-    struct TRSPK_Batch32Reservation reservation;
-    const struct TRSPK_Batch32Entry* entry;
-    trspk_world_record_take(w, r, &reservation);
-    entry = trspk_batch32_find_entry(w->batch, record->element_id, record->anim_index, record->pose_id);
-    assert(entry);
-    gl3_os241_bake_record(renderer, reservation.vbo, reservation.triangles, reservation.vertex_base,
-        record->model, &record->world_position,
-        gl3_world_projector_slot(gl3_world_group_of(renderer, w),
-            (uint32_t)(entry - trspk_batch32_get_entry(w->batch, 0u))));
-    gl3_world_record_count(renderer, record->model);
 }
 
 /*
@@ -248,8 +216,8 @@ gl3_os241_world_record_bake(
  * appended after it there (trspk_os241_place_projector_run). The run is the
  * zone's: read through the zone's projector binding, at its slot / 2 from the
  * buffer's start (a projector vertex is two common slots). A zone is baked
- * whole and once, so the record's old run is never taken again: it is
- * forgotten first (a GPU loss bakes the zone afresh, into a fresh scratch).
+ * whole, so the record's old run (a GPU loss bakes the zone again, into a
+ * fresh scratch) is forgotten first.
  */
 static void
 gl3_os241_zone_record_bake(
@@ -343,7 +311,6 @@ gl3_os241_model_vertices(
     uint32_t* out_vertex_base,
     const struct GL3WorldProjector** out_projector)
 {
-    const struct TRSPK_Batch32Entry* world_pose;
     *out_projector = NULL;
     if( mcmd->dynamic )
     {
@@ -352,8 +319,8 @@ gl3_os241_model_vertices(
             renderer, &renderer->groups[TRSPK_VBO_GROUP_DYNAMIC], mcmd, anim_index, pose_id);
         return *out_vertex_base != UINT32_MAX;
     }
-    /* A pose the drawn build holds but has not baked and uploaded yet is not
-     * drawn this frame (core/trspk_bake.h). */
+    /* A record of a presented zone that is not up yet is not drawn this frame
+     * (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, mcmd->element_id, anim_index, pose_id) )
         return false;
     /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, its
@@ -368,16 +335,6 @@ gl3_os241_model_vertices(
                 renderer->dbg_timing.world_hits++;
             return true;
         }
-    }
-    world_pose = gl3_world_pose_entry(renderer, mcmd, anim_index, pose_id);
-    if( world_pose )
-    {
-        *out_group = TRSPK_VBO_GROUP_WORLD;
-        *out_vertex_base = world_pose->vertex_base;
-        *out_projector = gl3_world_projector_of(renderer, world_pose);
-        if( renderer->dbg_timing.on )
-            renderer->dbg_timing.world_hits++;
-        return true;
     }
     *out_group = TRSPK_VBO_GROUP_STATIC;
     if( trspk_pose_table_get(&renderer->poses, mcmd->element_id, anim_index, pose_id, out_vertex_base) )
@@ -512,6 +469,6 @@ ToriPlatformSDL2_Renderer_GL3_Os241TfaRenderFrame(
         gl3_frame_command_timed(gl3, &state, &command);
     }
     gl3_frame_present(gl3, frame, &state);
-    gl3_world_prefill(gl3, &state, gl3_os241_world_record_bake);
+    gl3_bake_frame(gl3, &state);
     gl3_frame_finish(gl3, &state);
 }
