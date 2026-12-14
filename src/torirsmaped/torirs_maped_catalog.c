@@ -2896,11 +2896,12 @@ cat_walk_entry(
     if( is_dir == 0 && !classify(rel_dir, entry->name, &type, &kind) )
         return 0;
     /* The listing says it all on Windows (TRDirList); elsewhere one stat for
-     * a kept file or a folder of unknown kind. */
+     * a kept file or a folder of unknown kind. Counted either way: the
+     * counter is what a scan looked at. */
+    catalog->counters.stats++;
     if( !entry->have_stat || is_dir < 0 )
     {
         snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rel);
-        catalog->counters.stats++;
         if( !TRDir_Stat(full, &size, &mtime, &is_dir) )
             return 0;
     }

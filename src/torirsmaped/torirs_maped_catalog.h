@@ -728,7 +728,8 @@ ToriRSMapEdCatalog_Building(const struct ToriRSMapEdCatalog* catalog);
  *  perf test (editor_catalog_perf_test.c) checks. */
 struct ToriRSMapEdCatalogCounters
 {
-    /** Files and directories stat'ed, by any scan or freshness check. */
+    /** Files and directories looked at (stat'ed, or taken from the folder
+     *  listing where it carries them), by any scan or freshness check. */
     long stats;
     /** Freshness sweeps (and the warm build) finished, and the service
      *  slices that advanced them; the longest slice. */
