@@ -109,10 +109,17 @@ es2dc_zbuffer_execute(void* renderer, struct ToriRS_RenderCommand const* command
     TRSPK_Renderer_ES2_ZBufferExecute(renderer, command);
 }
 
+/* The lane's per-command prefetch: nothing to warm. The per-element table it
+ * warmed (the static world's poses) went with the static world's single
+ * batch; a zone's record is found through the bake module's tables
+ * (trspk_bake_hold, trspk_zone_find). The op is the lane's to call. */
 static void
 es2dc_prefetch_ahead_ids(void* renderer, int id_plus1, int id_plus2, int id_plus3)
 {
-    es2_prefetch_ahead_ids(renderer, id_plus1, id_plus2, id_plus3);
+    (void)renderer;
+    (void)id_plus1;
+    (void)id_plus2;
+    (void)id_plus3;
 }
 
 static void
