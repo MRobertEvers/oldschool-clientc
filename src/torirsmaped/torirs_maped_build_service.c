@@ -2,10 +2,11 @@
  * The development store's build service, as the editor server runs it
  * (src/devstore/devstore.h, "Building: the service"): one long-lived
  * `torirspack serve` per session, which keeps the compiler's and the packer's
- * state between Submits. Requests go to its stdin (a pipe this server holds);
- * its stdout and stderr go to <session>/logs/devstore.log, which each poll
- * reads on from where the last stopped -- the native runner's way of reading
- * a child, so no platform has to read a pipe without blocking.
+ * state between Submits. Requests go to its stdin (a pipe this server holds).
+ * Its stdout carries only the answer blocks, into <session>/logs/devstore.out;
+ * its stderr the build's own lines, into <session>/logs/devstore.log. Each poll
+ * reads both on from where the last stopped -- the native runner's way of
+ * reading a child, so no platform has to read a pipe without blocking.
  *
  * The child is this server's own (not the launcher's spawner's: that one
  * gives a child the null device for stdin). It ends with this server: at the
@@ -45,6 +46,11 @@ struct build_service
     FILE* log;
     char partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t partial_length;
+    /** Its stdout: the answers. */
+    char out_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    FILE* answers;
+    char answer_partial[TORIRSMAPED_BUILD_LINE_MAX];
+    size_t answer_partial_length;
     /** The answer block being read (`devstore-answer 1` .. `end`). */
     char* answer;
     size_t answer_size;
@@ -62,6 +68,7 @@ static int
 build_service_spawn(
     struct build_service* service,
     char* const* argv,
+    const char* out_path,
     const char* log_path)
 {
 #if defined(_WIN32)
@@ -71,6 +78,7 @@ build_service_spawn(
     HANDLE read_end = NULL;
     HANDLE write_end = NULL;
     HANDLE log;
+    HANDLE out;
     char command[8192];
     size_t at = 0;
     BOOL started;
@@ -87,8 +95,14 @@ build_service_spawn(
     SetHandleInformation(write_end, HANDLE_FLAG_INHERIT, 0);
     log = CreateFileA(log_path, GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,
         NULL);
-    if( log == INVALID_HANDLE_VALUE )
+    out = CreateFileA(out_path, GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL,
+        NULL);
+    if( log == INVALID_HANDLE_VALUE || out == INVALID_HANDLE_VALUE )
     {
+        if( log != INVALID_HANDLE_VALUE )
+            CloseHandle(log);
+        if( out != INVALID_HANDLE_VALUE )
+            CloseHandle(out);
         CloseHandle(read_end);
         CloseHandle(write_end);
         return 0;
@@ -98,11 +112,12 @@ build_service_spawn(
     startup.cb = sizeof(startup);
     startup.dwFlags = STARTF_USESTDHANDLES;
     startup.hStdInput = read_end;
-    startup.hStdOutput = log;
+    startup.hStdOutput = out;
     startup.hStdError = log;
     started = CreateProcessA(argv[0], command, NULL, NULL, TRUE,
         CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW, NULL, NULL, &startup, &process);
     CloseHandle(log);
+    CloseHandle(out);
     CloseHandle(read_end);
     if( !started )
     {
@@ -139,11 +154,16 @@ build_service_spawn(
     if( pid == 0 )
     {
         int log = open(log_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        int out = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         (void)setpgid(0, 0);
         dup2(fds[0], 0);
+        if( out >= 0 )
+        {
+            dup2(out, 1);
+            close(out);
+        }
         if( log >= 0 )
         {
-            dup2(log, 1);
             dup2(log, 2);
             close(log);
         }
@@ -234,6 +254,10 @@ build_service_stop(
     if( service->log )
         fclose(service->log);
     service->log = NULL;
+    if( service->answers )
+        fclose(service->answers);
+    service->answers = NULL;
+    service->answer_partial_length = 0;
     free(service->out);
     service->out = NULL;
     service->out_size = service->out_at = 0;
@@ -304,7 +328,8 @@ build_service_ensure(
     snprintf(logs, sizeof(logs), "%s/logs", lane->live_dir);
     jobs_mkdir(logs);
     snprintf(service->log_path, sizeof(service->log_path), "%s/logs/devstore.log", lane->live_dir);
-    if( !build_service_spawn(service, argv, service->log_path) )
+    snprintf(service->out_path, sizeof(service->out_path), "%s/logs/devstore.out", lane->live_dir);
+    if( !build_service_spawn(service, argv, service->out_path, service->log_path) )
     {
         snprintf(why, why_size, "the build service %s did not start", tool);
         return 0;
@@ -312,7 +337,9 @@ build_service_ensure(
     service->running = 1;
     service->exit_code = -1;
     service->log = fopen(service->log_path, "rb");
+    service->answers = fopen(service->out_path, "rb");
     service->partial_length = 0;
+    service->answer_partial_length = 0;
     service->in_answer = 0;
     service->answer_size = 0;
     TORIRS_LOG("torirsmaped: build service: %s serve (log %s)\n", tool, service->log_path);
@@ -368,12 +395,11 @@ build_service_send(
     return build_service_flush(service);
 }
 
-/** One line of its output: a progress line to `sink`, or part of the answer
- *  block. 1 when the line ended an answer (the block is in service->answer). */
+/** One line of its stdout, part of an answer block. 1 when the line ended an
+ *  answer (the block is in service->answer). */
 static int
-build_service_line(
+build_service_answer_line(
     struct build_service* service,
-    const struct ToriRSMapEdBuildSink* sink,
     const char* line)
 {
     size_t const n = strlen(line);
@@ -383,77 +409,119 @@ build_service_line(
         service->in_answer = 1;
         service->answer_size = 0;
     }
-    if( service->in_answer )
-    {
-        if( service->answer_size + n + 2 > service->answer_cap )
-        {
-            service->answer_cap = (service->answer_size + n + 2) * 2;
-            service->answer = realloc(service->answer, service->answer_cap);
-            assert(service->answer);
-        }
-        memcpy(service->answer + service->answer_size, line, n);
-        service->answer_size += n;
-        service->answer[service->answer_size++] = '\n';
-        service->answer[service->answer_size] = '\0';
-        if( strcmp(line, "end") == 0 )
-        {
-            service->in_answer = 0;
-            return 1;
-        }
+    if( !service->in_answer )
         return 0;
+    if( service->answer_size + n + 2 > service->answer_cap )
+    {
+        service->answer_cap = (service->answer_size + n + 2) * 2;
+        service->answer = realloc(service->answer, service->answer_cap);
+        assert(service->answer);
     }
-    if( sink->line )
-        sink->line(sink->user, strncmp(line, "line ", 5) == 0 ? line + 5 : line);
-    return 0;
+    memcpy(service->answer + service->answer_size, line, n);
+    service->answer_size += n;
+    service->answer[service->answer_size++] = '\n';
+    service->answer[service->answer_size] = '\0';
+    if( strcmp(line, "end") != 0 )
+        return 0;
+    service->in_answer = 0;
+    return 1;
 }
 
-/** Read on in its log: progress to `sink`; 1 with `*out` decoded when an
- *  answer was read whole (the caller frees it). */
+/** Read on in `file`, one line at a time into `partial`: each whole line to
+ *  `on_line`, until it returns 1 (then what follows is left for the next
+ *  call) or the file has no more. 1 when `on_line` stopped it. */
 static int
-build_service_poll(
-    struct build_service* service,
-    const struct ToriRSMapEdBuildSink* sink,
-    struct DevStore_Answer* out)
+build_service_read_lines(
+    FILE* file,
+    char* partial,
+    size_t partial_size,
+    size_t* partial_length,
+    int (*on_line)(void* user, const char* line),
+    void* user)
 {
     char chunk[16384];
 
-    (void)build_service_flush(service);
-    while( service->log )
+    while( file )
     {
-        size_t got = fread(chunk, 1, sizeof(chunk), service->log);
+        size_t got = fread(chunk, 1, sizeof(chunk), file);
         if( got == 0 )
         {
-            clearerr(service->log);
-            break;
+            clearerr(file);
+            return 0;
         }
         for( size_t i = 0; i < got; i++ )
         {
             char const c = chunk[i];
             if( c != '\n' )
             {
-                if( service->partial_length + 1 < sizeof(service->partial) )
-                    service->partial[service->partial_length++] = c;
+                if( *partial_length + 1 < partial_size )
+                    partial[(*partial_length)++] = c;
                 continue;
             }
-            service->partial[service->partial_length] = '\0';
-            if( service->partial_length > 0 && service->partial[service->partial_length - 1] == '\r' )
-                service->partial[service->partial_length - 1] = '\0';
-            service->partial_length = 0;
-            if( build_service_line(service, sink, service->partial) )
+            partial[*partial_length] = '\0';
+            if( *partial_length > 0 && partial[*partial_length - 1] == '\r' )
+                partial[*partial_length - 1] = '\0';
+            *partial_length = 0;
+            if( on_line(user, partial) )
             {
-                char why[256];
-                /* What is after the answer is read on the next poll. */
                 long const unread = (long)(got - i - 1);
                 if( unread > 0 )
-                    fseek(service->log, -unread, SEEK_CUR);
-                if( DevStore_AnswerDecode(service->answer, service->answer_size, out, why, sizeof(why)) )
-                    return 1;
-                memset(out, 0, sizeof(*out));
-                out->outcome = DEVSTORE_FAILED;
-                snprintf(out->message, sizeof(out->message), "the build service's answer does not read: %s", why);
+                    fseek(file, -unread, SEEK_CUR);
                 return 1;
             }
         }
+    }
+    return 0;
+}
+
+struct build_service_progress
+{
+    const struct ToriRSMapEdBuildSink* sink;
+};
+
+static int
+build_service_progress_line(
+    void* user,
+    const char* line)
+{
+    const struct ToriRSMapEdBuildSink* sink = ((struct build_service_progress*)user)->sink;
+    if( sink->line && line[0] )
+        sink->line(sink->user, line);
+    return 0;
+}
+
+static int
+build_service_answer_cb(
+    void* user,
+    const char* line)
+{
+    return build_service_answer_line((struct build_service*)user, line);
+}
+
+/** Read on in its logs: the build's lines to `sink`; 1 with `*out` decoded
+ *  when an answer was read whole (the caller frees it). */
+static int
+build_service_poll(
+    struct build_service* service,
+    const struct ToriRSMapEdBuildSink* sink,
+    struct DevStore_Answer* out)
+{
+    struct build_service_progress progress;
+
+    (void)build_service_flush(service);
+    progress.sink = sink;
+    (void)build_service_read_lines(service->log, service->partial, sizeof(service->partial),
+        &service->partial_length, build_service_progress_line, &progress);
+    if( build_service_read_lines(service->answers, service->answer_partial, sizeof(service->answer_partial),
+            &service->answer_partial_length, build_service_answer_cb, service) )
+    {
+        char why[256];
+        if( DevStore_AnswerDecode(service->answer, service->answer_size, out, why, sizeof(why)) )
+            return 1;
+        memset(out, 0, sizeof(*out));
+        out->outcome = DEVSTORE_FAILED;
+        snprintf(out->message, sizeof(out->message), "the build service's answer does not read: %s", why);
+        return 1;
     }
     return 0;
 }
