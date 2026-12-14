@@ -149,6 +149,14 @@ struct RSCache_PackBuildOptions
     /** 0, 2 or 4: the bytes of the group's version written after each group
      *  container (local caches carry one; the CRC never covers it). */
     int trailer;
+    /** Optional: the previous build's reference table of `index` (NULL: none).
+     *  A group whose container comes out with the CRC and version that table
+     *  states for it is entered in the new table as usual and NOT written:
+     *  the development store's partial build, whose previous generation holds
+     *  those bytes. */
+    const struct RSCache_ReferenceTable* (*previous_table)(
+        void* ctx,
+        const struct RSCache_PackRevIndex* index);
 };
 
 /**
