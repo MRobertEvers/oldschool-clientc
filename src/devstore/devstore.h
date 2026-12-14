@@ -57,11 +57,12 @@
  * The side files of a half's folder are a pair's, same names, same bytes:
  * client/ holds pack.stamp and xteas.json (when the world has map keys);
  * server/ holds none (its stamp, names, fields, client_ids and engine_ids are
- * groups of the cache, read through the reader as before). What a generation
- * does NOT hold is the per-build input manifest (the server cache's `inputs`
- * group and inputs.stat): a generation is checked by the verifier, not by
- * walking its inputs at boot. Materialize writes them, as a from-nothing
- * build does.
+ * groups of the cache, read through the reader as before). A generation is
+ * checked by the verifier, never by walking its inputs: it has no inputs.stat,
+ * and its server `inputs` group is not a freshness record (a build that moved
+ * no script carries the previous generation's unchanged instead of walking
+ * the tree; one that moved a script writes it afresh, as its script reuse
+ * needs). Nothing may check a generation against that group.
  *
  * The scripts manifest (sscompile's pack.manifest: 57k `script` rows, 3.4k
  * `unit` rows, 4.6 MB on osrs243), which a pair carries as file 1 of the
