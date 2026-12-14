@@ -2334,6 +2334,11 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
     jobs_submit_service(maped);
     jobs_pair_service(maped->jobs);
+    if( maped->jobs->catalog_owed && maped->jobs->run_step == TORIRSMAPED_RUN_STEP_IDLE && maped->catalog )
+    {
+        maped->jobs->catalog_owed = 0;
+        catalog_saved(maped);
+    }
     jobs_verify_service(maped);
     jobs_store_verify_service(maped);
     /* The catalog's warm build and freshness sweeps, a slice at a time

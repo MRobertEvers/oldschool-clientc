@@ -268,6 +268,9 @@ struct ToriRSMapEdJobs
      *  last read (FACT_LIVE_STATUS carries them). */
     uint32_t verify_generation;
     uint32_t verify_verdict;
+    /** A Submit's saves are owed to the catalog (merged on the service pass
+     *  after the job answered: 0.2-0.6 s no Submit waits for). */
+    int catalog_owed;
     /** When the reload in flight was sent (jobs_now_ms), for the log's split. */
     int64_t reload_sent_ms;
     /** The store's verifier, run by this server (`torirspack verify`): one at
@@ -4123,10 +4126,9 @@ jobs_run_finish(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
     struct ToriRSMapEdBuf payload;
 
-    /* What this Submit's saves wrote, into the catalog now that the job no
-     * longer waits on it (jobs_run_start). */
-    if( maped->catalog )
-        catalog_saved(maped);
+    /* What this Submit's saves wrote goes into the catalog on the next
+     * service pass, after this job has answered (jobs_run_start). */
+    jobs->catalog_owed = 1;
     /* A scripts-only job's steps are not a whole Submit's: they would make
      * the next full one's estimate read seconds. */
     if( status == EDITOR_HOST_OK && jobs->submit_running.scope != TORIRSMAPED_SUBMIT_SCRIPTS )
