@@ -432,7 +432,7 @@ test_budget(void)
 {
     struct Fake f;
     int held;
-    printf("TEST: the queue under the budget -- arrival order, the check per zone, one zone always\n");
+    printf("TEST: the queue under the budget -- arrival order, locked the last zone runs over, one zone always\n");
     fake_init(&f, true);
     trspk_bake_host_frame_begin(true); /* frame locked: a vertex count */
     /* 16 zones of 20 x 300 faces: 18,000 vertices each, 288,000 in all. */
@@ -443,14 +443,16 @@ test_budget(void)
     held = frame(&f, 0u);
     CHECK(held == 16 * 20, "every record held on the replace path (%d)", held);
     /* In-place locked budget: 4 pages = 262,144 vertices: 14 zones fit, the
-     * 15th (it would overrun) waits. */
-    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 14, "fourteen zones baked under the in-place count (%d)",
+     * 15th starts with 10,144 left and runs over (frame locked, the last zone
+     * a frame takes runs over, as the record path's last record did); the
+     * 16th waits. */
+    CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 15, "fifteen zones baked under the in-place count (%d)",
         zones_in(&f, TRSPK_ZONE_UPLOADED));
-    CHECK(f.uploads == 14, "each zone one upload (%d)", f.uploads);
+    CHECK(f.uploads == 15, "each zone one upload (%d)", f.uploads);
     {
-        /* Arrival order: the queue still holds the last two sent. */
+        /* Arrival order: the queue still holds the last one sent. */
         struct TRSPK_Zone const* a = &f.bake.zones->zones[f.bake.zones->queue[0]];
-        CHECK(f.bake.zones->queue_count == 2u && a->zone_x == 12 && a->zone_z == 13, "the queue is in arrival order");
+        CHECK(f.bake.zones->queue_count == 1u && a->zone_x == 13 && a->zone_z == 13, "the queue is in arrival order");
     }
     held = frame(&f, 0u);
     CHECK(zones_in(&f, TRSPK_ZONE_UPLOADED) == 16, "the rest the next frame");

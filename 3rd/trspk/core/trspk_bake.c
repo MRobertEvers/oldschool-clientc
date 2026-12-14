@@ -513,10 +513,15 @@ trspk_bake_zone_next(struct TRSPK_Bake const* bake)
     return TRSPK_ZONE_CAP;
 }
 
-/* Whether zone `zone` fits what is left of the budget: the first of a frame
+/* Whether zone `zone` may start: never once the budget is spent. Frame locked,
+ * whenever any of it is left -- the last zone a frame takes runs over, as the
+ * record path's last record did (a zone that had to fit whole waited a frame:
+ * the first window took 19 frame steps where the record path took 17, and
+ * every stage presented a frame later). Unlocked, the first of a frame
  * whenever any is left (a zone larger than a whole frame's budget is baked
- * anyway), the next only when its vertices fit -- counted when frame locked,
- * estimated from the measured rate otherwise. Asked before the bake starts. */
+ * anyway), the next only when its estimated time -- the measured rate times
+ * its vertices -- fits before the deadline: an overrun there is real frame
+ * time. Asked before the bake starts. */
 static bool
 trspk_bake_zone_affordable(
     struct TRSPK_Bake const* bake,
@@ -526,10 +531,8 @@ trspk_bake_zone_affordable(
 {
     if( trspk_bake_spent(bake, budget) )
         return false;
-    if( first )
+    if( first || budget->locked )
         return true;
-    if( budget->locked )
-        return zone->record_vertices <= budget->vertices_left;
     return bake->backend.now_us(bake->backend.ctx) + bake->zones->us_per_kvertex * zone->record_vertices / 1024u <=
            budget->deadline_us;
 }

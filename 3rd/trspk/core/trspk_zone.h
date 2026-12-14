@@ -45,10 +45,12 @@
  *   frame's draws were held on first, then the presented window's, then the
  *   rest in arrival order -- while the frame's budget lasts (trspk_prep.h,
  *   or a vertex count when frame locked). The check is per zone, before it
- *   starts: a zone's cost is known from its vertex count, so a zone that
- *   would overrun what is left waits for the next frame (one zone is always
- *   taken on a frame that has any budget at all, or a zone larger than a
- *   frame's whole budget would never be baked).
+ *   starts. Frame locked, a zone starts whenever any of the count is left and
+ *   the last one runs over (what is baked when is still a function of the
+ *   frame count). Unlocked, a zone's cost is estimated from its vertex count,
+ *   so a zone that would overrun the slice waits for the next frame (one zone
+ *   is always taken on a frame that has any budget at all, or a zone larger
+ *   than a frame's whole budget would never be baked).
  *
  *   A draw of a record whose zone is not uploaded is HELD (trspk_bake_hold),
  *   and the zone is asked for first by the next bake. It is still PICKED:
