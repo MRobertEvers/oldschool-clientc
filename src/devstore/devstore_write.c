@@ -1615,12 +1615,15 @@ dw_take_half(
     size_t why_size)
 {
     struct dw_half* h = &w->half[half];
-    struct RSCache_Dat2Disk* pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
+    struct RSCache_Dat2Disk* pair;
     struct RSCache_Dat2Disk* old_disk = NULL;
     uint8_t order[256];
     int order_count = 0;
     int ok = 1;
 
+    if( partial && !DevStore_IsCacheDir(cache_dir) )
+        return 1;
+    pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
     if( !pair )
     {
         dw_why(why, why_size, "%s does not open as a cache", cache_dir);
@@ -1635,6 +1638,13 @@ dw_take_half(
     }
     else if( h->ov.base_path[0] )
         old_disk = RSCache_Dat2DiskOpenReadOnlyLazy(h->ov.base_path);
+    if( partial && !DevStore_IsCacheDir(cache_dir) )
+    {
+        /* A partial build that wrote no index: the half is the parent's. */
+        RSCache_Dat2DiskFree(pair);
+        RSCache_Dat2DiskFree(old_disk);
+        return 1;
+    }
     if( !dw_order_from_layout(cache_dir, order, &order_count) )
     {
         dw_why(why, why_size, "%s has no idx255", cache_dir);
