@@ -526,6 +526,28 @@ gen_build(
             continue;
         }
         snprintf(path, sizeof(path), "%s/%s", g->content, req->changed[i]);
+        /* A save's temporary file is no content (the save renames it). */
+        if( gen_ends_with(req->changed[i], ".tmp") )
+        {
+            fprintf(stderr, "torirspack serve: %s ignored: a save's temporary file\n", req->changed[i]);
+            continue;
+        }
+        /* A file listed again with the bytes the current generation was
+         * built from (a watcher's late echo of a save) costs nothing. */
+        if( !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0 )
+        {
+            char listed_index[GEN_PATH + 64];
+            uint64_t before;
+            uint64_t now;
+
+            snprintf(listed_index, sizeof(listed_index), "%s/listed.tsv", state);
+            if( gen_listed_recorded(listed_index, path, &before) && gen_content_hash(path, &now) && now == before )
+            {
+                fprintf(stderr, "torirspack serve: %s holds the bytes generation %u was built from: not built\n",
+                        req->changed[i], (unsigned)current);
+                continue;
+            }
+        }
         trusted[trusted_count] = strdup(path);
         assert(trusted[trusted_count]);
         trusted_count++;

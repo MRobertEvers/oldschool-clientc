@@ -34,10 +34,10 @@
 #include <sys/stat.h>
 #include <time.h>
 
+#include <dirent.h>
 #ifdef _WIN32
 #include <windows.h>
 #else
-#include <dirent.h>
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -1885,6 +1885,153 @@ TorirsPack_SubmitCompilerSave(void)
         printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
 }
 
+/* ---- what a generator wrote, for the trusted list ----------------------------
+ *
+ * The generators (pack_revconfig_init.py, worldmap_regen.py) write files of
+ * the content tree that no request lists: the pack folder a world's first
+ * copy of a square adds a line to, a square's world map geography. Under a
+ * trusted list the build would take them as unchanged, so their folders are
+ * listed before and after a generator runs, and every file that came, went or
+ * moved joins the trusted list.
+ */
+struct submit_listing
+{
+    int count;
+    int capacity;
+    char** paths;
+    long long* sizes;
+    long long* mtimes;
+};
+
+static void
+submit_listing_walk(
+    const char* dir,
+    struct submit_listing* out)
+{
+    DIR* handle = opendir(dir);
+    struct dirent* entry;
+
+    if( !handle )
+        return;
+    while( (entry = readdir(handle)) != NULL )
+    {
+        char path[SUBMIT_PATH];
+        long long size = 0;
+        long long mtime = 0;
+        int kind = 0;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
+        if( !submit_stat(path, &size, &mtime, &kind) )
+            continue;
+        if( kind == 2 )
+        {
+            submit_listing_walk(path, out);
+            continue;
+        }
+        if( out->count == out->capacity )
+        {
+            out->capacity = out->capacity ? out->capacity * 2 : 64;
+            out->paths = realloc(out->paths, (size_t)out->capacity * sizeof(*out->paths));
+            out->sizes = realloc(out->sizes, (size_t)out->capacity * sizeof(*out->sizes));
+            out->mtimes = realloc(out->mtimes, (size_t)out->capacity * sizeof(*out->mtimes));
+            assert(out->paths);
+            assert(out->sizes);
+            assert(out->mtimes);
+        }
+        out->paths[out->count] = strdup(path);
+        assert(out->paths[out->count]);
+        out->sizes[out->count] = size;
+        out->mtimes[out->count] = mtime;
+        out->count++;
+    }
+    closedir(handle);
+}
+
+static void
+submit_listing_free(struct submit_listing* l)
+{
+    for( int i = 0; i < l->count; i++ )
+        free(l->paths[i]);
+    free(l->paths);
+    free(l->sizes);
+    free(l->mtimes);
+    memset(l, 0, sizeof(*l));
+}
+
+static int
+submit_listing_find(
+    const struct submit_listing* l,
+    const char* path)
+{
+    for( int i = 0; i < l->count; i++ )
+    {
+        if( strcmp(l->paths[i], path) == 0 )
+            return i;
+    }
+    return -1;
+}
+
+/* The files of `dirs` that moved since `before` (a listing of them), into
+ * the trusted list; `before` is freed. */
+static void
+submit_listing_trust_moved(
+    struct submit_listing* before,
+    const char* const* dirs,
+    int dir_count,
+    const char* tool)
+{
+    struct submit_listing after;
+    const char* const* listed;
+    int listed_count = 0;
+    char** paths;
+    int count = 0;
+
+    memset(&after, 0, sizeof(after));
+    for( int d = 0; d < dir_count; d++ )
+        submit_listing_walk(dirs[d], &after);
+    listed = cp_prevbuild_trusted_paths(&listed_count);
+    paths = malloc(((size_t)listed_count + (size_t)after.count + (size_t)before->count + 1) * sizeof(char*));
+    assert(paths);
+    for( int i = 0; i < listed_count; i++ )
+        paths[count++] = (char*)listed[i];
+    for( int i = 0; i < after.count; i++ )
+    {
+        int at = submit_listing_find(before, after.paths[i]);
+
+        if( at < 0 || before->sizes[at] != after.sizes[i] || before->mtimes[at] != after.mtimes[i] )
+        {
+            paths[count++] = after.paths[i];
+            printf("maped-world-pair: %s wrote %s: listed for the build\n", tool, after.paths[i]);
+        }
+    }
+    for( int i = 0; i < before->count; i++ )
+    {
+        if( submit_listing_find(&after, before->paths[i]) < 0 )
+        {
+            paths[count++] = before->paths[i];
+            printf("maped-world-pair: %s removed %s: listed for the build\n", tool, before->paths[i]);
+        }
+    }
+    if( count > listed_count )
+    {
+        /* cp_prevbuild_trust_changed copies the paths, and replaces the
+         * list the first listed_count of them point into: copied first. */
+        for( int i = 0; i < listed_count; i++ )
+        {
+            paths[i] = strdup(paths[i]);
+            assert(paths[i]);
+        }
+        cp_prevbuild_trust_changed((const char* const*)paths, count);
+        for( int i = 0; i < listed_count; i++ )
+            free(paths[i]);
+    }
+    free(paths);
+    submit_listing_free(&after);
+    submit_listing_free(before);
+}
+
 static int submit_compile_resident(const char* content, const char* sources, const char* scripts, const char* rev,
     const struct submit_world* layout, const char* sscompile, const char* self, const char* const* listed,
     int listed_count, int catch_up, int* out_moved);
@@ -2704,7 +2851,22 @@ TorirsPack_Submit(
         return 1;
     }
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
-    rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+    {
+        struct submit_listing before;
+        char dir[SUBMIT_PATH];
+        const char* dirs[1];
+
+        memset(&before, 0, sizeof(before));
+        snprintf(dir, sizeof(dir), "%s/worldmap/geography/%s", content, world);
+        dirs[0] = dir;
+        if( trusted )
+            submit_listing_walk(dir, &before);
+        rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+        if( trusted && rc == 0 && !skipped )
+            submit_listing_trust_moved(&before, dirs, 1, "worldmap_regen");
+        else
+            submit_listing_free(&before);
+    }
     av_free(&wm_args);
     if( rc != 0 )
     {
@@ -2738,10 +2900,23 @@ TorirsPack_Submit(
         }
         else
         {
+            struct submit_listing before;
+            char dir[SUBMIT_PATH];
+            const char* dirs[1];
+
+            memset(&before, 0, sizeof(before));
+            snprintf(dir, sizeof(dir), "%s/pack/%s", content, world);
+            dirs[0] = dir;
+            if( trusted )
+                submit_listing_walk(dir, &before);
             rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log,
                 "pack_revconfig_init", &skipped);
             if( rc == 0 && trusted )
                 submit_blocks_record(session);
+            if( trusted && rc == 0 && !skipped )
+                submit_listing_trust_moved(&before, dirs, 1, "pack_revconfig_init");
+            else
+                submit_listing_free(&before);
         }
         av_free(&pk_args);
         {
