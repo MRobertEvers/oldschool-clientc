@@ -687,6 +687,21 @@ build_inputs_listed(
         TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
         snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
         TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
+        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.compack", sources->content, sources->rev, name);
+        TorirsPackInputs_AddFile(inputs, path); /* the cache's member index of the type */
+    }
+    /* The revision's own description (`names = revision`: pack/<rev>/meta.ini,
+     * names.ini, configs/<rev>/groups.pack), when it has one. */
+    {
+        static const char* const own[] = { "pack/%s/meta.ini", "pack/%s/names.ini", "configs/%s/groups.pack" };
+        char rel[300];
+
+        for( size_t o = 0; o < sizeof(own) / sizeof(own[0]); o++ )
+        {
+            snprintf(rel, sizeof(rel), own[o], sources->rev);
+            snprintf(path, sizeof(path), "%s/%s", sources->content, rel);
+            TorirsPackInputs_AddFile(inputs, path);
+        }
     }
     /* What the build reads by name beside the lists: the revision's
      * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
@@ -724,6 +739,15 @@ build_inputs_listed(
                     continue;
                 snprintf(path, sizeof(path), "%s/%.*s.groups", statedir, (int)(dot - base), base);
                 TorirsPackInputs_AddFile(inputs, path); /* only the indexes it states */
+            }
+            /* An interface's component names (interfaces/<rev>/<name>.compack). */
+            for( int g = 0; index->id == 3 && g < index->group_count; g++ )
+            {
+                if( !index->groups[g].name )
+                    continue;
+                snprintf(path, sizeof(path), "%s/interfaces/%s/%s.compack", sources->content, sources->rev,
+                         index->groups[g].name);
+                TorirsPackInputs_AddFile(inputs, path);
             }
             if( index->id != 2 )
                 continue;
