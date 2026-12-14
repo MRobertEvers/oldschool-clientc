@@ -477,14 +477,14 @@ function registerSync(context) {
     }),
   );
 
-  // A world's compile set is read from its lists (scripts.sources, the pack
-  // revconfig, the group files and tables); an edit to one changes which
-  // files the index covers. A created or deleted script may enter or leave a
-  // folder line's walk. The server re-indexes on either.
+  // A world's compile set is read from its lists (scripts.sources,
+  // spawns.sources, the pack revconfig, the group files and tables); an edit
+  // to one changes which files the index covers. A created script is in no
+  // revconfig until a list names it. The server re-indexes on either.
   const forward = (type) => (uri) =>
     client.notify('workspace/didChangeWatchedFiles', { changes: [{ uri: uri.toString(), type }] });
   for (const pattern of [
-    '**/pack/*/{scripts.sources,*.ini,*.pack}',
+    '**/pack/*/{scripts.sources,spawns.sources,*.ini,*.pack}',
     '**/pack/*/tables/*',
     '**/*.{rs2,constant}',
   ]) {

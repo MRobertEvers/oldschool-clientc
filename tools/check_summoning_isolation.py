@@ -11,7 +11,7 @@ this checks the four places one would show:
   1. the folders exist, with their provenance and translation ledger;
   2. no other world's pack folder (pack/<world>/, its generated tables
      included) names a `summoning_` record or a torirs_extras path, and the
-     torirs_extras world's scripts.sources does list the world's folder;
+     torirs_extras world's scripts.sources names the world's files;
   3. no file named `summoning_*` sits outside a torirs_extras folder (the
      port/ translation ledgers aside: no pack reads them);
   4. no script another world compiles names a Summoning symbol (comments
@@ -92,7 +92,7 @@ def check(tree: Path) -> int:
     sources = pack_root / WORLD / "scripts.sources"
     checks += 1
     if not sources.is_file() or f"server/scripts/{WORLD}/" not in sources.read_text(encoding="utf-8"):
-        failures.append(f"{sources}: does not list server/scripts/{WORLD}/")
+        failures.append(f"{sources}: names no file under server/scripts/{WORLD}/")
 
     # 3. Every summoning_* file is in a torirs_extras folder.
     for path in tree.rglob("summoning_*"):

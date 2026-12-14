@@ -57,7 +57,8 @@ class Fixture(unittest.TestCase):
                            "[source]\ndir = /caches/cache.osrs243\n")
         put(c, "pack/osrs243/2_configs.pack", "9=npc\n16=varp\n")
         put(c, "pack/osrs243/7_models.pack", "0=npc/goblin\n1=npc/hans\n")
-        put(c, "pack/osrs243/scripts.sources", "server/scripts/osrs243/\n")
+        put(c, "pack/osrs243/scripts.sources", "// osrs243\nserver/scripts/osrs243/areas/a.rs2\n")
+        put(c, "pack/osrs243/spawns.sources", "// osrs243\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         put(c, "configs/osrs243/all.npc.compack", "0=hans\n1=man\n")
         put(c, "configs/osrs243/all.varp.compack", "0=mcannon\n")
         put(c, "pack/osrs243/stat.pack", "0=attack\n")
@@ -72,8 +73,8 @@ class Fixture(unittest.TestCase):
         put(c, "server/scripts/torirs/.revision", "torirs\n")
         put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
         put(c, "pack/torirs/scripts.sources",
-            "// torirs\nserver/scripts/osrs243/\nserver/scripts/torirs/\n"
-            "server/scripts/osrs243/areas/a.rs2 -> server/scripts/torirs/replaces/areas/a.rs2\n")
+            "// torirs\nserver/scripts/torirs/replaces/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
+        put(c, "pack/torirs/spawns.sources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         put(c, "pack/torirs/PROVENANCE.md", "notes\n")
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243.ini", CLIENT)
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243_ui.ini", "[ui]\na = 1\n")
@@ -159,8 +160,13 @@ class New(Fixture):
         self.assertIn("configs = configs/osrs243 configs/scratch_a server/scripts/osrs243 "
                       "server/scripts/scratch_a", rc)
         self.assertIn("wide = none", rc)
+        # The lists: every file of the revision's, named.
         sources = read(self.c, "pack/scratch_a/scripts.sources")
-        self.assertTrue(sources.endswith("server/scripts/osrs243/\nserver/scripts/scratch_a/\n"))
+        self.assertTrue(sources.startswith("// "))
+        self.assertTrue(sources.endswith("\nserver/scripts/osrs243/areas/a.rs2\n"))
+        self.assertTrue(read(self.c, "pack/scratch_a/spawns.sources")
+                        .endswith("\nserver/scripts/osrs243/areas/m50_50.spawn\n"))
+        self.assertIn("repo/OSRS-Content/osrs-content/pack/scratch_a/spawns.sources", made)
         cr = read(self.repo, "revconfig/scratch_a/client_revconfig_scratch_a.ini")
         self.assertIn("revconfig = pack_revconfig_scratch_a.ini", cr)
         self.assertTrue(cr.endswith(CLIENT[CLIENT.index("[client]"):]
@@ -220,11 +226,12 @@ class NewFrom(Fixture):
                       "server/scripts/osrs243 server/scripts/torirs server/scripts/scratch_b", rc)
         self.assertIn("../../configs/scratch_b/npc.names",
                       read(self.c, "pack/scratch_b/2_configs.client.pack"))
-        sources = read(self.c, "pack/scratch_b/scripts.sources").split("\n")
-        i = sources.index("server/scripts/torirs/")
-        self.assertEqual(sources[i + 1], "server/scripts/scratch_b/")
-        self.assertIn("server/scripts/osrs243/areas/a.rs2 -> server/scripts/torirs/replaces/areas/a.rs2",
-                      sources)
+        # The lists: torirs's, every line (its copy of a.rs2 included).
+        for lst in ("scripts.sources", "spawns.sources"):
+            self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")
+                              if l and not l.startswith("//")],
+                             [l for l in read(self.c, "pack/torirs/" + lst).split("\n")
+                              if l and not l.startswith("//")])
         self.assertIn("revconfig = pack_revconfig_scratch_b.ini",
                       read(self.repo, "revconfig/scratch_b/client_revconfig_scratch_b.ini"))
         self.assertEqual(rn.make_args(self.c, "scratch_b", "pack"),
@@ -237,17 +244,21 @@ class NewFrom(Fixture):
         self.assertEqual(self.gen("scratch_c", ["configs/torirs", "configs/scratch_b",
                                                 "configs/scratch_c"], check=True)[1]["differ"], [])
 
-    def test_before_first_generation(self):
-        """A world with only its scripts.sources is read from its directory
-        lines (what the make targets do before pack/<name>/ is generated)."""
-        put(self.c, "pack/later/scripts.sources",
-            "server/scripts/osrs243/\nserver/scripts/torirs/\nserver/scripts/later/\n")
+    def test_no_pack_revconfig(self):
+        """A world is made with its pack revconfig: a folder with only lists
+        is refused, not guessed from its lines."""
+        put(self.c, "pack/later/scripts.sources", "server/scripts/osrs243/areas/a.rs2\n")
         put(self.c, "configs/later/.revision", "later\n")
-        self.assertEqual(rn.world_layout(self.c, "later"),
-                         ("osrs243", ["configs/torirs", "configs/later"], "none"))
-        scripts = rn.make_args(self.c, "later", "scripts")
-        self.assertEqual([s.rsplit("/", 2)[-2] + "/" + s.rsplit("/", 1)[-1] for s in scripts[1::2]],
-                         ["pack/osrs243", "configs/osrs243", "configs/torirs", "configs/later"])
+        with self.assertRaises(rn.Refused) as e:
+            rn.world_layout(self.c, "later")
+        self.assertIn("pack/later/pack_revconfig_later.ini: missing", str(e.exception))
+
+    def test_old_form_list_is_refused(self):
+        put(self.c, "pack/torirs/scripts.sources", "// torirs\nserver/scripts/osrs243/\n")
+        with self.assertRaises(rn.Refused) as e:
+            rn.plan_new_from(self.c, self.repo, "scratch_b", "torirs")
+        self.assertIn("pack/torirs/scripts.sources:2: \"server/scripts/osrs243/\" is the old form", str(e.exception))
+        self.assertIn("tools/revconfig_lists.py convert", str(e.exception))
 
     def test_rollback(self):
         """A copy that cannot be made leaves nothing: the source's pack holds a

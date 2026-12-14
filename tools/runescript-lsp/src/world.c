@@ -423,12 +423,11 @@ world_watch(struct RS_World* world, const char* path)
     world->control_count++;
 }
 
-/** What a folder walk keeps: scripts, record blocks, or spawn rows. */
+/** What a folder walk keeps: record blocks (the pack revconfig's record
+ *  roots; scripts and spawns are the files the lists name). */
 enum WalkKind
 {
-    WALK_SCRIPTS,
-    WALK_RECORDS,
-    WALK_SPAWNS
+    WALK_RECORDS
 };
 
 struct Walk
@@ -449,12 +448,6 @@ is_revision_dir(const char* path)
 
     free(marker);
     return marked;
-}
-
-static int
-is_world_replaced(const struct RS_World* world, const char* path)
-{
-    return RS_WorldReplacementFor(world, path) != NULL;
 }
 
 static int
@@ -498,25 +491,6 @@ walk_entry(void* context, const char* path, int is_directory)
     }
 
     extension = Str_Extension(path);
-    if( walk->kind == WALK_SCRIPTS )
-    {
-        if( strcmp(extension, "rs2") == 0 )
-        {
-            if( !is_world_replaced(walk->world, path) )
-                world_add(walk->world, path, ROLE_SCRIPT);
-        }
-        else if( strcmp(extension, "constant") == 0 )
-        {
-            world_add(walk->world, path, ROLE_SCRIPT);
-        }
-        return;
-    }
-    if( walk->kind == WALK_SPAWNS )
-    {
-        if( strcmp(extension, "spawn") == 0 )
-            world_add(walk->world, path, ROLE_RECORD);
-        return;
-    }
     /* Record blocks only: a name table counts when the pack names it, not
      * because it sits in a records folder (configs/torirs/npc.names is
      * torirs's table, which torirs_extras restates in its own). */
@@ -591,17 +565,20 @@ split_roots(const char* content_root, const char* value, char*** out)
     return count;
 }
 
-/** scripts.sources, as ssc_main.c reads `--sources`. */
+/**
+ * A world's list (pack/<w>/scripts.sources, spawns.sources): one path from the
+ * content root per line, naming every file the world builds. A listed copy
+ * server/scripts/<w>/replaces/<p> stands in for the revision's
+ * server/scripts/<rev>/<p> (the list names it in place of the official file),
+ * so an official file opened here finds the copy the world compiles. A folder
+ * or `<official> -> <copy>` line is the old form: said, and not read.
+ */
 static void
-load_sources(struct RS_World* world, const char* sources)
+load_list(struct RS_World* world, const char* list, int spawns)
 {
-    FILE* f = fopen(sources, "r");
+    FILE* f = fopen(list, "r");
     char line[2048];
-    char** roots = NULL;
-    int root_count = 0;
-    char** files = NULL;
-    int file_count = 0;
-    int i;
+    int line_number = 0;
 
     if( !f )
         return;
@@ -609,26 +586,41 @@ load_sources(struct RS_World* world, const char* sources)
     {
         char* p = trim(line);
         size_t n = strlen(p);
-        char* arrow;
+        char* path;
+        const char* replaces;
 
+        line_number++;
         if( n == 0 || is_comment(p) )
             continue;
-        arrow = strstr(p, " -> ");
-        if( arrow )
+        if( strstr(p, " -> ") || p[n - 1] == '/' )
         {
-            char* official_end = arrow;
-            char* copy = trim(arrow + 4);
-            char* official;
+            fprintf(stderr, "runescript-lsp: %s:%d: \"%s\" is the old form; a world's lists name every file "
+                            "(run tools/revconfig_lists.py convert)\n", list, line_number, p);
+            continue;
+        }
+        path = path_join(world->content_root, p);
+        if( !path_is_file(path) )
+        {
+            fprintf(stderr, "runescript-lsp: %s names %s, which does not exist\n", list, path);
+            free(path);
+            continue;
+        }
+        if( spawns )
+        {
+            if( strcmp(Str_Extension(path), "spawn") == 0 )
+                world_add(world, path, ROLE_RECORD);
+            free(path);
+            continue;
+        }
+        if( strcmp(Str_Extension(path), "rs2") == 0 || strcmp(Str_Extension(path), "constant") == 0 )
+            world_add(world, path, ROLE_SCRIPT);
+        replaces = strstr(p, "/replaces/");
+        if( replaces && strncmp(p, "server/scripts/", 15) == 0 && strchr(p + 15, '/') == replaces &&
+            world->revision )
+        {
+            char official[2048];
 
-            while( official_end > p && (official_end[-1] == ' ' || official_end[-1] == '\t') )
-                official_end--;
-            *official_end = '\0';
-            official = path_join(world->content_root, p);
-            /* sscompile refuses a list whose arrow names a missing file; a
-             * language server says so and keeps the rest. */
-            if( !path_is_file(official) )
-                fprintf(stderr, "runescript-lsp: %s: `%s -> %s`: %s does not exist\n", sources, p,
-                        copy, p);
+            snprintf(official, sizeof(official), "server/scripts/%s/%s", world->revision, replaces + 10);
             world->arrow_official = (char**)realloc(
                 world->arrow_official,
                 (size_t)(world->arrow_count + 1) * sizeof(*world->arrow_official));
@@ -636,46 +628,13 @@ load_sources(struct RS_World* world, const char* sources)
             world->arrow_copy = (char**)realloc(
                 world->arrow_copy, (size_t)(world->arrow_count + 1) * sizeof(*world->arrow_copy));
             assert(world->arrow_copy);
-            world->arrow_official[world->arrow_count] = official;
-            world->arrow_copy[world->arrow_count] = path_join(world->content_root, copy);
+            world->arrow_official[world->arrow_count] = path_join(world->content_root, official);
+            world->arrow_copy[world->arrow_count] = Str_Dup(path);
             world->arrow_count++;
-            continue;
         }
-        if( p[n - 1] == '/' )
-        {
-            p[n - 1] = '\0';
-            roots = (char**)realloc(roots, (size_t)(root_count + 1) * sizeof(*roots));
-            assert(roots);
-            roots[root_count++] = path_join(world->content_root, p);
-            continue;
-        }
-        files = (char**)realloc(files, (size_t)(file_count + 1) * sizeof(*files));
-        assert(files);
-        files[file_count++] = path_join(world->content_root, p);
+        free(path);
     }
     fclose(f);
-
-    /* The list's own files first, in its order, then each folder's walk. */
-    for( i = 0; i < file_count; i++ )
-    {
-        if( path_is_file(files[i]) )
-            world_add(world, files[i], ROLE_SCRIPT);
-        else
-            fprintf(stderr, "runescript-lsp: %s names %s, which does not exist\n", sources,
-                    files[i]);
-    }
-    walk_roots(world, WALK_SCRIPTS, roots, root_count);
-
-    /* A copy outside every folder line is compiled by nothing in sscompile's
-     * reading, which refuses it; here it still stands in for the official. */
-    for( i = 0; i < world->arrow_count; i++ )
-    {
-        if( path_is_file(world->arrow_copy[i]) )
-            world_add(world, world->arrow_copy[i], ROLE_SCRIPT);
-    }
-
-    free_list(roots, root_count);
-    free_list(files, file_count);
 }
 
 /**
@@ -839,7 +798,6 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
     char pack_dir[2048];
     char path[2304];
     char* configs;
-    char* spawns;
     char** roots = NULL;
     int root_count;
     struct TableDirContext tables;
@@ -858,31 +816,26 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
 
     snprintf(pack_dir, sizeof(pack_dir), "%s/pack/%s", content_root, name);
 
-    /* Scripts and constants. */
+    /* Scripts and constants, then spawns: the files the lists name. */
     snprintf(path, sizeof(path), "%s/scripts.sources", pack_dir);
     world_watch(world, path);
-    load_sources(world, path);
+    load_list(world, path, 0);
+    snprintf(path, sizeof(path), "%s/spawns.sources", pack_dir);
+    world_watch(world, path);
+    load_list(world, path, 1);
 
-    /* Records and spawns, from the pack revconfig's `[sources]`. */
+    /* Records, from the pack revconfig's `[sources]`. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_%s.ini", pack_dir, name);
     world_watch(world, path);
     world->pack_rev = ini_value(path, "sources", "rev");
     configs = ini_value(path, "sources", "configs");
-    spawns = ini_value(path, "sources", "spawns");
     if( configs )
     {
         root_count = split_roots(content_root, configs, &roots);
         walk_roots(world, WALK_RECORDS, roots, root_count);
         free_list(roots, root_count);
     }
-    if( spawns )
-    {
-        root_count = split_roots(content_root, spawns, &roots);
-        walk_roots(world, WALK_SPAWNS, roots, root_count);
-        free_list(roots, root_count);
-    }
     free(configs);
-    free(spawns);
 
     /* Name tables: what the config groups name, the world's own tables and
      * indexes, then the revision's that sscompile reads besides. */
