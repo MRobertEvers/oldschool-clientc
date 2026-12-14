@@ -189,7 +189,7 @@
     if (kind.startsWith('world_') || kind.startsWith('gpu_world')) {
       lastWorld = { k: kind, t: ev.t };
     }
-    if (!LIVE_ONLY_KINDS.has(kind)) { persist(false); }
+    if (!LIVE_ONLY_KINDS.has(kind)) { persistSoon(urgent); }
     if (urgent) { flushSoon(); }
     return ev;
   }
@@ -654,10 +654,27 @@
   // ------------------------------------------------------------------ store
 
   /*
-   * Written on every event, synchronously: the case this is for is a tab the
-   * OS kills, which runs no handler, so anything still waiting on a timer is
-   * lost with it. Events are rare (never per frame), and the write is small.
+   * The case this is for is a tab the OS kills, which runs no handler, so
+   * anything still waiting on a timer is lost with it. An URGENT event (a
+   * GPU allocation refused, a lost context: what precedes a kill) is written
+   * at once, synchronously. Every other one is written by one timer at most
+   * PERSIST_COALESCE_MS after it, with whatever came with it: written on
+   * every event, a rebuild's frames each wrote the whole store (a JSON of
+   * the snapshot and the last events, 0.6 ms a write on a desktop) once per
+   * event -- 1.2 ms of a rebuild's commit frame (WebGL2, 2026-12-14). A kill
+   * inside that second loses those events, not the store.
    */
+  const PERSIST_COALESCE_MS = 1000;
+  let persistTimer = 0;
+  function persistSoon(urgent) {
+    if (urgent) {
+      if (persistTimer) { global.clearTimeout(persistTimer); persistTimer = 0; }
+      persist(false);
+      return;
+    }
+    if (persistTimer) { return; }
+    persistTimer = global.setTimeout(() => { persistTimer = 0; persist(false); }, PERSIST_COALESCE_MS);
+  }
   let clean = false;
   function persist(markClean) {
     if (markClean) { clean = true; }
