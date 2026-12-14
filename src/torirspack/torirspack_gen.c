@@ -684,6 +684,7 @@ TorirsPack_Serve(
  */
 
 #include "dat2disk.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 
 static int
