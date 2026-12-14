@@ -634,7 +634,10 @@
         const raw = atob(entry.b64);
         const bytes = new Uint8Array(raw.length);
         for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
-        await ToriRS_IDB.bootPut(path, bytes, entry.etag);
+        /* Stored (for a boot without the service) only when it changed: a
+         * write on every boot would contend with the boot's own reads. */
+        const held = await ToriRS_IDB.bootGet(path);
+        if (!held || held.etag !== entry.etag) { ToriRS_IDB.bootPut(path, bytes, entry.etag).catch(() => null); }
         this.keep(path, bytes);
         this.loaded.push(`${path} (with the boot)`);
         return bytes;
@@ -1711,6 +1714,10 @@
           const bytes = new Uint8Array(raw.length);
           for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
           js5Producer().seedMaster(bytes);
+          /* The socket is still opened now, as an unseeded boot's master
+           * request opens it: a cold database fills over it at once, and on
+           * a near link its handshake is free beside the module's start. */
+          js5Producer().ready().catch(() => null);
         } else {
           js5Producer().masterIndex().catch(() => null);
         }
@@ -1723,6 +1730,12 @@
        * first scene before (bootReadsReport), and asking for every listed
        * group's presence would only make its reads queue behind the scans. */
       if (bootReadsHeld()) { return; }
+      /* Only over a slow link: on a near one the boot's own reads cost a few
+       * milliseconds each, and asking hundreds more at once only competes
+       * with them (the round trip is the boot request's own: its answer
+       * came before this). */
+      const rtt = bootRequestRttMs();
+      if (rtt < BOOT_READS_MIN_RTT_MS) { return; }
       if (list && Module.torirsHostIO && typeof Module.torirsHostIO.prefetchBoot === 'function') {
         const asked = Module.torirsHostIO.prefetchBoot(list);
         if (asked) { log(`torirs: asked ${asked} boot read(s) ahead, as an earlier boot of this manifest made them`); }
@@ -2126,6 +2139,17 @@
 
   /* This boot's reads, given to the service once the first scene is in (or
    * after a minute: a boot that never loads one still teaches what it read). */
+  /* Below this round trip to the service the learned reads are not asked
+   * ahead (bootReadsList above). */
+  const BOOT_READS_MIN_RTT_MS = 60;
+  /* The boot request's round trip (request sent to first byte back), from
+   * the page's own resource timing; Infinity when it cannot say. */
+  function bootRequestRttMs() {
+    try {
+      const entry = performance.getEntriesByType('resource').find(e => /\/boot-(start|reads)\b/.test(e.name));
+      return entry && entry.responseStart > 0 ? entry.responseStart - entry.requestStart : Infinity;
+    } catch (err) { return Infinity; }
+  }
   let bootReadsReported = false;
   const bootReadsMark = () => `torirs.boot_reads|${cacheKey}|${bootReadsKey}`;
   function bootReadsHeld() {

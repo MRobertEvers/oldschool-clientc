@@ -633,6 +633,8 @@ class Session:
         self.last_activity = time.monotonic()
         self.log_path = os.path.join(service.state_dir, "logs", "%s.maped.log" % world)
         self.breakpoints = {}
+        # Play tabs handed out (/play): each its own account (play_account).
+        self.play_tabs = 0
         self.opening = None
         # The session's one language server (SharedLsp), shared by every
         # page: indexing the world takes seconds, paid once per session.
@@ -1322,7 +1324,7 @@ class Service:
         if what == "changes":
             return json_response({"changes": await self.changes(s.world)})
         if what == "play":
-            user, password = self.play_account(s)
+            user, password = self.play_account(s, tab=True)
             return json_response({"play_url": self.play_url(s.world, self.world_revision(s.world), user,
                                                             password or "web"), "user": user})
         return json_response(s.public())
@@ -1452,7 +1454,7 @@ class Service:
         q = [("arg", "--manifest"), ("arg", manifest), ("js5_url", "js5"), ("shell", "editor"), ("fullcanvas", "1")]
         return "/s/%s/index.html?%s" % (world, urllib.parse.urlencode(q))
 
-    def play_account(self, s):
+    def play_account(self, s, tab=False):
         """The session's play account, as the editor server's own play client
         gets it (torirs_maped_live.c ToriRSMapEd_LanePlayAccount and
         play_copy_fixture): `maped<game port>`, whose save is made from the
@@ -1464,6 +1466,14 @@ class Service:
         if not game or not session_dir:
             return None, None
         user = "maped%d" % game
+        if tab:
+            # Each play tab its own account: the first is the session's own,
+            # the next maped<port>b, c, ... A second tab as the same account
+            # got no answer while the first was still logged in.
+            n = s.play_tabs
+            s.play_tabs += 1
+            if n:
+                user += "abcdefghijklmnopqrstuvwxyz"[min(n, 25)]
         save = os.path.join(session_dir, "saves", "%s.ini" % user)
         fixture = os.path.join(self.repo_root, "test", "quests", "fixtures", "fresh_lumbridge.ini")
         if not os.path.exists(save) and os.path.isfile(fixture):
@@ -2241,6 +2251,8 @@ class Service:
     # session outlives a restart of this service instead, which joins it again
     # through its session.json; shutdown stops the ones it started.
     async def shutdown(self):
+        if getattr(self, "prewarm", None):
+            self.prewarm.cancel()
         for s in self.sessions.values():
             if s.spawned:
                 print("websession: stopping the %s session it started" % s.world, flush=True)
@@ -2255,10 +2267,20 @@ class Service:
 
     async def start(self):
         os.makedirs(os.path.join(self.state_dir, "logs"), exist_ok=True)
+        # The page's big files gzipped BEFORE the first page can ask for them
+        # (~1 s for the module): the first boot after a restart used to wait
+        # for its own module's gzip. A build made while the service runs is
+        # picked up within seconds by the watch below.
+        await self.prewarm_gzip()
         self.server = await asyncio.start_server(self.handle, self.host, self.port, limit=HEAD_MAX)
         self.set_port(self.server.sockets[0].getsockname()[1])
-        self.prewarm = asyncio.ensure_future(self.prewarm_gzip())
+        self.prewarm = asyncio.ensure_future(self.prewarm_watch())
         return self.server
+
+    async def prewarm_watch(self):
+        while True:
+            await asyncio.sleep(3)
+            await self.prewarm_gzip()
 
     async def prewarm_gzip(self):
         """The page's big files gzipped once at start, in the background: the

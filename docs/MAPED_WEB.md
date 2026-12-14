@@ -75,17 +75,16 @@ GPU, the service in WSL; "200 ms" is `--test-network-latency-ms 200`: every
 HTTP answer and WebSocket chunk 200 ms each way, a normal remote link; the
 full table and timelines are in the WP wb report, BOOT.md):
 
-| first square, ms | localhost | 200 ms each way |
-|---|---|---|
-| warm (a second load) | 1076 (591 before part 2) | 2894 (5038 before; 10267 at the start) |
-| relaunch (same profile, new browser) | 1251 | 3256 (5093 before) |
-| cold, a manifest the service has seen booted | 4224 | 7535-8642 (27606 before) |
-| cold, the first boot of a manifest | 4511 | 19104 (27606 before) |
-| play tab, its first load | 6970 | 13216 (22695 before) |
+Measured as an interleaved A/B (the build before these changes and this
+one, served side by side and booted alternately, so the machine's load --
+heavy during these runs -- falls on both alike); medians, ms:
 
-(Localhost numbers of this round were taken with the machine's load average
-at 24-27 from other work: the same build measured 0.59 s warm on a quiet
-machine.)
+| first square | localhost before | localhost now | 200 ms each way before | 200 ms each way now |
+|---|---|---|---|---|
+| warm (a second load) | 1378 | 1040 | 5339 | 2837 |
+| relaunch (same profile, new browser) | 1311 | 1135 | 5369 | 2959 |
+| cold (empty profile) | 4960 | 4624 | 28905 | 7767 |
+| play tab, its first load | 8566 | 8281 | 23720 | 12402 |
 
 Three mechanisms carry it:
 
@@ -113,9 +112,16 @@ Three mechanisms carry it:
    files a boot had to fetch until its first scene (the page reports them):
    the next boot that lacks them, in any browser, asks for all of them at once
    while the module starts, instead of the ~50 reads the boot's loaders make
-   one after another (each learns what to read from the one before). The very
-   first boot of a manifest on a service still makes them one by one and
-   teaches the list.
+   one after another (each learns what to read from the one before). Only
+   over a slow link (the boot request's round trip 60 ms or more: near the
+   host each read costs milliseconds and the wave would only compete) and
+   only in a browser that has not reached a first scene of that manifest.
+   The very first boot of a manifest on a service still makes them one by one
+   and teaches the list; the list is kept across restarts of the service.
+   The service gzips the build before it accepts a page (and a rebuild
+   within seconds), and a JS5 connect that does not open or answer its
+   handshake in 2 s is dropped and tried again, logged as `js5: ... did not
+   open in 2000 ms`.
 
 ## The editor's link
 
@@ -157,7 +163,9 @@ window keeps drawing meanwhile.)
 
 ## Play tabs
 
-A play tab logs in as the session's account, `maped<game port>`, as the
+A play tab logs in as a session account -- the first `maped<game port>`,
+each further tab its own (`maped<game port>b`, `c`, ...: a second tab as an
+account still logged in got no answer) -- as the
 editor server's own play client does (torirs_maped_live.c): its save is made
 from `test/quests/fixtures/fresh_lumbridge.ini` on first use, so the player
 is in Lumbridge at once, not on "Set display name". The tab boots

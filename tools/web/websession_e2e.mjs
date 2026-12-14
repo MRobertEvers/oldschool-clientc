@@ -222,7 +222,7 @@ try {
     await sleep(8000);
     saveLogs();
     check(!!logged, 'the play tab logs into the session\'s game server (its log)', logged);
-    check(/^maped\d+$/.test(user), 'it plays as the session\'s account (maped<game port>), whose save is the fixture\'s', user);
+    check(/^maped\d+[b-z]?$/.test(user), 'it plays as a session account (maped<game port>, then b, c... for more tabs), whose save is the fixture\'s', user);
     check(!has('play', /memory access out of bounds|RuntimeError|Aborted\(/), 'no crash in the play tab');
     await play.screenshot({ path: path.join(OUT, 'ws_06_play.png') });
   }
