@@ -779,6 +779,12 @@ struct Build
     struct Input* inputs;
     int input_count;
     int input_capacity;
+
+    /* The folders the source walk listed (the --unchanged-stamp's D lines:
+     * a new script in one is a new unit). */
+    char** walked;
+    int walked_count;
+    int walked_capacity;
     struct Map input_by_path;
     struct Map previous_input_by_path;
 
@@ -1025,6 +1031,131 @@ state_free(struct State* state)
         unit_free(&state->units[i]);
     ToriMem_Free(ToriMem_Compiler(), state->units);
     memset(state, 0, sizeof(*state));
+}
+
+/*
+ * --unchanged-stamp (tools/unchanged_stamp.py's format, read back in C by
+ * torirspack submit, TorirsPack_StampUnchanged): a head line with the
+ * build's start and its arguments, then `F <size> <mtime ns> <path>` per file
+ * it read (each unit's source, each input; -1 for one that is not there) and
+ * `D <hash> <path>` per folder input, the hash of its sorted names as the
+ * python twin spells it. A Submit whose stamp holds compiles nothing.
+ */
+static void
+stamp_dir_hash(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    char** names = NULL;
+    int count = 0;
+    int capacity = 0;
+    unsigned long long h = 1469598103934665603ULL;
+    DIR* dir = opendir(path);
+    struct dirent* entry;
+
+    if( !dir )
+    {
+        snprintf(out, out_size, "-");
+        return;
+    }
+    while( (entry = readdir(dir)) != NULL )
+    {
+        if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
+            continue;
+        if( count == capacity )
+        {
+            capacity = capacity ? capacity * 2 : 64;
+            names = (char**)realloc(names, (size_t)capacity * sizeof(*names));
+            assert(names);
+        }
+        names[count] = strdup(entry->d_name);
+        assert(names[count]);
+        count++;
+    }
+    closedir(dir);
+    for( int i = 1; i < count; i++ )
+    {
+        /* Insertion sort by strcmp: a folder of symbol tables is small. */
+        char* name = names[i];
+        int j = i - 1;
+        while( j >= 0 && strcmp(names[j], name) > 0 )
+        {
+            names[j + 1] = names[j];
+            j--;
+        }
+        names[j + 1] = name;
+    }
+    for( int i = 0; i < count; i++ )
+    {
+        if( i > 0 )
+            h = (h ^ 0u) * 1099511628211ULL;
+        for( const unsigned char* p = (const unsigned char*)names[i]; *p; p++ )
+            h = (h ^ *p) * 1099511628211ULL;
+        free(names[i]);
+    }
+    free(names);
+    snprintf(out, out_size, "%016llx", h);
+}
+
+static void
+stamp_file_line(
+    FILE* f,
+    const char* path)
+{
+    struct stat info;
+
+    if( stat(path, &info) != 0 )
+        fprintf(f, "F -1 0 %s\n", path);
+    else
+        fprintf(f, "F %lld %lld %s\n", (long long)info.st_size, (long long)stat_mtime_ns(path, &info),
+                path);
+}
+
+static void
+unchanged_stamp_write(
+    struct Build* build,
+    const struct SSC_BuildOptions* options)
+{
+    char fresh[1100];
+    FILE* f;
+    int ok;
+
+    snprintf(fresh, sizeof(fresh), "%s.new", options->unchanged_stamp);
+    f = fopen(fresh, "wb");
+    if( !f )
+        return;
+    fprintf(f, "pack-revconfig-stamp 1 %lld ", (long long)build->start_ns);
+    for( int i = 0; i < options->stamp_argc; i++ )
+        fprintf(f, "%s%s", i ? "\x1f" : "", options->stamp_argv[i]);
+    fprintf(f, "\n");
+    for( int u = 0; u < build->unit_count; u++ )
+        stamp_file_line(f, build->units[u].path);
+    for( int i = 0; i < build->input_count; i++ )
+    {
+        const struct Input* input = &build->inputs[i];
+
+        if( input->is_dir )
+        {
+            char hash[32];
+
+            stamp_dir_hash(input->path, hash, sizeof(hash));
+            fprintf(f, "D %s %s\n", hash, input->path);
+        }
+        else
+            stamp_file_line(f, input->path);
+    }
+    for( int i = 0; i < build->walked_count; i++ )
+    {
+        char hash[32];
+
+        stamp_dir_hash(build->walked[i], hash, sizeof(hash));
+        fprintf(f, "D %s %s\n", hash, build->walked[i]);
+    }
+    ok = fclose(f) == 0;
+    remove(options->unchanged_stamp);
+    if( !ok || rename(fresh, options->unchanged_stamp) != 0 )
+        remove(fresh);
 }
 
 /*
@@ -1408,6 +1539,15 @@ walk_sources(
         if( path_is_within(dir, excludes[i]) )
             return;
     }
+    if( build->walked_count == build->walked_capacity )
+    {
+        build->walked_capacity = build->walked_capacity ? build->walked_capacity * 2 : 256;
+        build->walked = (char**)realloc(build->walked, (size_t)build->walked_capacity * sizeof(char*));
+        assert(build->walked);
+    }
+    build->walked[build->walked_count] = strdup(dir);
+    assert(build->walked[build->walked_count]);
+    build->walked_count++;
 #ifdef _WIN32
     /* Windows: each `.rs2`'s size and write time from the listing itself
      * (FindFirstFileEx, large fetch): a stat() and the full-resolution mtime
@@ -3522,6 +3662,8 @@ SSC_BuildPack(const struct SSC_BuildOptions* options)
 
 done:
     (void)removed_scripts;
+    if( status == 0 && options->unchanged_stamp && !options->dry_run && !options->explain )
+        unchanged_stamp_write(build, options);
     lock_release(&lock);
     if( build->compiler )
         SSC_Free(build->compiler);
@@ -3542,6 +3684,9 @@ done:
         ToriMem_Free(ToriMem_Compiler(), build->inputs[i].rel);
     }
     ToriMem_Free(ToriMem_Compiler(), build->inputs);
+    for( int i = 0; i < build->walked_count; i++ )
+        free(build->walked[i]);
+    free(build->walked);
     ToriMem_Free(ToriMem_Compiler(), build->log_text.data);
     map_free(&build->unit_by_path);
     map_free(&build->id_by_name);

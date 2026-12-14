@@ -261,6 +261,8 @@ load_symbols(void* context, struct SSC_Symbols* symbols)
 static int
 ssc_main_body(int argc, char** argv)
 {
+    const char* unchanged_stamp = NULL;
+    int stamp_argc = 0;
     const char* src = NULL;
     const char* out = NULL;
     const char* packs[SSC_MAIN_MAX_PACKS];
@@ -352,6 +354,12 @@ ssc_main_body(int argc, char** argv)
             dry_run = 1;
         else if( strcmp(argv[i], "--explain") == 0 && i + 1 < argc )
             explain = argv[++i];
+        else if( strcmp(argv[i], "--unchanged-stamp") == 0 && i + 2 == argc )
+        {
+            /* Last on the line: what precedes it heads the stamp. */
+            unchanged_stamp = argv[++i];
+            stamp_argc = i - 2;
+        }
         else
         {
             usage();
@@ -708,6 +716,9 @@ ssc_main_body(int argc, char** argv)
         options.verbose = verbose;
         options.explain = explain;
         options.dry_run = dry_run;
+        options.unchanged_stamp = unchanged_stamp;
+        options.stamp_argv = (const char* const*)(argv + 1);
+        options.stamp_argc = stamp_argc;
         return SSC_BuildPack(&options);
     }
 

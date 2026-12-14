@@ -11,6 +11,10 @@
  */
 #include "torirspack_submit.h"
 
+#include "../torirsserver/torirs_pack_inputs.h"
+#include "cp_exact.h"
+#include "cp_prevbuild.h"
+
 #include <assert.h>
 #include <errno.h>
 #include <stdint.h>
@@ -1099,6 +1103,238 @@ submit_generator(
     return rc < 0 ? 1 : rc;
 }
 
+/* Now, ns since the epoch (the stamps' clock). */
+static long long
+submit_now_ns(void)
+{
+#ifdef _WIN32
+    FILETIME now;
+    unsigned long long ticks;
+    GetSystemTimeAsFileTime(&now);
+    ticks = ((unsigned long long)now.dwHighDateTime << 32) | now.dwLowDateTime;
+    return ((long long)ticks - 116444736000000000LL) * 100;
+#else
+    struct timespec now;
+    clock_gettime(CLOCK_REALTIME, &now);
+    return (long long)now.tv_sec * 1000000000LL + now.tv_nsec;
+#endif
+}
+
+static int
+submit_copy_file(
+    const char* from,
+    const char* to)
+{
+    size_t length = 0;
+    char* text = submit_read_whole(from, &length);
+    FILE* out;
+    int ok;
+
+    if( !text )
+        return 0;
+    out = fopen(to, "wb");
+    ok = out && fwrite(text, 1, length, out) == length;
+    if( out && fclose(out) != 0 )
+        ok = 0;
+    free(text);
+    return ok;
+}
+
+/* The driver's own stamp: the tools and the scripts list, under the
+ * arguments that name the world (`<pair>/submit/submit.stamp`). */
+static void
+submit_own_argv(
+    const char* content,
+    const char* world,
+    const char* repo,
+    const char* cache_base,
+    const char* const** out_argv,
+    int* out_argc)
+{
+    static const char* v[5];
+    v[0] = "torirspack-submit";
+    v[1] = content;
+    v[2] = world;
+    v[3] = repo;
+    v[4] = cache_base;
+    *out_argv = v;
+    *out_argc = 5;
+}
+
+struct submit_inputs_check
+{
+    const struct TorirsPackInputsStat* stat;
+    const char* content;
+    const char* scripts;
+    uint8_t* moved;
+};
+
+static void
+submit_inputs_one(
+    void* user,
+    int i)
+{
+    struct submit_inputs_check* check = user;
+    const char* path = TorirsPackInputsStat_Path(check->stat, i);
+    size_t const n = strlen(check->scripts);
+
+    /* The compile's outputs (its blobs, rewritten by every compile, so
+     * always racy here): the compile's own stamp says their sources did not
+     * move, and a compile of the same sources writes the same blobs. */
+    if( strncmp(path, check->scripts, n) == 0 && (path[n] == '/' || path[n] == '\\') )
+        return;
+    check->moved[i] = !TorirsPackInputsStat_Holds(check->stat, check->content, i);
+}
+
+/*
+ * "No change": every step of a Submit would read what it read for the
+ * previous good generation `previous`, under the racy rule: the driver's own
+ * stamp (the tools, the scripts list), the scripts' compile's stamp, both
+ * generators' stamps (each kept in `<previous>/submit/` by the build that
+ * made it, so they are that generation's, not a later failed Submit's), every
+ * file and folder the pair build read (`pack.state.reads`) and every input
+ * its server output's inputs.stat vouches for. 1 when all hold; else 0 and
+ * the first that moved in `why`.
+ */
+static int
+submit_nothing_moved(
+    const char* previous,
+    const char* content,
+    const char* world,
+    const char* repo,
+    const char* cache_base,
+    const struct submit_argv* ssc,
+    const struct submit_argv* wm,
+    const struct submit_argv* pk,
+    const char* scripts,
+    char* why,
+    size_t why_size)
+{
+    char path[SUBMIT_PATH];
+    const char* const* own;
+    int own_count;
+
+    why[0] = '\0';
+    submit_own_argv(content, world, repo, cache_base, &own, &own_count);
+    snprintf(path, sizeof(path), "%s/submit/submit.stamp", previous);
+    if( !TorirsPack_StampUnchanged(path, own_count, own) )
+    {
+        snprintf(why, why_size, "the tools or the scripts list moved");
+        return 0;
+    }
+    /* The compile's: its arguments but the compiler and the stamp flag. */
+    snprintf(path, sizeof(path), "%s/submit/sscompile.stamp", previous);
+    if( !TorirsPack_StampUnchanged(path, ssc->n - 3, (const char* const*)ssc->v + 1) )
+    {
+        snprintf(why, why_size, "a script or a table the compile reads moved");
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/submit/worldmap_regen.stamp", previous);
+    if( !TorirsPack_StampUnchanged(path, wm->n, (const char* const*)wm->v) )
+    {
+        snprintf(why, why_size, "the world map's inputs moved");
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/submit/pack-revconfig.stamp", previous);
+    if( !TorirsPack_StampUnchanged(path, pk->n, (const char* const*)pk->v) )
+    {
+        snprintf(why, why_size, "the pack folder's inputs moved");
+        return 0;
+    }
+    snprintf(path, sizeof(path), "%s/pack.state.reads", previous);
+    if( !cp_prevbuild_reads_unchanged(path, why, why_size) )
+        return 0;
+    {
+        struct TorirsPackInputsStat stat;
+        struct submit_inputs_check check;
+        int moved = 0;
+
+        snprintf(path, sizeof(path), "%s/server", previous);
+        TorirsPackInputsStat_Load(&stat, path);
+        if( !stat.present || stat.count == 0 )
+        {
+            TorirsPackInputsStat_Free(&stat);
+            snprintf(why, why_size, "its server output vouches for no input");
+            return 0;
+        }
+        check.stat = &stat;
+        check.content = content;
+        check.scripts = scripts;
+        check.moved = calloc((size_t)stat.count, 1);
+        assert(check.moved);
+        cp_parallel_for(stat.count, submit_inputs_one, &check);
+        for( int i = 0; i < stat.count && !moved; i++ )
+        {
+            moved = check.moved[i];
+            if( moved )
+                snprintf(why, why_size, "an input of the server output moved: %s",
+                    TorirsPackInputsStat_Path(&stat, i));
+        }
+        free(check.moved);
+        TorirsPackInputsStat_Free(&stat);
+        if( moved )
+            return 0;
+    }
+    return 1;
+}
+
+/* After a good build: the stamps it ran under, kept in the new generation
+ * (`<pair>/submit/`) for the next Submit's "no change". */
+static void
+submit_keep_stamps(
+    const char* pair_out,
+    const char* session,
+    const char* content,
+    const char* world,
+    const char* repo,
+    const char* cache_base,
+    const char* sscompile,
+    const char* self,
+    const char* sources,
+    long long began)
+{
+    static const char* const names[] = { "sscompile.stamp", "worldmap_regen.stamp", "pack-revconfig.stamp" };
+    char dir[SUBMIT_PATH];
+    char from[SUBMIT_PATH];
+    char to[SUBMIT_PATH];
+    const char* const* own;
+    int own_count;
+    FILE* out;
+
+    snprintf(dir, sizeof(dir), "%s/submit", pair_out);
+    if( !submit_mkdirs(dir) )
+        return;
+    for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
+    {
+        snprintf(from, sizeof(from), "%s/%s", session, names[i]);
+        snprintf(to, sizeof(to), "%s/%s", dir, names[i]);
+        submit_copy_file(from, to);
+    }
+    submit_own_argv(content, world, repo, cache_base, &own, &own_count);
+    snprintf(to, sizeof(to), "%s/submit.stamp", dir);
+    out = fopen(to, "wb");
+    if( !out )
+        return;
+    fprintf(out, "%s %lld ", SUBMIT_STAMP_HEADER, began);
+    for( int i = 0; i < own_count; i++ )
+        fprintf(out, "%s%s", i ? "\x1f" : "", own[i]);
+    fprintf(out, "\n");
+    {
+        const char* const files[] = { sscompile, self, sources };
+        for( size_t i = 0; i < sizeof(files) / sizeof(files[0]); i++ )
+        {
+            long long size;
+            long long mtime;
+            int kind = 0;
+            if( submit_stat(files[i], &size, &mtime, &kind) )
+                fprintf(out, "F %lld %lld %s\n", size, mtime, files[i]);
+            else
+                fprintf(out, "F -1 0 %s\n", files[i]);
+        }
+    }
+    fclose(out);
+}
+
 int
 TorirsPack_Submit(
     int argc,
@@ -1118,7 +1354,12 @@ TorirsPack_Submit(
     char path[SUBMIT_PATH];
     char why[1024];
     struct submit_world layout;
-    struct submit_argv args;
+    struct submit_argv ssc_args;
+    struct submit_argv wm_args;
+    struct submit_argv pk_args;
+    char self[SUBMIT_PATH];
+    char sources[SUBMIT_PATH];
+    long long const began = submit_now_ns();
     double const started = submit_now();
     double mark;
     int skipped;
@@ -1237,7 +1478,6 @@ TorirsPack_Submit(
         static const char* const ssc_dirs[] = { "src/serverscript", NULL };
         static const char* const pack_dirs[] = { "src/torirspack", "3rd/rscache/tools/cachepack", "3rd/rscache/src",
             NULL };
-        char self[SUBMIT_PATH];
 #ifdef _WIN32
         if( !GetModuleFileNameA(NULL, self, sizeof(self)) )
             snprintf(self, sizeof(self), "%s", argv[0]);
@@ -1254,6 +1494,95 @@ TorirsPack_Submit(
         return 1;
     }
 
+    /* Each step's arguments, first: the "no change" check asks each step's
+     * stamp under them. */
+    memset(&ssc_args, 0, sizeof(ssc_args));
+    av_add(&ssc_args, sscompile);
+    av_add(&ssc_args, "--sources");
+    snprintf(sources, sizeof(sources), "%s/pack/%s/scripts.sources", content, world);
+    av_add(&ssc_args, sources);
+    av_add(&ssc_args, "--out");
+    av_add(&ssc_args, scripts);
+    av_add(&ssc_args, "--pack");
+    snprintf(path, sizeof(path), "%s/pack/%s", content, layout.rev);
+    av_add(&ssc_args, path);
+    av_add(&ssc_args, "--pack");
+    snprintf(path, sizeof(path), "%s/configs/%s", content, layout.rev);
+    av_add(&ssc_args, path);
+    for( int r = 0; r < layout.root_count; r++ )
+    {
+        av_add(&ssc_args, "--pack");
+        snprintf(path, sizeof(path), "%s/%s", content, layout.roots[r]);
+        av_add(&ssc_args, path);
+    }
+    av_add(&ssc_args, "--content-root");
+    av_add(&ssc_args, content);
+    /* Last: what precedes it heads the compile's stamp. */
+    av_add(&ssc_args, "--unchanged-stamp");
+    snprintf(path, sizeof(path), "%s/sscompile.stamp", session);
+    av_add(&ssc_args, path);
+
+    memset(&wm_args, 0, sizeof(wm_args));
+    av_add(&wm_args, "--content");
+    av_add(&wm_args, content);
+    av_add(&wm_args, "--world");
+    av_add(&wm_args, world);
+    av_add(&wm_args, "--state");
+    snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
+    av_add(&wm_args, path);
+    av_add(&wm_args, "--quiet");
+
+    memset(&pk_args, 0, sizeof(pk_args));
+    av_add(&pk_args, "--content");
+    av_add(&pk_args, content);
+    av_add(&pk_args, "--name");
+    av_add(&pk_args, world);
+    av_add(&pk_args, "--pure");
+    av_add(&pk_args, "--base");
+    av_add(&pk_args, cache_base);
+    av_add(&pk_args, "--client-revconfig");
+    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
+    av_add(&pk_args, path);
+    av_add(&pk_args, "--scripts");
+    snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
+    av_add(&pk_args, path);
+    av_add(&pk_args, "--wire");
+    av_add(&pk_args, layout.rev);
+    for( int r = 0; r < layout.root_count; r++ )
+    {
+        av_add(&pk_args, "--world-client");
+        av_add(&pk_args, layout.roots[r]);
+    }
+    if( strcmp(layout.wide, "none") != 0 )
+    {
+        av_add(&pk_args, "--wide");
+        av_add(&pk_args, layout.wide);
+    }
+    av_add(&pk_args, "--force");
+
+    /* Nothing any step reads moved since the previous good generation: no
+     * generation is published, and the editor server reloads nothing (its
+     * Submit says "no change"). A debugger launch with nothing edited is
+     * this. */
+    if( previous[0] )
+    {
+        mark = submit_now();
+        if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, &pk_args, scripts,
+                why, sizeof(why)) )
+        {
+            if( submit_kind(pair_out) == 2 )
+                submit_remove_tree(pair_out);
+            printf("maped-world-pair: no change: nothing any step reads moved since %s (checked in %.2f s); "
+                   "nothing is published\n",
+                previous, submit_now() - mark);
+            av_free(&ssc_args);
+            av_free(&wm_args);
+            av_free(&pk_args);
+            return 0;
+        }
+        printf("maped-world-pair: building: %s (checked in %.2f s)\n", why, submit_now() - mark);
+    }
+
     /* 1. The world's scripts (src/makefile torirsserver-scripts-%). */
     mark = submit_now();
     if( !submit_mkdirs(scripts) )
@@ -1261,29 +1590,8 @@ TorirsPack_Submit(
         printf("maped-world-pair: cannot make %s\n", scripts);
         return 1;
     }
-    memset(&args, 0, sizeof(args));
-    av_add(&args, sscompile);
-    av_add(&args, "--sources");
-    snprintf(path, sizeof(path), "%s/pack/%s/scripts.sources", content, world);
-    av_add(&args, path);
-    av_add(&args, "--out");
-    av_add(&args, scripts);
-    av_add(&args, "--pack");
-    snprintf(path, sizeof(path), "%s/pack/%s", content, layout.rev);
-    av_add(&args, path);
-    av_add(&args, "--pack");
-    snprintf(path, sizeof(path), "%s/configs/%s", content, layout.rev);
-    av_add(&args, path);
-    for( int r = 0; r < layout.root_count; r++ )
-    {
-        av_add(&args, "--pack");
-        snprintf(path, sizeof(path), "%s/%s", content, layout.roots[r]);
-        av_add(&args, path);
-    }
-    av_add(&args, "--content-root");
-    av_add(&args, content);
-    rc = submit_run(&args, NULL);
-    av_free(&args);
+    rc = submit_run(&ssc_args, NULL);
+    av_free(&ssc_args);
     if( rc != 0 )
     {
         if( rc < 0 )
@@ -1300,18 +1608,9 @@ TorirsPack_Submit(
         printf("maped-world-pair: cannot make %s\n", session);
         return 1;
     }
-    memset(&args, 0, sizeof(args));
-    av_add(&args, "--content");
-    av_add(&args, content);
-    av_add(&args, "--world");
-    av_add(&args, world);
-    av_add(&args, "--state");
-    snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
-    av_add(&args, path);
-    av_add(&args, "--quiet");
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
-    rc = submit_generator(python, repo, "worldmap_regen.py", &args, path, NULL, "worldmap_regen", &skipped);
-    av_free(&args);
+    rc = submit_generator(python, repo, "worldmap_regen.py", &wm_args, path, NULL, "worldmap_regen", &skipped);
+    av_free(&wm_args);
     if( rc != 0 )
     {
         printf("maped-world-pair: the world map's regeneration failed (exit %d)\n", rc);
@@ -1323,41 +1622,14 @@ TorirsPack_Submit(
     /* 3. The pack folder (src/makefile PACK_REVCONFIG_INIT,
      *    PACK_REVCONFIG_WORLD_ARGS and `make-args <world> pack`). */
     mark = submit_now();
-    memset(&args, 0, sizeof(args));
-    av_add(&args, "--content");
-    av_add(&args, content);
-    av_add(&args, "--name");
-    av_add(&args, world);
-    av_add(&args, "--pure");
-    av_add(&args, "--base");
-    av_add(&args, cache_base);
-    av_add(&args, "--client-revconfig");
-    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
-    av_add(&args, path);
-    av_add(&args, "--scripts");
-    snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
-    av_add(&args, path);
-    av_add(&args, "--wire");
-    av_add(&args, layout.rev);
-    for( int r = 0; r < layout.root_count; r++ )
-    {
-        av_add(&args, "--world-client");
-        av_add(&args, layout.roots[r]);
-    }
-    if( strcmp(layout.wide, "none") != 0 )
-    {
-        av_add(&args, "--wide");
-        av_add(&args, layout.wide);
-    }
-    av_add(&args, "--force");
     {
         char stamp[SUBMIT_PATH];
         char log[SUBMIT_PATH];
         snprintf(stamp, sizeof(stamp), "%s/pack-revconfig.stamp", session);
         snprintf(log, sizeof(log), "%s/pack-revconfig.log", session);
-        rc = submit_generator(python, repo, "pack_revconfig_init.py", &args, stamp, log, "pack_revconfig_init",
+        rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log, "pack_revconfig_init",
             &skipped);
-        av_free(&args);
+        av_free(&pk_args);
         {
             size_t length = 0;
             char* text = submit_read_whole(log, &length);
@@ -1446,6 +1718,9 @@ TorirsPack_Submit(
             return 1;
         }
     }
+    /* The stamps this generation was built under: the next Submit's "no
+     * change" asks them (written before the editor server publishes it). */
+    submit_keep_stamps(pair_out, session, content, world, repo, cache_base, sscompile, self, sources, began);
     printf("maped-world-pair: pair built in %.2f s; the Submit's build took %.2f s\n", submit_now() - mark,
         submit_now() - started);
     return 0;

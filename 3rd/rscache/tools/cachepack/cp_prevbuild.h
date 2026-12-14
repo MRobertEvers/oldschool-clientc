@@ -377,6 +377,15 @@ cp_prevbuild_group_built(
     const int* file_ids,
     int file_count);
 
+/** Outside a build (torirspack submit's "no change"): 1 when every file and
+ *  folder read the build whose units are at `units_path` (`<state>.reads`)
+ *  noted is the same now, under the racy rule; else 0 and `why`. */
+int
+cp_prevbuild_reads_unchanged(
+    const char* units_path,
+    char* why,
+    size_t why_size);
+
 /** After cp_prevbuild_session_end: 1 when every read the previous build
  *  recorded (the session, each index's, each group's) is the same, so its
  *  whole client output is what this build would write. */

@@ -2742,6 +2742,25 @@ first and starts no python when it holds (a second of python start-up each on
 Windows); `make test-torirspack-submit` holds the C check, and the driver's
 reading of a world's layout, to their python twins.
 
+**No change** (2026-12-14, package p7). A Submit whose every step would read
+what it read for the previous good generation publishes nothing: `torirspack
+submit` prints `maped-world-pair: no change: ...` and exits 0 without making
+`--pair-out`, and the editor server ends the Submit with its "no change"
+outcome (no generation, no reload, the world keeps the one it runs). The
+check, in C, before any step: each good build keeps in `<pair>/submit/` the
+stamps it ran under (so they are that generation's, not a later failed
+Submit's): its own (`submit.stamp`: the sscompile and torirspack binaries and
+the scripts list), the compile's (`sscompile --unchanged-stamp`, the last
+argument: every unit's source, every symbol input, every folder the source
+walk listed) and the two generators'; then every file and folder read of the
+pair build (`pack.state.reads`, pseudo-reads aside: they are answers made
+from those files) and every input the server output's inputs.stat vouches
+for (the compiled scripts aside: the compile's stamp covers them), all under
+the racy rule. A file saved in the two seconds before a Submit, or one a
+generator rewrote during it, is never trusted by stat, so the next Submit
+builds once more. Linux: 0.6 s for the check (a script edit's build is
+~3.5 s).
+
 **The config records, type by type** (2026-12-13, package p5). An edit to a
 record (the Record panel, Copy to new, a floor recoloured, a shop's stock)
 moves one config type; the others are taken from the previous build:

@@ -76,6 +76,14 @@ struct SSC_BuildOptions
     const char* explain;
     /** Decide what would compile and print it; change nothing. */
     int dry_run;
+    /** `--unchanged-stamp <file>` (NULL: none): after a build that succeeded,
+     *  every file and folder it read, in tools/unchanged_stamp.py's format,
+     *  headed by `stamp_argv` (the arguments before the flag), so a caller
+     *  (torirspack submit) can tell in C that compiling again would change
+     *  nothing. */
+    const char* unchanged_stamp;
+    const char* const* stamp_argv;
+    int stamp_argc;
 };
 
 /*

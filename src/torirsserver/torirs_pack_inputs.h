@@ -295,6 +295,22 @@ TorirsPackInputsStat_Hint(
     long long size,
     long long* out_mtime);
 
+/** 1 when entry `index` of `stat` still vouches for its file under
+ *  `content_dir` (same size and mtime, not racy). Safe to ask from several
+ *  threads at once. */
+int
+TorirsPackInputsStat_Holds(
+    const struct TorirsPackInputsStat* stat,
+    const char* content_dir,
+    int index);
+
+/** Entry `index`'s path as inputs.stat spells it (relative to the content
+ *  tree, or whole for an input outside it: the compiled scripts). */
+const char*
+TorirsPackInputsStat_Path(
+    const struct TorirsPackInputsStat* hints,
+    int index);
+
 void
 TorirsPackInputsStat_Free(struct TorirsPackInputsStat* stat);
 
