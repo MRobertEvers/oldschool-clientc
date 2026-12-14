@@ -63,6 +63,7 @@ test-agent-json fast
 test-editor-views fast
   windows skip
 test-editor-views-web fast
+test-editor-server-child fast
 
 test-editor-host-async fast
 test-editor-files fast

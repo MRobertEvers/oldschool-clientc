@@ -36,37 +36,49 @@ static char** g_argv;
 /** How long a child has to say its port before the editor gives up on it. */
 #define CHILD_PORT_TIMEOUT_MS (2 * 60 * 1000)
 
+/** 1 when `path` is a file this process could start: a regular file (on
+ *  POSIX, executable). Not a directory: `./src/torirs` run from the
+ *  repository found `src/torirsmaped` -- the SOURCE folder -- beside itself,
+ *  tried to start it ("Permission denied"), and left the editor off. */
 static int
-file_exists(const char* path)
+file_runnable(const char* path)
 {
     struct stat st;
-    return stat(path, &st) == 0;
+    if( stat(path, &st) != 0 || !S_ISREG(st.st_mode) )
+        return 0;
+#ifdef _WIN32
+    return 1;
+#else
+    return access(path, X_OK) == 0;
+#endif
 }
 
 int
-EditorServerChild_FindBinary(
+EditorServerChild_FindBinaryBeside(
+    const char* own_path,
     char* out,
     size_t out_size)
 {
-    const char* env = getenv("TORIRS_MAPED_BINARY");
     char own[1024];
     char* slash;
+    /* A dev build's own object folder first: `make PLATFORM_OBJ_BASE=bse
+     * PLATFORM_TARGET=torirs_bse.exe` links src/torirs_bse.exe and
+     * src/bse_opt/torirsmaped.exe, so the stem after "torirs_" names the
+     * folder, and that build's server is the one that matches this client.
+     * Then beside the binary (a package), then the default object folders. */
+    char stem[256];
+    char base[256];
+    const char* folders[6];
+    int folder_count = 0;
+    char stem_opt[300];
+    char stem_plain[300];
+    char build_stem_opt[300];
 
+    assert(own_path);
     assert(out);
     assert(out_size > 0);
     out[0] = '\0';
-    if( env && env[0] )
-    {
-        if( !file_exists(env) )
-        {
-            TORIRS_ERR("editor: TORIRS_MAPED_BINARY=%s does not exist\n", env);
-            return 0;
-        }
-        snprintf(out, out_size, "%s", env);
-        return 1;
-    }
-    if( LaunchSessions_OwnBinaryPath("torirs", own, (int)sizeof(own)) != 0 )
-        return 0;
+    snprintf(own, sizeof(own), "%s", own_path);
     slash = strrchr(own, '/');
 #ifdef _WIN32
     {
@@ -77,56 +89,71 @@ EditorServerChild_FindBinary(
 #endif
     if( !slash )
         return 0;
+    snprintf(base, sizeof(base), "%s", slash + 1);
+    slash[1] = '\0';
     {
-        /* Beside the binary (a package), else in the object folder a dev
-         * build put it in: `make PLATFORM_OBJ_BASE=bse PLATFORM_TARGET=
-         * torirs_bse.exe` links src/torirs_bse.exe and src/bse_opt/
-         * torirsmaped.exe, so the stem after "torirs_" names the folder. */
-        char stem[256];
-        char base[256];
-        const char* folders[6];
-        int folder_count = 0;
-        char stem_opt[300];
-        char stem_plain[300];
-        char build_stem_opt[300];
-
-        snprintf(base, sizeof(base), "%s", slash + 1);
-        slash[1] = '\0';
-        {
-            size_t const length = strlen(base);
-            if( length > 4 && strcmp(base + length - 4, ".exe") == 0 )
-                base[length - 4] = '\0';
-        }
-        stem[0] = '\0';
-        if( strncmp(base, "torirs_", 7) == 0 && base[7] )
-            snprintf(stem, sizeof(stem), "%s", base + 7);
-        folders[folder_count++] = "";
-        if( stem[0] )
-        {
-            snprintf(stem_opt, sizeof(stem_opt), "%s_opt/", stem);
-            snprintf(stem_plain, sizeof(stem_plain), "%s/", stem);
-            snprintf(build_stem_opt, sizeof(build_stem_opt), "build_%s_opt/", stem);
-            folders[folder_count++] = stem_opt;
-            folders[folder_count++] = stem_plain;
-            folders[folder_count++] = build_stem_opt;
-        }
+        size_t const length = strlen(base);
+        if( length > 4 && strcmp(base + length - 4, ".exe") == 0 )
+            base[length - 4] = '\0';
+    }
+    stem[0] = '\0';
+    if( strncmp(base, "torirs_", 7) == 0 && base[7] )
+        snprintf(stem, sizeof(stem), "%s", base + 7);
+    if( stem[0] )
+    {
+        snprintf(stem_opt, sizeof(stem_opt), "%s_opt/", stem);
+        snprintf(stem_plain, sizeof(stem_plain), "%s/", stem);
+        snprintf(build_stem_opt, sizeof(build_stem_opt), "build_%s_opt/", stem);
+        folders[folder_count++] = stem_opt;
+    }
+    folders[folder_count++] = "";
+    if( stem[0] )
+    {
+        folders[folder_count++] = stem_plain;
+        folders[folder_count++] = build_stem_opt;
+    }
 #ifdef _WIN32
-        folders[folder_count++] = "build_win64_opt/";
+    folders[folder_count++] = "build_win64_opt/";
 #endif
-        folders[folder_count++] = "build_opt/";
-        for( int i = 0; i < folder_count; i++ )
-        {
+    folders[folder_count++] = "build_opt/";
+    for( int i = 0; i < folder_count; i++ )
+    {
 #ifdef _WIN32
-            snprintf(out, out_size, "%s%storirsmaped.exe", own, folders[i]);
+        snprintf(out, out_size, "%s%storirsmaped.exe", own, folders[i]);
 #else
-            snprintf(out, out_size, "%s%storirsmaped", own, folders[i]);
+        snprintf(out, out_size, "%s%storirsmaped", own, folders[i]);
 #endif
-            if( file_exists(out) )
-                return 1;
-        }
+        if( file_runnable(out) )
+            return 1;
     }
     out[0] = '\0';
     return 0;
+}
+
+int
+EditorServerChild_FindBinary(
+    char* out,
+    size_t out_size)
+{
+    const char* env = getenv("TORIRS_MAPED_BINARY");
+    char own[1024];
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( env && env[0] )
+    {
+        if( !file_runnable(env) )
+        {
+            TORIRS_ERR("editor: TORIRS_MAPED_BINARY=%s is not an executable file\n", env);
+            return 0;
+        }
+        snprintf(out, out_size, "%s", env);
+        return 1;
+    }
+    if( LaunchSessions_OwnBinaryPath("torirs", own, (int)sizeof(own)) != 0 )
+        return 0;
+    return EditorServerChild_FindBinaryBeside(own, out, out_size);
 }
 
 int
