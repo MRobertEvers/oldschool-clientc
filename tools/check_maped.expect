@@ -46,6 +46,7 @@ test-torirsserver-revconfig full
 
 # ---- the editor server, its catalog, sessions and daemon ----
 test-maped-session fast
+test-maped-changeset fast
 test-agent-content fast
 test-builder fast
 test-catalog fast

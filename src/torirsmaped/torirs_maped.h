@@ -858,6 +858,11 @@ struct ToriRSMapEd
     /** The content tree's watcher (torirs_maped_watch.c; a session's), and
      *  the catalog and links revisions the windows last heard of. */
     struct ToriRSMapEdWatch* watch;
+    /** The content files changed since the session's current generation
+     *  (torirs_maped_watch_set.h): every save of this server and every
+     *  watcher event note into it; a Submit's build takes it. A writable
+     *  session's only; NULL otherwise. */
+    struct ToriRSMapEdChangeSet* changes;
     uint32_t watch_catalog_revision;
     uint32_t watch_links_revision;
     /** The content-relative files the saves of the request in hand wrote or

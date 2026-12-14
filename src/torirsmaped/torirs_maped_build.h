@@ -503,6 +503,10 @@ struct ToriRSMapEdBuildJob
      *  with no make, its parse and its tools' sub-make (~7 s of a one-script
      *  Submit on Windows, 2026-12-13). The runner sets it; 0 from a caller. */
     int tools_built;
+    /** A world's build: the content files changed since the current
+     *  generation (torirs_maped_watch_set.h), NULL outside a writable
+     *  session. */
+    const struct ToriRSMapEdChangeList* changes;
 };
 
 /** Where a running build reports. */

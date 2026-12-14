@@ -250,6 +250,11 @@ struct ToriRSMapEdJobs
      *  generation it follows (`torirspack submit`'s "no change"): it
      *  published nothing, and nothing is reloaded. */
     int build_no_change;
+    /** The changed set a world's build took (torirs_maped_watch_set.h):
+     *  committed when it publishes or changes nothing, returned when it
+     *  fails, so nothing saved is ever dropped from the next build. */
+    struct ToriRSMapEdChangeList build_changes;
+    int build_changes_taken;
     /** The generation a launch booted, until its HELLO makes it running. */
     uint32_t pair_launching;
     /** The generation the reload in flight names. */
@@ -432,6 +437,10 @@ struct ToriRSMapEdJobs
 };
 
 static void jobs_run_step_enter(struct ToriRSMapEd* maped, uint32_t step);
+static void jobs_build_changes_end(struct ToriRSMapEd* maped, int kept);
+/* torirs_maped_watch.c, later in this unit. */
+static void ToriRSMapEd_WatchNoteChanges(struct ToriRSMapEd* maped);
+static void live_line(struct ToriRSMapEd* maped, const char* line, uint32_t length);
 static void jobs_progress_broadcast(struct ToriRSMapEd* maped, int force);
 
 static void jobs_live_broadcast_status(struct ToriRSMapEd* maped);
@@ -2137,6 +2146,7 @@ jobs_free(struct ToriRSMapEd* maped)
     }
     ToriRSMapEd_BufFree(&jobs->build_units);
     ToriRSMapEd_BufFree(&jobs->ctl_in);
+    ToriRSMapEdChangeList_Free(&jobs->build_changes);
     ToriMem_Free(ToriMem_Editor(), jobs);
     maped->jobs = NULL;
 }
@@ -3043,11 +3053,31 @@ jobs_build_start(
         {
             job.pair_generation = jobs_pair_begin(jobs);
             job.pair_previous = jobs->pair_built;
+            /* Exactly what changed since the current generation: the saves
+             * this Submit just made are in it (the journal), and whatever
+             * the watcher holds is noted first. */
+            if( maped->changes )
+            {
+                assert(!jobs->build_changes_taken);
+                ToriRSMapEd_WatchNoteChanges(maped);
+                ToriRSMapEdChangeSet_Take(maped->changes, &jobs->build_changes);
+                jobs->build_changes_taken = 1;
+                job.changes = &jobs->build_changes;
+                {
+                    char line[200];
+                    snprintf(line, sizeof(line), "changed set: %d file(s) since the current generation%s",
+                        jobs->build_changes.count, jobs->build_changes.catch_up ? ", and the catch-up" : "");
+                    live_line(maped, line, (uint32_t)strlen(line));
+                }
+            }
         }
         if( status == EDITOR_HOST_OK )
             status = jobs->runner.start(jobs->runner.ctx, &job);
         if( status != EDITOR_HOST_OK )
+        {
             jobs_pair_end(jobs, 0);
+            jobs_build_changes_end(maped, 0);
+        }
     }
     if( status != EDITOR_HOST_OK )
         return status;
@@ -3068,6 +3098,29 @@ jobs_build_start(
     jobs->build_tail_count = 0;
     jobs->build_first_error[0] = '\0';
     return EDITOR_HOST_OK;
+}
+
+/** The changed set the build took: in the current generation now (`kept`),
+ *  or owed to the next build. */
+static void
+jobs_build_changes_end(
+    struct ToriRSMapEd* maped,
+    int kept)
+{
+    struct ToriRSMapEdJobs* jobs = maped->jobs;
+
+    if( !jobs->build_changes_taken )
+        return;
+    jobs->build_changes_taken = 0;
+    if( !maped->changes )
+    {
+        ToriRSMapEdChangeList_Free(&jobs->build_changes);
+        return;
+    }
+    if( kept )
+        ToriRSMapEdChangeSet_Commit(maped->changes, &jobs->build_changes);
+    else
+        ToriRSMapEdChangeSet_Return(maped->changes, &jobs->build_changes);
 }
 
 static void
@@ -3192,6 +3245,7 @@ jobs_build_finished(
         jobs->pair_building = 0;
         jobs_pair_sweep(jobs);
         jobs_run_scratch_remove(maped);
+        jobs_build_changes_end(maped, 1);
         jobs_build_send_done(maped, what, status, 1);
         snprintf(line, sizeof(line), "world pair: no change since generation %u; nothing built or reloaded",
             (unsigned)jobs->pair_built);
@@ -3207,6 +3261,7 @@ jobs_build_finished(
     /* A world's generation: built, or its folder gone (the lane keeps the
      * one it had). */
     jobs_pair_end(jobs, status == EDITOR_HOST_OK);
+    jobs_build_changes_end(maped, status == EDITOR_HOST_OK);
     jobs_run_scratch_remove(maped);
     /* The squares a good client build had are in the lane's cache now. */
     if( status == EDITOR_HOST_OK && jobs->unbuilt_build_mark > 0 )

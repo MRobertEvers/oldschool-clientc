@@ -89,7 +89,10 @@ ToriRSMapEd_OpenSession(
         (void)ToriRSMapEdCatalog_PersistIn(maped->catalog, dir, flags);
         /* The links' compile set and trigger index beside it, the same way. */
         ToriRSMapEd_LinksPersistIn(maped, dir, (flags & TORIRSMAPED_CATALOG_PERSIST_VERIFY) != 0);
-        /* Edits made in another program show within a second. */
+        /* Edits made in another program show within a second, and are in
+         * the next Submit's changed set. */
+        if( maped->writable )
+            maped->changes = ToriRSMapEdChangeSet_New();
         ToriRSMapEd_WatchStart(maped);
         /* Old sessions' saved indexes (~150 MB each) do not pile up:
          * TORIRSMAPED_CATALOG_PRUNE_DAYS (default 30; 0 keeps them). */
