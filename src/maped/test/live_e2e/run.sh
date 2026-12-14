@@ -152,6 +152,19 @@ budget() {
     check "RUN ($1) within three budgets (${limit}s x 3), whatever the load" \
         $(ok $([ "$run_s" -le $((limit * 3)) ]; echo $?)) "${run_s}s"
 }
+# budget_records <name>: a RUN that edits a record or a square (a floor
+# recoloured, Copy to new) packs the config types it edited and takes every
+# other from the previous generation (docs/PACK_REVCONFIG.md, "The config
+# records, type by type"), under the same time budget as budget's.
+budget_records() {
+    limit=${LIVE_E2E_SUBMIT_BUDGET:-30}
+    why=$(grep -h 'not reused\|config type(s) taken\|type(s) of the gathering' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')
+    grep -q "config type(s) taken from the previous build" "$dir/run_$1.log"
+    check "RUN ($1) takes the config types it did not edit from the previous generation" $(ok $?) "${run_s}s; $why"
+    [ "$run_s" -le "$limit" ] || say "RUN ($1) took ${run_s}s, past the ${limit}s budget (the machine's load: $(cut -d' ' -f1-3 /proc/loadavg 2>/dev/null))"
+    check "RUN ($1) within three budgets (${limit}s x 3), whatever the load" \
+        $(ok $([ "$run_s" -le $((limit * 3)) ]; echo $?)) "${run_s}s"
+}
 pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
 # The world's pair generations (torirs_maped_live.h): the folders there now,
 # the newest built (generations.ini), and the lane's game server's pid.
@@ -474,6 +487,7 @@ if part loc; then
     gen_before=$(built); gen_next=$(next_gen)
     run loc
     check "RUN (loc) finishes every step" $(ok $run_rc) "$run_done"
+    budget_records loc
     switched loc "$gen_next" "$gen_before"
     check "RUN (loc) reloaded the square" $(ok $(echo "$run_done" | grep -q 'squares_reloaded 1'; echo $?)) ""
     check "the recoloured floor was taken live: no restart, the players owed a REBUILD" \
@@ -530,6 +544,7 @@ if part copy; then
     gen_before=$(built); gen_next=$(next_gen)
     run copy
     check "RUN (copy) finishes every step: npc records reload live" $(ok $run_rc) "$run_done"
+    budget_records copy
     switched copy "$gen_next" "$gen_before"
     wait_state "copy=1" 60
     check "the bot sees the copy" $(ok $?) "$(bot_state)"
