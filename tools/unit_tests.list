@@ -400,7 +400,6 @@ test-wev-seq-wants
 test-wev-visibility
 test-wire-player-info
 test-worker-io-exec needs=cache.osrs242,cache.osrs231
-test-app-world-stuck
 test-world
 test-world-builder needs=cache.osrs243
 test-world-camera

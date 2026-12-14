@@ -39,7 +39,6 @@
 
 #include "engine/world_builder/scenery_element.h"
 #include "app/app_internal.h"
-#include "app/app_world_stuck.h"
 #include "telemetry/telemetry.h"
 #include "engine/world_builder/rebuild_frame_stats.h"
 #include "engine/world_builder/world_rebuild_job.h"
@@ -81,8 +80,6 @@ PlatformWindow_ThreadCpuUs(void);
  * the parallel compute check's threshold, so neither queue may hide more than
  * a fifth of a 20 ms frame in one piece of work. */
 #define APP_BACKGROUND_UNIT_FACTOR 2u
-
-static struct AppWorldStuck g_world_stuck;
 
 static void
 app_world_retired_free(void);
@@ -4098,80 +4095,6 @@ app_rebuild_frames_note(
             RS_RebuildRegion_CentreX(&app->rebuild_region),
             RS_RebuildRegion_CentreZ(&app->rebuild_region), line);
     }
-}
-
-/* ---- THE STUCK-WORLD WATCHDOG (app/app_world_stuck.h) ----------------------- */
-
-static void
-app_world_stuck_report(
-    struct App* app,
-    char const* act,
-    char const* why)
-{
-    struct WorldRebuildJob const* job = &app->world_job;
-    struct ToriDraw_Scene const* scene = app->scene;
-    struct PlatformIOBudgetStats io;
-    char chain[256];
-
-    /* The REPORT (telemetry's world_stuck source), the black box's last word
-     * before App_WorldStuckFrame aborts, which it does either way. */
-    if( !TORI_TELEM_ON(WORLD_STUCK) )
-        return;
-    memset(&io, 0, sizeof(io));
-    Platform_IO_BudgetStats(app->frame_runner.px, &io);
-    chain[0] = '\0';
-    if( job->client )
-        (void)ToriRS_TaskChainFormat(job->client, chain, sizeof(chain));
-    else if( job->stage_task )
-        (void)ToriRS_TaskChainFormat(job->stage_task, chain, sizeof(chain));
-    else if( job->gather )
-        (void)ToriRS_TaskChainFormat(job->gather, chain, sizeof(chain));
-    TORI_TELEM_LINE(
-        WORLD_STUCK,
-        "world_stuck: %s (%s): zone %d,%d pending %.1f s: replace_queued=%d world_pending=%d job_pending=%d "
-        "last_swap=%s hold_kept=%d io_held=%d chain=%s\n",
-        act, why, job->zone_x, job->zone_z,
-        (double)g_world_stuck.pending_for_us / 1e6,
-        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0,
-        WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap), app->world_hold.kept,
-        io.held_now, chain[0] ? chain : "-");
-    TORI_TELEM_EVENT(
-        WORLD_STUCK,
-        "world_stuck",
-        "{\"act\":\"%s\",\"why\":\"%s\",\"zone\":\"%d,%d\",\"pending_ms\":%llu,\"replace_queued\":%d,\"world_pending\":%d,"
-        "\"job_pending\":%d,\"last_swap\":\"%s\",\"hold_kept\":%d,\"io_held\":%d,\"chain\":\"%.120s\"}",
-        act, why, job->zone_x, job->zone_z, (unsigned long long)(g_world_stuck.pending_for_us / 1000u),
-        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0,
-        App_WorldJobPending(app) ? 1 : 0, WorldRebuildJob_SwapName((enum WorldRebuildSwap)app->rebuild_window.swap),
-        app->world_hold.kept, io.held_now, chain[0] ? chain : "-");
-}
-
-/*
- * A world that stays pending is a bug, never a state to recover from: the
- * fault is whatever kept the renderer from taking or finishing the build (a
- * frame that took the scene's events and threw them away, 2026-12-04), and a
- * rebuild in place hid it for a session. Said, then the client stops.
- */
-void
-App_WorldStuckFrame(struct App* app)
-{
-    struct ToriDraw_Scene const* scene;
-
-    assert(app);
-    if( !AppWorldStuck_Frame(
-            &g_world_stuck, App_WorldHoldClockUs(app), app->scene && ToriDraw_SceneWorldPending(app->scene),
-            App_FrameLocked(app)) )
-        return;
-    app_world_stuck_report(app, "abort", "pending 10 s");
-    scene = app->scene;
-    fprintf(
-        stderr,
-        "fatal: the world has been pending %.1f s (zone %d,%d replace_queued=%d world_pending=%d "
-        "job_pending=%d): aborting\n",
-        (double)g_world_stuck.pending_for_us / 1e6, app->world_job.zone_x, app->world_job.zone_z,
-        scene->world_replace_queued ? 1 : 0, scene->world_pending ? 1 : 0, App_WorldJobPending(app) ? 1 : 0);
-    fflush(stderr);
-    abort();
 }
 
 /* ---- the low-memory mode's build (App::lowmem) ------------------------- */

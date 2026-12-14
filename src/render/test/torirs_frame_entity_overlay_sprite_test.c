@@ -151,7 +151,7 @@ main(void)
      * the chrome's widgets) leaves the scene's events to the frame the
      * renderer presents. Live sid d77d9ce7 (2026-12-04): a panel frame took
      * a rebuild's world, the WebGL2 renderer never saw it, and the world
-     * stayed pending until the stuck-world watchdog. */
+     * stayed pending: black behind the loading box. */
     {
         int begins = 0;
 

@@ -29,7 +29,7 @@ A call site is one line and names nothing at run time:
     uint64_t const t0 = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);   /* 0, no clock, when off */
     us = ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, t0);
     TORI_TELEM_LINE(SCAN_METER, "uitree: ...\n", ...);                   /* stderr, byte for byte */
-    TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{\"act\":\"%s\"}", act); /* the page's black box */
+    TORI_TELEM_EVENT(WORLD_SWAP, "world_swap", "{\"mode\":\"%s\"}", mode); /* the page's black box */
     if( TORI_TELEM_ON(FPS) ) { ...a block that only measures... }
 
 The module's mask, meter, levels, values, clock and output pointers are
@@ -55,7 +55,12 @@ reader that ships); `perf` (TORIRS_PERF's stage timers, counters, CSV and
 window report -- by the owner's rule never a measure to trust; frame time is
 measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 `TORIRS_PERF_WINDOW`, `TORIRS_PERF_DISABLE` and the web's `torirs-pace` /
-`torirs-raf-miss` marks).
+`torirs-raf-miss` marks). Deleted on 2026-12-14, by the owner's decision
+("Just remove the watchdog."): `world_stuck`, the report of the stuck-world
+watchdog, which aborted the client when a world stayed pending behind the
+loading box for 10 s of running frames. The watchdog went with it; a world
+that never arrives now stays black behind the box, and the black-world
+watches (`world_watch`) are what report a world drawn black.
 
 | id | name | class | compiled | default on | sinks | aliases | what it is (inventory row) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,7 +79,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines and their zone windows' `es2_zone:` / `es3_zone:` / `gl3_zone:` / `d3d9_zone:` lines ([below](#the-static-worlds-windows)). |
 | 13 GL_CENSUS | `gl_census` | counter | N A W | -- | stderr | TORIRS_REBUILD_TIMING | The renderers' 600-frame `es2_frame:` / `es3_frame:` census (row 14). |
 | 14 WORLD_WATCH | `world_watch` | watchdog | N A W | N A W | stderr, web | -- | The black-world / black-frame watches' REPORT (row 15): the `BLACK` lines and `gpu_frame_black`. |
-| 15 WORLD_STUCK | `world_stuck` | watchdog | N A W | N A W | stderr, web | -- | The stuck-world watchdog's REPORT (row 16): `world_stuck:` lines and the `world_stuck` event. |
+| 15 RETIRED_15 | -- | | | | | | Was `world_stuck` (the stuck-world watchdog's report), deleted 2026-12-14 with the watchdog. |
 | 16 MEM | `mem` | watchdog | N A W | N A W | stderr, web | TORIRS_MEM_STATS (level) | ToriMem's big-block lines and `big_block` / `cpu_storage` events; at a level the exit dump, `trspk: ... holds` and the chrome usage lines (row 17). |
 | 17 BAKE_PROFILE | `bake_profile` | scope | N A W | in a `make BAKE_PROFILING=1` build | stderr natively, web | -- | The bake scheduler's per-frame account of a window of zones, from its first zone to 30 frames after it is whole (3rd/trspk/core/trspk_bake_profiling.h): natively a `bake_profile {...}` / `bake_pool` line per capture from the lane's log, on the web the black box's `bake_profile` / `bake_pool` events and `Module._torirs_bake_profile_json()`. A build of its own (below); off, no clock is read and nothing is recorded. |
 | 18 CS2_PROFILE | `cs2_profile` | scope | N A W | -- | stderr | TORIRS_CS2_PROFILE | `make CS2VM2_PROFILING=1` builds' script profile (row 19). |
@@ -190,7 +195,6 @@ they say is telemetry.
 | GL census | The frame's per-draw counts: the black-world watch's inputs. Only the 600-frame sum and line are the source. |
 | Black-world / black-frame watch | The verdict, the debug assert, and `gpu_world_black` to the page, which takes the renderer down (`torirs_host.js`): sent through `ToriPlatformWeb_Telemetry`, the page's signal path, whatever telemetry says. |
 | GPU build refused | `gpu_world_alloc` with `ok:0`: the page takes the renderer down on it; the signal path. |
-| Stuck-world watchdog | The decision and the abort: a world pending 10 s of running frames stops the client (no recovery; the cause is the bug). |
 | ToriMem | The big-block check, its count and `TORIRS_MEM_STRICT`'s abort on churn; leak and misuse lines are errors. |
 | Pacer | The adaptation (its clock read included). |
 | Device score | The device lock's policy and the DEVICE_REPORT frame to the server. |
@@ -274,7 +278,7 @@ Lines other tools parse, unchanged byte for byte (with the source on, which
 is the default for each one a tool reads unasked): `uitree:` / `scan_meter:`
 (tools/scan_meter_gate.sh, `make -C src check-scan-meter`), `world_swap:`,
 `world_job:`, `rebuild_after:`, `rebuild_marks:`, `io_budget:`,
-`es2_frame:` / `es3_frame:`, `pacer:`, `torimem:`, `world_stuck:`,
+`es2_frame:` / `es3_frame:`, `pacer:`, `torimem:`,
 `queue_contract:`, the boot report. The black box's event names, fields,
 triggers, batching, caps and rate limits, and io_server's `/telemetry` route,
 are unchanged; the page now also tells the client's self-meter what it posted.
