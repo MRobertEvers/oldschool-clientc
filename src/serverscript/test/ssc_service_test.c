@@ -13,7 +13,9 @@
  *   syntax error (the handle is exactly as before) and then its fix; a
  *   signature change that breaks a caller, then both fixed; a build of
  *   nothing; a file changed behind the handle's back, found by a catch-up;
- *   a path the compiler does not read.
+ *   a path the compiler does not read. Every result is also published as
+ *   the generation's scripts-manifest groups (devstore_scripts.h), which must
+ *   join to the manifest at every step and read back through devstore.h.
  *
  * `--bench <content> <world> <state dir> <unit rel> [<signature rel> <proc>]`
  * times an open of a real world and one-unit requests on it (bench mode
@@ -24,6 +26,12 @@
 #include "mem/torirs_mem.h"
 #include "ssc_build.h"
 #include "ssc_service.h"
+#include "devstore/devstore_scripts.h"
+
+#include "archive.h"
+#include "checksum.h"
+#include "dat2disk.h"
+#include "reference_table.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -61,6 +69,7 @@ static char g_scripts[800];
 static char g_pack[800];
 static char g_state[800];
 static char g_cli[800];   /* sscompile's own folder, step to step */
+static char g_sources[900]; /* a script list (sscompile --sources), or "" for --src */
 static int g_step;
 static time_t g_clock;
 
@@ -160,7 +169,10 @@ config_for(
 {
     memset(config, 0, sizeof(*config));
     config->content_root = g_content;
-    config->src = g_scripts;
+    if( g_sources[0] )
+        config->sources_list = g_sources;
+    else
+        config->src = g_scripts;
     packs[0] = g_pack;
     config->packs = packs;
     config->pack_count = 1;
@@ -187,6 +199,219 @@ show_difference(
     }
     fprintf(stderr, "  %s differs at byte %zu:\n    handle:    %.*s\n    reference: %.*s\n", label, at,
             (int)(strcspn(a + line, "\n")), a + line, (int)(strcspn(b + line, "\n")), b + line);
+}
+
+/*
+ * The generation's scripts-manifest index as a publish leaves it
+ * (devstore_scripts.h): every result handed to DevStore_ScriptsManifestPublish,
+ * the groups kept here by name hash. Joined, they must be the manifest.
+ */
+struct Group
+{
+    int32_t hash;
+    uint8_t* bytes;
+    size_t size;
+};
+
+static struct Group g_groups[256];
+static int g_group_count;
+
+static int
+put_group(
+    void* context,
+    int32_t hash,
+    const uint8_t* bytes,
+    size_t size)
+{
+    int at = 0;
+
+    (void)context;
+    while( at < g_group_count && g_groups[at].hash != hash )
+        at++;
+    if( at == g_group_count )
+    {
+        if( g_group_count == (int)(sizeof(g_groups) / sizeof(g_groups[0])) )
+            return 0;
+        g_group_count++;
+    }
+    else
+        free(g_groups[at].bytes);
+    g_groups[at].hash = hash;
+    g_groups[at].bytes = (uint8_t*)malloc(size);
+    memcpy(g_groups[at].bytes, bytes, size);
+    g_groups[at].size = size;
+    return 1;
+}
+
+static int
+remove_group(
+    void* context,
+    int32_t hash)
+{
+    (void)context;
+    for( int i = 0; i < g_group_count; i++ )
+    {
+        if( g_groups[i].hash != hash )
+            continue;
+        free(g_groups[i].bytes);
+        g_groups[i] = g_groups[--g_group_count];
+        return 1;
+    }
+    return 0;
+}
+
+static void
+publish(const struct SSC_ServiceResult* result)
+{
+    struct DevStore_ScriptsUnit units[64];
+
+    if( result->status != SSC_SERVICE_OK )
+        return;
+    CHECK(result->unit_count <= 64);
+    for( int i = 0; i < result->unit_count && i < 64; i++ )
+    {
+        units[i].path = result->units[i].path;
+        units[i].text = result->units[i].text;
+        units[i].length = result->units[i].length;
+    }
+    CHECK(DevStore_ScriptsManifestPublish(result->head_changed ? result->head_text : NULL, result->head_length, units,
+                                          result->unit_count < 64 ? result->unit_count : 64, 1, put_group,
+                                          remove_group, NULL));
+}
+
+/* A group's text: past the container's 5-byte head (compression 0, length),
+ * before the 2-byte version trailer. */
+static const char*
+group_text(
+    const struct Group* group,
+    size_t* length)
+{
+    *length = ((size_t)group->bytes[1] << 24) | ((size_t)group->bytes[2] << 16) | ((size_t)group->bytes[3] << 8) |
+              group->bytes[4];
+    CHECK(group->bytes[0] == 0);
+    CHECK(group->size == *length + 7);
+    return (const char*)group->bytes + 5;
+}
+
+static int
+groups_join_to_manifest(struct SSC_Service* service)
+{
+    struct DevStore_ScriptsUnit units[256];
+    const char* head = NULL;
+    size_t head_length = 0;
+    int count = 0;
+    char* joined;
+    char* text;
+    size_t joined_length;
+    size_t length;
+    int same;
+
+    for( int i = 0; i < g_group_count; i++ )
+    {
+        size_t n;
+        const char* t = group_text(&g_groups[i], &n);
+
+        if( g_groups[i].hash == 0 )
+        {
+            head = t;
+            head_length = n;
+            continue;
+        }
+        units[count].path = "";
+        units[count].text = t;
+        units[count].length = n;
+        count++;
+    }
+    if( !head )
+        return 0;
+    joined = DevStore_ScriptsManifestJoin(head, head_length, units, count, &joined_length);
+    text = SSC_ServiceManifestText(service, &length);
+    same = joined_length == length && memcmp(joined, text, length) == 0;
+    if( !same )
+        show_difference("the joined index-35 groups", joined, joined_length, text, length);
+    free(joined);
+    free(text);
+    return same;
+}
+
+/* The groups written as a plain cache's index 35, its reference table naming
+ * each by its hash, then read back through devstore.h's readers. */
+static void
+check_readers(struct SSC_Service* service)
+{
+    char dir[900];
+    char path[1200];
+    struct RSCache_ReferenceTable* table = (struct RSCache_ReferenceTable*)calloc(1, sizeof(*table));
+    uint8_t* raw;
+    uint32_t raw_size;
+    uint8_t* container;
+    uint32_t bound;
+    char* text;
+    char* expected;
+    size_t length;
+    size_t expected_length;
+    FILE* f;
+
+    snprintf(dir, sizeof(dir), "%s/index35", g_root);
+    make_dir(dir);
+    table->format = 6;
+    table->version = 1;
+    table->flags = RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
+    table->ids = (int*)calloc((size_t)g_group_count + 1, sizeof(int));
+    table->archive_count = g_group_count;
+    table->archives = (struct RSCache_ReferenceTableArchive*)calloc((size_t)g_group_count + 1, sizeof(*table->archives));
+    for( int i = 0; i < g_group_count; i++ )
+    {
+        RSCache_Dat2DiskWriteArchive(dir, DEVSTORE_SCRIPTS_MANIFEST_INDEX, i, g_groups[i].bytes, (int)g_groups[i].size);
+        RSCache_ReferenceTableSetHasArchive(table, i, true);
+        RSCache_ReferenceTableSetIdentifier(table, i, g_groups[i].hash);
+        table->archives[i].crc = (int)RSCache_Crc32Buffer(g_groups[i].bytes, (int)g_groups[i].size - 2);
+        table->archives[i].version = 1;
+        table->archives[i].children.count = 1;
+        table->archives[i].children.files = calloc(1, sizeof(*table->archives[i].children.files));
+        table->ids[i] = i;
+    }
+    table->id_count = g_group_count;
+    bound = RSCache_ReferenceTableEncodeBound(table);
+    raw = (uint8_t*)malloc(bound + 1);
+    raw_size = RSCache_ReferenceTableEncode(table, raw, bound);
+    RSCache_ReferenceTableFree(table);
+    bound = RSCache_ArchiveEncodeBound(raw_size, RSCACHE_ARCHIVE_COMPRESSION_NONE);
+    container = (uint8_t*)malloc(bound);
+    raw_size = RSCache_ArchiveEncode(container, bound, raw, raw_size, RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
+    RSCache_Dat2DiskWriteArchive(dir, 255, DEVSTORE_SCRIPTS_MANIFEST_INDEX, container, (int)raw_size);
+    RSCache_Dat2DiskWriteFlush();
+    free(raw);
+    free(container);
+    snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, DEVSTORE_SCRIPTS_MANIFEST_INDEX);
+    f = fopen(path, "ab");
+    if( f )
+        fclose(f);
+
+    CHECK(DevStore_HasTable(dir, DEVSTORE_SCRIPTS_MANIFEST_INDEX));
+    CHECK(DevStore_ScriptsManifestText(dir, &text, &length) == 1);
+    expected = SSC_ServiceManifestText(service, &expected_length);
+    CHECK(text && length == expected_length && memcmp(text, expected, length) == 0);
+    free(text);
+    free(expected);
+    {
+        const char* units[] = { "scripts/a.rs2", "scripts/bb.rs2", "scripts/d.rs2" };
+
+        for( int i = 0; i < 3; i++ )
+        {
+            CHECK(DevStore_ScriptsManifestUnit(dir, units[i], &text, &length) == 1);
+            expected = SSC_ServiceManifestUnit(service, units[i], &expected_length);
+            CHECK(text && expected && length == expected_length && memcmp(text, expected, length) == 0);
+            free(text);
+            free(expected);
+        }
+    }
+    CHECK(DevStore_ScriptsManifestUnit(dir, "scripts/e.rs2", &text, &length) == 0);
+    CHECK(text == NULL);
+    snprintf(path, sizeof(path), "%s/no_cache_here", g_root);
+    CHECK(DevStore_ScriptsManifestUnit(path, "scripts/a.rs2", &text, &length) == -1);
+    CHECK(DevStore_ScriptsManifestText(path, &text, &length) == 0);
+    printf("  %-58s %s\n", "the index-35 groups read back (devstore.h's readers)", g_failures ? "see above" : "ok");
 }
 
 /* The manifest with its revision and mtime columns blanked: a unit row's
@@ -390,6 +615,7 @@ same_as_reference(
     }
     CHECK(run_sscompile(ref, 1) == 0);
     ok &= same_as_dir(service, ref, 1, label);
+    ok &= groups_join_to_manifest(service);
     printf("  %-58s %s\n", label, ok ? "same as sscompile and sscompile --full" : "DIFFERS");
     return ok;
 }
@@ -456,6 +682,8 @@ build(
 {
     double start = now_ms();
     const struct SSC_ServiceResult* result = SSC_ServiceBuild(service, changed, count, NULL, 0, flags);
+
+    publish(result);
 
     printf("  %-58s status %d, %d compiled, %d changed, %d removed, %d rows, %.2f ms\n", label,
            (int)result->status, result->compiled_count, result->changed_count, result->removed_count,
@@ -566,6 +794,7 @@ run_sequence(void)
     }
     CHECK(result->status == SSC_SERVICE_OK);
     CHECK(result->complete == 1);
+    publish(result);
     CHECK(result->compiled_count == 5);
     CHECK(result->changed_count == 6);
     CHECK(result->unit_count == 5);
@@ -768,6 +997,8 @@ run_sequence(void)
         CHECK(same_as_reference(service, "a catch-up"));
     }
 
+    check_readers(service);
+
     /* A handle opened again on the saved state starts where this one is. */
     {
         char why[256];
@@ -794,6 +1025,104 @@ run_sequence(void)
             SSC_ServiceResultRelease(result);
     }
     SSC_ServiceClose(service);
+}
+
+
+/*
+ * A world's script list (`--sources`): its first folder is the source root, a
+ * later one is the world's own, whose `.constant` files are part of the
+ * configuration (sscompile hashes their stamps into its key, so an edit of one
+ * is a new configuration to it: every unit compiles again and every revision
+ * starts over). And the list itself, gaining a folder.
+ */
+static void
+run_sources_sequence(void)
+{
+    char world[900];
+    char world2[900];
+    char list_dir[900];
+    const char* packs[1];
+    struct SSC_ServiceConfig config;
+    const struct SSC_ServiceResult* result;
+    struct SSC_Service* service;
+
+    for( int i = 0; i < g_group_count; i++ )
+        free(g_groups[i].bytes);
+    g_group_count = 0;
+    snprintf(g_content, sizeof(g_content), "%s/content2", g_root);
+    snprintf(g_scripts, sizeof(g_scripts), "%s/base", g_content);
+    snprintf(g_pack, sizeof(g_pack), "%s/pack", g_content);
+    snprintf(g_state, sizeof(g_state), "%s/state2", g_root);
+    snprintf(g_cli, sizeof(g_cli), "%s/cli2", g_root);
+    snprintf(world, sizeof(world), "%s/world", g_content);
+    snprintf(world2, sizeof(world2), "%s/world2", g_content);
+    snprintf(list_dir, sizeof(list_dir), "%s/pack/w", g_content);
+    snprintf(g_sources, sizeof(g_sources), "%s/scripts.sources", list_dir);
+    make_dir(g_content);
+    make_dir(g_scripts);
+    make_dir(g_pack);
+    make_dir(list_dir);
+    make_dir(world);
+    make_dir(world2);
+    make_dir(g_state);
+    write_text(g_pack, "obj.pack", "995=coins\n");
+    write_text(list_dir, "scripts.sources", "base/\nworld/\n");
+    write_text(g_scripts, "base.rs2",
+               "[proc,base_one]()(int)\n"
+               "return(2);\n");
+    write_text(world, "w.constant", "^w_value = 3\n");
+    write_text(world, "w.rs2",
+               "[proc,w_use]()(int)\n"
+               "return(calc(^w_value + ~base_one));\n");
+    write_text(world2, "x.rs2",
+               "[proc,x_new]()(int)\n"
+               "return(~w_use);\n");
+
+    printf("a world's script list\n");
+    config_for(&config, g_state, packs);
+    service = SSC_ServiceOpen(&config, 0, &result);
+    CHECK(service != NULL);
+    if( !service )
+    {
+        printf("%.*s", (int)result->diagnostics_length, result->diagnostics);
+        SSC_ServiceResultRelease(result);
+        return;
+    }
+    CHECK(result->compiled_count == 2);
+    publish(result);
+    CHECK(same_as_reference(service, "open on a script list"));
+    {
+        const char* changed[] = { "world/w.constant" };
+
+        write_text(world, "w.constant", "^w_value = 4\n");
+        result = build(service, changed, 1, 0, "a world folder's constant (a new configuration)");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result_changes(result, "[proc,w_use]") == 'c');
+        CHECK(result->head_changed == 1);
+        CHECK(same_as_reference(service, "a world folder's constant"));
+    }
+    {
+        const char* changed[] = { "pack/w/scripts.sources" };
+
+        write_text(list_dir, "scripts.sources", "base/\nworld/\nworld2/\n");
+        result = build(service, changed, 1, 0, "the list gains a folder");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result_changes(result, "[proc,x_new]") == 'a');
+        CHECK(same_as_reference(service, "the list gains a folder"));
+    }
+    {
+        const char* changed[] = { "base/base.rs2" };
+
+        write_text(g_scripts, "base.rs2",
+                   "[proc,base_one]()(int)\n"
+                   "return(5);\n");
+        result = build(service, changed, 1, 0, "then a body, as before");
+        CHECK(result->status == SSC_SERVICE_OK);
+        CHECK(result->compiled_count == 1);
+        CHECK(same_as_reference(service, "then a body"));
+    }
+    SSC_ServiceClose(service);
+    g_sources[0] = '\0';
 }
 
 /* --bench: a real world, timed. */
@@ -965,6 +1294,7 @@ main(int argc, char** argv)
     snprintf(g_state, sizeof(g_state), "%s/state", g_root);
     snprintf(g_cli, sizeof(g_cli), "%s/cli", g_root);
     run_sequence();
+    run_sources_sequence();
     printf("ssc_service: %d checks, %d failed (under %s)\n", g_checks, g_failures, g_root);
     ToriMem_Shutdown();
     return g_failures ? 1 : 0;

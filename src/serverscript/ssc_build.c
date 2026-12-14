@@ -3994,6 +3994,9 @@ struct SSC_Service
 {
     struct Build build;
     struct SSC_BuildConfig* config;
+    /* ssc_service.c's configuration functions (ssc_build.h): called through
+     * here so that this file links without that one (the blobs test). */
+    struct SSC_BuildConfigCalls calls;
     struct ResultStore store;
     /* Per unit place: by `rel` (the manifest's spelling, what requests name). */
     struct Map unit_by_rel;
@@ -4948,7 +4951,7 @@ service_build(
         {
             char* rel;
             size_t length;
-            const struct SSC_ServiceConfig* given = SSC_BuildConfigGiven(service->config);
+            const struct SSC_ServiceConfig* given = service->calls.given(service->config);
             int constant_listed = 0;
 
             assert(paths[i]);
@@ -4993,7 +4996,7 @@ service_build(
     if( request.config_moved )
     {
         char why[1400];
-        struct SSC_BuildConfig* parsed = SSC_BuildConfigParse(SSC_BuildConfigGiven(service->config), why, sizeof(why));
+        struct SSC_BuildConfig* parsed = service->calls.parse(service->calls.given(service->config), why, sizeof(why));
 
         if( !parsed )
         {
@@ -5002,7 +5005,7 @@ service_build(
             goto rollback;
         }
         {
-            struct SSC_BuildOptions* options = SSC_BuildConfigOptions(parsed);
+            struct SSC_BuildOptions* options = service->calls.options(parsed);
 
             /* What the open was asked, carried; the rest is the new parse's. */
             options->verify_content = old_options->verify_content;
@@ -5010,7 +5013,7 @@ service_build(
         }
         old_config = service->config;
         service->config = parsed;
-        build->options = SSC_BuildConfigOptions(parsed);
+        build->options = service->calls.options(parsed);
         service_root_rels(service);
         request.config_changed = build->options->config_key != old_options->config_key;
         request.symbols_moved = 1;
@@ -5601,10 +5604,6 @@ service_build(
         }
 
         /* ...and why the unlisted units compiled. */
-        for( int u = 0; u < build->unit_count; u++ )
-        {
-            (void)u;
-        }
         for( int i = 0; i < request.stage_count; i++ )
         {
             struct Stage* stage = &request.stages[i];
@@ -5648,7 +5647,7 @@ service_build(
             map_init(&build->previous_input_by_path);
         }
         if( old_config )
-            SSC_BuildConfigFree(old_config);
+            service->calls.free(old_config);
         for( int g = 0; g < grave_count; g++ )
             unit_free(&graveyard[g]);
         ToriMem_Free(ToriMem_Compiler(), graveyard);
@@ -5726,7 +5725,7 @@ rollback:
     }
     if( old_config )
     {
-        SSC_BuildConfigFree(service->config);
+        service->calls.free(service->config);
         service->config = old_config;
         build->options = old_options;
         service_root_rels(service);
@@ -5772,11 +5771,12 @@ SSC_ServiceResultRelease(const struct SSC_ServiceResult* result)
 struct SSC_Service*
 SSC_ResidentOpen(
     struct SSC_BuildConfig* config,
+    const struct SSC_BuildConfigCalls* calls,
     uint32_t flags,
     const struct SSC_ServiceResult** out_result)
 {
     struct SSC_Service* service = (struct SSC_Service*)ToriMem_Calloc(ToriMem_Compiler(), 1, sizeof(*service));
-    struct SSC_BuildOptions* options = SSC_BuildConfigOptions(config);
+    struct SSC_BuildOptions* options;
     struct Build* build;
     struct ResultStore* store;
     struct SSC_ServiceResult* result;
@@ -5784,7 +5784,11 @@ SSC_ResidentOpen(
     int status;
 
     assert(service);
+    assert(config);
+    assert(calls);
     assert(out_result);
+    service->calls = *calls;
+    options = service->calls.options(config);
     options->full = (flags & SSC_SERVICE_FULL) != 0;
     options->verify_content = (flags & SSC_SERVICE_VERIFY_CONTENT) != 0;
     options->renumber = (flags & SSC_SERVICE_RENUMBER) != 0;
@@ -5809,7 +5813,7 @@ SSC_ResidentOpen(
         build_release(build);
         store_free(store);
         map_free(&service->unit_by_rel);
-        SSC_BuildConfigFree(config);
+        service->calls.free(config);
         ToriMem_Free(ToriMem_Compiler(), service);
         return NULL;
     }
@@ -6125,6 +6129,6 @@ SSC_ServiceClose(struct SSC_Service* service)
     ToriMem_Free(ToriMem_Compiler(), service->dat.data);
     ToriMem_Free(ToriMem_Compiler(), service->idx.data);
     ToriMem_Free(ToriMem_Compiler(), service->dat_at);
-    SSC_BuildConfigFree(service->config);
+    service->calls.free(service->config);
     ToriMem_Free(ToriMem_Compiler(), service);
 }

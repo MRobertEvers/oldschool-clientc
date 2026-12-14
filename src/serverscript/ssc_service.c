@@ -743,5 +743,14 @@ SSC_ServiceOpen(
         *out_result = SSC_ResidentFailure(SSC_SERVICE_IO_ERROR, why);
         return NULL;
     }
-    return SSC_ResidentOpen(parsed, flags, out_result);
+    {
+        static const struct SSC_BuildConfigCalls calls = {
+            SSC_BuildConfigParse,
+            SSC_BuildConfigOptions,
+            SSC_BuildConfigGiven,
+            SSC_BuildConfigFree,
+        };
+
+        return SSC_ResidentOpen(parsed, &calls, flags, out_result);
+    }
 }

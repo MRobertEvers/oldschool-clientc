@@ -223,10 +223,21 @@ SSC_BuildConfigConstantFiles(
 void
 SSC_BuildConfigFree(struct SSC_BuildConfig* config);
 
+/** The functions above, as the resident build calls them (so ssc_build.c
+ *  links without ssc_service.c where nothing opens a service). */
+struct SSC_BuildConfigCalls
+{
+    struct SSC_BuildConfig* (*parse)(const struct SSC_ServiceConfig* config, char* why, size_t why_size);
+    struct SSC_BuildOptions* (*options)(struct SSC_BuildConfig* config);
+    const struct SSC_ServiceConfig* (*given)(const struct SSC_BuildConfig* config);
+    void (*free)(struct SSC_BuildConfig* config);
+};
+
 /** The resident build's open (ssc_build.c): takes `config`. */
 struct SSC_Service*
 SSC_ResidentOpen(
     struct SSC_BuildConfig* config,
+    const struct SSC_BuildConfigCalls* calls,
     uint32_t flags,
     const struct SSC_ServiceResult** out_result);
 
