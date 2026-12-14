@@ -176,6 +176,9 @@ struct cat_source
     int64_t stamp_ns;
     int seen;
     int dirty;
+    /** Parsed ahead by the parse workers (cat_parse_parallel): still dirty
+     *  (not counted, not merged), but needs no parse. */
+    int ready;
     /** contribs, pool, hist, areas and claims point into the loaded saved
      *  index (catalog->persist.blob), not into blocks of their own: never
      *  freed or grown; cat_source_clear lets go of them. */
@@ -374,6 +377,8 @@ struct cat_job
     int win_final;
     /** CAT_JOB_FINISH: the next record whose derived fields are due. */
     int finish_at;
+    /** The warm build's files went to the parse workers (cat_parse_parallel). */
+    int parallel_done;
     /** Bytes of the queue's sources, and of those parsed (the progress a
      *  partial answer reports). */
     int64_t bytes_total;
@@ -729,6 +734,15 @@ cat_mtime_ns(const struct stat* st)
 #endif
 }
 
+/** A parse worker's own read buffer (cat_parse_parallel); NULL on every
+ *  other thread, which reads into the catalog's. */
+struct cat_scratch
+{
+    char* data;
+    size_t cap;
+};
+static __thread struct cat_scratch* t_cat_scratch;
+
 /** Read a file (or its first `max` bytes, 0 = all) into the catalog's
  *  scratch buffer, NUL-terminated. `size_hint` is the size the scan saw: one
  *  open and one read for 40,000 small files is most of what an index build
@@ -746,6 +760,9 @@ cat_read(
     size_t want = size_hint;
     size_t got = 0;
     int fd;
+    /* A parse worker reads into a buffer of its own (cat_parse_parallel). */
+    char** scratch = t_cat_scratch ? &t_cat_scratch->data : &catalog->scratch;
+    size_t* scratch_cap = t_cat_scratch ? &t_cat_scratch->cap : &catalog->scratch_cap;
 
     snprintf(path, sizeof(path), "%s/%s", catalog->content_dir, rel);
     fd = open(path, O_RDONLY | O_BINARY);
@@ -757,14 +774,14 @@ cat_read(
     {
         ssize_t n;
         size_t ask;
-        if( want + 2 > catalog->scratch_cap )
+        if( want + 2 > *scratch_cap )
         {
-            size_t cap = catalog->scratch_cap ? catalog->scratch_cap : 65536;
+            size_t cap = *scratch_cap ? *scratch_cap : 65536;
             while( cap < want + 2 )
                 cap *= 2;
-            catalog->scratch = ToriMem_Realloc(ToriMem_Editor(), catalog->scratch, cap);
-            assert(catalog->scratch);
-            catalog->scratch_cap = cap;
+            *scratch = ToriMem_Realloc(ToriMem_Editor(), *scratch, cap);
+            assert(*scratch);
+            *scratch_cap = cap;
         }
         if( max > 0 && got >= max )
             break;
@@ -774,9 +791,9 @@ cat_read(
          * the buffer" cost ~1.8 ms a file on Windows (measured 2026-12-13:
          * 6.6 s of the 3,600 .rs2 files, 25 s of the whole build). */
         ask = max > 0 ? max - got : want + 1 - got;
-        if( ask > catalog->scratch_cap - 1 - got )
-            ask = catalog->scratch_cap - 1 - got;
-        n = read(fd, catalog->scratch + got, (unsigned)ask);
+        if( ask > *scratch_cap - 1 - got )
+            ask = *scratch_cap - 1 - got;
+        n = read(fd, *scratch + got, (unsigned)ask);
         if( n <= 0 )
             break;
         got += (size_t)n;
@@ -786,9 +803,9 @@ cat_read(
             want = got + 65536;
     }
     close(fd);
-    catalog->scratch[got] = '\0';
+    (*scratch)[got] = '\0';
     *out_size = got;
-    return catalog->scratch;
+    return *scratch;
 }
 
 /** Up to `max` bytes of a file from byte `offset` into `*buf` (grown to
@@ -4104,6 +4121,136 @@ ToriRSMapEdCatalog_Free(struct ToriRSMapEdCatalog* catalog)
     ToriMem_Free(ToriMem_Editor(), catalog);
 }
 
+#if CAT_WARM_THREAD
+static int cat_thread_spawn(void (*fn)(void*), void* arg, cat_warm_thread_t* out);
+static void cat_thread_join(cat_warm_thread_t thread);
+#endif
+
+/** Threads that parse a build's files: TORIRS_CATALOG_THREADS, else the
+ *  machine's cores (at most 16: past that the disk, not the parse, sets the
+ *  pace). 1 parses on the calling thread alone. */
+static int
+cat_parse_threads(void)
+{
+#if CAT_WARM_THREAD
+    const char* env = getenv("TORIRS_CATALOG_THREADS");
+    int n;
+    if( env && env[0] )
+        n = atoi(env);
+    else
+    {
+#ifdef _WIN32
+        SYSTEM_INFO info;
+        GetSystemInfo(&info);
+        n = (int)info.dwNumberOfProcessors;
+#else
+        n = (int)sysconf(_SC_NPROCESSORS_ONLN);
+#endif
+        if( n > 16 )
+            n = 16;
+    }
+    return n < 1 ? 1 : n;
+#else
+    return 1;
+#endif
+}
+
+struct cat_parse_pool
+{
+    struct ToriRSMapEdCatalog* catalog;
+    const int* list;
+    int count;
+    int next;
+};
+
+static void
+cat_parse_worker(void* arg)
+{
+    struct cat_parse_pool* pool = arg;
+    struct cat_scratch mine = { NULL, 0 };
+    struct cat_scratch* const outer = t_cat_scratch;
+    t_cat_scratch = &mine;
+    for( ;; )
+    {
+        int const i = __atomic_fetch_add(&pool->next, 1, __ATOMIC_ACQ_REL);
+        struct cat_source* src;
+        if( i >= pool->count )
+            break;
+        src = &pool->catalog->sources[pool->list[i]];
+        cat_parse_source(pool->catalog, src);
+        cat_source_trim(src);
+        src->ready = 1;
+    }
+    t_cat_scratch = outer;
+    ToriMem_Free(ToriMem_Editor(), mine.data);
+}
+
+/**
+ * Parse the dirty sources `list` names (in that order of claiming: locs
+ * first in a warm build) on cat_parse_threads() threads, the caller one of
+ * them, each reading into a buffer of its own; each source is marked
+ * `ready`. A source's parse reads only its own file and the parse context
+ * (set before the scan, read-only here), so the index is the same for any
+ * thread count; the merge that follows is the caller's, in its own order.
+ * Cold, the threads keep the disk busy: one reader waited on each of 42,000
+ * opens in turn (WSL, page cache dropped: 7.8 s, of which parse 6.2 s).
+ */
+static void
+cat_parse_parallel(
+    struct ToriRSMapEdCatalog* catalog,
+    const int* list,
+    int count)
+{
+    struct cat_parse_pool pool;
+    int threads = cat_parse_threads();
+    if( threads > count / 32 )
+        threads = count / 32;
+    if( threads < 2 )
+        return;
+    pool.catalog = catalog;
+    pool.list = list;
+    pool.count = count;
+    pool.next = 0;
+#if CAT_WARM_THREAD
+    {
+        cat_warm_thread_t handles[16];
+        int started = 0;
+        for( int t = 1; t < threads && t < 16; t++ )
+        {
+            if( !cat_thread_spawn(cat_parse_worker, &pool, &handles[started]) )
+                break;
+            started++;
+        }
+        cat_parse_worker(&pool);
+        for( int t = 0; t < started; t++ )
+            cat_thread_join(handles[t]);
+    }
+#else
+    cat_parse_worker(&pool);
+#endif
+}
+
+/** cat_parse_parallel over every dirty source (a whole build or a sweep that
+ *  found many changed). */
+static void
+cat_parse_dirty_parallel(struct ToriRSMapEdCatalog* catalog)
+{
+    int* list;
+    int count = 0;
+    for( int i = 0; i < catalog->source_count; i++ )
+        count += catalog->sources[i].dirty && catalog->sources[i].type != CAT_SRC_PENDING;
+    if( count < 64 )
+        return;
+    list = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*list));
+    assert(list);
+    count = 0;
+    for( int i = 0; i < catalog->source_count; i++ )
+        if( catalog->sources[i].dirty && catalog->sources[i].type != CAT_SRC_PENDING )
+            list[count++] = i;
+    cat_parse_parallel(catalog, list, count);
+    ToriMem_Free(ToriMem_Editor(), list);
+}
+
 /**
  * After a scan: drop what it did not see (`compact`), parse every dirty
  * source, and merge when anything changed. `full_pass` restarts the refresh
@@ -4153,6 +4300,9 @@ cat_finish(
         const char* trace = getenv("TORIRS_CATALOG_TRACE");
         memset(type_ms, 0, sizeof(type_ms));
         memset(type_n, 0, sizeof(type_n));
+        /* Many changed (a whole build): parsed on the workers first. With a
+         * trace the per-type times below are the workers' (not counted). */
+        cat_parse_dirty_parallel(catalog);
         for( int i = 0; i < catalog->source_count; i++ )
         {
             double at;
@@ -4160,8 +4310,12 @@ cat_finish(
             if( !catalog->sources[i].dirty )
                 continue;
             at = trace ? cat_now_ms() : 0.0;
-            cat_parse_source(catalog, &catalog->sources[i]);
-            cat_source_trim(&catalog->sources[i]);
+            if( !catalog->sources[i].ready )
+            {
+                cat_parse_source(catalog, &catalog->sources[i]);
+                cat_source_trim(&catalog->sources[i]);
+            }
+            catalog->sources[i].ready = 0;
             catalog->sources[i].dirty = 0;
             stats->parsed++;
             if( trace && type >= 0 && (size_t)type < sizeof(type_names) / sizeof(type_names[0]) )
@@ -4479,6 +4633,7 @@ cat_warm_queue(struct ToriRSMapEdCatalog* catalog)
     job->merge_at = 0;
     job->part_started = 0;
     job->finish_at = 0;
+    job->parallel_done = 0;
     cat_index_reset(catalog, 1024, slots);
     catalog->chains_live = 1;
     catalog->revision++;
@@ -4604,9 +4759,27 @@ cat_warm_step(
         src = &catalog->sources[s];
         if( !job->parsed )
         {
-            if( !src->dirty )
+            /* On the worker thread (no deadline): every file parsed by the
+             * parse workers first, in queue order; the merge below then
+             * takes them one by one as before. */
+            if( deadline_ms <= 0.0 && job->parse_at == 0 && !job->parallel_done )
+            {
+                job->parallel_done = 1;
+                {
+                    int* list = ToriMem_Alloc(ToriMem_Editor(), (size_t)(job->queue_count + 1) * sizeof(*list));
+                    int count = 0;
+                    assert(list);
+                    for( int q = 0; q < job->queue_count; q++ )
+                        if( catalog->sources[job->queue[q]].dirty )
+                            list[count++] = job->queue[q];
+                    cat_parse_parallel(catalog, list, count);
+                    ToriMem_Free(ToriMem_Editor(), list);
+                }
+            }
+            if( !src->dirty || src->ready )
             {
                 /* parsed already */
+                src->ready = 0;
             }
             else if( cat_warm_parted(src, job->part_started) )
             {

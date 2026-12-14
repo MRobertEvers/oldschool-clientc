@@ -665,6 +665,17 @@ test_real(
     if( diff[0] )
         fprintf(stderr, "%s", diff);
     printf("catalog_persist: real tree verify (a fresh build and both dumps) %.0f ms\n", now_ms() - t0);
+    /* One parse thread and many build the same index. */
+    {
+        static char one[] = "TORIRS_CATALOG_THREADS=1";
+        static char many[] = "TORIRS_CATALOG_THREADS=";
+        putenv(one);
+        t0 = now_ms();
+        check(ToriRSMapEdCatalog_VerifyNow(catalog, diff, sizeof(diff)) == 0,
+            "real tree: a build on one parse thread equals the served one (built on many)");
+        printf("catalog_persist: real tree verify on one parse thread %.0f ms\n", now_ms() - t0);
+        putenv(many);
+    }
     ToriRSMapEdCatalog_Free(catalog);
     rm_rf(dir);
 }
