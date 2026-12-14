@@ -982,7 +982,7 @@ Editor_Live_RegisterWith(
     self->button_client = ToriRSChrome_Button(ui->chrome, self->panel, "Build client cache");
     self->button_publish = ToriRSChrome_Button(ui->chrome, self->panel, "Publish");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_publish,
-        "Write the running generation as an ordinary packed pair (session/publish/<n>)");
+        "The running generation as a packed pair (session/publish/<n>)");
     ToriRSChrome_Separator(ui->chrome, self->panel);
     self->label_play = ToriRSChrome_Label(ui->chrome, self->panel, "play: not started");
     self->button_play = ToriRSChrome_Button(ui->chrome, self->panel, "Play");

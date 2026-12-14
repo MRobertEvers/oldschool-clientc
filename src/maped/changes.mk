@@ -8,13 +8,9 @@
 # use them freely.
 # torirsmaped/torirs_maped_watch_set.c is compiled INTO torirsmaped/torirs_maped.c
 # (every link of the editor server carries it), and alone into its test.
-# The delta, the build service's texts (src/maped/devstore.mk, expanded late).
-MAPED_SERVER_SRCS += $(DEVSTORE_CODEC_SRCS)
-# The client compiles torirs_maped.c too (the embedded editor server); it gets
-# the codec with the server core when EMBED_SERVER=1, and here otherwise.
-ifneq ($(EMBED_SERVER),1)
-MAPED_CLIENT_SRCS += $(DEVSTORE_CODEC_SRCS)
-endif
+# The devstore codec is compiled INTO torirsmaped/torirs_maped.c as well (an
+# #include), except in a client with the embedded game server, whose server
+# core links it.
 
 .PHONY: test-maped-changeset
 test-maped-changeset:

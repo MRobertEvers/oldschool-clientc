@@ -3409,6 +3409,15 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
  * helpers. The client reaches them only over the wire. */
 #include "torirs_maped_links.c"
 #include "torirs_maped_links_wire.c"
+/* The development store's codec (src/devstore/devstore.c, libc only): the
+ * build service's texts, deltas, verdicts, the session's generation folders.
+ * Compiled in here so every link of the editor server -- the binary, the
+ * client's embedded one, each test's own list -- has it once; a client with
+ * the embedded game server has it from the server core. */
+#if !defined(TORIRS_EMBED_SERVER)
+#include "devstore/devstore.c"
+#endif
+
 /* The changed set (also compiled alone by its test), then the watcher that
  * feeds it. */
 #include "torirs_maped_watch_set.c"
