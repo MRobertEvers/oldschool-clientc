@@ -1,0 +1,1362 @@
+docs/AGENT_API.md	RUN (`action file.run`, the Live panel's button) saves, builds the lane,
+docs/AGENT_API.md	`torirspack stamp-check` -- and the lane's server boots that server cache.
+docs/AGENT_API.md	every player, logs everyone out (which saves them) and exits; the lane boots
+docs/AGENT_API.md	into the lane as the lane's own account. That client is a second process. When
+docs/AGENT_API.md	lane can go on to play it. See [Driving the play client](#driving-the-play-client).
+docs/AGENT_API.md	nothing: read the lane's `[debugproc,...]` scripts for the ones it has.
+docs/AGENT_API.md	says so. `test=true` opens OSRS-Content's README.md (on a lane, which mirrors only the
+docs/AGENT_API.md	| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart lane; the changes stay pending). |
+docs/MAPED_HOTKEYS.md	window (newest first, a lane square as `<lane>/m50_50`), remembered per user
+docs/MAPED_HOTKEYS.md	| New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `server/scripts/osrs243/quests/quest_<name>` with `configs/quest_<name>.varp`, `configs/quest_<name>.constant` and `scripts/quest_<name>.rs2`, written through the documents and saved, so on a lane they are the lane's own; with no name typed it puts the caret in Quest name) | unbound | G |
+docs/MAPED_HOTKEYS.md	| Place player (the lane's play account onto the clicked tile) | P | G |
+docs/MAPED_HOTKEYS.md	| Play the shown path on the live lane's play account (::cam) | (unbound) | G |
+docs/MAPED_STATUS.md	(`ToriRSMapEd_LaneDefaults` rev): src/torirsmaped/torirs_maped_build.c.
+docs/MAPED_STATUS.md	(`ToriRSMapEd_LaneWebPlayUrl`: `http://127.0.0.1:<io>/?args=--manifest,manifests/manifest_<rev>.ini,--connect,127.0.0.1:<game>,--user,maped<game>,--pass,lane<game>run&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=maped<game>`;
+docs/MAPED_STATUS.md	(src/torirsmaped/torirs_maped_live.c `live_lane_from_env`). The Live panel
+docs/MAPED_STATUS.md	- 2026-11-11 — Cloned records are first-class (wpb, reviewed). A loc, npc or obj made with Catalog > Copy to new is listed and selected at once. It is drawn and placed (Place, Swap, Spawns > Use catalog pick) from its own [name] block before any Save, RUN or restart (editor_recdef.c, editor_lanerecs.c). Record-panel edits show at once, and .jl2/.spawn rows carry the copy's id. The copy also takes the source's server fields into server/scripts/edited/<name>/configs/<name>.<type> in the same undo step. While the index is still building it is refused rather than made without them. The status line gives the script name ([oploc1,<name>]). Record panel: a Find that leaves one field picks it, so 'examine'/'display' + Value + Set field is the whole rename. Placing an npc/obj makes it the only selection (Delete used to remove the previously placed loc), Delete works with the Spawns tab hidden, and both say so in the status bar. Placing an undone copy says it is gone (Ctrl+Y), not 'still loading'. RUN keeps squares saved before a restart in <live>/maps_unbuilt.txt.
+docs/MAPED_STATUS.md	2. **A new lane is seeded**, not repacked: `maped-lane-seed` copies the
+docs/MAPED_STATUS.md	launch settings default from `ToriRSMapEd_LaneDefaults`
+profiles/osrs243-mapeditor-web.ini	;                and launches the lane's game server, js5_server and an
+profiles/osrs243-mapeditor-web.ini	;                build/live/default (the same lane the desktop editor uses),
+profiles/osrs243-mapeditor-web.ini	;                document and undo, BUILD and RUN into the live lane
+profiles/osrs243-mapeditor-web.ini	; The lane's own io_server serves RUN's play tab (build-web/ again, booted on
+profiles/osrs243-mapeditor-web.ini	; build= makes the lane's server binaries (the daemon launches them).
+profiles/osrs243-mapeditor-web.ini	; launches) the lane and opens the play tab, logged in as the lane's account.
+profiles/osrs243-mapeditor-web.ini	; the lane's play manifest and cache): any value switches it on.
+profiles/osrs243-mapeditor.ini	; RUN (Ctrl+Return, the Live panel) builds into the lane build/live/default
+profiles/osrs243-mapeditor.ini	; and launches the lane's game server and js5_server from src/build_opt: made
+profiles/torirs-mapeditor-web.ini	;                and launches the lane's game server, js5_server and an
+profiles/torirs-mapeditor-web.ini	;                build/live/default (the same lane the desktop editor uses),
+profiles/torirs-mapeditor-web.ini	;                document and undo, BUILD and RUN into the live lane
+profiles/torirs-mapeditor-web.ini	; The lane's own io_server serves RUN's play tab (build-web/ again, booted on
+profiles/torirs-mapeditor-web.ini	; build= makes the lane's server binaries (the daemon launches them).
+profiles/torirs-mapeditor-web.ini	; launches) the lane and opens the play tab, logged in as the lane's account.
+profiles/torirs-mapeditor-web.ini	; tab's URL names manifest_<rev>.ini for the lane's revision (osrs243 here;
+profiles/torirs-mapeditor-web.ini	; the lane's play manifest and cache): any value switches it on. The play
+profiles/torirs-mapeditor-web.ini	; torirs_maped_live.c ToriRSMapEd_LaneWebPlayUrl); there is no torirs play
+profiles/torirs-mapeditor.ini	; RUN (Ctrl+Return, the Live panel) builds into the lane build/live/default
+profiles/torirs-mapeditor.ini	; and launches the lane's game server and js5_server from src/build_opt: made
+src/agent/agent_verbs_editor.c	else if( embedded && ToriRSMapEd_LanePorts(embedded, ports) )
+src/app.c	#include "editor/editor_lanerecs.h"
+src/app.c	* ask the session for it (editor/editor_lanerecs.h), from the first
+src/app.c	/* The session's play account is its editor server's (lane play_user):
+src/app.c	Editor_LaneRecords_Attach(app->map_editor->session, app->provider);
+src/app/app_map_editor.c	#include "editor/editor_lanerecs.h"
+src/app/app_map_editor.c	* (editor/editor_lanerecs.h). */
+src/app/app_map_editor.c	* a lane (or one DOC_CREATE just made) is opened in the mirror by its full
+src/app/app_map_editor.c	* document (an open lane square, a created one, unsaved edits). */
+src/app/app_map_editor.c	* editor/editor_lanerecs.h): what stands of it was built from the old
+src/app/app_map_editor.c	* squares together, in place of what the window shows. A square from a lane
+src/app/app_map_editor.c	/* A lane record the world may show was decoded again from its text (a
+src/app/app_map_editor.c	/* Place player: the lane's play account onto the tile, through the
+src/app/app_map_editor.c	/* The lane's records stop being defined from a session that is closing
+src/app/app_map_editor.c	Editor_LaneRecords_Detach();
+src/app/app_map_editor.c	if( Editor_LaneRecords_Tick() )
+src/editor/accounts/accounts_client.h	* defines the frames): what the editor server last said about the lane's
+src/editor/accounts/accounts_client.h	/** EDITOR_HOST_UNSUPPORTED while the server has no lane. */
+src/editor/accounts/accounts_panel.c	* edit takes (a cheat on the attached lane, or the save file) is the
+src/editor/accounts/accounts_panel.c	Editor_UiLog(ui, "accounts: the lane's play account is not known yet (no lane bound, or the list has not arrived)");
+src/editor/accounts/accounts_panel.c	ToriRSChrome_SetText(ui->chrome, self->label_lane, text);
+src/editor/accounts/accounts_panel.c	ToriRSChrome_SetTooltip(chrome, self->input_fixture, "The save a new account starts from (empty: the lane's)");
+src/editor/accounts/accounts_panel.c	ToriRSChrome_SetTooltip(ui->chrome, self->label_lane, tip);
+src/editor/accounts/accounts_panel.c	int label_lane;
+src/editor/accounts/accounts_panel.c	self->label_lane = ToriRSChrome_Label(chrome, self->panel, "asking the server for its lane...");
+src/editor/accounts/accounts_panel.c	self->model.list_status == EDITOR_HOST_OK ? "(no accounts: New account)" : "(no lane)");
+src/editor/accounts/accounts_panel.c	snprintf(text, sizeof(text), "%d account(s); lane %s; play account %s", m->row_count,
+src/editor/accounts/accounts_panel.c	snprintf(text, sizeof(text), "no lane: start torirsmaped with --live-dir (or set TORIRSMAPED_LIVE_DIR)");
+src/editor/accounts/accounts_panel.h	*                  lane's PLAY account there, which stands on the hovered
+src/editor/accounts/accounts_panel.h	*   (above tabs)   the dropdown of the lane's saves and one status line
+src/editor/accounts/accounts_panel.h	*   Account        the lane line; Refresh (online: a server checkpoint), Use
+src/editor/accounts/accounts_panel.h	*   Loadouts       the lane's named loadouts (worn items + backpack): the
+src/editor/accounts/accounts_panel.h	* "Accounts"): the lane's accounts and, per account, everything a save holds
+src/editor/accounts/accounts_panel.h	* The Place player tool's click: put the lane's PLAY account on absolute tile
+src/editor/accounts/accounts_panel.h	* cheat on the attached lane) or offline (the save file) and says which
+src/editor/accounts/accounts_panel.h	* that has never logged in gets its first save from the lane's fixture);
+src/editor/accounts/accounts_panel.h	* the server has no lane, or the play account is not known yet.
+src/editor/editor.h	* @param repo_root    the repository the server builds and runs a lane from
+src/editor/editor_campath.h	* file like any other (it publishes with the lane or dies with it), and
+src/editor/editor_campath.h	* sets and for their reasons: versioned with the content it frames, a lane
+src/editor/editor_hotkeys.c	"Place player (the lane's play account onto the clicked tile)", G, EDGE,
+src/editor/editor_hotkeys.c	"Play the shown path on the live lane's play account (::cam)", G, EDGE, { NULL },
+src/editor/editor_hotkeys.c	[EDITOR_HK_FILE_RESTART_LANE] = { "file.restart_lane", "File", "Restart world",
+src/editor/editor_hotkeys.h	/* The Live panel's Restart lane: what a RUN that added a var asks for. */
+src/editor/editor_hotkeys.h	EDITOR_HK_FILE_RESTART_LANE,
+src/editor/editor_lanerecs.c	#define LANEREC_KINDS 3
+src/editor/editor_lanerecs.c	#define LANEREC_RETRY_TICKS 30
+src/editor/editor_lanerecs.c	#include "editor_lanerecs.h"
+src/editor/editor_lanerecs.c	&& Editor_LaneRecords_Define(kind, id, name, -1, NULL) )
+src/editor/editor_lanerecs.c	* The lane's own records in the editor's client: editor_lanerecs.h.
+src/editor/editor_lanerecs.c	/** A document a lookup needs is on its way (lanerecs_doc): what it
+src/editor/editor_lanerecs.c	CacheProvider_LocationReplace(g_lanerecs.provider, id, loc);
+src/editor/editor_lanerecs.c	CacheProvider_NpctypeReplace(g_lanerecs.provider, id, npc);
+src/editor/editor_lanerecs.c	CacheProvider_ObjtypeReplace(g_lanerecs.provider, id, obj);
+src/editor/editor_lanerecs.c	CacheProvider_SetAbsentRecordSource(g_lanerecs.provider, NULL, NULL);
+src/editor/editor_lanerecs.c	CacheProvider_SetAbsentRecordSource(provider, lanerecs_absent, NULL);
+src/editor/editor_lanerecs.c	Editor_AllocRecordKey(k_lanerec_types[kind], name, Editor_AllocActiveWorld(), world_key, sizeof(world_key));
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Attach(
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Define(
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Detach();
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Detach(void)
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Gone(
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Name(
+src/editor/editor_lanerecs.c	Editor_LaneRecords_Tick(void)
+src/editor/editor_lanerecs.c	ToriMem_Free(ToriMem_Editor(), g_lanerecs.misses);
+src/editor/editor_lanerecs.c	ToriMem_Free(ToriMem_Editor(), g_lanerecs.recs);
+src/editor/editor_lanerecs.c	ToriMem_Realloc(ToriMem_Editor(), g_lanerecs.misses, (size_t)grown * sizeof(*g_lanerecs.misses));
+src/editor/editor_lanerecs.c	assert(g_lanerecs.misses);
+src/editor/editor_lanerecs.c	assert(g_lanerecs.recs);
+src/editor/editor_lanerecs.c	assert(kind < LANEREC_KINDS);
+src/editor/editor_lanerecs.c	changed = g_lanerecs.changed;
+src/editor/editor_lanerecs.c	const struct LaneRec* rec = lanerecs_find(kind, id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Location* like = CacheProvider_LocationGet(g_lanerecs.provider, like_id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Location* made = CacheProvider_LocationGet(g_lanerecs.provider, id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Npctype* like = CacheProvider_NpctypeGet(g_lanerecs.provider, like_id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Npctype* made = CacheProvider_NpctypeGet(g_lanerecs.provider, id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Objtype* like = CacheProvider_ObjtypeGet(g_lanerecs.provider, like_id);
+src/editor/editor_lanerecs.c	const struct ToriRS_Objtype* made = CacheProvider_ObjtypeGet(g_lanerecs.provider, id);
+src/editor/editor_lanerecs.c	ctx.profile = CacheProvider_Profile(g_lanerecs.provider);
+src/editor/editor_lanerecs.c	ctx.resolve = lanerecs_resolve;
+src/editor/editor_lanerecs.c	doc = lanerecs_doc(EDITOR_DOC_CFG, key);
+src/editor/editor_lanerecs.c	doc = lanerecs_doc(EDITOR_DOC_CFG, world_key);
+src/editor/editor_lanerecs.c	for( int i = 0; i < g_lanerecs.count; i++ )
+src/editor/editor_lanerecs.c	for( int i = 0; i < g_lanerecs.miss_count; i++ )
+src/editor/editor_lanerecs.c	for( int k = 0; k < LANEREC_KINDS; k++ )
+src/editor/editor_lanerecs.c	g_lanerecs.capacity = grown;
+src/editor/editor_lanerecs.c	g_lanerecs.changed = 0;
+src/editor/editor_lanerecs.c	g_lanerecs.changed = 1;
+src/editor/editor_lanerecs.c	g_lanerecs.coming = 0;
+src/editor/editor_lanerecs.c	g_lanerecs.coming = 1;
+src/editor/editor_lanerecs.c	g_lanerecs.editor = editor;
+src/editor/editor_lanerecs.c	g_lanerecs.miss_capacity = grown;
+src/editor/editor_lanerecs.c	g_lanerecs.miss_count = kept;
+src/editor/editor_lanerecs.c	g_lanerecs.miss_count++;
+src/editor/editor_lanerecs.c	g_lanerecs.miss_revision[k] = UINT32_MAX;
+src/editor/editor_lanerecs.c	g_lanerecs.miss_revision[kind] = revision;
+src/editor/editor_lanerecs.c	g_lanerecs.misses =
+src/editor/editor_lanerecs.c	g_lanerecs.misses[g_lanerecs.miss_count].id = id;
+src/editor/editor_lanerecs.c	g_lanerecs.misses[g_lanerecs.miss_count].kind = kind;
+src/editor/editor_lanerecs.c	g_lanerecs.misses[kept++] = g_lanerecs.misses[i];
+src/editor/editor_lanerecs.c	g_lanerecs.provider = provider;
+src/editor/editor_lanerecs.c	g_lanerecs.provider, (enum CacheProvider_CatalogKind)rec->kind, rec->id);
+src/editor/editor_lanerecs.c	g_lanerecs.recs = ToriMem_Realloc(ToriMem_Editor(), g_lanerecs.recs, (size_t)grown * sizeof(*g_lanerecs.recs));
+src/editor/editor_lanerecs.c	g_lanerecs.resolve_busy = 0;
+src/editor/editor_lanerecs.c	g_lanerecs.resolve_busy = 1;
+src/editor/editor_lanerecs.c	g_lanerecs.retry_in = LANEREC_RETRY_TICKS;
+src/editor/editor_lanerecs.c	g_lanerecs.retry_in--;
+src/editor/editor_lanerecs.c	if( !(Editor_DocFind(&g_lanerecs.editor->doc, kind, key, &handle) && Editor_DocHandleLoaded(&handle)) )
+src/editor/editor_lanerecs.c	if( !(g_lanerecs.editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+src/editor/editor_lanerecs.c	if( !Editor_AllocDocKey(k_lanerec_types[kind], "names", key, sizeof(key)) )
+src/editor/editor_lanerecs.c	if( !Editor_DocFind(&g_lanerecs.editor->doc, EDITOR_DOC_CFG, rec->key, &handle) || !handle.text )
+src/editor/editor_lanerecs.c	if( !Editor_DocFind(&g_lanerecs.editor->doc, kind, key, &handle) )
+src/editor/editor_lanerecs.c	if( !Editor_DocRecordKey(&g_lanerecs.editor->doc, k_lanerec_types[kind], name, key, sizeof(key))
+src/editor/editor_lanerecs.c	if( !doc || !lanerecs_decode(kind, id, doc, report) )
+src/editor/editor_lanerecs.c	if( !g_lanerecs.editor || !g_lanerecs.editor->host_open )
+src/editor/editor_lanerecs.c	if( !g_lanerecs.editor || !g_lanerecs.editor->host_open || id < 0 )
+src/editor/editor_lanerecs.c	if( g_lanerecs.coming )
+src/editor/editor_lanerecs.c	if( g_lanerecs.count == g_lanerecs.capacity )
+src/editor/editor_lanerecs.c	if( g_lanerecs.miss_count == g_lanerecs.miss_capacity )
+src/editor/editor_lanerecs.c	if( g_lanerecs.miss_revision[kind] != revision )
+src/editor/editor_lanerecs.c	if( g_lanerecs.misses[i].kind != kind )
+src/editor/editor_lanerecs.c	if( g_lanerecs.misses[i].kind == kind && g_lanerecs.misses[i].id == id )
+src/editor/editor_lanerecs.c	if( g_lanerecs.provider )
+src/editor/editor_lanerecs.c	if( g_lanerecs.recs[i].kind == kind && g_lanerecs.recs[i].id == id )
+src/editor/editor_lanerecs.c	if( g_lanerecs.retry_in > 0 )
+src/editor/editor_lanerecs.c	if( lanerecs_decode(rec->kind, rec->id, handle.text, NULL) )
+src/editor/editor_lanerecs.c	int const grown = g_lanerecs.capacity ? g_lanerecs.capacity * 2 : 16;
+src/editor/editor_lanerecs.c	int const grown = g_lanerecs.miss_capacity ? g_lanerecs.miss_capacity * 2 : 32;
+src/editor/editor_lanerecs.c	int const opened = Editor_OpenDocAsync(g_lanerecs.editor, kind, key);
+src/editor/editor_lanerecs.c	k_lanerec_types[kind], name, id, report->bad, report->first_bad);
+src/editor/editor_lanerecs.c	lanerecs_absent(
+src/editor/editor_lanerecs.c	lanerecs_compare(
+src/editor/editor_lanerecs.c	lanerecs_compare(kind, id, like_id, report);
+src/editor/editor_lanerecs.c	lanerecs_decode(
+src/editor/editor_lanerecs.c	lanerecs_doc(
+src/editor/editor_lanerecs.c	lanerecs_find(
+src/editor/editor_lanerecs.c	lanerecs_ledger(int kind)
+src/editor/editor_lanerecs.c	lanerecs_resolve(
+src/editor/editor_lanerecs.c	lanerecs_slot(
+src/editor/editor_lanerecs.c	lanerecs_world_ledger(int kind)
+src/editor/editor_lanerecs.c	ledger = lanerecs_ledger(kind);
+src/editor/editor_lanerecs.c	memset(&g_lanerecs, 0, sizeof(g_lanerecs));
+src/editor/editor_lanerecs.c	rec = &g_lanerecs.recs[g_lanerecs.count++];
+src/editor/editor_lanerecs.c	rec = lanerecs_slot(kind, id);
+src/editor/editor_lanerecs.c	rec->busy = g_lanerecs.resolve_busy;
+src/editor/editor_lanerecs.c	return &g_lanerecs.recs[i];
+src/editor/editor_lanerecs.c	return lanerecs_doc(EDITOR_DOC_TEXT, key);
+src/editor/editor_lanerecs.c	snprintf(key, sizeof(key), "configs:%s/%s.names", Editor_AllocActiveWorld(), k_lanerec_types[kind]);
+src/editor/editor_lanerecs.c	static const char* const k_lanerec_types[LANEREC_KINDS] = { "loc", "npc", "obj" };
+src/editor/editor_lanerecs.c	static struct LaneRec*
+src/editor/editor_lanerecs.c	status = Editor_HostMapEdCatalogRecordCached(&g_lanerecs.editor->host, kind, -1, name, &record);
+src/editor/editor_lanerecs.c	struct LaneRec
+src/editor/editor_lanerecs.c	struct LaneRec* rec = &g_lanerecs.recs[i];
+src/editor/editor_lanerecs.c	struct LaneRec* rec = lanerecs_find(kind, id);
+src/editor/editor_lanerecs.c	struct LaneRec* rec;
+src/editor/editor_lanerecs.c	struct LaneRec* recs;
+src/editor/editor_lanerecs.c	struct LaneRecMiss
+src/editor/editor_lanerecs.c	struct LaneRecMiss* misses;
+src/editor/editor_lanerecs.c	uint32_t miss_revision[LANEREC_KINDS];
+src/editor/editor_lanerecs.c	world_ledger = lanerecs_world_ledger(kind);
+src/editor/editor_lanerecs.c	written = snprintf(key, sizeof(key), "%s:%s", k_lanerec_types[kind], name);
+src/editor/editor_lanerecs.c	} g_lanerecs;
+src/editor/editor_lanerecs.h	#define SRC_EDITOR_EDITOR_LANERECS_H
+src/editor/editor_lanerecs.h	#ifndef SRC_EDITOR_EDITOR_LANERECS_H
+src/editor/editor_lanerecs.h	*                               Its name is the lane's name table's
+src/editor/editor_lanerecs.h	*   Editor_LaneRecords_Define   "Copy to new" just made it (Editor_CopyRecord
+src/editor/editor_lanerecs.h	*  Both are borrowed until Editor_LaneRecords_Detach. */
+src/editor/editor_lanerecs.h	* The lane's own records in the editor's client: a loc / npc / obj the
+src/editor/editor_lanerecs.h	* and one way it stays right: Editor_LaneRecords_Tick, once a frame,
+src/editor/editor_lanerecs.h	/** Start defining lane records for `provider` from `editor`'s documents.
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Attach(
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Define(
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Detach(void);
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Gone(
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Name(
+src/editor/editor_lanerecs.h	Editor_LaneRecords_Tick(void);
+src/editor/editor_open_cmd.h	* cannot read /home/... . The path is resolved through symlinks first (a lane
+src/editor/editor_recdef.h	* on, and that cache holds no record a lane made since (Copy to new). Until
+src/editor/editor_recdef.h	/** Filled by Editor_LaneRecords_Define when it was given the record this
+src/editor/editor_snippets.h	*                                  a bare line of the lane's pack/varp.names
+src/editor/editor_stamps.h	* everything else (design #scenes: a stamp made in a scratch lane publishes
+src/editor/editor_stamps.h	* the AREAS and PALETTES documents and for their reasons: lane files like
+src/editor/editor_stamps.h	* with the lane, or dies with it), and nothing that builds the game reads
+src/editor/live/live_client.c	"Submit applied, but the lane's server must restart for: %.*s. Press Restart world (Live panel, or File "
+src/editor/live/live_client.c	* boot with ..."), and to 60 bytes. A lane this editor launched is
+src/editor/live/live_client.c	* its to restart, in one press (Editor_Live_RestartLane: the play
+src/editor/live/live_client.c	* them -- on a lane, whose paths wrap, the DONE row of a failed
+src/editor/live/live_client.c	/* Nothing was swapped in: a lane launched on the new build, a RUN
+src/editor/live/live_client.c	? "Submit applied nothing: the lane's server must restart on the new build for: "
+src/editor/live/live_client.h	*    Press Restart lane (Live panel, or File menu)." (a lane this editor
+src/editor/live/live_client.h	*    the `stat` name table changed (+1 more). Press Restart lane." (a world's
+src/editor/live/live_client.h	*   "RUN applied nothing: the lane's server must restart on the new build for:
+src/editor/live/live_client.h	*   "RUN done, but the lane's server must restart for: config varp records.
+src/editor/live/live_client.h	*  not run until the lane's server starts again. */
+src/editor/live/live_client.h	* "Restarting the lane's servers ..." for good when the launch was refused
+src/editor/live/live_client.h	* Restart lane's outcome, once the editor server has answered it: 1 with the
+src/editor/live/live_client.h	* attached to 127.0.0.1:43620, running generation 4", "Restart lane: not
+src/editor/live/live_client.h	* sentence for the status bar in `out` ("Restart lane: the lane is up again:
+src/editor/live/live_client.h	* the live lane (FACT_LIVE_STATUS), the followed player's vars
+src/editor/live/live_client.h	* the press said the lane was down (its Detach), so an ATTACHED still left
+src/editor/live/live_client.h	/* ---- FACT_LIVE_PLAY: the lane's play client and the server's players ---- */
+src/editor/live/live_client.h	/** Where a browser plays the lane ("" when it serves no web page). */
+src/editor/live/live_client.h	/** `launch` 1 starts the lane's servers (address ignored); 0 dials
+src/editor/live/live_panel.c	"Start the lane's game server, JS5 and io servers and connect");
+src/editor/live/live_panel.c	(void)Editor_Live_RestartLane(ui);
+src/editor/live/live_panel.c	* for the lane's ports. */
+src/editor/live/live_panel.c	* names someone, else the lane's play account while its client is on the
+src/editor/live/live_panel.c	* server tells its players, saves them and stops; the lane boots on the
+src/editor/live/live_panel.c	/* A browser window plays the lane in a tab: tell the editor server once,
+src/editor/live/live_panel.c	/* After a RUN, a lane whose account is not on the server gets its play
+src/editor/live/live_panel.c	/* Enabled by the first status that says this editor launched the lane. */
+src/editor/live/live_panel.c	/* Only a lane this editor launched: a server it merely dialled is
+src/editor/live/live_panel.c	/* The button's own rule (live_tick): only a lane this editor launched,
+src/editor/live/live_panel.c	/* The page opens the lane's web play URL in a tab of its own (a browser
+src/editor/live/live_panel.c	/** Detach then Launch: a lane this editor launched, started again. */
+src/editor/live/live_panel.c	/** Restart lane was pressed and its outcome not yet said (the status
+src/editor/live/live_panel.c	/** Restart lane's outcome, said once in the status bar and the console when
+src/editor/live/live_panel.c	Editor_Live_RestartLane(struct EditorUi* ui)
+src/editor/live/live_panel.c	Editor_UiLog(ui, "live: ::%s for %s refused: the live lane is not attached", line, player);
+src/editor/live/live_panel.c	Editor_UiLog(ui, "play: the lane serves no web page (it launches no io_server)");
+src/editor/live/live_panel.c	Editor_UiStatus(ui, "Debug this: no game server is attached (Submit launches the lane)");
+src/editor/live/live_panel.c	Editor_UiStatus(ui, "Restart world refused: this editor did not launch the lane's servers (Submit launches them)");
+src/editor/live/live_panel.c	ToriRSChrome_SetTooltip(ui->chrome, self->button_play_stop, "Stop the lane's play client");
+src/editor/live/live_panel.h	*  1 sent, 0 refused (the live lane is not attached, or the connection is
+src/editor/live/live_panel.h	*  refused (the live lane is not attached, or the connection is gone; the
+src/editor/live/live_panel.h	*  running starts again with it. 1 sent, 0 refused (no launched lane, a RUN
+src/editor/live/live_panel.h	/** Restart lane (the Live panel's button, File > Restart lane): the lane
+src/editor/live/live_panel.h	Editor_Live_RestartLane(struct EditorUi* ui);
+src/editor/live/test/fake_play.sh	# A stand-in for the lane's play client (the game client the editor server
+src/editor/live/test/live_editor_test.c	"RUN unattached, a lane that cannot launch: \"Launch the lane first\"");
+src/editor/live/test/live_editor_test.c	"lane: the play account is derived from the game port");
+src/editor/live/test/live_editor_test.c	"lane: the web play URL names io_server, the game port and the JS5");
+src/editor/live/test/live_editor_test.c	"launch rev: off a world, the lane's revision and its number");
+src/editor/live/test/live_editor_test.c	"launch: an unbuilt lane is refused with what to do");
+src/editor/live/test/live_editor_test.c	"make -C %s/src --no-print-directory maped-lane-packs TORIRSSERVER_CONTENT_DIR=%s "
+src/editor/live/test/live_editor_test.c	"outcome: a launched lane's restart names the what and the Restart world press");
+src/editor/live/test/live_editor_test.c	"play manifest: tcp to the lane's game port");
+src/editor/live/test/live_editor_test.c	"play: RUN says it launched the lane and started the play client");
+src/editor/live/test/live_editor_test.c	"play: RUN with the lane down finishes OK");
+src/editor/live/test/live_editor_test.c	"play: detach stops the play client with the lane");
+src/editor/live/test/live_editor_test.c	"play: the client was spawned once the lane's port answered");
+src/editor/live/test/live_editor_test.c	"play: the editor's capture and lane keys are stripped");
+src/editor/live/test/live_editor_test.c	"world failed build: Restart lane relaunches on generation 4 and says it is the last good build");
+src/editor/live/test/live_editor_test.c	"world failed build: generation 4 is kept and the lane runs on");
+src/editor/live/test/live_editor_test.c	"world restart lane: generation 3 runs; generation 2 (its server stopped) is deleted");
+src/editor/live/test/live_editor_test.c	"world restart lane: it boots the RUN's generation (3), with the world's server revconfig");
+src/editor/live/test/live_editor_test.c	"world restart lane: its boot applied the build: nothing pending");
+src/editor/live/test/live_editor_test.c	"world restart lane: the play client comes back");
+src/editor/live/test/live_editor_test.c	"world restart lane: the server came back on the lane's build");
+src/editor/live/test/live_editor_test.c	"world: RUN with the lane down builds and launches it");
+src/editor/live/test/live_editor_test.c	&& strstr(a.model.message, "the lane has not been built") && strstr(a.model.message, "press RUN"),
+src/editor/live/test/live_editor_test.c	&& strstr(w.model.run_message, "the lane was not up: launched it"),
+src/editor/live/test/live_editor_test.c	*     "Launch the lane first"; a server that does not report players.
+src/editor/live/test/live_editor_test.c	*     Stop; a browser window; detach stops it; a lane that cannot launch says
+src/editor/live/test/live_editor_test.c	*     applied and names Restart lane;
+src/editor/live/test/live_editor_test.c	*     client build's archives and the lane's script manifest ->
+src/editor/live/test/live_editor_test.c	*     lane down -> launched and started; online -> "reloaded in the running
+src/editor/live/test/live_editor_test.c	*     lane names (the TEST runner records it; nothing is built);
+src/editor/live/test/live_editor_test.c	*     subscriptions, detach, and LAUNCH (the peer started as the lane's
+src/editor/live/test/live_editor_test.c	*     torirsserver with the lane's environment, a fake js5_server beside it,
+src/editor/live/test/live_editor_test.c	*   - Restart lane (Detach, Launch, Play, as Editor_Live_RestartLane sends)
+src/editor/live/test/live_editor_test.c	*   - the lane refusing a live dir inside the content tree, the command
+src/editor/live/test/live_editor_test.c	* A WORLD's lane (Editor_AllocActiveWorld): RUN builds its pair and the
+src/editor/live/test/live_editor_test.c	* cache, which a tree lane's live dir uses as its own, is left). */
+src/editor/live/test/live_editor_test.c	* empty is "no lane" (unset means the repo's build/live/default). */
+src/editor/live/test/live_editor_test.c	* lane's torirsserver and the fake play client:
+src/editor/live/test/live_editor_test.c	* names the what, whole, and the one press that restarts a lane this
+src/editor/live/test/live_editor_test.c	* run until the lane's server starts again. */
+src/editor/live/test/live_editor_test.c	/* (1) the lane is down: RUN builds, launches it, starts the client */
+src/editor/live/test/live_editor_test.c	/* (7) detaching the launched lane takes the play client with it */
+src/editor/live/test/live_editor_test.c	/* ---- RUN with the lane down: launched on the world's revconfigs ---- */
+src/editor/live/test/live_editor_test.c	/* ---- Restart world: the controlled restart (Editor_Live_RestartLane) ----
+src/editor/live/test/live_editor_test.c	/* ---- a failed build: the lane keeps generation 4 ---- */
+src/editor/live/test/live_editor_test.c	/* ---- launch: the peer as the lane's torirsserver --------------------------------- */
+src/editor/live/test/live_editor_test.c	/* A lane RUN never built is not launched: the server would die at
+src/editor/live/test/live_editor_test.c	/* A window that connects now is told the lane as it is: the status
+src/editor/live/test/live_editor_test.c	/* A world's lane starts no js5_server: its play client fetches the
+src/editor/live/test/live_editor_test.c	/* RUN with the lane down builds generation 1, and its launch is
+src/editor/live/test/live_editor_test.c	/* Restart lane after it: relaunched on the last good generation. */
+src/editor/live/test/live_editor_test.c	/* The page's manifest is the lane's revision's (LaneDefaults). */
+src/editor/live/test/live_editor_test.c	/* This lane must never start the real server or client: RUN with it
+src/editor/live/test/live_editor_test.c	/* What a launch states off a world: the lane's revision, its
+src/editor/live/test/live_editor_test.c	/* What to do differs with who started the server (a launched lane:
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LaneDefaults(&inside, repo_root, content, content);
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LaneDefaults(&lane, fake_repo, content, live);
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LanePlayAccount(&lane, user, sizeof(user), pass, sizeof(pass));
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LanePlayAccount(&play_lane, user, sizeof(user), pass, sizeof(pass));
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LaneWebPlayUrl(&inside, url, sizeof(url));
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_LaneWebPlayUrl(&lane, url, sizeof(url));
+src/editor/live/test/live_editor_test.c	ToriRSMapEd_SetLane(maped, &launch_lane);
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_BuildCommand(&lane, &job, &command) && command.argc == 0,
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_LaneLaunchRev(&bare, &rev, why, sizeof(why)) && strstr(why, "\"dev\"")
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strstr(why, "no [pack] revision"),
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strstr(why, "no server revconfig")
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_LaneValid(&inside, why, sizeof(why)), "lane: live dir == content dir refused");
+src/editor/live/test/live_editor_test.c	check(!ToriRSMapEd_LaneValid(&inside, why, sizeof(why)), "lane: live dir under the content dir refused");
+src/editor/live/test/live_editor_test.c	check(!pid_alive(first_pid), "world restart lane: the old play client stopped with the lane");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_BuildCommand(&lane, &job, &command), "command: RUN's build");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_BuildCommand(&lane, &job, &command), "command: client cache");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_BuildCommand(&lane, &job, &command), "command: packs");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_BuildCommand(&lane, &job, &command), "world: Check has a command");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_BuildWriteMapList(&lane, &job), "map list written");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strcmp(rev.rev, "osrs243") == 0
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LaneLaunchRev(&lane, &rev, why, sizeof(why)) && strcmp(rev.rev, lane.rev) == 0
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LaneValid(&lane, why, sizeof(why)), "lane: a live dir beside the content tree is valid");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&dying_link, &dying_lane), "dying: native link");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&launch_link, &launch_lane), "launch: native link again");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&launch_link, &launch_lane), "launch: native link");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&link, &lane), "native link available");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&link, &lane), "session boot: native link");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&link, &lane), "world: native link");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_LiveLinkNative(&play_link, &play_lane), "play: native link");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_PlayLauncherNative(&launcher, &lane), "world: native play launcher");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_PlayLauncherNative(&launcher, &play_lane), "play: native launcher");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &dying_lane), "dying: lane rebound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &lane), "lane bound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &lane), "session boot: lane bound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &lane), "world again: lane bound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &lane), "world: lane bound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &launch_lane), "launch: lane rebound");
+src/editor/live/test/live_editor_test.c	check(ToriRSMapEd_SetLane(maped, &play_lane), "play: lane rebound");
+src/editor/live/test/live_editor_test.c	check(a.model.state == TORIRSMAPED_LIVE_ATTACHED && a.model.launched, "play: the launched lane attached");
+src/editor/live/test/live_editor_test.c	check(access(path, F_OK) == 0, "world: and <live>/cache, a tree lane's name, is left");
+src/editor/live/test/live_editor_test.c	check(at >= 0 && status == EDITOR_HOST_OK, "play: RUN relaunches the lane (no players reported)");
+src/editor/live/test/live_editor_test.c	check(found, "launch: js5_server --cache <live>/cache --revision <the lane's revision number> --port ...");
+src/editor/live/test/live_editor_test.c	check(found, "world restart lane: the log says the restart applied what the reload could not");
+src/editor/live/test/live_editor_test.c	check(manifest && strstr(manifest, text), "play manifest: the cache is the lane's play cache");
+src/editor/live/test/live_editor_test.c	check(peer_count("\"start\"") == 2, "world restart lane: the game server was started again");
+src/editor/live/test/live_editor_test.c	check(recorded && strstr(recorded, text), "play: TORIRS_PREFS is the lane's own");
+src/editor/live/test/live_editor_test.c	check(strcmp(lane.play_bin, path) == 0, "lane: the play client defaults to src/torirs");
+src/editor/live/test/live_editor_test.c	check(strstr(a.model.run_message, "Launch the lane first") != NULL,
+src/editor/live/test/live_editor_test.c	check(strstr(a.model.run_message, "the lane was not up: launched it") != NULL
+src/editor/live/test/live_editor_test.c	check(strstr(lane.play_fixture, "fresh_lumbridge.ini") != NULL, "lane: the play fixture is fresh_lumbridge");
+src/editor/live/test/live_editor_test.c	check(strstr(line, path) != NULL, "RELOAD: the lane's script manifest");
+src/editor/live/test/live_editor_test.c	check(strstr(line, path) != NULL, "play: the launched server keeps its saves in the lane");
+src/editor/live/test/live_editor_test.c	check(strstr(mock->commands[0], "maped-lane-packs") && strstr(mock->commands[0], "SERVPACK_OUT=")
+src/editor/live/test/live_editor_test.c	check(strstr(why, "inside the content tree") != NULL, "lane: the refusal says why");
+src/editor/live/test/live_editor_test.c	check(text != NULL, "RUN unattached: the lane keeps its unbuilt squares in maps_unbuilt.txt");
+src/editor/live/test/live_editor_test.c	check(url[0] == '\0', "lane: no web play URL without an io_server");
+src/editor/live/test/live_editor_test.c	check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched, "world: the launched lane attached");
+src/editor/live/test/live_editor_test.c	dying_lane.game_port = dying_port;
+src/editor/live/test/live_editor_test.c	dying_lane.js5_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	f = fopen(play_lane.play_fixture, "wb");
+src/editor/live/test/live_editor_test.c	f = fopen(play_lane.play_manifest, "wb");
+src/editor/live/test/live_editor_test.c	if( !strstr(a.model.message, "the lane has not been built") )
+src/editor/live/test/live_editor_test.c	lane.game_port = free_port();
+src/editor/live/test/live_editor_test.c	lane.game_port = port;
+src/editor/live/test/live_editor_test.c	lane.io_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	lane.js5_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	lane.js5_port = lane.game_port + 1;
+src/editor/live/test/live_editor_test.c	lane.js5_port = port + 1;
+src/editor/live/test/live_editor_test.c	lane.play_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	lane.server_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	launch_lane.game_port = port;
+src/editor/live/test/live_editor_test.c	launch_lane.io_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	launch_lane.js5_port = port + 1;
+src/editor/live/test/live_editor_test.c	mock->lane = lane;
+src/editor/live/test/live_editor_test.c	play_lane.game_port = port;
+src/editor/live/test/live_editor_test.c	play_lane.io_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	play_lane.js5_bin[0] = '\0';
+src/editor/live/test/live_editor_test.c	play_lane.js5_port = port + 1;
+src/editor/live/test/live_editor_test.c	snprintf(dying_lane.server_bin, sizeof(dying_lane.server_bin), "%s", path);
+src/editor/live/test/live_editor_test.c	snprintf(lane.js5_bin, sizeof(lane.js5_bin), "%s", fake_script);
+src/editor/live/test/live_editor_test.c	snprintf(lane.play_bin, sizeof(lane.play_bin), "%s", play_script);
+src/editor/live/test/live_editor_test.c	snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s/play_src/fixture.ini", scratch);
+src/editor/live/test/live_editor_test.c	snprintf(lane.play_manifest, sizeof(lane.play_manifest), "%s/play_src/manifest_test.ini", scratch);
+src/editor/live/test/live_editor_test.c	snprintf(lane.server_bin, sizeof(lane.server_bin), "%s", fake_script);
+src/editor/live/test/live_editor_test.c	snprintf(lane.server_bin, sizeof(lane.server_bin), "%s", peer_script);
+src/editor/live/test/live_editor_test.c	snprintf(launch_lane.js5_bin, sizeof(launch_lane.js5_bin), "%s", fake_script);
+src/editor/live/test/live_editor_test.c	snprintf(launch_lane.server_bin, sizeof(launch_lane.server_bin), "%s", peer_script);
+src/editor/live/test/live_editor_test.c	snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"%s\"]", port, launch_lane.rev);
+src/editor/live/test/live_editor_test.c	snprintf(play_lane.play_bin, sizeof(play_lane.play_bin), "%s", play_script);
+src/editor/live/test/live_editor_test.c	snprintf(play_lane.play_fixture, sizeof(play_lane.play_fixture), "%s/play_src/fixture.ini", scratch);
+src/editor/live/test/live_editor_test.c	snprintf(play_lane.play_manifest, sizeof(play_lane.play_manifest), "%s/play_src/manifest_test.ini", scratch);
+src/editor/live/test/live_editor_test.c	snprintf(play_lane.server_bin, sizeof(play_lane.server_bin), "%s", peer_script);
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane bare = lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane dying_lane = launch_lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane inside;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane launch_lane = lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane own = lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLane play_lane = lane;
+src/editor/live/test/live_editor_test.c	struct ToriRSMapEdLaneRev rev;
+src/editor/live/test/live_panel_test.c	*     play line follows the lane's play client (a fake launcher): RUN starts
+src/editor/live/test/live_panel_test.c	/* Set but empty: ToriRSMapEd_Open binds no default lane or live link
+src/editor/live/test/live_panel_test.c	ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
+src/editor/live/test/live_panel_test.c	check(ToriRSMapEd_LiveLinkNative(&link, &lane), "native link");
+src/editor/live/test/live_panel_test.c	check(ToriRSMapEd_SetLane(g_maped, &lane), "lane bound");
+src/editor/live/test/live_panel_test.c	mock->lane = lane;
+src/editor/live/test/live_panel_test.c	struct ToriRSMapEdLane lane;
+src/editor/panels/edpanel_actions.c	"%s refused: %s has no record in the cache or in this lane (a Copy to new that was undone? Ctrl+Y redoes it)",
+src/editor/panels/edpanel_actions.c	#include "editor/editor_lanerecs.h"
+src/editor/panels/edpanel_actions.c	* given from their text the moment they exist (editor/editor_lanerecs.h;
+src/editor/panels/edpanel_actions.c	* placement of a record another lane made. A harness with no clock (now_ms
+src/editor/panels/edpanel_actions.c	* the lane, whose own records (a loc made by "Copy to new") this window is
+src/editor/panels/edpanel_actions.c	if( Editor_LaneRecords_Gone(0, loc_id, gone, sizeof(gone)) )
+src/editor/panels/edpanel_campath.c	*              lane's play account now, a ::cam cheat per keyframe and
+src/editor/panels/edpanel_campath.c	* planned from the old text to the new), saved by Save all, lane-owned.
+src/editor/panels/edpanel_campath.c	/* A play account outlives the link (a lane stopped, a server gone): ask
+src/editor/panels/edpanel_campath.c	Editor_UiStatus(ui, "Send to play client refused: no lane is live (%s); press RUN (Ctrl+Enter) first, then send again",
+src/editor/panels/edpanel_campath.c	Editor_UiStatus(ui, "Send to play client stopped at keyframe %d: the live lane did not take the cheat (see the console)",
+src/editor/panels/edpanel_catalog.c	#include "editor/editor_lanerecs.h"
+src/editor/panels/edpanel_catalog.c	* from its text now (editor/editor_lanerecs.h), so the pick below draws
+src/editor/panels/edpanel_catalog.c	if( Editor_LaneRecords_Define((int)kind, id, new_name, source_id, &report) )
+src/editor/panels/edpanel_catalog.c	return Editor_LaneRecords_Name((int)kind, id, name, name_size);
+src/editor/panels/edpanel_encounter.c	Editor_UiStatus(ui, "Place player refused: no Accounts panel, no lane, or the play account is not known yet");
+src/editor/panels/edpanel_encounter.c	enc_tip(ui, self->button_run, "save all, build, reload the lane");
+src/editor/panels/edpanel_hotkeys.c	(void)Editor_Live_RestartLane(ui);
+src/editor/panels/edpanel_hotkeys.c	else if( action == EDITOR_HK_FILE_RESTART_LANE )
+src/editor/panels/edpanel_instance.c	"note: this lane has no %s named %.40s%s%s%s%.40s yet; Check scripts will say so until it does", kinds[0],
+src/editor/panels/edpanel_instance.c	"runtime map instance: the lane's server does not report map instances; use a teleport trigger");
+src/editor/panels/edpanel_instance.c	*   Entry        a runtime map instance (the default when the lane's server
+src/editor/panels/edpanel_instance.c	*  refused: a name the lane's catalog does not have (a record made this
+src/editor/panels/edpanel_instance.c	* What the lane's catalog says of `name` (a record of `kind`), asked once
+src/editor/panels/edpanel_instance.c	/* The entry: a private copy per player wherever the lane's server takes
+src/editor/panels/edpanel_instance.c	/* The runtime entry first: it is the default wherever the lane's server
+src/editor/panels/edpanel_instance.c	: "The lane's server reports no map instances");
+src/editor/panels/edpanel_instance.c	Editor_UiStatus(ui, "Runtime map instance unavailable: the lane's server reports no map instances");
+src/editor/panels/edpanel_instance.h	/** The lane's server reports TORIRSMAPED_CAP_MAP_INSTANCE. */
+src/editor/panels/edpanel_instance.h	/** What the lane's catalog says of a name the form holds. The dialog asks;
+src/editor/panels/edpanel_locs.c	Editor_UiStatus(ui, "Place refused: %s %d has no record in this lane (a Copy to new that was undone?)",
+src/editor/panels/edpanel_menubar.c	EDITOR_HK_FILE_NEW_QUEST, EDITOR_HK_FILE_CHECK_SCRIPTS, EDITOR_HK_FILE_RUN, EDITOR_HK_FILE_RESTART_LANE,
+src/editor/panels/edpanel_picker_nav.h	/** The chip's text for a key: "m50_50", "<lane>/m16_101" for a lane's, or
+src/editor/panels/edpanel_problems.c	* after it (an embedded server's lane) is still a runner. A server that
+src/editor/panels/edpanel_problems.c	/** 1 when a build of `what` compiles the lane's scripts: Check, and the
+src/editor/panels/edpanel_problems.c	return "the editor server runs no such job (no lane bound, or an older server)";
+src/editor/panels/edpanel_shop.c	* sends one only to an attached lane. */
+src/editor/panels/edpanel_shop.c	shop_say(ui, self, "Test: RUN done, but the lane has no play account to send to %s", owner);
+src/editor/panels/edpanel_shop.c	shop_say(ui, self, "Test: RUN done, but the live lane is not attached (Live: Attach); teleport %s by hand to %d,%d",
+src/editor/panels/edpanel_spawns.c	Editor_UiStatus(ui, "Use pick refused: %s %d has no record in this lane (a Copy to new that was undone?)",
+src/editor/panels/edpanel_squares.c	/* The atlas is the catalog index's, and a fresh lane builds that for
+src/editor/panels/edpanel_toolrail.c	ToriRSChrome_SetTooltip(ui->chrome, self->button_run, "RUN: save all, build, reload the lane and the play client");
+src/editor/panels/edpanels.h	* made here (Copy to new; editor/editor_lanerecs.h). 1 with `name` filled;
+src/editor/test/editor_campath_panel_test.c	/* No lane attached: refused before the first cheat, with the reason. */
+src/editor/test/editor_campath_panel_test.c	CHECK(said("Send to play client refused: no lane is live"), "Send to play client with no live lane says why, up front");
+src/editor/test/editor_campath_panel_test.c	CHECK(said("Send to play client refused: no lane is live"), "and so does campath.send_to_play");
+src/editor/test/editor_encounter_panel_test.c	*             lane; the fight log filter over a live model's lines
+src/editor/test/editor_instance_ops_test.c	"a capable lane: the runtime entry is enabled and the default");
+src/editor/test/editor_instance_ops_test.c	"a typed npc tile, and an npc the lane lacks is a note (%s)", check.note);
+src/editor/test/editor_instance_ops_test.c	"an exit loc the lane does not have is a note (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)));
+src/editor/test/editor_instance_ops_test.c	*   runtime   a lane that takes map instances: the runtime entry is the
+src/editor/test/editor_instance_ops_test.c	* stated here as torirs_maped_live.c states it for a real lane): the
+src/editor/test/editor_instance_ops_test.c	/* A lane whose server takes map instances (TORIRSMAPED_CAP_MAP_INSTANCE,
+src/editor/test/editor_panels_accounts_test.c	* The panel lists the lane's accounts; a stat edit from the Stats tab writes
+src/editor/test/editor_panels_accounts_test.c	* the real chrome model and an embedded ToriRSMapEd with a lane, over a small
+src/editor/test/editor_panels_accounts_test.c	/* The embedded server binds the lane from the environment (nothing in
+src/editor/test/editor_panels_accounts_test.c	/* The lane's default play account has never logged in: Place player
+src/editor/test/editor_panels_accounts_test.c	CHECK((g_editor.capabilities & TORIRSMAPED_CAP_LIVE) != 0, "the embedded server bound the lane (live capability)");
+src/editor/test/editor_panels_accounts_test.c	CHECK(Editor_Accounts_PlacePlayer(&g_ui, 3300, 3300, 0), "Place player for the lane's default play account");
+src/editor/test/editor_panels_accounts_test.c	CHECK(settle(list_arrived, 200), "the lane's accounts arrive (%d row(s), status %u)", g_model->row_count,
+src/editor/test/editor_panels_test.c	*  line, a failed Check on a lane -- whose server prints the lane's long
+src/editor/test/editor_panels_test.c	/* A read-only window (another editor holds the lane) refuses the
+src/editor/test/editor_recdef_test.c	* the editor's client draws a lane-made record from.
+src/editor/test/editor_records_panels_test.c	CHECK(Editor_ProblemsParseLine("error: no lane bound", &row) && row.file[0] == '\0', "parse: a placeless error");
+src/editor/test/editor_records_panels_test.c	CHECK(ToriRSMapEd_SetLane(maped, &lane), "the lane binds");
+src/editor/test/editor_records_panels_test.c	ToriRSMapEd_LaneDefaults(&lane, g_repo, g_content, g_live);
+src/editor/test/editor_records_panels_test.c	g_mock->lane = lane;
+src/editor/test/editor_records_panels_test.c	struct ToriRSMapEdLane lane;
+src/editor/test/editor_shop_quest_panels_test.c	"Test: RUN done, but the live lane is not attached (Live: Attach); teleport maped43620 by hand "
+src/editor/test/editor_shop_quest_panels_test.c	"shop: a landed RUN on a lane that is not attached says where to go (%s)", status());
+src/editor/test/editor_shop_quest_panels_test.c	* an attached lane; this harness has no live server, so the panel
+src/editor/test/editor_shop_quest_panels_test.c	* real lane: section 16's in-game check). */
+src/editor/test/editor_shop_quest_panels_test.c	CHECK(ToriRSMapEd_BuildCommand(&g_mock->lane, &job, &command), "wire: the scaffold has a command");
+src/editor/test/editor_shop_quest_panels_test.c	CHECK(ToriRSMapEd_SetLane(maped, &lane), "the lane binds");
+src/editor/test/editor_shop_quest_panels_test.c	ToriRSMapEd_LaneDefaults(&lane, g_repo, g_content, live);
+src/editor/test/editor_shop_quest_panels_test.c	g_mock->lane = lane;
+src/editor/test/editor_shop_quest_panels_test.c	struct ToriRSMapEdLane lane;
+src/editor/test/editor_snippets_test.c	"new quest: the variable is the block the lane's build takes, with no id");
+src/engine/cache_provider.h	* A source for records the cache does NOT hold: the map editor's lane, whose
+src/engine/cache_provider.h	* tree long before any cache is built with it (editor/editor_lanerecs.h).
+src/engine/dat2/task_dat2_loc_load.c	/* Not a record of this cache. One the map editor's lane made since
+src/engine/dat2/task_dat2_npc_load.c	/* Not a record of this cache. One the map editor's lane made since
+src/engine/dat2/task_dat2_obj_load.c	/* Not a record of this cache. One the map editor's lane made since
+src/makefile	PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
+src/maped/accounts.mk	# Accounts (docs/MAPED_STATUS.md "Accounts"): the lane's player saves managed
+src/maped/accounts.mk	# Accounts against a REAL lane (the real torirsserver, js5_server and play
+src/maped/accounts.mk	# ToriRSMapEd with a lane over a fixture tree + live dir the test writes under
+src/maped/accounts.mk	# content tree with a lane beside it -- list, create, every offline SET key,
+src/maped/catalog.mk	# pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad gives it), the square atlas against maps/ and the lanes. Then a small tree
+src/maped/cfg-docs.mk	# (plus the typed files elsewhere and the lanes' configs, counted apart), an
+src/maped/integrate.mk	# (src/maped/test/live_e2e/run_play.sh): a RUN with the lane down launches it
+src/maped/integrate.mk	# RUN building the world's pair (maped-world-pair) and launching the lane on
+src/maped/integrate.mk	# The same lane with a REAL torirsserver and the REAL play client
+src/maped/integrate.mk	# applies nothing until Restart lane boots the REAL torirsserver on the new
+src/maped/lane-records.mk	# Lane records in the editor's client (docs/MAPED_STATUS.md, 2026-11-11): a
+src/maped/lane-records.mk	# provider (editor/editor_lanerecs.c), so the World draws, places and selects
+src/maped/lane-records.mk	MAPED_CLIENT_SRCS += editor/editor_recdef.c editor/editor_lanerecs.c
+src/maped/live-editor.mk	#   make -C src maped-client-cache MAPED_LIVE_CACHE=<lane live dir>/cache \
+src/maped/live-editor.mk	# A BRAND-NEW lane (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT)
+src/maped/live-editor.mk	# BUILD packs on a lane: the seed, then the tree's own packs target.
+src/maped/live-editor.mk	# LAUNCHED as the lane's torirsserver beside a fake js5_server. Covers RUN's
+src/maped/live-editor.mk	# MAPED_WORLD is MAPED_PACK_REVCONFIG when the lane's tree gives it a folder
+src/maped/live-editor.mk	# The manifest's pack revconfig, regenerated from the lane's tree before
+src/maped/live-editor.mk	# write, and on a fresh lane each is a full repack of about 20 s, one after the
+src/maped/live-editor.mk	.PHONY: maped-lane-packs
+src/maped/live-editor.mk	.PHONY: maped-lane-seed
+src/maped/live-editor.mk	[ ! -e "$$src/.pack.lock" ] || { echo "maped-lane-seed: $$what: the tree's is being written ($$src/.pack.lock); building it instead"; return 0; }; \
+src/maped/live-editor.mk	echo "maped-lane-seed: $$what seeded from $$src"; \
+src/maped/live-editor.mk	maped-lane-packs: maped-lane-seed | maped-pack-revconfig
+src/maped/live-editor.mk	maped-lane-packs: maped-world-pair
+src/maped/live-editor.mk	maped-lane-seed:
+src/maped/live-editor.mk	maped-run-tools: maped-lane-seed
+src/maped/live-server.mk	#   - the edited lane's spawns stand up and go; the generated lane is refused;
+src/maped/picker.mk	# Content-free: a synthetic atlas (the surface, a dungeon, Unmapped, a lane,
+src/maped/picker.mk	# tracks, Recent, the Area dropdown's lane and instance rows. Links the
+src/maped/test/live_e2e/mirror.py	"""A writable mirror of a READ-ONLY content tree, for the live lane end to end.
+src/maped/test/live_e2e/mirror.py	# Pack outputs of the content tree: the lane has its own.
+src/maped/test/live_e2e/mirror.py	the lane's packs live under the live dir;
+src/maped/test/live_e2e/mirror.py	writes its allocation ledgers and stamp into it, so the live lane cannot point
+src/maped/test/live_e2e/run.sh	"$(grep 'kind 1 (underlay)' "$dir/lane/scriptrun.log" | tail -1)"
+src/maped/test/live_e2e/run.sh	"$(grep 'owed a REBUILD' "$dir/lane/scriptrun.log" | tail -1)"
+src/maped/test/live_e2e/run.sh	"$(grep -v '^;' "$dir/lane/pair/generations.ini" | tr '\n' ' ')"
+src/maped/test/live_e2e/run.sh	"$repo/src/$obj/js5_server" --cache "$dir/lane/pair/$gen_next/client" --revision 243 --port "$js5_port" \
+src/maped/test/live_e2e/run.sh	#            lane
+src/maped/test/live_e2e/run.sh	#            lane on it (<live>/pair/1, the world's server revconfig); the
+src/maped/test/live_e2e/run.sh	#            leaves the lane running the one before; Restart lane relaunches
+src/maped/test/live_e2e/run.sh	#            stops; the lane boots on the new generation; the bot is back, the
+src/maped/test/live_e2e/run.sh	#   always   the lane stops with LIVE_DETACH; nothing outside the world's
+src/maped/test/live_e2e/run.sh	#   lane/     the live dir: pair/<generation>/{client,server} (each RUN's
+src/maped/test/live_e2e/run.sh	#   run      RUN with the lane down builds the world's pair and launches the
+src/maped/test/live_e2e/run.sh	# ---- fail: failed builds leave the lane on the generation before ----
+src/maped/test/live_e2e/run.sh	# ---- restart: a boot-only change; nothing applied; Restart lane ----
+src/maped/test/live_e2e/run.sh	# ---- run: the lane down; RUN builds the world's pair and launches it ----
+src/maped/test/live_e2e/run.sh	# Ports: LIVE_E2E_MAPED_PORT / _GAME_PORT / _JS5_PORT (default: free ones). The lane
+src/maped/test/live_e2e/run.sh	# Restart lane after a failed build: relaunched on the last good one.
+src/maped/test/live_e2e/run.sh	# Restart lane the real torirsserver, which nobody logs into.
+src/maped/test/live_e2e/run.sh	# The daemon's SIGTERM closes it, and its Close stops the launched lane.
+src/maped/test/live_e2e/run.sh	# The daemon's environment is the lane's: TORIRSSERVER_DEV for its servers,
+src/maped/test/live_e2e/run.sh	# and boots the world's pair. Its lane's game server is server.sh: first the
+src/maped/test/live_e2e/run.sh	# open_in <dir>: the lane's game server holds a file under <dir> open.
+src/maped/test/live_e2e/run.sh	# runs, switched at the reload's tick (no js5_server in a world's lane).
+src/maped/test/live_e2e/run.sh	# the newest built (generations.ini), and the lane's game server's pid.
+src/maped/test/live_e2e/run.sh	$(ok $(! open_in "$dir/lane/pair/$3" && open_in "$dir/lane/pair/$2"; echo $?)) "pid $(server_pid)"
+src/maped/test/live_e2e/run.sh	$(ok $($ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched)" && open_in "$dir/lane/pair/$gen_good"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	$(ok $([ ! -e "$dir/lane/pair/$g1" ] && [ -d "$dir/lane/pair/$gen_good/server" ] && [ "$(built)" = "$gen_good" ]; echo $?)) \
+src/maped/test/live_e2e/run.sh	$(ok $([ ! -e "$dir/lane/pair/$g2" ] && [ "$(built)" = "$gen_good" ]; echo $?)) "folders $(generations)"
+src/maped/test/live_e2e/run.sh	$(ok $([ ! -e "$dir/lane/pair/server" ] && [ -e "$dir/lane/cache/main_file_cache.dat2" ]; echo $?)) "$(ls "$dir/lane/pair")"
+src/maped/test/live_e2e/run.sh	$(ok $([ $n -le 120 ] && [ ! -e "$dir/lane/pair/$gen_last" ]; echo $?)) "folders $(generations)"
+src/maped/test/live_e2e/run.sh	$(ok $(echo "$run_done" | grep -q "status 0, step 5, 'the lane was not up: launched it"; echo $?)) "$run_done"
+src/maped/test/live_e2e/run.sh	$(ok $(grep -c "booting from the server cache $dir/lane/pair/$gen_restart/server" "$dir/lane/scriptrun.log" | grep -q '^[1-9]'; echo $?)) ""
+src/maped/test/live_e2e/run.sh	$(ok $(grep -q "^last = $gen_next\$" "$dir/lane/pair/generations.ini" && [ "$(built)" = "$gen_next" ]; echo $?)) \
+src/maped/test/live_e2e/run.sh	$(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
+src/maped/test/live_e2e/run.sh	$(ok $(grep -q "reload: config: kind 1 (underlay) replaced: the server keeps no floor table; 1 player(s) owed a REBUILD" "$dir/lane/scriptrun.log"; echo $?)) \
+src/maped/test/live_e2e/run.sh	$(ok $(has "$dir/lane/logs/server.log" "booting from the server cache $dir/lane/pair/$gen_restart/server" \
+src/maped/test/live_e2e/run.sh	$(ok $(has "$dir/lane/scriptrun.log" "booting from the server cache $dir/lane/pair/1/server"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	$(ok $(has "$dir/lane/scriptrun.log" "server revconfig $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	$(ok $(has "$dir/run_first.log" "torirspack: $dir/lane/pair/1/client and $dir/lane/pair/1/server are one build"; echo $?)) \
+src/maped/test/live_e2e/run.sh	$(ok $(has "$dir/run_script.log" "--previous-client $dir/lane/pair/$gen_before/client" \
+src/maped/test/live_e2e/run.sh	&& has "$dir/lane/logs/server.log" "wire osrs243 from $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	&& has "$dir/run_script.log" "--state $dir/lane/pair/$gen_next/pack.state"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	--live-dir "$dir/lane" --pack-revconfig "pack_revconfig_$world.ini" >> "$dir/maped.log" 2>&1 &
+src/maped/test/live_e2e/run.sh	LIVE_E2E_REPO="$repo" LIVE_E2E_DIR="$dir/lane" LIVE_E2E_OBJ="$obj" \
+src/maped/test/live_e2e/run.sh	bot=$(sed -n 's/^scriptrun: \([^ ]*\) is pid.*/\1/p' "$dir/lane/scriptrun.log" | head -1)
+src/maped/test/live_e2e/run.sh	bot_rows_before=$(grep -c 'live_e2e.state' "$dir/lane/scriptrun.log")
+src/maped/test/live_e2e/run.sh	bot_state() { grep "live_e2e.state" "$dir/lane/scriptrun.log" 2>/dev/null | tail -1 | sed -n 's/.*\(elder=[01] copy=[01]\).*/\1/p'; }
+src/maped/test/live_e2e/run.sh	built() { sed -n 's/^built = //p' "$dir/lane/pair/generations.ini" 2>/dev/null; }
+src/maped/test/live_e2e/run.sh	check "LIVE_DETACH stops the launched lane" $(ok $?) "$(tail -1 "$dir/detach.log")"
+src/maped/test/live_e2e/run.sh	check "RUN ($1): generation $3 is deleted" $(ok $([ ! -e "$dir/lane/pair/$3" ]; echo $?)) "folders $(generations)"
+src/maped/test/live_e2e/run.sh	check "RUN with the lane down launches it on the world's new pair" \
+src/maped/test/live_e2e/run.sh	check "Restart lane after the failed builds relaunches on generation $gen_good, the last good build" \
+src/maped/test/live_e2e/run.sh	check "Restart lane: Detach stops the lane" $(ok $?) "$(tail -1 "$dir/restart_detach.log")"
+src/maped/test/live_e2e/run.sh	check "Restart lane: the real server answers the control link before any login" \
+src/maped/test/live_e2e/run.sh	check "and CACHE_INVALIDATE for the rewritten archives" $(ok $(has "$dir/lane/wire.log" "ctl CACHE_INVALIDATE"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "and nobody logged in" $(ok $(! grep -q " logged in (pid" "$dir/lane/logs/server.log"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "and says the lane keeps generation $gen_good" $(ok $(echo "$run_done" | grep -q "the lane keeps generation $gen_good"; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "generation $gen_running (its server stopped) is deleted" $(ok $([ ! -e "$dir/lane/pair/$gen_running" ]; echo $?)) \
+src/maped/test/live_e2e/run.sh	check "generations.ini: built 1" $(ok $([ "$(built)" = 1 ]; echo $?)) "$(cat "$dir/lane/pair/generations.ini" 2>/dev/null | tr '\n' ' ')"
+src/maped/test/live_e2e/run.sh	check "its first RUN builds the next generation ($gen_next) and launches the lane on it" \
+src/maped/test/live_e2e/run.sh	check "no js5_server in a world's lane (the game server's JS5 serves the generation)" $(ok $([ $? != 0 ]; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "no js5_server runs for the lane" $(ok $([ $? != 0 ]; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "the editor is attached to the launched lane" $(ok $([ $n -le 60 ]; echo $?)) \
+src/maped/test/live_e2e/run.sh	check "the game server stopped with the lane" $(ok $([ $? != 0 ]; echo $?)) ""
+src/maped/test/live_e2e/run.sh	check "the lane runs generation $gen_next; generation $gen_last is deleted" \
+src/maped/test/live_e2e/run.sh	check "the lane runs on, attached, on generation $gen_good" \
+src/maped/test/live_e2e/run.sh	check "the lane's server booted from <live>/pair/1/server" \
+src/maped/test/live_e2e/run.sh	check "the old layout's pair/server is deleted, its cache/ (a tree lane's name) left" \
+src/maped/test/live_e2e/run.sh	echo bot > "$dir/lane/server_mode"
+src/maped/test/live_e2e/run.sh	echo old > "$dir/lane/cache/main_file_cache.dat2"
+src/maped/test/live_e2e/run.sh	echo old > "$dir/lane/pair/server/main_file_cache.dat2"
+src/maped/test/live_e2e/run.sh	echo real > "$dir/lane/server_mode"
+src/maped/test/live_e2e/run.sh	generations() { ls "$dir/lane/pair" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tr '\n' ' '; }
+src/maped/test/live_e2e/run.sh	mkdir -p "$dir/lane"
+src/maped/test/live_e2e/run.sh	mkdir -p "$dir/lane/pair/server" "$dir/lane/cache"
+src/maped/test/live_e2e/run.sh	next_gen() { echo $(( $(sed -n 's/^last = //p' "$dir/lane/pair/generations.ini" 2>/dev/null) + 1 )); }
+src/maped/test/live_e2e/run.sh	pgrep -f "js5_server --cache $dir/lane" > /dev/null
+src/maped/test/live_e2e/run.sh	rebuilds_after=$(grep -c "pkt REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
+src/maped/test/live_e2e/run.sh	rebuilds_before=$(grep -c "pkt REBUILD_" "$dir/lane/wire.log" 2>/dev/null)
+src/maped/test/live_e2e/run.sh	rows_before=$(grep -c 'live_e2e.state' "$dir/lane/scriptrun.log")
+src/maped/test/live_e2e/run.sh	say "Restart lane's launch answered in $(( $(date +%s) - t0 ))s"
+src/maped/test/live_e2e/run.sh	until [ "$(grep -c 'live_e2e.state' "$dir/lane/scriptrun.log")" -gt "$rows_before" ]; do
+src/maped/test/live_e2e/run.sh	wait_for "$dir/lane/scriptrun.log" "booting from the server cache $dir/lane/pair/$gen_good/server" 5
+src/maped/test/live_e2e/run.sh	wait_for "$dir/lane/scriptrun.log" "live_e2e.state" 300
+src/maped/test/live_e2e/run_accounts.sh	"$repo/src/$sobj/sscompile" --src "$dir/content/server/scripts/$content_rev" --out "$dir/lane/scripts" \
+src/maped/test/live_e2e/run_accounts.sh	# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir lane/.
+src/maped/test/live_e2e/run_accounts.sh	# 3. The lane and the client. The main torirsserver first answers the
+src/maped/test/live_e2e/run_accounts.sh	# 3. live-attach launch starts the lane's servers; `play` logs the client in
+src/maped/test/live_e2e/run_accounts.sh	# Accounts against a REAL lane: the real torirsserver and js5_server on the
+src/maped/test/live_e2e/run_accounts.sh	# The lane's compiled scripts, compiled here from the mirror: the tree no
+src/maped/test/live_e2e/run_accounts.sh	# lane's packs and cache, the real play client logged in as an account made
+src/maped/test/live_e2e/run_accounts.sh	# own folder), and without them the lane reads as never built.
+src/maped/test/live_e2e/run_accounts.sh	--live-dir "$dir/lane" > "$dir/maped.log" 2>&1 &
+src/maped/test/live_e2e/run_accounts.sh	[ $rc = 0 ] || { tail -20 "$dir/lane/logs/play.log"; tail -20 "$dir/lane/logs/server.log"; }
+src/maped/test/live_e2e/run_accounts.sh	check "live-attach launch starts the lane's server" $([ -f "$dir/lane/logs/server.log" ] && echo 1 || echo 0) "$(head -1 "$dir/lane/logs/server.log" 2>/dev/null)"
+src/maped/test/live_e2e/run_accounts.sh	check "live-detach stops the lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
+src/maped/test/live_e2e/run_accounts.sh	check "the save holds attack 40 (xp 37224)" $(has "$dir/lane/saves/$user.ini" "0 = 40 372240" && echo 1 || echo 0) ""
+src/maped/test/live_e2e/run_accounts.sh	cp -R "$content_src/server/pack" "$dir/lane/servpack"
+src/maped/test/live_e2e/run_accounts.sh	cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
+src/maped/test/live_e2e/run_accounts.sh	grep -c "logged in (pid" "$dir/lane/logs/server.log" > "$dir/logins.txt" 2>/dev/null
+src/maped/test/live_e2e/run_accounts.sh	mkdir -p "$dir/lane"
+src/maped/test/live_e2e/run_accounts.sh	mkdir -p "$dir/lane/scripts"
+src/maped/test/live_e2e/run_accounts.sh	say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
+src/maped/test/live_e2e/run_accounts.sh	until [ -f "$dir/lane/logs/server.log" ] || [ $n -gt 30 ]; do n=$((n + 1)); sleep 1; done
+src/maped/test/live_e2e/run_play.sh	"$(grep 'cache invalidate: index 5' "$dir/lane/logs/play.log" | tail -1)"
+src/maped/test/live_e2e/run_play.sh	"$(grep 'js5 fetched 5/' "$dir/lane/logs/play.log" | tail -1)"
+src/maped/test/live_e2e/run_play.sh	#    packs and the client cache, finds no server, launches the lane on what it
+src/maped/test/live_e2e/run_play.sh	# (A) a spike with the lane down: RUN launches it and starts the play client.
+src/maped/test/live_e2e/run_play.sh	# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir lane/.
+src/maped/test/live_e2e/run_play.sh	# 2. tile-height spike A, `run` with the lane DOWN: the RUN saves, builds both
+src/maped/test/live_e2e/run_play.sh	# The daemon's SIGTERM closes it; its Close stops the lane and the play client.
+src/maped/test/live_e2e/run_play.sh	# The live lane with a REAL game server and the REAL play client, end to end
+src/maped/test/live_e2e/run_play.sh	# client (src/torirs, LIVE_E2E_PLAY_BIN) logged in through the lane's JS5 as
+src/maped/test/live_e2e/run_play.sh	# is the lane as the Live panel launches it for a person: the real
+src/maped/test/live_e2e/run_play.sh	# run.sh's lane plays a scriptrun bot, which refuses a real client; this one
+src/maped/test/live_e2e/run_play.sh	# the lane's dev account, with the fresh_lumbridge save so it does not start
+src/maped/test/live_e2e/run_play.sh	# torirsserver and js5_server on the lane's packs and cache, and the play
+src/maped/test/live_e2e/run_play.sh	--live-dir "$dir/lane" > "$dir/maped.log" 2>&1 &
+src/maped/test/live_e2e/run_play.sh	[ $rc = 0 ] || { tail -30 "$dir/lane/logs/play.log"; tail -20 "$dir/lane/logs/server.log"; }
+src/maped/test/live_e2e/run_play.sh	check "LIVE_DETACH stops the launched lane" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/detach.log")"
+src/maped/test/live_e2e/run_play.sh	check "RUN (A) launched the lane and started the play client" $([ $? = 0 ] && echo 1 || echo 0) ""
+src/maped/test/live_e2e/run_play.sh	check "RUN (A) with the lane down finishes" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_a.log")"
+src/maped/test/live_e2e/run_play.sh	check "js5_server stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) ""
+src/maped/test/live_e2e/run_play.sh	check "the play client logs into the lane" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^play: state' "$dir/play_a.log" | tail -1)"
+src/maped/test/live_e2e/run_play.sh	check "the play client stopped with the lane" $([ $? = 0 ] && echo 0 || echo 1) "pid $pid_c"
+src/maped/test/live_e2e/run_play.sh	cp -R "$content_src/server/pack" "$dir/lane/servpack"
+src/maped/test/live_e2e/run_play.sh	cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
+src/maped/test/live_e2e/run_play.sh	cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
+src/maped/test/live_e2e/run_play.sh	grep -q "cache invalidate: index 5, 1 archive(s): 1 dropped" "$dir/lane/logs/play.log"
+src/maped/test/live_e2e/run_play.sh	grep -q "cache invalidate: js5 fetched 5/" "$dir/lane/logs/play.log"
+src/maped/test/live_e2e/run_play.sh	inval_after=$(grep -c "cache invalidate" "$dir/lane/logs/play.log" 2>/dev/null)
+src/maped/test/live_e2e/run_play.sh	inval_before=$(grep -c "cache invalidate" "$dir/lane/logs/play.log" 2>/dev/null)
+src/maped/test/live_e2e/run_play.sh	logins() { grep -c " logged in (pid" "$dir/lane/logs/server.log" 2>/dev/null; }
+src/maped/test/live_e2e/run_play.sh	mkdir -p "$dir/lane"
+src/maped/test/live_e2e/run_play.sh	pgrep -f "js5_server --cache $dir/lane/cache" > /dev/null
+src/maped/test/live_e2e/run_play.sh	say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
+src/maped/test/live_e2e/run_revision.sh	# (make -C src maped-live-e2e-revision). No lane is launched: this is about
+src/maped/test/live_e2e/run_revision.sh	--live-dir "$dir/lane" --pack-revconfig "pack_revconfig_$rev.ini" > "$dir/maped.log" 2>&1 &
+src/maped/test/live_e2e/run_revision.sh	mkdir -p "$dir/lane"
+src/maped/test/live_e2e/server.sh	#         and environment: what Restart lane boots for a person, with nobody
+src/maped/test/live_e2e/server.sh	#         lane's game port, so the reload reaches the very world the bot plays
+src/maped/test/live_e2e/server.sh	# TORIRSSERVER_SERVER_REVCONFIG); on a tree lane _SCRIPTS / _PACK_DIR.
+src/maped/test/live_e2e/server.sh	# The live lane's "game server" for the end to end (run.sh): the editor
+src/maped/test/live_e2e/server.sh	# server's LIVE_ATTACH launch (and RUN's, with the lane down) starts this as
+src/maped/tools-panels.mk	#              New modal's DOC_CREATE into a lane, the refusal, the save guard,
+src/maped/tools-panels.mk	#              lane names, the copy modes, the flat fill
+src/maped/tools-panels.mk	#   New        form checks: taken in that storage (owner named), lanes, new
+src/maped/tools-panels.mk	# (two maps/ squares and their neighbours, a dungeon square, an instance one, a lane holding one of them, an empty
+src/maped/tools-panels.mk	# lane, the world-map areas, the floor configs, one generated spawn file):
+src/maped/worldmap.mk	# level of detail by zoom, the GRAPH item budget, instance space and lanes,
+src/torirsmaped/test/accounts_test.c	"list: empty, the lane's default play account, not attached");
+src/torirsmaped/test/accounts_test.c	"no lane: CREATE is refused and says why");
+src/torirsmaped/test/accounts_test.c	&& strstr(status.message, "no lane"),
+src/torirsmaped/test/accounts_test.c	&& strstr(status.message, "offline: wrote") && strstr(status.message, "first save, from the lane's fixture"),
+src/torirsmaped/test/accounts_test.c	* from the lane's fixture and writes the position, instead of "no
+src/torirsmaped/test/accounts_test.c	* lane beside it: list, create (refusals, the save, the registry), every
+src/torirsmaped/test/accounts_test.c	/* No lane: every request answers UNSUPPORTED. */
+src/torirsmaped/test/accounts_test.c	/* The lane: a live dir beside the content, no binaries. */
+src/torirsmaped/test/accounts_test.c	ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
+src/torirsmaped/test/accounts_test.c	check(ToriRSMapEd_LiveLinkNative(&link, &lane), "lane: native link");
+src/torirsmaped/test/accounts_test.c	check(ToriRSMapEd_SetLane(maped, &lane), "lane: bound");
+src/torirsmaped/test/accounts_test.c	check(at >= 0, "list: answered with a lane");
+src/torirsmaped/test/accounts_test.c	check(at >= 0, "no lane: ACCOUNTS_LIST is answered");
+src/torirsmaped/test/accounts_test.c	check(list.status == EDITOR_HOST_UNSUPPORTED && list.count == 0, "no lane: the list says UNSUPPORTED");
+src/torirsmaped/test/accounts_test.c	lane.js5_bin[0] = '\0';
+src/torirsmaped/test/accounts_test.c	lane.play_bin[0] = '\0';
+src/torirsmaped/test/accounts_test.c	lane.server_bin[0] = '\0';
+src/torirsmaped/test/accounts_test.c	snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s", fixture);
+src/torirsmaped/test/accounts_test.c	struct ToriRSMapEdLane lane;
+src/torirsmaped/torirs_maped.c	* 2026-11-11 a copy in a fresh lane's first two minutes was). */
+src/torirsmaped/torirs_maped.h	*  (ToriRSMapEd_LaneTakesMapInstances). Clear for a server that starts no
+src/torirsmaped/torirs_maped_accounts.c	"; ToriRSMapEd accounts (torirs_maped_accounts.h): the lane's play account,\n"
+src/torirsmaped/torirs_maped_accounts.c	#define ACCT_PATH_MAX (TORIRSMAPED_LANE_PATH_MAX + 256)
+src/torirsmaped/torirs_maped_accounts.c	&& (strcmp(jobs->lane.play_user, user) != 0 || strcmp(jobs->lane.play_pass, pass) != 0) )
+src/torirsmaped/torirs_maped_accounts.c	&& strlen(user) < sizeof(jobs->lane.play_user) && strlen(pass) < sizeof(jobs->lane.play_pass)
+src/torirsmaped/torirs_maped_accounts.c	(int)sizeof(jobs->lane.play_pass) - 1);
+src/torirsmaped/torirs_maped_accounts.c	(int)sizeof(jobs->lane.play_user) - 1);
+src/torirsmaped/torirs_maped_accounts.c	*   - the registry and the per-lane state: `<live>/accounts.ini`, the
+src/torirsmaped/torirs_maped_accounts.c	* Accounts: the lane's player saves managed from the editor
+src/torirsmaped/torirs_maped_accounts.c	* it (Place player above all) seeds the save from the lane's play fixture,
+src/torirsmaped/torirs_maped_accounts.c	* refusing "no save" -- the owner placed the player on a fresh lane and got
+src/torirsmaped/torirs_maped_accounts.c	/* A fixture the lane names but does not have: a new character, as the
+src/torirsmaped/torirs_maped_accounts.c	/* A password the lane cannot hold whole would log in with its first 23
+src/torirsmaped/torirs_maped_accounts.c	/* The remembered play account, onto the lane (again, if the lane was
+src/torirsmaped/torirs_maped_accounts.c	/** The lane's live dir, resolved; 0 when no lane is bound. */
+src/torirsmaped/torirs_maped_accounts.c	/** The lane's play account as a save file name. */
+src/torirsmaped/torirs_maped_accounts.c	/** The password the editor knows for `file`: made here, or the lane's
+src/torirsmaped/torirs_maped_accounts.c	TORIRS_LOG("torirsmaped: accounts: the lane's play account is %s (accounts.ini)\n", user);
+src/torirsmaped/torirs_maped_accounts.c	ToriRSMapEd_LanePlayAccount(&plain, user, sizeof(user), pass, sizeof(pass));
+src/torirsmaped/torirs_maped_accounts.c	acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the lane keeps %d loadouts: delete one first",
+src/torirsmaped/torirs_maped_accounts.c	acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, "", "no lane is bound (torirsmaped --live-dir)");
+src/torirsmaped/torirs_maped_accounts.c	acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no lane is bound (torirsmaped --live-dir)");
+src/torirsmaped/torirs_maped_accounts.c	acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+src/torirsmaped/torirs_maped_accounts.c	build_resolve(jobs->lane.live_dir, out, out_size);
+src/torirsmaped/torirs_maped_accounts.c	fixture = maped->jobs->lane.play_fixture;
+src/torirsmaped/torirs_maped_accounts.c	if( !jobs->have_lane )
+src/torirsmaped/torirs_maped_accounts.c	if( !jobs->have_lane || !jobs->lane.live_dir[0] )
+src/torirsmaped/torirs_maped_accounts.c	if( strcmp(play, file) == 0 && maped->jobs->lane.play_user[0] )
+src/torirsmaped/torirs_maped_accounts.c	if( strlen(file) >= sizeof(jobs->lane.play_user) )
+src/torirsmaped/torirs_maped_accounts.c	if( strlen(pass) >= sizeof(jobs->lane.play_pass) )
+src/torirsmaped/torirs_maped_accounts.c	maped->jobs->lane.play_pass[0] = '\0';
+src/torirsmaped/torirs_maped_accounts.c	maped->jobs->lane.play_user[0] = '\0';
+src/torirsmaped/torirs_maped_accounts.c	plain = jobs->lane;
+src/torirsmaped/torirs_maped_accounts.c	seeded ? "; the play account's first save, from the lane's fixture" : "");
+src/torirsmaped/torirs_maped_accounts.c	snprintf(jobs->lane.play_pass, sizeof(jobs->lane.play_pass), "%s", pass);
+src/torirsmaped/torirs_maped_accounts.c	snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", file);
+src/torirsmaped/torirs_maped_accounts.c	snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", user);
+src/torirsmaped/torirs_maped_accounts.c	snprintf(source, sizeof(source), "%s", maped->jobs->lane.play_fixture);
+src/torirsmaped/torirs_maped_accounts.c	struct ToriRSMapEdLane plain;
+src/torirsmaped/torirs_maped_accounts.h	*                   lane's play fixture)            -> FACT_ACCOUNT_STATUS,
+src/torirsmaped/torirs_maped_accounts.h	*       -> FACT_ACCOUNTS  u32 status (UNSUPPORTED: no lane), string live_dir,
+src/torirsmaped/torirs_maped_accounts.h	*       -> FACT_LOADOUTS  u32 status (UNSUPPORTED: no lane), u32 count,
+src/torirsmaped/torirs_maped_accounts.h	*       Loadouts are the lane's, in `<live_dir>/accounts.ini` sections
+src/torirsmaped/torirs_maped_accounts.h	*   online   the account is logged in on the attached lane: the edit is a
+src/torirsmaped/torirs_maped_accounts.h	* Accounts: the lane's player saves, managed from the editor
+src/torirsmaped/torirs_maped_accounts.h	* The lane's game server keeps its players under `<live_dir>/saves/`
+src/torirsmaped/torirs_maped_accounts.h	* `<live_dir>/accounts.ini` (this module's, the same codec): [lane]
+src/torirsmaped/torirs_maped_accounts.h	* dev lane: plain text, as the lane's default password is in the code);
+src/torirsmaped/torirs_maped_accounts.h	/** The attached lane lists the account among its players. */
+src/torirsmaped/torirs_maped_accounts.h	/** The editor knows its password (made here, or the lane's default). */
+src/torirsmaped/torirs_maped_accounts.h	/** The lane's play account (RUN and Play log in as it). */
+src/torirsmaped/torirs_maped_acctsave.h	/** Loadouts a lane keeps, and a loadout name's length. */
+src/torirsmaped/torirs_maped_build.c	"maped-world-pair", "maped-pack-revconfig", "maped-client-cache", "maped-lane-seed", NULL };
+src/torirsmaped/torirs_maped_build.c	"the world's pair build (generation %u) failed%s%s; nothing was reloaded: the lane keeps "
+src/torirsmaped/torirs_maped_build.c	&& native->job.square_count > 0 && !ToriRSMapEd_BuildWriteMapList(&native->lane, &native->job) )
+src/torirsmaped/torirs_maped_build.c	(void)lane;
+src/torirsmaped/torirs_maped_build.c	*  NULL when the lane names no build_path. What a build's tools need to
+src/torirsmaped/torirs_maped_build.c	*  lane is not launched on what it left until that build passes. */
+src/torirsmaped/torirs_maped_build.c	*  of each pending list are in the lane's build, which the game server
+src/torirsmaped/torirs_maped_build.c	*  start is what the binaries it links need to start: on Windows the lane's
+src/torirsmaped/torirs_maped_build.c	*  the lane names a build_path. */
+src/torirsmaped/torirs_maped_build.c	* (ToriRSMapEd_SessionAttach). A lane outside a session (the live e2e
+src/torirsmaped/torirs_maped_build.c	* (jobs_pair_load): nothing of the last lane's runs on this one. */
+src/torirsmaped/torirs_maped_build.c	* Everything it writes is under the lane's live directory. */
+src/torirsmaped/torirs_maped_build.c	* its client cache <live>/cache, which a tree lane's live dir uses as
+src/torirsmaped/torirs_maped_build.c	* on this lane: a build's tools print a line per unit, not a count, and a
+src/torirsmaped/torirs_maped_build.c	* reload answers when the server has swapped. So the lane remembers the last
+src/torirsmaped/torirs_maped_build.c	* spells them), read back when the lane is set: owed to the next session's
+src/torirsmaped/torirs_maped_build.c	* unsaved edits. The server writes those texts under the lane's live
+src/torirsmaped/torirs_maped_build.c	/* A restart owed is the last lane's build's: a launch of this one does
+src/torirsmaped/torirs_maped_build.c	/* A server with no lane (a harness) builds nothing and owes nothing. */
+src/torirsmaped/torirs_maped_build.c	/* A world's generation: built, or its folder gone (the lane keeps the
+src/torirsmaped/torirs_maped_build.c	/* The lane                                                            */
+src/torirsmaped/torirs_maped_build.c	/* The last lane's unbuilt squares are in its own file already. */
+src/torirsmaped/torirs_maped_build.c	/* The play client is the lane's, like its servers: it goes too. */
+src/torirsmaped/torirs_maped_build.c	/* The squares a good client build had are in the lane's cache now. */
+src/torirsmaped/torirs_maped_build.c	/* This lane's generations are read from its own live dir, on first use
+src/torirsmaped/torirs_maped_build.c	/* src/maped/live-editor.mk: maped-lane-packs seeds a brand-new lane from
+src/torirsmaped/torirs_maped_build.c	/** "PATH=<lane build_path><sep><this process's PATH>" for the build, when
+src/torirsmaped/torirs_maped_build.c	/** "PATH=<lane build_path><sep><this process's PATH>", owned (free it), or
+src/torirsmaped/torirs_maped_build.c	/** 1 when the lane builds a world's pair (its builds take a generation). */
+src/torirsmaped/torirs_maped_build.c	/** <live>/pair/generations.ini read (once per lane, on first use). */
+src/torirsmaped/torirs_maped_build.c	/** Delete `path`, a folder of the lane's own, and everything under it (a
+src/torirsmaped/torirs_maped_build.c	/** Once per service pass: the first sweep of a world's lane (leftovers of an
+src/torirsmaped/torirs_maped_build.c	/** Started while the lane's ports were not up yet: spawn once they are
+src/torirsmaped/torirs_maped_build.c	/** The PATH directories a Windows build needs (struct ToriRSMapEdLane
+src/torirsmaped/torirs_maped_build.c	/** The generation the lane's game server runs (0 none runs). */
+src/torirsmaped/torirs_maped_build.c	/** The lane was launched while restart_owed: its HELLO is that boot. */
+src/torirsmaped/torirs_maped_build.c	/** The lane's generations, once: the file's numbers, the numbering carried
+src/torirsmaped/torirs_maped_build.c	/** The lane's play client was running: it is started again. */
+src/torirsmaped/torirs_maped_build.c	/** The lane's unbuilt squares, owed to the next reload as if saved now. */
+src/torirsmaped/torirs_maped_build.c	/** The last RUN that finished on this lane: per step, and the units its
+src/torirsmaped/torirs_maped_build.c	/** The weights without a history, i.e. a lane's FIRST RUN, which is the
+src/torirsmaped/torirs_maped_build.c	/** When the lane's ports were last probed for it (live_now_ms): the
+src/torirsmaped/torirs_maped_build.c	DevStore_GenDir(jobs->lane.live_dir, generation, out, out_size);
+src/torirsmaped/torirs_maped_build.c	DevStore_HalfDir(jobs->lane.live_dir, generation,
+src/torirsmaped/torirs_maped_build.c	TORIRS_ERR("torirsmaped: cannot write %s/map_archives.txt\n", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	TORIRS_ERR("torirsmaped: lane refused: %s\n", why);
+src/torirsmaped/torirs_maped_build.c	TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->lane.live_dir, DEVSTORE_DIR,
+src/torirsmaped/torirs_maped_build.c	TORIRS_LOG("torirsmaped: the failed build's generation %u is deleted; the lane keeps generation %u\n",
+src/torirsmaped/torirs_maped_build.c	TORIRS_LOG("torirsmaped: the lane's last built generation %u is gone; the lane is built again by "
+src/torirsmaped/torirs_maped_build.c	TORIRS_LOG("torirsmaped: world pair generations in %s/pair: last %u, built %u\n", jobs->lane.live_dir,
+src/torirsmaped/torirs_maped_build.c	ToriRSMapEd_LaneDefaults(
+src/torirsmaped/torirs_maped_build.c	ToriRSMapEd_LaneValid(
+src/torirsmaped/torirs_maped_build.c	ToriRSMapEd_SetLane(
+src/torirsmaped/torirs_maped_build.c	argv[argc++] = native->lane.make[0] ? native->lane.make : "make";
+src/torirsmaped/torirs_maped_build.c	assert(lane);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s%s", lane->content_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s%s", lane->make[0] ? lane->make : "make", "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s%s", lane->repo_root, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s/cache.%s", lane->repo_root, lane->rev);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s/pair/%s", lane->live_dir, generation);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s/publish/%s", lane->live_dir, number);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "%s/src%s", lane->repo_root, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_CACHE_REV=%s%s", lane->rev, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_CHECK_DIR=%s/check%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_LIVE_CACHE=%s/cache%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_MAP_ARCHIVES=%s/map_archives.txt%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", lane->live_dir, generation);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", lane->live_dir, generation);
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "SERVPACK_OUT=%s/servpack%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "TORIRSSERVER_CACHE_BASE=%s%s", lane->base_cache, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", lane->live_dir, "");
+src/torirsmaped/torirs_maped_build.c	build_arg(out, "maped-lane-packs%s%s", "", "");
+src/torirsmaped/torirs_maped_build.c	build_resolve(lane->content_dir, content, sizeof(content));
+src/torirsmaped/torirs_maped_build.c	build_resolve(lane->live_dir, live, sizeof(live));
+src/torirsmaped/torirs_maped_build.c	build_windows_path(root, lane->build_path, sizeof(lane->build_path));
+src/torirsmaped/torirs_maped_build.c	char buffer[TORIRSMAPED_LANE_PATH_MAX + 512];
+src/torirsmaped/torirs_maped_build.c	char content[TORIRSMAPED_LANE_PATH_MAX + 256];
+src/torirsmaped/torirs_maped_build.c	char half[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_build.c	char live[TORIRSMAPED_LANE_PATH_MAX + 256];
+src/torirsmaped/torirs_maped_build.c	char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build.c	char logs[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build.c	char path[TORIRSMAPED_LANE_PATH_MAX + 1024];
+src/torirsmaped/torirs_maped_build.c	char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build.c	char path[TORIRSMAPED_LANE_PATH_MAX + 512];
+src/torirsmaped/torirs_maped_build.c	char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_build.c	char root[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.c	char src[TORIRSMAPED_LANE_PATH_MAX + 8];
+src/torirsmaped/torirs_maped_build.c	char temporary[TORIRSMAPED_LANE_PATH_MAX + 40];
+src/torirsmaped/torirs_maped_build.c	char temporary[TORIRSMAPED_LANE_PATH_MAX + 72];
+src/torirsmaped/torirs_maped_build.c	char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_build.c	char why[2 * TORIRSMAPED_LANE_PATH_MAX + 256];
+src/torirsmaped/torirs_maped_build.c	const struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_build.c	const struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_build.c	fprintf(file, "; The last RUN that finished on this lane, step by step: what the RUN\n"
+src/torirsmaped/torirs_maped_build.c	if( !GetModuleFileNameA(NULL, lane->play_bin, sizeof(lane->play_bin)) )
+src/torirsmaped/torirs_maped_build.c	if( !ToriRSMapEd_BuildCommand(&mock->lane, job, &command) )
+src/torirsmaped/torirs_maped_build.c	if( !ToriRSMapEd_BuildCommand(&native->lane, &direct, &command) )
+src/torirsmaped/torirs_maped_build.c	if( !ToriRSMapEd_LaneValid(lane, why, sizeof(why)) )
+src/torirsmaped/torirs_maped_build.c	if( !build_service_ensure(native->service, &native->lane, floor, why, sizeof(why)) )
+src/torirsmaped/torirs_maped_build.c	if( !build_service_ensure(native->service, &native->lane, native->job.pair_previous, why, sizeof(why)) )
+src/torirsmaped/torirs_maped_build.c	if( !jobs->have_lane )
+src/torirsmaped/torirs_maped_build.c	if( !jobs->have_lane || !jobs_pair_world() )
+src/torirsmaped/torirs_maped_build.c	if( !lane->build_path[0] )
+src/torirsmaped/torirs_maped_build.c	if( !lane->repo_root[0] || !lane->content_dir[0] || !lane->live_dir[0] )
+src/torirsmaped/torirs_maped_build.c	if( GetFileAttributesA(lane->make) == INVALID_FILE_ATTRIBUTES )
+src/torirsmaped/torirs_maped_build.c	if( fprintf(file, "; The world's pair generations of this lane (torirsmaped/torirs_maped_build.c):\n"
+src/torirsmaped/torirs_maped_build.c	if( job->tools_built && lane->obj_base[0] && Editor_AllocActiveWorld() && job->pair_generation > 0 )
+src/torirsmaped/torirs_maped_build.c	if( jobs->pair_loaded || !jobs->have_lane )
+src/torirsmaped/torirs_maped_build.c	if( jobs->run_times_loaded || !jobs->have_lane )
+src/torirsmaped/torirs_maped_build.c	if( lane->obj_base[0] )
+src/torirsmaped/torirs_maped_build.c	if( status == EDITOR_HOST_OK && jobs->have_lane && jobs_pair_world()
+src/torirsmaped/torirs_maped_build.c	int have_lane;
+src/torirsmaped/torirs_maped_build.c	int play_wait_lane;
+src/torirsmaped/torirs_maped_build.c	jobs->pair_last = DevStore_Current(jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	jobs_lane_path_env(const struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_build.c	jobs_mkdir(jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	jobs_mkdir(native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	lane->game_port = 43620;
+src/torirsmaped/torirs_maped_build.c	lane->io_port = 43622;
+src/torirsmaped/torirs_maped_build.c	lane->js5_port = 43621;
+src/torirsmaped/torirs_maped_build.c	lane->obj_base[0] ? lane->obj_base : "build", exe);
+src/torirsmaped/torirs_maped_build.c	lane->rev);
+src/torirsmaped/torirs_maped_build.c	maped->jobs->have_lane = 1;
+src/torirsmaped/torirs_maped_build.c	maped->jobs->lane = *lane;
+src/torirsmaped/torirs_maped_build.c	memset(lane, 0, sizeof(*lane));
+src/torirsmaped/torirs_maped_build.c	native->lane = *lane;
+src/torirsmaped/torirs_maped_build.c	native->lane.obj_base[0] ? native->lane.obj_base : "build",
+src/torirsmaped/torirs_maped_build.c	native->path_env = jobs_lane_path_env(&native->lane);
+src/torirsmaped/torirs_maped_build.c	size = strlen(lane->build_path) + (path ? strlen(path) : 0) + 8;
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->base_cache, sizeof(lane->base_cache), "%s/cache.%s", repo_root, lane->rev);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->content_dir, sizeof(lane->content_dir), "%s", content_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->io_bin, sizeof(lane->io_bin), "%s/src/build/io_server", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->io_bin, sizeof(lane->io_bin), "%s/src/build_win64/io_server.exe", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->io_root, sizeof(lane->io_root), "%s/build-web", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->js5_bin, sizeof(lane->js5_bin), "%s/src/build_opt/js5_server", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->js5_bin, sizeof(lane->js5_bin), "%s/src/build_win64_opt/js5_server.exe", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->live_dir, sizeof(lane->live_dir), "%s", live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->make, sizeof(lane->make), "%s/bin/mingw32-make.exe", root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->make, sizeof(lane->make), "make");
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->make, sizeof(lane->make), "mingw32-make");
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->play_bin, sizeof(lane->play_bin), "%s/dist/win64/torirs.exe", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->play_bin, sizeof(lane->play_bin), "%s/src/torirs", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->play_fixture, sizeof(lane->play_fixture), "%s/test/quests/fixtures/fresh_lumbridge.ini",
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->play_manifest, sizeof(lane->play_manifest), "%s/manifests/manifest_%s.ini", repo_root,
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->repo_root, sizeof(lane->repo_root), "%s", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->rev, sizeof(lane->rev), "osrs243");
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->server_bin, sizeof(lane->server_bin), "%s/src/build_opt/torirsserver", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(lane->server_bin, sizeof(lane->server_bin), "%s/src/build_win64_opt/torirsserver.exe", repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(logs, sizeof(logs), "%s/logs", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(obj, sizeof(obj), "PLATFORM_OBJ_BASE=%s", native->lane.obj_base[0] ? native->lane.obj_base : "build");
+src/torirsmaped/torirs_maped_build.c	snprintf(out, out_size, "%s/pair/%u", jobs->lane.live_dir, (unsigned)generation);
+src/torirsmaped/torirs_maped_build.c	snprintf(out, out_size, "%s/pair/%u/%s", jobs->lane.live_dir, (unsigned)generation, half);
+src/torirsmaped/torirs_maped_build.c	snprintf(out, out_size, "%s/run_times.ini", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(out, size, "PATH=%s%c%s", lane->build_path, separator, path ? path : "");
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/" JOBS_UNBUILT_FILE, jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/cache/client.changed", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/check/puts", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/check/puts/%s", jobs->lane.live_dir, doc->key + 4);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/map_archives.txt", lane->live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->lane.live_dir,
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/pair/server", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.c	snprintf(src, sizeof(src), "%s/src", native->lane.repo_root);
+src/torirsmaped/torirs_maped_build.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", lane->repo_root, lane->obj_base, exe);
+src/torirsmaped/torirs_maped_build.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
+src/torirsmaped/torirs_maped_build.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root, lane->obj_base, exe);
+src/torirsmaped/torirs_maped_build.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->lane.repo_root,
+src/torirsmaped/torirs_maped_build.c	snprintf(why, why_size, "the lane needs a repo root, a content dir and a live dir");
+src/torirsmaped/torirs_maped_build.c	struct ToriRSMapEdLane lane;
+src/torirsmaped/torirs_maped_build.c	struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_build.c	uint32_t const current = DevStore_Current(native->lane.live_dir);
+src/torirsmaped/torirs_maped_build.h	*          finished on this lane (<live>/run_times.ini) and, for the build,
+src/torirsmaped/torirs_maped_build.h	*  (ToriRSMapEd_LanePlayAccount). */
+src/torirsmaped/torirs_maped_build.h	*  a launch boots on that build (Restart lane). Distinct from DONE with
+src/torirsmaped/torirs_maped_build.h	*  invalid lane. */
+src/torirsmaped/torirs_maped_build.h	*  lane's server/scripts under <live>/check as the builders' compile
+src/torirsmaped/torirs_maped_build.h	*  reason in `why`. A lane comes from a flag or an environment variable, so
+src/torirsmaped/torirs_maped_build.h	* Each names one quest; neither touches the lane's packs or cache, and
+src/torirsmaped/torirs_maped_build.h	* Fill a lane from its roots with every derived path at its default: the
+src/torirsmaped/torirs_maped_build.h	* The command a job runs on `lane` -- the ONE place the make line is spelled,
+src/torirsmaped/torirs_maped_build.h	* The live LANE: where a build reads, where it writes, and what a launched
+src/torirsmaped/torirs_maped_build.h	* Who starts the editor server's children -- the builds, the lane's game
+src/torirsmaped/torirs_maped_build.h	* describe the shared tree and the shared live lane, so every window's Live
+src/torirsmaped/torirs_maped_build.h	* logged into the lane's server through its JS5. "" play_bin = none. */
+src/torirsmaped/torirs_maped_build.h	* must not be inside `content_dir` (ToriRSMapEd_LaneValid):
+src/torirsmaped/torirs_maped_build.h	* native runner WOULD run (ToriRSMapEd_BuildCommand on `lane`) into
+src/torirsmaped/torirs_maped_build.h	/** 1 when the lane may be bound: every root set, and live_dir is not the
+src/torirsmaped/torirs_maped_build.h	/** After the reload: the lane's play client is checked (is it on the
+src/torirsmaped/torirs_maped_build.h	/** Bind the lane the build steps and RUN use (pack paths, the reload's
+src/torirsmaped/torirs_maped_build.h	/** When the outcome is restart needed, restart the lane's game server on the
+src/torirsmaped/torirs_maped_build.h	TORIRSMAPED_LANE_PATH_MAX = 1024,
+src/torirsmaped/torirs_maped_build.h	ToriRSMapEd_LaneDefaults(
+src/torirsmaped/torirs_maped_build.h	ToriRSMapEd_LaneValid(
+src/torirsmaped/torirs_maped_build.h	ToriRSMapEd_SetLane(
+src/torirsmaped/torirs_maped_build.h	char argv[TORIRSMAPED_BUILD_ARGV_MAX][TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_build.h	char base_cache[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char build_path[TORIRSMAPED_LANE_PATH_MAX * 2];
+src/torirsmaped/torirs_maped_build.h	char content_dir[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char io_bin[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char io_manifest[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char io_root[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char js5_bin[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char live_dir[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char make[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char play_bin[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char play_fixture[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char play_manifest[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char repo_root[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	char server_bin[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_build.h	const struct ToriRSMapEdLane* lane);
+src/torirsmaped/torirs_maped_build.h	const struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_build.h	struct ToriRSMapEdLane
+src/torirsmaped/torirs_maped_build.h	struct ToriRSMapEdLane lane;
+src/torirsmaped/torirs_maped_build.h	struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_build_service.c	/** The service of `lane` (its session folder, content tree, world and the
+src/torirsmaped/torirs_maped_build_service.c	argv[argc++] = (char*)lane->content_dir;
+src/torirsmaped/torirs_maped_build_service.c	argv[argc++] = (char*)lane->live_dir;
+src/torirsmaped/torirs_maped_build_service.c	argv[argc++] = (char*)lane->repo_root;
+src/torirsmaped/torirs_maped_build_service.c	char cache_base[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build_service.c	char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build_service.c	char logs[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build_service.c	char out_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_build_service.c	char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_build_service.c	const struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_build_service.c	lane->obj_base[0] ? lane->obj_base : "build", exe);
+src/torirsmaped/torirs_maped_build_service.c	snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", lane->repo_root, lane->rev);
+src/torirsmaped/torirs_maped_build_service.c	snprintf(logs, sizeof(logs), "%s/logs", lane->live_dir);
+src/torirsmaped/torirs_maped_build_service.c	snprintf(service->log_path, sizeof(service->log_path), "%s/logs/devstore.log", lane->live_dir);
+src/torirsmaped/torirs_maped_build_service.c	snprintf(service->out_path, sizeof(service->out_path), "%s/logs/devstore.out", lane->live_dir);
+src/torirsmaped/torirs_maped_build_service.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
+src/torirsmaped/torirs_maped_catalog.h	*  files nobody can name: a lane's Discard. A save names its files and calls
+src/torirsmaped/torirs_maped_live.c	"and the client cache, then launches the lane and the play client",
+src/torirsmaped/torirs_maped_live.c	"character\n", lane->play_fixture, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	"lane is not launched on a failed build",
+src/torirsmaped/torirs_maped_live.c	"lane is not launched",
+src/torirsmaped/torirs_maped_live.c	"no live server is attached (LIVE_ATTACH first); the packs are built. Launch the lane first",
+src/torirsmaped/torirs_maped_live.c	"press RUN -- it builds the pair, then launches the lane and the play client",
+src/torirsmaped/torirs_maped_live.c	"the lane's game and JS5 ports did not come up in 60 s; the play client was not started");
+src/torirsmaped/torirs_maped_live.c	"the lane's game server did not come up; the play client was not started");
+src/torirsmaped/torirs_maped_live.c	"the lane's revision \"%s\" carries no number for js5_server's --revision: the lane is not "
+src/torirsmaped/torirs_maped_live.c	"the lane's server booted on the RUN's new build: the %d square(s), %d spawn file(s) and %d archive(s) "
+src/torirsmaped/torirs_maped_live.c	"world %s's pack revconfig %s states no [pack] revision or [sources] rev: the lane is not "
+src/torirsmaped/torirs_maped_live.c	&& (jobs->play_pid > 0 || jobs->play_wait_lane) )
+src/torirsmaped/torirs_maped_live.c	&& (jobs->play_wait_lane || !jobs->players_known || time(NULL) - jobs->play_started < 120) )
+src/torirsmaped/torirs_maped_live.c	&& jobs_lane_launchable(jobs) && !jobs->play_browser && jobs->have_play )
+src/torirsmaped/torirs_maped_live.c	(void)lane;
+src/torirsmaped/torirs_maped_live.c	*  LIVE_ATTACH launch path, and RUN's when the lane is down). */
+src/torirsmaped/torirs_maped_live.c	*  did. `relaunched`: the lane was just launched, so a client from before is
+src/torirsmaped/torirs_maped_live.c	*  lane's ports are up, finish a RUN whose player list never came. */
+src/torirsmaped/torirs_maped_live.c	*  lane's ports without blocking: the spawn happens in a later service pass
+src/torirsmaped/torirs_maped_live.c	* 1 when the lane has something to launch on: a server pack, a script pack
+src/torirsmaped/torirs_maped_live.c	* ::cam, ::mapinstance, the lane's own [debugproc]s). The server
+src/torirsmaped/torirs_maped_live.c	* Restart lane sends next answered "already logged in" and no
+src/torirsmaped/torirs_maped_live.c	* The editor already moves and inspects this lane's players through
+src/torirsmaped/torirs_maped_live.c	* The lane's launch settings past ToriRSMapEd_LaneDefaults, from the
+src/torirsmaped/torirs_maped_live.c	* The tree io_server's --boot-root is for a browser playing the lane:
+src/torirsmaped/torirs_maped_live.c	* Write a client manifest for the lane from lane->play_manifest: the
+src/torirsmaped/torirs_maped_live.c	* [cache:boot] dir becomes `cache_dir`, [net:boot] dials the lane's game
+src/torirsmaped/torirs_maped_live.c	* change, and the boot on the new build (Restart lane) applies them.
+src/torirsmaped/torirs_maped_live.c	* generation it just built; a tree lane names none (its server re-reads
+src/torirsmaped/torirs_maped_live.c	* in the lane, never in whatever directory the editor runs from. */
+src/torirsmaped/torirs_maped_live.c	* kept as the newest built, what Restart lane boots). */
+src/torirsmaped/torirs_maped_live.c	* lane bound and nothing happened, 2026-11-02). Set but empty: no lane,
+src/torirsmaped/torirs_maped_live.c	* lane still has a pair to run (Restart lane after a failed RUN). */
+src/torirsmaped/torirs_maped_live.c	* lane that is down is launched (it boots on whatever its last
+src/torirsmaped/torirs_maped_live.c	* lane's cache (io_server opens only a cache inside its boot root), and
+src/torirsmaped/torirs_maped_live.c	* linked these binaries had it (jobs_lane_path_env): without it a
+src/torirsmaped/torirs_maped_live.c	* manifest's `repo_root=..` arrives as "manifests/.." and the lane's base
+src/torirsmaped/torirs_maped_live.c	* on a lane RUN never built dies at once ("no server pack at <live>/servpack")
+src/torirsmaped/torirs_maped_live.c	* process's, not a lane's: whether RUN's play client gets an agent port of
+src/torirsmaped/torirs_maped_live.c	* the lane's game port and (through the tree's link) its cache.
+src/torirsmaped/torirs_maped_live.c	/* A browser plays as the lane's account too: give it the
+src/torirsmaped/torirs_maped_live.c	/* A dev lane, again: whoever plays it may type ::commands (::tele,
+src/torirsmaped/torirs_maped_live.c	/* A dev lane: the play client goes straight into the world rather
+src/torirsmaped/torirs_maped_live.c	/* A failed build since: said, so "Restart lane" after it does not
+src/torirsmaped/torirs_maped_live.c	/* A lane outside a session (the live e2e's) with a development store:
+src/torirsmaped/torirs_maped_live.c	/* A lane with no game server of its own to start: whatever answers on
+src/torirsmaped/torirs_maped_live.c	/* A world's lane launches on the newest generation that built
+src/torirsmaped/torirs_maped_live.c	/* It boots on the lane's last build: a world's RUN that could not reload
+src/torirsmaped/torirs_maped_live.c	/* It was waiting for this lane's ports: they never come. */
+src/torirsmaped/torirs_maped_live.c	/* Not in a world's lane: there the game server's own JS5 store (on
+src/torirsmaped/torirs_maped_live.c	/* START or RESTART: the lane must be up for it to log into. A
+src/torirsmaped/torirs_maped_live.c	/* The lane is down (or launched and not answering yet -- no login has
+src/torirsmaped/torirs_maped_live.c	/* The lane's accounts and saves (the play account's among them) stay
+src/torirsmaped/torirs_maped_live.c	/* The lane's servers stopped: its play client would sit on a
+src/torirsmaped/torirs_maped_live.c	/* Unset: the lane lives under the repo's build tree, so RUN works from
+src/torirsmaped/torirs_maped_live.c	/** 1 when RUN builds the lane's world PAIR (maped-world-pair) and a launch
+src/torirsmaped/torirs_maped_live.c	/** 1 when the lane can be launched from here (a lane with a server binary
+src/torirsmaped/torirs_maped_live.c	/** Launch the lane's servers and start dialling their game port (the
+src/torirsmaped/torirs_maped_live.c	/** Milliseconds between probes of the lane's ports while the play
+src/torirsmaped/torirs_maped_live.c	/** Spawn now (the lane's ports are up). */
+src/torirsmaped/torirs_maped_live.c	/** The port a play client fetches the client cache from: a world's lane
+src/torirsmaped/torirs_maped_live.c	/** The reload landed (or the lane was launched on the new build): keep its
+src/torirsmaped/torirs_maped_live.c	/** The running Submit's snapshot runs now (its reload applied, or the lane
+src/torirsmaped/torirs_maped_live.c	: "restart it where it runs, on this lane's build, then attach again");
+src/torirsmaped/torirs_maped_live.c	TORIRS_LOG("torirsmaped: launching the lane on generation %u (%s)\n", (unsigned)jobs->pair_built,
+src/torirsmaped/torirs_maped_live.c	TORIRS_LOG("torirsmaped: live lane %s (builds write there; RUN reloads the attached server)\n",
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LaneDefaults(&lane, repo_root, content_dir, live_dir);
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LaneLaunchRev(
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LanePlayAccount(
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LanePlayAccount(&jobs->lane, user, user_size, pass, pass_size);
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LanePlayAccount(lane, user, sizeof(user), pass, sizeof(pass));
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LanePorts(
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LaneTakesMapInstances(const struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LaneWebPlayUrl(
+src/torirsmaped/torirs_maped_live.c	ToriRSMapEd_LaneWebPlayUrl(&jobs->lane, url, sizeof(url));
+src/torirsmaped/torirs_maped_live.c	argv[argc++] = (char*)lane->play_bin;
+src/torirsmaped/torirs_maped_live.c	argv[argc++] = jobs->lane.content_dir;
+src/torirsmaped/torirs_maped_live.c	argv[argc++] = jobs->lane.live_dir;
+src/torirsmaped/torirs_maped_live.c	argv[argc++] = jobs->lane.repo_root;
+src/torirsmaped/torirs_maped_live.c	assert(lane);
+src/torirsmaped/torirs_maped_live.c	build_resolve(lane->live_dir, live, sizeof(live));
+src/torirsmaped/torirs_maped_live.c	char cache[TORIRSMAPED_LANE_PATH_MAX + 300];
+src/torirsmaped/torirs_maped_live.c	char cache[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char cache_base[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char content_abs[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	char cwd[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	char dir[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char env[10][TORIRSMAPED_LANE_PATH_MAX + 192];
+src/torirsmaped/torirs_maped_live.c	char extra_store[PLAY_ENV_MAX][TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char live[TORIRSMAPED_LANE_PATH_MAX + 256];
+src/torirsmaped/torirs_maped_live.c	char live_abs[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	char log_path[TORIRSMAPED_LANE_PATH_MAX + 320];
+src/torirsmaped/torirs_maped_live.c	char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char logs[3][TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char manifest[TORIRSMAPED_LANE_PATH_MAX + 320];
+src/torirsmaped/torirs_maped_live.c	char manifest[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char partial[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char path[TORIRSMAPED_LANE_PATH_MAX + 128];
+src/torirsmaped/torirs_maped_live.c	char path[TORIRSMAPED_LANE_PATH_MAX + 320];
+src/torirsmaped/torirs_maped_live.c	char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char path[TORIRSMAPED_LANE_PATH_MAX + 512];
+src/torirsmaped/torirs_maped_live.c	char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char previous[TORIRSMAPED_LANE_PATH_MAX + 320];
+src/torirsmaped/torirs_maped_live.c	char procs[TORIRSMAPED_LANE_PATH_MAX + 96];
+src/torirsmaped/torirs_maped_live.c	char repo_abs[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	char source_dir[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	char target[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.c	char web_root[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	char world_revconfig[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
+src/torirsmaped/torirs_maped_live.c	char world_revconfig_ui[TORIRSMAPED_LANE_PATH_MAX + 64] = "";
+src/torirsmaped/torirs_maped_live.c	char* argv[] = { (char*)lane->io_bin, (char*)"--root", (char*)lane->io_root, (char*)"--port", port[2],
+src/torirsmaped/torirs_maped_live.c	char* argv[] = { (char*)lane->js5_bin, (char*)"--cache", cache, (char*)"--revision",
+src/torirsmaped/torirs_maped_live.c	char* argv[] = { (char*)lane->server_bin, port[0], (char*)"--rev", rev.rev, NULL, NULL, NULL, NULL };
+src/torirsmaped/torirs_maped_live.c	char* const path_env = jobs_lane_path_env(lane);
+src/torirsmaped/torirs_maped_live.c	const char* digits = lane->rev;
+src/torirsmaped/torirs_maped_live.c	const struct ToriRSMapEdLane* lane = &native->lane;
+src/torirsmaped/torirs_maped_live.c	const struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_live.c	const struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_live.c	const struct ToriRSMapEdLane* lane;
+src/torirsmaped/torirs_maped_live.c	fprintf(out, "; Written by ToriRSMapEd for the live lane's play client from\n; %s\n; (cache dir, net "
+src/torirsmaped/torirs_maped_live.c	fprintf(out, "port=%d\n", lane->game_port);
+src/torirsmaped/torirs_maped_live.c	if( !ToriRSMapEd_BuildRunnerNative(&runner, &lane) || !ToriRSMapEd_LiveLinkNative(&link, &lane) )
+src/torirsmaped/torirs_maped_live.c	if( !ToriRSMapEd_LaneLaunchRev(lane, &rev, why, why_size) )
+src/torirsmaped/torirs_maped_live.c	if( !ToriRSMapEd_PlayManifestWrite(lane, manifest, why, why_size) )
+src/torirsmaped/torirs_maped_live.c	if( !ToriRSMapEd_SetLane(maped, &lane) )
+src/torirsmaped/torirs_maped_live.c	if( !jobs->have_lane )
+src/torirsmaped/torirs_maped_live.c	if( !jobs->have_play || !jobs->have_lane )
+src/torirsmaped/torirs_maped_live.c	if( !jobs->store || !jobs->have_lane || !jobs_pair_world() )
+src/torirsmaped/torirs_maped_live.c	if( !jobs->store || !jobs->have_lane || generation == 0 )
+src/torirsmaped/torirs_maped_live.c	if( !jobs_lane_built(jobs, why, why_size) )
+src/torirsmaped/torirs_maped_live.c	if( !jobs_lane_launchable(jobs) )
+src/torirsmaped/torirs_maped_live.c	if( !lane->io_bin[0] || !lane->io_manifest[0] )
+src/torirsmaped/torirs_maped_live.c	if( !lane->play_bin[0] || !g_jobs_spawner )
+src/torirsmaped/torirs_maped_live.c	if( !lane->play_fixture[0] )
+src/torirsmaped/torirs_maped_live.c	if( !lane->server_bin[0] )
+src/torirsmaped/torirs_maped_live.c	if( !maped->jobs || !maped->jobs->have_lane )
+src/torirsmaped/torirs_maped_live.c	if( !native->have_lane || !lane->server_bin[0] )
+src/torirsmaped/torirs_maped_live.c	if( !play_manifest_write(lane, path, "../cache", 0, why, sizeof(why)) )
+src/torirsmaped/torirs_maped_live.c	if( !play_port_open(play->lane.game_port) )
+src/torirsmaped/torirs_maped_live.c	if( DevStore_VerifyLoad(jobs->lane.live_dir, jobs->pair_built, row, sizeof(row)) != DEVSTORE_VERIFY_PENDING )
+src/torirsmaped/torirs_maped_live.c	if( ToriRSMapEd_LaneTakesMapInstances(&lane) )
+src/torirsmaped/torirs_maped_live.c	if( ToriRSMapEd_PlayLauncherNative(&play, &lane) )
+src/torirsmaped/torirs_maped_live.c	if( access(lane->play_bin, F_OK) != 0 ) /* Windows has no execute bit */
+src/torirsmaped/torirs_maped_live.c	if( access(lane->play_bin, X_OK) != 0 )
+src/torirsmaped/torirs_maped_live.c	if( jobs->have_lane )
+src/torirsmaped/torirs_maped_live.c	if( jobs->have_play && jobs->play_wait_lane && live_now_ms() - jobs->play_probe_ms >= PLAY_PROBE_PERIOD_MS )
+src/torirsmaped/torirs_maped_live.c	if( jobs_lane_pair() )
+src/torirsmaped/torirs_maped_live.c	if( lane )
+src/torirsmaped/torirs_maped_live.c	if( lane->debug_port > 0 && lane->debug_token[0] )
+src/torirsmaped/torirs_maped_live.c	if( lane->debug_port > 0 )
+src/torirsmaped/torirs_maped_live.c	if( lane->io_bin[0] && lane->io_manifest[0] )
+src/torirsmaped/torirs_maped_live.c	if( lane->js5_bin[0] && !rev.server_revconfig[0] )
+src/torirsmaped/torirs_maped_live.c	if( lane->play_pass[0] )
+src/torirsmaped/torirs_maped_live.c	if( lane->play_user[0] )
+src/torirsmaped/torirs_maped_live.c	if( status == 1 && restart_count > 0 && jobs_lane_pair() )
+src/torirsmaped/torirs_maped_live.c	if( was_launched && jobs->play_wait_lane )
+src/torirsmaped/torirs_maped_live.c	in = fopen(lane->play_fixture, "rb");
+src/torirsmaped/torirs_maped_live.c	in = fopen(lane->play_manifest, "rb");
+src/torirsmaped/torirs_maped_live.c	int have_lane;
+src/torirsmaped/torirs_maped_live.c	jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_live.c	jobs->lane.obj_base[0] ? jobs->lane.obj_base : "build",
+src/torirsmaped/torirs_maped_live.c	jobs->play_wait_lane = 0;
+src/torirsmaped/torirs_maped_live.c	jobs->play_wait_lane = 1;
+src/torirsmaped/torirs_maped_live.c	jobs_lane_built(
+src/torirsmaped/torirs_maped_live.c	jobs_lane_launchable(const struct ToriRSMapEdJobs* jobs)
+src/torirsmaped/torirs_maped_live.c	jobs_lane_pair(void)
+src/torirsmaped/torirs_maped_live.c	jobs_play_note(jobs, TORIRSMAPED_PLAY_NONE, "a browser window plays this lane");
+src/torirsmaped/torirs_maped_live.c	jobs_play_note(jobs, TORIRSMAPED_PLAY_STARTING, "waiting for the lane's game and JS5 ports");
+src/torirsmaped/torirs_maped_live.c	jobs_play_stop(maped, "its login went with the lane's server");
+src/torirsmaped/torirs_maped_live.c	jobs_play_stop(maped, "stopped with the lane");
+src/torirsmaped/torirs_maped_live.c	jobs_run_play_step(maped, "the lane was not up: launched it on the new packs and cache", NULL, NULL, 0,
+src/torirsmaped/torirs_maped_live.c	lane = &play->lane;
+src/torirsmaped/torirs_maped_live.c	lane->content_dir, name, name);
+src/torirsmaped/torirs_maped_live.c	lane->game_port);
+src/torirsmaped/torirs_maped_live.c	lane->io_port, lane->rev, lane->game_port, user, pass, lane->game_port, live_lane_js5_port(lane),
+src/torirsmaped/torirs_maped_live.c	lane->play_manifest, absolute ? ", relative paths" : "");
+src/torirsmaped/torirs_maped_live.c	lane->repo_root, world, world);
+src/torirsmaped/torirs_maped_live.c	lane->rev);
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_BASE_CACHE", lane->base_cache, sizeof(lane->base_cache));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_DEBUG_TOKEN", lane->debug_token, sizeof(lane->debug_token));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_IO_BIN", lane->io_bin, sizeof(lane->io_bin));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_IO_MANIFEST", lane->io_manifest, sizeof(lane->io_manifest));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_IO_ROOT", lane->io_root, sizeof(lane->io_root));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_JS5_BIN", lane->js5_bin, sizeof(lane->js5_bin));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_OBJ_BASE", lane->obj_base, sizeof(lane->obj_base));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_PLAY_BIN", lane->play_bin, sizeof(lane->play_bin));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_PLAY_FIXTURE", lane->play_fixture, sizeof(lane->play_fixture));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_PLAY_MANIFEST", lane->play_manifest, sizeof(lane->play_manifest));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_PLAY_PASS", lane->play_pass, sizeof(lane->play_pass));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_PLAY_USER", lane->play_user, sizeof(lane->play_user));
+src/torirsmaped/torirs_maped_live.c	live_env_path("TORIRSMAPED_LIVE_SERVER_BIN", lane->server_bin, sizeof(lane->server_bin));
+src/torirsmaped/torirs_maped_live.c	live_env_port("TORIRSMAPED_LIVE_DEBUG_PORT", &lane->debug_port);
+src/torirsmaped/torirs_maped_live.c	live_env_port("TORIRSMAPED_LIVE_GAME_PORT", &lane->game_port);
+src/torirsmaped/torirs_maped_live.c	live_env_port("TORIRSMAPED_LIVE_IO_PORT", &lane->io_port);
+src/torirsmaped/torirs_maped_live.c	live_env_port("TORIRSMAPED_LIVE_JS5_PORT", &lane->js5_port);
+src/torirsmaped/torirs_maped_live.c	live_lane_from_env(&lane);
+src/torirsmaped/torirs_maped_live.c	live_lane_from_env(struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_live.c	live_lane_js5_port(const struct ToriRSMapEdLane* lane)
+src/torirsmaped/torirs_maped_live.c	live_unavailable(maped, "launch needs a lane (none is bound)");
+src/torirsmaped/torirs_maped_live.c	live_web_play_prepare(lane, cache, web_root, sizeof(web_root));
+src/torirsmaped/torirs_maped_live.c	native->have_lane = 1;
+src/torirsmaped/torirs_maped_live.c	native->lane = *lane;
+src/torirsmaped/torirs_maped_live.c	out_ports[0] = maped->jobs->lane.game_port;
+src/torirsmaped/torirs_maped_live.c	out_ports[1] = live_lane_js5_port(&maped->jobs->lane);
+src/torirsmaped/torirs_maped_live.c	out_ports[2] = maped->jobs->lane.io_port;
+src/torirsmaped/torirs_maped_live.c	play->lane = *lane;
+src/torirsmaped/torirs_maped_live.c	play->process.pid, lane->play_bin, manifest, live_lane_js5_port(lane), spec->user, log_path,
+src/torirsmaped/torirs_maped_live.c	play_copy_fixture(lane, live, spec->user);
+src/torirsmaped/torirs_maped_live.c	play_copy_fixture(lane, live, user);
+src/torirsmaped/torirs_maped_live.c	return !play->lane.js5_bin[0] || play_port_open(play->lane.js5_port);
+src/torirsmaped/torirs_maped_live.c	return 1; /* its JS5 is the game port's (live_lane_js5_port) */
+src/torirsmaped/torirs_maped_live.c	return jobs->have_link && jobs->have_lane && jobs->lane.server_bin[0];
+src/torirsmaped/torirs_maped_live.c	return jobs_pair_world() ? lane->game_port : lane->js5_port;
+src/torirsmaped/torirs_maped_live.c	return play_manifest_write(lane, out_path, cache, 1, why, why_size);
+src/torirsmaped/torirs_maped_live.c	slash = strrchr(lane->play_manifest, '/');
+src/torirsmaped/torirs_maped_live.c	snprintf(cache, sizeof(cache), "%s/cache", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(cache_base, sizeof(cache_base), "%s/cache.%s", jobs->lane.repo_root, jobs->lane.rev);
+src/torirsmaped/torirs_maped_live.c	snprintf(debug_port, sizeof(debug_port), "%d", lane->debug_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CONTENT=%s", lane->content_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_DEBUG_TOKEN=%s", lane->debug_token);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_PACK_DIR=%s/servpack", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SAVES=%s/saves", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS=%s/scripts", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(js5_port, sizeof(js5_port), "%d", live_lane_js5_port(lane));
+src/torirsmaped/torirs_maped_live.c	snprintf(line, sizeof(line), "the lane's game server log (%s) ends:", path);
+src/torirsmaped/torirs_maped_live.c	snprintf(line, sizeof(line), "world pair: the lane's server runs generation %u",
+src/torirsmaped/torirs_maped_live.c	snprintf(log_path, sizeof(log_path), "%s/logs/verify.log", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(logs[0], sizeof(logs[0]), "%s/logs", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(logs[0], sizeof(logs[0]), "%s/logs/server.log", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(logs[0], sizeof(logs[0]), "%s/saves", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(logs[1], sizeof(logs[1]), "%s/logs/js5.log", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(logs[2], sizeof(logs[2]), "%s/logs/io.log", lane->live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(manifest, sizeof(manifest), "%s/scripts/pack.manifest", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(message, sizeof(message), "the lane was not up and did not launch: %s", why);
+src/torirsmaped/torirs_maped_live.c	snprintf(message, sizeof(message), "the lane was not up: launched it on the new pair, generation %u",
+src/torirsmaped/torirs_maped_live.c	snprintf(note, sizeof(note), "no play client (the lane has no play binary)");
+src/torirsmaped/torirs_maped_live.c	snprintf(note, sizeof(note), "no play tab: the lane serves no web page (no io_server)");
+src/torirsmaped/torirs_maped_live.c	snprintf(note, sizeof(note), status == EDITOR_HOST_OK ? "play client started as %s on the launched lane"
+src/torirsmaped/torirs_maped_live.c	snprintf(out->rev, sizeof(out->rev), "%s", lane->rev);
+src/torirsmaped/torirs_maped_live.c	snprintf(out_pass, pass_size, "%s", lane->play_pass);
+src/torirsmaped/torirs_maped_live.c	snprintf(out_pass, pass_size, "lane%drun", lane->game_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(out_user, user_size, "%s", lane->play_user);
+src/torirsmaped/torirs_maped_live.c	snprintf(out_user, user_size, "maped%d", lane->game_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(pack, sizeof(pack), "%s/pack/%s/pack_revconfig_%s.ini", lane->content_dir, name, name);
+src/torirsmaped/torirs_maped_live.c	snprintf(path, sizeof(path), "%s/%s", jobs->lane.live_dir, needed_tree[i]);
+src/torirsmaped/torirs_maped_live.c	snprintf(path, sizeof(path), "%s/logs/server.log", jobs->lane.live_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(path, sizeof(path), "%s/play/web/manifests/manifest_%s.ini", live, lane->rev);
+src/torirsmaped/torirs_maped_live.c	snprintf(port[0], sizeof(port[0]), "%d", lane->game_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(port[1], sizeof(port[1]), "%d", lane->js5_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(port[2], sizeof(port[2]), "%d", lane->io_port);
+src/torirsmaped/torirs_maped_live.c	snprintf(procs, sizeof(procs), "%s/server/scripts/" TORIRSMAPED_MAP_INSTANCE_PROCS, lane->content_dir);
+src/torirsmaped/torirs_maped_live.c	snprintf(source_dir, sizeof(source_dir), "%.*s", (int)(slash - lane->play_manifest), lane->play_manifest);
+src/torirsmaped/torirs_maped_live.c	snprintf(target, sizeof(target), "%s/revconfig", lane->repo_root);
+src/torirsmaped/torirs_maped_live.c	snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", jobs->lane.repo_root,
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "a browser window plays this lane (its own tab)");
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "cannot read the play manifest %s: %s", lane->play_manifest, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "cannot start %s: %s", lane->io_bin, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "cannot start %s: %s", lane->js5_bin, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "cannot start %s: %s", lane->play_bin, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "cannot start %s: %s", lane->server_bin, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "launch needs a lane (none is bound)");
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "launch needs the lane's torirsserver binary");
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "no play client is configured (the lane has no play binary, or this host "
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "the lane has not been built (no %s): press RUN -- it builds the packs "
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "the play client %s is not an executable (%s)", lane->play_bin, strerror(errno));
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "the world's pair has never built on this lane (the last build failed: its "
+src/torirsmaped/torirs_maped_live.c	snprintf(why, why_size, "the world's pair has not been built on this lane (no %s/pair/<generation>): "
+src/torirsmaped/torirs_maped_live.c	static char g_play_agent_editor_file[TORIRSMAPED_LANE_PATH_MAX];
+src/torirsmaped/torirs_maped_live.c	static char g_play_agent_started[TORIRSMAPED_LANE_PATH_MAX + 32];
+src/torirsmaped/torirs_maped_live.c	static void play_copy_fixture(const struct ToriRSMapEdLane* lane, const char* live, const char* user);
+src/torirsmaped/torirs_maped_live.c	status, native->lane.server_bin);
+src/torirsmaped/torirs_maped_live.c	struct ToriRSMapEdLane lane;
+src/torirsmaped/torirs_maped_live.c	struct ToriRSMapEdLaneRev rev;
+src/torirsmaped/torirs_maped_live.c	struct ToriRSMapEdLaneRev* out,
+src/torirsmaped/torirs_maped_live.c	target.port = jobs->lane.game_port;
+src/torirsmaped/torirs_maped_live.c	verdict = DevStore_VerifyLoad(jobs->lane.live_dir, generation, row, sizeof(row));
+src/torirsmaped/torirs_maped_live.c	|| jobs->live_state == TORIRSMAPED_LIVE_CONNECTING || jobs->play_wait_lane
+src/torirsmaped/torirs_maped_live.h	*                     launched the lane)
+src/torirsmaped/torirs_maped_live.h	*                     string web_url ("" when the lane serves no web page),
+src/torirsmaped/torirs_maped_live.h	*           (struct ToriRSMapEdLane, torirs_maped_build.h) itself and owns
+src/torirsmaped/torirs_maped_live.h	*       manifest is the lane's web play tree's, ToriRSMapEd_LaneWebPlayUrl)
+src/torirsmaped/torirs_maped_live.h	*   (<rev> and <revision>: ToriRSMapEd_LaneLaunchRev; a launch it refuses
+src/torirsmaped/torirs_maped_live.h	*   launch  it starts the lane's torirsserver, js5_server and io_server
+src/torirsmaped/torirs_maped_live.h	*  for a tree lane (its live dir's servpack, scripts and cache). */
+src/torirsmaped/torirs_maped_live.h	*  io_server, i.e. has no io_manifest): io_server's page with the lane's game
+src/torirsmaped/torirs_maped_live.h	*  lane walk wants servicing soon. */
+src/torirsmaped/torirs_maped_live.h	*  number in lane->rev. */
+src/torirsmaped/torirs_maped_live.h	*  one is started again); launches the lane first when it is down. */
+src/torirsmaped/torirs_maped_live.h	* (TORIRSMAPED_CAP_MAP_INSTANCE): the lane starts its own game server (this
+src/torirsmaped/torirs_maped_live.h	* (ToriRSMapEd_SetLane).
+src/torirsmaped/torirs_maped_live.h	* 1 when a script in this lane can stamp a runtime map instance
+src/torirsmaped/torirs_maped_live.h	* <live>/logs, writes <live>/play/manifest.ini from lane->play_manifest (the
+src/torirsmaped/torirs_maped_live.h	* BuildRunner is. Attaching needs no lane; launching and RUN's reload do
+src/torirsmaped/torirs_maped_live.h	* Each lane has one PLAY CLIENT: a game client (the lane's play_bin, by
+src/torirsmaped/torirs_maped_live.h	* JS5, as a dev account the lane owns (ToriRSMapEd_LanePlayAccount; its first
+src/torirsmaped/torirs_maped_live.h	* The generations of a world's lane (jobs_pair_*, torirs_maped_live.c): the
+src/torirsmaped/torirs_maped_live.h	* The lane as it is, to one session that just said HELLO: FACT_LIVE_STATUS
+src/torirsmaped/torirs_maped_live.h	* The revision a launch of `lane` states. On a world (Editor_AllocActiveWorld:
+src/torirsmaped/torirs_maped_live.h	* [cache:boot] dir becomes <live>/play/cache, [net:boot] host/port the lane's
+src/torirsmaped/torirs_maped_live.h	* `lane` may be NULL for attach-only.
+src/torirsmaped/torirs_maped_live.h	* a launch of the lane -- Restart lane -- boots the server on that build:
+src/torirsmaped/torirs_maped_live.h	* and when the lane is not up at the reload: a lane that can launch is
+src/torirsmaped/torirs_maped_live.h	* are unavailable (the web) or the lane has no play_bin.
+src/torirsmaped/torirs_maped_live.h	* as it listens, before anyone logs in (maped-live-e2e's Restart lane checks
+src/torirsmaped/torirs_maped_live.h	* default src/torirs) logged into the lane's game server through the lane's
+src/torirsmaped/torirs_maped_live.h	* default wire. Otherwise from lane->rev. 0 with `why` when the revision is
+src/torirsmaped/torirs_maped_live.h	* failure, plus "Launch the lane first".
+src/torirsmaped/torirs_maped_live.h	* it), so the link attaches then. A lane that cannot launch keeps the old
+src/torirsmaped/torirs_maped_live.h	* lane's live dir under `repo_root`/`content_dir`; unset binds nothing.
+src/torirsmaped/torirs_maped_live.h	* lane's servers, so a RUN from a window, the Live panel's Play and
+src/torirsmaped/torirs_maped_live.h	* not known -- the lane is then not launched, never launched on a guess.
+src/torirsmaped/torirs_maped_live.h	* posix_spawn of the lane's binaries:
+src/torirsmaped/torirs_maped_live.h	* save is the lane's play_fixture, so it does not start on Tutorial Island).
+src/torirsmaped/torirs_maped_live.h	* source manifest's directory), copies lane->play_fixture to
+src/torirsmaped/torirs_maped_live.h	* successful reload: the lane's script manifest (`<live_dir>/scripts/
+src/torirsmaped/torirs_maped_live.h	* the lane's web play URL (FACT_LIVE_PLAY web_url) for the window to open
+src/torirsmaped/torirs_maped_live.h	* to; empty, the server re-reads the folders it runs (a tree lane). A
+src/torirsmaped/torirs_maped_live.h	* while Windows says it is in use). In a world's lane no js5_server is
+src/torirsmaped/torirs_maped_live.h	/** 1 when the lane's game port (and JS5 port, when the lane has a JS5)
+src/torirsmaped/torirs_maped_live.h	/** 1: start the lane's servers and dial the game port on loopback. */
+src/torirsmaped/torirs_maped_live.h	/** Begin: launch the lane's servers (target->launch) or dial. OK, or why
+src/torirsmaped/torirs_maped_live.h	/** The URL a browser plays the lane at ("" when the lane launches no
+src/torirsmaped/torirs_maped_live.h	/** The bound lane's game, JS5 and io ports. 0 (all three 0) with no lane. */
+src/torirsmaped/torirs_maped_live.h	/** The game server's --rev: the world's [sources] rev, else lane->rev. */
+src/torirsmaped/torirs_maped_live.h	/** The play account of `lane`: its play_user/play_pass, else "maped<game
+src/torirsmaped/torirs_maped_live.h	/** What a launch tells the lane's servers about its revision. */
+src/torirsmaped/torirs_maped_live.h	ToriRSMapEd_LaneLaunchRev(
+src/torirsmaped/torirs_maped_live.h	ToriRSMapEd_LanePlayAccount(
+src/torirsmaped/torirs_maped_live.h	ToriRSMapEd_LanePorts(
+src/torirsmaped/torirs_maped_live.h	ToriRSMapEd_LaneTakesMapInstances(const struct ToriRSMapEdLane* lane);
+src/torirsmaped/torirs_maped_live.h	ToriRSMapEd_LaneWebPlayUrl(
+src/torirsmaped/torirs_maped_live.h	char client_cache[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.h	char server_cache[TORIRSMAPED_LANE_PATH_MAX + 64];
+src/torirsmaped/torirs_maped_live.h	char server_revconfig[TORIRSMAPED_LANE_PATH_MAX + 128];
+src/torirsmaped/torirs_maped_live.h	const struct ToriRSMapEdLane* lane);
+src/torirsmaped/torirs_maped_live.h	const struct ToriRSMapEdLane* lane,
+src/torirsmaped/torirs_maped_live.h	struct ToriRSMapEdLaneRev
+src/torirsmaped/torirs_maped_live.h	struct ToriRSMapEdLaneRev* out,
+src/torirsmaped/torirs_maped_session_wire.c	if( !jobs_lane_launchable(jobs) )
+src/torirsmaped/torirs_maped_session_wire.c	maped->session_info->ports[TORIRSMAPED_SESSION_PORT_DEBUG], maped->jobs->lane.server_bin);
+src/torirsmaped/torirs_maped_submit.c	"Submit everything (it launches the lane)",
+src/torirsmaped/torirs_maped_submit.c	"this lane is not a world; Submit everything",
+src/torirsmaped/torirs_maped_submit.c	* logging them out, and exits), then jobs_restart_service relaunches the lane
+src/torirsmaped/torirs_maped_submit.c	* on the newest built generation and brings the lane's play client back.
+src/torirsmaped/torirs_maped_submit.c	/* A lane the job launched answers its HELLO later: it boots the
+src/torirsmaped/torirs_maped_submit.c	if( !jobs->have_lane || !jobs_pair_world() )
+src/torirsmaped/torirs_maped_submit.c	if( !jobs_lane_launchable(jobs) || !jobs->launched || jobs->live_state != TORIRSMAPED_LIVE_ATTACHED )
+src/torirsmaped/torirs_maped_submit.c	snprintf(why, why_size, "only a lane this editor server launched, and is attached to, can be restarted "
+src/torirsserver/torirs_server_control.h	*  CTL_FACT_LINE "restart: ..." first. The editor then boots the lane on
+tools/check_maped.expect	# ---- live editing (lane, panel, world choice) ----
+tools/websession/websession.py	gets it (torirs_maped_live.c ToriRSMapEd_LanePlayAccount and

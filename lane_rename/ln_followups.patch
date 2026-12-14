@@ -1,0 +1,221 @@
+diff --git a/docs/AGENT_API.md b/docs/AGENT_API.md
+index 68f9402dab..3717d2b330 100644
+--- a/docs/AGENT_API.md
++++ b/docs/AGENT_API.md
+@@ -64,8 +64,10 @@ through that file with no flags.
+ content is made. `manifests/manifest_osrs243_mapeditor.ini` opens the labelled
+ revision osrs243 instead: it reads the same way, and refuses every edit that
+ would change its client (its client half is Jagex's cache). To drive either,
+-copy the manifest to `build/manifests/` with its own `[editor:boot] lane=`
+-first (CLAUDE.md), so saves land in `build/lanes/<lane>`.
++give it a content tree of your own first (`torirs_agent.py content <dir>`, then
++`start <manifest> --content <dir>`, or `--read-only` to only look; CLAUDE.md):
++saves go into that tree, and the session's build output, logs and ports into
++`build/sessions/<world>@<hash>/` (docs/MAPED_SESSIONS.md).
+ 
+ Add client arguments after `--`:
+ 
+@@ -1385,7 +1387,7 @@ too:
+ 
+     <play client> ... --agent-port 0 --agent-port-file <the editor's port file>.play
+ 
+-(an editor listening without a port file: `<lane>/live/play/agent.port`), and
++(an editor listening without a port file: `<session folder>/play/agent.port`), and
+ the editor's `editor` reply carries it while that client runs:
+ 
+     "play": {"state": "logged in", "pid": 23120, "account": "maped43620", "port": 53190,
+@@ -1441,11 +1443,11 @@ On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
+ `.revision` marks: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
+ world's pair the way the packaged server is built -- `torirspack build
+ pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
+-`<lane>/live/cache`, server cache into `<lane>/live/pair/server`, then
++the session folder's `pair/<n>/` (client and server caches), then
+ `torirspack stamp-check` -- and the session's server boots that server cache.
+ Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
+ The live log (`log source=live`) carries the build; the server's log
+-(`<lane>/live/logs/server.log`) says `booting from the server cache
++(`<session folder>/logs/server.log`) says `booting from the server cache
+ .../pair/server` and that the client cache is its own. What each manifest
+ makes, and where it saves it, is docs/PACK_REVCONFIG.md, "What the map editor
+ makes, per manifest".
+diff --git a/docs/QUEST_TUTORIAL.md b/docs/QUEST_TUTORIAL.md
+index fd7c39323e..f3bcd657f7 100644
+--- a/docs/QUEST_TUTORIAL.md
++++ b/docs/QUEST_TUTORIAL.md
+@@ -1,5 +1,7 @@
+ # Making a quest with the map editor: The Thistlewick Howl
+ 
++> Note: this tutorial predates editor sessions (2026-12-13): where it makes, names or promotes a lane, an editor today opens a revconfig as a session on your own content tree (docs/MAPED_SESSIONS.md), so `[editor:boot] lane=` becomes `start <manifest> --content <tree>`, saves land in that tree instead of `build/lanes/<name>/content`, RUN is Submit, Restart lane is Restart world, and promoting a lane is committing the content tree.
++
+ This tutorial builds a small, complete custom quest with ToriRSEd, the map
+ editor in this repository, from an empty patch of map to a promoted lane:
+ 
+diff --git a/src/torirsmaped/test/accounts_test.c b/src/torirsmaped/test/accounts_test.c
+index aedc6a6010..9b7d9c5d87 100644
+--- a/src/torirsmaped/test/accounts_test.c
++++ b/src/torirsmaped/test/accounts_test.c
+@@ -264,6 +264,28 @@ test_codec(void)
+             "after every regular section, wherever it is in the file)");
+         ToriRSMapEd_AcctSaveFree(&save);
+     }
++    /* accounts.ini named the play account's section [lane] before sessions:
++     * renamed in place, or dropped when [session] is already there. */
++    {
++        static const char old[] = "; registry\n[passwords]\nbob = Secret123x\n\n[lane]\nplay_user = bob\nplay_pass = Secret123x\n";
++        static const char both[] = "[session]\nplay_user = amy\n\n[lane]\nplay_user = bob\n\n[passwords]\namy = x\n";
++        ToriRSMapEd_AcctSaveInit(&save);
++        ToriRSMapEd_AcctSaveParse(&save, old, sizeof(old) - 1);
++        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1
++                  && !ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session"),
++            "codec: an old [lane] section is renamed once");
++        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
++        check(strcmp(out, "; registry\n[passwords]\nbob = Secret123x\n\n[session]\nplay_user = bob\nplay_pass = Secret123x\n") == 0,
++            "codec: [lane] reads as [session], its keys kept");
++        ToriRSMapEd_AcctSaveFree(&save);
++        ToriRSMapEd_AcctSaveInit(&save);
++        ToriRSMapEd_AcctSaveParse(&save, both, sizeof(both) - 1);
++        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1, "codec: [lane] beside [session] goes");
++        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
++        check(strcmp(out, "[session]\nplay_user = amy\n\n[passwords]\namy = x\n") == 0,
++            "codec: [session] wins and [lane] is dropped whole");
++        ToriRSMapEd_AcctSaveFree(&save);
++    }
+     /* An empty text. */
+     ToriRSMapEd_AcctSaveInit(&save);
+     ToriRSMapEd_AcctSaveParse(&save, "", 0);
+@@ -1021,6 +1043,10 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
+     write_text(fixture, "; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\nlevel = 0\n\n[varps]\n; the tutorial\n281 = 1000\n\n[inv]\n0 = 1277 1\n");
+     setenv("TORIRSMAPED_LIVE_DIR", "", 1);
+     memset(&payload, 0, sizeof(payload));
++    /* A registry written before sessions: its play account under [lane] (the
++     * default account, so the flow below is unchanged) is read as [session]. */
++    snprintf(path, sizeof(path), "%s/accounts.ini", live);
++    write_text(path, "[lane]\nplay_user = maped43620\nplay_pass = lane43620run\n");
+ 
+     maped = calloc(1, sizeof(*maped));
+     assert(maped);
+@@ -1326,7 +1352,8 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
+     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &payload);
+     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK,
+         "use: tester_one becomes the play account");
+-    check(file_has(path, "[lane]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
++    check(file_has(path, "[session]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
++    check(!file_has(path, "[lane]"), "use: an old registry's [lane] section is gone once it is written");
+     check(wait_fact(&a, TORIRSMAPED_FACT_LIVE_PLAY, 2000) >= 0, "use: FACT_LIVE_PLAY says so");
+     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
+     if( at >= 0 )
+diff --git a/src/torirsmaped/torirs_maped_accounts.c b/src/torirsmaped/torirs_maped_accounts.c
+index 5e1964b427..e38f2861f1 100644
+--- a/src/torirsmaped/torirs_maped_accounts.c
++++ b/src/torirsmaped/torirs_maped_accounts.c
+@@ -443,6 +443,10 @@ acct_registry_load(
+             "; accounts that were offline when they were asked (flushed at their login).\n";
+         ToriRSMapEd_AcctSaveParse(&state->registry, header, sizeof(header) - 1);
+     }
++    /* Until sessions replaced lanes (2026-12-13) the play account's section
++     * was [lane]: a file from then is read as [session], and the next write
++     * keeps only [session]. */
++    (void)ToriRSMapEd_AcctSaveRenameSection(&state->registry, "lane", "session");
+     state->registry_loaded = 1;
+ }
+ 
+@@ -3572,8 +3576,8 @@ acct_handle_delete(
+     {
+         maped->jobs->setup.play_user[0] = '\0';
+         maped->jobs->setup.play_pass[0] = '\0';
+-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_user");
+-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_pass");
++        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_user");
++        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_pass");
+         jobs_live_broadcast_play(maped);
+     }
+     acct_registry_write(state);
+@@ -3630,8 +3634,8 @@ acct_handle_use(
+     }
+     snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", file);
+     snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
+-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_user", file);
+-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_pass", pass);
++    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_user", file);
++    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_pass", pass);
+     acct_registry_write(state);
+     acct_status(maped, session, request, EDITOR_HOST_OK, file, "RUN and Play log in as %s from now on (a running play client keeps its login)", file);
+     jobs_live_broadcast_play(maped);
+@@ -3799,8 +3803,8 @@ ToriRSMapEd_AccountsService(struct ToriRSMapEd* maped)
+     {
+         char user[64];
+         char pass[64];
+-        if( ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_user", user, sizeof(user)) && user[0]
+-            && ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_pass", pass, sizeof(pass)) && pass[0]
++        if( ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_user", user, sizeof(user)) && user[0]
++            && ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_pass", pass, sizeof(pass)) && pass[0]
+             && strlen(user) < sizeof(jobs->setup.play_user) && strlen(pass) < sizeof(jobs->setup.play_pass)
+             && (strcmp(jobs->setup.play_user, user) != 0 || strcmp(jobs->setup.play_pass, pass) != 0) )
+         {
+diff --git a/src/torirsmaped/torirs_maped_acctsave.c b/src/torirsmaped/torirs_maped_acctsave.c
+index 738ba4a013..d6c6d4b86e 100644
+--- a/src/torirsmaped/torirs_maped_acctsave.c
++++ b/src/torirsmaped/torirs_maped_acctsave.c
+@@ -583,6 +583,42 @@ ToriRSMapEd_AcctSaveRemove(
+     return 1;
+ }
+ 
++int
++ToriRSMapEd_AcctSaveRenameSection(
++    struct ToriRSMapEdAcctSave* save,
++    const char* from,
++    const char* to)
++{
++    int changed = 0;
++    int header;
++    int start;
++    int end;
++
++    assert(save);
++    assert(from);
++    assert(to);
++    if( acct_save_section(save, to, &start, &end) >= 0 )
++    {
++        /* `to` is already stated: the old blocks are dropped whole. */
++        while( (header = acct_save_section_from(save, from, 0, &start, &end)) >= 0 )
++        {
++            for( int i = end - 1; i >= header; i-- )
++                acct_save_delete(save, i);
++            changed = 1;
++        }
++        return changed;
++    }
++    while( (header = acct_save_section_from(save, from, 0, &start, &end)) >= 0 )
++    {
++        char head[136];
++        snprintf(head, sizeof(head), "[%s]", to);
++        free(save->lines[header]);
++        save->lines[header] = acct_strdup_n(head, strlen(head));
++        changed = 1;
++    }
++    return changed;
++}
++
+ int
+ ToriRSMapEd_AcctSaveNth(
+     const struct ToriRSMapEdAcctSave* save,
+diff --git a/src/torirsmaped/torirs_maped_acctsave.h b/src/torirsmaped/torirs_maped_acctsave.h
+index 8b48da208c..df3de8015c 100644
+--- a/src/torirsmaped/torirs_maped_acctsave.h
++++ b/src/torirsmaped/torirs_maped_acctsave.h
+@@ -156,6 +156,15 @@ ToriRSMapEd_AcctSaveRemove(
+     const char* section,
+     const char* key);
+ 
++/** Rename every block of `[from]` to `[to]`, keys and comments kept; when
++ *  `[to]` is already stated, the `[from]` blocks are removed whole instead.
++ *  Returns 1 when anything changed. */
++int
++ToriRSMapEd_AcctSaveRenameSection(
++    struct ToriRSMapEdAcctSave* save,
++    const char* from,
++    const char* to);
++
+ /** The `index`th key line of `[section]` (0 first): 1 with key and value,
+  *  0 past the end. Comment and blank lines do not count. */
+ int
