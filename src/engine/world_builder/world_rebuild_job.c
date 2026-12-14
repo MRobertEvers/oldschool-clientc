@@ -265,9 +265,7 @@ WorldRebuildJob_SwapWhen(
     int staged,
     int prepared,
     int forced,
-    int window_full,
-    uint64_t now_us,
-    uint64_t swap_by_us)
+    int window_full)
 {
     if( !staged )
         return WORLD_REBUILD_SWAP_NOTHING_STAGED;
@@ -277,8 +275,6 @@ WorldRebuildJob_SwapWhen(
         return WORLD_REBUILD_SWAP_FORCED_RIG;
     if( window_full )
         return WORLD_REBUILD_SWAP_FORCED_WINDOW;
-    if( now_us >= swap_by_us )
-        return WORLD_REBUILD_SWAP_FORCED_DEADLINE;
     return WORLD_REBUILD_SWAP_WAIT;
 }
 
@@ -286,7 +282,7 @@ char const*
 WorldRebuildJob_SwapName(enum WorldRebuildSwap swap)
 {
     static char const* const names[] = {
-        "wait", "nothing_staged", "prepared", "forced_rig", "forced_window", "forced_deadline",
+        "wait", "nothing_staged", "prepared", "forced_rig", "forced_window",
     };
     assert((unsigned)swap < sizeof(names) / sizeof(names[0]));
     return names[swap];

@@ -373,7 +373,10 @@ TORIRS_LONG_FRAME_LOG:
   `zone`, `end` (`committed` | `cancelled`), `outcome`, `gate` (`other`:
   built in place for a reason no gate names -- the worker refused the
   scene's size, the store lacked a record), `threaded`, `thread_why`, `swap`
-  (`prepared`, `nothing_staged`, `forced_*`) and `prep_frames`, `frames`
+  (`prepared`, `nothing_staged`, `forced_window` -- the window full or the
+  local player off the drawn scene -- or `forced_rig`; no clock forces a
+  swap: `forced_deadline` went 2026-12-14, the owner's "it should just
+  finish when it finishes") and `prep_frames`, `frames`
   (the job's start to its present, the commit frame included) and `ms`,
   `after` (frames counted after it), `over16` (frames over 16.7 ms of work in
   the whole window) with `over16_before` / `over16_after` (the rest is the

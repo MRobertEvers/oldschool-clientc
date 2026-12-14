@@ -88,22 +88,34 @@ app_world_retired_free(void);
 #define APP_GRAVEYARD_SLICE_US 500u
 
 /*
- * A world job past its deadline, or whose window is full (the pump waits for
- * it), is given this much of every frame's floor instead of
- * APP_BACKGROUND_FLOOR_US, in real time -- never finished in one frame, which
- * on a slow device was the 300-900 ms frame of a rebuild (6x CPU throttle,
- * 2026-12-14). Only past APP_WORLD_JOB_FINISH_CAP_US from its start is it
- * finished at once, as before: a job slices cannot move along.
+ * NO DEADLINE (the owner, 2026-12-14: "There should be no 'deadline'; it
+ * should just finish when it finishes"). In real time a background rebuild
+ * is never finished, baked, uploaded or swapped early because of a clock: it
+ * goes on in the frames' slices however long that takes, and swaps once the
+ * renderer holds its window whole and up. A job deadline finished a late job
+ * inside one frame (the 300-900 ms frames of a rebuild at 6x CPU throttle),
+ * and a 3 s swap deadline swapped a stage unprepared onto the replace path
+ * (the loading box); both are gone.
+ *
+ * What still ends a wait is a matter of correctness, not time
+ * (app_world_job_swap_now): the window full or the local player walked off
+ * the drawn scene (the old scene cannot show what comes; the pump waits until
+ * the swap, and a full window's job is given APP_BACKGROUND_BOOST_US of every
+ * frame's floor instead of APP_BACKGROUND_FLOOR_US), a newer REBUILD
+ * superseding the job (App_WorldJobSupersede), and the rebuild rig's framed
+ * window. A worker lost mid-job restarts it inline (app_world_job_advance);
+ * a zone the GPU refuses is baked again by the renderer.
+ *
+ * DETERMINISTIC MODE (App_FrameLocked) keeps its counted job deadline
+ * (APP_WORLD_JOB_DEADLINE_MS_DEFAULT on the frame clock: 30 frames,
+ * TORIRS_WORLD_JOB_DEADLINE_MS): a frame-locked run's job is inline and runs
+ * every ready task to its end each frame anyway; the promotion fixes on which
+ * frame a job that waits on reads is finished, which the conformance and
+ * digest runs compare.
  */
 #define APP_BACKGROUND_BOOST_US 6000u
-#define APP_WORLD_JOB_FINISH_CAP_US 10000000u
 
 #define APP_WORLD_JOB_DEADLINE_MS_DEFAULT 600
-
-/* The latest a staged swap waits for the renderer after its REBUILD, on the
- * job's deadline clock: 3 s, or 150 frames frame-locked (the swap's wait,
- * app_world_job_swap_now). */
-#define APP_WORLD_SWAP_DEADLINE_US 3000000u
 
 /* The scene side a root rebuild builds (the packet task passes the same). */
 /* The REBUILD's scene: the revision's [memory] working_map. */
@@ -175,6 +187,18 @@ app_world_job_deadline_clock_us(
     if( App_FrameLocked(app) )
         return FrameClockSerial_RunOnce(&app->frame_clock.serial) * (uint64_t)APP_LOGIC_TICK_MS * 1000u;
     return queue_now_us;
+}
+
+/* The job's must_finish_by: none in real time (NO DEADLINE), the counted
+ * deadline frame locked. */
+static uint64_t
+app_world_job_finish_by(
+    struct App* app,
+    uint64_t queue_now_us)
+{
+    if( !App_FrameLocked(app) )
+        return UINT64_MAX;
+    return WorldRebuildJob_MustFinishBy(&app->world_job, app_world_job_deadline_clock_us(app, queue_now_us));
 }
 
 uint64_t
@@ -2593,8 +2617,8 @@ app_world_window_full_report(struct App* app)
 {
     if( App_WorldWindowFull(app) )
         TORIRS_LOG(
-            "world_job: zone %d,%d: the window is full (%d zone packets held, %d loc anims kept); finishing it "
-            "now\n",
+            "world_job: zone %d,%d: the window is full (%d zone packets held, %d loc anims kept); the pump "
+            "waits for its swap\n",
             app->world_job.zone_x,
             app->world_job.zone_z,
             app->rebuild_window.holds,
@@ -2826,7 +2850,7 @@ App_WorldJobStart(
             &job->job,
             &app->background_runner,
             client,
-            WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
+            app_world_job_finish_by(app, now));
         WorldRebuildJob_ClientStarted(job, client);
     }
     else
@@ -2836,11 +2860,10 @@ App_WorldJobStart(
             &job->job,
             &app->background_runner,
             client,
-            WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
+            app_world_job_finish_by(app, now));
         WorldRebuildJob_GatherStarted(job, client);
     }
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
-    app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;
     app->rebuild_window.swap = 0;
     app->rebuild_window.packets = 0;
     app->rebuild_window.pump_waits = 0;
@@ -3190,10 +3213,11 @@ app_world_job_commit(struct App* app)
  * only the swap, and it ends at once when the swap must happen now:
  *
  *   window   the window is full or the local player walked off the old scene
- *            (App_WorldWindowFull) -- the pump would otherwise stop;
- *   deadline APP_WORLD_SWAP_DEADLINE_US after the REBUILD, on the job's
- *            deadline clock (frames when App_FrameLocked: no clock is read);
+ *            (App_WorldWindowFull) -- the old scene cannot show what comes,
+ *            and the pump waits for the swap;
  *   rig      the rig's framed window has run its frames (`forced`).
+ *
+ * No clock ends it (NO DEADLINE, above).
  *
  * A stage swapped unprepared takes the REPLACE PATH: nothing of the new world
  * is drawn ("Loading - please wait.") until it is whole and up. The job's own
@@ -3229,9 +3253,7 @@ app_world_job_swap_now(
         !job->stage_crowded && ToriDraw_SceneStageOpen(app->scene),
         ToriDraw_SceneStagePrepared(app->scene),
         forced,
-        App_WorldWindowFull(app),
-        app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner)),
-        app->rebuild_window.swap_by_us);
+        App_WorldWindowFull(app));
 }
 
 /* Commit if the swap may happen now (app_world_job_swap_now). 1: committed. */
@@ -3324,12 +3346,13 @@ App_WorldJobPoll(struct App* app)
         uint64_t const now = TaskRunner_Now(&app->background_runner);
         uint64_t t_after;
 
-        /* Past its deadline, or its window full (App_WorldWindowFull). */
-        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
+        /* In real time it goes on in slices however long it takes (NO
+         * DEADLINE): a full window's slices boosted (app_world_job_boosted),
+         * the pump waiting, frames coming. */
+        if( !App_FrameLocked(app) )
             return 0;
-        /* In real time it goes on in slices, boosted (app_world_job_boosted):
-         * a full window waits in the pump, frames keep coming. */
-        if( !App_FrameLocked(app) && now - job->t_begin_us < APP_WORLD_JOB_FINISH_CAP_US )
+        /* Frame locked: past its counted deadline, or its window full. */
+        if( !WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, now)) && !App_WorldWindowFull(app) )
             return 0;
         /* On a worker thread there is nothing to promote: the work is the
          * thread's and nothing here waits for it. Only a full window, which
@@ -3739,8 +3762,9 @@ app_background_step_report(struct App* app)
     }
 }
 
-/* The world job is late (past its deadline, or its window full) and is
- * stepped in real time: its floor is boosted (APP_BACKGROUND_BOOST_US). */
+/* The world job's window is full (the pump waits for it) and it is stepped
+ * in real time: its floor is boosted (APP_BACKGROUND_BOOST_US). No clock
+ * boosts it (NO DEADLINE). */
 static int
 app_world_job_boosted(struct App* app)
 {
@@ -3748,8 +3772,7 @@ app_world_job_boosted(struct App* app)
 
     if( !WorldRebuildJob_Pending(job) || App_FrameLocked(app) || WorldRebuildJob_TasksDone(job) )
         return 0;
-    return App_WorldWindowFull(app) ||
-           WorldRebuildJob_Overdue(job, app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner)));
+    return App_WorldWindowFull(app);
 }
 
 void

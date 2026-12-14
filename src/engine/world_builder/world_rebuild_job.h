@@ -17,9 +17,10 @@
  * A REBUILD is wanted in the background only when the mode says so, the
  * editor is not the one asking, there is a loaded scene to keep on screen, the
  * server tick it belongs to is not open on anything but varps, no clientscript
- * is held, and no job is pending already. A job past its deadline (the
- * configured one, counted from its start) is promoted: finished there and
- * then.
+ * is held, and no job is pending already. In real time a job has no deadline:
+ * it goes on in slices until it is done. A frame-locked run's job past its
+ * deadline (the configured one, counted in frames from its start) is
+ * promoted: finished there and then (app_world_job.c NO DEADLINE).
  *
  * Every slice the job is given is counted, summed and its longest kept, and
  * the staging build's slices again on their own, for the timing report at the
@@ -73,7 +74,8 @@ struct WorldRebuildJob
 {
     /** Is a REBUILD done in the background at all? */
     int background;
-    /** A job still gathering past this long after its start is promoted. */
+    /** Frame locked only: a job still unfinished this long (on the frame
+     *  clock) after its start is promoted. */
     uint64_t deadline_us;
 
     int pending;
@@ -304,21 +306,18 @@ enum WorldRebuildSwap
     WORLD_REBUILD_SWAP_PREPARED,
     WORLD_REBUILD_SWAP_FORCED_RIG, /* the rig's framed window has ended */
     WORLD_REBUILD_SWAP_FORCED_WINDOW, /* full, or the local player left the old scene */
-    WORLD_REBUILD_SWAP_FORCED_DEADLINE, /* `now_us` reached `swap_by_us` */
 };
 
 /** `staged`: a stage is open on the renderer for this job; `prepared`: the
  *  renderer says it is whole and up; `forced` (the rig) and `window_full` end
- *  the wait now; so does `now_us` >= `swap_by_us`, on the job's deadline
- *  clock. Pure. */
+ *  the wait now. No clock ends it: a background rebuild swaps when it is
+ *  ready, however long that takes (the owner, 2026-12-14). Pure. */
 enum WorldRebuildSwap
 WorldRebuildJob_SwapWhen(
     int staged,
     int prepared,
     int forced,
-    int window_full,
-    uint64_t now_us,
-    uint64_t swap_by_us);
+    int window_full);
 
 /** "prepared", "forced_window", ...: the reports' name. */
 char const*

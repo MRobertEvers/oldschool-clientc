@@ -471,10 +471,8 @@ struct AppRebuildWindow
     int commit_seq_lag;
     int holds;
     int loc_anim_count;
-    /* The pending job's swap: the latest it waits for the renderer, on the
-     * job's deadline clock (app_world_job_swap_now), and why it happened
-     * (enum AppWorldSwap, for the commit's report). */
-    uint64_t swap_by_us;
+    /* Why the pending job's swap happened (enum WorldRebuildSwap, for the
+     * commit's report; app_world_job_swap_now). */
     int swap;
     /* Packets the pump executed while the job was out, and the times it
      * stopped for a full window (App_WorldWindowFull): the commit's report. */
@@ -1677,7 +1675,8 @@ struct App
      * how a server REBUILD is done, and the job in progress, if any.
      *
      * The mode is the world's `[features:boot] world_rebuild` (background
-     * unless it says blocking), TORIRS_WORLD_REBUILD over that, and the
+     * unless it says blocking), TORIRS_WORLD_REBUILD over that, and -- for a
+     * frame-locked run only (app_world_job.c NO DEADLINE) -- the counted job
      * deadline TORIRS_WORLD_JOB_DEADLINE_MS (default 600), resolved when the
      * features are bound (App_WorldRebuildModeInit).
      *
