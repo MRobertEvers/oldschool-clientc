@@ -1285,13 +1285,20 @@ triggers_open(
         triggers_say(ui, self, text);
         return 0;
     }
-    /* The editor reads the disk: what this session holds goes there first. */
+    /* The editor reads the disk: what this session holds goes there first.
+     * Asked whenever the window holds the document, not only when it reads
+     * dirty here: an edit just sent marks the mirror only when its echo
+     * comes back, so `dirty` said "nothing to save" on most frames and the
+     * editor opened a file without the edit (Make copy: a file not there at
+     * all). The save is queued behind every edit sent before it, and the
+     * server writes only what is dirty when it gets there. */
     doc = triggers_doc(ui, rel_path);
-    if( doc && doc->dirty )
+    if( doc )
     {
         char key[EDITOR_DOC_KEY_MAX];
+        int const was_dirty = doc->dirty;
         snprintf(key, sizeof(key), "rs2:%s", rel_path);
-        if( Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key) > 0 )
+        if( Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key) > 0 && was_dirty )
             Editor_UiLog(ui, "editor: saved %s first, so the editor opens what the session holds", rel_path);
     }
     snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel_path);
@@ -3198,8 +3205,10 @@ links_open(
 #endif
     if( !dry_run && strncmp(content_rel, "server/scripts/", 15) == 0 )
     {
+        /* Whenever the window holds it, not only when it reads dirty here
+         * (triggers_open says why: an edit's echo may still be on its way). */
         struct Editor_TextDoc* doc = triggers_doc(ui, content_rel + 15);
-        if( doc && doc->dirty )
+        if( doc )
         {
             char key[EDITOR_DOC_KEY_MAX];
             snprintf(key, sizeof(key), "rs2:%s", content_rel + 15);
@@ -3583,9 +3592,33 @@ links_finish(
                 return 0;
             }
         }
+#if !defined(__EMSCRIPTEN__)
+        {
+            /* Opening the copy saves it (the user's editor reads the disk),
+             * so its arrow is saved with it, first: a copy on disk without
+             * its arrow is compiled BESIDE the official file by the world's
+             * folder line (`server/scripts/<world>/`). Each save is queued
+             * behind the stroke, so it writes the stroke whatever this frame
+             * has heard back. (The web opens the server's own document in its
+             * Script panel and saves neither.) */
+            char key[EDITOR_DOC_KEY_MAX];
+            snprintf(key, sizeof(key), "sources:%s", self->links_world);
+            (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
+            if( req->restate && out->copy.restate_in[0] )
+            {
+                snprintf(key, sizeof(key), "sources:%s", out->copy.restate_in);
+                (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
+            }
+        }
+#endif
         (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
-        snprintf(out->status, sizeof(out->status), "Made %s (unsaved: Save writes it and the arrow)%s%s%s",
-            out->copy.copy, out->copy.restate_in[0] && !req->restate ? ". Warning: " : "",
+        snprintf(out->status, sizeof(out->status), "Made %s and its arrow (%s)%s%s%s", out->copy.copy,
+#if defined(__EMSCRIPTEN__)
+            "unsaved: Save writes both",
+#else
+            "saved: your editor opens the file",
+#endif
+            out->copy.restate_in[0] && !req->restate ? ". Warning: " : "",
             out->copy.restate_in[0] && !req->restate ? out->copy.restate_in : "",
             out->copy.restate_in[0] && !req->restate ? " lists this world's folder: restate the arrow there too" : "");
         triggers_say(ui, self, out->status);

@@ -1002,8 +1002,8 @@ official entity that has one -> refused, `copy_of` names the file to Make
 this world's copy of; 5 `quest=<q>` with no entity ->
 server/scripts/<world>/quests/quest_<q>/. On a labelled revision the note
 says every world on it compiles the file. Without `dry_run` the header and
-its starter body are appended through the document (one undo step,
-unsaved until Save) and opened at the header line. `trigger` defaults to
+its starter body are appended through the document (one undo step) and
+saved, then opened at the header line (Open in editor saves first). `trigger` defaults to
 the type's first op.
 
 ### make_copy
@@ -1011,8 +1011,11 @@ the type's first op.
 `{official, copy, arrow, restate_in}`. Copies an official `.rs2` the world
 compiles to server/scripts/<world>/replaces/<path below the revision folder>
 and appends `// official-hash <fnv1a64> ...` and `<official> -> <copy>` to
-pack/<world>/scripts.sources, through the documents (one undo step; both in
-the unsaved list), then opens the copy at the same line. Already copied: the
+pack/<world>/scripts.sources, through the documents (one undo step), then
+saves both and opens the copy at the same line: the user's editor reads the
+disk, and a copy saved without its arrow would be compiled beside the
+official file by the world's folder line. (On the web both stay unsaved: the
+Script panel opens the server's document.) Already copied: the
 copy opens. A `.spawn` is refused (the packer reads spawn roots by folder
 and no arrow lines), as is a file the world does not compile. `restate_in`
 names a world whose list names this world's folder (`torirs_extras` for
