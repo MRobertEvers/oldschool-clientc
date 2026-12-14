@@ -1615,9 +1615,7 @@ cat_persist_service(struct ToriRSMapEdCatalog* catalog)
         return;
     if( persist->validate && catalog->job.phase == CAT_JOB_IDLE && !persist->verify_live )
     {
-        persist->validate = 0;
-        persist->validating = 1;
-        persist->validate_started_ms = cat_now_ms();
+        /* cat_job_begin turns `validate` into `validating`. */
         cat_job_begin(catalog);
         if( catalog->job.phase == CAT_JOB_IDLE )
             cat_persist_validated(catalog, NULL);

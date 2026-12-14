@@ -619,6 +619,10 @@ ToriRSMapEdCatalog_Built(const struct ToriRSMapEdCatalog* catalog);
  *  empty partial page and the build's progress) and a CATALOG_SQUARES with
  *  TORIRSMAPED_CATALOG_SQUARES_NOWAIT (answered EDITOR_HOST_BUSY). */
 #define TORIRSMAPED_CATALOG_SLICE_MS 2.0
+/** A saved index's validation sweep, and every freshness sweep of a
+ *  catalog that is saved (an editor session's), takes this much of each
+ *  service pass instead ("The saved index"). */
+#define TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS 16.0
 #define TORIRSMAPED_CATALOG_WARM_SLICE_MS 6.0
 /** Bytes of one large config or overlay file (configs/osrs243/all.loc is 86 MB) a
  *  warm slice reads and parses at most; the parse also stops at the slice's

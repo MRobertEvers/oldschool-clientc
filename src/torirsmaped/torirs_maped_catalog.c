@@ -4377,11 +4377,31 @@ cat_refresh(
 
     cat_warm_thread_join(catalog);
     cat_verify_join(catalog, 1);
+    /* A loaded index's validation cut short here (a save's maps refresh
+     * re-reads maps/ alone) begins again on the next service pass. */
+    if( maps_only && catalog->persist.validating && catalog->job.phase == CAT_JOB_SCAN )
+    {
+        catalog->persist.validating = 0;
+        catalog->persist.validate = 1;
+    }
     cat_job_abort(catalog);
     memset(&stats, 0, sizeof(stats));
     cat_scan(catalog, maps_only);
     stats.scan_ms = cat_now_ms() - t0;
     changed = cat_finish(catalog, 1, !maps_only, &stats);
+    /* A whole refresh read the tree as it is: a loaded index waiting for
+     * its validation (or in one; a sweep in flight was ended above) has had
+     * it. */
+    if( !maps_only )
+    {
+        if( catalog->persist.validate )
+        {
+            catalog->persist.validate = 0;
+            catalog->persist.validating = 1;
+            catalog->persist.validate_started_ms = t0;
+        }
+        cat_persist_validated(catalog, &stats);
+    }
     /* TORIRS_EDITOR_FRAME_STATS: the first build is the "catalog ready"
      * startup mark (the mark keeps the first; a sweep changes nothing). */
     FrameStats_Mark(FRAME_STATS_MARK_CATALOG_READY);
@@ -4865,6 +4885,14 @@ cat_job_begin(struct ToriRSMapEdCatalog* catalog)
     assert(job->phase == CAT_JOB_IDLE);
     /* A verify build reads the globals a scan sets (cat_world_note). */
     cat_verify_join(catalog, 1);
+    /* A loaded index's first sweep is its validation, whoever starts it (a
+     * request may come before the first service pass). */
+    if( catalog->persist.validate && catalog->built )
+    {
+        catalog->persist.validate = 0;
+        catalog->persist.validating = 1;
+        catalog->persist.validate_started_ms = cat_now_ms();
+    }
     memset(&job->stats, 0, sizeof(job->stats));
     job->root = 0;
     job->depth = 0;
@@ -5048,6 +5076,18 @@ ToriRSMapEdCatalog_Service(
     /* The saved index: a loaded one's validation sweep begins here, at
      * once; a changed one is written behind. */
     cat_persist_service(catalog);
+    /* The validation walks the whole tree (~2.5 s of stats on Windows): at
+     * the 2 ms a sweep gets of each ~20 ms pump it took 30 s, and an edit
+     * made while the editor was closed showed that late. Requests still
+     * answer between slices, from the loaded index. */
+    if( catalog->persist.validating && budget_ms < TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS )
+        budget_ms = TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS;
+    /* So does an editor session's every freshness sweep: what another
+     * program (the owner's text editor) changed while the editor runs
+     * showed after 37 s at 2 ms a pump (Windows, measured 2026-12-13). */
+    if( catalog->persist.dir[0] && catalog->built && catalog->job.phase == CAT_JOB_SCAN
+        && budget_ms < TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS )
+        budget_ms = TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS;
     /* The warm build starts on its own; a sweep only when a request asked. */
     if( catalog->job.phase == CAT_JOB_IDLE && !catalog->built )
     {
@@ -5498,7 +5538,15 @@ ToriRSMapEdCatalog_RefreshPaths(
         else
         {
             if( catalog->job.phase == CAT_JOB_SCAN )
+            {
+                if( catalog->persist.validating )
+                {
+                    /* Cut short: the validation begins again. */
+                    catalog->persist.validating = 0;
+                    catalog->persist.validate = 1;
+                }
                 cat_job_abort(catalog);
+            }
             cat_storages_adopt(catalog, sorted, dir_count);
         }
     }
