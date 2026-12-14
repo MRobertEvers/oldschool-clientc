@@ -85,6 +85,7 @@
 #include "torirspack_clientids.h"
 #include "torirspack_compare.h"
 #include "torirspack_devstore.h"
+#include "torirspack_gen.h"
 #include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
@@ -2081,6 +2082,11 @@ main(
     if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
                       strcmp(argv[1], "world-args") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
+    /* The development store's build and its service (torirspack_gen.h). */
+    if( argc >= 2 && strcmp(argv[1], "gen") == 0 )
+        return TorirsPack_Gen(argc, argv, torirspack_command);
+    if( argc >= 2 && strcmp(argv[1], "serve") == 0 )
+        return TorirsPack_Serve(argc, argv, torirspack_command);
     /* The development store's commands (torirspack_devstore.h). */
     if( argc >= 2 && TorirsPack_DevStoreIsCommand(argv[1]) )
         return TorirsPack_DevStoreCommand(argc, argv);

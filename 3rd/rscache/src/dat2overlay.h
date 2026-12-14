@@ -115,6 +115,11 @@ RSCache_Dat2OverlayStore(
 struct RSCache_Dat2Disk*
 RSCache_Dat2DiskOpenPlainReadOnly(const char* dir);
 
+/** A cache folder of either kind (plain or a generation), read-only, its
+ *  reference tables loaded on first use. (dat2disk.c) */
+struct RSCache_Dat2Disk*
+RSCache_Dat2DiskOpenReadOnlyLazy(const char* dir);
+
 /** The overlay a disk opened on a generation folder reads through, or NULL
  *  for any other disk. */
 const struct RSCache_Dat2Overlay*

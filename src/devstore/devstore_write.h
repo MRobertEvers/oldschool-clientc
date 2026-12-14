@@ -129,6 +129,24 @@ DevStore_Materialize(
     size_t why_size);
 
 /**
+ * The writer's generation becomes the packed pair in `pair_dir` (its client/
+ * and server/): index by index, only where the pair's reference table differs
+ * from the parent's (or the base's), and there only the groups whose entries
+ * differ; the side files are the pair's. Fills `delta` (whose lists it owns
+ * from here) with the groups that changed and what they mean: config records
+ * by file, scripts by id and name, map squares by name, spawn squares by
+ * file, and a restart sentence for each server-only group a world reads at
+ * boot. 1, or 0 with why.
+ */
+int
+DevStore_WriterTakePair(
+    struct DevStore_Writer* writer,
+    const char* pair_dir,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size);
+
+/**
  * Make a generation of `session_dir` from a packed pair (`pair_dir`/client,
  * `pair_dir`/server) over the given bases: every group the pair holds that the
  * base does not hold byte for byte becomes an override, every base group the

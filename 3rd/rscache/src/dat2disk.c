@@ -1444,6 +1444,12 @@ RSCache_Dat2DiskOpenPlainReadOnly(const char* dir)
 }
 
 struct RSCache_Dat2Disk*
+RSCache_Dat2DiskOpenReadOnlyLazy(const char* dir)
+{
+    return dat2disk_new_from_directory(dir, "rb", 1, 1, 1);
+}
+
+struct RSCache_Dat2Disk*
 RSCache_Dat2DiskNewSparseFromDirectory(const char* directory)
 {
     assert(directory);

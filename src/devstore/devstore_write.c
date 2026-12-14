@@ -1211,20 +1211,402 @@ DevStore_Materialize(
     return ok;
 }
 
-/* ---- import ------------------------------------------------------------------ */
+/* ---- taking a packed half ------------------------------------------------------ */
+
+#include "archive.h"
+#include "filelist.h"
+
+/* Growable lists of the delta, sorted at the end. */
+struct dw_lists
+{
+    struct DevStore_Delta* d;
+    int cap_cg, cap_sg, cap_cr, cap_sr, cap_sc, cap_sq, cap_sp, cap_rs;
+};
+
+#define DW_PUSH(array, count, capacity)                                                      \
+    do                                                                                       \
+    {                                                                                        \
+        if( (count) == (capacity) )                                                          \
+        {                                                                                    \
+            (capacity) = (capacity) ? (capacity) * 2 : 16;                                   \
+            (array) = realloc((array), (size_t)(capacity) * sizeof(*(array)));               \
+            assert(array);                                                                   \
+        }                                                                                    \
+    } while( 0 )
+
+static void
+dw_add_group(
+    struct dw_lists* l,
+    enum DevStore_Half half,
+    int index,
+    int group,
+    char change)
+{
+    struct DevStore_Delta* d = l->d;
+
+    if( half == DEVSTORE_HALF_CLIENT )
+    {
+        DW_PUSH(d->client_groups, d->client_group_count, l->cap_cg);
+        d->client_groups[d->client_group_count++] = (struct DevStore_DeltaGroup){ index, group, change };
+    }
+    else
+    {
+        DW_PUSH(d->server_groups, d->server_group_count, l->cap_sg);
+        d->server_groups[d->server_group_count++] = (struct DevStore_DeltaGroup){ index, group, change };
+    }
+}
+
+static void
+dw_add_restart(
+    struct dw_lists* l,
+    const char* sentence)
+{
+    struct DevStore_Delta* d = l->d;
+
+    DW_PUSH(d->restart, d->restart_count, l->cap_rs);
+    d->restart[d->restart_count++] = dw_strdup(sentence);
+}
+
+/* A group's files by id: `*ids` / `*bytes` / `*sizes`, `*count` of them. The
+ * group's payload decompressed (no key) and split by its reference entry. 1,
+ * or 0 when it does not read (then nothing is listed). */
+static int
+dw_group_files(
+    struct RSCache_Dat2Disk* disk,
+    int index,
+    int group,
+    int** ids,
+    struct RSCache_FileList** files)
+{
+    struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(disk, index);
+    struct RSCache_Dat2DiskArchive* a;
+    int count;
+
+    *ids = NULL;
+    *files = NULL;
+    if( !rt || !RSCache_ReferenceTableHasArchive(rt, group) )
+        return 0;
+    a = RSCache_Dat2DiskArchiveNewLoad(disk, index, group);
+    if( !a )
+        return 0;
+    count = RSCache_ReferenceTableChildCount(rt, group);
+    if( count < 1 )
+    {
+        RSCache_Dat2DiskArchiveFree(a);
+        return 0;
+    }
+    *ids = malloc((size_t)count * sizeof(int));
+    assert(*ids);
+    for( int i = 0; i < count; i++ )
+        (*ids)[i] = RSCache_ReferenceTableChildId(rt, group, i);
+    *files = RSCache_FileListNewFromDecode(a->data, a->data_size, count);
+    RSCache_Dat2DiskArchiveFree(a);
+    if( !*files || (*files)->file_count != count )
+    {
+        if( *files )
+            RSCache_FileListFree(*files);
+        free(*ids);
+        *ids = NULL;
+        *files = NULL;
+        return 0;
+    }
+    return 1;
+}
+
+/* The files of (index, group) that differ between `old_disk` and `new_disk`
+ * (either may lack the group), each handed to `fn` with its change. */
+static void
+dw_file_diff(
+    struct RSCache_Dat2Disk* old_disk,
+    struct RSCache_Dat2Disk* new_disk,
+    int index,
+    int group,
+    void (*fn)(struct dw_lists* l, int group, int file, char change, const char* body, int size),
+    struct dw_lists* l)
+{
+    int* old_ids = NULL;
+    int* new_ids = NULL;
+    struct RSCache_FileList* old_files = NULL;
+    struct RSCache_FileList* new_files = NULL;
+    int i = 0;
+    int j = 0;
+    int on = 0;
+    int nn = 0;
+
+    if( dw_group_files(old_disk, index, group, &old_ids, &old_files) )
+        on = old_files->file_count;
+    if( dw_group_files(new_disk, index, group, &new_ids, &new_files) )
+        nn = new_files->file_count;
+    while( i < on || j < nn )
+    {
+        int oid = i < on ? old_ids[i] : INT_MAX;
+        int nid = j < nn ? new_ids[j] : INT_MAX;
+
+        if( oid == nid )
+        {
+            if( old_files->file_sizes[i] != new_files->file_sizes[j] ||
+                memcmp(old_files->files[i], new_files->files[j], (size_t)new_files->file_sizes[j]) != 0 )
+                fn(l, group, nid, DEVSTORE_CHANGED, new_files->files[j], new_files->file_sizes[j]);
+            i++;
+            j++;
+        }
+        else if( nid < oid )
+        {
+            fn(l, group, nid, DEVSTORE_ADDED, new_files->files[j], new_files->file_sizes[j]);
+            j++;
+        }
+        else
+        {
+            fn(l, group, oid, DEVSTORE_REMOVED, old_files->files[i], old_files->file_sizes[i]);
+            i++;
+        }
+    }
+    free(old_ids);
+    free(new_ids);
+    if( old_files )
+        RSCache_FileListFree(old_files);
+    if( new_files )
+        RSCache_FileListFree(new_files);
+}
+
+static void
+dw_client_record(
+    struct dw_lists* l,
+    int group,
+    int file,
+    char change,
+    const char* body,
+    int size)
+{
+    struct DevStore_Delta* d = l->d;
+
+    (void)body;
+    (void)size;
+    DW_PUSH(d->client_records, d->client_record_count, l->cap_cr);
+    d->client_records[d->client_record_count++] = (struct DevStore_DeltaRecord){ group, file, change, NULL };
+}
+
+static void
+dw_server_record(
+    struct dw_lists* l,
+    int group,
+    int file,
+    char change,
+    const char* body,
+    int size)
+{
+    struct DevStore_Delta* d = l->d;
+
+    (void)body;
+    (void)size;
+    DW_PUSH(d->server_records, d->server_record_count, l->cap_sr);
+    d->server_records[d->server_record_count++] = (struct DevStore_DeltaRecord){ group, file, change, NULL };
+}
+
+static void
+dw_spawn_square(
+    struct dw_lists* l,
+    int group,
+    int file,
+    char change,
+    const char* body,
+    int size)
+{
+    struct DevStore_Delta* d = l->d;
+
+    (void)group;
+    (void)change;
+    (void)body;
+    (void)size;
+    DW_PUSH(d->spawn_squares, d->spawn_square_count, l->cap_sp);
+    d->spawn_squares[d->spawn_square_count++] = (struct DevStore_DeltaSquare){ file >> 8, file & 0xFF };
+}
+
+/* The script's name: the cstr its blob begins with (ssvm_script.h). */
+static void
+dw_script(
+    struct dw_lists* l,
+    struct RSCache_Dat2Disk* disk,
+    int group,
+    char change)
+{
+    struct DevStore_Delta* d = l->d;
+    struct RSCache_Dat2DiskArchive* a = RSCache_Dat2DiskArchiveNewLoad(disk, 33, group);
+    char* name;
+
+    if( a && a->data_size > 0 && memchr(a->data, 0, (size_t)a->data_size) )
+        name = dw_strdup(a->data);
+    else
+        name = dw_strdup("");
+    RSCache_Dat2DiskArchiveFree(a);
+    DW_PUSH(d->scripts, d->script_count, l->cap_sc);
+    d->scripts[d->script_count++] = (struct DevStore_DeltaScript){ group, change, name };
+}
+
+/* Map squares by their groups' name hashes (m<x>_<z>, l<x>_<z>). */
+static int32_t* g_square_hash; /* 2 x 65536: m then l, indexed by (x << 8) | z */
 
 static int
-dw_import_half(
+dw_square_of(
+    int32_t hash,
+    int* x,
+    int* z)
+{
+    if( !g_square_hash )
+    {
+        g_square_hash = malloc(2u * 65536u * sizeof(int32_t));
+        assert(g_square_hash);
+        for( int k = 0; k < 2; k++ )
+            for( int sx = 0; sx < 256; sx++ )
+                for( int sz = 0; sz < 256; sz++ )
+                {
+                    char name[32];
+
+                    snprintf(name, sizeof(name), "%c%d_%d", k ? 'l' : 'm', sx, sz);
+                    g_square_hash[k * 65536 + (sx << 8) + sz] = RSCache_ArchiveNameHashDat2(name);
+                }
+    }
+    for( int i = 0; i < 2 * 65536; i++ )
+    {
+        if( g_square_hash[i] == hash )
+        {
+            *x = (i & 0xFFFF) >> 8;
+            *z = i & 0xFF;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int32_t
+dw_name_hash(const char* name)
+{
+    char copy[64];
+
+    snprintf(copy, sizeof(copy), "%s", name);
+    return RSCache_ArchiveNameHashDat2(copy);
+}
+
+/* What a changed group means, beside the group itself (devstore.h's delta). */
+static void
+dw_meaning(
+    struct dw_lists* l,
+    enum DevStore_Half half,
+    struct RSCache_Dat2Disk* old_disk,
+    struct RSCache_Dat2Disk* new_disk,
+    int index,
+    int group,
+    char change)
+{
+    struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(change == DEVSTORE_REMOVED ? old_disk : new_disk, index);
+    int named = rt && (rt->flags & RSCACHE_REFTABLE_FLAG_IDENTIFIERS);
+    int32_t hash = named ? RSCache_ReferenceTableIdentifier(rt, group) : 0;
+
+    if( half == DEVSTORE_HALF_CLIENT )
+    {
+        if( index == 2 )
+            dw_file_diff(old_disk, new_disk, index, group, dw_client_record, l);
+        else if( index == 5 && named )
+        {
+            int x;
+            int z;
+
+            if( dw_square_of(hash, &x, &z) )
+            {
+                struct DevStore_Delta* d = l->d;
+
+                DW_PUSH(d->squares, d->square_count, l->cap_sq);
+                d->squares[d->square_count++] = (struct DevStore_DeltaSquare){ x, z };
+            }
+        }
+        return;
+    }
+    if( index == 2 )
+        dw_file_diff(old_disk, new_disk, index, group, dw_server_record, l);
+    else if( index == 33 )
+        dw_script(l, change == DEVSTORE_REMOVED ? old_disk : new_disk, group, change);
+    else if( index == 34 && hash == dw_name_hash("spawn_squares") )
+        dw_file_diff(old_disk, new_disk, index, group, dw_spawn_square, l);
+    else if( index == 32 && named )
+    {
+        static const char* const live[] = { "stamp", "client_ids", "inputs", "scripts" };
+        static const char* const boot[] = { "fields", "names", "engine_ids" };
+        char sentence[160];
+        int known = 0;
+
+        for( size_t i = 0; i < sizeof(live) / sizeof(live[0]); i++ )
+            known |= hash == dw_name_hash(live[i]);
+        for( size_t i = 0; !known && i < sizeof(boot) / sizeof(boot[0]); i++ )
+        {
+            if( hash == dw_name_hash(boot[i]) )
+            {
+                snprintf(sentence, sizeof(sentence), "the server cache's `%s` changed: the world reads it at boot",
+                         boot[i]);
+                dw_add_restart(l, sentence);
+                known = 1;
+            }
+        }
+        if( !known )
+        {
+            snprintf(sentence, sizeof(sentence),
+                     "a server-only name table changed (group %d of index 32): the world reads it at boot", group);
+            dw_add_restart(l, sentence);
+        }
+    }
+}
+
+static int
+dw_cmp_square(
+    const void* a,
+    const void* b)
+{
+    const struct DevStore_DeltaSquare* p = a;
+    const struct DevStore_DeltaSquare* q = b;
+
+    if( p->x != q->x )
+        return p->x < q->x ? -1 : 1;
+    return p->z < q->z ? -1 : p->z > q->z;
+}
+
+static int
+dw_unique_squares(
+    struct DevStore_DeltaSquare* s,
+    int count)
+{
+    int n = 0;
+
+    qsort(s, (size_t)count, sizeof(*s), dw_cmp_square);
+    for( int i = 0; i < count; i++ )
+        if( n == 0 || dw_cmp_square(&s[n - 1], &s[i]) != 0 )
+            s[n++] = s[i];
+    return n;
+}
+
+static int
+dw_same_bytes(
+    const uint8_t* a,
+    int a_size,
+    const uint8_t* b,
+    int b_size)
+{
+    return a_size == b_size && memcmp(a, b, (size_t)a_size) == 0;
+}
+
+/* The writer's half becomes the packed cache in `cache_dir`: index by index,
+ * only where its reference table differs from the half's current one, and
+ * there only the groups whose entries (CRC, version) differ. */
+static int
+dw_take_half(
     struct DevStore_Writer* w,
     enum DevStore_Half half,
     const char* cache_dir,
-    struct DevStore_Delta* delta,
-    int* group_capacity,
+    struct dw_lists* l,
     char* why,
     size_t why_size)
 {
-    struct RSCache_Dat2Disk* pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
     struct dw_half* h = &w->half[half];
+    struct RSCache_Dat2Disk* pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
+    struct RSCache_Dat2Disk* old_disk = NULL;
     uint8_t order[256];
     int order_count = 0;
     int ok = 1;
@@ -1234,35 +1616,64 @@ dw_import_half(
         dw_why(why, why_size, "%s does not open as a cache", cache_dir);
         return 0;
     }
+    if( w->parent != DEVSTORE_GEN_NONE )
+    {
+        char dir[1200];
+
+        DevStore_HalfDir(w->session, w->parent, half, dir, sizeof(dir));
+        old_disk = RSCache_Dat2DiskOpenReadOnlyLazy(dir);
+    }
+    else if( h->ov.base_path[0] )
+        old_disk = RSCache_Dat2DiskOpenReadOnlyLazy(h->ov.base_path);
     if( !dw_order_from_layout(cache_dir, order, &order_count) )
     {
         dw_why(why, why_size, "%s has no idx255", cache_dir);
         RSCache_Dat2DiskFree(pair);
+        RSCache_Dat2DiskFree(old_disk);
         return 0;
     }
     DevStore_WriterSetOrder(w, half, order, order_count);
     h->ov.flags = dw_chain_last_next(cache_dir) ? RSCACHE_DAT2_OVERLAY_FLAG_LAST_NEXT : 0;
-    for( int t = 0; ok && t <= 255; t++ )
+    for( int t = 0; ok && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
     {
-        struct RSCache_ReferenceTable* rt =
-            t < RSCACHE_DAT2_DISK_TABLE_CAPACITY ? RSCache_Dat2DiskReferenceTable(pair, t) : NULL;
-        struct RSCache_ReferenceTable* bt =
-            (h->base && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY) ? RSCache_Dat2DiskReferenceTable(h->base, t)
-                                                              : NULL;
+        struct RSCache_ReferenceTable* rt = RSCache_Dat2DiskReferenceTable(pair, t);
+        struct RSCache_ReferenceTable* bt = old_disk ? RSCache_Dat2DiskReferenceTable(old_disk, t) : NULL;
+        uint8_t* new_raw = NULL;
+        uint8_t* old_raw = NULL;
+        int new_size = 0;
+        int old_size = 0;
         int k = 0;
         int j = 0;
+        char change = 0;
 
-        if( t == RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID )
+        if( !rt && !bt )
             continue;
-        /* A merge of the two id lists: groups of the pair put, base groups the
-         * pair lacks removed. */
+        if( rt )
+            pair->store.get(pair->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &new_raw, &new_size);
+        if( bt )
+            old_disk->store.get(old_disk->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &old_raw, &old_size);
+        /* The same reference table: the same groups, by CRC and version. */
+        if( rt && bt && new_raw && old_raw && dw_same_bytes(new_raw, new_size, old_raw, old_size) )
+        {
+            free(new_raw);
+            free(old_raw);
+            continue;
+        }
+        free(old_raw);
         while( ok && ((rt && k < rt->id_count) || (bt && j < bt->id_count)) )
         {
             int pid = rt && k < rt->id_count ? rt->ids[k] : INT_MAX;
             int bid = bt && j < bt->id_count ? bt->ids[j] : INT_MAX;
-            char change = 0;
             int id;
 
+            change = 0;
+            if( pid == bid && RSCache_ReferenceTableCrc(rt, pid) == RSCache_ReferenceTableCrc(bt, bid) &&
+                RSCache_ReferenceTableVersion(rt, pid) == RSCache_ReferenceTableVersion(bt, bid) )
+            {
+                k++;
+                j++;
+                continue;
+            }
             if( pid <= bid )
             {
                 uint8_t* data = NULL;
@@ -1289,58 +1700,61 @@ dw_import_half(
             }
             if( ok && change )
             {
-                struct DevStore_DeltaGroup* g;
-                int* count = half == DEVSTORE_HALF_CLIENT ? &delta->client_group_count
-                                                          : &delta->server_group_count;
-                struct DevStore_DeltaGroup** list =
-                    half == DEVSTORE_HALF_CLIENT ? &delta->client_groups : &delta->server_groups;
-
-                if( *count == *group_capacity )
-                {
-                    *group_capacity = *group_capacity ? *group_capacity * 2 : 64;
-                    *list = realloc(*list, (size_t)*group_capacity * sizeof(**list));
-                    assert(*list);
-                }
-                g = &(*list)[(*count)++];
-                g->index = t;
-                g->group = id;
-                g->change = change;
+                dw_add_group(l, half, t, id, change);
+                if( old_disk )
+                    dw_meaning(l, half, old_disk, pair, t, id, change);
             }
         }
-        /* The index's reference table. */
-        if( ok && rt )
-        {
-            uint8_t* data = NULL;
-            int size = 0;
-            char change = 0;
-
-            if( pair->store.get(pair->store.user, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, &data, &size) != 1 )
-            {
-                dw_why(why, why_size, "%s: the reference table of idx%d does not read", cache_dir, t);
-                ok = 0;
-            }
-            else
-                ok = DevStore_WriterPut(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t,
-                                        data, (uint32_t)size, &change);
-            free(data);
-        }
-        else if( ok && bt )
-        {
-            char change = 0;
-
-            ok = DevStore_WriterRemove(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t,
-                                       &change);
-        }
+        if( ok && rt && new_raw )
+            ok = DevStore_WriterPut(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t, new_raw,
+                                    (uint32_t)new_size, &change);
+        else if( ok && !rt )
+            ok = DevStore_WriterRemove(w, half, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, (uint32_t)t, &change);
+        free(new_raw);
     }
     RSCache_Dat2DiskFree(pair);
-    if( ok && !dw_sides_from(w, half, cache_dir) )
+    RSCache_Dat2DiskFree(old_disk);
+    if( ok )
     {
-        dw_why(why, why_size, "the side files of %s do not read", cache_dir);
-        ok = 0;
+        /* The side files are the pair's: the parent's that it lacks go. */
+        for( int i = 0; i < h->side_count; i++ )
+            h->sides[i].removed = 1;
+        if( !dw_sides_from(w, half, cache_dir) )
+        {
+            dw_why(why, why_size, "the side files of %s do not read", cache_dir);
+            ok = 0;
+        }
     }
     if( !ok && why && !why[0] )
-        dw_why(why, why_size, "the import of %s did not write", cache_dir);
+        dw_why(why, why_size, "%s did not go into the generation", cache_dir);
     return ok;
+}
+
+int
+DevStore_WriterTakePair(
+    struct DevStore_Writer* writer,
+    const char* pair_dir,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size)
+{
+    struct dw_lists l;
+    char dir[1400];
+
+    assert(writer);
+    assert(pair_dir);
+    assert(delta);
+    memset(&l, 0, sizeof(l));
+    l.d = delta;
+    for( int k = 0; k < 2; k++ )
+    {
+        snprintf(dir, sizeof(dir), "%s/%s", pair_dir, dw_half_name(k));
+        if( !dw_take_half(writer, (enum DevStore_Half)k, dir, &l, why, why_size) )
+            return 0;
+    }
+    delta->square_count = dw_unique_squares(delta->squares, delta->square_count);
+    delta->spawn_square_count = dw_unique_squares(delta->spawn_squares, delta->spawn_square_count);
+    return 1;
 }
 
 int
@@ -1355,30 +1769,19 @@ DevStore_ImportPair(
 {
     struct DevStore_Writer* w;
     struct DevStore_Delta delta;
-    char dir[1400];
-    int client_capacity = 0;
-    int server_capacity = 0;
     uint32_t generation;
+    uint32_t current;
 
     assert(session_dir);
     assert(pair_dir);
     assert(out_generation);
     *out_generation = DEVSTORE_GEN_NONE;
-    w = DevStore_WriterBegin(session_dir, DevStore_Current(session_dir) ? DevStore_Current(session_dir)
-                                                                       : DEVSTORE_GEN_NONE,
-                             client_base, server_base, why, why_size);
+    current = DevStore_Current(session_dir);
+    w = DevStore_WriterBegin(session_dir, current, client_base, server_base, why, why_size);
     if( !w )
         return 0;
     memset(&delta, 0, sizeof(delta));
-    snprintf(dir, sizeof(dir), "%s/client", pair_dir);
-    if( !dw_import_half(w, DEVSTORE_HALF_CLIENT, dir, &delta, &client_capacity, why, why_size) )
-    {
-        DevStore_DeltaFree(&delta);
-        DevStore_WriterAbort(w);
-        return 0;
-    }
-    snprintf(dir, sizeof(dir), "%s/server", pair_dir);
-    if( !dw_import_half(w, DEVSTORE_HALF_SERVER, dir, &delta, &server_capacity, why, why_size) )
+    if( !DevStore_WriterTakePair(w, pair_dir, &delta, why, why_size) )
     {
         DevStore_DeltaFree(&delta);
         DevStore_WriterAbort(w);
