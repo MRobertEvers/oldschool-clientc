@@ -2037,7 +2037,9 @@ es3_compact_static_group(struct TRSPK_Renderer_ES3* renderer)
      * either cap: this is the ceiling for one that fills it.) */
     trspk_pose_table_tick(&renderer->poses);
     (void)trspk_pose_cache_trim(&renderer->poses, arena, TRSPK_POSE_CACHE_LOW_VERTICES);
-    result = trspk_modelarena_gc(arena);
+    /* A compaction a page of vertices a frame (trspk_modelarena_gc_budget):
+     * a pose-cache trim's re-sent 12-17 MB in one frame. */
+    result = trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
     if( result.did_compact )
         es3_rebuild_static_pose_table(renderer);
     /* And the CPU pages past the cache's end go back, as its GPU pages do at

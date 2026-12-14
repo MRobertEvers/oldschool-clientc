@@ -1748,7 +1748,9 @@ es2_compact_static_group(struct TRSPK_Renderer_ES2* renderer)
     arena = renderer->groups[TRSPK_VBO_GROUP_STATIC].arena;
     if( !arena )
         return;
-    result = trspk_modelarena_gc(arena);
+    /* A compaction a page of vertices a frame (trspk_modelarena_gc_budget):
+     * a pose-cache trim's re-sent 12-17 MB in one frame. */
+    result = trspk_modelarena_gc_budget(arena, TRSPK_MODELARENA_GC_STEP_VERTICES);
     if( result.did_compact )
         es2_rebuild_static_pose_table(renderer);
 }
