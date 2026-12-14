@@ -3010,7 +3010,6 @@ WorldBuilder_LocChangeCollisionInto(
 {
     struct World* world;
     struct World_EntityPool* pool;
-    int layer = World_LocShapeToLayer(shape);
 
     assert(builder);
     assert(maps);
@@ -3019,18 +3018,19 @@ WorldBuilder_LocChangeCollisionInto(
 
     /* 1. Undo what stands in the layer now: every pool entry of it (both
      *    halves of an L-shaped wall), each through the rung it was stamped
-     *    with, as ApplyLocChange's removal loop does. */
+     *    with, as ApplyLocChange's removal loop does -- in pool order, by the
+     *    tile index (the pool does not change in this loop). A shape with no
+     *    layer matches nothing, as the walk's layer test did. */
     pool = &world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    for( int i = World_LocShapeToLayer(shape) < 0 ? -1 : World_SceneryFindAt(world, scene_x, scene_z, level, shape);
+         i >= 0;
+         i = World_SceneryFindAtAfter(world, scene_x, scene_z, level, shape, i) )
     {
-        struct WorldEntity_Scenery* old = World_EntityPoolGet(pool, i);
+        struct WorldEntity_Scenery* old = World_EntityPoolAt(pool, i);
         struct ToriRS_Location old_resolved;
         struct ToriRS_Location* old_base;
         struct ToriRS_Location* old_cfg;
 
-        if( !old || old->grid_position.x != scene_x || old->grid_position.z != scene_z ||
-            old->grid_position.level != level || World_LocShapeToLayer(old->shape) != layer )
-            continue;
         old_base = WorldAssets_Location(&builder->assets, old->loc_id);
         old_cfg = old_base ? world_builder_resolve_loc_for_place(builder, old_base, &old_resolved)
                            : NULL;

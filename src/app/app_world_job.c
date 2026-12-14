@@ -3253,7 +3253,13 @@ app_world_job_commit_when_ready(
          * in the commit's (app_world_load.c, THE PREBAKE). */
         if( !job->stage_crowded && job->stage_world && job->stage_builder &&
             !WorldBuilder_BuildActive(job->stage_builder) )
+        {
             App_WorldMapPrebake(app, job->stage_world);
+            /* And its scenery's tile index, which the swap carries over: the
+             * commit's carried-over loc changes and the next ones look up
+             * by tile (World_SceneryFindAt). */
+            World_SceneryTilesPrepare(job->stage_world);
+        }
         return 0;
     }
     app->rebuild_window.swap = (int)swap;

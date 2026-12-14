@@ -1120,6 +1120,177 @@ test_scenery(void)
     World_Free(world);
 }
 
+/* What World_SceneryFindAt answered before it had an index: the first live
+ * entity of the tile (and the shape's layer) in pool order. */
+static int
+scenery_find_walk(
+    struct World* world,
+    int x,
+    int z,
+    int level,
+    int shape,
+    int after)
+{
+    struct World_EntityPool* pool = &world->entities.scenery;
+    int const layer = World_LocShapeToLayer(shape);
+    int passed = after < 0;
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+    {
+        struct WorldEntity_Scenery* s = World_EntityPoolGet(pool, i);
+        if( !passed )
+        {
+            passed = i == after;
+            continue;
+        }
+        if( s->grid_position.x != x || s->grid_position.z != z || s->grid_position.level != level )
+            continue;
+        if( layer >= 0 && World_LocShapeToLayer(s->shape) != layer )
+            continue;
+        return i;
+    }
+    return -1;
+}
+
+/* Every tile, level and layer of `world` (and every second answer of a
+ * tile, FindAtAfter's walk), the index against the walk. */
+static int
+scenery_tiles_agree(
+    struct World* world,
+    int size)
+{
+    int const shapes[] = { -1, 0, 4, 10, 22 };
+    for( int level = 0; level < 2; level++ )
+        for( int z = 0; z < size; z++ )
+            for( int x = 0; x < size; x++ )
+                for( int s = 0; s < 5; s++ )
+                {
+                    int const want = scenery_find_walk(world, x, z, level, shapes[s], -1);
+                    if( World_SceneryFindAt(world, x, z, level, shapes[s]) != want )
+                        return 0;
+                    if( want >= 0 &&
+                        World_SceneryFindAtAfter(world, x, z, level, shapes[s], want) !=
+                            scenery_find_walk(world, x, z, level, shapes[s], want) )
+                        return 0;
+                }
+    return 1;
+}
+
+/*
+ * THE SCENERY BY TILE (world.h): World_SceneryFindAt's index answers what the
+ * pool walk answered -- the first match in POOL ORDER -- through registers,
+ * re-registers (same tile and moved), removals, slot reuse, a pool reset it
+ * did not see, and a swap that carries a prepared index over. A loc-change
+ * burst asked the walk a few times a tile: 8 ms a frame on a desktop.
+ */
+void
+test_scenery_tile_index(void)
+{
+    enum
+    {
+        SIZE = 12,
+        SLOTS = 400
+    };
+    struct World* world;
+    struct World* staged;
+    unsigned seed = 12345u;
+    int live[SLOTS];
+    int element = 100;
+    int agree = 1;
+
+    printf("TEST: the scenery by tile: World_SceneryFindAt's index against the pool walk\n");
+    world = World_TestMakeReady(64);
+    memset(live, 0, sizeof(live));
+    /* Many to a tile (small window, two levels, five layers' shapes), so the
+     * chains are long and the pool order inside them matters. */
+    for( int step = 0; step < 3000; step++ )
+    {
+        int const op = (int)((seed = seed * 1103515245u + 12345u) >> 16) % 10;
+        int const s = (int)((seed = seed * 1103515245u + 12345u) >> 16) % SLOTS;
+        int const x = (int)((seed = seed * 1103515245u + 12345u) >> 16) % SIZE;
+        int const z = (int)((seed = seed * 1103515245u + 12345u) >> 16) % SIZE;
+        int const level = (int)((seed = seed * 1103515245u + 12345u) >> 16) % 2;
+        int const shape = (int)((seed = seed * 1103515245u + 12345u) >> 16) % 23;
+        if( op < 6 || !live[s] )
+        {
+            /* A placement: a new slot, or a live one re-registered (a morph:
+             * the same tile; a region reload writing over it: another). */
+            int const same_tile = live[s] && op == 6;
+            struct WorldEntity_Scenery const* was =
+                live[s] ? World_EntityPoolAt(&world->entities.scenery, s) : NULL;
+            World_SceneryRegister(world,
+                s,
+                element++,
+                900 + shape,
+                same_tile ? was->grid_position.x : x,
+                same_tile ? was->grid_position.z : z,
+                same_tile ? was->grid_position.level : level,
+                1,
+                1,
+                shape,
+                0,
+                0,
+                "Loc",
+                NULL,
+                1);
+            live[s] = 1;
+        }
+        else
+        {
+            World_SceneryRemove(world, s);
+            live[s] = 0;
+        }
+        (void)World_TestDrainRemovedEvents(world);
+        if( step % 250 == 0 )
+            agree = agree && scenery_tiles_agree(world, SIZE);
+        /* An answer between changes keeps the index exact (no rebuild). */
+        (void)World_SceneryFindAt(world, x, z, level, shape);
+    }
+    TEST_ASSERT(agree, "every tile, level and layer: the index's answer is the walk's, through 3,000 changes");
+    TEST_ASSERT(world->scenery_tiles.valid && world->scenery_tiles.epoch == world->entities.scenery.epoch,
+        "kept exact by the registers and removals themselves");
+    {
+        struct World_EntityPool* pool = &world->entities.scenery;
+        int found = 0;
+        for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+        {
+            struct WorldEntity_Scenery* s = World_EntityPoolAt(pool, i);
+            found += World_SceneryFindByLocId(world, s->grid_position.x, s->grid_position.z, s->grid_position.level,
+                         s->loc_id) != NULL;
+        }
+        TEST_ASSERT(found == pool->active_count, "FindByLocId finds every live loc on its tile");
+    }
+
+    /* A change the index did not see (a reset of the pool): the next lookup
+     * makes it again. */
+    World_EntityPoolReset(&world->entities.scenery);
+    memset(live, 0, sizeof(live));
+    TEST_ASSERT(World_SceneryFindAt(world, 1, 1, 0, -1) == -1, "a reset pool answers nothing");
+    World_SceneryRegister(world, 7, element++, 901, 3, 4, 0, 1, 1, 10, 0, 0, "Loc", NULL, 1);
+    World_SceneryRegister(world, 3, element++, 902, 3, 4, 0, 1, 1, 0, 0, 0, "Loc", NULL, 1);
+    World_SceneryRegister(world, 5, element++, 903, 3, 4, 0, 1, 1, 1, 0, 0, "Loc", NULL, 1);
+    TEST_ASSERT(World_SceneryFindAt(world, 3, 4, 0, -1) == 7, "the first on the tile in pool order, not slot order");
+    TEST_ASSERT(World_SceneryFindAt(world, 3, 4, 0, 2) == 3, "a wall: the first of the WALL layer");
+    TEST_ASSERT(World_SceneryFindAtAfter(world, 3, 4, 0, 2, 3) == 5, "and the second half of an L wall after it");
+    TEST_ASSERT(World_SceneryFindAtAfter(world, 3, 4, 0, 2, 5) == -1, "and no third");
+
+    /* The swap: a staged world's index made before it, carried over exact. */
+    staged = World_TestMakeReady(64);
+    for( int i = 0; i < 50; i++ )
+        World_SceneryRegister(staged, i, 5000 + i, 950, i % 7, i / 7, 0, 1, 1, 10, 0, 0, "Loc", NULL, 1);
+    World_SceneryTilesPrepare(staged);
+    (void)World_TestDrainRemovedEvents(world);
+    World_SwapScene(world, staged);
+    TEST_ASSERT(world->scenery_tiles.valid && world->scenery_tiles.epoch == world->entities.scenery.epoch,
+        "a prepared staged index is exact for the pool it swaps in with");
+    TEST_ASSERT(World_SceneryFindAt(world, 3, 2, 0, -1) == 17, "and answers for it");
+    TEST_ASSERT(World_SceneryFindAt(world, 3, 4, 0, -1) == 31, "a tile both scenes hold: the new scene's");
+    TEST_ASSERT(World_SceneryFindAt(staged, 3, 4, 0, -1) == 7, "which the staged side's index still answers");
+    TEST_ASSERT(scenery_tiles_agree(world, 8), "the swapped-in index against the walk");
+
+    World_Free(staged);
+    World_Free(world);
+}
+
 /*
  * Bridge columns: three level spaces, and both directions between them.
  *
