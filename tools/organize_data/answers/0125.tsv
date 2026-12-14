@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	1295	steel_longsword	skill_combat	configs/melee/longswords.obj	high	LostCity skill_combat longswords; weapon
+obj	19960	placeholder_tuxedo_body	stay	-	medium	no evidence for home
+obj	19975	placeholder_tuxedo_body_white	stay	-	medium	no evidence for home
+obj	19972	placeholder_tuxedo_bowtie	stay	-	medium	no evidence for home
+obj	19987	placeholder_tuxedo_bowtie_white	stay	-	medium	no evidence for home
+obj	19969	placeholder_tuxedo_feet	stay	-	medium	no evidence for home
+obj	19984	placeholder_tuxedo_feet_white	stay	-	medium	no evidence for home
+obj	19963	placeholder_tuxedo_hands	stay	-	medium	no evidence for home
+obj	19978	placeholder_tuxedo_hands_white	stay	-	medium	no evidence for home
+obj	19966	placeholder_tuxedo_legs	stay	-	medium	no evidence for home
+obj	19981	placeholder_tuxedo_legs_white	stay	-	medium	no evidence for home
+obj	30630	placeholder_twinflame_piece_1	stay	-	medium	no evidence for home
+obj	30633	placeholder_twinflame_piece_2	stay	-	medium	no evidence for home
+obj	24414	placeholder_twisted_banner	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24465	placeholder_twisted_blueprints	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24396	placeholder_twisted_cane	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24462	placeholder_twisted_home_teleport_scroll	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24468	placeholder_twisted_horns	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24394	placeholder_twisted_relic_hunter_boots_t3	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24404	placeholder_twisted_relic_hunter_boots_t2	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24412	placeholder_twisted_relic_hunter_boots_t1	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24388	placeholder_twisted_relic_hunter_hat_t3	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24398	placeholder_twisted_relic_hunter_hat_t2	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24406	placeholder_twisted_relic_hunter_hat_t1	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24392	placeholder_twisted_relic_hunter_legs_t3	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24402	placeholder_twisted_relic_hunter_legs_t2	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24410	placeholder_twisted_relic_hunter_legs_t1	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24390	placeholder_twisted_relic_hunter_top_t3	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24400	placeholder_twisted_relic_hunter_top_t2	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	24408	placeholder_twisted_relic_hunter_top_t1	seasonal	configs/twisted.obj	medium	Twisted league items
+obj	17040	placeholder_twocats_amuletofcatspeak	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17041	placeholder_twocats_chores	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17043	placeholder_twocats_doctors_hat	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17044	placeholder_twocats_nurses_hat	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17038	placeholder_twocats_present	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17042	placeholder_twocats_recipe	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17039	placeholder_twocats_rewardlamp	quests/quest_atailoftwocats	configs/twocats.obj	high	stem twocats_; quest folder
+obj	17857	placeholder_twpart1	stay	-	medium	no evidence for home
+obj	17858	placeholder_twpart2	stay	-	medium	no evidence for home
+obj	17859	placeholder_twpart3	stay	-	medium	no evidence for home
+obj	17860	placeholder_twpart4	stay	-	medium	no evidence for home
+obj	18244	placeholder_tzhaar_cape_fire	minigames/minigame_fightcave	configs/fightcave.obj	medium	fire cape; Fight Caves
+varp	148	varp_crestquest	quests/quest_crest	configs/quest_crest.varp	high	scripts quest_crest; name crestquest
+obj	20446	placeholder_tzhaar_cape_fire_broken	minigames/minigame_fightcave	configs/fightcave.obj	medium	fire cape; Fight Caves
+obj	18243	placeholder_tzhaar_cape_obsidian	stay	-	medium	no evidence for home
+obj	20052	placeholder_tzhaar_cape_obsidian_r	stay	-	medium	no evidence for home
+obj	23234	placeholder_tzhaar_maul_ornament_kit	stay	-	medium	no evidence for home
+obj	18260	placeholder_tzhaar_token	stay	-	medium	no evidence for home
+obj	19128	placeholder_ugthanki_kebab	stay	-	medium	no evidence for home
+obj	19127	placeholder_ugthanki_kebab_bad	stay	-	medium	no evidence for home
+obj	19284	placeholder_ultimate_ironman_helm	player	configs/ironman.obj	medium	ironman armour; player system
+obj	19285	placeholder_ultimate_ironman_platebody	player	configs/ironman.obj	medium	ironman armour; player system
+obj	19286	placeholder_ultimate_ironman_platelegs	player	configs/ironman.obj	medium	ironman armour; player system
+obj	28288	placeholder_ultor_icon	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	28309	placeholder_ultor_ring	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	28286	placeholder_ultor_vestige	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	31670	placeholder_umbralvial	stay	-	medium	no evidence for home
+obj	23001	placeholder_uncharged_dragonbreath	stay	-	medium	no evidence for home
+obj	19184	placeholder_uncooked_admiral_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	18922	placeholder_uncooked_apple_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19658	placeholder_uncooked_botanical_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19098	placeholder_uncooked_cake	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19196	placeholder_uncooked_curry	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	22791	placeholder_uncooked_dragonfruit_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19181	placeholder_uncooked_fish_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19178	placeholder_uncooked_garden_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	18923	placeholder_uncooked_meat_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19176	placeholder_uncooked_mud_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	21686	placeholder_uncooked_mushroom_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19118	placeholder_uncooked_pitta_bread	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19133	placeholder_uncooked_pizza	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	18924	placeholder_uncooked_redberry_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19193	placeholder_uncooked_stew	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19190	placeholder_uncooked_summer_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	19187	placeholder_uncooked_wild_pie	skill_cooking	configs/cooking.obj	medium	uncooked food product
+obj	16314	placeholder_uncut_diamond	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16321	placeholder_uncut_dragonstone	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16316	placeholder_uncut_emerald	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16319	placeholder_uncut_jade	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	18245	placeholder_uncut_onyx	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16318	placeholder_uncut_opal	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16320	placeholder_uncut_red_topaz	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16315	placeholder_uncut_ruby	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	16317	placeholder_uncut_sapphire	skill_crafting	configs/crafting.obj	medium	uncut gem
+npc	7468	0_26_56_freshfish	skill_fishing	configs/fishing.npc	high	fishing spot npc; skill folder
+obj	19498	placeholder_uncut_zenyte	skill_crafting	configs/crafting.obj	medium	uncut gem
+obj	14412	placeholder_unfinished_armadylbook	stay	-	medium	no evidence for home
+obj	14410	placeholder_unfinished_bandosbook	stay	-	medium	no evidence for home
+obj	14408	placeholder_unfinished_guthixbook	stay	-	medium	no evidence for home
+obj	14404	placeholder_unfinished_saradominbook	stay	-	medium	no evidence for home
+obj	14406	placeholder_unfinished_zamorakbook	stay	-	medium	no evidence for home
+obj	14414	placeholder_unfinished_zarosbook	stay	-	medium	no evidence for home
+obj	16364	placeholder_unholy_symbol_mould	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	15249	placeholder_unicorn_horn	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15248	placeholder_unicorn_horn_dust	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15211	placeholder_unidentified_ardrigal	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15202	placeholder_unidentified_avantoe	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15205	placeholder_unidentified_cadantine	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15207	placeholder_unidentified_dwarf_weed	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15196	placeholder_unidentified_guam	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15199	placeholder_unidentified_harralander	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	30096	placeholder_unidentified_huasca	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15201	placeholder_unidentified_irit	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15204	placeholder_unidentified_kwuarm	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15206	placeholder_unidentified_lantadyme	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	16643	placeholder_unidentified_liquid	stay	-	medium	no evidence for home
+obj	15197	placeholder_unidentified_marentill	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	16641	placeholder_unidentified_powder	stay	-	medium	no evidence for home
+obj	15200	placeholder_unidentified_ranarr	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15214	placeholder_unidentified_rogues_purse	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15212	placeholder_unidentified_sito_foil	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15210	placeholder_unidentified_snake_weed	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15209	placeholder_unidentified_snapdragon	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15198	placeholder_unidentified_tarromin	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15203	placeholder_unidentified_toadflax	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15208	placeholder_unidentified_torstol	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	15213	placeholder_unidentified_volencia_moss	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	16527	placeholder_unlit_black_candle	stay	-	medium	no evidence for home
+obj	16526	placeholder_unlit_candle	stay	-	medium	no evidence for home
+obj	14580	placeholder_unlitarrow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	16338	placeholder_unstrung_diamond_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16339	placeholder_unstrung_dragonstone_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16336	placeholder_unstrung_emerald_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16334	placeholder_unstrung_gold_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	21104	placeholder_unstrung_jade_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	18229	placeholder_unstrung_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+loc	7881	marigold_3_dead	skill_farming	configs/farming.loc	high	farming patch plant loc
+obj	18241	placeholder_unstrung_magic_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18242	placeholder_unstrung_magic_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18237	placeholder_unstrung_maple_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18238	placeholder_unstrung_maple_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18234	placeholder_unstrung_oak_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18233	placeholder_unstrung_oak_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18249	placeholder_unstrung_onyx_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	21101	placeholder_unstrung_opal_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16337	placeholder_unstrung_ruby_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16335	placeholder_unstrung_sapphire_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	18230	placeholder_unstrung_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21107	placeholder_unstrung_topaz_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	18235	placeholder_unstrung_willow_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18236	placeholder_unstrung_willow_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18239	placeholder_unstrung_yew_longbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18240	placeholder_unstrung_yew_shortbow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19503	placeholder_unstrung_zenyte_amulet	skill_crafting	configs/crafting.obj	medium	crafting mould or amulet
+obj	16860	placeholder_unstrung_zogre_bow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	17165	placeholder_upass_journal	quests/quest_upass	configs/quest_upass.obj	high	stem upass; quest folder
+obj	17173	placeholder_upassdwarfbrew	quests/quest_upass	configs/quest_upass.obj	high	stem upass; quest folder
+obj	31301	placeholder_upgraded_diving_backpack	stay	-	medium	no evidence for home
+obj	31299	placeholder_upgraded_diving_helmet	stay	-	medium	no evidence for home
+obj	23257	placeholder_uris_hat	stay	-	medium	no evidence for home
+obj	16997	placeholder_used_bloom_spell	stay	-	medium	no evidence for home
+obj	33248	placeholder_v_helm	stay	-	medium	no evidence for home
+obj	18829	placeholder_vampire_dust	stay	-	medium	no evidence for home
+obj	21142	placeholder_vampyre_ring	stay	-	medium	no evidence for home
+obj	34062	placeholder_vampyre_snail_shell	stay	-	medium	no evidence for home
+obj	22381	placeholder_vanguardpet	minigames/minigame_cox	configs/cox.obj	medium	Chambers of Xeric pets
+obj	28249	placeholder_vardorvispet	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	29339	placeholder_varlamore_bone_statuette01	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29341	placeholder_varlamore_bone_statuette02	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29343	placeholder_varlamore_bone_statuette03	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29220	placeholder_varlamore_jaguar_fur	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	30110	placeholder_varlamore_key	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	30106	placeholder_varlamore_key_half_1	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	30108	placeholder_varlamore_key_half_2	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29091	placeholder_varlamore_mining_teleport	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29326	placeholder_varlamore_thieving_house_key	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29333	placeholder_varlamore_thieving_house_valuable	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	30039	placeholder_varlamore_wyrm_agility_termite	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	29902	placeholder_varlamorian_kebab	areas/area_varlamore	configs/varlamore.obj	medium	stem varlamore
+obj	18642	placeholder_varrock_armour_easy	interface_diaries	configs/diaries.obj	medium	achievement diary armour
+obj	18645	placeholder_varrock_armour_elite	interface_diaries	configs/diaries.obj	medium	achievement diary armour
+obj	18644	placeholder_varrock_armour_hard	interface_diaries	configs/diaries.obj	medium	achievement diary armour
+obj	18643	placeholder_varrock_armour_medium	interface_diaries	configs/diaries.obj	medium	achievement diary armour
+obj	22383	placeholder_vasapet	minigames/minigame_cox	configs/cox.obj	medium	Chambers of Xeric pets
+obj	13110	wilderness_sword_hard	minigames/minigame_wilderness_sword	configs/wilderness_sword.obj	high	script folder; stem wilderness_sword
+obj	19029	placeholder_veg_ball	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	19061	placeholder_vegetable_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	30433	placeholder_venator_bow_ornament_kit	stay	-	medium	no evidence for home
+obj	33662	placeholder_venator_fang	stay	-	medium	no evidence for home
+obj	33696	placeholder_venator_heart	stay	-	medium	no evidence for home
+obj	28290	placeholder_venator_icon	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	28312	placeholder_venator_ring	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	27615	placeholder_venator_shard	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	33664	placeholder_venator_tooth	stay	-	medium	no evidence for home
+obj	28284	placeholder_venator_vestige	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II boss items
+obj	15306	placeholder_venenatis_pet	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss pets
+obj	21761	placeholder_veos_kharedsts_memoirs	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21771	placeholder_veos_memoirs_arc_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21763	placeholder_veos_memoirs_hos_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21769	placeholder_veos_memoirs_lova_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21765	placeholder_veos_memoirs_pisc_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21767	placeholder_veos_memoirs_shay_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	21773	placeholder_veos_secret_page	quests/quest_clientofkourend	configs/clientofkourend.obj	high	Veos memoirs; Client of Kourend
+obj	22474	placeholder_verzikpet	minigames/minigame_tob	configs/tob.obj	medium	Theatre of Blood pet
+obj	24659	placeholder_vespulaflyingpet	minigames/minigame_cox	configs/cox.obj	medium	Chambers of Xeric pets
+obj	22385	placeholder_vespulapet	minigames/minigame_cox	configs/cox.obj	medium	Chambers of Xeric pets
+obj	27907	placeholder_vestas_longsword_bh_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh inactive variant
+obj	27903	placeholder_vestas_spear_bh_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh inactive variant
+obj	15308	placeholder_vetion_pet	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Wilderness boss pets
+obj	15309	placeholder_vetion_pet2	stay	-	high	null test record
+obj	15245	placeholder_vial_empty	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	22448	placeholder_vial_blood	stay	-	medium	no evidence for home
+obj	15234	placeholder_vial_coconut_milk	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	16800	placeholder_vial_enchanted	stay	-	medium	no evidence for home
+obj	15244	placeholder_vial_water	skill_herblore	configs/herblore.obj	medium	herb, vial or herblore ingredient
+obj	16735	placeholder_viking_another_map	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16747	placeholder_viking_beerkeg	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16733	placeholder_viking_bowstring	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16737	placeholder_viking_champion_token	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16775	placeholder_viking_cloak_black	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16763	placeholder_viking_cloak_brown	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16761	placeholder_viking_cloak_darkbrown	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16760	placeholder_viking_cloak_green	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16770	placeholder_viking_cloak_grey	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16762	placeholder_viking_cloak_lightbrown	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+loc	8627	sweetcorn_2_watered	skill_farming	configs/farming.loc	high	farming patch plant loc
+obj	16772	placeholder_viking_cloak_ocean	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16774	placeholder_viking_cloak_pink	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16773	placeholder_viking_cloak_purple	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16769	placeholder_viking_cloak_red	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16771	placeholder_viking_cloak_tangerine	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16751	placeholder_viking_draugen_talisman	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16752	placeholder_viking_draugen_talisman_uncharged	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16749	placeholder_viking_firecracker	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16750	placeholder_viking_firecracker_lit	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16744	placeholder_viking_golden_fleece	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16745	placeholder_viking_golden_wool	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16753	placeholder_viking_helmet	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16755	placeholder_viking_helmet_crush	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16757	placeholder_viking_helmet_magic	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16754	placeholder_viking_helmet_range	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16756	placeholder_viking_helmet_slash	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16738	placeholder_viking_legendary_cocktail	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16748	placeholder_viking_low_alcahol_beerkeg	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16732	placeholder_viking_map_to_hunting_grounds	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16743	placeholder_viking_musical_tree_branch	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16731	placeholder_viking_new_boots	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16739	placeholder_viking_promissary_note	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16740	placeholder_viking_promissary_note2	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16741	placeholder_viking_promissary_note3	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16729	placeholder_viking_rare_flower	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16730	placeholder_viking_song	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	21464	placeholder_viking_strung_lyre	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16782	placeholder_viking_tankard_full	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16783	placeholder_viking_tankard_empty	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16766	placeholder_viking_top_beige	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16768	placeholder_viking_top_blue	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16764	placeholder_viking_top_darkbrown	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16765	placeholder_viking_top_green	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16767	placeholder_viking_top_red	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16734	placeholder_viking_unique_fish	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16736	placeholder_viking_weather_forecast	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16776	placeholder_vikingboots	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	24264	placeholder_vikingexile_ballad	quests/quest_fremennikexiles	configs/fremennikexiles.obj	medium	Fremennik Exiles ballad
+obj	16780	placeholder_vikinggloves	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials
+obj	16779	placeholder_vikinghat	quests/quest_viking	configs/quest_viking.obj	high	stem viking; Fremennik Trials

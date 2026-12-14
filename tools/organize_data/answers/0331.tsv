@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	6861	action_drink_steamforge_brew_inside_syo_inn	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6781	action_drop_berzerker_ring	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6779	action_drop_ranger_ring	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6780	action_drop_seer_ring	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6778	action_drop_warrior_ring	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14139	action_equip_a_fletching_knife	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14140	action_equip_a_greenman_mask	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14177	action_equip_a_piece_of_blood_moon_armour	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14178	action_equip_a_piece_of_blue_moon_armour	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14179	action_equip_a_piece_of_eclipse_moon_armour	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14239	action_equip_a_tyras_helm	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14142	action_equip_an_antler_guard	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14143	action_equip_an_egg	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14172	action_equip_an_orange	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14174	action_equip_any_piece_of_moons_of_peril_armour	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14044	action_equip_avernic_treads	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6848	action_equip_enchanted_onyx_amulet	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6850	action_equip_godwars_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6847	action_equip_sos_boots	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14045	action_equip_the_confliction_gauntlets	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14063	action_equip_the_eye_of_ayak	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6809	action_finish_magic_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15374	action_finish_maple_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15375	action_finish_oak_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14912	action_finish_redwood_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15139	action_finish_willow_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15017	action_finish_yew_ent_totem_decoration	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15046	action_fletch_some_atlatl_darts	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6775	action_get_toa_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6776	action_get_tob_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6816	action_hallowed_sepulchre_floor_5	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6772	action_huey_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6795	action_hunter_moth_barehanded	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6841	action_inferno_in_30	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13887	action_kill_a_chicken	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13888	action_kill_a_hill_giant	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13907	action_kill_a_scorpion	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13629	action_kill_a_seagull	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13631	action_kill_a_thief	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13634	action_kill_an_imp_in_a_basement	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6805	action_kill_jalzek	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6803	action_kill_lesser_demon_in_wizards_tower	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6811	action_kill_lizard_shaman_in_temple	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6802	action_kill_ogress	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	13654	action_kill_the_doom_of_mokhiatl	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6773	action_loot_barrows_unique_while_wearing_barrows_item	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15022	action_make_a_greenman_carving	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15024	action_make_a_greenman_statue	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14937	action_make_a_meat_pizza	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6783	action_mine_gold_ore	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14949	action_mine_some_clay	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	14870	action_mine_some_coal_from_stone_cutter_outpost	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15104	action_obtain_an_old_boot_from_a_fishing_spot	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6860	action_poh_skillcape_deposit	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17291	action_reach_level_99_agility	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17292	action_reach_level_99_attack	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17293	action_reach_level_99_construction	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17294	action_reach_level_99_cooking	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17295	action_reach_level_99_crafting	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17296	action_reach_level_99_defence	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17297	action_reach_level_99_farming	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17298	action_reach_level_99_firemaking	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17299	action_reach_level_99_fishing	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17300	action_reach_level_99_fletching	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17301	action_reach_level_99_herblore	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17302	action_reach_level_99_hitpoints	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17303	action_reach_level_99_hunter	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17304	action_reach_level_99_magic	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17305	action_reach_level_99_mining	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17306	action_reach_level_99_prayer	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17307	action_reach_level_99_ranged	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17308	action_reach_level_99_runecraft	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17314	action_reach_level_99_sailing	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17309	action_reach_level_99_slayer	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17310	action_reach_level_99_smithing	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17311	action_reach_level_99_strength	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17312	action_reach_level_99_thieving	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	17313	action_reach_level_99_woodcutting	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15334	action_smith_a_steel_2h_sword	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6792	action_steal_from_fruit_stall	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15355	action_steal_some_bread	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6800	action_subdue_the_moons_of_peril	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6855	action_throw_gnomeball	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6785	action_total_level_500	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6786	action_total_level_1500	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6787	action_total_level_2000	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	15288	action_total_level_666	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6817	action_varlamore_thieving_house_valuable	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6777	action_vorkath_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6807	action_witness_gemstone_crab_burrow	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	6771	action_yama_unique	general	configs/actions.dbrow	medium	bingo/task action rows; enums 5950
+dbrow	16928	adamant_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	6140	adventurelog_hotspot	skill_construction	configs/poh_hotspots.dbrow	high	poh hotspot; single script folder
+dbrow	2401	afro	player	configs/hair_styles.dbrow	medium	player hair style rows
+dbrow	2407	afroside	player	configs/hair_styles.dbrow	medium	player hair style rows
+dbrow	3538	agility_arena_shop_stock_1	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	3539	agility_arena_shop_stock_2	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	3540	agility_arena_shop_stock_3	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	3541	agility_arena_shop_stock_4	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	3542	agility_arena_shop_stock_5	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	3543	agility_arena_shop_stock_6	minigames/game_agilityarena	configs/agilityarena_shop.dbrow	high	agility arena reward shop stock
+dbrow	15986	agility_shortcut_kalphite_lair_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15983	agility_shortcut_teleport_al_kharid_mine_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15982	agility_shortcut_teleport_al_kharid_palace_window	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15984	agility_shortcut_teleport_al_kharid_river_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16084	agility_shortcut_teleport_aldarin_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16078	agility_shortcut_teleport_arandar_rocks_1_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16079	agility_shortcut_teleport_arandar_rocks_2_mid	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16080	agility_shortcut_teleport_arandar_rocks_3_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15997	agility_shortcut_teleport_ardougne_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16088	agility_shortcut_teleport_auburn_valley_log_balance_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16089	agility_shortcut_teleport_auburn_valley_log_balance_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16063	agility_shortcut_teleport_barrows_wall	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15998	agility_shortcut_teleport_basalt_causeway	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16020	agility_shortcut_teleport_brimhaven_dungeon_demon_pipe	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16019	agility_shortcut_teleport_brimhaven_dungeon_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16018	agility_shortcut_teleport_brimhaven_dungeon_moss_giants	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16021	agility_shortcut_teleport_brimhaven_dungeon_red_dragon_stepping_stones	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16022	agility_shortcut_teleport_brimhaven_dungeon_vine	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16017	agility_shortcut_teleport_brimhaven_rope_swing	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16064	agility_shortcut_teleport_burgh_de_rott_low_fence	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15957	agility_shortcut_teleport_burthorpe_tight_gap	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16023	agility_shortcut_teleport_cairn_isle_rock_rockslide	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16038	agility_shortcut_teleport_catacombs_crack_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16039	agility_shortcut_teleport_catacombs_crack_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16040	agility_shortcut_teleport_catacombs_dragons_stepping_stones	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15999	agility_shortcut_teleport_catherby_rock_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16101	agility_shortcut_teleport_chaos_temple_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16042	agility_shortcut_teleport_chasm_of_fire_chain	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16041	agility_shortcut_teleport_chasm_of_fire_gap	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16006	agility_shortcut_teleport_coal_trucks_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16003	agility_shortcut_teleport_corsair_cove_cave_pillar	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16002	agility_shortcut_teleport_corsair_cove_resource_area_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16001	agility_shortcut_teleport_corsair_cove_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16047	agility_shortcut_teleport_cosmic_altar_path	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16024	agility_shortcut_teleport_crandor_rock_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16090	agility_shortcut_teleport_custodia_cave_squeeze	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16091	agility_shortcut_teleport_darkfrost_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16065	agility_shortcut_teleport_darkmeyer_wall_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16066	agility_shortcut_teleport_darkmeyer_wall_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16102	agility_shortcut_teleport_deep_wilderness_dungeon_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16034	agility_shortcut_teleport_dense_essence_mine_boulder_jump_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16035	agility_shortcut_teleport_dense_essence_mine_rocks_east	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16036	agility_shortcut_teleport_dense_essence_mine_rocks_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16037	agility_shortcut_teleport_dense_essence_mine_rocks_west	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16048	agility_shortcut_teleport_draynor_wall_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15958	agility_shortcut_teleport_dwarf_mine_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16005	agility_shortcut_teleport_eagles_peak_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16073	agility_shortcut_teleport_ectofuntus_weathered_wall	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16051	agility_shortcut_teleport_edgeville_dungeon_moss_giant_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16050	agility_shortcut_teleport_edgeville_monkeybars	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15959	agility_shortcut_teleport_falador_crumbling_wall	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15960	agility_shortcut_teleport_falador_wall_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15961	agility_shortcut_teleport_falador_wall_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16045	agility_shortcut_teleport_forthos_dungeon_strange_floor	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16053	agility_shortcut_teleport_fossil_island_hole	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16052	agility_shortcut_teleport_fossil_island_rope_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16054	agility_shortcut_teleport_fossil_island_zipline	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16060	agility_shortcut_teleport_ge_underwall_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16004	agility_shortcut_teleport_gnome_stronghold_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15962	agility_shortcut_teleport_gwd_crack	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15964	agility_shortcut_teleport_gwd_rocky_handholds	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15963	agility_shortcut_teleport_gwd_sara_rope	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15965	agility_shortcut_teleport_heroes_guild_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16043	agility_shortcut_teleport_hosidius_lake_stepping_stones	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16044	agility_shortcut_teleport_hosidius_river_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16032	agility_shortcut_teleport_hydra_pipe	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15966	agility_shortcut_teleport_ice_dungeon_giants_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15968	agility_shortcut_teleport_ice_dungeon_wyvern_entry_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15967	agility_shortcut_teleport_ice_dungeon_wyvern_hobgoblin_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15969	agility_shortcut_teleport_ice_mountain_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16081	agility_shortcut_teleport_iorwerth_dungeon_gap_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16082	agility_shortcut_teleport_iorwerth_dungeon_gap_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15985	agility_shortcut_teleport_kalphite_lair_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16030	agility_shortcut_teleport_karamja_stepping_stones	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16033	agility_shortcut_teleport_karuulm_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16025	agility_shortcut_teleport_kharazi_jungle_vine	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16103	agility_shortcut_teleport_lava_dragon_isle_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16104	agility_shortcut_teleport_lava_maze_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16055	agility_shortcut_teleport_lumbridge_swamp_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16067	agility_shortcut_teleport_mausoleum_bridge_jump	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16068	agility_shortcut_teleport_meyerditch_lab_cave	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16069	agility_shortcut_teleport_meyerditch_lab_cave_advanced	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15991	agility_shortcut_teleport_miscellania_docks_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16095	agility_shortcut_teleport_mokhaiotl_ruins_pillar	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16071	agility_shortcut_teleport_mort_myre_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16072	agility_shortcut_teleport_mos_leharmless_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15970	agility_shortcut_teleport_motherlode_mine_tunnel_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15971	agility_shortcut_teleport_motherlode_mine_tunnel_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16026	agility_shortcut_teleport_musa_point_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16070	agility_shortcut_teleport_nature_grotto_bridge	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15987	agility_shortcut_teleport_necropolis_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16087	agility_shortcut_teleport_nemus_retreat_east	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16085	agility_shortcut_teleport_nemus_retreat_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16086	agility_shortcut_teleport_nemus_retreat_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16007	agility_shortcut_teleport_observatory_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16062	agility_shortcut_teleport_paterdomus_railing	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15988	agility_shortcut_teleport_pollnivneach_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16092	agility_shortcut_teleport_proudspire_lower_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16093	agility_shortcut_teleport_proudspire_upper_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16094	agility_shortcut_teleport_ralos_rise_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15993	agility_shortcut_teleport_relekka_broken_fence	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15994	agility_shortcut_teleport_relekka_hunter_area_handholds	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16105	agility_shortcut_teleport_revenant_cave_easy_pillar_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16106	agility_shortcut_teleport_revenant_cave_easy_pillar_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16110	agility_shortcut_teleport_revenant_cave_hard_pillar	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16107	agility_shortcut_teleport_revenant_cave_pillar_medium_north_1	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16108	agility_shortcut_teleport_revenant_cave_pillar_medium_north_2	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16109	agility_shortcut_teleport_revenant_cave_pillar_medium_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16058	agility_shortcut_teleport_river_lum_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16049	agility_shortcut_teleport_river_lum_stepping_stones	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16027	agility_shortcut_teleport_shaman_caves_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16029	agility_shortcut_teleport_shilo_village_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16028	agility_shortcut_teleport_shilo_village_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15992	agility_shortcut_teleport_sinclair_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15990	agility_shortcut_teleport_slayer_dungeon_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15989	agility_shortcut_teleport_slayer_dungeon_traps	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16074	agility_shortcut_teleport_slayer_tower_broken_window	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16076	agility_shortcut_teleport_slayer_tower_chain_hard	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16075	agility_shortcut_teleport_slayer_tower_chain_medium	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16077	agility_shortcut_teleport_slayer_tower_ivy_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16096	agility_shortcut_teleport_stalker_den_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16008	agility_shortcut_teleport_stronghold_slayer_cave_tunnel	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16056	agility_shortcut_teleport_swamp_cave_stepping_stones_north	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16057	agility_shortcut_teleport_swamp_cave_stepping_stones_south	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15974	agility_shortcut_teleport_taverley_dungeon_blue_dragon_pipe	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15975	agility_shortcut_teleport_taverley_dungeon_floor_trap	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15973	agility_shortcut_teleport_taverley_dungeon_loose_railing	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15972	agility_shortcut_teleport_taverley_wall_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16097	agility_shortcut_teleport_tlati_rainforest_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16098	agility_shortcut_teleport_tlati_rainforest_rock_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16099	agility_shortcut_teleport_tonali_cavern_log_balance	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16100	agility_shortcut_teleport_tonali_cavern_stepping_stone	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15976	agility_shortcut_teleport_troll_stronghold_rooftop_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15979	agility_shortcut_teleport_trollheim_advanced_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15977	agility_shortcut_teleport_trollheim_easy_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15980	agility_shortcut_teleport_trollheim_hard_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15978	agility_shortcut_teleport_trollheim_medium_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15981	agility_shortcut_teleport_trollheim_wilderness_climb	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16061	agility_shortcut_teleport_varrock_broken_fence	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16059	agility_shortcut_teleport_varrock_castle_trellis	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16031	agility_shortcut_teleport_viyeldi_caves_rope	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16000	agility_shortcut_teleport_water_obelisk_grapple	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15996	agility_shortcut_teleport_waterbirth_island_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	15995	agility_shortcut_teleport_waterbirth_island_rocks	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16111	agility_shortcut_teleport_wilderness_gwd_crevice	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16112	agility_shortcut_teleport_wilderness_slayer_cave_jellies	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16113	agility_shortcut_teleport_wilderness_slayer_cave_lesser_demons	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16046	agility_shortcut_teleport_wintertodt_gap	seasonal	configs/leagues.dbrow	medium	league map coordinate rows
+dbrow	16012	agility_shortcut_teleport_yanille_dungeon_ledge	seasonal	configs/leagues.dbrow	medium	league map coordinate rows

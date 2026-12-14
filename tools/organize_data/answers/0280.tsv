@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	15135	royal_dyedfabric_washing_line_endr	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15238	royal_engine_platform_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15139	royal_floor_cloth	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15114	royal_general_store_counter	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15242	royal_lift_platform_at_top_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15239	royal_lift_platform_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15190	royal_light_exit	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15192	royal_light_exit_patch	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15091	royal_longhall_chair	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15128	royal_mining_stone	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15219	royal_obstical_rockswing_endl	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15218	royal_obstical_rockswing_middle	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	10714	royal_rail	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15149	royal_rock1	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15150	royal_rock2	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15151	royal_rock3	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15152	royal_rock4	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15198	royal_rock	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15200	royal_rock_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15199	royal_rock_with_rope	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15126	royal_rocks_1_large	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15122	royal_rocky_cavewall	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15123	royal_rocky_cavewall_filler	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15124	royal_rocky_cavewall_filler_mirror	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15216	royal_ropeswing_mid	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15085	royal_shallow_rocks	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15098	royal_shelf_empty	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15102	royal_shelf_books	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15100	royal_shelf_cooking	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15099	royal_shelf_empty_low	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+inv	149	death_pub	areas/area_burthorpe	configs/burthorpe.inv	medium	lostcity burthorpe.inv
+loc	15101	royal_shelf_tankards	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15240	royal_side_scaffold_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15129	royal_spade	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15086	royal_strawroof	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15087	royal_strawroof_corner	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15092	royal_table	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	14163	royal_table_small	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15241	royal_top_scaffold_multiloc	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15235	royal_top_scaffold_no_crossbar	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15233	royal_top_scaffold_post	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15236	royal_top_scaffold_pulleys	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15234	royal_top_scaffold_repaired	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15159	royal_torch_fire	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15089	royal_underground_town_walls	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15090	royal_underground_town_window	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15088	royal_viking_bench	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15156	royal_village_fire	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15157	royal_village_fire_base	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15211	royal_woodplank_for_trap	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15212	royal_woodplank_for_trap_slantey	quests/quest_royaltrouble	configs/royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	174	rubble_1	general	configs/rubble.loc	medium	rubble in many areas
+loc	175	rubble_2	general	configs/rubble.loc	medium	rubble in many areas
+loc	48188	rubble_bottles01_dark01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	dark variant placed lassar undercity
+loc	47944	rubble_bottles01_dark01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	dark variant placed lassar undercity
+loc	41589	rubble_golem_1x1	areas/area_camdozaal	configs/camdozaal.loc	medium	golem rubble placed camdozaal
+loc	41590	rubble_golem_2x2	areas/area_camdozaal	configs/camdozaal.loc	medium	golem rubble placed camdozaal
+loc	58921	rubiumdeposit1	skill_mining	configs/mining.loc	high	mine op rubium rocks
+loc	58922	rubiumdeposit1_empty	skill_mining	configs/mining.loc	high	mine op rubium rocks
+loc	58919	rubiumrock1	skill_mining	configs/mining.loc	high	mine op rubium rocks
+loc	58920	rubiumrock1_empty	skill_mining	configs/mining.loc	high	mine op rubium rocks
+loc	280	rudder	general	configs/ship.loc	low	ship part in several areas
+loc	47952	rug_default01_corner01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	low	shadow rug; lassar undercity family
+loc	47954	rug_default01_middle01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	low	shadow rug; lassar undercity family
+loc	47953	rug_default01_side01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	low	shadow rug; lassar undercity family
+loc	57345	rug_talkasti01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	57347	rug_talkasti01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	57349	rug_talkasti01_middle01_archery_store_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	57348	rug_talkasti01_middle01_general_store_icon	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	57346	rug_talkasti01_side01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52467	rug_varlamore01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52468	rug_varlamore01_corner02	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52473	rug_varlamore01_corner01_red01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	56581	rug_varlamore01_corner01_twilight01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52474	rug_varlamore01_corner02_red01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	56582	rug_varlamore01_corner02_twilight01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52471	rug_varlamore01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52472	rug_varlamore01_middle02	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52483	rug_varlamore01_middle01_green01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	56585	rug_varlamore01_middle01_twilight01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52478	rug_varlamore01_middle02_red01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52469	rug_varlamore01_side01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52470	rug_varlamore01_side02	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52475	rug_varlamore01_side01_red01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	56583	rug_varlamore01_side01_twilight01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	52476	rug_varlamore01_side02_red01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	56584	rug_varlamore01_side02_twilight01	areas/area_varlamore	configs/varlamore.loc	medium	stem rug_varlamore; placed varlamore
+loc	925	rugcorner	general	configs/rug.loc	medium	rug pieces in many areas
+loc	937	rugcorner2	general	configs/rug.loc	medium	rug pieces in many areas
+loc	976	rugcorner_blue	general	configs/rug.loc	medium	rug pieces in many areas
+loc	9162	rugcorner_dark_red	general	configs/rug.loc	medium	rug pieces in many areas
+loc	933	rugcorner_darkknight	general	configs/rug.loc	medium	rug pieces in many areas
+loc	934	rugcorner_orange	general	configs/rug.loc	medium	rug pieces in many areas
+loc	107	rugcorner_verydark	general	configs/rug.loc	medium	rug pieces in many areas
+loc	36685	prif_magictree	skill_woodcutting	configs/woodcutting.loc	high	magic tree; woodcutting script
+loc	928	rugcorner_white	general	configs/rug.loc	medium	rug pieces in many areas
+loc	927	rugmiddle	general	configs/rug.loc	medium	rug pieces in many areas
+loc	939	rugmiddle2	general	configs/rug.loc	medium	rug pieces in many areas
+loc	54058	rugmiddle_altar	general	configs/rug.loc	medium	rug pieces in many areas
+loc	978	rugmiddle_blue	general	configs/rug.loc	medium	rug pieces in many areas
+loc	44546	rugmiddle_crafting_store	general	configs/rug.loc	medium	rug pieces in many areas
+loc	932	rugmiddle_darkknight	general	configs/rug.loc	medium	rug pieces in many areas
+loc	936	rugmiddle_orange	general	configs/rug.loc	medium	rug pieces in many areas
+varp	2636	varp_poh_nexus_teleport6	skill_construction	configs/poh_nexus.varp	high	name family poh nexus
+loc	109	rugmiddle_verydark	general	configs/rug.loc	medium	rug pieces in many areas
+loc	930	rugmiddle_white	general	configs/rug.loc	medium	rug pieces in many areas
+loc	926	rugside	general	configs/rug.loc	medium	rug pieces in many areas
+loc	938	rugside2	general	configs/rug.loc	medium	rug pieces in many areas
+loc	977	rugside_blue	general	configs/rug.loc	medium	rug pieces in many areas
+loc	9163	rugside_dark_red	general	configs/rug.loc	medium	rug pieces in many areas
+loc	931	rugside_darkknight	general	configs/rug.loc	medium	rug pieces in many areas
+loc	935	rugside_orange	general	configs/rug.loc	medium	rug pieces in many areas
+loc	108	rugside_verydark	general	configs/rug.loc	medium	rug pieces in many areas
+loc	929	rugside_white	general	configs/rug.loc	medium	rug pieces in many areas
+loc	34945	runecraft_icon	skill_runecraft	configs/runecraft.loc	medium	runecraft icon
+loc	11925	runestonebarriers	stay	-	medium	no area, no refs
+loc	43511	runetemple_arch01_blood01	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	1886	runetemple_pillar	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	43509	runetemple_pillar01_blood01	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	43510	runetemple_pillar01_blood02	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	43514	runetemple_pillar02_blood03	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	43516	runetemple_pillar02_blood05	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34780	runetemple_pillar_new1	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34781	runetemple_pillar_new2	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34782	runetemple_pillar_new_top	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34799	runetemple_pillar_ol45	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34797	runetemple_pillar_old3	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	43520	runetemple_standingstone_blood01	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	34786	runetemple_standingstone_new	skill_runecraft	configs/runecraft.loc	medium	rune altar room pillars
+loc	1070	rusty_anchor_plaque	areas/port_sarim	configs/port_sarim.loc	medium	placed port_sarim high
+loc	60513	rusty_pirate_thieving_chest_open	skill_thieving	configs/thieving.loc	medium	Picklock thieving chest
+loc	60511	rusty_pirate_thieving_chest_dognose	skill_thieving	configs/thieving.loc	medium	Picklock thieving chest
+loc	60512	rusty_pirate_thieving_chest_vatrachos	skill_thieving	configs/thieving.loc	medium	Picklock thieving chest
+loc	1051	rustyanchorsign	areas/port_sarim	configs/port_sarim.loc	medium	placed port_sarim high
+loc	61492	sack_drakan01_blood03	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan
+loc	61493	sack_drakan01_blood04	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem drakan
+loc	365	sacks	general	configs/sacks.loc	medium	sacks in many areas and scripts
+loc	30378	sacks_dark_inactive	general	configs/sacks.loc	medium	sacks in many areas and scripts
+loc	47948	sacks_general01_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar
+loc	34940	sacks_noop	general	configs/sacks.loc	medium	sacks in many areas and scripts
+loc	55085	safe_aldarin01_bank01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin villa; placed varlamore
+loc	55086	safe_aldarin01_villa01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin villa; placed varlamore
+loc	29411	sage05_halo01	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas lair
+loc	29410	sage_cage	stay	-	medium	Gibbet, no placement or refs
+loc	265	sail1_l	stay	-	medium	Sail pieces, no area or refs
+loc	266	sail1_r	stay	-	medium	Sail pieces, no area or refs
+loc	267	sail2_l	stay	-	medium	Sail pieces, no area or refs
+loc	268	sail2_r	stay	-	medium	Sail pieces, no area or refs
+loc	59450	sailing_adamant_cannon	sailing	configs/sailing.loc	medium	sailing stem
+loc	55333	sailing_aldarin_shipplank_off	sailing	configs/sailing.loc	medium	sailing stem
+loc	55332	sailing_aldarin_shipplank_on	sailing	configs/sailing.loc	medium	sailing stem
+loc	55337	sailing_aldarin_to_sunsetcoast_shipplank_off	sailing	configs/sailing.loc	medium	sailing stem
+loc	55336	sailing_aldarin_to_sunsetcoast_shipplank_on	sailing	configs/sailing.loc	medium	sailing stem
+loc	60722	sailing_ballistic_attractor	sailing	configs/sailing.loc	medium	sailing stem
+loc	60433	sailing_bank_boat_helm01	sailing	configs/sailing.loc	medium	sailing stem
+loc	60431	sailing_bank_boat_hull01	sailing	configs/sailing.loc	medium	sailing stem
+loc	60432	sailing_bank_boat_sail01	sailing	configs/sailing.loc	medium	sailing stem
+loc	59707	sailing_boat_1x3_eternal_brazier	sailing	configs/sailing.loc	medium	sailing stem
+loc	59487	sailing_boat_1x3_flag_gwenith_glide	sailing	configs/sailing.loc	medium	sailing stem
+loc	59486	sailing_boat_1x3_flag_jubbly_jive	sailing	configs/sailing.loc	medium	sailing stem
+obj	27867	bh_abyssal_dagger_p++_imbue	skill_combat	configs/combat.obj	medium	poisoned weapon
+loc	59485	sailing_boat_1x3_flag_tempor_tantrum	sailing	configs/sailing.loc	medium	sailing stem
+loc	60267	sailing_boat_cargo_hold_camphor_2x5	sailing	configs/sailing.loc	medium	sailing stem
+npc	1527	0_50_50_freshfish	skill_fishing	configs/fishing.npc	high	lostcity fishing.npc; fishing spot
+loc	60623	sailing_boat_cargo_hold_camphor_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60281	sailing_boat_cargo_hold_camphor_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60637	sailing_boat_cargo_hold_camphor_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60253	sailing_boat_cargo_hold_camphor_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60594	sailing_boat_cargo_hold_camphor_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60592	sailing_boat_cargo_hold_camphor_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60269	sailing_boat_cargo_hold_ironwood_2x5	sailing	configs/sailing.loc	medium	sailing stem
+loc	60625	sailing_boat_cargo_hold_ironwood_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60283	sailing_boat_cargo_hold_ironwood_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60639	sailing_boat_cargo_hold_ironwood_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60255	sailing_boat_cargo_hold_ironwood_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60598	sailing_boat_cargo_hold_ironwood_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60596	sailing_boat_cargo_hold_ironwood_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60265	sailing_boat_cargo_hold_mahogany_2x5	sailing	configs/sailing.loc	medium	sailing stem
+loc	60621	sailing_boat_cargo_hold_mahogany_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60279	sailing_boat_cargo_hold_mahogany_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60635	sailing_boat_cargo_hold_mahogany_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60251	sailing_boat_cargo_hold_mahogany_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60590	sailing_boat_cargo_hold_mahogany_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60588	sailing_boat_cargo_hold_mahogany_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60261	sailing_boat_cargo_hold_oak_2x5	sailing	configs/sailing.loc	medium	sailing stem
+loc	60605	sailing_boat_cargo_hold_oak_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60275	sailing_boat_cargo_hold_oak_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60631	sailing_boat_cargo_hold_oak_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60247	sailing_boat_cargo_hold_oak_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60583	sailing_boat_cargo_hold_oak_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60582	sailing_boat_cargo_hold_oak_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60603	sailing_boat_cargo_hold_regular_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60629	sailing_boat_cargo_hold_regular_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60581	sailing_boat_cargo_hold_regular_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60577	sailing_boat_cargo_hold_regular_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60271	sailing_boat_cargo_hold_rosewood_2x5	sailing	configs/sailing.loc	medium	sailing stem
+loc	60627	sailing_boat_cargo_hold_rosewood_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60285	sailing_boat_cargo_hold_rosewood_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60641	sailing_boat_cargo_hold_rosewood_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60257	sailing_boat_cargo_hold_rosewood_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60602	sailing_boat_cargo_hold_rosewood_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60601	sailing_boat_cargo_hold_rosewood_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60263	sailing_boat_cargo_hold_teak_2x5	sailing	configs/sailing.loc	medium	sailing stem
+loc	60607	sailing_boat_cargo_hold_teak_2x5_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60277	sailing_boat_cargo_hold_teak_large	sailing	configs/sailing.loc	medium	sailing stem
+loc	60633	sailing_boat_cargo_hold_teak_large_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60249	sailing_boat_cargo_hold_teak_raft	sailing	configs/sailing.loc	medium	sailing stem
+loc	60586	sailing_boat_cargo_hold_teak_raft_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	60584	sailing_boat_cargo_hold_teak_raft_no_cargo	sailing	configs/sailing.loc	medium	sailing stem
+loc	59710	sailing_boat_eternal_brazier_ui	sailing	configs/sailing.loc	medium	sailing stem
+loc	59661	sailing_boat_facility_placeholder	sailing	configs/sailing.loc	medium	sailing stem
+loc	59663	sailing_boat_facility_placeholder_raft_0	sailing	configs/sailing.loc	medium	sailing stem
+loc	29465	sailing_boat_hull_gunports_kandarin_3x8_port_midships_up_pirate	sailing	configs/sailing.loc	medium	sailing stem
+loc	26196	sailing_boat_hull_gunports_kandarin_3x8_port_midships_up_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	29466	sailing_boat_hull_gunports_kandarin_3x8_port_stern_down_pirate	sailing	configs/sailing.loc	medium	sailing stem
+loc	26197	sailing_boat_hull_gunports_kandarin_3x8_port_stern_down_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	29469	sailing_boat_hull_gunports_kandarin_3x8_starboard_midships_up_pirate	sailing	configs/sailing.loc	medium	sailing stem
+loc	47183	sailing_boat_hull_gunports_kandarin_3x8_starboard_midships_up_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	29470	sailing_boat_hull_gunports_kandarin_3x8_starboard_stern_down_pirate	sailing	configs/sailing.loc	medium	sailing stem
+loc	47184	sailing_boat_hull_gunports_kandarin_3x8_starboard_stern_down_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59498	sailing_boat_hull_kandarin_1x3_camphor	sailing	configs/sailing.loc	medium	sailing stem
+loc	59499	sailing_boat_hull_kandarin_1x3_ironwood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59497	sailing_boat_hull_kandarin_1x3_mahogany	sailing	configs/sailing.loc	medium	sailing stem
+loc	59495	sailing_boat_hull_kandarin_1x3_oak	sailing	configs/sailing.loc	medium	sailing stem
+inv	255	dt_bandit_shop	shop/bandit_camp	configs/dt_bandit_shop.inv	medium	single script folder bandit camp
+loc	59500	sailing_boat_hull_kandarin_1x3_rosewood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59496	sailing_boat_hull_kandarin_1x3_teak	sailing	configs/sailing.loc	medium	sailing stem
+loc	59494	sailing_boat_hull_kandarin_1x3_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59505	sailing_boat_hull_kandarin_2x5_camphor	sailing	configs/sailing.loc	medium	sailing stem
+loc	59506	sailing_boat_hull_kandarin_2x5_ironwood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59504	sailing_boat_hull_kandarin_2x5_mahogany	sailing	configs/sailing.loc	medium	sailing stem
+loc	59502	sailing_boat_hull_kandarin_2x5_oak	sailing	configs/sailing.loc	medium	sailing stem
+loc	59507	sailing_boat_hull_kandarin_2x5_rosewood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59503	sailing_boat_hull_kandarin_2x5_teak	sailing	configs/sailing.loc	medium	sailing stem
+loc	59501	sailing_boat_hull_kandarin_2x5_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59512	sailing_boat_hull_kandarin_3x8_camphor	sailing	configs/sailing.loc	medium	sailing stem
+loc	59513	sailing_boat_hull_kandarin_3x8_ironwood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59511	sailing_boat_hull_kandarin_3x8_mahogany	sailing	configs/sailing.loc	medium	sailing stem
+loc	59509	sailing_boat_hull_kandarin_3x8_oak	sailing	configs/sailing.loc	medium	sailing stem
+loc	29472	sailing_boat_hull_kandarin_3x8_pirate	sailing	configs/sailing.loc	medium	sailing stem
+loc	59514	sailing_boat_hull_kandarin_3x8_rosewood	sailing	configs/sailing.loc	medium	sailing stem
+loc	59510	sailing_boat_hull_kandarin_3x8_teak	sailing	configs/sailing.loc	medium	sailing stem
+loc	59508	sailing_boat_hull_kandarin_3x8_wood	sailing	configs/sailing.loc	medium	sailing stem
+loc	63914	sailing_boat_mast_graveyard	sailing	configs/sailing.loc	medium	sailing stem
+loc	59467	sailing_boat_npc_kandarin_large01a	sailing	configs/sailing.loc	medium	sailing stem
+loc	59468	sailing_boat_npc_kandarin_large01b1	sailing	configs/sailing.loc	medium	sailing stem
+loc	59469	sailing_boat_npc_kandarin_large01b2	sailing	configs/sailing.loc	medium	sailing stem
+loc	59470	sailing_boat_npc_kandarin_large01c1	sailing	configs/sailing.loc	medium	sailing stem
+loc	59471	sailing_boat_npc_kandarin_large01c2	sailing	configs/sailing.loc	medium	sailing stem
+loc	59472	sailing_boat_npc_kandarin_large01d	sailing	configs/sailing.loc	medium	sailing stem
+loc	59473	sailing_boat_npc_kandarin_large01e	sailing	configs/sailing.loc	medium	sailing stem
+loc	59474	sailing_boat_npc_kandarin_large01f	sailing	configs/sailing.loc	medium	sailing stem
+loc	59475	sailing_boat_npc_kandarin_large01g	sailing	configs/sailing.loc	medium	sailing stem
+loc	59476	sailing_boat_npc_pirate_large01a	sailing	configs/sailing.loc	medium	sailing stem
+loc	59477	sailing_boat_npc_pirate_large01b1	sailing	configs/sailing.loc	medium	sailing stem
+loc	59478	sailing_boat_npc_pirate_large01b2	sailing	configs/sailing.loc	medium	sailing stem

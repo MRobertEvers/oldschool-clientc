@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	19938	varbit_music_playlist_3_track_1	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19939	varbit_music_playlist_3_track_2	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19940	varbit_music_playlist_3_track_3	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19941	varbit_music_playlist_3_track_4	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19942	varbit_music_playlist_3_track_5	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19943	varbit_music_playlist_3_track_6	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19944	varbit_music_playlist_3_track_7	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19945	varbit_music_playlist_3_track_8	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19946	varbit_music_playlist_3_track_9	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19947	varbit_music_playlist_3_track_10	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19948	varbit_music_playlist_3_track_11	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19949	varbit_music_playlist_3_track_12	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19950	varbit_music_playlist_3_track_13	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19951	varbit_music_playlist_3_track_14	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19952	varbit_music_playlist_3_track_15	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19953	varbit_music_playlist_3_track_16	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19954	varbit_music_playlist_3_track_17	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19955	varbit_music_playlist_3_track_18	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19956	varbit_music_playlist_3_track_19	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19957	varbit_music_playlist_3_track_20	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19958	varbit_music_playlist_3_track_21	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19959	varbit_music_playlist_3_track_22	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19960	varbit_music_playlist_3_track_23	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19961	varbit_music_playlist_3_track_24	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19962	varbit_music_playlist_3_track_25	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19963	varbit_music_playlist_3_track_26	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19964	varbit_music_playlist_3_track_27	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19965	varbit_music_playlist_3_track_28	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19966	varbit_music_playlist_3_track_29	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19967	varbit_music_playlist_3_track_30	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19968	varbit_music_playlist_3_track_31	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19969	varbit_music_playlist_3_track_32	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19970	varbit_music_playlist_3_track_33	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19971	varbit_music_playlist_3_track_34	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19972	varbit_music_playlist_3_track_35	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19973	varbit_music_playlist_3_track_36	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19974	varbit_music_playlist_3_track_37	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19975	varbit_music_playlist_3_track_38	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19976	varbit_music_playlist_3_track_39	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19977	varbit_music_playlist_3_track_40	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19978	varbit_music_playlist_3_track_41	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19979	varbit_music_playlist_3_track_42	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19980	varbit_music_playlist_3_track_43	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19981	varbit_music_playlist_3_track_44	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19982	varbit_music_playlist_3_track_45	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19983	varbit_music_playlist_3_track_46	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19984	varbit_music_playlist_3_track_47	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19985	varbit_music_playlist_3_track_48	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19986	varbit_music_playlist_3_track_49	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19987	varbit_music_playlist_3_track_50	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19988	varbit_music_playlist_3_track_51	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19989	varbit_music_playlist_3_track_52	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19990	varbit_music_playlist_3_track_53	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19991	varbit_music_playlist_3_track_54	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19992	varbit_music_playlist_3_track_55	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19993	varbit_music_playlist_3_track_56	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19994	varbit_music_playlist_3_track_57	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19995	varbit_music_playlist_3_track_58	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19996	varbit_music_playlist_3_track_59	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19997	varbit_music_playlist_3_track_60	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19998	varbit_music_playlist_3_track_61	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	19999	varbit_music_playlist_3_track_62	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20000	varbit_music_playlist_3_track_63	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20001	varbit_music_playlist_3_track_64	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20002	varbit_music_playlist_3_track_65	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20003	varbit_music_playlist_3_track_66	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20004	varbit_music_playlist_3_track_67	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20005	varbit_music_playlist_3_track_68	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20006	varbit_music_playlist_3_track_69	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20007	varbit_music_playlist_3_track_70	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20008	varbit_music_playlist_3_track_71	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20009	varbit_music_playlist_3_track_72	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20010	varbit_music_playlist_3_track_73	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20011	varbit_music_playlist_3_track_74	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20012	varbit_music_playlist_3_track_75	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20013	varbit_music_playlist_3_track_76	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20014	varbit_music_playlist_3_track_77	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20015	varbit_music_playlist_3_track_78	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20016	varbit_music_playlist_3_track_79	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20017	varbit_music_playlist_3_track_80	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20018	varbit_music_playlist_3_track_81	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20019	varbit_music_playlist_3_track_82	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20020	varbit_music_playlist_3_track_83	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20021	varbit_music_playlist_3_track_84	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20022	varbit_music_playlist_3_track_85	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20023	varbit_music_playlist_3_track_86	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20024	varbit_music_playlist_3_track_87	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20025	varbit_music_playlist_3_track_88	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20026	varbit_music_playlist_3_track_89	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20027	varbit_music_playlist_3_track_90	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20028	varbit_music_playlist_3_track_91	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20029	varbit_music_playlist_3_track_92	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20030	varbit_music_playlist_3_track_93	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20031	varbit_music_playlist_3_track_94	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20032	varbit_music_playlist_3_track_95	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20033	varbit_music_playlist_3_track_96	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20034	varbit_music_playlist_3_track_97	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20035	varbit_music_playlist_3_track_98	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20036	varbit_music_playlist_3_track_99	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	20037	varbit_music_playlist_3_track_100	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	10078	varbit_music_unlock_text_toggle	interface_music	configs/music_playlist.varbit	high	script interface_music
+varbit	6536	varbit_my2arm_client_coffin	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6535	varbit_my2arm_fire_ghasts	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6531	varbit_my2arm_fire_gwd	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6534	varbit_my2arm_fire_horrors	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6533	varbit_my2arm_fire_lumb	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6532	varbit_my2arm_fire_mole	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6522	varbit_my2arm_mother_type	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	6528	varbit_my2arm_status	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.varbit	high	stem my2arm; script makingfriendswithmyarm
+varbit	2790	varbit_myarm	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2798	varbit_myarm_barnabyswap	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2791	varbit_myarm_dung	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2796	varbit_myarm_dwarfjoke	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2799	varbit_myarm_fakepatch	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2797	varbit_myarm_firstgiantroc	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2795	varbit_myarm_rakejoke	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2793	varbit_myarm_shipchat	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2792	varbit_myarm_supercompost	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	2794	varbit_myarm_tubers	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varbit	high	stem myarm; script myarmsbigadventure
+varbit	6396	varbit_myq4	quests/quest_tasteofhope	configs/tasteofhope.varbit	high	stem myq4; script tasteofhope
+varbit	7255	varbit_myq5	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	15464	varbit_myq6	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	2009	varbit_myq2_garlic_chest	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.varbit	high	stem myq2; script inaidofthemyreque
+varbit	2601	varbit_myq3_agil_24_pushwall_multi	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2599	varbit_myq3_agil_4_pushwall_multi	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2600	varbit_myq3_agil_6_pushwall_multi	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2578	varbit_myq3_agil_ghetto_locked_door	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2598	varbit_myq3_agil_laddertop_wall	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2597	varbit_myq3_agil_table_trapdoor	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2585	varbit_myq3_boat_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2582	varbit_myq3_chat_value	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2586	varbit_myq3_chute_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2577	varbit_myq3_electric_shock	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2591	varbit_myq3_hidden_limb_bush	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2590	varbit_myq3_hideout_trapdoor	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2583	varbit_myq3_ignore_count	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2573	varbit_myq3_main_quest	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2584	varbit_myq3_runecase_searched	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2592	varbit_myq3_safalaan_visible	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2588	varbit_myq3_sang_punish_mining_cart	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2576	varbit_myq3_sarius_message_given	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2593	varbit_myq3_sarius_visible	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2587	varbit_myq3_sea_boat_visible	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2575	varbit_myq3_sketches_given	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2595	varbit_myq3_statue_key_painting_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2596	varbit_myq3_statue_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2594	varbit_myq3_tapestry_state	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2579	varbit_myq3_tome_xp	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2581	varbit_myq3_vamp_conv_step	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2580	varbit_myq3_vamp_hassle	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2574	varbit_myq3_vampyre_mine_punish	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	2589	varbit_myq3_wall_floorboards_down	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.varbit	high	stem myq3; script darknessofhallowvale
+varbit	6399	varbit_myq4_xp_reward	quests/quest_tasteofhope	configs/tasteofhope.varbit	high	stem myq4; script tasteofhope
+varbit	10349	varbit_myq5_ivan_convinced	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10347	varbit_myq5_kael_convinced	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10356	varbit_myq5_kael_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10353	varbit_myq5_kroy_table_1	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10354	varbit_myq5_kroy_table_2	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	13719	varbit_myq5_lab_sc_unlocked	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10350	varbit_myq5_polmafi_convinced	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10365	varbit_myq5_puzzle_completed	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10351	varbit_myq5_radigad_convinced	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10355	varbit_myq5_safalaan_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10359	varbit_myq5_trader_sven_met	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10358	varbit_myq5_veliaf_graveyard_chat	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10352	varbit_myq5_veliaf_location	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10348	varbit_myq5_vertida_convinced	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	10357	varbit_myq5_vertida_hideout	quests/quest_sinsofthefather	configs/sinsofthefather.varbit	high	stem myq5; script sinsofthefather
+varbit	15493	varbit_myq6_plinth_contents_derygull	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15494	varbit_myq6_plinth_contents_erysail	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15496	varbit_myq6_plinth_contents_essiandar	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15495	varbit_myq6_plinth_contents_friar	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15491	varbit_myq6_plinth_contents_iriandul	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15492	varbit_myq6_plinth_contents_sarl	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	15466	varbit_myq6_sarius_guile_vis	quests/quest_bloodmoonrises	configs/bloodmoonrises.varbit	high	stem myq6; declared bloodmoonrises
+varbit	1990	varbit_myreque_2_quest	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.varbit	high	stem myreque_2; script inaidofthemyreque
+varbit	13184	varbit_nex_barrier	stay	-	medium	nex barrier and story npc; no folder
+varbit	13182	varbit_nex_story_npc	stay	-	medium	nex barrier and story npc; no folder
+varbit	6145	varbit_niete_visible	quests/quest_atailoftwocats	configs/atailoftwocats.varbit	medium	npc twocats_niete
+varbit	10237	varbit_nightmare_challenge_enabled	bosses/boss_nightmare	configs/nightmare.varbit	high	stem nightmare; npc shura, portal
+varbit	10239	varbit_nightmare_challenge_first_entry	bosses/boss_nightmare	configs/nightmare.varbit	high	stem nightmare; npc shura, portal
+varbit	10137	varbit_nightmare_first_entry	bosses/boss_nightmare	configs/nightmare.varbit	high	stem nightmare; npc shura, portal
+varbit	3435	varbit_npcs_allowed	minigames/minigame_templetrek	configs/templetrek.varbit	medium	script minigame_templetrek
+varbit	2366	varbit_ntk_door1_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2367	varbit_ntk_door2_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2368	varbit_ntk_door3_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2369	varbit_ntk_door4_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2363	varbit_ntk_golden_chest_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2371	varbit_ntk_outside_door1_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2372	varbit_ntk_outside_door2_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2373	varbit_ntk_outside_door3_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2374	varbit_ntk_outside_door4_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2375	varbit_ntk_player_timer_count	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2383	varbit_ntk_right_door_opened	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2377	varbit_ntk_room_number	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2361	varbit_ntk_sarcophagus_push	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2362	varbit_ntk_sarcophagus_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2376	varbit_ntk_thieving_required	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2355	varbit_ntk_urn10_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2356	varbit_ntk_urn11_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2357	varbit_ntk_urn12_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2358	varbit_ntk_urn13_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2359	varbit_ntk_urn14_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2360	varbit_ntk_urn15_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2346	varbit_ntk_urn1_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2347	varbit_ntk_urn2_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2348	varbit_ntk_urn3_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2349	varbit_ntk_urn4_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2350	varbit_ntk_urn5_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2351	varbit_ntk_urn6_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2352	varbit_ntk_urn7_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2353	varbit_ntk_urn8_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	2354	varbit_ntk_urn9_state	minigames/minigame_pyramidplunder	configs/pyramidplunder.varbit	high	script pyramidplunder; ntk tomb locs
+varbit	3956	varbit_nzone_absorb_potion_effects	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3949	varbit_nzone_currentpoints	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3957	varbit_nzone_moneypouch_unlocked	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3951	varbit_nzone_potion_1	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3952	varbit_nzone_potion_2	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3953	varbit_nzone_potion_3	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3954	varbit_nzone_potion_4	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3946	varbit_nzone_purchaseddream	minigames/minigame_nightmarezone	configs/nightmarezone.varbit	high	stem nzone; script nightmarezone
+varbit	3829	varbit_observatory_chest1_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3830	varbit_observatory_chest2_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3831	varbit_observatory_chest3_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3832	varbit_observatory_chest4_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3833	varbit_observatory_chest5_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3834	varbit_observatory_chest6_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3835	varbit_observatory_chest7_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3827	varbit_observatory_chestchoice	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3838	varbit_observatory_cutscene_seen	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3826	varbit_observatory_gatelock	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3837	varbit_observatory_mould_pres	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	3836	varbit_observatory_scopelooked	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	5810	varbit_observatory_shortcut_rope	quests/quest_itgronigen	configs/itgronigen.varbit	low	observatory stem; xbows locs
+varbit	3828	varbit_observatory_starsign	quests/quest_itgronigen	configs/itgronigen.varbit	high	stem observatory; script itgronigen
+varbit	1770	varbit_ogre_spit_roaster	quests/quest_chompybird	configs/chompybird.varbit	high	script chompybird
+varbit	3545	varbit_olaf2_gate_completed	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3541	varbit_olaf2_gate_disk_1	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3542	varbit_olaf2_gate_disk_2	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3543	varbit_olaf2_gate_disk_3	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3544	varbit_olaf2_gate_disk_4	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3539	varbit_olaf2_killed_ulfric	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3547	varbit_olaf2_walkway_1	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3548	varbit_olaf2_walkway_2	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3549	varbit_olaf2_walkway_var	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3537	varbit_olaf_fire_multi	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3536	varbit_olaf_ingrid_quest	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3534	varbit_olaf_quest_var	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	3535	varbit_olaf_volf_quest	quests/quest_olafsquest	configs/olafsquest.varbit	high	stem olaf; script olafsquest
+varbit	4180	varbit_option_acceptaid	general	configs/general.varbit	low	shared by many quests

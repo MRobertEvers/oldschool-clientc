@@ -1,0 +1,2 @@
+quests/quest_digsite	The Digsite quest: about 65 qip_digsite_* locs (barrels, lava, rocks, tables, tunnel walls) share one stem.
+quests/quest_observatory	Observatory quest: about 27 qip_obs_* locs here (bridge, bookcases, rubble) share one stem.

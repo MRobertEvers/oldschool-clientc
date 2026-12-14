@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	26486	league_3_rune_xbow	stay	-	medium	Leagues item; no folder or refs
+loc	54902	mm_lab_machine_alembic_mal	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54895	mm_lab_machine_alembic_mm1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54894	mm_lab_machine_alembic_mma	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54893	mm_lab_machine_alembic_mmm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54870	mm_lab_machine_retort_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55389	mm_lab_machine_retort	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54874	mm_lab_machine_retort_aaa	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54875	mm_lab_machine_retort_aal	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54876	mm_lab_machine_retort_aam	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54878	mm_lab_machine_retort_lla	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54877	mm_lab_machine_retort_lll	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54879	mm_lab_machine_retort_llm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54880	mm_lab_machine_retort_mal	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54872	mm_lab_machine_retort_mma	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54873	mm_lab_machine_retort_mml	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54871	mm_lab_machine_retort_mmm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54904	mm_lab_mill	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55392	mm_lab_mixer_01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55393	mm_lab_mixer_02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55394	mm_lab_mixer_03	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54914	mm_lab_mixer01_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54907	mm_lab_mixer01_blue	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54905	mm_lab_mixer01_green	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54906	mm_lab_mixer01_red	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54915	mm_lab_mixer02_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54910	mm_lab_mixer02_blue	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54908	mm_lab_mixer02_green	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54909	mm_lab_mixer02_red	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54916	mm_lab_mixer03_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54913	mm_lab_mixer03_blue	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54911	mm_lab_mixer03_green	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54912	mm_lab_mixer03_red	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54943	mm_lab_notes_bookshelf	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54944	mm_lab_notes_bookshelf_no_op	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54958	mm_lab_puddle01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54959	mm_lab_puddle02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54960	mm_lab_puddle03	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54961	mm_lab_puddle04	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54962	mm_lab_puddle05	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54963	mm_lab_puddle06	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54953	mm_lab_shelf02_books01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54954	mm_lab_shelf02_books02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55406	mm_lab_shelf03_equipment01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55407	mm_lab_shelf03_equipment02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55408	mm_lab_shelf03_equipment01_m	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55409	mm_lab_shelf03_equipment02_m	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54867	mm_lab_switch_aga	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54869	mm_lab_switch_lye	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54868	mm_lab_switch_mox	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54918	mm_lab_vessel_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	55395	mm_lab_vessel	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54923	mm_lab_vessel_ready_aa1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54922	mm_lab_vessel_ready_aaa	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54924	mm_lab_vessel_ready_aam	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54926	mm_lab_vessel_ready_lla	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54925	mm_lab_vessel_ready_lll	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54927	mm_lab_vessel_ready_llm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54928	mm_lab_vessel_ready_mal	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54921	mm_lab_vessel_ready_mm1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54920	mm_lab_vessel_ready_mma	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54919	mm_lab_vessel_ready_mmm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54964	mm_lab_window_glass01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54965	mm_lab_window_glass02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54955	mm_lab_wine01_large01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54956	mm_lab_wine01_large02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	54957	mm_lab_wine01_large03	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab mixology machines; varlamore underground
+loc	56612	moki_agil_shortcut_middle	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56611	moki_agil_shortcut_noop	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56608	moki_agil_shortcut_north	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56610	moki_agil_shortcut_op	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56609	moki_agil_shortcut_south	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56613	moki_entrance_to_dom_boss	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	56618	moki_exit_from_dom_boss	minigames/minigame_dom	configs/dom.loc	medium	moki_ Mokhaiotl cavern; dom boss entrance
+loc	22546	molanisk_cavewall01	stay	-	medium	molanisk cave walls; no area evidence
+loc	22547	molanisk_cavewall01_mirror	stay	-	medium	molanisk cave walls; no area evidence
+loc	22548	molanisk_cavewall_stones01	stay	-	medium	molanisk cave walls; no area evidence
+npc	4742	elid_golem_black	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.npc	high	single script folder; elid_ stem
+loc	22545	molanisk_onwall	stay	-	medium	molanisk cave walls; no area evidence
+loc	34419	molch_lizard_eggs_center	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34420	molch_lizard_eggs_corner	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34407	molch_low_wall	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46425	molch_low_wall_2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34408	molch_palisade_1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34409	molch_palisade_2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34410	molch_swamp_stump1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34411	molch_swamp_stump2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34412	molch_swamp_stump3	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46422	molch_table_1x1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46423	molch_table_2x2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46424	molch_table_2x1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+varp	415	varp_roving_update_ilfeen_chant	stay	-	medium	varp shared by unrelated varbits
+loc	34642	molch_temple_barrier1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34643	molch_temple_barrier2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34644	molch_temple_barrier3	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34645	molch_temple_barrier4	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34646	molch_temple_barrier5	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34432	molch_temple_barrier_green	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34433	molch_temple_barrier_orange	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34434	molch_temple_barrier_red	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34423	molch_temple_cat	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34424	molch_temple_chest	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34425	molch_temple_chest_closed	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46427	molch_temple_chest_closed_small	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34426	molch_temple_chest_hammers	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	46426	molch_temple_chest_small	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34431	molch_temple_chest_tablet	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34429	molch_temple_chest_theiving	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34430	molch_temple_chest_theiving_open	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34422	molch_temple_exit	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34399	molch_temple_flatskew	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34400	molch_temple_flatskew_corn	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34421	molch_temple_godray	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34402	molch_temple_lizard_dwelling	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34403	molch_temple_lizard_dwelling2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34404	molch_temple_lizard_dwelling3	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34405	molch_temple_lizard_dwelling4	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34413	molch_temple_path_1	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34414	molch_temple_path_2	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34415	molch_temple_path_3	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34416	molch_temple_path_4	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34401	molch_temple_pillar_head	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34417	molch_temple_small_drip	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34418	molch_temple_small_drips	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	34406	molch_temple_table	areas/area_kebos	configs/kebos.loc	medium	molch_ lizard temple; placed Kebos
+loc	12191	mole_dugupsoil_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12192	mole_dugupsoil_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12193	mole_dugupsoil_03	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12194	mole_dugupsoil_04	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12195	mole_dugupsoil_05	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12196	mole_dugupsoil_light_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12197	mole_dugupsoil_light_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12198	mole_dugupsoil_light_05	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12199	mole_dugupsoil_light_06	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12200	mole_dugupsoil_light_07	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	29460	mole_hill_spade	bosses/boss_giantmole	configs/giantmole.loc	medium	mole_ stem; fight-privately spade
+loc	12203	mole_light_streaming	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12204	mole_ramp_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12205	mole_ramp_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12210	mole_ramp_01_mirror	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12211	mole_ramp_02_mirror	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12206	mole_ramp_mid_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12207	mole_ramp_mid_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12216	mole_rocks_small_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12217	mole_rocks_small_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12218	mole_rocks_small_03	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12219	mole_stalagtite_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12220	mole_stalagtite_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12221	mole_stalagtite_falloff	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12175	mole_wall_no_roots	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12176	mole_wall_no_roots_lvl2	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12177	mole_wall_no_roots_lvl2_big	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12208	mole_wall_ramp_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12209	mole_wall_ramp_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12214	mole_wall_ramp_01_mirror	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12215	mole_wall_ramp_02_mirror	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12180	mole_wall_roots_begin	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12184	mole_wall_roots_lvl2	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12181	mole_wall_roots_part_a	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12182	mole_wall_roots_part_b	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12183	mole_wall_roots_part_c	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12178	mole_wall_roots_start_01	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12179	mole_wall_roots_start_02	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12185	mole_wall_top	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12186	mole_wall_top5	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12188	mole_wall_top5_lvl2	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+obj	32590	cargo_crate_cocktails_musa_point	sailing	configs/cargo_crates_bas.obj	high	cargo crate family; port task refs
+loc	12187	mole_wall_top_lvl2	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12189	mole_wall_top_lvl2_big	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12222	mole_water_corner	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12223	mole_water_edge	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12224	mole_water_edge_curved	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12226	mole_water_edge_step	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12228	mole_water_plain	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12227	mole_water_step	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12225	mole_water_tip	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	12201	mole_well	areas/area_mole_hole	configs/mole_hole.loc	medium	mole_ cave scenery; placed mole hole
+loc	50355	mom2_barrel_stack	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55801	mom2_blue_tiles_base	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50298	mom2_blue_tiles_blocking	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	55797	mom2_blue_tiles_walk	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50322	mom2_canopic_holder	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50323	mom2_canopic_holder1	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50324	mom2_canopic_holder2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	8348	spirit_tree_5	skill_farming	configs/farming.loc	high	farming patch product; patch refs
+loc	50325	mom2_canopic_holder3	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50326	mom2_canopic_holder4	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50266	mom2_dais	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50212	mom2_dungeon	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50214	mom2_dungeon_a	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50215	mom2_dungeon_a_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50217	mom2_dungeon_b_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50274	mom2_dungeon_blue_tile1	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50275	mom2_dungeon_blue_tile2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50276	mom2_dungeon_blue_tile3	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50277	mom2_dungeon_blue_tile4	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50278	mom2_dungeon_blue_tile_worn1	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50279	mom2_dungeon_blue_tile_worn2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50280	mom2_dungeon_blue_tile_worn3	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50281	mom2_dungeon_blue_tile_worn4	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50346	mom2_dungeon_brasier_lit	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50347	mom2_dungeon_brasier_unlit	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50219	mom2_dungeon_column	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50228	mom2_dungeon_column_corner	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50221	mom2_dungeon_column_end	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50224	mom2_dungeon_column_end_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50222	mom2_dungeon_column_end_mirror	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50225	mom2_dungeon_column_end_mirror_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50229	mom2_dungeon_column_large	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50220	mom2_dungeon_column_middle	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50226	mom2_dungeon_column_middle_blank	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50227	mom2_dungeon_column_middle_chasm	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50223	mom2_dungeon_column_middle_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50218	mom2_dungeon_column_wall	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50213	mom2_dungeon_corner	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50269	mom2_dungeon_dais_left	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50270	mom2_dungeon_dais_right	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50268	mom2_dungeon_dais_middle	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50267	mom2_dungeon_dais_wall_scene	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50216	mom2_dungeon_damaged	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50283	mom2_dungeon_door_inactive	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50284	mom2_dungeon_door_inactive_right	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50285	mom2_dungeon_door_inactive_left	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50288	mom2_dungeon_dung	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50292	mom2_dungeon_dung_join	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50293	mom2_dungeon_dung_join_mirror	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50289	mom2_dungeon_dung_squeeze	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50290	mom2_dungeon_dung_squeeze_2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50291	mom2_dungeon_dung_squeeze_3	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50262	mom2_dungeon_join	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50263	mom2_dungeon_join_mirror	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50231	mom2_dungeon_plaster	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50232	mom2_dungeon_plaster2	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50286	mom2_dungeon_slide_door_left	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50287	mom2_dungeon_slide_door_right	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50302	mom2_dungeon_tall	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50306	mom2_dungeon_tall_bird	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50304	mom2_dungeon_tall_palm	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50307	mom2_dungeon_tall_ramp	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50308	mom2_dungeon_tall_ramp_end	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50310	mom2_dungeon_tall_ramp_end_mirror	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50309	mom2_dungeon_tall_ramp_mirror	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50303	mom2_dungeon_tall_snake	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50305	mom2_dungeon_tall_sun	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50230	mom2_dungeon_torch	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50316	mom2_grave_goods_chair	stay	-	medium	mom2_ tomb stem unidentified; no area
+obj	20403	br_maple_bow	stay	-	medium	br_ item; only drop_tables script
+loc	50317	mom2_grave_goods_chair_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50320	mom2_grave_goods_grain	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50321	mom2_grave_goods_grain_broken	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50330	mom2_grave_goods_statue_base	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50332	mom2_grave_goods_statue_good	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50331	mom2_grave_goods_statue_medium	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50329	mom2_grave_goods_statue_poor	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50327	mom2_grave_goods_table	stay	-	medium	mom2_ tomb stem unidentified; no area
+loc	50328	mom2_grave_goods_table_broken	stay	-	medium	mom2_ tomb stem unidentified; no area

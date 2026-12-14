@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	94	cert_marrentillvial	stay	-	high	noted copy of unfiled base; no home
+obj	27230	cert_masori_body	stay	-	high	noted copy of unfiled base; no home
+obj	27239	cert_masori_body_fortified	stay	-	high	noted copy of unfiled base; no home
+obj	27233	cert_masori_chaps	stay	-	high	noted copy of unfiled base; no home
+obj	27242	cert_masori_chaps_fortified	stay	-	high	noted copy of unfiled base; no home
+obj	27227	cert_masori_mask	stay	-	high	noted copy of unfiled base; no home
+obj	27236	cert_masori_mask_fortified	stay	-	high	noted copy of unfiled base; no home
+obj	5740	cert_mature_asgarnian_ale	stay	-	high	noted copy of unfiled base; no home
+obj	5754	cert_mature_axemans_folly	stay	-	high	noted copy of unfiled base; no home
+obj	5758	cert_mature_chefs_delight	stay	-	high	noted copy of unfiled base; no home
+obj	5766	cert_mature_cider	stay	-	high	noted copy of unfiled base; no home
+obj	5746	cert_mature_dragon_bitter	stay	-	high	noted copy of unfiled base; no home
+obj	5748	cert_mature_dwarven_stout	stay	-	high	noted copy of unfiled base; no home
+obj	5744	cert_mature_greenmans_ale	stay	-	high	noted copy of unfiled base; no home
+obj	5750	cert_mature_moonlight_mead	stay	-	high	noted copy of unfiled base; no home
+obj	5762	cert_mature_slayers_respite	stay	-	high	noted copy of unfiled base; no home
+obj	5742	cert_mature_wizards_mind_bomb	stay	-	high	noted copy of unfiled base; no home
+obj	4497	cert_mdaughter_broken_stick	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	4491	cert_mdaughter_mud	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	4501	cert_mdaughter_polevault	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	4493	cert_mdaughter_rock	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	4499	cert_mdaughter_rope	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	4495	cert_mdaughter_stick	quests/quest_mountaindaughter	configs/quest_mountaindaughter.obj	medium	stem mdaughter quest items
+obj	2328	cert_meat_pie	stay	-	high	noted copy of unfiled base; no home
+obj	2294	cert_meat_pizza	stay	-	high	noted copy of unfiled base; no home
+obj	29956	cert_metztonalli_white	stay	-	high	noted copy of unfiled base; no home
+obj	6060	cert_milking_stool	stay	-	high	noted copy of unfiled base; no home
+obj	5083	cert_mining_site_icon_dummy	stay	-	high	noted copy of unfiled base; no home
+obj	1587	cert_misc_key	stay	-	high	noted copy of unfiled base; no home
+obj	2360	cert_mithril_bar	stay	-	high	noted copy of unfiled base; no home
+obj	12284	cert_mithril_full_helm_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12294	cert_mithril_full_helm_trim	stay	-	high	noted copy of unfiled base; no home
+obj	448	cert_mithril_ore	stay	-	high	noted copy of unfiled base; no home
+obj	1274	cert_mithril_pickaxe	skill_combat	configs/combat.obj	low	follows base mithril_pickaxe home
+obj	12278	cert_mithril_platebody_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12288	cert_mithril_platebody_trim	stay	-	high	noted copy of unfiled base; no home
+obj	12280	cert_mithril_platelegs_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12290	cert_mithril_platelegs_trim	stay	-	high	noted copy of unfiled base; no home
+obj	12286	cert_mithril_plateskirt_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12296	cert_mithril_plateskirt_trim	stay	-	high	noted copy of unfiled base; no home
+obj	4017	cert_mm_banana_stew	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	4009	cert_mm_eye_of_gnome	quests/quest_mm	configs/quest_mm.obj	high	lostcity quest_mm; stem mm_
+obj	4001	cert_mm_helper	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_; real text
+obj	4015	cert_mm_monkey_bar	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	4011	cert_mm_monkey_magic	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	4013	cert_mm_monkey_nuts	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	4019	cert_mm_monkey_wrench	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	30003	cert_mm_prepot_device_disassembled	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	low	mm prepot device; id 30003
+obj	4003	cert_mm_reinitialisation_hint	quests/quest_mm	configs/quest_mm.obj	medium	stem mm_ monkey madness
+obj	24332	cert_mobile_birthday_cake_slice	stay	-	high	noted copy of unfiled base; no home
+obj	10953	cert_molanisk_bell	stay	-	high	noted copy of unfiled base; no home
+obj	7417	cert_mole_claw	stay	-	high	noted copy of unfiled base; no home
+obj	7419	cert_mole_skin	stay	-	high	noted copy of unfiled base; no home
+obj	23286	cert_mole_slippers	stay	-	high	noted copy of unfiled base; no home
+obj	1776	cert_molten_glass	stay	-	high	noted copy of unfiled base; no home
+obj	12354	cert_monacle	stay	-	high	noted copy of unfiled base; no home
+obj	20203	cert_monk_robebottom_gold	stay	-	high	noted copy of unfiled base; no home
+obj	23307	cert_monk_robebottom_t	stay	-	high	noted copy of unfiled base; no home
+obj	20200	cert_monk_robetop_gold	stay	-	high	noted copy of unfiled base; no home
+obj	23304	cert_monk_robetop_t	stay	-	high	noted copy of unfiled base; no home
+obj	7947	cert_monkfish	stay	-	high	noted copy of unfiled base; no home
+obj	543	cert_monkrobebottom	stay	-	high	noted copy of unfiled base; no home
+obj	545	cert_monkrobetop	stay	-	high	noted copy of unfiled base; no home
+obj	28888	cert_moonlight_antler	stay	-	high	noted copy of unfiled base; no home
+obj	2956	cert_moonlight_mead	stay	-	high	noted copy of unfiled base; no home
+obj	29419	cert_moonlite	stay	-	high	noted copy of unfiled base; no home
+obj	3409	cert_mort_serum4	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3411	cert_mort_serum3	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3413	cert_mort_serum2	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3415	cert_mort_serum1	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3380	cert_mort_slimey_eel	quests/quest_mortton	configs/quest_mortton.obj	medium	stem mort_; mortton fish
+obj	3382	cert_mort_slimey_eel_cooked	quests/quest_mortton	configs/quest_mortton.obj	medium	stem mort_; mortton fish
+obj	2973	cert_mortmyrebuddingstem	stay	-	high	noted copy of unfiled base; no home
+obj	2971	cert_mortmyremushroom	stay	-	high	noted copy of unfiled base; no home
+obj	2975	cert_mortmyrepear	stay	-	high	noted copy of unfiled base; no home
+obj	6074	cert_mourning_book1	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.obj	medium	stem mourning_book
+obj	6076	cert_mourning_book2	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.obj	medium	stem mourning_book
+obj	6078	cert_mourning_book3	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.obj	medium	stem mourning_book
+obj	6080	cert_mourning_book4	quests/quest_mourningsendpartii	configs/quest_mourningsendpartii.obj	medium	stem mourning_book
+obj	992	cert_muddy_key	stay	-	high	noted copy of unfiled base; no home
+obj	20084	cert_mummy_body	stay	-	high	noted copy of unfiled base; no home
+obj	20093	cert_mummy_feet	stay	-	high	noted copy of unfiled base; no home
+obj	20087	cert_mummy_hands	stay	-	high	noted copy of unfiled base; no home
+obj	20081	cert_mummy_head	stay	-	high	noted copy of unfiled base; no home
+obj	20090	cert_mummy_legs	stay	-	high	noted copy of unfiled base; no home
+obj	21691	cert_mushroom_pie	stay	-	high	noted copy of unfiled base; no home
+obj	12352	cert_musketeer_hat	stay	-	high	noted copy of unfiled base; no home
+obj	12444	cert_musketeer_legs	stay	-	high	noted copy of unfiled base; no home
+obj	12442	cert_musketeer_top	stay	-	high	noted copy of unfiled base; no home
+obj	9645	cert_myreque_citizen_feet	stay	-	high	noted copy of unfiled base; no home
+obj	9643	cert_myreque_citizen_legs	stay	-	high	noted copy of unfiled base; no home
+obj	9641	cert_myreque_citizen_torso	stay	-	high	noted copy of unfiled base; no home
+obj	4090	cert_mystic_hat	stay	-	high	noted copy of unfiled base; no home
+obj	4094	cert_mystic_robe_bottom	stay	-	high	noted copy of unfiled base; no home
+obj	4092	cert_mystic_robe_top	stay	-	high	noted copy of unfiled base; no home
+obj	10938	cert_nail_beast_nail	stay	-	high	noted copy of unfiled base; no home
+obj	31955	cert_narwhal_horn	stay	-	high	noted copy of unfiled base; no home
+obj	6013	cert_nasturtium	stay	-	high	noted copy of unfiled base; no home
+obj	28155	cert_nature_offerings_component	stay	-	high	noted copy of unfiled base; no home
+obj	1598	cert_necklace_mould	stay	-	high	noted copy of unfiled base; no home
+obj	21158	cert_necklace_of_faith	stay	-	high	noted copy of unfiled base; no home
+obj	34402	cert_necklace_of_fangs	stay	-	high	noted copy of unfiled base; no home
+obj	3854	cert_necklace_of_minigames_8	stay	-	high	noted copy of unfiled base; no home
+obj	3856	cert_necklace_of_minigames_7	stay	-	high	noted copy of unfiled base; no home
+obj	3858	cert_necklace_of_minigames_6	stay	-	high	noted copy of unfiled base; no home
+obj	3860	cert_necklace_of_minigames_5	stay	-	high	noted copy of unfiled base; no home
+obj	3862	cert_necklace_of_minigames_4	stay	-	high	noted copy of unfiled base; no home
+obj	3864	cert_necklace_of_minigames_3	stay	-	high	noted copy of unfiled base; no home
+obj	3866	cert_necklace_of_minigames_2	stay	-	high	noted copy of unfiled base; no home
+obj	3868	cert_necklace_of_minigames_1	stay	-	high	noted copy of unfiled base; no home
+obj	21147	cert_necklace_of_passage_5	stay	-	high	noted copy of unfiled base; no home
+obj	21150	cert_necklace_of_passage_4	stay	-	high	noted copy of unfiled base; no home
+obj	21152	cert_necklace_of_passage_3	stay	-	high	noted copy of unfiled base; no home
+obj	21154	cert_necklace_of_passage_2	stay	-	high	noted copy of unfiled base; no home
+obj	21156	cert_necklace_of_passage_1	stay	-	high	noted copy of unfiled base; no home
+obj	33640	cert_necklace_of_rupture	stay	-	high	noted copy of unfiled base; no home
+obj	304	cert_net	stay	-	high	noted copy of unfiled base; no home
+obj	2517	cert_newbie_pot_flour	stay	-	high	noted copy of unfiled base; no home
+obj	2531	cert_newbiebones	stay	-	high	noted copy of unfiled base; no home
+obj	2515	cert_newbieraw_shrimp	stay	-	high	noted copy of unfiled base; no home
+obj	2513	cert_newbieshrimp	stay	-	high	noted copy of unfiled base; no home
+obj	551	cert_newcomer_map	stay	-	high	noted copy of unfiled base; no home
+obj	31720	cert_nickel_ore	stay	-	high	noted copy of unfiled base; no home
+obj	26404	cert_nihil_horn	stay	-	high	noted copy of unfiled base; no home
+obj	34389	cert_nosave_lanscape_tool	stay	-	high	noted copy of unfiled base; no home
+obj	1721	cert_nostringsnake	stay	-	high	noted copy of unfiled base; no home
+obj	1715	cert_nostringstar	stay	-	high	noted copy of unfiled base; no home
+obj	9027	cert_ntk_ivory_comb	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9045	cert_ntk_jewelled_sceptre_3	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9047	cert_ntk_jewelled_sceptre_2	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9049	cert_ntk_jewelled_sceptre_1	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9051	cert_ntk_jewelled_sceptre_0	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9029	cert_ntk_scarab_gold	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9033	cert_ntk_scarab_pottery	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9031	cert_ntk_scarab_stone	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9041	cert_ntk_seal_gold	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9043	cert_ntk_seal_stone	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9035	cert_ntk_statuette_gold	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9037	cert_ntk_statuette_pottery	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	9039	cert_ntk_statuette_stone	minigames/minigame_pyramidplunder	configs/plunder.obj	low	ntk artefacts; pyramid plunder
+obj	1522	cert_oak_logs	minigames/game_mortton	configs/mortton.obj	low	follows base oak_logs home
+obj	6044	cert_oak_roots	stay	-	high	noted copy of unfiled base; no home
+obj	30754	cert_oathplate_chest	stay	-	high	noted copy of unfiled base; no home
+obj	30751	cert_oathplate_helm	stay	-	high	noted copy of unfiled base; no home
+obj	30757	cert_oathplate_legs	stay	-	high	noted copy of unfiled base; no home
+obj	34718	cert_obligator_uncharged	stay	-	high	noted copy of unfiled base; no home
+obj	11657	cert_observatory_glassblowing_book	stay	-	high	noted copy of unfiled base; no home
+obj	21299	cert_obsidian_helmet	stay	-	high	noted copy of unfiled base; no home
+obj	21302	cert_obsidian_platebody	stay	-	high	noted copy of unfiled base; no home
+obj	21305	cert_obsidian_platelegs	stay	-	high	noted copy of unfiled base; no home
+obj	20066	cert_occult_kit	stay	-	high	noted copy of unfiled base; no home
+obj	12003	cert_occult_necklace	stay	-	high	noted copy of unfiled base; no home
+obj	11945	cert_odium_shard1	stay	-	high	noted copy of unfiled base; no home
+obj	11946	cert_odium_shard2	stay	-	high	noted copy of unfiled base; no home
+obj	11947	cert_odium_shard3	stay	-	high	noted copy of unfiled base; no home
+obj	21839	cert_ogre_helmet	stay	-	high	noted copy of unfiled base; no home
+obj	4523	cert_oil_lamp_unlit	stay	-	high	noted copy of unfiled base; no home
+obj	4526	cert_oil_lamp_empty	stay	-	high	noted copy of unfiled base; no home
+obj	4536	cert_oil_lantern_empty	stay	-	high	noted copy of unfiled base; no home
+obj	4538	cert_oil_lantern_unlit	stay	-	high	noted copy of unfiled base; no home
+obj	4541	cert_oil_lantern_frame	stay	-	high	noted copy of unfiled base; no home
+obj	20030	cert_old_demon_mask	stay	-	high	noted copy of unfiled base; no home
+obj	4778	zogre_brutal_iron	quests/quest_zogreflesheaters	configs/quest_zogreflesheaters.obj	medium	stem zogre; quest ammo
+obj	3423	cert_oliveoil4	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3425	cert_oliveoil3	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3427	cert_oliveoil2	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	3429	cert_oliveoil1	quests/quest_mortton	configs/quest_mortton.obj	medium	follows base mortton home
+obj	6574	cert_onyx	stay	-	high	noted copy of unfiled base; no home
+obj	6578	cert_onyx_necklace	stay	-	high	noted copy of unfiled base; no home
+obj	6576	cert_onyx_ring	stay	-	high	noted copy of unfiled base; no home
+obj	1610	cert_opal	stay	-	high	noted copy of unfiled base; no home
+obj	21118	cert_opal_bracelet	stay	-	high	noted copy of unfiled base; no home
+obj	21091	cert_opal_necklace	stay	-	high	noted copy of unfiled base; no home
+obj	21082	cert_opal_ring	stay	-	high	noted copy of unfiled base; no home
+obj	1032	cert_orange_cape	stay	-	high	noted copy of unfiled base; no home
+obj	1770	cert_orangedye	stay	-	high	noted copy of unfiled base; no home
+obj	11917	cert_os_birthday_cake_slice	stay	-	high	noted copy of unfiled base; no home
+obj	26603	cert_osb9_report	stay	-	high	noted copy of unfiled base; no home
+varp	3078	varp_date_minutes	stay	-	medium	varbit-only refs; no home
+obj	410	cert_oysterempty	stay	-	high	noted copy of unfiled base; no home
+obj	408	cert_oystershell	stay	-	high	noted copy of unfiled base; no home
+obj	12729	cert_pack_airrune	stay	-	high	noted copy of unfiled base; no home
+obj	21699	cert_pack_airrune_tzhaar	stay	-	high	noted copy of unfiled base; no home
+obj	13255	cert_pack_basket	stay	-	high	noted copy of unfiled base; no home
+obj	13194	cert_pack_bone_bolt	stay	-	high	noted copy of unfiled base; no home
+obj	12743	cert_pack_box_trap	stay	-	high	noted copy of unfiled base; no home
+obj	22661	cert_pack_bucket	stay	-	high	noted copy of unfiled base; no home
+obj	12739	cert_pack_chaosrune	stay	-	high	noted copy of unfiled base; no home
+obj	19705	cert_pack_compost	stay	-	high	noted copy of unfiled base; no home
+obj	12733	cert_pack_earthrune	stay	-	high	noted copy of unfiled base; no home
+obj	21705	cert_pack_earthrune_tzhaar	stay	-	high	noted copy of unfiled base; no home
+obj	12860	cert_pack_eye_newt	stay	-	high	noted copy of unfiled base; no home
+obj	11882	cert_pack_feather	stay	-	high	noted copy of unfiled base; no home
+obj	12735	cert_pack_firerune	stay	-	high	noted copy of unfiled base; no home
+loc	8037	curry_tree_4_diseased	skill_farming	configs/farming.loc	high	farming patch loc; name family
+obj	21708	cert_pack_firerune_tzhaar	stay	-	high	noted copy of unfiled base; no home
+obj	11884	cert_pack_fishing_bait	stay	-	high	noted copy of unfiled base; no home
+obj	20743	cert_pack_jug_empty	stay	-	high	noted copy of unfiled base; no home
+obj	12745	cert_pack_magic_imp_box	stay	-	high	noted copy of unfiled base; no home
+obj	12737	cert_pack_mindrune	stay	-	high	noted copy of unfiled base; no home
+obj	12741	cert_pack_ojibway_bird_snare	stay	-	high	noted copy of unfiled base; no home
+obj	12858	cert_pack_olive_oil	stay	-	high	noted copy of unfiled base; no home
+obj	13251	cert_pack_plant_pot_compost	stay	-	high	noted copy of unfiled base; no home
+obj	13253	cert_pack_sack	stay	-	high	noted copy of unfiled base; no home
+obj	11886	cert_pack_slayer_broad_arrowhead	stay	-	high	noted copy of unfiled base; no home
+obj	11888	cert_pack_slayer_broad_bolt_unfinished	stay	-	high	noted copy of unfiled base; no home
+obj	12010	cert_pack_softclay	stay	-	high	noted copy of unfiled base; no home
+obj	11878	cert_pack_vial_empty	stay	-	high	noted copy of unfiled base; no home
+obj	11880	cert_pack_vial_water	stay	-	high	noted copy of unfiled base; no home
+obj	12731	cert_pack_waterrune	stay	-	high	noted copy of unfiled base; no home
+loc	21772	hellhound_iron_gate_active	minigames/minigame_cerberus	configs/cerberus.loc	medium	script cerberus; hellhound gate
+obj	21702	cert_pack_waterrune_tzhaar	stay	-	high	noted copy of unfiled base; no home
+obj	34773	cert_painted_shortbow	stay	-	high	noted copy of unfiled base; no home
+obj	34767	cert_painted_shortsword	stay	-	high	noted copy of unfiled base; no home
+obj	2340	cert_palm_leaf	skill_cooking	configs/cooking.obj	low	lostcity cooking oomlie meat
+obj	5973	cert_papaya	stay	-	high	noted copy of unfiled base; no home
+obj	971	cert_papyrus	stay	-	high	noted copy of unfiled base; no home
+obj	620	cert_paramayaticket	areas/area_shilo	configs/shilo.obj	medium	lostcity area_shilo
+obj	1894	cert_partial_cake	stay	-	high	noted copy of unfiled base; no home
+obj	1900	cert_partial_chocolate_cake	stay	-	high	noted copy of unfiled base; no home
+obj	1954	cert_pastry_dough	stay	-	high	noted copy of unfiled base; no home
+obj	13230	cert_pegasian_crystal	stay	-	high	noted copy of unfiled base; no home
+obj	12429	cert_penguin_mask	stay	-	high	noted copy of unfiled base; no home
+obj	31818	cert_perildance_bitter	stay	-	high	noted copy of unfiled base; no home
+obj	7935	cert_pest_field_ration	stay	-	high	noted copy of unfiled base; no home
+obj	234	cert_pestle_and_mortar	stay	-	high	noted copy of unfiled base; no home
+loc	25788	kr_seers_doubledoorl	areas/area_seers	configs/seers.loc	medium	stem kr_seers; seers door
+obj	1578	cert_petecandlestick	stay	-	high	noted copy of unfiled base; no home
+obj	760	cert_phoenixkey2	stay	-	high	noted copy of unfiled base; no home
+obj	4626	cert_pickpocket_guide_desert_bandit	stay	-	high	noted copy of unfiled base; no home
+obj	3244	cert_pickpocket_guide_farmer	stay	-	high	noted copy of unfiled base; no home
+obj	4296	cert_pickpocket_guide_fham	stay	-	high	noted copy of unfiled base; no home
+obj	3687	cert_pickpocket_guide_fremennik_citizen	stay	-	high	noted copy of unfiled base; no home
+obj	3258	cert_pickpocket_guide_gnome	stay	-	high	noted copy of unfiled base; no home
+obj	3250	cert_pickpocket_guide_guard	stay	-	high	noted copy of unfiled base; no home
+obj	3260	cert_pickpocket_guide_hero	stay	-	high	noted copy of unfiled base; no home
+obj	3252	cert_pickpocket_guide_knight	stay	-	high	noted copy of unfiled base; no home
+obj	3242	cert_pickpocket_guide_man	stay	-	high	noted copy of unfiled base; no home
+obj	5069	cert_pickpocket_guide_master_farmer	stay	-	high	noted copy of unfiled base; no home
+obj	4312	cert_pickpocket_guide_mham	stay	-	high	noted copy of unfiled base; no home
+obj	3256	cert_pickpocket_guide_paladin	stay	-	high	noted copy of unfiled base; no home
+obj	3248	cert_pickpocket_guide_rogue	stay	-	high	noted copy of unfiled base; no home
+loc	8063	orange_tree_fruit_6	skill_farming	configs/farming.loc	high	farming patch loc; name family
+obj	3246	cert_pickpocket_guide_warrior	stay	-	high	noted copy of unfiled base; no home
+obj	3254	cert_pickpocket_guide_watchman	stay	-	high	noted copy of unfiled base; no home
+obj	2316	cert_pie_shell	stay	-	high	noted copy of unfiled base; no home
+obj	2314	cert_piedish	stay	-	high	noted copy of unfiled base; no home
+obj	1790	cert_piedish_unfired	stay	-	high	noted copy of unfiled base; no home
+obj	352	cert_pike	stay	-	high	noted copy of unfiled base; no home
+obj	31666	cert_pillarvial	stay	-	high	noted copy of unfiled base; no home
+obj	2115	cert_pineapple	skill_cooking	configs/cooking.obj	medium	follows base pineapple home
+obj	2302	cert_pineapple_pizza	stay	-	high	noted copy of unfiled base; no home
+obj	2049	cert_pineapple_punch	stay	-	high	noted copy of unfiled base; no home
+obj	2119	cert_pineapple_ring	stay	-	high	noted copy of unfiled base; no home
+obj	1014	cert_pink_skirt	stay	-	high	noted copy of unfiled base; no home
+obj	7131	cert_pirate_bandana_blue	stay	-	high	noted copy of unfiled base; no home

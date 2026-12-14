@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	33070	sw_slayer_helm_i_hooded	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25189	sw_slayer_helm_i_hydra	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25902	sw_slayer_helm_i_jad	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25185	sw_slayer_helm_i_purple	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25183	sw_slayer_helm_i_red	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25187	sw_slayer_helm_i_turquoise	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25191	sw_slayer_helm_i_twisted	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25908	sw_slayer_helm_i_verzik	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25914	sw_slayer_helm_i_zuk	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25262	sw_warrior_ring	item_imbue	configs/item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	4521	swamp_cave_bug	skill_slayer	configs/slayer.obj	medium	slayer feature dbrows
+obj	4520	swamp_cave_slime	skill_slayer	configs/slayer.obj	medium	slayer feature dbrows
+obj	4519	swamp_wallbeast	skill_slayer	configs/slayer.obj	medium	slayer feature dbrows
+obj	7950	swan_army	quests/quest_swansong	configs/swansong.obj	high	stem swan_; swansong scripts
+obj	7951	swan_book	quests/quest_swansong	configs/swansong.obj	high	stem swan_; swansong scripts
+obj	7943	swan_monkfish	quests/quest_swansong	configs/swansong.obj	high	stem swan_; swansong scripts
+obj	7942	swan_raw_monkfish	quests/quest_swansong	configs/swansong.obj	high	stem swan_; swansong scripts
+obj	5986	sweetcorn	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	5990	sweetcorn_burnt	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	5988	sweetcorn_cooked	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	5139	sweetcorn_seed_2	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	5140	sweetcorn_seed_3	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	5141	sweetcorn_seed_4	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	5142	sweetcorn_seed_5	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	5320	sweetcorn_seed	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	31952	swift_albatross_feather	sailing	configs/sailing.obj	medium	sailing boat facility dbrow
+obj	31556	swordtip_squid	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	12775	tablet_annakarl	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+npc	3458	icediamond_icewarrior	quests/quest_deserttreasure	configs/deserttreasure.npc	high	deserttreasure script; real npc
+obj	12776	tablet_carrallangar	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12777	tablet_dareeyak	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12778	tablet_ghorrock	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12779	tablet_kharyll	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12780	tablet_lassar	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12781	tablet_paddewa	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12782	tablet_senntisten	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	24336	tablet_target	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	24251	tablet_wildycrabs	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	25580	tackle_box	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	22047	tale_serafina	stay	-	high	nothing points anywhere
+obj	31121	talteklan_letter	stay	-	high	nothing points anywhere
+obj	30400	tangled_echoing_orb	minigames/minigame_hespori	configs/hespori.obj	low	leagues echo hespori dbrow
+obj	30390	tangled_lizard_charged	minigames/minigame_hespori	configs/hespori.obj	low	leagues echo hespori dbrow
+obj	25758	raids_vial_antipoison_1	skill_herblore	configs/herblore.obj	medium	family skill_herblore; potion
+obj	30392	tangled_lizard_uncharged	minigames/minigame_hespori	configs/hespori.obj	low	leagues echo hespori dbrow
+obj	33681	tarnished_2h_sword	stay	-	high	nothing points anywhere
+obj	33693	tarnished_amulet	stay	-	high	nothing points anywhere
+obj	33683	tarnished_battleaxe	stay	-	high	nothing points anywhere
+obj	33689	tarnished_bracelet	stay	-	high	nothing points anywhere
+obj	33685	tarnished_halberd	stay	-	high	nothing points anywhere
+obj	33677	tarnished_longsword	stay	-	high	nothing points anywhere
+obj	33691	tarnished_necklace	stay	-	high	nothing points anywhere
+obj	33687	tarnished_ring	stay	-	high	nothing points anywhere
+obj	33679	tarnished_spear	stay	-	high	nothing points anywhere
+obj	5293	tarromin_seed	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	33109	tbone_steak	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	33112	tbone_steak_burned	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	6305	tbw_skewer_stick	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6303	tbw_spider_on_shaft_burnt	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6299	tbw_spider_on_shaft_cooked	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6295	tbw_spider_on_shaft_raw	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6301	tbw_spider_on_stick_burnt	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6297	tbw_spider_on_stick_cooked	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6293	tbw_spider_on_stick_raw	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6359	tbw_villager_armband_blue	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6347	tbw_villager_armband_cream	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6379	tbw_villager_armband_purple	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6369	tbw_villager_armband_yellow	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6355	tbw_villager_hat_blue	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6345	tbw_villager_hat_cream	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6375	tbw_villager_hat_purple	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6365	tbw_villager_hat_yellow	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6353	tbw_villager_robe_blue	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6343	tbw_villager_robe_cream	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6373	tbw_villager_robe_purple	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6363	tbw_villager_robe_yellow	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6357	tbw_villager_sandals_blue	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6349	tbw_villager_sandals_cream	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6377	tbw_villager_sandals_purple	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6367	tbw_villager_sandals_yellow	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6351	tbw_villager_shirt_blue	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6341	tbw_villager_shirt_cream	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6371	tbw_villager_shirt_purple	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	6361	tbw_villager_shirt_yellow	minigames/minigame_tai_bwo_wannai_cleanup	configs/tai_bwo_wannai_cleanup.obj	medium	tbw cleanup seq; villager outfits, spider
+obj	3165	tbwt_banana_in_karamja_rum	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3148	tbwt_burnt_karambwan	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3188	tbwt_cleaning_cloth	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3144	tbwt_cooked_karambwan	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3154	tbwt_cooked_karambwan_paste	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3151	tbwt_cooked_karambwanji	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3156	tbwt_cooked_karambwanji_paste	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3161	tbwt_crafting_manual	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3157	tbwt_karambwan_vessel	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3166	tbwt_monkey_corpse	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3167	tbwt_monkey_skin	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3153	tbwt_poisonous_karambwan_paste	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3146	tbwt_poorly_cooked_karambwan	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	21394	tbwt_quest_cooked_karambwanji	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3152	tbwt_raw_karambwan_paste	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3155	tbwt_raw_karambwanji_paste	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3169	tbwt_seaweed_in_monkey_corpse	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3168	tbwt_seaweed_in_monkey_skin_sandwich	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	3162	tbwt_sliced_banana	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	129	2dosestatrestore	skill_herblore	configs/brewing/potions.obj	medium	lostcity name skill_herblore potions
+obj	3164	tbwt_sliced_banana_in_karamja_rum	quests/quest_tbwt	configs/tbwt.obj	high	stem tbwt_; quest_tbwt scripts
+obj	21486	teak_seed	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	21492	teak_seeds_2	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	21493	teak_seeds_3	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	21494	teak_seeds_4	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	21495	teak_seeds_5	skill_farming	configs/farming.obj	medium	farming dbrow; seed/crop
+obj	11996	team_leader_helper	stay	-	high	nothing points anywhere
+obj	12804	tear_of_saradomin	skill_combat	configs/combat.obj	low	combat script
+obj	24656	tektonenragedpet	minigames/minigame_cox	configs/cox.obj	medium	Tekton pets; CoX boss
+obj	22378	tektonpet	minigames/minigame_cox	configs/cox.obj	medium	Tekton pets; CoX boss
+obj	34033	teleportscroll_ardeaglais	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	13249	teleportscroll_cerberus	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	30775	teleportscroll_chasmoffire	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	30040	teleportscroll_colossal_wyrm	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12403	teleportscroll_digsite	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12410	teleportscroll_elf	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12404	teleportscroll_feldip	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	29684	teleportscroll_guthixian_temple	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12642	teleportscroll_lumberyard	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12405	teleportscroll_lunarisle	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12406	teleportscroll_mortton	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12411	teleportscroll_mosles	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12402	teleportscroll_nardah	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12407	teleportscroll_pestcontrol	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12408	teleportscroll_piscatoris	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	21802	teleportscroll_revenants	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	29782	teleportscroll_spidercave	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12409	teleportscroll_taibwo	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	23387	teleportscroll_watson	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	12938	teleportscroll_zulandra	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	4557	telescope_dummy	quests/quest_itgronigen	configs/itgronigen.obj	medium	single script folder
+obj	19631	teletab_ape	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19629	teletab_barrows	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	22949	teletab_battlefront	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19627	teletab_cemetery	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19615	teletab_draynor	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19621	teletab_fenk	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19625	teletab_harmony	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19613	teletab_lumbridge	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19617	teletab_mind_altar	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19619	teletab_salve	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	19623	teletab_westardy	skill_magic	configs/magic.obj	medium	teleport tablet/scroll; magic scripts
+obj	26981	temp_lion_helm01	stay	-	high	nothing points anywhere
+obj	13189	template_for_bought	stay	-	high	nothing points anywhere
+obj	14401	template_for_placeholder	stay	-	high	nothing points anywhere
+obj	7776	templetrek_blue_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	10936	templetrek_blue_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7777	templetrek_long_vine	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7775	templetrek_red_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	10935	templetrek_red_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7778	templetrek_short_vine	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7800	templetrek_snail_shell	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7801	templetrek_swamp_snake_hide	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7773	templetrek_swamptree_branch	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7782	templetrek_tome_agility_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7783	templetrek_tome_agility_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7784	templetrek_tome_agility_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7794	templetrek_tome_firemaking_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7795	templetrek_tome_firemaking_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+loc	34471	kebos_farming_guild_gate_t2_left_open	areas/area_kebos	configs/kebos.loc	medium	placed kebos; guild door
+obj	7796	templetrek_tome_firemaking_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7779	templetrek_tome_fishing_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7780	templetrek_tome_fishing_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7781	templetrek_tome_fishing_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7791	templetrek_tome_mining_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7792	templetrek_tome_mining_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7793	templetrek_tome_mining_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7788	templetrek_tome_slayer_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7789	templetrek_tome_slayer_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7790	templetrek_tome_slayer_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7785	templetrek_tome_thieving_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7786	templetrek_tome_thieving_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7787	templetrek_tome_thieving_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7797	templetrek_tome_woodcutting_level_1	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7798	templetrek_tome_woodcutting_level_2	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7799	templetrek_tome_woodcutting_level_3	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	7774	templetrek_yellow_token	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	10934	templetrek_yellow_token_var	minigames/minigame_templetrek	configs/templetrek.obj	high	stem templetrek_
+obj	31738	tempor_tantrum_cosmetic_chest	sailing	configs/sailing.obj	medium	tempor tantrum sailing trial
+obj	31742	tempor_tantrum_cosmetic_feet	sailing	configs/sailing.obj	medium	tempor tantrum sailing trial
+obj	31736	tempor_tantrum_cosmetic_head	sailing	configs/sailing.obj	medium	tempor tantrum sailing trial
+obj	31740	tempor_tantrum_cosmetic_legs	sailing	configs/sailing.obj	medium	tempor tantrum sailing trial
+obj	25569	tempoross_book_research_notes	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25567	tempoross_book_ships_log	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25566	tempoross_crystallised_harpoonfish	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25571	tempoross_damp_egg	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25565	tempoross_harpoonfish	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25564	tempoross_raw_harpoonfish	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25590	tempoross_reward_casket	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25602	temporosspet	minigames/minigame_tempoross	configs/tempoross.obj	high	stem tempoross; tempoross dbrow
+obj	25666	tetra	skill_fishing	configs/fishing.obj	low	fishing and cooking dbrows
+obj	34659	tfa_cape_t1	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34661	tfa_cape_t2	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34663	tfa_cape_t3	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34665	tfa_cape_t4	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34667	tfa_cape_t5	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	35026	tfa_guthixian_root	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34730	tfa_midraid_supplies_leftovers	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34729	tfa_midraid_supplies_note	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34675	tfa_mote_air	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34671	tfa_mote_earth	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34677	tfa_mote_fire	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34673	tfa_mote_water	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34656	tfa_ocellus_p2_sword_discharge	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34658	tfa_records_room_key	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34657	tfa_start_message	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	34679	tfa_zeal_reward	areas/area_guthixian_archive	configs/guthixian_archive.obj	high	stem tfa_; archive scripts
+obj	12861	tg14_meal	seasonal	configs/seasonal.obj	low	holiday item
+obj	27542	tgod_compost	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27518	tgod_final_note	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27524	tgod_garden_1_lake_map	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27523	tgod_garden_1_plant_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27525	tgod_garden_2_forest_map	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27526	tgod_garden_2_poison_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27527	tgod_garden_2_rune_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27528	tgod_garden_3_bucket_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27529	tgod_garden_3_carving_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27532	tgod_garden_3_compass	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27530	tgod_garden_3_package_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+varp	3680	varp_toa_invocations_preset_1a	minigames/minigame_toa	configs/toa.varp	high	toa script
+obj	27531	tgod_garden_3_transfer_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27533	tgod_garden_4_creature_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27534	tgod_garden_4_delivery_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27535	tgod_garden_4_light_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27536	tgod_garden_4_recycling_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27537	tgod_garden_4_rune_diagram	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27515	tgod_hint_note	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27538	tgod_hourglass	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27511	tgod_journal	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27539	tgod_magic_tablet	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27540	tgod_poison	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27541	tgod_rune	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27517	tgod_strangle_note	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27519	tgod_tablet_1	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27520	tgod_tablet_2	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27521	tgod_tablet_3	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+loc	19029	lotr_ruins_door_down_lvl2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	placed tarn razorlor
+obj	27522	tgod_tablet_4	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27513	tgod_translations	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	27516	tgod_vine_note	quests/quest_gardenofdeath	configs/gardenofdeath.obj	high	stem tgod_; gardenofdeath scripts
+obj	11848	thanksgiving_turkey	seasonal	configs/seasonal.obj	low	holiday item
+obj	6285	thatching_spar_dense	quests/quest_eaglepeak	configs/eaglepeak.obj	low	single script folder
+obj	6281	thatching_spar_light	quests/quest_eaglepeak	configs/eaglepeak.obj	low	single script folder
+obj	6283	thatching_spar_med	quests/quest_eaglepeak	configs/eaglepeak.obj	low	single script folder
+obj	20110	the_bowl	minigames/game_trail	configs/trail.obj	medium	clue reward dbrow
+obj	22049	the_weeping	stay	-	high	nothing points anywhere
+obj	23224	thieving_bag	minigames/game_trail	configs/trail.obj	medium	clue reward dbrow
+obj	4447	thosf_reward_lamp	general	configs/lamp.obj	medium	reward lamp used by many quests
+obj	1855	thpunishrock	quests/quest_desertrescue	configs/desertrescue.obj	high	desertrescue dbrow and script
+obj	27279	thread_of_elidinis	minigames/minigame_toa	configs/toa.obj	high	toa unique dbrow
+obj	5525	tiara	skill_runecraft	configs/runecraft.obj	medium	runecraft scripts
+obj	5527	tiara_air	skill_runecraft	configs/runecraft.obj	medium	runecraft scripts

@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	4177	waa_helper	stay	-	medium	no clear home
+obj	4179	waa_stick	skill_agility	configs/agility.obj	medium	agility course item
+obj	6635	wanted_crystal_ball	quests/quest_wanted	configs/wanted.obj	high	wanted stem; quest script
+obj	6636	wanted_solus_trophy	quests/quest_wanted	configs/wanted.obj	high	wanted stem; quest script
+obj	8860	war_strength_barrel1	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8861	war_strength_barrel2	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8862	war_strength_barrel3	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8863	war_strength_barrel4	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8864	war_strength_barrel5	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8865	war_strength_fine_ashes	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8857	war_strength_shot	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8858	war_strength_shot18	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8859	war_strength_shot22	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	12802	ward_upgrade_kit	stay	-	medium	no clear home
+obj	27382	wardenpet_akkha	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27383	wardenpet_baba	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27354	wardenpet_elidinis	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27387	wardenpet_elidinis_destroyed	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27384	wardenpet_kephri	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27352	wardenpet_tumeken	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27386	wardenpet_tumeken_destroyed	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	27385	wardenpet_zebak	minigames/minigame_toa	configs/toa.obj	high	warden pets; toa script
+obj	8851	warguild_tokens	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8852	warguild_tokens_2	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8853	warguild_tokens_3	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8854	warguild_tokens_4	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	8855	warguild_tokens_5	minigames/minigame_warriorsguild	configs/warriorsguild.obj	high	Warriors Guild strength room items
+obj	1415	warhammer	general	configs/warhammer.obj	medium	weapon used by many features
+obj	33669	warm_maggot_egg	stay	-	medium	no clear home
+obj	28301	warrior_icon	stay	-	medium	no clear home
+obj	6735	warrior_ring	stay	-	medium	no clear home
+obj	26967	water_circlet	quests/quest_icthlarin	configs/icthlarin.obj	medium	single quest script
+obj	26969	water_circlet_charged	quests/quest_beneathcursedsands	configs/beneathcursedsands.obj	medium	single quest script
+obj	34410	water_sapphire	stay	-	medium	no clear home
+obj	5331	watering_can_0	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5333	watering_can_1	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5334	watering_can_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5335	watering_can_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5336	watering_can_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+npc	9044	crystal_scorpion_hm	minigames/minigame_gauntlet	configs/gauntlet_monsters.npc	high	gauntlet script
+obj	5337	watering_can_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5338	watering_can_6	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5339	watering_can_7	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5340	watering_can_8	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	6797	watering_can_dummy	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+loc	49098	dt2_ghorrock_cell_gate	quests/quest_deserttreasureii	configs/deserttreasureii.loc	medium	dt2 stem; Ghorrock cell gate
+obj	5982	watermelon	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5143	watermelon_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5144	watermelon_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5145	watermelon_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5146	watermelon_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5321	watermelon_seed	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5984	watermelon_slice	stay	-	medium	no clear home
+obj	27667	wbr_callisto_claws	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27695	wbr_dragon_pickaxe_broken	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27670	wbr_venenatis_fang	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27673	wbr_vetion_skull	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27693	wbr_vm_orepack	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27684	wbr_voidwaker_blade	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27687	wbr_voidwaker_gem	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	27681	wbr_voidwaker_hilt	minigames/minigame_revcaves	configs/revcaves.obj	medium	wbr stem; revcaves scripts
+obj	23127	wc_clue_nest_beginner	skill_woodcutting	configs/woodcutting.obj	medium	wc stem; nest items
+obj	19712	wc_clue_nest_easy	skill_woodcutting	configs/woodcutting.obj	medium	wc stem; nest items
+obj	19718	wc_clue_nest_elite	skill_woodcutting	configs/woodcutting.obj	medium	wc stem; nest items
+obj	19716	wc_clue_nest_hard	skill_woodcutting	configs/woodcutting.obj	medium	wc stem; nest items
+obj	19714	wc_clue_nest_medium	skill_woodcutting	configs/woodcutting.obj	medium	wc stem; nest items
+obj	5937	weapon_poison+	skill_herblore	configs/herblore.obj	medium	poison potion family
+obj	5940	weapon_poison++	skill_herblore	configs/herblore.obj	medium	poison potion family
+obj	29774	wearable_saw_offhand	general	configs/saw.obj	low	used by four unrelated scripts
+obj	25711	wearable_stool_blue	stay	-	medium	no clear home
+obj	25710	wearable_stool_red	stay	-	medium	no clear home
+obj	6055	weeds	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22599	weiss_teleport_basalt	areas/area_trollweiss	configs/trollweiss.obj	medium	Weiss teleport item
+obj	4181	werewolf_slide_hold	skill_agility	configs/agility.obj	medium	agility course item
+obj	6814	werewolve_fur	general	configs/fur.obj	medium	shops, quest and drop tables
+obj	30808	wet_cloth	stay	-	medium	no clear home
+obj	30874	wet_cloth_dummy	stay	-	medium	no clear home
+obj	29558	wgs_archive_note	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29573	wgs_bomb	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29519	wgs_broav	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29518	wgs_broav_unconcious	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29534	wgs_cellkey	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29536	wgs_com_tele_orb	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29537	wgs_com_tele_orb_2	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29566	wgs_dark_squall_hood	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29570	wgs_dark_squall_robe_bottom	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29568	wgs_dark_squall_robe_top	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29533	wgs_darksquall_portrait	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29521	wgs_dirtyclothes	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29552	wgs_guthix_temple_elemental_key_air	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29553	wgs_guthix_temple_elemental_key_earth	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29554	wgs_guthix_temple_elemental_key_fire	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29555	wgs_guthix_temple_elemental_key_water	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29539	wgs_henge_piece_agility	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29542	wgs_henge_piece_attack	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29551	wgs_henge_piece_balance	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29545	wgs_henge_piece_combat	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29544	wgs_henge_piece_defence	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29540	wgs_henge_piece_energy	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29549	wgs_henge_piece_fishing	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29548	wgs_henge_piece_hunting	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29550	wgs_henge_piece_magic	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29547	wgs_henge_piece_prayer	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29546	wgs_henge_piece_ranged	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+loc	13008	desert_door_l_open	doors	configs/doors.loc	medium	sibling desert_door_l is in doors
+obj	29541	wgs_henge_piece_restore	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29543	wgs_henge_piece_strength	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29523	wgs_key_ruby	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29535	wgs_lucien_teleorb	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29524	wgs_movario_temperature_notes	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29525	wgs_researchnotes_1	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29526	wgs_researchnotes_2	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+loc	8044	curry_tree_5_dead	skill_farming	configs/farming.loc	high	farming patch states
+obj	29530	wgs_rich_snapdragon_herb	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29538	wgs_rich_snapdragon_seed	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29572	wgs_silif_follower_armour_obj	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29517	wgs_starting_message	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29559	wgs_stone_of_jas_dummy_item	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29531	wgs_super_truth_serum	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29532	wgs_truth_serum	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29556	wgs_vine_flower	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29522	wgs_wastepaperbasket_inv	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29527	wgs_weight_1kg	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29528	wgs_weight_2kg	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	29529	wgs_weight_5kg	quests/quest_whileguthixsleeps	configs/wgs.obj	high	wgs stem; quest script
+obj	31811	whirlpool_surprise	sailing	configs/sailing.obj	medium	sailing script
+obj	28331	whisperer_tablet	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item/pet
+obj	28246	whispererpet	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item/pet
+obj	1005	white_apron	general	configs/apron.obj	medium	used by many quests and shops
+obj	22887	white_lily_seed	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22889	white_lily_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22890	white_lily_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22891	white_lily_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22892	white_lily_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	6621	white_med_helm	general	configs/white_armour.obj	low	shop and defence feature
+obj	20269	white_unicorn_mask	minigames/game_trail	configs/trail.obj	medium	clue reward rows
+obj	5105	whiteberry_bush_seed	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5220	whiteberry_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5221	whiteberry_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5222	whiteberry_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5223	whiteberry_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	22932	whitelilly	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	27676	wild_cave_accursed_uncharged_recol	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	22557	wild_cave_amulet	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21807	wild_cave_artifact_500	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21810	wild_cave_artifact_1000	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21813	wild_cave_artifact_2000	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	22299	wild_cave_artifact_4000	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	22302	wild_cave_artifact_8000	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	22305	wild_cave_artifact_16000	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21816	wild_cave_bracelet_charged	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21817	wild_cave_bracelet_uncharged	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21804	wild_cave_obelisk_crystal	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	27785	wild_cave_sceptre_uncharged_recol	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21820	wild_cave_shard	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21822	wild_cave_shard_graphic_2x	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21823	wild_cave_shard_graphic_3x	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21824	wild_cave_shard_graphic_4x	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	21825	wild_cave_shard_graphic_5x	minigames/minigame_revcaves	configs/revcaves.obj	high	wild_cave stem; revcaves scripts
+obj	7208	wild_pie	skill_cooking	configs/cooking.obj	medium	pie cooking product
+obj	5192	wildblood_hop_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5193	wildblood_hop_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5194	wildblood_hop_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5195	wildblood_hop_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5311	wildblood_hop_seed	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	6002	wildblood_hops	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	29455	wilderness_blip_blocking_scroll	stay	-	medium	no clear home
+obj	4315	wilderness_cape_1	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4317	wilderness_cape_2	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+loc	8218	krandorian_hops_fullygrown	skill_farming	configs/farming.loc	high	farming patch states
+obj	4319	wilderness_cape_3	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4321	wilderness_cape_4	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4323	wilderness_cape_5	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4325	wilderness_cape_6	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4327	wilderness_cape_7	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4329	wilderness_cape_8	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4331	wilderness_cape_9	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4333	wilderness_cape_10	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4335	wilderness_cape_11	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4337	wilderness_cape_12	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4339	wilderness_cape_13	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4341	wilderness_cape_14	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4343	wilderness_cape_15	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4345	wilderness_cape_16	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4347	wilderness_cape_17	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4349	wilderness_cape_18	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4351	wilderness_cape_19	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4353	wilderness_cape_20	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4355	wilderness_cape_21	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4357	wilderness_cape_22	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4359	wilderness_cape_23	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4361	wilderness_cape_24	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4363	wilderness_cape_25	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4365	wilderness_cape_26	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4367	wilderness_cape_27	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4369	wilderness_cape_28	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4371	wilderness_cape_29	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4373	wilderness_cape_30	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4375	wilderness_cape_31	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4377	wilderness_cape_32	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4379	wilderness_cape_33	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4381	wilderness_cape_34	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4383	wilderness_cape_35	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4385	wilderness_cape_36	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4387	wilderness_cape_37	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4389	wilderness_cape_38	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4391	wilderness_cape_39	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4393	wilderness_cape_40	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4395	wilderness_cape_41	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4397	wilderness_cape_42	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4399	wilderness_cape_43	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4401	wilderness_cape_44	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4403	wilderness_cape_45	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4405	wilderness_cape_46	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4407	wilderness_cape_47	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4409	wilderness_cape_48	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4411	wilderness_cape_49	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	4413	wilderness_cape_50	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	20217	wilderness_cape_i	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	20214	wilderness_cape_x	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	20211	wilderness_cape_zero	areas/port_sarim	configs/port_sarim.obj	high	team cape family; port_sarim script
+obj	11940	wilderness_fishing_bait	skill_fishing	configs/fishing.obj	medium	fishing script
+obj	29128	wildkebbit_cooked	skill_cooking	configs/cooking.obj	low	cooking feature dbrow
+obj	21433	wildwars_champion_amulet	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21428	wildwars_team1_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21434	wildwars_team1_champion_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21429	wildwars_team2_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21435	wildwars_team2_champion_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21430	wildwars_team3_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21436	wildwars_team3_champion_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21431	wildwars_team4_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21437	wildwars_team4_champion_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21432	wildwars_team5_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+obj	21438	wildwars_team5_champion_cape	minigames/game_wildyevents	configs/wildyevents.obj	low	Wilderness event team capes
+loc	34834	hosdun_agility_shortcut	skill_agility	configs/agility.loc	medium	agility shortcut; placed Forthos
+obj	29460	wildy_agility_token	skill_agility	configs/agility.obj	medium	agility course item
+obj	26651	wildy_loot_key0	minigames/game_lootkeys	configs/lootkeys.obj	medium	loot key family
+obj	26652	wildy_loot_key1	minigames/game_lootkeys	configs/lootkeys.obj	medium	loot key family
+obj	26653	wildy_loot_key2	minigames/game_lootkeys	configs/lootkeys.obj	medium	loot key family
+obj	26654	wildy_loot_key3	minigames/game_lootkeys	configs/lootkeys.obj	medium	loot key family
+obj	26655	wildy_loot_key4	minigames/game_lootkeys	configs/lootkeys.obj	medium	loot key family
+obj	6556	wileycatobject	skill_construction	configs/construction.obj	medium	construction script
+obj	6558	wileycatobject_black	skill_construction	configs/construction.obj	medium	construction script
+obj	6560	wileycatobject_bluegrey	skill_construction	configs/construction.obj	medium	construction script
+obj	6557	wileycatobject_brown	skill_construction	configs/construction.obj	medium	construction script
+obj	6559	wileycatobject_browngrey	skill_construction	configs/construction.obj	medium	construction script
+obj	7585	wileycatobject_hell	skill_construction	configs/construction.obj	medium	construction script
+obj	6555	wileycatobject_light	skill_construction	configs/construction.obj	medium	construction script
+obj	5933	willow_branch	skill_farming	configs/farming.obj	medium	farming seed/crop/tool
+obj	6045	willow_roots	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5313	willow_seed	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5115	willow_seeds_2	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5116	willow_seeds_3	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5117	willow_seeds_4	skill_farming	configs/farming.obj	high	farming seed/crop/tool
+obj	5118	willow_seeds_5	skill_farming	configs/farming.obj	high	farming seed/crop/tool

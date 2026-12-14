@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	43559	gotr_steps_runestone02_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43560	gotr_steps_runestone02_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43561	gotr_steps_runestone02_corner03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43557	gotr_steps_runestone02_edge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43558	gotr_steps_runestone02_edge02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43564	gotr_steps_runestone02_transcorn01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43565	gotr_steps_runestone02_transcorn02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43566	gotr_steps_runestone02_transcorn03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43567	gotr_steps_runestone02_transcorn04	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43562	gotr_steps_runestone02_transition01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43563	gotr_steps_runestone02_transition02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43570	gotr_steps_runestone03_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43571	gotr_steps_runestone03_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43572	gotr_steps_runestone03_corner03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43568	gotr_steps_runestone03_edge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43569	gotr_steps_runestone03_edge02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43540	gotr_tiles_runestone01_corner01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43541	gotr_tiles_runestone01_corner02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43542	gotr_tiles_runestone01_corner03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43543	gotr_tiles_runestone01_corner04	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43537	gotr_tiles_runestone01_edge01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43538	gotr_tiles_runestone01_edge02	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43539	gotr_tiles_runestone01_edge03	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43536	gotr_tiles_runestone01_middle01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43732	gotr_uncharged_cells	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43733	gotr_weak_cells	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43629	gotr_whalefall_default01	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	43754	gotr_workbench	minigames/minigame_gotr	configs/gotr.loc	high	stem gotr_ Guardians of the Rift
+loc	20827	grab_evil_twin_barrel	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20826	grab_evil_twin_barrel_rack	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20828	grab_evil_twin_barrow_empty	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20814	grab_evil_twin_cage	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20833	grab_evil_twin_chair	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20824	grab_evil_twin_cogs	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20825	grab_evil_twin_conveyer_cogs	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20820	grab_evil_twin_crates1	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20821	grab_evil_twin_crates2	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20829	grab_evil_twin_rug1	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20830	grab_evil_twin_rug2	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20831	grab_evil_twin_rug3	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20834	grab_evil_twin_sack_pile_large	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20835	grab_evil_twin_sack_pile_small	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20823	grab_evil_twin_small_crates	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20832	grab_evil_twin_torch	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20815	grab_evil_twin_wall	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20816	grab_evil_twin_wall_two	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	20819	grab_evil_twin_woodenrailing_hillskew	macro_evil_twin	configs/macro_evil_twin.loc	high	grab_evil_twin random event; stem table
+loc	3865	grandwall1	areas/area_gnome	configs/gnome.loc	medium	placed 37_52 area_gnome
+loc	3866	grandwall3	areas/area_gnome	configs/gnome.loc	medium	placed 37_52 area_gnome
+loc	3871	grandwall1_rail	areas/area_gnome	configs/gnome.loc	medium	placed 37_52 area_gnome
+loc	3878	grandwall1_upper_lamp	areas/area_gnome	configs/gnome.loc	medium	placed 37_52 area_gnome
+loc	3867	grandwall3left	areas/area_gnome	configs/gnome.loc	medium	placed 37_52 area_gnome
+loc	10949	grapevine_clickzone_empty	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11760	grapevine_clickzone_dead	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11758	grapevine_clickzone_grape_1	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11750	grapevine_clickzone_grapes_5	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11752	grapevine_clickzone_grapes_4	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11754	grapevine_clickzone_grapes_3	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11756	grapevine_clickzone_grapes_2	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11168	grapevine_clickzone_growing_1	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11170	grapevine_clickzone_growing_2	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11172	grapevine_clickzone_growing_3	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11629	grapevine_clickzone_growing_4	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11745	grapevine_clickzone_growing_5	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11747	grapevine_clickzone_growing_6	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11166	grapevine_clickzone_seedling	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11164	grapevine_clickzone_treated	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11748	grapevine_clickzone_xp	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11759	grapevine_dead	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	10948	grapevine_empty_e	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	10947	grapevine_empty_w	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11757	grapevine_grape_1	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11749	grapevine_grapes_5	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11751	grapevine_grapes_4	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11753	grapevine_grapes_3	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11755	grapevine_grapes_2	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11167	grapevine_growing_1	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11169	grapevine_growing_2	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11171	grapevine_growing_3	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11173	grapevine_growing_4	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11744	grapevine_growing_5	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11746	grapevine_growing_6	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	1753	grapevine_lord_hosidius	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	1754	grapevine_old	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12605	grapevine_patch_01	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12606	grapevine_patch_02	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12607	grapevine_patch_03	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12608	grapevine_patch_04	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13422	grapevine_patch_05	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13423	grapevine_patch_06	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13424	grapevine_patch_07	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13425	grapevine_patch_08	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13426	grapevine_patch_09	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13427	grapevine_patch_10	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13428	grapevine_patch_11	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	13429	grapevine_patch_12	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11810	grapevine_patch_clickzone_01	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+obj	27629	4doseforgottenbrew	skill_herblore	configs/herblore.obj	medium	potion doses; herblore product
+loc	11811	grapevine_patch_clickzone_02	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11812	grapevine_patch_clickzone_03	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11813	grapevine_patch_clickzone_04	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11814	grapevine_patch_clickzone_05	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11815	grapevine_patch_clickzone_06	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11816	grapevine_patch_clickzone_07	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11817	grapevine_patch_clickzone_08	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11947	grapevine_patch_clickzone_09	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12598	grapevine_patch_clickzone_10	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12599	grapevine_patch_clickzone_11	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	12600	grapevine_patch_clickzone_12	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11165	grapevine_seedling	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	1750	grapevine_support	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	1751	grapevine_support_l	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	1752	grapevine_support_r	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11163	grapevine_treated_e	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+loc	11162	grapevine_treated_w	skill_farming	configs/farming.loc	medium	grapevine patch stages; farming skill
+obj	24125	crystal_halberd_2500	skill_combat	configs/combat.obj	medium	crystal_halberd family in skill_combat
+loc	1253	grass_1	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1254	grass_2	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1255	grass_3	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1256	grass_4	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1272	grass_1_swamp	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1273	grass_2_swamp	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1274	grass_3_swamp	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1275	grass_4_swamp	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1257	grass_light_1	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1258	grass_light_2	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1259	grass_light_3	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	1260	grass_light_4	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	42909	grass_short_snow_1	stay	-	medium	placed only unknown squares
+loc	42910	grass_short_snow_2	stay	-	medium	placed only unknown squares
+loc	42911	grass_short_snow_3	stay	-	medium	placed only unknown squares
+loc	42912	grass_short_snow_4	stay	-	medium	placed only unknown squares
+loc	48565	grass_strangler_brown_default01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48566	grass_strangler_brown_default02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48567	grass_strangler_brown_default03	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48568	grass_strangler_brown_default04	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48564	grass_strangler_corner02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+npc	13432	wgs_heroes_harrallak_wounded_lying_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.npc	high	real; stem wgs_; script folder
+loc	48556	grass_strangler_default01	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48557	grass_strangler_default02	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48558	grass_strangler_default03	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48559	grass_strangler_default04	areas/area_stranglewood	configs/stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	40836	grass_vampyrium01_centre01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40837	grass_vampyrium01_corner01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61089	grass_vampyrium01_default01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61090	grass_vampyrium01_default02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61091	grass_vampyrium01_default03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61092	grass_vampyrium01_default04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40838	grass_vampyrium01_edge01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40839	grass_vampyrium01_short01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40840	grass_vampyrium01_short02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40841	grass_vampyrium01_short03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40842	grass_vampyrium01_short04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40843	grass_vampyrium01_short05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	60850	grass_vampyrium01_short06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40830	grass_vampyrium01_tall01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40831	grass_vampyrium01_tall02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40832	grass_vampyrium01_tall03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40833	grass_vampyrium01_tall04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40834	grass_vampyrium01_tall05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	40835	grass_vampyrium01_tall06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	23914	grassland_short_3_castle_edge	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	23915	grassland_short_4_castle_edge	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	23916	grassland_short_4_castle_edge2	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	16382	grassland_short_grass_1	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	16383	grassland_short_grass_2	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	16384	grassland_short_grass_3	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	16385	grassland_short_grass_4	general	configs/grass.loc	medium	grass scenery placed in many areas
+loc	991	grassyfencing	areas/area_ardougne_east	configs/ardougne_east.loc	high	placed 41_51 ardougne_east
+loc	992	grassyfencing2	areas/area_ardougne_east	configs/ardougne_east.loc	high	placed 41_51 ardougne_east
+loc	10055	gravedigger_mausoleum	stay	-	medium	random-event loc; no matching folder
+loc	179	gravel_1	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	180	gravel_3	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	181	gravel_4	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	182	gravel_5	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	176	gravel_brown_2	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	177	gravel_brown_3	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	178	gravel_brown_4	general	configs/gravel.loc	medium	gravel scenery placed in many areas
+loc	4137	gravemound_bot	general	configs/gravemound.loc	medium	placed wilderness, mortmyre, draynor
+loc	4136	gravemound_top	general	configs/gravemound.loc	medium	placed wilderness, mortmyre, draynor
+loc	404	gravestone1	general	configs/gravestone.loc	medium	placed ardougne, mortmyre, others
+loc	405	gravestone2	general	configs/gravestone.loc	medium	placed ardougne, mortmyre, others
+loc	63687	graveyard_blood01_splatter02_hidden01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63688	graveyard_blood01_splatter02_hidden02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63689	graveyard_blood01_splatter02_hidden03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63621	graveyard_boss_ledge_climb_down	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63719	graveyard_cave01_dugupsoil01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63720	graveyard_cave01_dugupsoil02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63721	graveyard_cave01_dugupsoil03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63722	graveyard_cave02_dugupsoil01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63723	graveyard_cave02_dugupsoil02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63724	graveyard_cave02_dugupsoil03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63732	graveyard_cave_boat_hull01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63733	graveyard_cave_boat_hull02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63742	graveyard_cave_bones01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63743	graveyard_cave_bones02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63744	graveyard_cave_bones03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63745	graveyard_cave_bones04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63762	graveyard_cave_cart01_broken01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63741	graveyard_cave_corpse01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63716	graveyard_cave_dugupsoil01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63717	graveyard_cave_dugupsoil02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63718	graveyard_cave_dugupsoil03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63856	graveyard_cave_entry	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63699	graveyard_cave_exit	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63754	graveyard_cave_mushroom01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63755	graveyard_cave_mushroom02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63756	graveyard_cave_mushroom03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63757	graveyard_cave_mushroom04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63748	graveyard_cave_plank01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63704	graveyard_cave_rocks_large01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63705	graveyard_cave_rocks_medium01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63706	graveyard_cave_rocks_medium02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63707	graveyard_cave_rocks_medium03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63709	graveyard_cave_rocks_medium04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63710	graveyard_cave_rocks_medium05	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63708	graveyard_cave_rocks_medium03_m	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63711	graveyard_cave_rocks_small01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+varp	363	varp_misc_varbit_3	quests/quest_misc	configs/misc.varp	medium	name family varp_misc_varbit
+loc	63712	graveyard_cave_rocks_small02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63713	graveyard_cave_rocks_small03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63714	graveyard_cave_rocks_small04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63715	graveyard_cave_rocks_small05	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63702	graveyard_cave_rocks_steps01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63703	graveyard_cave_rocks_steps01_visible	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63749	graveyard_cave_shards01_ice01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63750	graveyard_cave_shards01_ice02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63751	graveyard_cave_shards01_ice03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63752	graveyard_cave_shards01_ice04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63753	graveyard_cave_shards01_ice05	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63700	graveyard_cave_shipwreck01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63701	graveyard_cave_shipwreck02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63725	graveyard_cave_shipwreck03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63727	graveyard_cave_shipwreck04	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+obj	25373	trailblazer_harpoon_no_infernal	skill_fishing	configs/fishing.obj	medium	harpoon; scripts skill_fishing
+loc	63729	graveyard_cave_shipwreck05	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63730	graveyard_cave_shipwreck06	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63731	graveyard_cave_shipwreck07	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63726	graveyard_cave_shipwreck03_offset01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63728	graveyard_cave_shipwreck04_offset01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63734	graveyard_cave_skeleton01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63735	graveyard_cave_skeleton02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63736	graveyard_cave_skeleton03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63737	graveyard_cave_skeleton04_seated01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63738	graveyard_cave_skeleton05_floating01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63739	graveyard_cave_skeleton06_floating01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63740	graveyard_cave_skeleton06_floating01_offset01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63746	graveyard_cave_stalagtite01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63747	graveyard_cave_stalagtite02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63758	graveyard_cave_trail01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63759	graveyard_cave_trail02	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63760	graveyard_cave_trail03	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63761	graveyard_cave_trail04_ice01	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+loc	63690	graveyard_cave_wall_low	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_
+obj	31632	2dose2hunting	skill_herblore	configs/herblore.obj	medium	potion doses; herblore product
+loc	63691	graveyard_cave_wall_low_filler	quests/quest_graveyard	configs/graveyard.loc	high	ruling quest_graveyard; stem graveyard_

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	18531	placeholder_arceuus_corpse_troll	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18536	placeholder_arceuus_corpse_tzhaar	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18525	placeholder_arceuus_corpse_unicorn	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	19633	placeholder_arceuus_essence_block_dark	skill_runecraft	configs/runecraft.obj	medium	dark essence block
+obj	18548	placeholder_arceuus_library_byrnespeech	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18541	placeholder_arceuus_library_censusrada	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18542	placeholder_arceuus_library_diaryricktor7	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18543	placeholder_arceuus_library_eathramrada	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18545	placeholder_arceuus_library_hosidiusletter	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18549	placeholder_arceuus_library_ideologydarkness	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18544	placeholder_arceuus_library_killingking	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18550	placeholder_arceuus_library_radajourney	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	24142	rune_parryingdagger_trouver	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	Rune defender (l)
+obj	19638	placeholder_arceuus_library_soulbearerbook	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18554	placeholder_arceuus_library_teleportunlock	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18551	placeholder_arceuus_library_transvergencetheory	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18553	placeholder_arceuus_library_treacheryroyalty	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18552	placeholder_arceuus_library_tristessatragedy	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18547	placeholder_arceuus_library_twillaccord	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	18546	placeholder_arceuus_library_wintertodtparable	areas/area_arceuus	configs/arceuus.obj	high	Arceuus library books
+obj	19635	placeholder_arceuus_soulbearer	areas/area_arceuus	configs/arceuus.obj	medium	Arceuus item
+obj	28300	placeholder_archer_icon	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	Dagannoth Kings ring
+obj	18624	placeholder_archery_ticket	minigames/game_ranging	configs/ranging.obj	high	Ranging Guild ticket
+obj	34724	placeholder_archivists_folio	stay	-	high	no family or placement evidence
+obj	17660	placeholder_arctic_pine_split	skill_woodcutting	configs/woodcutting.obj	medium	split logs
+obj	17993	placeholder_ardougne_book	stay	-	high	no family or placement evidence
+obj	23788	placeholder_ardougne_knight_body	stay	-	high	no family or placement evidence
+obj	23786	placeholder_ardougne_knight_helm	stay	-	high	no family or placement evidence
+obj	23790	placeholder_ardougne_knight_legs	stay	-	high	no family or placement evidence
+obj	17050	placeholder_ardougnescroll	stay	-	high	no family or placement evidence
+obj	15230	placeholder_ardrigal	skill_herblore	configs/herblore.obj	medium	herb/unfinished potion
+obj	18659	placeholder_ardy_cape_easy	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18662	placeholder_ardy_cape_elite	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18661	placeholder_ardy_cape_hard	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18660	placeholder_ardy_cape_medium	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18353	placeholder_armadyl_chestplate	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27104	placeholder_armadyl_chestplate_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	24193	placeholder_armadyl_halo	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	24148	placeholder_armadyl_halo_broken	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	18352	placeholder_armadyl_helmet	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27103	placeholder_armadyl_helmet_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14432	placeholder_armadyl_page1	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14433	placeholder_armadyl_page2	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14434	placeholder_armadyl_page3	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14435	placeholder_armadyl_page4	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	18354	placeholder_armadyl_skirt	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27105	placeholder_armadyl_skirt_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14413	placeholder_armadylbook_complete	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27271	placeholder_armadylean_component	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	15291	placeholder_armadylpet	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	17874	placeholder_arravcertificate	stay	-	high	no family or placement evidence
+obj	17875	placeholder_arravcertificate_lft	stay	-	high	no family or placement evidence
+obj	17876	placeholder_arravcertificate_rht	stay	-	high	no family or placement evidence
+obj	17866	placeholder_arravshield1	stay	-	high	no family or placement evidence
+obj	17867	placeholder_arravshield2	stay	-	high	no family or placement evidence
+obj	18231	placeholder_arrow_shaft	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34685	placeholder_ascension_bolts	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34697	placeholder_ascension_bolts_diamond_enchanted	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34691	placeholder_ascension_bolts_diamond_unenchanted	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34709	placeholder_ascension_bolts_onyx_enchanted	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34703	placeholder_ascension_bolts_onyx_unenchanted	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	34670	placeholder_ascension_shards	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19147	placeholder_asgarnian_ale	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	13806	placeholder_asgarnian_hop_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	13863	placeholder_asgarnian_hops	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	25782	placeholder_ash_sanctifier	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	18883	placeholder_ashes	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	16687	placeholder_astralrune	skill_runecraft	configs/runecraft.obj	high	runes
+obj	29924	placeholder_ates_chest_key	stay	-	high	no family or placement evidence
+obj	18638	placeholder_atjun_gloves_easy	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18641	placeholder_atjun_gloves_elite	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18640	placeholder_atjun_gloves_hard	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	18639	placeholder_atjun_gloves_med	interface_diaries	configs/diaries.obj	medium	achievement diary reward
+obj	28992	placeholder_atlatl_dart	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	31005	placeholder_atlatl_dart_shaft	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	30999	placeholder_atlatl_dart_tips	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	22882	placeholder_attas_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	31080	placeholder_auburn_ecological_reports	areas/area_varlamore	configs/varlamore.obj	medium	Varlamore area item
+obj	31072	placeholder_auburnvale_unsent_letter	areas/area_varlamore	configs/varlamore.obj	medium	Varlamore area item
+obj	31074	placeholder_auburnvale_unsent_letter_sunset	areas/area_varlamore	configs/varlamore.obj	medium	Varlamore area item
+obj	17655	placeholder_avan_crest	quests/quest_crest	configs/crest.obj	medium	Family Crest crest piece
+obj	15221	placeholder_avantoe	skill_herblore	configs/herblore.obj	medium	herb/unfinished potion
+obj	13772	placeholder_avantoe_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	19294	placeholder_avantoevial	skill_herblore	configs/herblore.obj	medium	herb/unfinished potion
+obj	22110	placeholder_avas_assembler	skill_combat	configs/combat.obj	medium	Ava device; base in skill_combat
+obj	21915	placeholder_avas_assembler_broken	skill_combat	configs/combat.obj	medium	Ava device; base in skill_combat
+obj	27375	placeholder_avas_assembler_masori	minigames/minigame_toa	configs/toa.obj	medium	Masori assembler from ToA
+obj	27360	placeholder_avas_assembler_masori_broken	minigames/minigame_toa	configs/toa.obj	medium	Masori assembler from ToA
+obj	27373	placeholder_avas_assembler_ornament_kit	skill_combat	configs/combat.obj	medium	Ava device; base in skill_combat
+obj	31090	placeholder_avernic_treads	stay	-	high	no family or placement evidence
+obj	31098	placeholder_avernic_treads_max	stay	-	high	no family or placement evidence
+obj	19163	placeholder_axemans_folly	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting item
+obj	19271	placeholder_babydragon_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	28901	placeholder_babywyrm_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	18087	placeholder_baguette	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	16883	placeholder_ball	stay	-	high	no family or placement evidence
+obj	15621	placeholder_ball_gnomeball_game	minigames/game_gnomeball	configs/gnomeball.obj	high	gnomeball game ball
+obj	31456	placeholder_ball_of_cotton	skill_crafting	configs/crafting.obj	medium	crafting item
+obj	16287	placeholder_ball_of_wool	skill_crafting	configs/crafting.obj	medium	crafting item
+obj	19591	placeholder_ballista_frame_heavy	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19588	placeholder_ballista_frame_light	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19600	placeholder_ballista_incomplete_heavy	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19597	placeholder_ballista_incomplete_light	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19594	placeholder_ballista_limbs	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19612	placeholder_ballista_rope	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19603	placeholder_ballista_spring	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19609	placeholder_ballista_unstrung_heavy	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	19606	placeholder_ballista_unstrung_light	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	18936	placeholder_banana	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	13789	placeholder_banana_tree_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	19162	placeholder_bandit_brew	stay	-	high	no family or placement evidence
+obj	18357	placeholder_bandos_boots	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27109	placeholder_bandos_boots_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	18355	placeholder_bandos_chestplate	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27107	placeholder_bandos_chestplate_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	24196	placeholder_bandos_halo	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	24150	placeholder_bandos_halo_broken	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14428	placeholder_bandos_page1	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14429	placeholder_bandos_page2	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14430	placeholder_bandos_page3	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14431	placeholder_bandos_page4	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	18356	placeholder_bandos_skirt	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	27108	placeholder_bandos_skirt_ornament	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	14411	placeholder_bandosbook_complete	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	26395	placeholder_bandosian_component	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	15292	placeholder_bandospet	areas/area_godwars	configs/godwars.obj	medium	God Wars gear/pages
+obj	33219	placeholder_barbarian_knapsack	stay	-	high	no family or placement evidence
+obj	20508	placeholder_barbassault_penance_fighter_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	15679	placeholder_barbassault_penance_fighter_torso	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	20514	placeholder_barbassault_penance_fighter_torso_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	33521	placeholder_barbassault_penance_fighter_torso_trouver_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	33523	placeholder_barbassault_penance_fighter_torso_trouver_mangled	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	20512	placeholder_barbassault_penance_healer_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	20510	placeholder_barbassault_penance_ranger_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	20516	placeholder_barbassault_penance_ranger_legs_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	24532	placeholder_barbassault_penance_runner_hat_broken	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	15674	placeholder_barbassault_queen_guidebook	minigames/minigame_barbarianassault	configs/barbarianassault.obj	high	stem barbassault_
+obj	14510	placeholder_barbed_bolt	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	15184	placeholder_barbed_bolttips	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	29133	placeholder_barbkebbit_cooked	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	17905	placeholder_barcrawl_card	quests/quest_barcrawl	configs/barcrawl.obj	high	stem barcrawl
+obj	13868	placeholder_barley	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	13869	placeholder_barley_malt	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	13803	placeholder_barley_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	31257	placeholder_barnacle_blaster	stay	-	high	no family or placement evidence
+obj	25636	placeholder_barronite_mace_1	areas/area_camdozaal	configs/camdozaal.obj	medium	Camdozaal barronite
+obj	25638	placeholder_barronite_mace_2	areas/area_camdozaal	configs/camdozaal.obj	medium	Camdozaal barronite
+obj	25640	placeholder_barronite_mace_3	areas/area_camdozaal	configs/camdozaal.obj	medium	Camdozaal barronite
+obj	25626	placeholder_barronite_mace_broken	areas/area_camdozaal	configs/camdozaal.obj	medium	Camdozaal barronite
+obj	15711	placeholder_barrows_ahrim_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15712	placeholder_barrows_ahrim_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30448	placeholder_barrows_ahrim_body_ornament	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30522	placeholder_barrows_ahrim_body_ornament_100	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30528	placeholder_barrows_ahrim_body_ornament_75	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30534	placeholder_barrows_ahrim_body_ornament_50	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30540	placeholder_barrows_ahrim_body_ornament_25	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30546	placeholder_barrows_ahrim_body_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15707	placeholder_barrows_ahrim_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15708	placeholder_barrows_ahrim_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30446	placeholder_barrows_ahrim_head_ornament	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30520	placeholder_barrows_ahrim_head_ornament_100	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30526	placeholder_barrows_ahrim_head_ornament_75	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30532	placeholder_barrows_ahrim_head_ornament_50	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30538	placeholder_barrows_ahrim_head_ornament_25	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30544	placeholder_barrows_ahrim_head_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15713	placeholder_barrows_ahrim_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15714	placeholder_barrows_ahrim_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30450	placeholder_barrows_ahrim_legs_ornament	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30524	placeholder_barrows_ahrim_legs_ornament_100	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30530	placeholder_barrows_ahrim_legs_ornament_75	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30536	placeholder_barrows_ahrim_legs_ornament_50	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30542	placeholder_barrows_ahrim_legs_ornament_25	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30548	placeholder_barrows_ahrim_legs_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30452	placeholder_barrows_ahrim_ornament_kit	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15710	placeholder_barrows_ahrim_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30569	placeholder_barrows_ahrim_weapon_ornament	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30672	placeholder_barrows_ahrim_weapon_ornament_100	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30673	placeholder_barrows_ahrim_weapon_ornament_75	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30674	placeholder_barrows_ahrim_weapon_ornament_50	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30675	placeholder_barrows_ahrim_weapon_ornament_25	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	30575	placeholder_barrows_ahrim_weapon_ornament_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15731	placeholder_barrows_book_history	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15695	placeholder_barrows_dharok_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15696	placeholder_barrows_dharok_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15691	placeholder_barrows_dharok_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15692	placeholder_barrows_dharok_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15697	placeholder_barrows_dharok_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15698	placeholder_barrows_dharok_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15694	placeholder_barrows_dharok_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15727	placeholder_barrows_guthan_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15728	placeholder_barrows_guthan_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15723	placeholder_barrows_guthan_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15724	placeholder_barrows_guthan_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15729	placeholder_barrows_guthan_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15730	placeholder_barrows_guthan_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15732	placeholder_barrows_karil_ammo	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15687	placeholder_barrows_karil_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15688	placeholder_barrows_karil_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+inv	17	generalshop4	areas/area_falador	configs/falador.inv	high	LostCity area_falador inv
+obj	15683	placeholder_barrows_karil_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15684	placeholder_barrows_karil_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15689	placeholder_barrows_karil_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15690	placeholder_barrows_karil_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15686	placeholder_barrows_karil_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15703	placeholder_barrows_torag_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15704	placeholder_barrows_torag_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15699	placeholder_barrows_torag_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15700	placeholder_barrows_torag_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15705	placeholder_barrows_torag_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15706	placeholder_barrows_torag_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15702	placeholder_barrows_torag_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15719	placeholder_barrows_verac_body	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+npc	11781	toa_baba_baboon	minigames/minigame_toa	configs/toa.npc	high	stem toa_; toa scripts
+obj	15720	placeholder_barrows_verac_body_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15715	placeholder_barrows_verac_head	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15716	placeholder_barrows_verac_head_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15721	placeholder_barrows_verac_legs	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15722	placeholder_barrows_verac_legs_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	15718	placeholder_barrows_verac_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_
+obj	22605	placeholder_basalt	skill_mining	configs/mining.obj	medium	mined ore
+obj	14340	placeholder_basic_tk_body	stay	-	high	no family or placement evidence
+obj	14339	placeholder_basic_tk_helm	stay	-	high	no family or placement evidence
+obj	14341	placeholder_basic_tk_legs	stay	-	high	no family or placement evidence
+obj	17331	placeholder_basic_tk_pack_female	stay	-	high	no family or placement evidence
+obj	17329	placeholder_basic_tk_pack_orange	stay	-	high	no family or placement evidence
+obj	17330	placeholder_basic_tk_pack_yellow	stay	-	high	no family or placement evidence
+npc	4424	horror_lighthousekeeeper_injured	quests/quest_horror	configs/horror.npc	high	LostCity quest_horror
+obj	17333	placeholder_basic_tk_rank2_body	stay	-	high	no family or placement evidence
+obj	17332	placeholder_basic_tk_rank2_helm	stay	-	high	no family or placement evidence
+obj	17334	placeholder_basic_tk_rank2_legs	stay	-	high	no family or placement evidence
+obj	17335	placeholder_basic_tk_rank2_plateskirt	stay	-	high	no family or placement evidence
+obj	24270	placeholder_basilisk_jaw	skill_slayer	configs/slayer.obj	medium	slayer drop
+obj	13715	placeholder_basket_empty	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	13716	placeholder_basket_apple_5	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	13719	placeholder_basket_banana_5	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	16542	placeholder_basket_for_snake	stay	-	high	no family or placement evidence
+obj	13717	placeholder_basket_orange_5	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	13718	placeholder_basket_strawberry_5	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	13720	placeholder_basket_tomato_5	skill_farming	configs/farming.obj	medium	fruit basket; farming produce
+obj	16543	placeholder_basket_with_snake	stay	-	high	no family or placement evidence
+varp	892	varp_aide_tele_timer	skill_magic	configs/magic.varp	high	skill_magic script
+obj	15463	placeholder_bass	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	19269	placeholder_bat_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	18701	placeholder_battle_tortoise_shell	stay	-	high	no family or placement evidence
+obj	34776	placeholder_baw_bee_box	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34778	placeholder_baw_bee_hunter_hat	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34786	placeholder_baw_black_feather	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34784	placeholder_baw_brown_feather	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34790	placeholder_baw_killer_wasp_dart	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34782	placeholder_baw_killer_wasp_sting	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34792	placeholder_baw_supply_sack	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34788	placeholder_baw_wasp_dart	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	34780	placeholder_baw_wasp_sting	quests/quest_birdsandthewasps	configs/birdsandthewasps.obj	high	stem baw_
+obj	16972	placeholder_baxtorian_book_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items
+varp	815	varp_815	general	configs/general.varp	medium	general script only
+obj	16978	placeholder_baxtorian_key_waterfall_quest	quests/quest_waterfall	configs/waterfall.obj	high	Waterfall quest items

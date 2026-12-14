@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	51759	hg_torch_landing01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	34736	hh_beginner001	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	34737	hh_beginner002	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	34738	hh_beginner003	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28958	hh_easy001	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28959	hh_easy002	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28960	hh_easy003	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28961	hh_easy004	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28962	hh_easy005	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28963	hh_easy006	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28964	hh_easy007	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28965	hh_easy008	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28966	hh_easy009	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28967	hh_easy010	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28968	hh_easy011	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28969	hh_easy012	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28970	hh_easy013	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28971	hh_easy014	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28972	hh_easy015	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28973	hh_easy016	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28974	hh_easy018	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28975	hh_easy019	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28976	hh_easy020	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28977	hh_easy021	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28978	hh_easy022	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28979	hh_easy024	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28980	hh_easy025	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28981	hh_easy026	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28982	hh_easy027	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28983	hh_easy_exp1	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28984	hh_easy_exp2	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28985	hh_easy_exp3	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28986	hh_easy_exp4	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	58130	hh_easy_sail	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	50738	hh_easy_vm01	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29024	hh_elite_exp1	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29025	hh_elite_exp2	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29026	hh_elite_exp3	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29027	hh_elite_exp4	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29028	hh_elite_exp5	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29029	hh_elite_exp6	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29030	hh_elite_exp7	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29031	hh_elite_exp8	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29032	hh_elite_exp9	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29033	hh_elite_exp10	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29034	hh_elite_exp11	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29035	hh_elite_exp12	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29036	hh_elite_exp13	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29037	hh_elite_exp14	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29038	hh_elite_exp15	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29039	hh_elite_exp16	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	41758	hh_elite_exp17	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+varp	1243	varp_xpdrops_fishing_start	interface_chrome	configs/xpdrops.varp	high	xpdrops varp family
+loc	58131	hh_elite_sail	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	50739	hh_elite_vm01	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29009	hh_hard001	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29010	hh_hard002	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29011	hh_hard003	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29012	hh_hard005	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29013	hh_hard006	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29014	hh_hard007	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29015	hh_hard008	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29016	hh_hard009	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29017	hh_hard010	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29018	hh_hard_exp1	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29019	hh_hard_exp2	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29020	hh_hard_exp3	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29021	hh_hard_exp4	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29022	hh_hard_exp5	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29023	hh_hard_exp6	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	55405	hh_hard_exp7	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29040	hh_master001	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29041	hh_master002	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29042	hh_master003	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29043	hh_master004	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29044	hh_master005	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29045	hh_master006	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29046	hh_master007	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29047	hh_master008	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29048	hh_master009	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+npc	5486	grab_good_twin_three_yellow	macro_evil_twin	configs/macro_evil_twin.npc	high	script macro_evil_twin; Molly
+loc	29049	hh_master010	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29050	hh_master011	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29051	hh_master012	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29052	hh_master013	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29053	hh_master014	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29054	hh_master015	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29055	hh_master016	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29056	hh_master017	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29057	hh_master018	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29058	hh_master019	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29059	hh_master020	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29060	hh_master021	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	34953	hh_master022	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	58132	hh_master_sail	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	50740	hh_master_vm01	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	54275	hh_master_vm02	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28987	hh_medium001	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28988	hh_medium002	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28989	hh_medium003	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28990	hh_medium004	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28991	hh_medium005	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28992	hh_medium006	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28993	hh_medium007	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28994	hh_medium008	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28995	hh_medium009	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28996	hh_medium010	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28997	hh_medium011	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28998	hh_medium012	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	28999	hh_medium013	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29000	hh_medium_exp1	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29001	hh_medium_exp2	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	8008	banana_tree_2_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	29002	hh_medium_exp3	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29003	hh_medium_exp4	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29004	hh_medium_exp5	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29005	hh_medium_exp6	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29006	hh_medium_exp7	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29007	hh_medium_exp8	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29008	hh_medium_exp9	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	34647	hh_medium_exp10	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	55403	hh_medium_exp11	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	55404	hh_medium_exp12	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	60190	hideout_lantern01_default01	stay	-	medium	no placement; nothing points anywhere
+loc	60191	hideout_skull_default01	stay	-	medium	no placement; nothing points anywhere
+loc	34951	hidey_crate_master_noop	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	43879	hidey_hole_hard_noop	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	34950	hidey_unbuilt_crate_master_noop	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	43878	hidey_unbuilt_hole_hard_noop	minigames/game_trail	configs/trail_stash.loc	high	clue stash; cluehelper dbrow and enums
+loc	29492	hillgiant_boss_corpse	minigames/minigame_obor	configs/obor.loc	medium	Obor hill giant boss lair
+loc	29493	hillgiant_boss_corpse2	minigames/minigame_obor	configs/obor.loc	medium	Obor hill giant boss lair
+loc	29494	hillgiant_boss_corpse3	minigames/minigame_obor	configs/obor.loc	medium	Obor hill giant boss lair
+loc	29490	hillgiant_boss_fence	minigames/minigame_obor	configs/obor.loc	medium	Obor hill giant boss lair
+loc	34673	hillsidedoorr_multi	doors	configs/doors.loc	medium	multi door, no area known
+loc	62423	hilltop_shortcut_bottom	areas/area_catherby	configs/catherby.loc	medium	placed Catherby high
+loc	62424	hilltop_shortcut_top	areas/area_catherby	configs/catherby.loc	medium	placed Catherby high
+loc	696	hole	general	configs/hole.loc	low	hole used by many quest scripts
+loc	33166	holiday_shop_icon	areas/draynor	configs/draynor.loc	medium	placed Draynor high
+loc	5045	hollowtree_entrance	areas/area_mortmyre	configs/mortmyre.loc	high	hollow tree; placed Mortmyre
+loc	21945	horror_lighthouse_windpower_cog_m	quests/quest_horror	configs/quest_horror.loc	high	stem horror; lostcity quest_horror
+loc	29721	hos_ancient_tech	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27518	hos_bar_01	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27519	hos_bar_02	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	28932	hos_barrel_asgarnian_ale	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27520	hos_barrel_rack_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27521	hos_basket	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27523	hos_basket_fish	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27524	hos_basket_onion	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27525	hos_basket_potato	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27526	hos_basket_wood	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27527	hos_bed_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27528	hos_bed_02	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27529	hos_bed_03	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27511	hos_bench_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27530	hos_bench	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27531	hos_big_beer_barrel	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	11808	hos_big_wine_barrel_1	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	11809	hos_big_wine_barrel_2	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27549	hos_bookcase	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27550	hos_bookcase2	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27551	hos_bookcase3	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27512	hos_chair_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27513	hos_chair_02	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	41426	hos_compost_bin	skill_farming	configs/farming.loc	medium	compost bin farming object
+loc	27516	hos_cooking_range	skill_cooking	configs/cooking_sources.loc	medium	range is a cooking source
+loc	27517	hos_cooking_range_02	skill_cooking	configs/cooking_sources.loc	medium	range is a cooking source
+loc	27532	hos_crate_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	41424	hos_crate_01_noop	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+npc	3750	sang_myq3_female_flying_ns_vyrewatch_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	high	myq3 name family; Vyrewatch
+loc	41425	hos_crate_02_noop	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27534	hos_drink_cupboard	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27535	hos_drink_cupboard_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7491	hos_fort_bridge_support	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7492	hos_fort_falloff_1	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	7493	hos_fort_falloff_2	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7494	hos_fort_falloff_3	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7495	hos_fort_falloff_4	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	8725	hos_fort_falloff_5	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	8726	hos_fort_falloff_6	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	8727	hos_fort_falloff_e	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	10069	hos_fort_falloff_q	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	10072	hos_fort_falloff_t	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	10070	hos_fort_falloff_w	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7467	hos_fort_wall	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7486	hos_fort_wall_battlement	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7487	hos_fort_wall_battlement_crumble_l	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7488	hos_fort_wall_battlement_crumble_r	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7469	hos_fort_wall_crumble_l	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7471	hos_fort_wall_crumble_r	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7470	hos_fort_wall_crumble_small_l	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7472	hos_fort_wall_crumble_small_r	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7477	hos_fort_wall_shuttered	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7484	hos_fort_wall_stone_pile1	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7485	hos_fort_wall_stone_pile2	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+obj	24757	graceful_gloves_hallowed_worn	minigames/minigame_sepulchre	configs/sepulchre.obj	medium	hallowed graceful reward models
+loc	7468	hos_fort_wall_top	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7473	hos_fort_wall_top_crumble_l	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7475	hos_fort_wall_top_crumble_r	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7474	hos_fort_wall_top_crumble_small_l	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7476	hos_fort_wall_top_crumble_small_r	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7489	hos_fort_wall_window_sml	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	7490	hos_fort_wall_window_sml_top	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27536	hos_fountain	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27538	hos_fruit_stall_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27510	hos_grape_arbour	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	11762	hos_grape_scarecrow	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27509	hos_grape_vine_ethreal	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27539	hos_large_drawers	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27540	hos_medium_drawers	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	10077	hos_mess_armour	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	10074	hos_mess_painting	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	10075	hos_mess_small_drawers	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	10076	hos_mess_wall_staff	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27541	hos_piano	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27542	hos_plate_stack_cupboard	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	8143	hos_roof_fix1	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	54127	hos_roof_fix2	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27544	hos_round_table	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27545	hos_small_drawers	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	6944	hos_stall_empty	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	6948	hos_stall_herbs	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	6947	hos_stall_seeds	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	6946	hos_stall_utensil	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7409	hos_stall_veg	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	7980	pineapple_tree_1_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	27546	hos_stool_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27547	hos_stool_02	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	27548	hos_stool_03	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27514	hos_table_01	areas/area_hosidius	configs/hosidius.loc	high	stem hos_; Hosidius squares
+loc	27515	hos_table_02	areas/area_hosidius	configs/hosidius.loc	medium	stem hos_; Hosidius squares
+loc	34888	hosdun_brick_wall_grave	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34853	hosdun_brick_wall_passage	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34854	hosdun_brick_wall_passage_closed	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34873	hosdun_brick_wall_tomb	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34861	hosdun_catacomb_entrance_blocked	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34879	hosdun_catavine_diag2	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34877	hosdun_catavine_junction	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34875	hosdun_catavine_straight	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34867	hosdun_egg_sac_wall	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34835	hosdun_fire	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34838	hosdun_grubby_chest_closed	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34839	hosdun_grubby_chest_open	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34845	hosdun_lever_open	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34846	hosdun_lever_closed	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	47178	hosdun_sarachnis_entrance_instance	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34891	hosdun_stalagmite_webbed_corner	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34851	hosdun_stone_relief_closed	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	34852	hosdun_stone_relief_open	areas/area_forthos	configs/forthos.loc	high	stem hosdun_; placement Forthos
+loc	27501	hosidius_altar	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27446	hosidius_door_inactive	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27461	hosidius_fence_vine_01	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27463	hosidius_fence_vine_02	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27462	hosidius_fence_vine_01_m	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27464	hosidius_fence_vine_02_m	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27465	hosidius_fence_vine_begin	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_
+loc	27466	hosidius_fence_vine_begin_m	areas/area_hosidius	configs/hosidius.loc	high	ruling hosidius; stem hosidius_

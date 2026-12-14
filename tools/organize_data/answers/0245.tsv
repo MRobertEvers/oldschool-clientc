@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	34319	lovakengj_glass_cog_table_large	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28503	lovakengj_house_floor_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28504	lovakengj_house_floor_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28505	lovakengj_house_floor_03	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28506	lovakengj_house_floor_04	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28509	lovakengj_house_floor_05	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28510	lovakengj_house_floor_06	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28511	lovakengj_house_floor_07	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28512	lovakengj_house_floor_08	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28513	lovakengj_house_floor_09	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28514	lovakengj_house_floor_10	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28507	lovakengj_house_floor_side_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28508	lovakengj_house_floor_side_02	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28541	lovakengj_ladder_top	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28537	lovakengj_large_drawers	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28523	lovakengj_large_table	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28534	lovakengj_large_wardrobe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28524	lovakengj_long_work_table	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28536	lovakengj_medium_drawers	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28533	lovakengj_medium_wardrobe	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28835	lovakengj_minecart	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28837	lovakengj_minecart_controls	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28843	lovakengj_minecart_side_l_darkbrown	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28846	lovakengj_minecart_side_l_green	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28840	lovakengj_minecart_side_l_lightgrey	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	30105	lovakengj_minecart_side_l_sand	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	50068	lovakengj_minecart_side_l_snow	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28844	lovakengj_minecart_side_r_darkbrown	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28847	lovakengj_minecart_side_r_green	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28841	lovakengj_minecart_side_r_lightgrey	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	30106	lovakengj_minecart_side_r_sand	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	50069	lovakengj_minecart_side_r_snow	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28842	lovakengj_minecart_tunnel_darkbrown	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28838	lovakengj_minecart_tunnel_darkgrey	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28845	lovakengj_minecart_tunnel_green	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28839	lovakengj_minecart_tunnel_lightgrey	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	30104	lovakengj_minecart_tunnel_sand	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	50067	lovakengj_minecart_tunnel_snow	transport_lovakengj_minecart	configs/lovakengj_minecart.loc	high	minecart stem; script transport_lovakengj_minecart
+loc	28567	lovakengj_pew	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28500	lovakengj_rubble_01	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28501	lovakengj_rubble_0_2	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28502	lovakengj_rubble_03	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28515	lovakengj_single_bed_frame	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28516	lovakengj_single_bed_frame_w_folded_blanket	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28517	lovakengj_single_bed_with_sheets	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28521	lovakengj_sleeping_bag	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28535	lovakengj_small_drawers	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	28526	lovakengj_small_wheely_table	areas/area_lovakengj	configs/lovakengj.loc	high	stem lovakengj; placed Lovakengj
+loc	33564	lovaquest_fence	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33500	lovaquest_power_grid_align	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33499	lovaquest_power_grid_inspect	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33501	lovaquest_power_grid_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33525	lovaquest_pylon_0000	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33526	lovaquest_pylon_1000	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33527	lovaquest_pylon_2000	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33528	lovaquest_pylon_2100	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33529	lovaquest_pylon_3000	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	4752	mm_bananatreetwo	quests/quest_mm	configs/quest_mm.loc	high	lostcity quest_mm; script quest_mm
+loc	33530	lovaquest_pylon_3100	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33531	lovaquest_pylon_3200	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33532	lovaquest_pylon_3210	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33533	lovaquest_pylon_4000	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33534	lovaquest_pylon_4100	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33535	lovaquest_pylon_4200	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33536	lovaquest_pylon_4210	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33537	lovaquest_pylon_4300	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33538	lovaquest_pylon_4310	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33539	lovaquest_pylon_4320	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33540	lovaquest_pylon_4321	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33541	lovaquest_pylon_0000_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33542	lovaquest_pylon_4321_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33553	lovaquest_rail	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33554	lovaquest_rail_end	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33555	lovaquest_rail_end_mirror	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33548	lovaquest_shelf_potions	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33524	lovaquest_tower_altar_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33523	lovaquest_tower_altar_op	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33509	lovaquest_tower_coolant_furnace_fill_op	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33510	lovaquest_tower_coolant_furnace_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33508	lovaquest_tower_coolant_furnace_op	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33507	lovaquest_tower_coolant_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33506	lovaquest_tower_coolant_op	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33558	lovaquest_tower_crate_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+inv	273	seed_stall	shop/draynor_village	configs/draynor_seed_market.inv	medium	script folder shop/draynor_village
+loc	33559	lovaquest_tower_crates_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33487	lovaquest_tower_display_case_hammer_inspect	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33488	lovaquest_tower_display_case_hammer_search	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33489	lovaquest_tower_display_case_nohammer	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33490	lovaquest_tower_display_case_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33521	lovaquest_tower_fluid_table_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33520	lovaquest_tower_fluid_table_op	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33502	lovaquest_tower_furnace_unlit	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33505	lovaquest_tower_furnace_glow_lit	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	34592	lovaquest_tower_furnace_glow	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33503	lovaquest_tower_furnace_unlit_light	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33493	lovaquest_tower_generator_inspect	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33495	lovaquest_tower_generator_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33494	lovaquest_tower_generator_start	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33518	lovaquest_tower_refinery_activate	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33517	lovaquest_tower_refinery_cleanse	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33516	lovaquest_tower_refinery_inspect	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33519	lovaquest_tower_refinery_noop	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33560	lovaquest_tower_table_1	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33561	lovaquest_tower_table_2	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33562	lovaquest_tower_table_3	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33563	lovaquest_tower_table_4	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33543	lovaquest_wall_lvl1_a	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33544	lovaquest_wall_lvl1_b	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33545	lovaquest_wall_lvl2_a	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33546	lovaquest_wall_lvl2_b	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	33547	lovaquest_wall_lvl3_a	quests/quest_forsakentower	configs/forsakentower.loc	high	stem lovaquest_; tower pylons coolant
+loc	53525	luc2_barricade1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53526	luc2_barricade2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53527	luc2_barricade4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53531	luc2_barricade_corner	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53530	luc2_barricade_damaged	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53528	luc2_barricade_end	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53529	luc2_barricade_end_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53321	luc2_bf_door_open	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53322	luc2_bf_door_close	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53866	luc2_cave_wall_top	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53867	luc2_cave_wall_top_crnr_inner	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53868	luc2_cave_wall_top_crnr_outer	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53317	luc2_churchdoor_openl	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53318	luc2_churchdoor_openr	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53313	luc2_churchdoorl	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53314	luc2_churchdoorr	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53369	luc2_darksquall_desk_empty2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53359	luc2_darksquall_studydesk	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53360	luc2_darksquall_studydesk_searched	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53514	luc2_dk_jump_down_trigger	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+obj	13330	skillcape_max_hood_firecape	general	configs/skillcape.obj	medium	skillcape shared by many features
+loc	53487	luc2_dwt_barrel1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53488	luc2_dwt_barrel2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53454	luc2_dwt_bridge_rail	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53455	luc2_dwt_bridge_support1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53456	luc2_dwt_bridge_support2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53457	luc2_dwt_bridge_support3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53458	luc2_dwt_bridge_support4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53489	luc2_dwt_chains1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53490	luc2_dwt_chains2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53484	luc2_dwt_crate1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53485	luc2_dwt_crate2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53486	luc2_dwt_crate3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53461	luc2_dwt_dugupsoil1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53462	luc2_dwt_dugupsoil2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53463	luc2_dwt_dugupsoil3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53464	luc2_dwt_dugupsoil4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53465	luc2_dwt_dugupsoil5	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	30439	teak_tree_2	skill_farming	configs/farming.loc	medium	hardwood tree patch stage
+loc	53507	luc2_dwt_fade_off	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53509	luc2_dwt_fade_off_corner1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53510	luc2_dwt_fade_off_corner2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53508	luc2_dwt_fade_off_edge	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53495	luc2_dwt_ground_stream5	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53496	luc2_dwt_ground_stream6	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53497	luc2_dwt_ground_stream7	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53498	luc2_dwt_ground_stream8	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53499	luc2_dwt_ground_stream9	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53500	luc2_dwt_ground_stream10	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53434	luc2_dwt_jail_connect	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53435	luc2_dwt_jail_connect_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53436	luc2_dwt_jailbars	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53437	luc2_dwt_jailbars_end_left	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53438	luc2_dwt_jailbars_end_right	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53439	luc2_dwt_jailbars_end_left_blockrange	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53440	luc2_dwt_jailbars_end_right_blockrange	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53452	luc2_dwt_pillar_first_floor	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53453	luc2_dwt_pillar_second_floor	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53433	luc2_dwt_pillar_top	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53466	luc2_dwt_rock_water	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53470	luc2_dwt_rock_water_bits	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53468	luc2_dwt_rock_water_small	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53472	luc2_dwt_rocks_small1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53474	luc2_dwt_rocks_small2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53475	luc2_dwt_rocks_small2_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53476	luc2_dwt_rockslide	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53477	luc2_dwt_rockslide_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53533	luc2_dwt_steps_01	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53535	luc2_dwt_steps_02	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53536	luc2_dwt_steps_03	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53537	luc2_dwt_steps_04	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53534	luc2_dwt_steps_01_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53501	luc2_dwt_table2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53502	luc2_dwt_table3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53505	luc2_dwt_table4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53503	luc2_dwt_table4_runes	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53504	luc2_dwt_table4_runes_gone	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53480	luc2_dwt_tile1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53481	luc2_dwt_tile2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53482	luc2_dwt_tile3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53483	luc2_dwt_tile4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53391	luc2_dwt_wall	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53431	luc2_dwt_wall_climb_blend	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53432	luc2_dwt_wall_climb_blend_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53401	luc2_dwt_wall_death	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53398	luc2_dwt_wall_door	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53399	luc2_dwt_wall_door_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53403	luc2_dwt_wall_door_lvl3_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53402	luc2_dwt_wall_door_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53393	luc2_dwt_wall_invisible	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53400	luc2_dwt_wall_law	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53392	luc2_dwt_wall_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53427	luc2_dwt_wall_pillar	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53430	luc2_dwt_wall_pillar2_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53428	luc2_dwt_wall_pillar_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53409	luc2_dwt_wall_steps1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53417	luc2_dwt_wall_steps3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53419	luc2_dwt_wall_steps4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53421	luc2_dwt_wall_steps5	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53423	luc2_dwt_wall_steps6	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53410	luc2_dwt_wall_steps1_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53412	luc2_dwt_wall_steps1_lvl3_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53411	luc2_dwt_wall_steps1_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53413	luc2_dwt_wall_steps1_torch	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53415	luc2_dwt_wall_steps1_torch_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53424	luc2_dwt_wall_steps6_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53426	luc2_dwt_wall_steps6_lvl3_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53396	luc2_dwt_wall_stream2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53447	luc2_dwt_wall_top	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	29094	mindtemple_ruined_old	skill_runecraft	configs/runecraft.loc	high	lostcity runecraft; ruins sibling
+loc	53532	luc2_dwt_wall_top_black	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53449	luc2_dwt_wall_top_fade	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53450	luc2_dwt_wall_top_fade_corner1	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53451	luc2_dwt_wall_top_fade_corner2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53407	luc2_dwt_wall_torch	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53408	luc2_dwt_wall_torch_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53405	luc2_dwt_wall_tunnel_blend	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53406	luc2_dwt_wall_tunnel_blend_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53404	luc2_dwt_wall_tunnel_top	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53394	luc2_dwt_wall_water	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53506	luc2_dwt_wilderness_maps	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53811	luc2_goblin_remains_1_noop	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53812	luc2_goblin_remains_2_noop	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53834	luc2_gt_base_pillar_level2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53786	luc2_gt_cavewall_top06	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53803	luc2_gt_chasm_01	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53805	luc2_gt_chasm_02	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53808	luc2_gt_chasm_03	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53804	luc2_gt_chasm_01_m	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53806	luc2_gt_chasm_01_blend	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53807	luc2_gt_chasm_01_blend_mirror	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+obj	1397	air_battlestaff	skill_combat	configs/magic/battlestaves.obj	high	lostcity battlestaves.obj; combat dbrows
+loc	53634	luc2_gt_giant_skull_bottom	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53636	luc2_gt_giant_skull_top	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53695	luc2_gt_henge_door_lvl2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53696	luc2_gt_henge_door_lvl3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53697	luc2_gt_henge_door_lvl4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	54085	luc2_gt_henge_door_multi_lvl_2	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	54086	luc2_gt_henge_door_multi_lvl_3	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	54087	luc2_gt_henge_door_multi_lvl_4	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53757	luc2_gt_henge_dore_base_corner	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps
+loc	53758	luc2_gt_henge_dore_base_straight	quests/quest_whileguthixsleeps	configs/wgs.loc	medium	stem luc2_; While Guthix Sleeps

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	299	zombie_attack	stay	-	high	shared zombie anim, many owners
+seq	300	zombie_block	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	high	follows owner zogre quest
+seq	302	zombie_death	stay	-	high	shared zombie anim, many owners
+seq	2818	zombie_head_walk	stay	-	medium	break_zomb npcs only, no home
+seq	2104	zombie_ogre_walk	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	medium	zogre npcs; brentle vahn sibling
+seq	301	zombie_ready	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	high	follows owner zogre quest
+seq	2816	zombie_torso_ready	stay	-	medium	break_zomb npcs only, no home
+seq	2815	zombie_torso_walk	stay	-	medium	break_zomb npcs only, no home
+seq	5568	zombie_update_attack_normal	stay	-	medium	shared zombie anim, many owners
+seq	13681	zombie_update_attack_normal_thrall	skill_magic	configs/magic.seq	high	thrall; script skill_magic
+seq	5571	zombie_update_attack_weapon	stay	-	medium	shared zombie anim, many owners
+seq	10117	zombie_update_crawl_champion	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	10111	zombie_update_crawl_normal	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	10113	zombie_update_crawl_weapon	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	5569	zombie_update_death_normal	stay	-	medium	shared zombie anim, many owners
+seq	5575	zombie_update_death_weapon	stay	-	medium	shared zombie anim, many owners
+seq	5567	zombie_update_defend_normal	stay	-	medium	shared zombie anim, many owners
+seq	5574	zombie_update_defend_weapon	stay	-	medium	shared zombie anim, many owners
+seq	5587	zombie_update_despawn	quests/quest_fairytale1	configs/fairytale1.seq	medium	script quest_fairytale1 only
+seq	5573	zombie_update_ready_arm_champion	stay	-	medium	champions and dt2 both use
+seq	5576	zombie_update_ready_dragging	stay	-	medium	shared zombie anim, many owners
+seq	5565	zombie_update_ready_normal	stay	-	medium	shared zombie anim, many owners
+seq	10726	zombie_update_ready_normal_alt	stay	-	high	shared zombie anim, many owners
+seq	13675	zombie_update_ready_normal_thrall	skill_magic	configs/magic.seq	medium	thrall zombies
+seq	5572	zombie_update_ready_weapon	stay	-	medium	shared zombie anim, many owners
+seq	10118	zombie_update_run_champion	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	10112	zombie_update_run_normal	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	10114	zombie_update_run_weapon	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	follows owner dt2
+seq	5584	zombie_update_sign_ready	quests/quest_rumdeal	configs/rumdeal.seq	high	follows owner rumdeal
+seq	5583	zombie_update_sign_walk	quests/quest_rumdeal	configs/rumdeal.seq	high	follows owner rumdeal
+seq	13685	zombie_update_thrawl_spawn_raised	skill_magic	configs/magic.seq	high	thrall; script skill_magic
+seq	5582	zombie_update_walk_champion	stay	-	medium	champions and dt2 both use
+seq	5577	zombie_update_walk_dragging	stay	-	medium	shared zombie anim, many owners
+seq	5792	zombie_update_walk_left_dragging	stay	-	medium	shared zombie anim, many owners
+seq	5788	zombie_update_walk_left_normal	stay	-	medium	shared zombie anim, many owners
+seq	13677	zombie_update_walk_left_normal_thrall	skill_magic	configs/magic.seq	medium	thrall zombies
+seq	5566	zombie_update_walk_normal	stay	-	medium	shared zombie anim, many owners
+seq	13676	zombie_update_walk_normal_thrall	skill_magic	configs/magic.seq	medium	thrall zombies
+seq	5791	zombie_update_walk_right_dragging	stay	-	medium	shared zombie anim, many owners
+seq	5789	zombie_update_walk_right_normal	stay	-	medium	shared zombie anim, many owners
+seq	13678	zombie_update_walk_right_normal_thrall	skill_magic	configs/magic.seq	medium	thrall zombies
+seq	5570	zombie_update_walk_weapon	stay	-	medium	shared zombie anim, many owners
+seq	5793	zombie_update_walkbackwards_dragging	stay	-	medium	shared zombie anim, many owners
+seq	5790	zombie_update_walkbackwards_weapon	stay	-	medium	shared zombie anim, many owners
+seq	13679	zombie_update_walkbackwards_weapon_thrall	skill_magic	configs/magic.seq	medium	thrall zombies
+seq	298	zombie_walk	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	high	follows owner zogre quest
+seq	7566	zuk_attack	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7562	zuk_death	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7565	zuk_defend	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7564	zuk_idle	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7571	zuk_proj	minigames/minigame_toa	configs/toa.seq	medium	script toa; toa npc user
+seq	10106	zuk_proj_short	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno spotanim user
+seq	7563	zuk_spawn	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7978	zukrek_attack	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7976	zukrek_defend	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7975	zukrek_idle	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	7977	zukrek_walk	minigames/minigame_inferno	configs/inferno.seq	medium	zuk stem; inferno owner
+seq	3323	zygomite_adolescent_walk	skill_slayer	configs/slayer.seq	medium	follows owner slayer zygomite
+seq	3322	zygomite_adult_walk	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil and slayer zygomite npcs
+seq	3326	zygomite_attack	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil zygomite npcs
+seq	3327	zygomite_death	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil zygomite npcs
+seq	3325	zygomite_defend	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil zygomite npcs
+seq	3330	zygomite_leap_out	skill_slayer	configs/slayer.seq	medium	slayer zygomite spotanim users
+seq	3324	zygomite_ready	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil zygomite npcs
+seq	3328	zygomite_wiggle	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil zygomite npcs
+spotanim	582	100_goblin_cauldren_roof_flames	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	581	100_goblin_cauldren_tumble	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	587	100_jubbly_toad_balloon	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	603	100_pirate_bubbles_spotanim	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	719	100_pirate_underwater_bubbles_spotanim	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	601	100_rings_spot	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	580	100_smokepuff	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	583	100guide_egg_lift	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	585	100guide_egg_lift_back	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	584	100guide_egg_travel	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	586	100guide_egg_travel_back	quests/quest_recipefordisaster	configs/recipefordisaster.spotanim	high	ruling; 100 stem
+spotanim	1283	abyssal_dagger_special_spotanim	skill_combat	configs/combat.spotanim	high	script skill_combat; special attack
+spotanim	409	abyssal_demon_teleport	stay	-	medium	scripts in four folders
+spotanim	1275	abyssal_miasma_spotanim	skill_combat	configs/combat.spotanim	medium	bludgeon miasma; script skill_combat
+spotanim	1284	abyssal_miasma_spotanim_bludgeon	skill_combat	configs/combat.spotanim	high	script skill_combat
+spotanim	22	adamant_arrow_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	13	adamant_arrow_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	236	adamant_dart_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	230	adamant_dart_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	204	adamant_javelin_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	46	adamant_taxe_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	39	adamant_taxe_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	224	adamant_tknife_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	217	adamant_tknife_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1631	aerial_fishing_launch	skill_fishing	configs/fishing.spotanim	high	script skill_fishing
+spotanim	1633	aerial_fishing_splash	skill_fishing	configs/fishing.spotanim	high	script skill_fishing
+spotanim	1632	aerial_fishing_travel	skill_fishing	configs/fishing.spotanim	high	script skill_fishing
+spotanim	271	agilityarena_roofcollapse	minigames/game_agilityarena	configs/agilityarena.spotanim	medium	agilityarena stem; script shadowstorm
+spotanim	806	aide_arrow_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	805	aide_arrow_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	800	aide_chalk_circle	skill_magic	configs/magic.spotanim	medium	script skill_magic
+spotanim	802	aide_player_book_get	skill_magic	configs/magic.spotanim	medium	script skill_magic
+spotanim	803	aide_player_book_portal	skill_magic	configs/magic.spotanim	medium	script skill_magic
+spotanim	804	aide_player_teleport	skill_magic	configs/magic.spotanim	medium	script skill_magic
+spotanim	1912	akd_judge_summon	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	medium	akd stem table
+spotanim	1911	akd_judge_teleport	quests/quest_kingdomdivided	configs/kingdomdivided.spotanim	medium	akd stem table
+spotanim	2258	akkha_burn	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2257	akkha_darkness	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2260	akkha_enrage_orb_impact	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2259	akkha_freeze	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2256	akkha_lightning	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	3763	akkha_lightning_small	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2254	akkha_magic_impact	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2253	akkha_magic_travel	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	2255	akkha_ranged_travel	minigames/minigame_toa	configs/toa.spotanim	high	akkha stem; scripts toa
+spotanim	765	aluft_gnome_delivery_box	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	aluft stem; declared quest
+spotanim	766	aluft_gnome_delivery_gnome_box	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	aluft stem; declared quest
+spotanim	767	aluft_plant_pod	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	aluft stem; declared quest
+spotanim	769	aluft_plant_pod_revers	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	aluft stem; declared quest
+spotanim	768	aluft_plant_pod_small	quests/quest_aluftaloft	configs/aluftaloft.spotanim	high	aluft stem; declared quest
+spotanim	1385	amethyst_arrow_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1384	amethyst_arrow_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1937	amethyst_dart_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1936	amethyst_dart_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1386	amethyst_javelin_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	2430	ancient_axe_special_spotanim	skill_combat	configs/combat.spotanim	medium	special attack spotanim family
+spotanim	631	anger_special_projectile	quests/quest_soulsbane	configs/soulsbane.spotanim	medium	script quest_soulsbane
+spotanim	630	anger_special_spotanim	quests/quest_soulsbane	configs/soulsbane.spotanim	medium	script quest_soulsbane
+spotanim	973	anma_chicken_grab_spotanim	quests/quest_animalmagnetism	configs/animalmagnetism.spotanim	high	anma stem; script quest
+spotanim	1625	araxxor_magic_impact	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	1622	araxxor_magic_projectile	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	2924	araxxor_pools_proj	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	2923	araxxor_pools_splash	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	1621	araxxor_ranged_projectile	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	1626	araxxor_venom_drip	bosses/boss_araxxor	configs/araxxor.spotanim	high	araxxor stem table
+spotanim	1298	arceuus_crop_res_fail_spotanim	areas/area_arceuus	configs/arceuus.spotanim	medium	stem table arceuus
+spotanim	1297	arceuus_crop_res_spotanim	areas/area_arceuus	configs/arceuus.spotanim	medium	arceuus stem table
+spotanim	1288	arceuus_necromancy_playerspot	areas/area_arceuus	configs/arceuus.spotanim	medium	arceuus stem table
+spotanim	1289	arceuus_necromancy_projanim	areas/area_arceuus	configs/arceuus.spotanim	medium	arceuus stem table
+spotanim	1290	arceuus_necromancy_spawning	areas/area_arceuus	configs/arceuus.spotanim	medium	arceuus stem table
+spotanim	1296	arceuus_teleport_spotanim	areas/area_arceuus	configs/arceuus.spotanim	medium	arceuus stem table
+spotanim	2289	arrow_venator01_launch01	skill_combat	configs/combat.spotanim	medium	venator bow; script skill_combat
+spotanim	2290	arrow_venator01_launch01_noglow	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	medium	script whileguthixsleeps
+spotanim	2291	arrow_venator01_travel01	skill_combat	configs/combat.spotanim	medium	venator bow; script skill_combat
+spotanim	2292	arrow_venator01_travel01_noglow	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	medium	script whileguthixsleeps
+spotanim	4439	ascension_crossbowbolt_diamond_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	4438	ascension_crossbowbolt_onyx_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	4437	ascension_crossbowbolt_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	182	ballista_travel	skill_combat	configs/combat.spotanim	medium	ballista weapon; script combat
+spotanim	524	balloon_spot	macro_prison_pete	configs/macro_prison_pete.spotanim	medium	script macro_prison_pete
+spotanim	975	barbassault_atomic_blast_spotanim	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	976	barbassault_atomic_spike_projanim	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1510	barbassault_barbed_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1506	barbassault_barbed_arrow_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1509	barbassault_blunt_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1505	barbassault_blunt_arrow_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1507	barbassault_bullet_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1503	barbassault_bullet_arrow_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	867	barbassault_egg_01_explosion	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	876	barbassault_egg_01_poision	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	873	barbassault_egg_01_stomp_spotanim	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	868	barbassault_egg_02_explosion	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	874	barbassault_egg_02_stomp_spotanim	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	974	barbassault_egg_02_stun	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	869	barbassault_egg_03_explosion	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	875	barbassault_egg_03_stomp_spotanim	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	977	barbassault_egg_proj_01	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	978	barbassault_egg_proj_02	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	979	barbassault_egg_proj_03	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	980	barbassault_egg_proj_atomic	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1508	barbassault_field_arrow_launch	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	1504	barbassault_field_arrow_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	864	barbassault_penance_healer_heal	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	863	barbassault_penance_healer_poision	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	870	barbassault_penance_queen_range_attack_casting	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	872	barbassault_penance_queen_range_attack_impact	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	871	barbassault_penance_queen_range_attack_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	865	barbassault_penance_ranger_attack_impact	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	866	barbassault_penance_ranger_attack_travel	minigames/minigame_barbarianassault	configs/barbarianassault.spotanim	high	barbassault stem; declared
+spotanim	239	barrel_smash	quests/quest_legends	configs/legends.spotanim	medium	script quest_legends
+spotanim	400	barrows_ahirm_blighted_aura	minigames/minigame_barrows	configs/barrows.spotanim	high	barrows stem
+spotanim	398	barrows_guthan_effect	minigames/minigame_barrows	configs/barrows.spotanim	medium	barrows stem; script combat
+spotanim	401	barrows_karil_tainted_shot	minigames/minigame_barrows	configs/barrows.spotanim	high	barrows stem
+spotanim	993	barrows_repeating_crossbow_fire_spotanim	skill_combat	configs/combat.spotanim	medium	bolt rack dbrow in skill_combat
+spotanim	399	barrows_torag_effect	minigames/minigame_barrows	configs/barrows.spotanim	high	barrows stem
+spotanim	1041	barrows_verac_desolation	minigames/minigame_barrows	configs/barrows.spotanim	high	barrows stem
+spotanim	306	battlestaff_air_crafting_spotanim	skill_crafting	configs/crafting.spotanim	high	script skill_crafting
+spotanim	1371	battlestaff_earth_crafting_spotanim	skill_crafting	configs/crafting.spotanim	high	script skill_crafting
+spotanim	1372	battlestaff_fire_crafting_spotanim	skill_crafting	configs/crafting.spotanim	high	script skill_crafting
+spotanim	1370	battlestaff_water_crafting_spotanim	skill_crafting	configs/crafting.spotanim	high	script skill_crafting
+spotanim	2080	bcs_akh_lightning	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	2079	bcs_akh_lightning_cast	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	2076	bcs_akh_magic_impact	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	2075	bcs_akh_magic_travel	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	2077	bcs_akh_ranged_travel	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	2078	bcs_akh_teleport	quests/quest_beneathcursedsands	configs/beneathcursedsands.spotanim	high	bcs stem table
+spotanim	909	big_chinchompa_grenade	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	181	bind_impact	skill_combat	configs/combat.spotanim	medium	magic_spell_bind dbrow in skill_combat
+spotanim	72	biopigeon_launch	quests/quest_biohazard	configs/biohazard.spotanim	medium	script quest_biohazard
+spotanim	771	bkfortress_cabbage_thrown	quests/quest_blackknight	configs/blackknight.spotanim	high	bkfortress stem; script quest
+spotanim	772	bkfortress_cabbage_travel	quests/quest_blackknight	configs/blackknight.spotanim	high	bkfortress stem; script quest
+spotanim	773	bkfortress_cauldron_cabbage_bubbles	quests/quest_blackknight	configs/blackknight.spotanim	high	bkfortress stem; script quest
+spotanim	23	black_arrow_launch	skill_combat	configs/combat.spotanim	medium	black arrow ammo family
+spotanim	14	black_arrow_travel	skill_combat	configs/combat.spotanim	medium	black arrow ammo family
+spotanim	1272	black_chinchompa_grenade	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	273	black_dart_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	34	black_dart_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	222	black_tknife_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	215	black_tknife_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	3989	blisterwood_stake_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	3987	blisterwood_stake_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1785	blood_blast_impact	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	1786	blood_blast_impact_small	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	1784	blood_blast_travel	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	375	blood_blitz_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	374	blood_blitz_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	373	blood_rush_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	372	blood_rush_travel	skill_combat	configs/combat.spotanim	medium	blood rush spell family
+spotanim	1755	blood_vial_launch	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	58	blood_vial_travel	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	404	blunt_arrow_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	3546	boat_retrieve_cast	sailing	configs/sailing.spotanim	medium	dbrow synth_sailing
+spotanim	141	bonestobananas_casting	skill_magic	configs/magic.spotanim	high	magic_spell dbrow; follows owner
+spotanim	198	bookofbinding_effect	quests/quest_legends	configs/legends.spotanim	medium	script quest_legends
+spotanim	1027	brain_anchor_special_attack_spot	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.spotanim	medium	brain stem; script combat
+spotanim	1028	brain_barrel_explosion	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.spotanim	medium	brain stem table
+spotanim	19	bronze_arrow_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	10	bronze_arrow_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	232	bronze_dart_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	226	bronze_dart_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	200	bronze_javelin_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	43	bronze_taxe_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	36	bronze_taxe_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	219	bronze_tknife_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	212	bronze_tknife_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	81	bullroarer	quests/quest_legends	configs/legends.spotanim	medium	script quest_legends x3
+spotanim	609	burgh_enchanting_rod_glow_spotanim	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh stem; script myreque
+spotanim	606	burgh_hold_hit	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.spotanim	medium	burgh stem; sibling myreque
+spotanim	1173	camp_fire_burst	quests/quest_itgronigen	configs/itgronigen.spotanim	medium	script quest_itgronigen
+spotanim	4440	cannonball_travel_big	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	medium	script area_guthixian_archive
+spotanim	303	castlewars_catapult_impact	minigames/minigame_castlewars	configs/castlewars.spotanim	high	castlewars stem table
+spotanim	305	castlewars_catapult_splash	minigames/minigame_castlewars	configs/castlewars.spotanim	medium	castlewars stem; scripts scattered
+spotanim	304	castlewars_catapult_travel	minigames/minigame_castlewars	configs/castlewars.spotanim	high	castlewars stem table
+spotanim	71	catapultimpact	quests/quest_tree	configs/tree.spotanim	medium	script quest_tree
+spotanim	70	catapultload	quests/quest_tree	configs/tree.spotanim	medium	script quest_tree
+spotanim	1247	cerberus_special_attack_flame	minigames/minigame_cerberus	configs/cerberus.spotanim	high	script minigame_cerberus
+spotanim	495	champions_ghoul_skull_launch	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	496	champions_ghoul_skull_travel	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	488	champions_goblin_casting_glow	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	489	champions_goblin_drain_impact	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	492	champions_hobgoblin_drain_impact	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	490	champions_hobgoblin_spear_launch	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	491	champions_hobgoblin_spear_travel	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	493	champions_imp_dagger_launch	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	494	champions_imp_dagger_travel	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest

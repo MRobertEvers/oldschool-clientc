@@ -1,0 +1,185 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	5391	barbassault_penance_healer_heal	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5390	barbassault_penance_healer_poision	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5104	barbassault_penance_healer_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5107	barbassault_penance_healer_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5084	barbassault_penance_queen_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5087	barbassault_penance_queen_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5083	barbassault_penance_queen_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5408	barbassault_penance_queen_new_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5409	barbassault_penance_queen_new_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5403	barbassault_penance_queen_range_attack_casting	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5405	barbassault_penance_queen_range_attack_impact	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5404	barbassault_penance_queen_range_attack_travel	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5085	barbassault_penance_queen_rangeattack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5082	barbassault_penance_queen_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5092	barbassault_penance_queen_spawn_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5093	barbassault_penance_queen_spawn_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5091	barbassault_penance_queen_spawn_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5090	barbassault_penance_queen_spawn_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5089	barbassault_penance_queen_spawn_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5088	barbassault_penance_queen_trapdoor	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5086	barbassault_penance_queen_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5396	barbassault_penance_ranger_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5399	barbassault_penance_ranger_attack_spotanim_impact	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5398	barbassault_penance_ranger_attack_spotanim_travel	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5397	barbassault_penance_ranger_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5395	barbassault_penance_ranger_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5393	barbassault_penance_ranger_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5394	barbassault_penance_ranger_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5102	barbassault_penance_runner_death	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5101	barbassault_penance_runner_defend	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5103	barbassault_penance_runner_eating	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5099	barbassault_penance_runner_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5100	barbassault_penance_runner_walk	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5419	barbassault_player_vending_arm_pull	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5414	barbassault_queen_new_trapdoor	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5080	barbassault_stomp_egg	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5437	barbassault_stunned_anim	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5076	barbassault_trap_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5416	barbassault_trap_door_build	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	8919	barbassault_trap_door_build_imcando_hammer	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5077	barbassault_trapdoor	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5078	barbassault_trapdoor_winch	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5079	barbassault_turret_interact	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5081	barbassault_turret_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5075	barbassault_turret_top_attack	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5074	barbassault_turret_top_ready	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	5400	barbassault_vial_scoop	minigames/minigame_barbarianassault	configs/barbarianassault.seq	high	stem barbassault; scripts
+seq	907	barberspole_spin	stay	-	high	no single owner; generic
+seq	13609	barracuda_shipwreck_depleted_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	13611	barracuda_shipwreck_depleted_to_full	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	13608	barracuda_shipwreck_full_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	13610	barracuda_shipwreck_full_to_depleted	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	449	barrel	stay	-	high	no single owner; generic
+seq	1230	barrel_explode	quests/quest_regicide	configs/regicide.seq	low	regicide barrel spotanim
+seq	4187	barrel_fall_spot	stay	-	high	no single owner; generic
+seq	11590	barrel_interaction	quests/quest_deathontheisle	configs/deathontheisle.seq	medium	script folder deathontheisle
+seq	3125	barrel_lit_spotanim	quests/quest_cabinfever	configs/cabinfever.seq	medium	fever barrel fuse spotanim
+seq	9366	barrier_saradomin01_idle	minigames/minigame_gotr	configs/gotr.seq	high	gotr_barrier locs
+seq	2067	barrow_dharok_crush	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2065	barrow_dharok_ready	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	11466	barrow_dharok_run	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2066	barrow_dharok_slash	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2064	barrow_dharok_walk	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2062	barrow_guthan_crush	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2063	barrow_guthan_defend	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2061	barrow_guthan_ready	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2060	barrow_guthan_walk	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2068	barrow_torag_crush	skill_combat	configs/combat.seq	medium	barrows weapon anims; weapon objs
+seq	2086	barrows_ahrim_blighted_aura	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2085	barrows_chathead_fade	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2083	barrows_guthan_infestation	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2087	barrows_karil_tainted_shot	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2078	barrows_quarterstaff_attack	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2079	barrows_quarterstaff_defend	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2075	barrows_repeating_crossbow_fire	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	5477	barrows_repeating_crossbow_fire_spot	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2074	barrows_repeating_crossbow_ready	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2077	barrows_repeating_crossbow_run	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2076	barrows_repeating_crossbow_walk	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2084	barrows_torag_corruption	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	1375	barrows_verac_desolation	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2082	barrows_war_spear_crush	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2081	barrows_war_spear_slash	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	2080	barrows_war_spear_stab	minigames/minigame_barrows	configs/barrows.seq	high	stem barrows; script folder
+seq	1546	basilisk_attack	skill_slayer	configs/slayer.seq	medium	slayer_basilisk npcs
+seq	1548	basilisk_death	skill_slayer	configs/slayer.seq	medium	slayer_basilisk npcs
+seq	1547	basilisk_defend	skill_slayer	configs/slayer.seq	medium	slayer_basilisk npcs
+seq	8501	basilisk_knight_death	stay	-	high	no single owner; generic
+seq	8497	basilisk_knight_ready	stay	-	high	no single owner; generic
+seq	8498	basilisk_knight_walk	stay	-	high	no single owner; generic
+seq	1545	basilisk_ready	skill_slayer	configs/slayer.seq	medium	slayer_basilisk npcs
+seq	1544	basilisk_walk	skill_slayer	configs/slayer.seq	medium	slayer_basilisk npcs
+seq	30	bat_attack	stay	-	high	no single owner; generic
+seq	1916	bat_cluster_attack	stay	-	high	no single owner; generic
+seq	36	bat_death	stay	-	high	no single owner; generic
+seq	31	bat_parry	stay	-	high	no single owner; generic
+seq	35	bat_ready	stay	-	high	no single owner; generic
+seq	4915	bat_rework_attack	stay	-	high	no single owner; generic
+seq	4917	bat_rework_death	stay	-	high	no single owner; generic
+seq	4918	bat_rework_death_small	stay	-	high	no single owner; generic
+seq	4916	bat_rework_defend	stay	-	high	no single owner; generic
+seq	4913	bat_rework_flying	stay	-	high	no single owner; generic
+seq	4914	bat_rework_ready	stay	-	high	no single owner; generic
+seq	29	bat_walk	stay	-	high	no single owner; generic
+seq	3960	battle_tortoise_attack	areas/area_gnome	configs/gnome.seq	medium	battle tortoise; script area_gnome
+seq	3962	battle_tortoise_death	areas/area_gnome	configs/gnome.seq	medium	battle tortoise; script area_gnome
+seq	3961	battle_tortoise_defend	areas/area_gnome	configs/gnome.seq	medium	battle tortoise; script area_gnome
+seq	3952	battle_tortoise_ready	areas/area_gnome	configs/gnome.seq	medium	battle tortoise; script area_gnome
+seq	3953	battle_tortoise_walk	areas/area_gnome	configs/gnome.seq	medium	battle tortoise; script area_gnome
+seq	3852	battleaxe_crush	skill_combat	configs/combat.seq	medium	battleaxe weapon objs
+seq	9426	bcs_charge_attack_loop	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	9429	bcs_rift_appear	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	9431	bcs_rift_disappear	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	9430	bcs_rift_idle	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	9427	bcs_scabarite_champion_attack_slash	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	9428	bcs_scabarite_champion_attack_spell	quests/quest_beneathcursedsands	configs/beneathcursedsands.seq	high	stem bcs; script folder
+seq	7541	bday17_balloon_attack	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	7538	bday17_balloon_idle	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	7540	bday17_balloon_run	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	7539	bday17_balloon_walk	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	7542	bday17_lute_play	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	7543	bday17_party_balloons	seasonal	configs/seasonal.seq	medium	birthday 2017 event
+seq	25	bdrag_attack	stay	-	high	no single owner; generic
+seq	26	bdrag_block	stay	-	high	no single owner; generic
+seq	28	bdrag_death	stay	-	high	no single owner; generic
+seq	27	bdrag_ready	stay	-	high	no single owner; generic
+seq	21	bdrag_walk	stay	-	high	no single owner; generic
+seq	2379	beamy	stay	-	high	no single owner; generic
+seq	41	bear_attack	stay	-	high	no single owner; generic
+seq	44	bear_death	stay	-	high	no single owner; generic
+seq	2267	bear_headless_beast_attack	quests/quest_gettingahead	configs/gettingahead.seq	medium	headless beast; ga_beast npc
+seq	8834	bear_headless_beast_defend	quests/quest_gettingahead	configs/gettingahead.seq	medium	headless beast; ga_beast npc
+seq	8835	bear_headless_beast_stomp	quests/quest_gettingahead	configs/gettingahead.seq	medium	headless beast; ga_beast npc
+seq	2308	bear_headless_beast_walk	quests/quest_gettingahead	configs/gettingahead.seq	medium	headless beast; ga_beast npc
+seq	4925	bear_rework_attack	stay	-	high	no single owner; generic
+seq	4920	bear_rework_cub_ready	stay	-	high	no single owner; generic
+seq	4924	bear_rework_cub_walk	stay	-	high	no single owner; generic
+seq	4929	bear_rework_death	stay	-	high	no single owner; generic
+seq	4927	bear_rework_defend	stay	-	high	no single owner; generic
+seq	4919	bear_rework_ready	stay	-	high	no single owner; generic
+seq	4923	bear_rework_walk	stay	-	high	no single owner; generic
+seq	1760	bearsuit_attack	quests/quest_mountaindaughter	configs/mountaindaughter.seq	high	mdaughter_bearman npcs
+seq	1759	bearsuit_death	quests/quest_mountaindaughter	configs/mountaindaughter.seq	high	mdaughter_bearman npcs
+seq	1758	bearsuit_defend	quests/quest_mountaindaughter	configs/mountaindaughter.seq	high	mdaughter_bearman npcs
+seq	1756	bearsuit_ready	quests/quest_mountaindaughter	configs/mountaindaughter.seq	high	mdaughter_bearman npcs
+seq	1757	bearsuit_walk	quests/quest_mountaindaughter	configs/mountaindaughter.seq	high	mdaughter_bearman npcs
+seq	2091	bedman_sleep	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	medium	zogre sithik bed loc
+seq	7642	bgs_special_player	skill_combat	configs/combat.seq	medium	godsword special; script folder
+seq	2132	big_rockfall	stay	-	high	no single owner; generic
+seq	8930	bim_pushups	quests/quest_belowicemountain	configs/belowicemountain.seq	high	stem bim; script folder
+seq	8931	bim_pushups_stand	quests/quest_belowicemountain	configs/belowicemountain.seq	high	stem bim; script folder
+seq	8938	bim_sandwich_make	quests/quest_belowicemountain	configs/belowicemountain.seq	high	stem bim; script folder
+seq	344	bird_attack	stay	-	high	no single owner; generic
+seq	5173	bird_caughtintrap	skill_hunter	configs/hunter.seq	medium	hunter trap locs
+seq	5174	bird_caughtintrap_ready	skill_hunter	configs/hunter.seq	medium	hunter trap locs
+seq	343	bird_death	stay	-	high	no single owner; generic
+seq	6775	bird_flying_update_attack	stay	-	high	no single owner; generic
+seq	6777	bird_flying_update_death	stay	-	high	no single owner; generic
+seq	6776	bird_flying_update_defend	stay	-	high	no single owner; generic
+seq	6773	bird_flying_update_ready	stay	-	high	no single owner; generic
+seq	6771	bird_flying_update_ready_and_extra	stay	-	high	no single owner; generic
+seq	6772	bird_flying_update_ready_and_extra_toucan_and_cormarant	stay	-	high	no single owner; generic
+seq	6774	bird_flying_update_ready_toucan_and_cormarant	stay	-	high	no single owner; generic
+seq	342	bird_ready	stay	-	high	no single owner; generic
+seq	341	bird_walk	stay	-	high	no single owner; generic
+seq	5306	birdfeeder_full	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak feeder locs; script
+seq	5308	birdfeeder_empty	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak feeder locs; script
+seq	4552	bkf_bent_to_listen_at_door_idle	quests/quest_blackknight	configs/blackknight.seq	high	stem bkf; script folder
+seq	4556	bkf_cabbage_cauldron_bubbles	quests/quest_blackknight	configs/blackknight.seq	high	stem bkf; script folder
+seq	4554	bkf_cabbage_proj_thrown	quests/quest_blackknight	configs/blackknight.seq	high	stem bkf; script folder
+seq	4555	bkf_cabbage_tumble	quests/quest_blackknight	configs/blackknight.seq	high	stem bkf; script folder
+seq	4553	bkf_throw_cabbage	quests/quest_blackknight	configs/blackknight.seq	high	stem bkf; script folder
+seq	2435	blast_furnace_conveyer_belt	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2437	blast_furnace_conveyer_belt_end	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2436	blast_furnace_conveyer_cogs	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2451	blast_furnace_conveyer_cogs_broken	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2438	blast_furnace_conveyer_cogs_end	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2434	blast_furnace_conveyer_ore_fall	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2432	blast_furnace_human_air_pump	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2433	blast_furnace_human_conveyer_cycle	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	3850	blast_furnace_npc_air_pump	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	3851	blast_furnace_npc_conveyer_cycle	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2440	blast_furnace_ore_dispense	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts
+seq	2439	blast_furnace_smoke	minigames/minigame_blastfurnace	configs/blastfurnace.seq	high	stem blast_furnace; scripts

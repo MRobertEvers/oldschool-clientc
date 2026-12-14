@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	9109	blast_furnace_scaffolding1	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	9110	blast_furnace_scaffolding2	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	9111	blast_furnace_scaffolding3	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	9112	blast_furnace_scaffolding4	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	9113	blast_furnace_scaffolding5	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	9129	blast_furnace_stove_minimap	minigames/minigame_blastfurnace	configs/blastfurnace.loc	high	stem blast_furnace
+loc	53246	blast_mining_fence	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28591	blast_mining_hopper	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	53247	blast_mining_ladder_inactive	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28575	blast_mining_roof_for_type_2_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28576	blast_mining_roof_for_type_2_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28577	blast_mining_roof_for_type_2_03	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28578	blast_mining_roof_for_type_3_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28573	blast_mining_roof_start_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28574	blast_mining_roof_start_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28592	blast_mining_sack_deposit	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28593	blast_mining_sack_graphic	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28589	blast_mining_strut	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28579	blast_mining_wall_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28580	blast_mining_wall_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28568	blast_mining_wall_01_inactive	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28569	blast_mining_wall_02_inactive	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28585	blast_mining_wall_burning_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28586	blast_mining_wall_burning_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28581	blast_mining_wall_chiseled_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28582	blast_mining_wall_chiseled_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28587	blast_mining_wall_destroyed_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28588	blast_mining_wall_destroyed_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28583	blast_mining_wall_pot_01	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28584	blast_mining_wall_pot_02	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28572	blast_mining_wall_type_five	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28571	blast_mining_wall_type_three	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	28570	blast_mining_wall_type_two	skill_mining	configs/blast_mining.loc	medium	blast mine; placed lovakengj; mining
+loc	38091	blood_altar_skeleton	skill_runecraft	configs/runecraft.loc	medium	blood altar skeleton; placed morytania
+loc	43689	blood_fountain	stay	-	medium	blood temple stem; no clear home
+loc	655	bloodscratch	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	656	bloodscratch2	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	657	bloodscratch3	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	652	bloodsplatter1	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	653	bloodsplatter2	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	654	bloodsplatter3	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	51105	bloodsplatter1_light	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	51106	bloodsplatter2_light	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	51107	bloodsplatter3_light	general	configs/blood.loc	medium	blood decor placed in many areas
+loc	43480	bloodtemple_crystal_blood	stay	-	medium	blood temple stem; no clear home
+loc	43502	bloodtemple_dark_wave	stay	-	medium	blood temple stem; no clear home
+loc	43506	bloodtemple_glow01_small01	stay	-	medium	blood temple stem; no clear home
+loc	43505	bloodtemple_glow01_tall01	stay	-	medium	blood temple stem; no clear home
+loc	43507	bloodtemple_glow01_wide01	stay	-	medium	blood temple stem; no clear home
+loc	43503	bloodtemple_rain01	stay	-	medium	blood temple stem; no clear home
+loc	43504	bloodtemple_rain02	stay	-	medium	blood temple stem; no clear home
+loc	43508	bloodtemple_skeleton	stay	-	medium	blood temple stem; no clear home
+loc	43482	bloodtemple_skull_floating01	stay	-	medium	blood temple stem; no clear home
+loc	43483	bloodtemple_skull_floating02	stay	-	medium	blood temple stem; no clear home
+loc	43500	bloodtemple_skull_floating03	stay	-	medium	blood temple stem; no clear home
+loc	43501	bloodtemple_skull_pile01	stay	-	medium	blood temple stem; no clear home
+loc	33399	bloodwood_bucket1	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33400	bloodwood_bucket2	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33401	bloodwood_bucket3	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33402	bloodwood_bucket4	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33403	bloodwood_bucket5	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33404	bloodwood_bucket6	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33405	bloodwood_bucket_empty	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33406	bloodwood_bucket_full	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33393	bloodwood_tree1	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33394	bloodwood_tree2	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33395	bloodwood_tree3	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33396	bloodwood_tree4	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33397	bloodwood_tree5	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	33398	bloodwood_tree6	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	40798	bloodwood_tree_default01	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	40799	bloodwood_tree_default01_cut01	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	40800	bloodwood_tree_default01_cut02	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+loc	40801	bloodwood_tree_default01_stump01	skill_woodcutting	configs/bloodwood.loc	medium	bloodwood tree tapping; skill resource
+obj	21266	slayer_helm_i_purple	skill_slayer	configs/slayer_helm.obj	medium	slayer helmet; skill_slayer scripts
+varp	1258	varp_xpdrops_hitpoints_end	interface_chrome	configs/xpdrops.varp	high	xpdrops stem; existing xpdrops.varp
+loc	26576	blue_fire	stay	-	medium	no placement; display match only
+loc	1068	blue_moon_plaque	areas/varrock	configs/varrock.loc	low	Blue Moon Inn sign
+loc	33198	blue_rareflowers	general	configs/flower.loc	medium	flowers placed several areas
+loc	418	bluebed	general	configs/bed.loc	medium	bed placed many areas
+loc	1834	bluecurtainedposhbigwindow	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed ardougne east; matches black variant
+loc	1187	blueflower	general	configs/flower.loc	medium	flowers placed several areas
+loc	1907	bluepaintedbrickwall_1	areas/area_yanille	configs/yanille.loc	medium	placed yanille only
+loc	1908	bluepaintedbrickwall_2	areas/area_ardougne_east	configs/ardougne_east.loc	medium	placed ardougne east only
+loc	940	bluerugcorner	general	configs/rug.loc	medium	rug placed in many areas
+loc	942	bluerugmiddle	general	configs/rug.loc	medium	rug placed in many areas
+loc	941	bluerugside	general	configs/rug.loc	medium	rug placed in many areas
+loc	11204	boardgames_runesquares_plaque	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	11206	boardgames_runesquares_plaque_experienced	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	11205	boardgames_runeversi_plaque	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	11207	boardgames_runeversi_plaque_experienced	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	37594	boardgames_table_chess	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	11202	boardgames_table_runesquares	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	11203	boardgames_table_runeversi	minigames/game_gamesroom/general	configs/boardgames.loc	high	boardgames stem; lostcity boardgames.loc
+loc	57300	boat_wood03_canal01	areas/area_varlamore	configs/varlamore.loc	medium	canal boat placed varlamore
+loc	57301	boat_wood03_canal02	areas/area_varlamore	configs/varlamore.loc	medium	canal boat placed varlamore
+loc	57302	boat_wood03_canal03	areas/area_varlamore	configs/varlamore.loc	medium	canal boat placed varlamore
+loc	59926	boatkit_deck_diagonal01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59927	boatkit_deck_diagonal01_mirror	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59980	boatkit_deck_diagonal01_mirror_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59952	boatkit_deck_diagonal01_mirror_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59979	boatkit_deck_diagonal01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59951	boatkit_deck_diagonal01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59922	boatkit_deck_hole01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59975	boatkit_deck_hole01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59947	boatkit_deck_hole01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59923	boatkit_deck_straight01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59924	boatkit_deck_straight02	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59925	boatkit_deck_straight03	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	60823	boatkit_deck_straight01_broken01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	60824	boatkit_deck_straight01_broken01_mirror	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59976	boatkit_deck_straight01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59948	boatkit_deck_straight01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59914	boatkit_mast_middlemast_full	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59973	boatkit_mast_middlemast_full_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59920	boatkit_mast_middlemast_full_red_reef	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59913	boatkit_mast_middlemast_half	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59972	boatkit_mast_middlemast_half_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59919	boatkit_mast_middlemast_half_red_reef	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59912	boatkit_mast_middlemast_unfurled	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59971	boatkit_mast_middlemast_unfurled_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59918	boatkit_mast_middlemast_unfurled_red_reef	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59908	boatkit_shiphull_backboard_left	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59909	boatkit_shiphull_backboard_right	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59967	boatkit_shiphull_backboard_left_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59942	boatkit_shiphull_backboard_left_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59907	boatkit_shiphull_backboard_middle	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59966	boatkit_shiphull_backboard_middle_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59941	boatkit_shiphull_backboard_middle_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59968	boatkit_shiphull_backboard_right_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59943	boatkit_shiphull_backboard_right_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59904	boatkit_shiphull_cannon01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59964	boatkit_shiphull_cannon01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59899	boatkit_shiphull_diagonal01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59900	boatkit_shiphull_diagonal02	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59901	boatkit_shiphull_diagonal01_filler	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59961	boatkit_shiphull_diagonal01_filler_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59936	boatkit_shiphull_diagonal01_filler_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59959	boatkit_shiphull_diagonal01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59934	boatkit_shiphull_diagonal01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59902	boatkit_shiphull_diagonal02_mirror	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59962	boatkit_shiphull_diagonal02_mirror_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59937	boatkit_shiphull_diagonal02_mirror_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59960	boatkit_shiphull_diagonal02_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59935	boatkit_shiphull_diagonal02_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59906	boatkit_shiphull_figurehead01_inactive	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59903	boatkit_shiphull_porthole01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59938	boatkit_shiphull_porthole01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59895	boatkit_shiphull_railing01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59955	boatkit_shiphull_railing01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59896	boatkit_shiphull_railing01_stair	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59897	boatkit_shiphull_railing01_stair_mirror	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59957	boatkit_shiphull_railing01_stair_mirror_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59932	boatkit_shiphull_railing01_stair_mirror_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59956	boatkit_shiphull_railing01_stair_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59931	boatkit_shiphull_railing01_stair_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59930	boatkit_shiphull_railing01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59898	boatkit_shiphull_straight01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	60820	boatkit_shiphull_straight01_damaged_l	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+obj	20948	raids_vial_kodai_strong_4	minigames/minigame_cox	configs/cox.obj	medium	raids stem; cox scripts
+loc	60822	boatkit_shiphull_straight01_damaged_mid	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+npc	72	skeleton_unarmed3	npc	configs/skeleton.npc	medium	generic skeleton, real data
+loc	60821	boatkit_shiphull_straight01_damaged_r	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59958	boatkit_shiphull_straight01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59933	boatkit_shiphull_straight01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59894	boatkit_shiphull_wall_low01	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59954	boatkit_shiphull_wall_low01_pirate	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59929	boatkit_shiphull_wall_low01_swamp	sailing	configs/boatkit.loc	medium	sailing boat kit pieces
+loc	59113	boats_crystal01_barrel01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59114	boats_crystal01_crate01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59094	boats_crystal01_hull01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59099	boats_crystal01_hull02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59095	boats_crystal01_hull01_broken01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59097	boats_crystal01_hull01_broken02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59096	boats_crystal01_hull01_broken01_m	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59098	boats_crystal01_hull01_broken02_m	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59100	boats_crystal01_hull02_mirror	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59115	boats_crystal01_large01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59105	boats_crystal01_mast01_broken01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59106	boats_crystal01_mast01_broken02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59107	boats_crystal01_mast01_broken03	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59116	boats_crystal01_outcrop01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59117	boats_crystal01_outcrop02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59118	boats_crystal01_outcrop03	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59119	boats_crystal01_outcrop04	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59120	boats_crystal01_outcrop05	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59101	boats_crystal01_support01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59103	boats_crystal01_support02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59102	boats_crystal01_support01_m	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59104	boats_crystal01_support02_m	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59108	boats_crystal01_wreck01	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59109	boats_crystal01_wreck02	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59110	boats_crystal01_wreck03	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59111	boats_crystal01_wreck04	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	59112	boats_crystal01_wreck05	sailing	configs/boats_crystal.loc	low	crystal boat wrecks; sailing
+loc	1388	body_root1	stay	-	medium	roots and vines; display match only
+loc	1389	body_root2	stay	-	medium	roots and vines; display match only
+loc	1385	body_roots_1	stay	-	medium	roots and vines; display match only
+loc	1386	body_roots_2	stay	-	medium	roots and vines; display match only
+loc	1387	body_roots_3	stay	-	medium	roots and vines; display match only
+loc	1233	bodyvine_corner	stay	-	medium	roots and vines; display match only
+loc	1235	bodyvine_diag1	stay	-	medium	roots and vines; display match only
+loc	1236	bodyvine_diag2	stay	-	medium	roots and vines; display match only
+loc	1237	bodyvine_diag3	stay	-	medium	roots and vines; display match only
+loc	1238	bodyvine_diagfiller	stay	-	medium	roots and vines; display match only
+loc	1239	bodyvine_end	stay	-	medium	roots and vines; display match only
+loc	1240	bodyvine_end_diag	stay	-	medium	roots and vines; display match only
+loc	1234	bodyvine_junction	stay	-	medium	roots and vines; display match only
+loc	1232	bodyvine_straight	stay	-	medium	roots and vines; display match only
+loc	6928	bone_crane	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	placed misthalin underground
+loc	14016	bone_crate_1	stay	-	medium	bone scenery; no area or ref
+loc	14017	bone_crate_2	stay	-	medium	bone scenery; no area or ref
+loc	7834	bone_lair_black_blank_space	stay	-	medium	bone scenery; no area or ref
+loc	7830	bone_lair_corner_peice_04	stay	-	medium	bone scenery; no area or ref
+loc	7823	bone_lair_wall_01	stay	-	medium	bone scenery; no area or ref
+loc	7824	bone_lair_wall_02	stay	-	medium	bone scenery; no area or ref
+loc	7825	bone_lair_wall_03	stay	-	medium	bone scenery; no area or ref
+loc	7826	bone_lair_wall_04	stay	-	medium	bone scenery; no area or ref
+loc	7827	bone_lair_wall_05	stay	-	medium	bone scenery; no area or ref
+loc	7828	bone_lair_wall_06	stay	-	medium	bone scenery; no area or ref
+loc	7829	bone_lair_wall_corner_03	stay	-	medium	bone scenery; no area or ref
+loc	21761	bone_pillar_01	stay	-	medium	bone scenery; no area or ref
+loc	21762	bone_pillar_grad_01	stay	-	medium	bone scenery; no area or ref
+loc	3862	bones_in_paste_fire	quests/quest_tbwt	configs/quest_tbwt.loc	low	scripts tbwt and mm; Tai Bwo Wannai
+loc	51657	bones_wyrm01_colossal01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	51658	bones_wyrm01_colossal02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	52579	book_civitas01_fallen01	areas/area_varlamore	configs/varlamore.loc	medium	civitas stem; placed varlamore
+loc	61444	book_drakan01_bookstand01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
+loc	380	bookcase	general	configs/bookcase.loc	medium	bookcase placed many areas
+loc	46849	bookcase2_noop	general	configs/bookcase.loc	medium	bookcase placed many areas
+loc	393	bookcase_bamboo	general	configs/bookcase.loc	medium	bookcase placed many areas
+loc	15461	bookcase_mahogany	general	configs/bookcase.loc	medium	bookcase placed many areas
+loc	48186	books_floor01_default01	general	configs/books.loc	low	floor books in several areas
+loc	48187	books_floor01_default02	general	configs/books.loc	low	floor books in several areas
+loc	47942	books_floor01_default01_shadow	general	configs/books.loc	low	floor books in several areas
+loc	47943	books_floor01_default02_shadow	general	configs/books.loc	low	floor books in several areas
+loc	61433	booth_drakan01_lab01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
+loc	61434	booth_drakan01_lab01_2x2	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
+loc	61435	booth_drakan01_lab01_2x2_offset	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
+loc	61436	booth_drakan01_lab01_shattered01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan stem
+loc	60956	booth_sangvesti01_bank01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60958	booth_sangvesti01_poll01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	60957	booth_sangvesti02_bank01	areas/area_vampyrium	configs/vampyrium.loc	medium	sangvesti stem; placed vampyrium
+loc	33699	celastrus_tree_seedling	skill_farming	configs/farming.loc	high	farming patch
+loc	1837	bordedupbigwindow	general	configs/window.loc	medium	window placed several areas
+loc	1825	bordedupwindow	general	configs/window.loc	medium	window placed several areas
+npc	5141	slice_ham_guard	quests/quest_anothersliceofham	configs/slice.npc	high	slice stem; quest script
+loc	62427	boulder1_inactive	general	configs/boulder.loc	medium	boulder placed many areas
+loc	62428	boulder2_inactive	general	configs/boulder.loc	medium	boulder placed many areas
+loc	12569	boulder3_gdecor	general	configs/boulder.loc	medium	boulder placed many areas
+loc	12571	boulder3_gdecor_skew	general	configs/boulder.loc	medium	boulder placed many areas
+loc	12570	boulder4_gdecor	general	configs/boulder.loc	medium	boulder placed many areas
+loc	12572	boulder4_gdecor_skew	general	configs/boulder.loc	medium	boulder placed many areas
+loc	62430	boulder4_inactive	general	configs/boulder.loc	medium	boulder placed many areas

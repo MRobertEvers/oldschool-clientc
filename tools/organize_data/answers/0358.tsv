@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	1363	enum_1363	stay	-	high	only other enums or structs name it
+enum	1366	enum_1366	stay	-	high	only other enums or structs name it
+enum	1377	enum_1377	skill_construction	configs/construction.enum	medium	single script folder skill_construction
+enum	1388	enum_1388	stay	-	high	only other enums or structs name it
+enum	1399	enum_1399	stay	-	high	only other enums or structs name it
+enum	1418	enum_1418	stay	-	high	only other enums or structs name it
+enum	1419	enum_1419	stay	-	high	only other enums or structs name it
+enum	1420	enum_1420	stay	-	high	only other enums or structs name it
+enum	1426	enum_1426	skill_farming	configs/tithe_farm.enum	medium	used by tithe shop dbrow
+enum	1432	enum_1432	stay	-	high	only other enums or structs name it
+enum	1433	enum_1433	stay	-	high	only other enums or structs name it
+enum	1434	enum_1434	stay	-	high	only other enums or structs name it
+enum	1435	enum_1435	stay	-	high	only other enums or structs name it
+enum	1436	enum_1436	stay	-	high	only other enums or structs name it
+enum	1437	enum_1437	stay	-	high	only other enums or structs name it
+enum	1438	enum_1438	stay	-	high	only other enums or structs name it
+enum	1439	enum_1439	stay	-	high	only other enums or structs name it
+enum	1441	enum_1441	stay	-	high	only other enums or structs name it
+enum	1442	enum_1442	stay	-	high	only other enums or structs name it
+enum	1443	enum_1443	stay	-	high	only other enums or structs name it
+enum	1444	enum_1444	stay	-	high	only other enums or structs name it
+enum	1445	enum_1445	stay	-	high	only other enums or structs name it
+enum	1504	enum_1504	stay	-	high	only other enums or structs name it
+enum	1506	enum_1506	stay	-	high	only other enums or structs name it
+enum	1514	enum_1514	stay	-	high	only other enums or structs name it
+enum	1515	enum_1515	stay	-	high	only other enums or structs name it
+enum	1516	enum_1516	stay	-	high	only other enums or structs name it
+enum	1517	enum_1517	stay	-	high	only other enums or structs name it
+enum	1518	enum_1518	stay	-	high	only other enums or structs name it
+enum	1519	enum_1519	stay	-	high	only other enums or structs name it
+enum	1520	enum_1520	stay	-	high	only other enums or structs name it
+enum	1521	enum_1521	stay	-	high	only other enums or structs name it
+enum	1522	enum_1522	stay	-	high	only other enums or structs name it
+enum	1523	enum_1523	stay	-	high	only other enums or structs name it
+enum	1538	enum_1538	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
+enum	1539	enum_1539	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
+enum	1540	enum_1540	quests/quest_recipefordisaster	configs/recipefordisaster.enum	medium	single script folder quest_recipefordisaster
+enum	1559	enum_1559	shop/hunter_guild	configs/hunter_guild.enum	medium	single script folder hunter_guild
+enum	1561	enum_1561	stay	-	high	only other enums or structs name it
+enum	1562	enum_1562	stay	-	high	only other enums or structs name it
+enum	1564	enum_1564	stay	-	high	only other enums or structs name it
+enum	1565	enum_1565	stay	-	high	only other enums or structs name it
+enum	1566	enum_1566	stay	-	high	only other enums or structs name it
+enum	1587	enum_1587	stay	-	high	only other enums or structs name it
+enum	1588	enum_1588	stay	-	high	only other enums or structs name it
+enum	1589	enum_1589	stay	-	high	only other enums or structs name it
+enum	1590	enum_1590	stay	-	high	only other enums or structs name it
+enum	1591	enum_1591	stay	-	high	only other enums or structs name it
+enum	1592	enum_1592	stay	-	high	only other enums or structs name it
+enum	1593	enum_1593	stay	-	high	only other enums or structs name it
+enum	1594	enum_1594	stay	-	high	only other enums or structs name it
+enum	1595	enum_1595	stay	-	high	only other enums or structs name it
+enum	1596	enum_1596	stay	-	high	only other enums or structs name it
+enum	1597	enum_1597	stay	-	high	only other enums or structs name it
+enum	1598	enum_1598	stay	-	high	only other enums or structs name it
+enum	1599	enum_1599	stay	-	high	only other enums or structs name it
+enum	1600	enum_1600	stay	-	high	only other enums or structs name it
+enum	1601	enum_1601	stay	-	high	only other enums or structs name it
+enum	1602	enum_1602	stay	-	high	only other enums or structs name it
+enum	1603	enum_1603	stay	-	high	only other enums or structs name it
+enum	1604	enum_1604	stay	-	high	only other enums or structs name it
+enum	1611	enum_1611	stay	-	high	only other enums or structs name it
+enum	1612	enum_1612	stay	-	high	only other enums or structs name it
+enum	1625	enum_1625	interface_chrome	configs/chrome.enum	medium	single script folder interface_chrome
+enum	1662	enum_1662	stay	-	high	only other enums or structs name it
+enum	1666	enum_1666	minigames/minigame_cox	configs/cox.enum	medium	single script folder minigame_cox
+enum	1670	enum_1670	stay	-	high	only other enums or structs name it
+enum	1682	enum_1682	stay	-	high	only other enums or structs name it
+enum	1686	enum_1686	areas/area_kalphite	configs/kalphite.enum	medium	pet obj family enum
+enum	1687	enum_1687	minigames/minigame_zulrah	configs/zulrah.enum	medium	pet obj family enum
+enum	1688	enum_1688	bosses/boss_wilderness_singles	configs/wilderness_singles.enum	medium	pet obj family enum
+enum	1689	enum_1689	skill_hunter	configs/hunter.enum	medium	pet obj family enum
+enum	1690	enum_1690	skill_runecraft	configs/runecraft.enum	medium	pet obj family enum
+enum	1691	enum_1691	skill_mining	configs/mining.enum	medium	pet obj family enum
+enum	1695	enum_1695	stay	-	high	only other enums or structs name it
+enum	1701	enum_1701	stay	-	high	only other enums or structs name it
+enum	1711	enum_1711	minigames/minigame_cox	configs/cox.enum	medium	pet obj family enum
+enum	1719	enum_1719	stay	-	high	only other enums or structs name it
+enum	1745	enum_1745	stay	-	high	only other enums or structs name it
+enum	1764	enum_1764	stay	-	high	only other enums or structs name it
+enum	1794	enum_1794	stay	-	high	only other enums or structs name it
+enum	1795	enum_1795	stay	-	high	only other enums or structs name it
+enum	1807	enum_1807	stay	-	high	only other enums or structs name it
+enum	1809	enum_1809	skill_cooking	configs/cooking.enum	medium	single script folder skill_cooking
+enum	1810	enum_1810	interface_skillmulti	configs/skillmulti.enum	medium	single script folder interface_skillmulti
+enum	1820	enum_1820	stay	-	high	only other enums or structs name it
+enum	1866	enum_1866	stay	-	high	only other enums or structs name it
+enum	1867	enum_1867	stay	-	high	only other enums or structs name it
+enum	1868	enum_1868	stay	-	high	only other enums or structs name it
+enum	1869	enum_1869	stay	-	high	only other enums or structs name it
+enum	1870	enum_1870	stay	-	high	only other enums or structs name it
+enum	1871	enum_1871	stay	-	high	only other enums or structs name it
+enum	1872	enum_1872	stay	-	high	only other enums or structs name it
+enum	1873	enum_1873	stay	-	high	only other enums or structs name it
+enum	1874	enum_1874	stay	-	high	only other enums or structs name it
+enum	1875	enum_1875	stay	-	high	only other enums or structs name it
+enum	1878	enum_1878	stay	-	high	only other enums or structs name it
+enum	1879	enum_1879	stay	-	high	only other enums or structs name it
+enum	1893	enum_1893	minigames/minigame_inferno	configs/inferno.enum	medium	pet obj family enum
+enum	1896	enum_1896	stay	-	high	only other enums or structs name it
+enum	1914	enum_1914	areas/area_quidamortem	configs/quidamortem.enum	medium	single script folder area_quidamortem
+enum	1915	enum_1915	areas/area_quidamortem	configs/quidamortem.enum	medium	single script folder area_quidamortem
+enum	1921	enum_1921	stay	-	high	only other enums or structs name it
+enum	1923	enum_1923	stay	-	high	only other enums or structs name it
+enum	1924	enum_1924	stay	-	high	only other enums or structs name it
+enum	1938	enum_1938	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
+enum	1939	enum_1939	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
+enum	1952	enum_1952	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
+enum	1953	enum_1953	minigames/minigame_tob	configs/tob.enum	medium	single script folder minigame_tob
+enum	1978	enum_1978	stay	-	high	only other enums or structs name it
+enum	1980	enum_1980	stay	-	high	only other enums or structs name it
+enum	1982	enum_1982	stay	-	high	only other enums or structs name it
+enum	1983	enum_1983	stay	-	high	only other enums or structs name it
+enum	1984	enum_1984	stay	-	high	only other enums or structs name it
+enum	1985	enum_1985	stay	-	high	only other enums or structs name it
+enum	1986	enum_1986	stay	-	high	only other enums or structs name it
+enum	1987	enum_1987	stay	-	high	only other enums or structs name it
+enum	1988	enum_1988	stay	-	high	only other enums or structs name it
+enum	1989	enum_1989	stay	-	high	only other enums or structs name it
+enum	1990	enum_1990	stay	-	high	only other enums or structs name it
+enum	1991	enum_1991	stay	-	high	only other enums or structs name it
+enum	1992	enum_1992	stay	-	high	only other enums or structs name it
+enum	1993	enum_1993	stay	-	high	only other enums or structs name it
+enum	1994	enum_1994	stay	-	high	only other enums or structs name it
+enum	1995	enum_1995	stay	-	high	only other enums or structs name it
+enum	1996	enum_1996	stay	-	high	only other enums or structs name it
+enum	1997	enum_1997	stay	-	high	only other enums or structs name it
+enum	1998	enum_1998	stay	-	high	only other enums or structs name it
+enum	1999	enum_1999	stay	-	high	only other enums or structs name it
+enum	2000	enum_2000	stay	-	high	only other enums or structs name it
+enum	2001	enum_2001	stay	-	high	only other enums or structs name it
+enum	2002	enum_2002	stay	-	high	only other enums or structs name it
+enum	2003	enum_2003	stay	-	high	only other enums or structs name it
+enum	2004	enum_2004	stay	-	high	only other enums or structs name it
+enum	2005	enum_2005	stay	-	high	only other enums or structs name it
+enum	2006	enum_2006	stay	-	high	only other enums or structs name it
+enum	2007	enum_2007	stay	-	high	only other enums or structs name it
+enum	2008	enum_2008	stay	-	high	only other enums or structs name it
+enum	2009	enum_2009	stay	-	high	only other enums or structs name it
+enum	2010	enum_2010	stay	-	high	only other enums or structs name it
+enum	2011	enum_2011	stay	-	high	only other enums or structs name it
+enum	2012	enum_2012	stay	-	high	only other enums or structs name it
+enum	2013	enum_2013	stay	-	high	only other enums or structs name it
+enum	2014	enum_2014	stay	-	high	only other enums or structs name it
+enum	2015	enum_2015	stay	-	high	only other enums or structs name it
+enum	2016	enum_2016	stay	-	high	only other enums or structs name it
+enum	2017	enum_2017	stay	-	high	only other enums or structs name it
+enum	2018	enum_2018	stay	-	high	only other enums or structs name it
+enum	2019	enum_2019	stay	-	high	only other enums or structs name it
+enum	2020	enum_2020	stay	-	high	only other enums or structs name it
+enum	2021	enum_2021	stay	-	high	only other enums or structs name it
+enum	2022	enum_2022	stay	-	high	only other enums or structs name it
+enum	2023	enum_2023	stay	-	high	only other enums or structs name it
+enum	2024	enum_2024	stay	-	high	only other enums or structs name it
+enum	2025	enum_2025	stay	-	high	only other enums or structs name it
+enum	2026	enum_2026	stay	-	high	only other enums or structs name it
+enum	2027	enum_2027	stay	-	high	only other enums or structs name it
+enum	2028	enum_2028	stay	-	high	only other enums or structs name it
+enum	2029	enum_2029	stay	-	high	only other enums or structs name it
+enum	2030	enum_2030	stay	-	high	only other enums or structs name it
+enum	2031	enum_2031	stay	-	high	only other enums or structs name it
+enum	2032	enum_2032	stay	-	high	only other enums or structs name it
+enum	2033	enum_2033	stay	-	high	only other enums or structs name it
+enum	2034	enum_2034	stay	-	high	only other enums or structs name it
+enum	2035	enum_2035	stay	-	high	only other enums or structs name it
+enum	2036	enum_2036	stay	-	high	only other enums or structs name it
+enum	2037	enum_2037	stay	-	high	only other enums or structs name it
+enum	2038	enum_2038	stay	-	high	only other enums or structs name it
+enum	2039	enum_2039	stay	-	high	only other enums or structs name it
+enum	2040	enum_2040	stay	-	high	only other enums or structs name it
+enum	2041	enum_2041	stay	-	high	only other enums or structs name it
+enum	2042	enum_2042	stay	-	high	only other enums or structs name it
+enum	2043	enum_2043	stay	-	high	only other enums or structs name it
+enum	2044	enum_2044	stay	-	high	only other enums or structs name it
+enum	2045	enum_2045	stay	-	high	only other enums or structs name it
+enum	2046	enum_2046	stay	-	high	only other enums or structs name it
+enum	2047	enum_2047	stay	-	high	only other enums or structs name it
+enum	2048	enum_2048	stay	-	high	only other enums or structs name it
+enum	2049	enum_2049	stay	-	high	only other enums or structs name it
+enum	2050	enum_2050	stay	-	high	only other enums or structs name it
+enum	2051	enum_2051	stay	-	high	only other enums or structs name it
+enum	2052	enum_2052	stay	-	high	only other enums or structs name it
+enum	2053	enum_2053	stay	-	high	only other enums or structs name it
+enum	2054	enum_2054	stay	-	high	only other enums or structs name it
+enum	2055	enum_2055	stay	-	high	only other enums or structs name it
+enum	2056	enum_2056	stay	-	high	only other enums or structs name it
+enum	2057	enum_2057	stay	-	high	only other enums or structs name it
+enum	2058	enum_2058	stay	-	high	only other enums or structs name it
+enum	2059	enum_2059	stay	-	high	only other enums or structs name it
+enum	2060	enum_2060	stay	-	high	only other enums or structs name it
+enum	2061	enum_2061	stay	-	high	only other enums or structs name it
+enum	2062	enum_2062	stay	-	high	only other enums or structs name it
+enum	2063	enum_2063	stay	-	high	only other enums or structs name it
+enum	2064	enum_2064	stay	-	high	only other enums or structs name it
+enum	2065	enum_2065	stay	-	high	only other enums or structs name it
+enum	2066	enum_2066	stay	-	high	only other enums or structs name it
+enum	2067	enum_2067	stay	-	high	only other enums or structs name it
+enum	2068	enum_2068	stay	-	high	only other enums or structs name it
+enum	2069	enum_2069	stay	-	high	only other enums or structs name it
+enum	2072	enum_2072	stay	-	high	only other enums or structs name it
+enum	2073	enum_2073	stay	-	high	only other enums or structs name it
+enum	2076	enum_2076	stay	-	high	only other enums or structs name it
+enum	2077	enum_2077	stay	-	high	only other enums or structs name it
+enum	2078	enum_2078	stay	-	high	only other enums or structs name it
+enum	2079	enum_2079	stay	-	high	only other enums or structs name it
+enum	2080	enum_2080	stay	-	high	only other enums or structs name it
+enum	2081	enum_2081	stay	-	high	only other enums or structs name it
+enum	2082	enum_2082	stay	-	high	only other enums or structs name it
+enum	2084	enum_2084	stay	-	high	only other enums or structs name it
+enum	2085	enum_2085	stay	-	high	only other enums or structs name it
+enum	2086	enum_2086	stay	-	high	only other enums or structs name it
+enum	2087	enum_2087	stay	-	high	only other enums or structs name it
+enum	2088	enum_2088	stay	-	high	only other enums or structs name it
+enum	2089	enum_2089	stay	-	high	only other enums or structs name it
+enum	2090	enum_2090	stay	-	high	only other enums or structs name it
+enum	2091	enum_2091	stay	-	high	only other enums or structs name it
+enum	2094	enum_2094	stay	-	high	only other enums or structs name it
+enum	2099	enum_2099	stay	-	high	only other enums or structs name it
+enum	2100	enum_2100	stay	-	high	only other enums or structs name it
+enum	2102	enum_2102	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2103	enum_2103	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2104	enum_2104	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2105	enum_2105	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2106	enum_2106	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2107	enum_2107	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2108	enum_2108	interface_collection	configs/collection.enum	medium	single script folder interface_collection
+enum	2109	enum_2109	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2110	enum_2110	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2111	enum_2111	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2112	enum_2112	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2113	enum_2113	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2114	enum_2114	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2115	enum_2115	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2116	enum_2116	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2117	enum_2117	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2118	enum_2118	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2119	enum_2119	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2120	enum_2120	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2121	enum_2121	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2122	enum_2122	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2123	enum_2123	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2124	enum_2124	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2125	enum_2125	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2126	enum_2126	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2127	enum_2127	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2128	enum_2128	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2129	enum_2129	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2130	enum_2130	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2131	enum_2131	interface_collection	configs/collection.enum	low	collection struct chain; neighbours
+enum	2132	enum_2132	interface_collection	configs/collection.enum	low	collection struct chain; neighbours

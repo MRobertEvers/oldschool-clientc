@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+param	1026	param_1026	stay	-	high	no evidence points anywhere
+param	1027	param_1027	stay	-	high	no evidence points anywhere
+param	1028	param_1028	stay	-	high	no evidence points anywhere
+param	1029	param_1029	stay	-	high	no evidence points anywhere
+param	1030	param_1030	stay	-	high	no evidence points anywhere
+param	1031	param_1031	stay	-	high	no evidence points anywhere
+param	1032	param_1032	stay	-	high	no evidence points anywhere
+param	1033	param_1033	stay	-	high	no evidence points anywhere
+param	1034	param_1034	stay	-	high	no evidence points anywhere
+param	1035	param_1035	stay	-	high	no evidence points anywhere
+param	1036	param_1036	stay	-	high	no evidence points anywhere
+param	1037	param_1037	stay	-	high	no evidence points anywhere
+param	1038	param_1038	stay	-	high	no evidence points anywhere
+param	1039	param_1039	stay	-	high	no evidence points anywhere
+param	1040	param_1040	stay	-	high	no evidence points anywhere
+param	1041	param_1041	stay	-	high	no evidence points anywhere
+param	1042	param_1042	stay	-	high	no evidence points anywhere
+param	1043	param_1043	stay	-	high	no evidence points anywhere
+param	1044	param_1044	stay	-	high	no evidence points anywhere
+param	1055	param_1055	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1056	param_1056	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1057	param_1057	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1060	param_1060	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1061	param_1061	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1062	param_1062	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1063	param_1063	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1064	param_1064	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1065	param_1065	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1066	param_1066	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1067	param_1067	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1068	param_1068	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1069	param_1069	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1070	param_1070	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1071	param_1071	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1072	param_1072	skill_cooking	configs/cooking.param	medium	script skill_cooking; shared cooking structs
+param	1077	param_1077	stay	-	high	no evidence points anywhere
+param	1078	param_1078	stay	-	high	no evidence points anywhere
+param	1079	param_1079	stay	-	high	no evidence points anywhere
+param	1080	param_1080	stay	-	high	no evidence points anywhere
+param	1081	param_1081	stay	-	high	no evidence points anywhere
+param	1082	param_1082	stay	-	high	no evidence points anywhere
+param	1083	param_1083	stay	-	high	no evidence points anywhere
+param	1084	param_1084	minigames/game_trail	configs/trail.param	medium	script trail; clue trail
+param	1085	param_1085	stay	-	high	no evidence points anywhere
+param	1086	param_1086	interface_hiscores	configs/hiscores.param	medium	script interface_hiscores
+param	1087	param_1087	stay	-	high	no evidence points anywhere
+param	1088	param_1088	interface_settings_side	configs/settings_side.param	medium	script interface_settings_side
+param	1089	param_1089	stay	-	high	no evidence points anywhere
+param	1090	param_1090	stay	-	high	no evidence points anywhere
+param	1091	param_1091	stay	-	high	no evidence points anywhere
+param	1092	param_1092	stay	-	high	no evidence points anywhere
+param	1093	param_1093	stay	-	high	no evidence points anywhere
+param	1096	param_1096	stay	-	high	no evidence points anywhere
+param	1097	param_1097	stay	-	high	no evidence points anywhere
+param	1098	param_1098	stay	-	high	no evidence points anywhere
+param	1099	param_1099	stay	-	high	no evidence points anywhere
+param	1100	param_1100	stay	-	high	no evidence points anywhere
+param	1101	param_1101	stay	-	high	no evidence points anywhere
+param	1102	param_1102	stay	-	high	no evidence points anywhere
+param	1103	param_1103	stay	-	high	no evidence points anywhere
+param	1105	param_1105	stay	-	high	no evidence points anywhere
+param	1106	param_1106	stay	-	high	no evidence points anywhere
+param	1107	param_1107	stay	-	high	no evidence points anywhere
+param	1108	param_1108	stay	-	high	no evidence points anywhere
+param	1109	param_1109	stay	-	high	no evidence points anywhere
+param	1110	param_1110	stay	-	high	no evidence points anywhere
+param	1111	param_1111	stay	-	high	no evidence points anywhere
+param	1112	param_1112	stay	-	high	no evidence points anywhere
+param	1113	param_1113	stay	-	high	no evidence points anywhere
+param	1115	param_1115	stay	-	high	no evidence points anywhere
+param	1116	param_1116	stay	-	high	no evidence points anywhere
+param	1117	param_1117	stay	-	high	no evidence points anywhere
+param	1118	param_1118	stay	-	high	no evidence points anywhere
+param	1119	param_1119	stay	-	high	no evidence points anywhere
+param	1134	param_1134	stay	-	high	no evidence points anywhere
+param	1135	param_1135	stay	-	high	no evidence points anywhere
+param	1136	param_1136	stay	-	high	no evidence points anywhere
+param	1137	param_1137	stay	-	high	no evidence points anywhere
+param	1143	param_1143	stay	-	high	no evidence points anywhere
+param	1144	param_1144	stay	-	high	no evidence points anywhere
+param	1145	param_1145	stay	-	high	no evidence points anywhere
+param	1146	param_1146	stay	-	high	no evidence points anywhere
+param	1147	param_1147	stay	-	high	no evidence points anywhere
+param	1152	param_1152	minigames/game_mortton	configs/mortton.param	medium	shades coffin owners; mortton shades
+param	1157	param_1157	stay	-	high	no evidence points anywhere
+param	1159	param_1159	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1160	param_1160	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1161	param_1161	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1162	param_1162	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1163	param_1163	stay	-	high	no evidence points anywhere
+param	1178	param_1178	areas/area_camdozaal	configs/camdozaal.param	medium	camdozaal golem owners
+param	1182	param_1182	stay	-	high	no evidence points anywhere
+param	1183	param_1183	stay	-	high	no evidence points anywhere
+param	1184	param_1184	stay	-	high	no evidence points anywhere
+param	1185	param_1185	stay	-	high	no evidence points anywhere
+param	1186	param_1186	stay	-	high	no evidence points anywhere
+param	1187	param_1187	stay	-	high	no evidence points anywhere
+param	1188	param_1188	stay	-	high	no evidence points anywhere
+param	1189	param_1189	skill_magic	configs/magic.param	medium	owners are spell records
+param	1190	param_1190	stay	-	high	no evidence points anywhere
+param	1228	param_1228	skill_magic	configs/magic.param	medium	owners are spell records
+param	1229	param_1229	stay	-	high	no evidence points anywhere
+param	1230	param_1230	general	configs/general.param	medium	script general
+param	1231	param_1231	stay	-	high	no evidence points anywhere
+param	1232	param_1232	stay	-	high	no evidence points anywhere
+param	1233	param_1233	stay	-	high	no evidence points anywhere
+param	1234	param_1234	stay	-	high	no evidence points anywhere
+param	1235	param_1235	stay	-	high	no evidence points anywhere
+param	1236	param_1236	stay	-	high	no evidence points anywhere
+param	1237	param_1237	stay	-	high	no evidence points anywhere
+param	1238	param_1238	stay	-	high	no evidence points anywhere
+param	1239	param_1239	stay	-	high	no evidence points anywhere
+param	1240	param_1240	stay	-	high	no evidence points anywhere
+param	1241	param_1241	stay	-	high	no evidence points anywhere
+param	1243	param_1243	stay	-	high	no evidence points anywhere
+param	1244	param_1244	stay	-	high	no evidence points anywhere
+param	1251	param_1251	stay	-	high	no evidence points anywhere
+param	1252	param_1252	stay	-	high	no evidence points anywhere
+param	1253	param_1253	stay	-	high	no evidence points anywhere
+param	1254	param_1254	stay	-	high	no evidence points anywhere
+param	1255	param_1255	stay	-	high	no evidence points anywhere
+param	1262	param_1262	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1264	param_1264	stay	-	high	no evidence points anywhere
+param	1265	param_1265	stay	-	high	no evidence points anywhere
+param	1266	param_1266	stay	-	high	no evidence points anywhere
+param	1267	param_1267	stay	-	high	no evidence points anywhere
+param	1268	param_1268	stay	-	high	no evidence points anywhere
+param	1269	param_1269	stay	-	high	no evidence points anywhere
+param	1270	param_1270	stay	-	high	no evidence points anywhere
+param	1271	param_1271	stay	-	high	no evidence points anywhere
+param	1272	param_1272	stay	-	high	no evidence points anywhere
+param	1273	param_1273	stay	-	high	no evidence points anywhere
+param	1274	param_1274	stay	-	high	no evidence points anywhere
+param	1275	param_1275	stay	-	high	no evidence points anywhere
+param	1276	param_1276	stay	-	high	no evidence points anywhere
+param	1277	param_1277	stay	-	high	no evidence points anywhere
+param	1278	param_1278	stay	-	high	no evidence points anywhere
+param	1279	param_1279	stay	-	high	no evidence points anywhere
+param	1280	param_1280	stay	-	high	no evidence points anywhere
+param	1281	param_1281	stay	-	high	no evidence points anywhere
+param	1283	param_1283	stay	-	high	no evidence points anywhere
+param	1284	param_1284	stay	-	high	no evidence points anywhere
+param	1285	param_1285	stay	-	high	no evidence points anywhere
+param	1288	param_1288	stay	-	high	no evidence points anywhere
+param	1289	param_1289	stay	-	high	no evidence points anywhere
+param	1290	param_1290	stay	-	high	no evidence points anywhere
+param	1291	param_1291	stay	-	high	no evidence points anywhere
+param	1292	param_1292	stay	-	high	no evidence points anywhere
+param	1297	param_1297	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1298	param_1298	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1299	param_1299	minigames/minigame_toa	configs/toa.param	medium	script toa; shared toa structs
+param	1300	param_1300	stay	-	high	no evidence points anywhere
+param	1301	param_1301	stay	-	high	no evidence points anywhere
+param	1302	param_1302	stay	-	high	no evidence points anywhere
+param	1303	param_1303	stay	-	high	no evidence points anywhere
+param	1304	param_1304	stay	-	high	no evidence points anywhere
+param	1306	param_1306	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1307	param_1307	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1308	param_1308	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1309	param_1309	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1310	param_1310	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1311	param_1311	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1312	param_1312	interface_combat_achievements	configs/combat_achievements.param	medium	script and shared structs
+param	1313	param_1313	stay	-	high	no evidence points anywhere
+param	1314	param_1314	stay	-	high	no evidence points anywhere
+param	1315	param_1315	stay	-	high	no evidence points anywhere
+param	1316	param_1316	stay	-	high	no evidence points anywhere
+param	1317	param_1317	stay	-	high	no evidence points anywhere
+param	1318	param_1318	stay	-	high	no evidence points anywhere
+param	1319	param_1319	stay	-	high	no evidence points anywhere
+param	1320	param_1320	stay	-	high	no evidence points anywhere
+param	1321	param_1321	stay	-	high	no evidence points anywhere
+param	1322	param_1322	stay	-	high	no evidence points anywhere
+param	1323	param_1323	stay	-	high	no evidence points anywhere
+param	1324	param_1324	stay	-	high	no evidence points anywhere
+param	1325	param_1325	stay	-	high	no evidence points anywhere
+param	1326	param_1326	stay	-	high	no evidence points anywhere
+param	1327	param_1327	stay	-	high	no evidence points anywhere
+param	1328	param_1328	stay	-	high	no evidence points anywhere
+param	1329	param_1329	stay	-	high	no evidence points anywhere
+param	1330	param_1330	stay	-	high	no evidence points anywhere
+param	1331	param_1331	stay	-	high	no evidence points anywhere
+param	1332	param_1332	stay	-	high	no evidence points anywhere
+param	1333	param_1333	stay	-	high	no evidence points anywhere
+param	1334	param_1334	stay	-	high	no evidence points anywhere
+param	1335	param_1335	stay	-	high	no evidence points anywhere
+param	1336	param_1336	stay	-	high	no evidence points anywhere
+param	1337	param_1337	stay	-	high	no evidence points anywhere
+param	1338	param_1338	stay	-	high	no evidence points anywhere
+param	1339	param_1339	stay	-	high	no evidence points anywhere
+param	1346	param_1346	stay	-	high	no evidence points anywhere
+param	1347	param_1347	stay	-	high	no evidence points anywhere
+param	1348	param_1348	stay	-	high	no evidence points anywhere
+param	1349	param_1349	stay	-	high	no evidence points anywhere
+param	1350	param_1350	stay	-	high	no evidence points anywhere
+param	1351	param_1351	stay	-	high	no evidence points anywhere
+param	1352	param_1352	stay	-	high	no evidence points anywhere
+param	1353	param_1353	stay	-	high	no evidence points anywhere
+param	1358	param_1358	stay	-	high	no evidence points anywhere
+param	1361	param_1361	bosses/boss_abyssal_sire	configs/abyssal_sire.param	medium	abyssalsire npc owners
+param	1371	param_1371	stay	-	high	no evidence points anywhere
+param	1372	param_1372	stay	-	high	no evidence points anywhere
+param	1373	param_1373	stay	-	high	no evidence points anywhere
+param	1374	param_1374	stay	-	high	no evidence points anywhere
+param	1375	param_1375	stay	-	high	no evidence points anywhere
+param	1384	param_1384	stay	-	high	no evidence points anywhere
+param	1387	param_1387	stay	-	high	no evidence points anywhere
+param	1388	param_1388	stay	-	high	no evidence points anywhere
+param	1389	param_1389	stay	-	high	no evidence points anywhere
+param	1390	param_1390	stay	-	high	no evidence points anywhere
+param	1391	param_1391	stay	-	high	no evidence points anywhere
+param	1392	param_1392	stay	-	high	no evidence points anywhere
+param	1393	param_1393	stay	-	high	no evidence points anywhere
+param	1394	param_1394	stay	-	high	no evidence points anywhere
+param	1395	param_1395	stay	-	high	no evidence points anywhere
+param	1397	param_1397	stay	-	high	no evidence points anywhere
+param	1398	param_1398	stay	-	high	no evidence points anywhere
+param	1401	param_1401	stay	-	high	no evidence points anywhere
+param	1402	param_1402	stay	-	high	no evidence points anywhere
+param	1403	param_1403	stay	-	high	no evidence points anywhere
+param	1404	param_1404	stay	-	high	no evidence points anywhere
+param	1405	param_1405	stay	-	high	no evidence points anywhere
+param	1407	param_1407	stay	-	high	no evidence points anywhere
+param	1408	param_1408	stay	-	high	no evidence points anywhere
+param	1412	param_1412	interface_chrome	configs/chrome.param	medium	script interface_chrome
+param	1413	param_1413	interface_chrome	configs/chrome.param	medium	script interface_chrome
+param	1416	param_1416	stay	-	high	no evidence points anywhere
+param	1421	param_1421	stay	-	high	no evidence points anywhere
+param	1425	param_1425	stay	-	high	no evidence points anywhere
+param	1430	param_1430	stay	-	high	no evidence points anywhere
+param	1431	param_1431	stay	-	high	no evidence points anywhere
+param	1432	param_1432	stay	-	high	no evidence points anywhere
+param	1433	param_1433	stay	-	high	no evidence points anywhere
+param	1434	param_1434	stay	-	high	no evidence points anywhere
+param	1435	param_1435	stay	-	high	no evidence points anywhere
+param	1436	param_1436	stay	-	high	no evidence points anywhere
+param	1437	param_1437	stay	-	high	no evidence points anywhere
+param	1438	param_1438	stay	-	high	no evidence points anywhere
+param	1439	param_1439	stay	-	high	no evidence points anywhere
+param	1440	param_1440	stay	-	high	no evidence points anywhere
+param	1441	param_1441	stay	-	high	no evidence points anywhere
+param	1442	param_1442	stay	-	high	no evidence points anywhere
+param	1443	param_1443	stay	-	high	no evidence points anywhere
+param	1444	param_1444	stay	-	high	no evidence points anywhere
+param	1446	param_1446	stay	-	high	no evidence points anywhere
+param	1447	param_1447	stay	-	high	no evidence points anywhere
+param	1448	param_1448	stay	-	high	no evidence points anywhere
+param	1449	param_1449	stay	-	high	no evidence points anywhere
+param	1450	param_1450	stay	-	high	no evidence points anywhere
+param	1451	param_1451	stay	-	high	no evidence points anywhere

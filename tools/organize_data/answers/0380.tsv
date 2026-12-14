@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	2135	crush_rock	stay	-	high	generic or multi-user; evidence points nowhere
+seq	15071	crystal_ascension01_active	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15070	crystal_ascension01_inactive	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15067	crystal_ascension01_lower	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15064	crystal_ascension01_raise	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15073	crystal_ascension02_active	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15072	crystal_ascension02_inactive	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15068	crystal_ascension02_lower	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15065	crystal_ascension02_raise	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15075	crystal_ascension03_active	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15074	crystal_ascension03_inactive	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15069	crystal_ascension03_lower	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	15066	crystal_ascension03_raise	areas/area_guthixian_archive	configs/guthixian_archive.seq	medium	used by tfa gathering rock locs
+seq	1211	crystal_float	stay	-	high	generic or multi-user; evidence points nowhere
+seq	8425	crystal_spider_attack	minigames/minigame_gauntlet	configs/gauntlet.seq	high	gauntlet crystal spider
+seq	8426	crystal_spider_death	minigames/minigame_gauntlet	configs/gauntlet.seq	high	gauntlet crystal spider
+seq	3580	crystalball_elemental_float	skill_construction	configs/skill_construction.seq	medium	poh crystal ball locs
+seq	3581	crystalball_power_float	skill_construction	configs/skill_construction.seq	medium	poh crystal ball locs
+seq	1212	crystallamp_float	stay	-	high	generic or multi-user; evidence points nowhere
+seq	483	cupboard_open	doors	configs/doors.seq	high	generic openable anims; many quests
+seq	482	cupboard_close	doors	configs/doors.seq	high	generic openable anims; many quests
+seq	13197	current_ripple_loc_01	sailing	configs/sailing.seq	high	sailing npcs and locs
+seq	674	curse_casting	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	8460	curse_eye_twitch	stay	-	high	generic or multi-user; evidence points nowhere
+seq	676	curse_impact	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	675	curse_travel	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	4346	curtain_open	doors	configs/doors.seq	high	generic openable anims; many quests
+seq	4347	curtain_closing	doors	configs/doors.seq	medium	generic openable anims; many quests
+seq	14346	cutscene_lowerniel_drakan_dramatic_walk_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 lowerniel npcs
+seq	14342	cutscene_lowerniel_drakan_idle_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 lowerniel npcs
+seq	14344	cutscene_lowerniel_drakan_walk_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 lowerniel npcs
+seq	1067	d_claws_punch	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	8186	d_tknife_launch	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	2872	dagannoth_arrow_flight	minigames/minigame_dagannothkings	configs/dagannothkings.seq	medium	dagannoth kings npcs and spotanims
+seq	2873	dagannoth_arrow_impact	minigames/minigame_dagannothkings	configs/dagannothkings.seq	medium	dagannoth kings npcs and spotanims
+seq	2346	dagannoth_boat_sail	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2359	dagannoth_flag	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2360	dagannoth_flag2	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2854	dagannoth_meganoth_attack_mage	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2853	dagannoth_meganoth_attack_melee	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2856	dagannoth_meganoth_death	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2852	dagannoth_meganoth_defend	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2850	dagannoth_meganoth_ready	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2849	dagannoth_meganoth_walk	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2859	dagannoth_rock_lobster_attack	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2862	dagannoth_rock_lobster_death	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2860	dagannoth_rock_lobster_defend	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2858	dagannoth_rock_lobster_ready	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2857	dagannoth_rock_lobster_walk	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	2874	dagannoth_spine_travel	minigames/minigame_dagannothkings	configs/dagannothkings.seq	medium	dagannoth kings npcs and spotanims
+seq	2870	dagannoth_standing_torch_flame	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	dagannoth dungeon locs and egg
+seq	2868	dagannoth_water_creature_attack	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2866	dagannoth_water_creature_death	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2869	dagannoth_water_creature_defend	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2867	dagannoth_water_creature_ready	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2875	dagannoth_water_creature_spine_travel	minigames/minigame_inferno	configs/inferno.seq	medium	single script inferno
+seq	2864	dagannoth_water_creature_spring_up	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2863	dagannoth_water_creature_walk	minigames/minigame_inferno	configs/inferno.seq	high	single script inferno
+seq	2871	dagannoth_water_spill	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	dagannoth dungeon locs and egg
+seq	2848	dagannoth_whirlwind_spins	minigames/minigame_dagannothkings	configs/dagannothkings.seq	medium	dagannoth kings npcs and spotanims
+seq	2362	dagganoth_egg_open	areas/area_waterbirth_island	configs/waterbirth_island.seq	medium	dagannoth dungeon locs and egg
+seq	2361	dagganoth_walk_quickly	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings npcs and spotanims
+seq	11277	daggerheld_puncture	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	single script whileguthixsleeps
+seq	2731	dark_beast_update_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2733	dark_beast_update_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2732	dark_beast_update_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2730	dark_beast_update_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2729	dark_beast_update_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6589	dark_bow_broad_arrow_smoke_projanim	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	6590	dark_bow_generic_arrow_smoke_projanim	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	8379	dark_lord_attack_melee	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark seren; sote npcs
+seq	8384	dark_lord_death	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark seren; sote npcs
+seq	8383	dark_lord_powerblast_proj	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	dark seren; sote npcs
+seq	8372	dark_lord_ready	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	dark seren; sote npcs
+seq	8370	dark_lord_trapped	quests/quest_songoftheelves	configs/songoftheelves.seq	medium	dark seren; sote npcs
+seq	2890	dark_spec_player	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	2889	dark_spec_spot	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	6588	darkbow_darkbow_smoke_arrow_impact	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	6586	darkbow_dragon_head_impact	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	6585	darkbow_dragon_head_projanim	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	1688	darkcore_idle	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	7980	darkcore_idle_pet	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	2417	darkcore_walk	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	8697	darkm_lamp_flicker	areas/area_darkmeyer	configs/darkmeyer.seq	high	stem darkm_; darkmeyer locs
+seq	8699	darkm_prisoner_caged	areas/area_darkmeyer	configs/darkmeyer.seq	high	stem darkm_; darkmeyer locs
+seq	8698	darkm_prisoner_shackled_wall	areas/area_darkmeyer	configs/darkmeyer.seq	high	stem darkm_; darkmeyer locs
+seq	370	dart_launch	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	5193	deadfall_empty	skill_hunter	configs/skill_hunter.seq	high	hunting deadfall locs
+seq	5197	deadfall_full	skill_hunter	configs/skill_hunter.seq	high	hunting deadfall locs
+seq	5195	deadfall_catching	skill_hunter	configs/skill_hunter.seq	high	hunting deadfall locs
+seq	5196	deadfall_catching_south	skill_hunter	configs/skill_hunter.seq	high	hunting deadfall locs
+seq	5194	deadfall_failing	skill_hunter	configs/skill_hunter.seq	high	hunting deadfall locs
+seq	13708	deadman_2026_home_tele_spotanim_full	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13709	deadman_2026_home_tele_spotanim_01	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13710	deadman_2026_home_tele_spotanim_02	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13711	deadman_2026_home_tele_spotanim_03	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13712	deadman_2026_home_tele_spotanim_04	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13713	deadman_2026_home_tele_spotanim_05	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13714	deadman_2026_home_tele_spotanim_06	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13716	deadman_2026_sotd_special_toxic_charged	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13715	deadman_2026_sotd_special_toxic_uncharged	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	7749	deadman_banner_flutter	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	9146	deadman_grim_reaper_ready	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	8146	deadman_hanging_banner_idle	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	7750	deadman_skeleton_on_wall_cheer	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	73	deadtree_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2813	deal_bowl_fish	quests/quest_rumdeal	configs/rumdeal.seq	high	stem deal_; rum deal
+seq	2812	deal_fillbucket_stagnent	quests/quest_rumdeal	configs/rumdeal.seq	high	stem deal_; rum deal
+seq	2810	deal_smite_control	quests/quest_rumdeal	configs/rumdeal.seq	high	stem deal_; rum deal
+seq	2811	deal_wrench_flourish	quests/quest_rumdeal	configs/rumdeal.seq	high	stem deal_; rum deal
+seq	8983	death_charge	skill_magic	configs/skill_magic.seq	high	magic spell dbrow in skill_magic
+seq	8984	death_charge_npc_hit	skill_magic	configs/skill_magic.seq	high	magic spell dbrow in skill_magic
+seq	1148	death_human_climbing_down	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	8752	death_office_desk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9843	death_office_nutcracker_idle	stay	-	high	generic or multi-user; evidence points nowhere
+seq	8750	death_office_portal_exit	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9360	death_office_portal_flicker_gotr	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9355	death_office_portal_round_gotr	stay	-	high	generic or multi-user; evidence points nowhere
+seq	8751	death_office_torch	stay	-	high	generic or multi-user; evidence points nowhere
+seq	10722	debug_orb	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13430	deep_sea_trawling_shoal_shallow	sailing	configs/sailing.seq	high	sailing npcs and locs
+seq	3920	defiler_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3922	defiler_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3921	defiler_defend	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3918	defiler_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3924	defiler_spike_impact	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3923	defiler_spike_launch	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	3919	defiler_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	high	pest_defiler npcs
+seq	1418	demon_appear	quests/quest_mm	configs/mm.seq	high	single script quest_mm
+seq	64	demon_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	65	demon_block	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13831	demon_butler_leagues_idle	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13832	demon_butler_leagues_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	69	demon_casting	stay	-	high	generic or multi-user; evidence points nowhere
+seq	67	demon_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	68	demon_death_greater	stay	-	high	generic or multi-user; evidence points nowhere
+seq	70	demon_portal	stay	-	high	generic or multi-user; evidence points nowhere
+seq	71	demon_portalend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	66	demon_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4597	demon_silverlight_open	areas/varrock	configs/varrock.seq	high	script in varrock
+seq	4598	demon_silverlight_take	areas/varrock	configs/varrock.seq	high	script in varrock
+seq	1540	demon_spawn_attack	skill_slayer	configs/skill_slayer.seq	high	slayer monster npcs
+seq	1541	demon_spawn_death	skill_slayer	configs/skill_slayer.seq	high	slayer monster npcs
+seq	1539	demon_spawn_fly	skill_slayer	configs/skill_slayer.seq	high	slayer monster npcs
+seq	1542	demon_spawn_parry	skill_slayer	configs/skill_slayer.seq	high	slayer monster npcs
+seq	1543	demon_spawn_spotanim	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	2887	demon_summon	quests/quest_demon	configs/demon.seq	high	single script quest_demon
+seq	4679	demon_update_attack_greater	quests/quest_shadowstorm	configs/shadowstorm.seq	high	agrith naar npc
+seq	4677	demon_update_death	quests/quest_shadowstorm	configs/shadowstorm.seq	high	agrith naar npc
+seq	4676	demon_update_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4631	demon_update_fireball_spotanim	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4675	demon_update_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4674	demon_update_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	63	demon_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	7229	demonic_gorilla_death	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	medium	mm2 gorilla npcs
+seq	7224	demonic_gorilla_defend	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	medium	mm2 gorilla npcs
+seq	7230	demonic_gorilla_idle	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	medium	mm2 gorilla npcs
+seq	7233	demonic_gorilla_walk	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	medium	mm2 gorilla npcs
+seq	1527	demons_ready	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1526	demons_walk	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	2888	denath_leave	stay	-	high	no evidence points anywhere
+seq	1950	desert_comedy_fall	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4936	desert_goat_attack	areas/area_desert	configs/desert.seq	high	desert goat npc
+seq	1926	deserttreasure_mummy_attack	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1927	deserttreasure_mummy_block	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1929	deserttreasure_mummy_death	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1930	deserttreasure_mummy_emerge	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1931	deserttreasure_mummy_emerge_east	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1932	deserttreasure_mummy_emerge_south	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1933	deserttreasure_mummy_emerge_west	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1928	deserttreasure_mummy_ready	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1935	deserttreasure_mummy_turn_to_ash	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1925	deserttreasure_mummy_walk	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1934	deserttreasure_mummy_walk_on_fire	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1939	deserttreasure_pitfall_open	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	5607	deserttreasure_pitfall_initial	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1937	deserttreasure_scarab_cracks_floor	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	9797	deserttreasure_scarab_cracks_floor_quick	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1936	deserttreasure_scarab_cracks_wall	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	1938	deserttreasure_scarab_pour	quests/quest_deserttreasure	configs/deserttreasure.seq	high	stem deserttreasure; scripts
+seq	3505	dessourt_block	stay	-	high	no evidence points anywhere
+seq	3509	dessourt_death	stay	-	high	no evidence points anywhere
+seq	3504	dessourt_ready	stay	-	high	no evidence points anywhere
+seq	3507	dessourt_tot_attack	stay	-	high	no evidence points anywhere
+seq	3506	dessourt_walk	stay	-	high	no evidence points anywhere
+seq	2996	devious_assassin_teleport	quests/quest_deviousminds	configs/deviousminds.seq	high	stem devious_; quest script
+seq	2995	devious_dead	quests/quest_deviousminds	configs/deviousminds.seq	high	stem devious_; quest script
+seq	2999	devious_human_whetstone	quests/quest_deviousminds	configs/deviousminds.seq	high	stem devious_; quest script
+seq	2993	devious_relic_ready	quests/quest_deviousminds	configs/deviousminds.seq	medium	stem devious_; quest script
+seq	2994	devious_relic_walk	quests/quest_deviousminds	configs/deviousminds.seq	medium	stem devious_; quest script
+seq	2997	devious_whetstone_spin_no_sparks	quests/quest_deviousminds	configs/deviousminds.seq	medium	stem devious_; quest script
+seq	7062	dh_sword_update_armadyl_special_spotanim	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7064	dh_sword_update_bandos_special_spotanim	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7055	dh_sword_update_block	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7056	dh_sword_update_defend	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7065	dh_sword_update_dragon_spotanim	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7053	dh_sword_update_ready	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7043	dh_sword_update_run	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7063	dh_sword_update_saradomin_god_special_spotanim	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7050	dh_sword_update_saradomin_special_spotanim	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7045	dh_sword_update_slash	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7054	dh_sword_update_smash	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	7044	dh_sword_update_turnonspot	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7047	dh_sword_update_walk_right	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7048	dh_sword_update_walk_left	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7052	dh_sword_update_walk	skill_combat	configs/skill_combat.seq	medium	weapon special and attack anims
+seq	7051	dh_sword_update_zamorak_special_spotanim	skill_combat	configs/skill_combat.seq	high	weapon special and attack anims
+seq	9018	dh_vex_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9017	dh_vex_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9020	dh_vex_walk_right	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9021	dh_vex_walk_left	stay	-	high	generic or multi-user; evidence points nowhere
+seq	11254	di2_fire_wall_torch	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2419	diary_emote_spotanim	interface_diaries	configs/interface_diaries.seq	medium	skillcape diary emote spotanims
+seq	1149	dice_idle	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1150	dice_roll_1	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1151	dice_roll_2	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1152	dice_roll_3	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1153	dice_roll_4	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1154	dice_roll_5	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	1155	dice_roll_6	quests/quest_death	configs/death.seq	high	script and enum in quest_death
+seq	18	dm_attack	quests/quest_priestperil	configs/priestperil.seq	high	priestperil guardian npcs
+seq	19	dm_block	quests/quest_priestperil	configs/priestperil.seq	high	priestperil guardian npcs
+seq	20	dm_death	quests/quest_priestperil	configs/priestperil.seq	high	priestperil guardian npcs
+seq	17	dm_ready	quests/quest_priestperil	configs/priestperil.seq	high	priestperil guardian npcs
+seq	16	dm_walk	quests/quest_priestperil	configs/priestperil.seq	high	priestperil guardian npcs
+seq	9148	dmm_last_recall_teleport_disappear_spotanim	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	9150	dmm_last_recall_teleport_reappear_spotanim	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	7824	dmm_supply_chest_idle	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	7823	dmm_supply_chest_spawn	minigames/minigame_deadman	configs/deadman.seq	high	stem deadman; deadman locs and spotanims
+seq	13562	dock_gangplank01	sailing	configs/sailing.seq	high	sailing npcs and locs
+seq	75	dog_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	78	dog_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	10935	dog_update_fennecfox_walk	areas/area_varlamore	configs/varlamore.seq	high	varlamore fennecfox npcs
+seq	6572	dog_update_fight_arena_attack	quests/quest_arena	configs/arena.seq	high	arena bouncer npc
+seq	6573	dog_update_fight_arena_defend	quests/quest_arena	configs/arena.seq	high	arena bouncer npc
+seq	6570	dog_update_fox_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6569	dog_update_fox_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6581	dog_update_hellhound_godwars_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6576	dog_update_hellhound_godwars_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6582	dog_update_hellhound_godwars_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6583	dog_update_hellhound_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6565	dog_update_medium_dog_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6579	dog_update_skeleton_hellhound_attack	quests/quest_routequest	configs/routequest.seq	high	skeleton hellhound; routequest
+seq	6578	dog_update_skeleton_hellhound_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6577	dog_update_skeleton_hellhound_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6561	dog_update_small_dog_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	7858	dog_update_small_dog_ready_simple	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6560	dog_update_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6559	dog_update_wolf_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6558	dog_update_wolf_death	stay	-	high	generic or multi-user; evidence points nowhere

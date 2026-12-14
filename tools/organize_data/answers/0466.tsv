@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	4168	varp_4168	stay	-	high	numeric varbits only; no name or evidence
+varp	4169	varp_4169	stay	-	high	numeric varbits only; no name or evidence
+varp	4174	varp_4174	stay	-	high	numeric varbits only; no name or evidence
+varp	4181	varp_4181	stay	-	high	numeric varbits only; no name or evidence
+varp	4188	varp_4188	stay	-	high	numeric varbits only; no name or evidence
+varp	4189	varp_4189	stay	-	high	numeric varbits only; no name or evidence
+varp	4190	varp_4190	stay	-	high	numeric varbits only; no name or evidence
+varp	4191	varp_4191	stay	-	high	numeric varbits only; no name or evidence
+varp	4192	varp_4192	stay	-	high	numeric varbits only; no name or evidence
+varp	4193	varp_4193	stay	-	high	numeric varbits only; no name or evidence
+varp	4194	varp_4194	stay	-	high	numeric varbits only; no name or evidence
+varp	4195	varp_4195	stay	-	high	numeric varbits only; no name or evidence
+varp	4196	varp_4196	stay	-	high	numeric varbits only; no name or evidence
+varp	4198	varp_4198	stay	-	high	numeric varbits only; no name or evidence
+varp	4205	varp_4205	stay	-	high	numeric varbits only; no name or evidence
+varp	4208	varp_4208	stay	-	high	numeric varbits only; no name or evidence
+varp	4212	varp_4212	stay	-	high	numeric varbits only; no name or evidence
+varp	4213	varp_4213	stay	-	high	numeric varbits only; no name or evidence
+varp	4214	varp_4214	stay	-	high	numeric varbits only; no name or evidence
+varp	4215	varp_4215	stay	-	high	numeric varbits only; no name or evidence
+varp	4216	varp_4216	stay	-	high	numeric varbits only; no name or evidence
+varp	4230	varp_4230	stay	-	high	numeric varbits only; no name or evidence
+varp	4241	varp_4241	stay	-	high	numeric varbits only; no name or evidence
+varp	4247	varp_4247	stay	-	high	numeric varbits only; no name or evidence
+varp	4248	varp_4248	stay	-	high	numeric varbits only; no name or evidence
+varp	4255	varp_4255	stay	-	high	numeric varbits only; no name or evidence
+varp	4261	varp_4261	stay	-	high	numeric varbits only; no name or evidence
+varp	4262	varp_4262	stay	-	high	numeric varbits only; no name or evidence
+varp	4263	varp_4263	stay	-	high	numeric varbits only; no name or evidence
+varp	4264	varp_4264	stay	-	high	numeric varbits only; no name or evidence
+varp	4266	varp_4266	stay	-	high	numeric varbits only; no name or evidence
+varp	4269	varp_4269	stay	-	high	numeric varbits only; no name or evidence
+varp	4389	varp_4389	stay	-	high	numeric varbits only; no name or evidence
+varp	4390	varp_4390	stay	-	high	numeric varbits only; no name or evidence
+varp	4393	varp_4393	stay	-	high	numeric varbits only; no name or evidence
+varp	4405	varp_4405	stay	-	high	numeric varbits only; no name or evidence
+varp	4406	varp_4406	stay	-	high	numeric varbits only; no name or evidence
+varp	4407	varp_4407	stay	-	high	numeric varbits only; no name or evidence
+varp	4408	varp_4408	stay	-	high	numeric varbits only; no name or evidence
+varp	4409	varp_4409	stay	-	high	numeric varbits only; no name or evidence
+varp	4410	varp_4410	stay	-	high	numeric varbits only; no name or evidence
+varp	4417	varp_4417	stay	-	high	numeric varbits only; no name or evidence
+varp	4418	varp_4418	stay	-	high	numeric varbits only; no name or evidence
+varp	4419	varp_4419	stay	-	high	numeric varbits only; no name or evidence
+varp	4420	varp_4420	stay	-	high	numeric varbits only; no name or evidence
+varp	4439	varp_4439	stay	-	high	numeric varbits only; no name or evidence
+varp	4442	varp_4442	stay	-	high	numeric varbits only; no name or evidence
+varp	4443	varp_4443	stay	-	high	numeric varbits only; no name or evidence
+varp	4445	varp_4445	stay	-	high	numeric varbits only; no name or evidence
+varp	4447	varp_4447	stay	-	high	numeric varbits only; no name or evidence
+varp	4448	varp_4448	stay	-	high	numeric varbits only; no name or evidence
+varp	4450	varp_4450	stay	-	high	numeric varbits only; no name or evidence
+varp	4484	varp_4484	stay	-	high	numeric varbits only; no name or evidence
+varp	4485	varp_4485	stay	-	high	numeric varbits only; no name or evidence
+varp	4499	varp_4499	stay	-	high	numeric varbits only; no name or evidence
+varp	4500	varp_4500	stay	-	high	numeric varbits only; no name or evidence
+varp	4501	varp_4501	stay	-	high	numeric varbits only; no name or evidence
+varp	4508	varp_4508	stay	-	high	numeric varbits only; no name or evidence
+varp	4597	varp_4597	stay	-	high	numeric varbits only; no name or evidence
+varp	4604	varp_4604	stay	-	high	numeric varbits only; no name or evidence
+varp	4607	varp_4607	stay	-	high	numeric varbits only; no name or evidence
+varp	4608	varp_4608	stay	-	high	numeric varbits only; no name or evidence
+varp	4649	varp_4649	stay	-	high	numeric varbits only; no name or evidence
+varp	4650	varp_4650	stay	-	high	numeric varbits only; no name or evidence
+varp	4651	varp_4651	stay	-	high	numeric varbits only; no name or evidence
+varp	4654	varp_4654	stay	-	high	numeric varbits only; no name or evidence
+varp	4656	varp_4656	stay	-	high	numeric varbits only; no name or evidence
+varp	4657	varp_4657	stay	-	high	numeric varbits only; no name or evidence
+varp	4659	varp_4659	stay	-	high	numeric varbits only; no name or evidence
+varp	4689	varp_4689	stay	-	high	numeric varbits only; no name or evidence
+varp	4702	varp_4702	stay	-	high	numeric varbits only; no name or evidence
+varp	4703	varp_4703	stay	-	high	numeric varbits only; no name or evidence
+varp	4704	varp_4704	stay	-	high	numeric varbits only; no name or evidence
+varp	4705	varp_4705	stay	-	high	numeric varbits only; no name or evidence
+varp	4706	varp_4706	stay	-	high	numeric varbits only; no name or evidence
+varp	4707	varp_4707	stay	-	high	numeric varbits only; no name or evidence
+varp	4708	varp_4708	stay	-	high	numeric varbits only; no name or evidence
+varp	4710	varp_4710	stay	-	high	numeric varbits only; no name or evidence
+varp	4712	varp_4712	stay	-	high	numeric varbits only; no name or evidence
+varp	4713	varp_4713	stay	-	high	numeric varbits only; no name or evidence
+varp	4714	varp_4714	stay	-	high	numeric varbits only; no name or evidence
+varp	4717	varp_4717	stay	-	high	numeric varbits only; no name or evidence
+varp	4722	varp_4722	stay	-	high	numeric varbits only; no name or evidence
+varp	4723	varp_4723	stay	-	high	numeric varbits only; no name or evidence
+varp	4729	varp_4729	stay	-	high	numeric varbits only; no name or evidence
+varp	4732	varp_4732	stay	-	high	numeric varbits only; no name or evidence
+varp	4739	varp_4739	stay	-	high	numeric varbits only; no name or evidence
+varp	4740	varp_4740	stay	-	high	numeric varbits only; no name or evidence
+varp	4742	varp_4742	stay	-	high	numeric varbits only; no name or evidence
+varp	4750	varp_4750	stay	-	high	numeric varbits only; no name or evidence
+varp	4751	varp_4751	stay	-	high	numeric varbits only; no name or evidence
+varp	4752	varp_4752	stay	-	high	numeric varbits only; no name or evidence
+varp	4763	varp_4763	stay	-	high	numeric varbits only; no name or evidence
+varp	4826	varp_4826	stay	-	high	numeric varbits only; no name or evidence
+varp	4827	varp_4827	stay	-	high	numeric varbits only; no name or evidence
+varp	4829	varp_4829	stay	-	high	numeric varbits only; no name or evidence
+varp	4924	varp_4924	stay	-	high	numeric varbits only; no name or evidence
+varp	4925	varp_4925	stay	-	high	numeric varbits only; no name or evidence
+varp	4927	varp_4927	stay	-	high	numeric varbits only; no name or evidence
+varp	4946	varp_4946	stay	-	high	numeric varbits only; no name or evidence
+varp	4947	varp_4947	stay	-	high	numeric varbits only; no name or evidence
+varp	4948	varp_4948	stay	-	high	numeric varbits only; no name or evidence
+varp	4949	varp_4949	stay	-	high	numeric varbits only; no name or evidence
+varp	4950	varp_4950	stay	-	high	numeric varbits only; no name or evidence
+varp	4951	varp_4951	stay	-	high	numeric varbits only; no name or evidence
+varp	4952	varp_4952	stay	-	high	numeric varbits only; no name or evidence
+varp	4953	varp_4953	stay	-	high	numeric varbits only; no name or evidence
+varp	4954	varp_4954	stay	-	high	numeric varbits only; no name or evidence
+varp	4963	varp_4963	stay	-	high	numeric varbits only; no name or evidence
+varp	4969	varp_4969	stay	-	high	numeric varbits only; no name or evidence
+varp	4984	varp_4984	stay	-	high	numeric varbits only; no name or evidence
+varp	5012	varp_5012	stay	-	high	numeric varbits only; no name or evidence
+varp	5013	varp_5013	stay	-	high	numeric varbits only; no name or evidence
+varp	5014	varp_5014	stay	-	high	numeric varbits only; no name or evidence
+varp	5015	varp_5015	stay	-	high	numeric varbits only; no name or evidence
+varp	5108	varp_5108	stay	-	high	numeric varbits only; no name or evidence
+varp	5181	varp_5181	stay	-	high	numeric varbits only; no name or evidence
+varp	5182	varp_5182	stay	-	high	numeric varbits only; no name or evidence
+varp	5194	varp_5194	stay	-	high	numeric varbits only; no name or evidence
+varp	5209	varp_5209	stay	-	high	numeric varbits only; no name or evidence
+varp	5210	varp_5210	stay	-	high	numeric varbits only; no name or evidence
+varp	5221	varp_5221	stay	-	high	numeric varbits only; no name or evidence
+varp	5222	varp_5222	stay	-	high	numeric varbits only; no name or evidence
+varp	5223	varp_5223	stay	-	high	numeric varbits only; no name or evidence
+varp	5402	varp_5402	stay	-	high	numeric varbits only; no name or evidence
+varp	5403	varp_5403	stay	-	high	numeric varbits only; no name or evidence
+varp	5404	varp_5404	stay	-	high	numeric varbits only; no name or evidence
+varp	5406	varp_5406	stay	-	high	numeric varbits only; no name or evidence
+varp	5409	varp_5409	stay	-	high	numeric varbits only; no name or evidence
+varp	5410	varp_5410	stay	-	high	numeric varbits only; no name or evidence
+varp	5417	varp_5417	stay	-	high	numeric varbits only; no name or evidence
+varp	5418	varp_5418	stay	-	high	numeric varbits only; no name or evidence
+varp	5457	varp_5457	stay	-	high	numeric varbits only; no name or evidence
+varp	5458	varp_5458	stay	-	high	numeric varbits only; no name or evidence
+varp	5477	varp_5477	stay	-	high	numeric varbits only; no name or evidence
+varp	5537	varp_5537	stay	-	high	numeric varbits only; no name or evidence
+varp	5538	varp_5538	stay	-	high	numeric varbits only; no name or evidence
+varp	5539	varp_5539	stay	-	high	numeric varbits only; no name or evidence
+varp	5540	varp_5540	stay	-	high	numeric varbits only; no name or evidence
+varp	5541	varp_5541	stay	-	high	numeric varbits only; no name or evidence
+varp	5542	varp_5542	stay	-	high	numeric varbits only; no name or evidence
+varp	5543	varp_5543	stay	-	high	numeric varbits only; no name or evidence
+varp	5585	varp_5585	stay	-	high	numeric varbits only; no name or evidence
+varp	5603	varp_5603	stay	-	high	numeric varbits only; no name or evidence
+varp	5611	varp_5611	stay	-	high	numeric varbits only; no name or evidence
+varp	5615	varp_5615	stay	-	high	numeric varbits only; no name or evidence
+varp	5616	varp_5616	stay	-	high	numeric varbits only; no name or evidence
+varp	5617	varp_5617	stay	-	high	numeric varbits only; no name or evidence
+varp	5622	varp_5622	stay	-	high	numeric varbits only; no name or evidence
+varp	5674	varp_5674	stay	-	high	numeric varbits only; no name or evidence
+varp	5704	varp_5704	stay	-	high	numeric varbits only; no name or evidence
+varp	5711	varp_5711	stay	-	high	numeric varbits only; no name or evidence
+varp	5713	varp_5713	stay	-	high	numeric varbits only; no name or evidence
+varp	5714	varp_5714	stay	-	high	numeric varbits only; no name or evidence
+varp	5728	varp_5728	stay	-	high	numeric varbits only; no name or evidence
+varp	5895	varp_5895	stay	-	high	numeric varbits only; no name or evidence
+varp	5896	varp_5896	stay	-	high	numeric varbits only; no name or evidence
+varp	5897	varp_5897	stay	-	high	numeric varbits only; no name or evidence
+varp	5898	varp_5898	stay	-	high	numeric varbits only; no name or evidence
+varp	5901	varp_5901	stay	-	high	numeric varbits only; no name or evidence
+varp	5902	varp_5902	stay	-	high	numeric varbits only; no name or evidence
+varp	5904	varp_5904	stay	-	high	numeric varbits only; no name or evidence
+varp	5905	varp_5905	stay	-	high	numeric varbits only; no name or evidence
+varp	5921	varp_5921	stay	-	high	numeric varbits only; no name or evidence
+varp	5938	varp_5938	stay	-	high	numeric varbits only; no name or evidence
+varp	5939	varp_5939	stay	-	high	numeric varbits only; no name or evidence
+varp	5940	varp_5940	stay	-	high	numeric varbits only; no name or evidence
+varp	5941	varp_5941	stay	-	high	numeric varbits only; no name or evidence
+varp	5942	varp_5942	stay	-	high	numeric varbits only; no name or evidence
+varp	5943	varp_5943	stay	-	high	numeric varbits only; no name or evidence
+varp	5944	varp_5944	stay	-	high	numeric varbits only; no name or evidence
+varp	5945	varp_5945	stay	-	high	numeric varbits only; no name or evidence
+varp	5946	varp_5946	stay	-	high	numeric varbits only; no name or evidence
+varp	5947	varp_5947	stay	-	high	numeric varbits only; no name or evidence
+varp	5948	varp_5948	stay	-	high	numeric varbits only; no name or evidence
+varp	5949	varp_5949	stay	-	high	numeric varbits only; no name or evidence
+varp	5950	varp_5950	stay	-	high	numeric varbits only; no name or evidence
+varp	5951	varp_5951	stay	-	high	numeric varbits only; no name or evidence
+varp	5952	varp_5952	stay	-	high	numeric varbits only; no name or evidence
+varp	5953	varp_5953	stay	-	high	numeric varbits only; no name or evidence
+varp	5954	varp_5954	stay	-	high	numeric varbits only; no name or evidence
+varp	5955	varp_5955	stay	-	high	numeric varbits only; no name or evidence
+varp	5956	varp_5956	stay	-	high	numeric varbits only; no name or evidence
+varp	5957	varp_5957	stay	-	high	numeric varbits only; no name or evidence
+varp	5958	varp_5958	stay	-	high	numeric varbits only; no name or evidence
+varp	5959	varp_5959	stay	-	high	numeric varbits only; no name or evidence
+varp	5960	varp_5960	stay	-	high	numeric varbits only; no name or evidence
+varp	5961	varp_5961	stay	-	high	numeric varbits only; no name or evidence
+varp	5962	varp_5962	stay	-	high	numeric varbits only; no name or evidence
+varp	5963	varp_5963	stay	-	high	numeric varbits only; no name or evidence
+varp	5964	varp_5964	stay	-	high	numeric varbits only; no name or evidence
+varp	5965	varp_5965	stay	-	high	numeric varbits only; no name or evidence
+varp	5966	varp_5966	stay	-	high	numeric varbits only; no name or evidence
+varp	5967	varp_5967	stay	-	high	numeric varbits only; no name or evidence
+varp	5968	varp_5968	stay	-	high	numeric varbits only; no name or evidence
+varp	5969	varp_5969	stay	-	high	numeric varbits only; no name or evidence
+varp	5970	varp_5970	stay	-	high	numeric varbits only; no name or evidence
+varp	5971	varp_5971	stay	-	high	numeric varbits only; no name or evidence
+varp	5972	varp_5972	stay	-	high	numeric varbits only; no name or evidence
+varp	5973	varp_5973	stay	-	high	numeric varbits only; no name or evidence
+varp	5974	varp_5974	stay	-	high	numeric varbits only; no name or evidence
+varp	5975	varp_5975	stay	-	high	numeric varbits only; no name or evidence
+varp	5976	varp_5976	stay	-	high	numeric varbits only; no name or evidence
+varp	5977	varp_5977	stay	-	high	numeric varbits only; no name or evidence
+varp	5978	varp_5978	stay	-	high	numeric varbits only; no name or evidence
+varp	5979	varp_5979	stay	-	high	numeric varbits only; no name or evidence
+varp	5980	varp_5980	stay	-	high	numeric varbits only; no name or evidence
+varp	5981	varp_5981	stay	-	high	numeric varbits only; no name or evidence
+varp	5982	varp_5982	stay	-	high	numeric varbits only; no name or evidence
+varp	5983	varp_5983	stay	-	high	numeric varbits only; no name or evidence
+varp	5984	varp_5984	stay	-	high	numeric varbits only; no name or evidence
+varp	5985	varp_5985	stay	-	high	numeric varbits only; no name or evidence
+varp	5986	varp_5986	stay	-	high	numeric varbits only; no name or evidence
+varp	5987	varp_5987	stay	-	high	numeric varbits only; no name or evidence
+varp	5992	varp_5992	stay	-	high	numeric varbits only; no name or evidence
+varp	5998	varp_5998	stay	-	high	numeric varbits only; no name or evidence
+varp	6000	varp_6000	stay	-	high	numeric varbits only; no name or evidence
+varp	6009	varp_6009	stay	-	high	numeric varbits only; no name or evidence
+varp	6011	varp_6011	stay	-	high	numeric varbits only; no name or evidence
+varp	6220	varp_6220	stay	-	high	numeric varbits only; no name or evidence
+varp	6221	varp_6221	stay	-	high	numeric varbits only; no name or evidence
+varp	6264	varp_6264	stay	-	high	numeric varbits only; no name or evidence
+varp	684	varp_100_ogre	stay	-	high	name gives no clear home
+varp	683	varp_100_pirate_quest	stay	-	high	name gives no clear home
+varp	486	varp_abyssal_pouches1	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	720	varp_abyssal_pouches2	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	3393	varp_abyssal_pouches3	skill_runecraft	configs/runecraft_pouch.varp	high	stem abyssal_pouches; essence pouch varbits
+varp	2362	varp_adventurepath_1_path	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2361	varp_adventurepath_1_path_complete	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2365	varp_adventurepath_1_reward_f2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2366	varp_adventurepath_1_reward_p2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2364	varp_adventurepath_1_task	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2370	varp_adventurepath_filters	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2356	varp_adventurepath_general	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2359	varp_adventurepath_in_focus	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2738	varp_adventurepath_in_focus2	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2367	varp_adventurepath_path_reward_1_f2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2368	varp_adventurepath_path_reward_1_p2p	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	2371	varp_adventurepath_reward_bit_1	minigames/minigame_adventurepath	configs/adventurepath.varp	high	stem adventurepath_; adventure path varbits
+varp	4735	varp_aec_primary	stay	-	high	name gives no clear home
+varp	5671	varp_afk_bloodwood_tree	skill_afk	configs/afk.varp	medium	stem afk_; bloodwood tree varbits
+varp	640	varp_agility_pyramid	skill_agility	configs/agility.varp	medium	stem agility_pyramid; agility varbits
+varp	309	varp_agilityarena_varbit	minigames/game_agilityarena	configs/agilityarena.varp	high	stem agilityarena; single script folder
+varp	603	varp_agrith_region	levelup	configs/levelup.varp	medium	used by levelup_list varbits
+varp	6245	varp_aide_noprotect	stay	-	high	name gives no clear home
+varp	1348	varp_alch_warning_value	skill_magic	configs/magic.varp	medium	alchemy warning varbits; real data
+varp	4429	varp_aldarin_general	areas/area_varlamore	configs/varlamore.varp	medium	aldarin varbits; Aldarin is in Varlamore
+varp	837	varp_aluft_minigame	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder
+varp	838	varp_aluft_minigame_2	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder
+varp	840	varp_aluft_temp	quests/quest_aluftaloft	configs/quest_aluftaloft.varp	high	stem aluft_; declared quest folder

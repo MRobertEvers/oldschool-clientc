@@ -1,0 +1,11 @@
+Least sure decisions (family, choice, alternative):
+- blast_mining_* (Blast Mine, Lovakengj): skill_mining/blast_mining.loc; alternatives minigame_blastfurnace (stem_table hint) or areas/area_lovakengj.
+- bim_ruins/track/vault/mine_cart: areas/area_camdozaal; alternative quest_belowicemountain (the bim_ barrel, crate, entrance records went there).
+- bloodtemple_*, blood_fountain, body_root*/bodyvine_*, bone_lair/crate/pillar: stay (no area, ref or script); LostCity matches were display-name only.
+- boatkit_*, boats_crystal01_*: sailing/boatkit.loc and boats_crystal.loc; alternative stay or the port areas they stand in.
+- br_* (Last Man Standing, incl. wilderness lobby pieces): areas/area_last_man_standing; alternative a battle-royale minigame folder.
+- bh_*: minigames/game_bountyhunter; bh_icon stands in Edgeville/Varrock.
+- raids_vial_kodai_strong_4: minigame_cox; alternative skill_herblore (enum lives there).
+- bones_in_paste_fire: quest_tbwt (scripts also name quest_mm). league_6_bronze_trophy: skill_construction (low).
+- bgsound_varlamore_* kept together in area_varlamore though some stand in Neypotzli/Cam Torum.
+- Generic scenery (bed, bookcase, window, boulder, rug, flower) to general/configs/<family>.loc.

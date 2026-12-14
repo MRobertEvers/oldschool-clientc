@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	1158	troll_treetrunk_attack	quests/quest_troll	configs/troll.seq	medium	single script troll
+seq	283	troll_walk	stay	-	high	nothing points anywhere
+seq	1139	troll_walk_shield	stay	-	high	nothing points anywhere
+seq	1140	troll_walk_sword	stay	-	high	nothing points anywhere
+seq	1160	troll_zeds	stay	-	high	nothing points anywhere
+seq	1476	trollromance_cry_loop	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1474	trollromance_cry_test	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1480	trollromance_eat	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1481	trollromance_emote_angry	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1484	trollromance_emote_beckon	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1482	trollromance_emote_cheer	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1485	trollromance_emote_clap	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1483	trollromance_emote_wave	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1479	trollromance_heart_test	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1478	trollromance_kiss_test	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1464	trollromance_toboggan_crashing	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1466	trollromance_toboggan_defend	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1469	trollromance_toboggan_eat	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1463	trollromance_toboggan_flying	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	8853	trollromance_toboggan_flying_with_sound	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1465	trollromance_toboggan_getup	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1462	trollromance_toboggan_moving	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1461	trollromance_toboggan_ready	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1467	trollromance_toboggan_stunt	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1468	trollromance_toboggan_walking	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	8854	trollromance_toboggan_walking_with_sound	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	1470	trollromance_toboggan_waxing	quests/quest_troll_love	configs/troll_love.seq	high	trollromance stem; troll_love script
+seq	13131	trr_slash	stay	-	high	nothing points anywhere
+seq	1595	turoth_attack	skill_slayer	configs/slayer.seq	medium	slayer turoth npcs
+seq	1597	turoth_death	skill_slayer	configs/slayer.seq	medium	slayer turoth npcs
+seq	1596	turoth_defend	skill_slayer	configs/slayer.seq	medium	slayer turoth npcs
+seq	1594	turoth_ready	skill_slayer	configs/slayer.seq	medium	slayer turoth npcs
+seq	1593	turoth_walk	skill_slayer	configs/slayer.seq	medium	slayer turoth npcs
+seq	13500	turtle_attack01	sailing	configs/sailing.seq	medium	sailing skillpet/clue turtle
+seq	13498	turtle_idle01	sailing	configs/sailing.seq	medium	sailing skillpet/clue turtle
+seq	13695	turtle_idle01_loop	sailing	configs/sailing.seq	medium	sailing skillpet/clue turtle
+seq	13499	turtle_walk01	sailing	configs/sailing.seq	medium	sailing skillpet/clue turtle
+seq	2690	twocats_arrow_spins	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats stem; owner
+seq	2694	twocats_cat_sits	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats stem; owner
+seq	2672	twocats_cats_fly	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats stem; owner
+seq	2673	twocats_cats_love	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats stem; owner
+seq	2671	twocats_cats_trawler	quests/quest_atailoftwocats	configs/atailoftwocats.seq	high	twocats stem; owner
+seq	2617	tzhaar_fire_floor	stay	-	high	nothing points anywhere
+seq	2659	tzhaar_fire_spit	stay	-	high	nothing points anywhere
+seq	2658	tzhaar_fire_spit_launch	minigames/minigame_fightcave	configs/fightcave.seq	medium	single script fightcave
+seq	8859	tzhaar_ket_rak_seated_ready	stay	-	high	nothing points anywhere
+seq	2600	tzhaar_lava_egg	stay	-	high	nothing points anywhere
+seq	2660	tzhaar_rock_smash	stay	-	high	nothing points anywhere
+seq	2941	tzhaar_throne_sit	quests/quest_championschallenge	configs/championschallenge.seq	medium	follows champions challenge npc
+seq	2657	tzhaar_viewing_orb	stay	-	high	nothing points anywhere
+seq	5304	uber_kebbit_attack	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	5303	uber_kebbit_death	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	5305	uber_kebbit_defend	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	5302	uber_kebbit_ready	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	5294	uber_kebbit_ready_spotanim	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	5301	uber_kebbit_walk	quests/quest_eaglepeak	configs/eaglepeak.seq	high	eaglepeak npc owner
+seq	289	unicorn_attack	quests/quest_upass	configs/upass.seq	high	unicorn_upass npcs; upass
+seq	290	unicorn_block	quests/quest_upass	configs/upass.seq	high	unicorn_upass npcs; upass
+seq	292	unicorn_death	quests/quest_upass	configs/upass.seq	high	unicorn_upass npcs; upass
+seq	291	unicorn_ready	quests/quest_upass	configs/upass.seq	high	unicorn_upass npcs; upass
+seq	6376	unicorn_rework_attack	stay	-	high	nothing points anywhere
+seq	6377	unicorn_rework_death	stay	-	high	nothing points anywhere
+seq	6375	unicorn_rework_defend	stay	-	high	nothing points anywhere
+seq	10930	unicorn_rework_leap_proj1	skill_hunter	configs/hunter.seq	medium	hunter script; antelope leap
+seq	10931	unicorn_rework_leap_proj2	skill_hunter	configs/hunter.seq	medium	hunter script; antelope leap
+seq	10928	unicorn_rework_pitfall_death	skill_hunter	configs/hunter.seq	medium	hunter script; antelope leap
+seq	6374	unicorn_rework_ready	stay	-	high	nothing points anywhere
+seq	6373	unicorn_rework_walk	stay	-	high	nothing points anywhere
+seq	288	unicorn_walk	quests/quest_upass	configs/upass.seq	high	unicorn_upass npcs; upass
+seq	1222	unlitbarrel	quests/quest_regicide	configs/regicide.seq	medium	regicide script and catapult loc
+seq	1223	up_catapult	quests/quest_regicide	configs/regicide.seq	medium	regicide script and catapult loc
+seq	4340	urn_search	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	pyramid plunder urns
+seq	4341	urn_search_bit	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	pyramid plunder urns
+seq	4342	urn_search_success	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	pyramid plunder urns
+seq	1264	vamp_claw	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	deserttreasure vampire warriors
+seq	1915	vampire_coffin_open	stay	-	high	nothing points anywhere
+seq	1918	vampire_rise2	stay	-	high	nothing points anywhere
+seq	1919	vampire_rise	stay	-	high	nothing points anywhere
+seq	1914	vampire_summonbats	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	deserttreasure vampire warriors
+seq	3114	vampireslayer_arise	quests/quest_vampire	configs/vampire.seq	high	vampireslayer stem; script
+seq	3113	vampireslayer_coffin_open	quests/quest_vampire	configs/vampire.seq	high	vampireslayer stem; script
+seq	3115	vampireslayer_travel	quests/quest_vampire	configs/vampire.seq	high	vampireslayer stem; script
+seq	14159	vampyrium_blood_serpent_bite	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium stem
+seq	14160	vampyrium_blood_serpent_idle	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium stem
+seq	14158	vampyrium_blood_serpent_walk	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium stem
+seq	7436	vanguard_attack_magic	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7441	vanguard_attack_melee	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7446	vanguard_attack_ranged	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7432	vanguard_death	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7435	vanguard_defend_magic	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7440	vanguard_defend_melee	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7445	vanguard_defend_ranged	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7427	vanguard_dormant	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7431	vanguard_heal	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7430	vanguard_idle_basic	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7433	vanguard_idle_basic_idle_magic_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7438	vanguard_idle_basic_idle_melee_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7443	vanguard_idle_basic_idle_ranged_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7434	vanguard_idle_magic	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7437	vanguard_idle_magic_idle_basic_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7439	vanguard_idle_melee	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7442	vanguard_idle_melee_idle_basic_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7444	vanguard_idle_ranged	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7447	vanguard_idle_ranged_idle_basic_transition	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7984	vanguard_pet_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7428	vanguard_spawn	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7429	vanguard_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	11075	varlamore_thieving_search	stay	-	high	nothing points anywhere
+seq	6478	varrock_granny_rocking	stay	-	high	nothing points anywhere
+seq	11093	varrock_heavybag_defend_delayed	stay	-	high	nothing points anywhere
+seq	6481	varrock_heavybag_ready	stay	-	high	nothing points anywhere
+seq	4778	varrock_washing_line	stay	-	high	nothing points anywhere
+seq	7410	vasa_attack	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7415	vasa_death	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7407	vasa_dormant	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7413	vasa_heal_idle	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7412	vasa_heal_spawn	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7414	vasa_healed	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7416	vasa_idle	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7985	vasa_pet_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7408	vasa_spawn	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7409	vasa_stun_spawn	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7411	vasa_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	2900	vc_lantern_glows	quests/quest_ratcatchers	configs/ratcatchers.seq	medium	vc_rat stem
+seq	2899	vc_rat_valve	quests/quest_ratcatchers	configs/ratcatchers.seq	medium	vc_rat stem
+seq	2901	vc_rat_wriggle	quests/quest_ratcatchers	configs/ratcatchers.seq	medium	vc_rat stem
+seq	2898	vc_rats_in_barrel	quests/quest_ratcatchers	configs/ratcatchers.seq	medium	vc_rat stem
+seq	8134	verzik_blood_impact	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8133	verzik_blood_projectile	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8055	verzik_chathead_laugh	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8054	verzik_chathead_talk	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8051	verzik_human_idle	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8132	verzik_lightning_impact	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8135	verzik_pet_chathead_talk	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8109	verzik_phase1_attack_magic	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8111	verzik_phase1_death	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8110	verzik_phase1_defend	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8107	verzik_phase1_idle	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8114	verzik_phase2_attack_magic	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8116	verzik_phase2_attack_melee	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8118	verzik_phase2_death	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8117	verzik_phase2_heal	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8113	verzik_phase2_idle	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8115	verzik_phase2_lightning_spot	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8112	verzik_phase2_spawn	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8124	verzik_phase3_attack_magic	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8123	verzik_phase3_attack_melee	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8126	verzik_phase3_attack_powerblast	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8125	verzik_phase3_attack_ranged	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	14406	verzik_phase3_attack_summon	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8127	verzik_phase3_attack_webspin	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8128	verzik_phase3_death_a	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8129	verzik_phase3_death_b	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8120	verzik_phase3_idle	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	13135	verzik_phase3_idle_pet	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8119	verzik_phase3_spawn	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8121	verzik_phase3_walk	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8122	verzik_phase3_walk_pet	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8052	verzik_pillar_collapse	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8104	verzik_pillar_fade	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8131	verzik_ranged_vile	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8108	verzik_throne_transform	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8053	verzik_throne_transform_initial	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	8130	verzik_webspin	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	9142	verzik_young_idle	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	9143	verzik_young_walk	minigames/minigame_tob	configs/tob.seq	high	verzik; tob script
+seq	7462	vespine_explode	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7460	vespine_hatch	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7461	vespine_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7454	vespula_attack_melee_flying	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7450	vespula_attack_ranged	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7455	vespula_attack_ranged_flying	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7459	vespula_death_flying	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7458	vespula_death_walking	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7451	vespula_defend	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7456	vespula_defend_flying	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7453	vespula_flying	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7449	vespula_idle	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7457	vespula_landing	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	8639	vespula_pet_fly	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7986	vespula_pet_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7452	vespula_takeoff	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	7448	vespula_walk	minigames/minigame_cox	configs/cox.seq	high	cox bosses; cox script
+seq	3007	vetion_talk	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	stem table vetion
+seq	11539	vfx_amoxliatl_crack_appear	stay	-	high	nothing points anywhere
+seq	11544	vfx_amoxliatl_crack_appear_02	stay	-	high	nothing points anywhere
+seq	11545	vfx_amoxliatl_crack_appear_03	stay	-	high	nothing points anywhere
+seq	11546	vfx_amoxliatl_crack_appear_04	stay	-	high	nothing points anywhere
+seq	11540	vfx_amoxliatl_crack_disappear	stay	-	high	nothing points anywhere
+seq	11547	vfx_amoxliatl_crack_disappear_02	stay	-	high	nothing points anywhere
+seq	11548	vfx_amoxliatl_crack_disappear_03	stay	-	high	nothing points anywhere
+seq	11549	vfx_amoxliatl_crack_disappear_04	stay	-	high	nothing points anywhere
+seq	11538	vfx_amoxliatl_ice_block_projectile_01	stay	-	high	nothing points anywhere
+seq	11537	vfx_amoxliatl_ice_block_projectile_impact_01	stay	-	high	nothing points anywhere
+seq	11543	vfx_amoxliatl_ice_floor_combined_01	stay	-	high	nothing points anywhere
+seq	11542	vfx_amoxliatl_ice_floor_despawn_01	stay	-	high	nothing points anywhere
+seq	11550	vfx_amoxliatl_ice_floor_single	stay	-	high	nothing points anywhere
+seq	11541	vfx_amoxliatl_ice_floor_spawn_01	stay	-	high	nothing points anywhere
+seq	14921	vfx_arena_sword_drop_explosion	stay	-	high	nothing points anywhere
+seq	11058	vfx_atlatl_projectile_01	skill_combat	configs/combat.seq	medium	combat weapon vfx
+seq	12400	vfx_ayak_normal_impact	skill_combat	configs/combat.seq	medium	combat weapon vfx
+seq	12398	vfx_ayak_normal_proj	stay	-	high	nothing points anywhere
+seq	11363	vfx_balance_elemental02_death_part02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11362	vfx_balance_elemental02_spawn01_part01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11366	vfx_balance_elemental_attack_special01_impactanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11365	vfx_balance_elemental_attack_special01_projanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11364	vfx_balance_elemental_attack_special01_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11370	vfx_balance_elemental_fire_attack01_projanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11369	vfx_balance_elemental_water_attack01_impactanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11368	vfx_balance_elemental_water_attack01_projanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	11367	vfx_balance_elemental_water_attack01_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	balance elemental; whileguthixsleeps script
+seq	13731	vfx_bank_heist_teleport01	stay	-	high	nothing points anywhere
+seq	14123	vfx_blood_magic_bolt_projectile_left01	stay	-	high	nothing points anywhere
+seq	14124	vfx_blood_magic_bolt_projectile_left02	stay	-	high	nothing points anywhere
+seq	14125	vfx_blood_magic_bolt_projectile_left03	stay	-	high	nothing points anywhere
+seq	14126	vfx_blood_magic_bolt_projectile_right01	stay	-	high	nothing points anywhere
+seq	14127	vfx_blood_magic_bolt_projectile_right02	stay	-	high	nothing points anywhere
+seq	14128	vfx_blood_magic_bolt_projectile_right03	stay	-	high	nothing points anywhere
+seq	14115	vfx_blood_magic_bolt_spawn_left01	stay	-	high	nothing points anywhere
+seq	14116	vfx_blood_magic_bolt_spawn_left02	stay	-	high	nothing points anywhere
+seq	14117	vfx_blood_magic_bolt_spawn_left03	stay	-	high	nothing points anywhere
+seq	14118	vfx_blood_magic_bolt_spawn_right01	stay	-	high	nothing points anywhere
+seq	14119	vfx_blood_magic_bolt_spawn_right02	stay	-	high	nothing points anywhere
+seq	14120	vfx_blood_magic_bolt_spawn_right03	stay	-	high	nothing points anywhere
+seq	14121	vfx_blood_magic_bolt_spawn_overhead01	stay	-	high	nothing points anywhere
+seq	12005	vfx_branda_queen_loc01_idle01	stay	-	high	nothing points anywhere
+seq	11137	vfx_burning_claws_spec_02	skill_combat	configs/combat.seq	medium	combat weapon vfx
+seq	10027	vfx_callisto_enrage	stay	-	high	nothing points anywhere
+seq	10025	vfx_callisto_ranged_impact	stay	-	high	nothing points anywhere
+seq	10024	vfx_callisto_ranged_projectile	stay	-	high	nothing points anywhere
+seq	10026	vfx_callisto_ranged_spotanim	stay	-	high	nothing points anywhere
+seq	13872	vfx_cannonball_chainshot01_projectile	sailing	configs/sailing.seq	medium	sailing cannon projectiles
+seq	13871	vfx_cannonball_incendary01_projectile	sailing	configs/sailing.seq	medium	sailing cannon projectiles
+seq	10820	vfx_colosseum_bees_jar_impact_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10839	vfx_colosseum_colossi_explosion_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10836	vfx_colosseum_colossi_gib_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10807	vfx_colosseum_crystal_attack_01_beam_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10808	vfx_colosseum_crystal_attack_01_beam_02	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10809	vfx_colosseum_crystal_attack_01_beam_03	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10810	vfx_colosseum_crystal_attack_01_beam_04	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10811	vfx_colosseum_crystal_attack_01_impact_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10803	vfx_colosseum_crystal_charge_01_beam_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10804	vfx_colosseum_crystal_charge_01_beam_02	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10805	vfx_colosseum_crystal_charge_01_beam_03	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10806	vfx_colosseum_crystal_charge_01_beam_04	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10830	vfx_colosseum_explosion01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10831	vfx_colosseum_explosion02	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10832	vfx_colosseum_explosion03	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10833	vfx_colosseum_explosion04	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script
+seq	10814	vfx_colosseum_hot_sand_01_despawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum stem and script

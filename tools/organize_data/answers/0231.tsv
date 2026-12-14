@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	38998	hs_npt3_wall_f0_niche_2x1_books_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38999	hs_npt3_wall_f0_niche_2x1_gold_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39000	hs_npt3_wall_f0_niche_2x1_gold_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38996	hs_npt3_wall_f0_niche_2x1_loot_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38997	hs_npt3_wall_f0_niche_2x1_loot_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39017	hs_npt3_wall_f1_niche_2x1_books_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39018	hs_npt3_wall_f1_niche_2x1_gold_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39019	hs_npt3_wall_f1_niche_2x1_gold_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39015	hs_npt3_wall_f1_niche_2x1_loot_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39016	hs_npt3_wall_f1_niche_2x1_loot_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39008	hs_npt3_wall_f1_niche_med_center_empty	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39005	hs_npt3_wall_f1_niche_small_glow	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39036	hs_npt3_wall_f2_niche_2x1_books_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39037	hs_npt3_wall_f2_niche_2x1_gold_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39038	hs_npt3_wall_f2_niche_2x1_gold_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39034	hs_npt3_wall_f2_niche_2x1_loot_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39035	hs_npt3_wall_f2_niche_2x1_loot_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39024	hs_npt3_wall_f2_niche_small_glow	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38989	hs_npt3_wall_pilcorn_f0	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39003	hs_npt3_wall_pilcorn_f1	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	39022	hs_npt3_wall_pilcorn_f2	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38763	hs_ntp3_steps_broken_down	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38764	hs_ntp3_steps_broken_up	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38496	hs_pillar_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38502	hs_pillar_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	18036	mieyerditch_wall_floorboards_ladder_up	areas/area_meiyerditch	configs/meiyerditch.loc	medium	stem mieyerditch; used by meiyerditch loc
+loc	38509	hs_pillar_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38497	hs_pillar_01_dmg_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38498	hs_pillar_01_dmg_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38499	hs_pillar_01_dmg_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38500	hs_pillar_01_top_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38501	hs_pillar_01_top_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38503	hs_pillar_02_dmg_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38504	hs_pillar_02_dmg_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38506	hs_pillar_02_fence_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38508	hs_pillar_02_fence_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38507	hs_pillar_02_fence_01_m	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38505	hs_pillar_02_top_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38650	hs_plain_floor_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38662	hs_plain_floor_panel_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38663	hs_plain_floor_panel_dk_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38655	hs_plain_floor_shade_edge_dk_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38661	hs_plain_floor_shade_full_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38660	hs_plain_floor_shade_incorn_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38659	hs_plain_floor_shade_thick_dk_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38652	hs_plain_floor_shadow_corner_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38653	hs_plain_floor_shadow_corner_dk_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38665	hs_plain_floor_stones_dk_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38666	hs_plain_floor_stones_dk_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38669	hs_plain_floor_top_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38754	hs_pool_corner	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38755	hs_pool_corner_foliage	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38756	hs_pool_corner_out	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38757	hs_pool_corner_out_foliage	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38758	hs_pool_edge	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38759	hs_pool_edge_foliage	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38761	hs_pool_none	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38766	hs_spire_5x5	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38851	hs_stairs_narrow_up_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	18967	climbing_rope	ladders_stairs	configs/ladders.loc	medium	climbing rope; family ladders_stairs
+loc	38849	hs_stairs_wide_up_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38543	hs_statue_basic_owl_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38544	hs_statue_basic_owl_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38539	hs_statue_gold_unicorn_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38540	hs_statue_gold_unicorn_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38533	hs_statue_gold_wolf_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38534	hs_statue_gold_wolf_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38535	hs_statue_gold_wolf_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38521	hs_statue_icyene_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38522	hs_statue_icyene_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38547	hs_statue_knight_lion	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38546	hs_statue_knight_owl	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38548	hs_statue_knight_unicorn	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38545	hs_statue_knight_wolf	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38526	hs_statue_lion_big_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38527	hs_statue_lion_big_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38528	hs_statue_lion_big_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38529	hs_statue_lion_big_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38523	hs_statue_lion_small_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38524	hs_statue_lion_small_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38525	hs_statue_lion_small_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38541	hs_statue_stone_owl_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38542	hs_statue_stone_owl_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38537	hs_statue_stone_unicorn_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38538	hs_statue_stone_unicorn_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38530	hs_statue_stone_wolf_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38531	hs_statue_stone_wolf_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38532	hs_statue_stone_wolf_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38536	hs_statue_stone_wolf_jewel	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38603	hs_steps_2x3_up	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38607	hs_steps_f1_2x1_up	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38520	hs_sword_marker_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38512	hs_torch_pillar_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38513	hs_torch_pillar_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38514	hs_torch_pillar_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38480	hs_vase_clay_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38481	hs_vase_clay_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+obj	10342	trail_mage_hat	minigames/game_trail	configs/trail.obj	medium	trail_ prefix clue reward
+loc	38482	hs_vase_clay_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38483	hs_vase_clay_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38484	hs_vase_clay_broken_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38485	hs_vase_fancy_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38486	hs_vase_fancy_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38487	hs_vase_fancy_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38488	hs_vase_fancy_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38489	hs_vase_fancy_broken_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38490	hs_vase_opulent_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38491	hs_vase_opulent_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38494	hs_vase_stand_01_gold	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38492	hs_vase_stand_01_stone	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38495	hs_vase_stand_02_gold	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38493	hs_vase_stand_02_stone	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38748	hs_wall_bramble_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38749	hs_wall_bramble_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38680	hs_wall_f1_niche_2x1_01_body	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38687	hs_wall_gild_f0	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38743	hs_wall_plant_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38744	hs_wall_plant_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38745	hs_wall_plant_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38746	hs_wall_plant_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38747	hs_wall_plant_05	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38780	hs_wall_plant_blue_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38781	hs_wall_plant_blue_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38782	hs_wall_plant_blue_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38786	hs_wall_plant_white_01	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38787	hs_wall_plant_white_02	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38788	hs_wall_plant_white_03	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38789	hs_wall_plant_white_04	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38688	hs_wall_sep_roof	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38689	hs_wall_sep_roof_top	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hs_ Hallowed Sepulchre assets
+loc	38842	hs_web_nich_01	areas/area_camdozaal	configs/camdozaal.loc	medium	hs_web placed only camdozaal
+loc	38843	hs_web_wall_01	areas/area_camdozaal	configs/camdozaal.loc	medium	hs_web placed only camdozaal
+loc	38844	hs_web_wall_02	areas/area_camdozaal	configs/camdozaal.loc	medium	hs_web placed only camdozaal
+loc	55209	huey_attack_tiles_loc	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55401	huey_fight_entrance	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55234	huey_fight_exit_shortcut	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55205	huey_holding_entrance_instanced	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55203	huey_holding_instance_creator	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	23074	surok_tunnel_steps	stay	-	low	surok steps, single unplaced-area square
+loc	55204	huey_holding_instance_creator_instanced	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55200	huey_lobby_cookingfire	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55206	huey_p2_barrier	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55208	huey_p2_barrier_respawn	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55238	huey_pillar_zema01_prayer01_mage	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55237	huey_pillar_zema01_prayer01_melee	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55239	huey_pillar_zema01_prayer01_ranged	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55212	huey_prayer_pillar_magic_empty	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55211	huey_prayer_pillar_magic_brazier_off	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55210	huey_prayer_pillar_magic_brazier_on	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55213	huey_prayer_pillar_magic_s1	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55214	huey_prayer_pillar_magic_s2	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55215	huey_prayer_pillar_magic_s3	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55216	huey_prayer_pillar_magic_s4	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55217	huey_prayer_pillar_magic_s5	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55228	huey_prayer_pillar_melee_empty	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55227	huey_prayer_pillar_melee_brazier_off	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55226	huey_prayer_pillar_melee_brazier_on	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55229	huey_prayer_pillar_melee_s1	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55230	huey_prayer_pillar_melee_s2	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55231	huey_prayer_pillar_melee_s3	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55232	huey_prayer_pillar_melee_s4	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55233	huey_prayer_pillar_melee_s5	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55220	huey_prayer_pillar_ranged_empty	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55219	huey_prayer_pillar_ranged_brazier_off	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55218	huey_prayer_pillar_ranged_brazier_on	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55221	huey_prayer_pillar_ranged_s1	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55222	huey_prayer_pillar_ranged_s2	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55223	huey_prayer_pillar_ranged_s3	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55224	huey_prayer_pillar_ranged_s4	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	55225	huey_prayer_pillar_ranged_s5	bosses/boss_hueycoatl	configs/hueycoatl.loc	high	stem huey_; stem table
+loc	61821	sangvesti_blacksmith_door	areas/area_vampyrium	configs/vampyrium.loc	medium	door placed vampyrium
+loc	12340	hundred_dave_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12329	hundred_dwarf_ambassador_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12356	hundred_exit_portal	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12331	hundred_goblin1_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12333	hundred_goblin2_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12335	hundred_goblin_chair	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12308	hundred_goodchest	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12338	hundred_guide_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12348	hundred_lumbridge_door	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12346	hundred_monkey_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12342	hundred_ogre_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12336	hundred_pirate_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12355	hundred_portal_active	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	12344	hundred_varze_multi	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	stem hundred_; ruling
+loc	53001	hunter_pitfall_full_antelope_moonlight	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	53006	hunter_pitfall_full_antelope_moonlight_180	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51363	hunter_pitfall_full_antelope_sunlight_180	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	53000	hunter_pitfall_full_antelope_sunlight	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19750	hunting_area_icon	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	26457	hunting_bird_snare_for_taking	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	9380	hunting_boxtrap_empty	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20652	hunting_deadfall_failing	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20129	hunting_deadfall_trapping_barbed	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20130	hunting_deadfall_trapping_barbed_m	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20131	hunting_deadfall_trapping_claw	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20647	hunting_deadfall_trapping_claw_m	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	50724	hunting_deadfall_trapping_fennec	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	50725	hunting_deadfall_trapping_fennec_m	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19851	hunting_deadfall_trapping_sabre	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	20128	hunting_deadfall_trapping_sabre_m	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19218	hunting_deadfall_trapping_spike	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19219	hunting_deadfall_trapping_spike_m	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19800	hunting_eaglenest_right	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19801	hunting_eaglenest_left	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19799	hunting_eaglenest_corner	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	33572	arcquest_tower_door_left	quests/quest_ascentofarceuus	configs/ascentofarceuus.loc	high	arcquest stem; quest script
+loc	19831	hunting_greenvine_corner	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19833	hunting_greenvine_diag1	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19834	hunting_greenvine_diag2	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19835	hunting_greenvine_diag3	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19836	hunting_greenvine_diagfiller	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19837	hunting_greenvine_end	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19838	hunting_greenvine_end_diag	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19832	hunting_greenvine_junction	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19830	hunting_greenvine_straight	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19225	hunting_imptrap_trapping	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19827	hunting_jungle_grass1	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19828	hunting_jungle_grass2	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19829	hunting_jungle_grass3	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19839	hunting_jungle_plant1	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19840	hunting_jungle_plant2	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19824	hunting_long_jungle_grass1	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19825	hunting_long_jungle_grass2	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19826	hunting_long_jungle_grass3	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	63338	hunting_ojibway_trap_full_black_honey_buzzard	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	63336	hunting_ojibway_trap_full_honey_buzzard	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	63337	hunting_ojibway_trap_trapping_black_honey_buzzard	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	63335	hunting_ojibway_trap_trapping_honey_buzzard	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19253	hunting_pitfall_1	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19254	hunting_pitfall_2	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19255	hunting_pitfall_3	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19256	hunting_pitfall_4	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19257	hunting_pitfall_5	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19258	hunting_pitfall_6	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19259	hunting_pitfall_7	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19260	hunting_pitfall_8	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19261	hunting_pitfall_9	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19262	hunting_pitfall_10	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19263	hunting_pitfall_11	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19264	hunting_pitfall_12	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19265	hunting_pitfall_13	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19266	hunting_pitfall_14	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19267	hunting_pitfall_15	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19268	hunting_pitfall_16	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51673	hunting_pitfall_17	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51674	hunting_pitfall_18	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51675	hunting_pitfall_19	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51676	hunting_pitfall_20	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51677	hunting_pitfall_21	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51678	hunting_pitfall_22	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51679	hunting_pitfall_23	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51680	hunting_pitfall_24	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	51681	hunting_pitfall_25	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19294	hunting_pitfall_10_ne	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill
+loc	19278	hunting_pitfall_10_nw	skill_hunter	configs/hunter.loc	high	hunting stem; hunter skill

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	22837	placeholder_aerial_fishing_greater_siren	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	22834	placeholder_aerial_fishing_mottled_eel	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	22821	placeholder_aerial_fishing_pearl	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	30844	placeholder_aetherrune	skill_runecraft	configs/runecraft.obj	high	runes
+loc	7910	rosemary_3_diseased	skill_farming	configs/farming.loc	high	diseased farming patch loc
+obj	18153	placeholder_af15_dragon_claws	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	15963	placeholder_afro	stay	-	high	no family or placement evidence
+obj	16149	placeholder_agility_pyramid_gold_pyramid	skill_agility	configs/agility.obj	medium	agility pyramid
+obj	16165	placeholder_agilityarena_ticket	minigames/game_agilityarena	configs/agilityarena.obj	high	stem agilityarena_
+obj	29481	placeholder_agilityarena_ticket_new	minigames/game_agilityarena	configs/agilityarena.obj	high	stem agilityarena_
+obj	29483	placeholder_agilityarena_voucher	minigames/game_agilityarena	configs/agilityarena.obj	high	stem agilityarena_
+obj	16904	placeholder_agrith_book	stay	-	high	no family or placement evidence
+obj	16906	placeholder_agrith_desert_robe_dyed	stay	-	high	no family or placement evidence
+obj	16905	placeholder_agrith_desert_shirt_dyed	stay	-	high	no family or placement evidence
+obj	16903	placeholder_agrith_sigil	stay	-	high	no family or placement evidence
+obj	16902	placeholder_agrith_sigil_mould	stay	-	high	no family or placement evidence
+obj	20070	placeholder_ags_ornament_kit	areas/area_godwars	configs/godwars.obj	medium	godsword ornament kit
+obj	17783	placeholder_ahoy_bedsheet	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+loc	4776	mm_bamboo_ladder_top_watchtower_east	quests/quest_mm	configs/mm.loc	high	stem mm_; LostCity quest_mm
+obj	17784	placeholder_ahoy_bedsheetgreen	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17775	placeholder_ahoy_bone_key	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17769	placeholder_ahoy_book_of_haricanto	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17776	placeholder_ahoy_chest_key	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17780	placeholder_ahoy_map_complete	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17777	placeholder_ahoy_map_scrap_1	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17778	placeholder_ahoy_map_scrap_2	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17779	placeholder_ahoy_map_scrap_3	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17782	placeholder_ahoy_petition	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17768	placeholder_ahoy_robes_of_necrovarus	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17773	placeholder_ahoy_toy_boat	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17774	placeholder_ahoy_toy_boat_repaired	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	17770	placeholder_ahoy_translation_manual	quests/quest_ghostsahoy	configs/ghostsahoy.obj	high	stem ahoy_
+obj	18773	placeholder_aide_arrow	stay	-	high	no family or placement evidence
+obj	18769	placeholder_aide_stick	stay	-	high	no family or placement evidence
+obj	34406	placeholder_air_diamond	skill_crafting	configs/crafting.obj	medium	crafting item
+obj	13697	placeholder_air_orb	skill_magic	configs/magic.obj	medium	magic orb
+obj	13701	placeholder_airrune	skill_runecraft	configs/runecraft.obj	high	runes
+obj	25823	placeholder_akd_protest_banner	stay	-	high	no family or placement evidence
+obj	25825	placeholder_akd_xamphur_note	stay	-	high	no family or placement evidence
+obj	30974	placeholder_alan_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	31085	placeholder_alchemist_ring	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	30036	placeholder_aldarin_wine_book	areas/area_varlamore	configs/varlamore.obj	medium	Varlamore area item
+obj	29995	placeholder_aldarium	areas/area_varlamore	configs/varlamore.obj	medium	Varlamore area item
+obj	20058	placeholder_ale_gods	stay	-	high	no family or placement evidence
+obj	19171	placeholder_ale_yeast	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	19002	placeholder_aluft_baked_cheese_tom_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19012	placeholder_aluft_baked_choc_bomb	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18963	placeholder_aluft_baked_choc_chip_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18997	placeholder_aluft_baked_fruit_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18965	placeholder_aluft_baked_spicy_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18967	placeholder_aluft_baked_toad_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19010	placeholder_aluft_baked_veg_ball	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19004	placeholder_aluft_baked_veg_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18999	placeholder_aluft_baked_worm_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18969	placeholder_aluft_baked_worm_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19008	placeholder_aluft_baked_worm_hole	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18979	placeholder_aluft_batta_tin	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18980	placeholder_aluft_batta_tin_empty	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18978	placeholder_aluft_blurberry_special	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18977	placeholder_aluft_choc_saturday	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18989	placeholder_aluft_chocchip_crunchies	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18993	placeholder_aluft_chocolate_bomb	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18970	placeholder_aluft_coctail_glass_empty	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18971	placeholder_aluft_coctail_glass_empty_dummy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18707	placeholder_aluft_delivery_box	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18976	placeholder_aluft_drunk_dragon	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18705	placeholder_aluft_free_delivery_token	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18981	placeholder_aluft_fruit_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18975	placeholder_aluft_fruit_blast	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18704	placeholder_aluft_gnome_goggles	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18706	placeholder_aluft_gnome_mint_cake	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18703	placeholder_aluft_gnome_scarf	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19011	placeholder_aluft_half_baked_choc_bomb	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18962	placeholder_aluft_half_baked_choc_chip_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18964	placeholder_aluft_half_baked_spicy_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19006	placeholder_aluft_half_baked_tangled_toads_legs	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18966	placeholder_aluft_half_baked_toad_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19009	placeholder_aluft_half_baked_veg_ball	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18968	placeholder_aluft_half_baked_worm_crunchy	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19007	placeholder_aluft_half_baked_worm_hole	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19001	placeholder_aluft_half_made_cheese_tom_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18996	placeholder_aluft_half_made_fruit_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19000	placeholder_aluft_half_made_toad_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19003	placeholder_aluft_half_made_veg_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18998	placeholder_aluft_half_made_worm_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18974	placeholder_aluft_pineapple_punch	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18702	placeholder_aluft_seed_pod	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18973	placeholder_aluft_sgg	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19018	placeholder_aluft_shaker_blurberry_special	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19019	placeholder_aluft_shaker_choc_saturday	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19021	placeholder_aluft_shaker_choc_saturday_heated	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19020	placeholder_aluft_shaker_choc_saturday_preheat	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19022	placeholder_aluft_shaker_drunk_dragon	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19023	placeholder_aluft_shaker_drunk_dragon_prefinish	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19024	placeholder_aluft_shaker_drunk_dragon_preheat	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19016	placeholder_aluft_shaker_fruit_blast	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19017	placeholder_aluft_shaker_pineapple_punch	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19015	placeholder_aluft_shaker_sgg	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	19014	placeholder_aluft_shaker_wizzard_blizzard	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18987	placeholder_aluft_spicy_crunchies	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18992	placeholder_aluft_tangled_toads_legs	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18982	placeholder_aluft_toad_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18986	placeholder_aluft_toad_crunchies	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18991	placeholder_aluft_veg_ball	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18984	placeholder_aluft_vegetable_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18972	placeholder_aluft_wizard_blizzard	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18983	placeholder_aluft_worm_batta	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18988	placeholder_aluft_worm_crunchies	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	18990	placeholder_aluft_worm_hole	quests/quest_aluftaloft	configs/aluftaloft.obj	high	stem aluft_
+obj	21349	placeholder_amethyst	skill_mining	configs/mining.obj	medium	mined gem
+obj	21327	placeholder_amethyst_arrow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21333	placeholder_amethyst_arrow_p	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21351	placeholder_amethyst_arrowheads	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	25854	placeholder_amethyst_dart_tip	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21319	placeholder_amethyst_javelin	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21353	placeholder_amethyst_javelin_head	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21321	placeholder_amethyst_javelin_p	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21331	placeholder_amethyst_litarrow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	21329	placeholder_amethyst_unlitarrow	skill_fletching	configs/fletching.obj	medium	fletching product
+obj	17855	placeholder_ammo_mould	skill_smithing	configs/smithing.obj	medium	smithing mould
+obj	16642	placeholder_ammonium_nitrate	stay	-	high	no family or placement evidence
+obj	30155	placeholder_amoxliatlpet	stay	-	high	no family or placement evidence
+obj	16365	placeholder_amulet_mould	skill_crafting	configs/crafting.obj	medium	crafting item
+obj	17679	placeholder_amulet_of_accuracy	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	34409	placeholder_amulet_of_air	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	21162	placeholder_amulet_of_bounty	skill_farming	configs/farming.obj	medium	bounty amulet farming
+obj	21165	placeholder_amulet_of_chemistry	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	29991	placeholder_amulet_of_chemistry_imbued_charged	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	29989	placeholder_amulet_of_chemistry_imbued_uncharged	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	16355	placeholder_amulet_of_defence	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	23311	placeholder_amulet_of_defence_t	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	34421	placeholder_amulet_of_earth	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	34427	placeholder_amulet_of_fire	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	16918	placeholder_amulet_of_ghostspeak	stay	-	high	no family or placement evidence
+obj	17771	placeholder_amulet_of_ghostspeak_enchanted	stay	-	high	no family or placement evidence
+obj	16346	placeholder_amulet_of_glory	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	21453	placeholder_amulet_of_glory_1	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	21454	placeholder_amulet_of_glory_6	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	19709	placeholder_amulet_of_glory_inf	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	17110	placeholder_amulet_of_humanspeak	stay	-	high	no family or placement evidence
+obj	30377	placeholder_amulet_of_kings	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	16354	placeholder_amulet_of_magic	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	29488	placeholder_amulet_of_magic_cursed	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	16356	placeholder_amulet_of_power	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	29803	placeholder_amulet_of_rancour	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	29805	placeholder_amulet_of_rancour_recol	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	34764	placeholder_amulet_of_sight	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	16353	placeholder_amulet_of_strength	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	34415	placeholder_amulet_of_water	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	18214	placeholder_amylase	stay	-	high	no family or placement evidence
+obj	21020	placeholder_ancestral_hat	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	24665	placeholder_ancestral_hat_twisted	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	21026	placeholder_ancestral_robe_bottom	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	24669	placeholder_ancestral_robe_bottom_twisted	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	21023	placeholder_ancestral_robe_top	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	24667	placeholder_ancestral_robe_top_twisted	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	24671	placeholder_ancestral_robes_twisted_kit	minigames/minigame_cox	configs/cox.obj	high	Chambers of Xeric gear
+obj	19138	placeholder_anchovie_pizza	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	15442	placeholder_anchovies	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	26230	placeholder_ancient_ceremonial_boots	stay	-	high	no family or placement evidence
+obj	26228	placeholder_ancient_ceremonial_gloves	stay	-	high	no family or placement evidence
+obj	26224	placeholder_ancient_ceremonial_legs	stay	-	high	no family or placement evidence
+obj	26226	placeholder_ancient_ceremonial_mask	stay	-	high	no family or placement evidence
+obj	26222	placeholder_ancient_ceremonial_top	stay	-	high	no family or placement evidence
+obj	27617	placeholder_ancient_essence	stay	-	high	no family or placement evidence
+obj	27628	placeholder_ancient_icon	stay	-	high	no family or placement evidence
+obj	28239	placeholder_ancient_sceptre_blood_broken	stay	-	high	no family or placement evidence
+obj	33505	placeholder_ancient_sceptre_blood_trouver_broken	stay	-	high	no family or placement evidence
+obj	33507	placeholder_ancient_sceptre_blood_trouver_mangled	stay	-	high	no family or placement evidence
+obj	28243	placeholder_ancient_sceptre_ice_broken	stay	-	high	no family or placement evidence
+obj	33509	placeholder_ancient_sceptre_ice_trouver_broken	stay	-	high	no family or placement evidence
+obj	33511	placeholder_ancient_sceptre_ice_trouver_mangled	stay	-	high	no family or placement evidence
+obj	28245	placeholder_ancient_sceptre_shadow_broken	stay	-	high	no family or placement evidence
+obj	33517	placeholder_ancient_sceptre_shadow_trouver_broken	stay	-	high	no family or placement evidence
+obj	33519	placeholder_ancient_sceptre_shadow_trouver_mangled	stay	-	high	no family or placement evidence
+obj	28241	placeholder_ancient_sceptre_smoke_broken	stay	-	high	no family or placement evidence
+obj	33513	placeholder_ancient_sceptre_smoke_trouver_broken	stay	-	high	no family or placement evidence
+obj	33515	placeholder_ancient_sceptre_smoke_trouver_mangled	stay	-	high	no family or placement evidence
+obj	33828	placeholder_ancient_sceptre_trouver_broken	stay	-	high	no family or placement evidence
+obj	33830	placeholder_ancient_sceptre_trouver_mangled	stay	-	high	no family or placement evidence
+obj	18482	placeholder_anglerfish	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	22248	placeholder_anguish_kit	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	20100	placeholder_ankou_body	stay	-	high	no family or placement evidence
+obj	20109	placeholder_ankou_feet	stay	-	high	no family or placement evidence
+obj	20103	placeholder_ankou_hands	stay	-	high	no family or placement evidence
+obj	20097	placeholder_ankou_head	stay	-	high	no family or placement evidence
+obj	20106	placeholder_ankou_legs	stay	-	high	no family or placement evidence
+obj	34820	placeholder_anl_blessed_compost	stay	-	high	no family or placement evidence
+obj	34818	placeholder_anl_cabbage_potion	stay	-	high	no family or placement evidence
+obj	34816	placeholder_anl_cabbage_water	stay	-	high	no family or placement evidence
+obj	34809	placeholder_anl_communication_cabbage	stay	-	high	no family or placement evidence
+obj	34826	placeholder_anl_perfect_cabbage	stay	-	high	no family or placement evidence
+obj	34828	placeholder_anl_perfect_potato	stay	-	high	no family or placement evidence
+obj	34830	placeholder_anl_perfect_rosemary	stay	-	high	no family or placement evidence
+obj	34832	placeholder_anl_perfect_stew	stay	-	high	no family or placement evidence
+obj	34822	placeholder_anl_potion_book	stay	-	high	no family or placement evidence
+obj	34834	placeholder_anl_prayer	stay	-	high	no family or placement evidence
+obj	34814	placeholder_anl_seed_of_growth	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	34824	placeholder_anl_sprout_spy	stay	-	high	no family or placement evidence
+obj	34811	placeholder_anl_the_bib	stay	-	high	no family or placement evidence
+obj	17108	placeholder_anma_30_reward	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17097	placeholder_anma_chicken_sack_empty	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17106	placeholder_anma_container	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17103	placeholder_anma_garb_notes	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17099	placeholder_anma_iron_bar	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17100	placeholder_anma_magnet	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17107	placeholder_anma_p_buttons	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17105	placeholder_anma_pattern	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	32939	cargo_crate_fish_ardougne_3	sailing	configs/cargo_crates_bas.obj	high	port task cargo crate
+obj	17104	placeholder_anma_trans_notes	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	17101	placeholder_anma_wood	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	29145	placeholder_antelopemoon_cooked	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	29142	placeholder_antelopesun_cooked	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	31713	placeholder_anti_odour_salt	stay	-	high	no family or placement evidence
+obj	18120	placeholder_antipanties	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	18143	placeholder_antisanta_boots	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	18142	placeholder_antisanta_gloves	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	18140	placeholder_antisanta_jacket	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	18139	placeholder_antisanta_mask	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	18141	placeholder_antisanta_pants	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	13861	placeholder_apple_mush	skill_cooking	configs/cooking.obj	medium	cooking product
+loc	29636	rc_zmi_dungeon_entrance_ladder	areas/area_ourania_altar	configs/ourania_altar.loc	high	placed ourania altar; ladder
+obj	18925	placeholder_apple_pie	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	13788	placeholder_apple_tree_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	32881	placeholder_aquanite_hopper	stay	-	high	no family or placement evidence
+obj	32878	placeholder_aquanite_tendon	skill_slayer	configs/slayer.obj	medium	slayer drop
+obj	29808	placeholder_aranea_boots	stay	-	high	no family or placement evidence
+obj	29810	placeholder_araxxor_easter_egg_note	bosses/boss_araxxor	configs/araxxor.obj	high	stem araxxor
+obj	29837	placeholder_araxxorpet	bosses/boss_araxxor	configs/araxxor.obj	high	stem araxxor
+obj	29839	placeholder_araxxorpet_cute	bosses/boss_araxxor	configs/araxxor.obj	high	stem araxxor
+obj	29800	placeholder_araxyte_fang	bosses/boss_araxxor	configs/araxxor.obj	high	stem araxxor
+obj	29785	placeholder_araxyte_venom_sack	bosses/boss_araxxor	configs/araxxor.obj	high	stem araxxor
+obj	15336	placeholder_arcane_sigil	bosses/boss_corp	configs/corp.obj	medium	Corporeal Beast sigil
+obj	16649	placeholder_arcenia_root	stay	-	high	no family or placement evidence
+obj	3406	ashesvial	quests/quest_mortton	configs/mortton.obj	medium	LostCity quest_mortton
+obj	18539	placeholder_arceuus_corpse_abyssal	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18538	placeholder_arceuus_corpse_aviansie	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18524	placeholder_arceuus_corpse_bear	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18535	placeholder_arceuus_corpse_bloodveld	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18527	placeholder_arceuus_corpse_chaosdruid	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18534	placeholder_arceuus_corpse_dagannoth	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18537	placeholder_arceuus_corpse_demon	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18526	placeholder_arceuus_corpse_dog	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18540	placeholder_arceuus_corpse_dragon	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18530	placeholder_arceuus_corpse_elf	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18528	placeholder_arceuus_corpse_giant	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18519	placeholder_arceuus_corpse_goblin	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+varp	5330	varp_music_playlist_2_42	interface_music	configs/music.varp	high	music varp family
+obj	26999	placeholder_arceuus_corpse_hellhound	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18532	placeholder_arceuus_corpse_horror	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18521	placeholder_arceuus_corpse_imp	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18533	placeholder_arceuus_corpse_kalphite	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18522	placeholder_arceuus_corpse_minotaur	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18520	placeholder_arceuus_corpse_monkey	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18529	placeholder_arceuus_corpse_ogre	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses
+obj	18523	placeholder_arceuus_corpse_scorpion	skill_magic	configs/magic.obj	medium	Arceuus reanimation corpses

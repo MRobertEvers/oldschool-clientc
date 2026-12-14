@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	27588	xmas22_santa_crown	seasonal	configs/xmas.obj	medium	christmas event item stem xmas22
+obj	27559	xmas22_snowball	seasonal	configs/xmas.obj	medium	christmas event item stem xmas22
+obj	27560	xmas22_snowball_special	seasonal	configs/xmas.obj	medium	christmas event item stem xmas22
+obj	28788	xmas23_helmet	seasonal	configs/xmas.obj	medium	christmas event item stem xmas23
+obj	28786	xmas23_jumper	seasonal	configs/xmas.obj	medium	christmas event item stem xmas23
+obj	30491	xmas24_dog_boots	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30487	xmas24_dog_mask	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30489	xmas24_festive_scarf	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30493	xmas24_invites	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30485	xmas24_present_hat_antisanta	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30479	xmas24_present_hat_festive	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30483	xmas24_present_hat_icy	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	30481	xmas24_present_hat_simple	seasonal	configs/xmas.obj	medium	christmas event item stem xmas24
+obj	32930	xmas25_beer_belly_sweater	seasonal	configs/xmas.obj	medium	christmas event item stem xmas25
+obj	32928	xmas25_bib	seasonal	configs/xmas.obj	medium	christmas event item stem xmas25
+obj	32934	xmas25_christmas_dinner	seasonal	configs/xmas.obj	medium	christmas event item stem xmas25
+obj	32932	xmas25_contest_jumper	seasonal	configs/xmas.obj	medium	christmas event item stem xmas25
+obj	32926	xmas25_serving_platter	seasonal	configs/xmas.obj	medium	christmas event item stem xmas25
+obj	29969	xochipaltic_rose	stay	-	medium	no refs beyond placeholder
+obj	10814	yak_hair	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	script quest_thefremennikisles; yak items
+obj	10818	yak_hide	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	script quest_thefremennikisles; yak items
+obj	10824	yak_hide_armour_greaves	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	script quest_thefremennikisles; yak items
+obj	10820	yak_hide_cured	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	script quest_thefremennikisles; yak items
+obj	10816	yak_meat_raw	quests/quest_thefremennikisles	configs/thefremennikisles.obj	high	script quest_thefremennikisles; yak items
+obj	30816	yama_2h_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30825	yama_armour_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30822	yama_binding_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30831	yama_catalyst_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30803	yama_dossier	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30805	yama_dossier_dummy	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30819	yama_heavyranged_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30837	yama_horn_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30747	yama_loot_poo	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30840	yama_pet_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30828	yama_shard_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30810	yama_special_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30813	yama_spell_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	30834	yama_worm_contract	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+loc	16515	elves_overpass_sc_rocks_bottom	skill_agility	configs/agility.loc	medium	overpass shortcut rocks, Climb; lostcity agility
+obj	30888	yamapet	minigames/minigame_chasm_of_fire	configs/yama.obj	high	yama stem; script minigame_chasm_of_fire
+obj	5184	yanillian_hop_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5185	yanillian_hop_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5186	yanillian_hop_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5187	yanillian_hop_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5309	yanillian_hop_seed	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5998	yanillian_hops	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	32360	yellow_fin	skill_herblore	configs/herblore.obj	medium	script skill_herblore; extreme energy dbrow
+obj	32328	yellowfin	skill_fishing	configs/fishing.obj	low	fish; cooking, trawling dbrows
+obj	6049	yew_roots	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5107	yew_seed_2	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5108	yew_seed_3	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5109	yew_seed_4	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5110	yew_seed_5	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	5315	yew_seed	skill_farming	configs/farming.obj	high	farming seed/crop; farming dbrows
+obj	34497	yorkie_brown_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	34569	yorkie_brown_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	34499	yorkie_white_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	34571	yorkie_white_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	34501	yorkie_yellow_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	34573	yorkie_yellow_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pet objs of dogq quest
+obj	23907	zalcano_imbued_ore	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	23905	zalcano_ore	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	23908	zalcano_pickaxe_kit	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	23679	zalcano_pickaxe_special_glow	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	23906	zalcano_refined_ore	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	23760	zalcanopet	bosses/boss_zalcano	configs/boss_zalcano.obj	high	zalcano stem; tephra and pet
+obj	20749	zamorak_grapes	skill_farming	configs/farming.obj	medium	script skill_farming only
+obj	11892	zamorak_reward_banner	minigames/minigame_castlewars	configs/castlewars.obj	medium	castle wars shop dbrow
+obj	12652	zamorakpet	areas/area_godwars	configs/godwars.obj	high	script area_godwars; K'ril pet
+obj	1033	zamrobebottom	general	configs/zamorak_monk.obj	medium	drop tables, upass, port sarim scripts
+obj	1035	zamrobetop	general	configs/zamorak_monk.obj	medium	drop tables, upass, port sarim scripts
+obj	10511	zanarischoir_dummy	stay	-	medium	Null dummy; no clear home
+obj	24201	zaros_halo	general	configs/zaros.obj	medium	god halo; enums only
+obj	24153	zaros_halo_broken	general	configs/zaros.obj	medium	god halo; enums only
+obj	24203	zaros_halo_trouver	general	configs/zaros.obj	medium	god halo; enums only
+obj	12621	zaros_page1	skill_hunter	configs/hunter.obj	medium	hunter lucky loot dbrows
+obj	12622	zaros_page2	skill_hunter	configs/hunter.obj	medium	hunter lucky loot dbrows
+obj	12623	zaros_page3	skill_hunter	configs/hunter.obj	medium	hunter lucky loot dbrows
+obj	12624	zaros_page4	skill_hunter	configs/hunter.obj	medium	hunter lucky loot dbrows
+obj	12612	zarosbook_complete	general	configs/zaros.obj	low	Book of Darkness; viking and port sarim scripts
+obj	26237	zaryte_bow	stay	-	medium	only placeholder refs
+obj	26239	zaryte_bow_charged	stay	-	medium	only placeholder refs
+obj	22941	zeah_blessing_easy	general	configs/zeah.obj	medium	Rada blessing; lost property shop
+obj	22947	zeah_blessing_elite	general	configs/zeah.obj	medium	Rada blessing; lost property shop
+obj	22945	zeah_blessing_hard	general	configs/zeah.obj	medium	Rada blessing; lost property shop
+obj	22943	zeah_blessing_medium	general	configs/zeah.obj	medium	Rada blessing; lost property shop
+obj	13589	zeah_graceful_boots_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13637	zeah_graceful_boots_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13677	zeah_graceful_boots_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13613	zeah_graceful_boots_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13601	zeah_graceful_boots_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13625	zeah_graceful_boots_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13581	zeah_graceful_cape_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13629	zeah_graceful_cape_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13669	zeah_graceful_cape_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13605	zeah_graceful_cape_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13593	zeah_graceful_cape_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13617	zeah_graceful_cape_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13587	zeah_graceful_gloves_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13635	zeah_graceful_gloves_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13675	zeah_graceful_gloves_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13611	zeah_graceful_gloves_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13599	zeah_graceful_gloves_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13623	zeah_graceful_gloves_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13579	zeah_graceful_hood_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13627	zeah_graceful_hood_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+loc	8167	asgarnian_hops_3_diseased	skill_farming	configs/farming_hops.loc	high	hops patch crop stage; farming patch locs
+obj	13667	zeah_graceful_hood_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13603	zeah_graceful_hood_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13591	zeah_graceful_hood_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13615	zeah_graceful_hood_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13585	zeah_graceful_legs_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13633	zeah_graceful_legs_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13673	zeah_graceful_legs_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13609	zeah_graceful_legs_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13597	zeah_graceful_legs_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13621	zeah_graceful_legs_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13583	zeah_graceful_top_arceuus	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13631	zeah_graceful_top_hosidius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13671	zeah_graceful_top_kourend	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13607	zeah_graceful_top_lovakengj	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13595	zeah_graceful_top_piscarilius	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	13619	zeah_graceful_top_shayzien	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	20113	zeah_hood_arceuus	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	20116	zeah_hood_hosidius	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	20119	zeah_hood_lovakengj	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	20122	zeah_hood_piscarilius	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	20125	zeah_hood_shayzien	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	19943	zeah_scarf_arceuus	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	19946	zeah_scarf_hosidius	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	19949	zeah_scarf_lovakengj	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	19952	zeah_scarf_piscarilius	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	19955	zeah_scarf_shayzien	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	13353	zeah_wateringcan	skill_farming	configs/farming.obj	medium	tithe farm watering can; farming script
+obj	19493	zenyte	minigames/minigame_zenyte	configs/zenyte.obj	medium	script minigame_zenyte
+obj	19541	zenyte_amulet	skill_crafting	configs/crafting.obj	medium	zenyte jewellery; crafting scripts
+obj	19532	zenyte_bracelet	skill_crafting	configs/crafting.obj	medium	zenyte jewellery; crafting scripts
+obj	19492	zenyte_bracelet_dummy	skill_crafting	configs/crafting.obj	medium	zenyte jewellery; crafting scripts
+obj	19535	zenyte_necklace	skill_crafting	configs/crafting.obj	medium	zenyte jewellery; crafting scripts
+obj	19538	zenyte_ring	skill_crafting	configs/crafting.obj	medium	zenyte jewellery; crafting scripts
+obj	19529	zenyte_shard	minigames/minigame_zenyte	configs/zenyte.obj	medium	script minigame_zenyte
+obj	9945	zep_bomber_cap	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9946	zep_bomber_cap_goggles	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9944	zep_bomber_jacket	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9932	zep_plantpot_willow_sapling	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9943	zep_sandbag	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9934	zep_test_balloon	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9933	zep_test_balloon_struc	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9942	zep_toy_balloon_black	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9936	zep_toy_balloon_blue	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9939	zep_toy_balloon_green	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9938	zep_toy_balloon_orange	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9941	zep_toy_balloon_pink	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9940	zep_toy_balloon_purple	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9937	zep_toy_balloon_red	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	9935	zep_toy_balloon_yel	quests/quest_enlightenedjourney	configs/zep_flight.obj	high	zep stem; quest_enlightenedjourney scripts
+obj	20077	zgs_ornament_kit	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrows
+obj	4830	zogre_ancestral_bones_fayg	general	configs/bones.obj	medium	bones shared by prayer, construction, quest
+obj	4834	zogre_ancestral_bones_ourg	general	configs/bones.obj	medium	bones shared by prayer, construction, quest
+obj	4832	zogre_ancestral_bones_raurg	general	configs/bones.obj	medium	bones shared by prayer, construction, quest
+obj	11861	graceful_boots_worn	skill_agility	configs/graceful.obj	medium	graceful outfit; weight reducing enums
+obj	4818	zogre_artifacts	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4808	zogre_black_prism	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4812	zogre_bones	general	configs/bones.obj	medium	bones shared by prayer, construction, quest
+obj	4810	zogre_brentle_vahn_backpack	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4850	zogre_coffinkey	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4838	zogre_cup_of_tea_sithix	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4811	zogre_dragon_tankard	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4829	zogre_hambook	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4837	zogre_necrobook	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4809	zogre_necromantic_page	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4836	zogre_ogre_trans_potion	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4817	zogre_portrait_book	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4815	zogre_sithik_portrait_bad	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4814	zogre_sithik_portrait_good	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	32525	cargo_crate_khali_brews_corsair_cove	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+obj	4816	zogre_sithik_portrait_signed	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	4839	zogre_tomb_artefact_key	quests/quest_zogreflesheaters	configs/zogreflesheaters.obj	high	zogre stem; quest scripts
+obj	28813	zombie_axe_broken	stay	-	medium	broken items; no owner evidence
+obj	30324	zombie_helmet_broken	stay	-	medium	broken items; no owner evidence
+obj	29449	zombie_pirate_wildy_key	areas/area_wilderness	configs/wilderness.obj	medium	wildy zombie pirate key stem
+obj	29451	zombie_pirate_wildy_key_2	areas/area_wilderness	configs/wilderness.obj	medium	wildy zombie pirate key stem
+obj	29452	zombie_pirate_wildy_key_3	areas/area_wilderness	configs/wilderness.obj	medium	wildy zombie pirate key stem
+obj	29453	zombie_pirate_wildy_key_4	areas/area_wilderness	configs/wilderness.obj	medium	wildy zombie pirate key stem
+obj	29454	zombie_pirate_wildy_key_5	areas/area_wilderness	configs/wilderness.obj	medium	wildy zombie pirate key stem
+obj	34725	zoryas_tome	skill_magic	configs/magic.obj	medium	magic tome dbrow
+obj	34727	zoryas_tome_uncharged	skill_magic	configs/magic.obj	medium	magic tome dbrow
+obj	27922	zuriels_staff_bh_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	bounty hunter shop dbrow
+loc	46318	0	stay	-	high	unnamed, unscripted, scattered placement
+loc	84	00	stay	-	high	unnamed, unscripted, scattered placement
+loc	12357	100_bubble	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12358	100_bubble1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12359	100_bubble2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12360	100_bubble3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12361	100_bubbleb	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12362	100_bubbleb1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12363	100_bubbleb2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12364	100_bubbleb3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12511	100_coral_disc_corner1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12512	100_coral_disc_corner2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12513	100_coral_disc_inverse	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12517	100_coral_disc_rock1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12518	100_coral_disc_rock2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12509	100_coral_disc_side1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12510	100_coral_disc_side2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12514	100_coral_disc_top1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12515	100_coral_disc_top2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12516	100_coral_disc_top3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12491	100_coral_elk_corner1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12492	100_coral_elk_corner2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12493	100_coral_elk_inverse	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12497	100_coral_elk_rock1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12498	100_coral_elk_rock2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12489	100_coral_elk_side1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12490	100_coral_elk_side2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12494	100_coral_elk_top1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12495	100_coral_elk_top2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12496	100_coral_elk_top3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12519	100_coral_flower_rock	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12501	100_coral_lace_corner1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12502	100_coral_lace_corner2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60664	100_coral_lace_corner1_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60665	100_coral_lace_corner2_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12503	100_coral_lace_inverse	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60666	100_coral_lace_inverse_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12507	100_coral_lace_rock1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12508	100_coral_lace_rock2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	8232	krandorian_hops_1_dead	skill_farming	configs/farming_hops.loc	high	hops patch crop stage; farming patch locs
+loc	60667	100_coral_lace_rock1_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60668	100_coral_lace_rock2_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12499	100_coral_lace_side1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12500	100_coral_lace_side2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60669	100_coral_lace_side1_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60670	100_coral_lace_side2_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12504	100_coral_lace_top1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12505	100_coral_lace_top2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12506	100_coral_lace_top3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60671	100_coral_lace_top1_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60672	100_coral_lace_top2_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	60673	100_coral_lace_top3_purple	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12481	100_coral_plain_corner1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12482	100_coral_plain_corner2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12483	100_coral_plain_inverse	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12487	100_coral_plain_rock1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+npc	10795	tob_nylocas_big_incoming_ranged_hard	minigames/minigame_tob	configs/tob.npc	high	script minigame_tob; tob_nylocas stem
+loc	12488	100_coral_plain_rock2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12479	100_coral_plain_side1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12480	100_coral_plain_side2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12484	100_coral_plain_top1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12485	100_coral_plain_top2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12486	100_coral_plain_top3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12522	100_coral_tube_corner1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12523	100_coral_tube_corner2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12524	100_coral_tube_inverse	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12528	100_coral_tube_rock1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12529	100_coral_tube_rock2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster

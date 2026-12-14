@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	235	mithril_dart_launch	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	229	mithril_dart_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	203	mithril_javelin_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	45	mithril_taxe_launch	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	38	mithril_taxe_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	223	mithril_tknife_launch	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	216	mithril_tknife_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	1304	mm2_gorilla_spell	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	high	ruling mm2 stem
+spotanim	1305	mm2_gorilla_spellsplat	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	high	ruling mm2 stem
+spotanim	1302	mm2_gorilla_stone	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	high	ruling mm2 stem
+spotanim	1303	mm2_gorilla_stonesplat	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	high	ruling mm2 stem
+spotanim	206	mm2_kruk_ninjastar	quests/quest_monkeymadnessii	configs/monkeymadnessii.spotanim	high	ruling mm2 stem
+spotanim	302	mm_roofcollapse	quests/quest_mm	configs/mm.spotanim	medium	stem mm; scripts quest_mm
+spotanim	4225	moia_chant_player_explode	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4214	moia_dagger	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4213	moia_dagger_magic	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4216	moia_dagger_magic_impact	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4218	moia_infect_attack_projanim	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4217	moia_infect_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4224	moia_minion_empower_in_spotanim_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4223	moia_minion_empower_spotanim_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4222	moia_minion_empower_spotanim_out_01	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4221	moia_teleport_death_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4220	moia_teleport_in_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	4219	moia_teleport_spotanim	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	571	mole_mud_cloud_spotanim	bosses/boss_giantmole	configs/giantmole.spotanim	high	script boss_giantmole
+spotanim	573	mole_mud_hole_up_spotanim	bosses/boss_giantmole	configs/giantmole.spotanim	high	script boss_giantmole
+spotanim	572	mole_mude_hole_spotanim	bosses/boss_giantmole	configs/giantmole.spotanim	high	script boss_giantmole
+spotanim	1619	morrigans_javelin_launch	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	1620	morrigans_javelin_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	1624	morrigans_taxe_launch	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	1623	morrigans_taxe_travel	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	267	mortmyre_swampstench	quests/quest_druidspirit	configs/druidspirit.spotanim	medium	script quest_druidspirit
+spotanim	645	motherlode_rockfall	minigames/minigame_motherlode	configs/motherlode.spotanim	medium	stem motherlode
+spotanim	2869	movario_darts_proj	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	scripts whileguthixsleeps
+spotanim	2874	movario_light_casting	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	scripts whileguthixsleeps
+spotanim	2875	movario_light_travel	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.spotanim	high	scripts whileguthixsleeps
+spotanim	561	mud_pie_thrown	skill_combat	configs/ranged_ammo.spotanim	high	follows dbrow ranged_ammo owner
+spotanim	260	mushroom_growing	quests/quest_druidspirit	configs/druidspirit.spotanim	medium	used by druidicspirit2 locs
+spotanim	1617	my2arm_flame_teleport_spot	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.spotanim	high	ruling my2arm stem
+spotanim	1628	my2arm_flame_teleport_weiss	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.spotanim	high	ruling my2arm stem
+spotanim	1615	my2arm_snowball	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.spotanim	high	ruling my2arm stem
+spotanim	1616	my2arm_snowhit	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.spotanim	high	ruling my2arm stem
+spotanim	853	myarm_beer	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	849	myarm_bucket_search	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	839	myarm_bush	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	841	myarm_compost_pouring	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	836	myarm_dragonlegs	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	851	myarm_dwarf_hit	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	852	myarm_dwarf_roll	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	854	myarm_kebab	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	838	myarm_myarm_run	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	837	myarm_myarm_walk	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	840	myarm_rakehead	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	855	myarm_rock_break_spot	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	857	myarm_rock_roc_lift	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	856	myarm_rock_roc_travel	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	850	myarm_rocklaunch01	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	1614	myarm_smalltroll_vial_pouring	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	848	myarm_tears	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	846	myarm_troll_rake_basher	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	847	myarm_troll_rake_return	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	1613	myarm_troll_vial_pouring	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	843	myarm_troll_vile_receiving	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	845	myarm_troll_vile_return	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	842	myarm_vile_from_player	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.spotanim	high	stem myarm
+spotanim	785	myq3_head_vampyre_transform	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	high	ruling myq3 stem
+spotanim	784	myq3_vanstrom_klaus_defend_shield	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	high	ruling myq3 stem
+spotanim	786	myq3_vyrewatch_casting	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	high	ruling myq3 stem
+spotanim	787	myq3_vyrewatch_teleport_spell_proj	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.spotanim	high	ruling myq3 stem
+spotanim	1533	myq4_abomination_proj_travel	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1534	myq4_abomination_spec_travel	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1535	myq4_ranis_magic	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1536	myq4_ranis_magic_impact	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1538	myq4_safalaan_boom_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1537	myq4_safalaan_glow_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1530	myq4_steam_broken_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1532	myq4_steam_east_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1529	myq4_steam_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	1531	myq4_steam_west_spot	quests/quest_tasteofhope	configs/tasteofhope.spotanim	high	ruling myq4 stem
+spotanim	3954	myq6_feral_vyre_spotanim	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3814	myq6_glint_spot	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3826	myq6_glint_spot_offset_e	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3818	myq6_glint_spot_offset_n	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3822	myq6_glint_spot_offset_s	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3830	myq6_glint_spot_offset_w	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3815	myq6_glint_spot_raised	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3827	myq6_glint_spot_raised_offset_e	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3819	myq6_glint_spot_raised_offset_n	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3823	myq6_glint_spot_raised_offset_s	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3831	myq6_glint_spot_raised_offset_w	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3817	myq6_glint_spot_raised_rotated	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3829	myq6_glint_spot_raised_rotated_offset_e	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3821	myq6_glint_spot_raised_rotated_offset_n	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3825	myq6_glint_spot_raised_rotated_offset_s	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3833	myq6_glint_spot_raised_rotated_offset_w	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3816	myq6_glint_spot_rotated	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3828	myq6_glint_spot_rotated_offset_e	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3820	myq6_glint_spot_rotated_offset_n	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3824	myq6_glint_spot_rotated_offset_s	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3832	myq6_glint_spot_rotated_offset_w	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3813	myq6_sugadinti_hideout_roofcollapse	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	3812	myq6_sugadinti_portal_cast	quests/quest_bloodmoonrises	configs/bloodmoonrises.spotanim	high	ruling myq6 stem
+spotanim	2001	nex_blood_attack_impact	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2000	nex_blood_attack_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2015	nex_blood_siphon	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2002	nex_blood_siphon_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2008	nex_finale_attack_impact	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2007	nex_finale_attack_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2005	nex_ice_attack_impact	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2004	nex_ice_attack_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2006	nex_ice_prison_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2013	nex_mushroom_cloud_spotanim	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	1999	nex_shadow_attack_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	1998	nex_smoke_attack_impact	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	1997	nex_smoke_attack_proj	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	3036	nex_smoke_attack_proj_big	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2011	nex_spot_leech_impact_spotanim_defence	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2010	nex_spot_leech_projanim_defence	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2017	nex_summon	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	2016	nex_turmoil	areas/area_godwars	configs/godwars.spotanim	medium	scripts area_godwars; Nex
+spotanim	197	nezik_flamestrike	areas/area_wilderness	configs/wilderness.spotanim	medium	script wilderness
+spotanim	1996	ngs_special_spotanim	skill_combat	configs/combat.spotanim	medium	script skill_combat only
+spotanim	1783	nightmare_flies	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1769	nightmare_garden_totem_spell_impact	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1777	nightmare_husk_magic_impact	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1776	nightmare_husk_magic_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1778	nightmare_husk_ranged_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1782	nightmare_impact_blast_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	2542	nightmare_infection_spotanim_despawn	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1765	nightmare_magic_impact	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1764	nightmare_magic_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1773	nightmare_parasite_drain_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1774	nightmare_parasite_heal_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1772	nightmare_parasite_magic_impact	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1771	nightmare_parasite_magic_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1775	nightmare_parasite_ranged_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1770	nightmare_parasite_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1779	nightmare_parasite_vomit	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1780	nightmare_parasite_vomit_weak	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1766	nightmare_ranged_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1767	nightmare_rift	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1762	nightmare_staff_eldritch_cast_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1761	nightmare_staff_eldritch_hit_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1760	nightmare_staff_volatile_cast_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1759	nightmare_staff_volatile_hit_spotanim	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1763	nightmare_teleport	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1768	nightmare_totem_spell_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	1781	nightmare_trance_travel	bosses/boss_nightmare	configs/nightmare.spotanim	high	stem nightmare
+spotanim	2666	npc_colossi_colossi_01_land	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2667	npc_colossi_colossi_tripleattack_01_telegraph	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2668	npc_colossi_colossi_tripleattack_01_telegraph_shorter	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2680	npc_colossi_finalboss_01_death	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2676	npc_colossi_javelin_01_artillery_fire	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2674	npc_colossi_javelin_01_artillery_slow	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2673	npc_colossi_javelin_01_spearhead	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2678	npc_colossi_javelin_01_spearhead_fire_fast	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2677	npc_colossi_javelin_01_spearhead_fire_slow	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	2679	npc_colossi_shockwave_01_clapattack	minigames/minigame_colosseum	configs/colosseum.spotanim	high	scripts colosseum
+spotanim	1188	nzone_ghost_move	minigames/minigame_nightmarezone	configs/nightmarezone.spotanim	high	stem nzone
+spotanim	1189	nzone_treespirit_move	minigames/minigame_nightmarezone	configs/nightmarezone.spotanim	high	stem nzone
+spotanim	2196	obelisk_explode_energy	minigames/minigame_toa	configs/toa.spotanim	medium	script minigame_toa
+spotanim	4235	ocellus_proj_test	areas/area_guthixian_archive	configs/guthixian_archive.spotanim	high	scripts guthixian_archive; stem
+spotanim	243	ogre_arrow_launch	quests/quest_chompybird	configs/chompybird.spotanim	medium	script chompybird; ogre arrow
+spotanim	242	ogre_arrow_travel	quests/quest_chompybird	configs/chompybird.spotanim	medium	script chompybird; ogre arrow
+spotanim	241	ogre_bellows_use	quests/quest_chompybird	configs/chompybird.spotanim	high	script chompybird
+spotanim	1048	olaf2_brine_sabre_special_spot	skill_combat	configs/combat.spotanim	low	script skill_combat; olaf2 stem alt
+spotanim	1354	olm_acid_spit	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1351	olm_burnwithme_pl_spot	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1349	olm_burnwithme_travel	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1350	olm_burnwithme_travel_pl	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	40	olm_crystal_bomb_explode	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1352	olm_crystal_bomb_travel	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1358	olm_crystal_explode	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1357	olm_crystalrock_falling	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1353	olm_crystalwave_shatter	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1339	olm_firebreath_travel	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1347	olm_firewall_travel	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1348	olm_firewall_travel_2	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1340	olm_generic_range_proj	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1355	olm_healme_spit	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1363	olm_healme_spotanim	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1359	olm_playerswap_0	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1360	olm_playerswap_1	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1361	olm_playerswap_2	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1362	olm_playerswap_3	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1356	olm_shockwave	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1342	olm_weak_mage_impact	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1341	olm_weak_mage_proj	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1346	olm_weak_melee_impact	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1345	olm_weak_melee_proj	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1344	olm_weak_range_impact	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	1343	olm_weak_range_proj	minigames/minigame_cox	configs/cox.spotanim	high	scripts minigame_cox; olm
+spotanim	261	pears_growing	quests/quest_druidspirit	configs/druidspirit.spotanim	medium	used by druidicspirit2 locs
+spotanim	1016	peng_detransmogrify	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1017	peng_icelord_icicle_proj	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1014	peng_icicle_fall	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1019	peng_snow_impact	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1018	peng_snow_shovel_spot	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1015	peng_transmogrify	quests/quest_coldwar	configs/coldwar.spotanim	high	stem peng
+spotanim	1175	pest_spinner_explode_spotanim	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	stem pest
+spotanim	1176	pest_spiral_attack_on_enemy	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	stem pest
+spotanim	1177	pest_spiral_attack_on_player	minigames/minigame_pestcontrol	configs/pestcontrol.spotanim	high	stem pest
+spotanim	1158	petrock_projanim_stick	quests/quest_viking	configs/viking.spotanim	high	scripts quest_viking
+spotanim	1156	petrock_spotanim_stay	quests/quest_viking	configs/viking.spotanim	high	scripts quest_viking
+spotanim	1157	petrock_spotanim_stick	quests/quest_viking	configs/viking.spotanim	high	scripts quest_viking
+spotanim	1159	petrock_spotanim_stick_land	quests/quest_viking	configs/viking.spotanim	high	scripts quest_viking
+spotanim	308	pickaxe_summon_effect_spotanim	quests/quest_hauntedmine	configs/hauntedmine.spotanim	high	scripts quest_hauntedmine
+spotanim	309	pickaxe_travel_spotanim	quests/quest_hauntedmine	configs/hauntedmine.spotanim	high	scripts quest_hauntedmine
+spotanim	2749	pmoon_boss_disarm	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2789	pmoon_boss_fake_blood_death	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2790	pmoon_boss_fake_blue_death	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2787	pmoon_boss_fake_blue_fadeout	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2785	pmoon_boss_fake_blue_magic	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2788	pmoon_boss_fake_eclipse_death	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2786	pmoon_boss_fake_eclipse_magic	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2748	pmoon_boss_floor_symbol_end_spot	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2747	pmoon_boss_floor_symbol_idle_spot	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2746	pmoon_boss_floor_symbol_spawn_spot	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2774	pmoon_boss_overlay_linger_30	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2775	pmoon_boss_overlay_linger_60	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2799	pmoon_fish	quests/quest_perilousmoons	configs/perilousmoons.spotanim	high	stem pmoon
+spotanim	2566	pog_hazelmere_seedpod_teleport_in	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	2564	pog_hazelmere_seedpod_teleport_spot	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	2563	pog_organic_teleport_reversed_spotanim	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	2562	pog_organic_teleport_spotanim	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	2561	pog_terror_bird_proj_anim	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	2565	pog_trap_projanim	quests/quest_pathofglouphrie	configs/pathofglouphrie.spotanim	high	stem pog
+spotanim	678	poh_absorb_tablet_magic	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	614	poh_arrow_projectile	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	624	poh_bone_sacrifice	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	613	poh_dart_projectile	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	764	poh_highlvlalchemy_casting	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	612	poh_hoop_projectile	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	611	poh_jester_box_closes	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	610	poh_jester_box_opens	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	763	poh_lowlvlalchemy_casting	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	616	poh_man_trap	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	621	poh_marble_trap_end	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	620	poh_marble_trap_start	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	618	poh_plant_trap_end	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	619	poh_plant_trap_loop	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	617	poh_plant_trap_start	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	615	poh_spike_trap	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	623	poh_summoning_spotanim	skill_construction	configs/construction.spotanim	high	ruling poh stem
+spotanim	4	portal	general	configs/portal.spotanim	medium	named by many features
+spotanim	272	priestperil_coffin_spell	quests/quest_priestperil	configs/priestperil.spotanim	high	script quest_priestperil
+spotanim	2436	projanim_duke_spit_01	stay	-	medium	owners have no home
+spotanim	2729	projanim_glaive_01_regular	skill_combat	configs/ranged_ammo.spotanim	medium	script skill_combat only
+spotanim	2727	projanim_glaive_01_special	skill_combat	configs/ranged_ammo.spotanim	medium	script skill_combat only

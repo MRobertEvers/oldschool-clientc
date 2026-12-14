@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	11356	npc_balance_elemental_spawn01_part01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11357	npc_balance_elemental_spawn01_part02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11342	npc_balance_elemental_water_attack01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11343	npc_balance_elemental_water_attack_special01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11358	npc_balance_elemental_water_death_part01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11340	npc_balance_elemental_water_idle01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11339	npc_balance_elemental_water_transition_air01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11350	npc_balance_elemental_water_transition_fire01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	11341	npc_balance_elemental_water_walk01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	wgs scripts and npcs
+seq	14012	npc_bat_dire_attack_melee_01	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium npc; table agrees
+seq	14013	npc_bat_dire_death_01	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium npc; table agrees
+seq	14011	npc_bat_dire_idle_01	areas/area_vampyrium	configs/vampyrium.seq	high	vampyrium npc; table agrees
+seq	9098	npc_boar_combat_death	stay	-	medium	generic boar npcs
+seq	9095	npc_boar_combat_idle	stay	-	medium	generic boar npcs
+seq	12490	npc_boar_combat_idle_silent	stay	-	medium	generic boar npcs
+seq	9096	npc_boar_combat_walk	stay	-	medium	generic boar npcs
+seq	14562	npc_bork_12_cycle_stun_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14545	npc_bork_14_cycle_stun01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14563	npc_bork_14_cycle_stun_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14541	npc_bork_death01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14558	npc_bork_death_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14547	npc_bork_enraged_gong_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14550	npc_bork_enraged_stomp_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14551	npc_bork_enraged_stomp_attack_cycle_and_out01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14549	npc_bork_enraged_stomp_attack_in01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14561	npc_bork_enraged_stomp_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14542	npc_bork_gong_melee01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14559	npc_bork_gong_melee_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14540	npc_bork_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14557	npc_bork_idle_to_enraged_gong_attack_in01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14560	npc_bork_stun_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14539	npc_bork_walk01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	11041	npc_bream_01_swim	stay	-	medium	generic anims, no home
+seq	10295	npc_buff01_idle01	stay	-	medium	generic anims, no home
+seq	13260	npc_butterflyray01_attack01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13261	npc_butterflyray01_death01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13262	npc_butterflyray01_death_loop01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13258	npc_butterflyray01_idle01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13259	npc_butterflyray01_walk01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	10012	npc_callisto_attack_melee01	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	callisto wilderness boss
+seq	10017	npc_callisto_death01	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	callisto wilderness boss
+seq	10011	npc_callisto_idle01	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	callisto wilderness boss
+seq	10010	npc_callisto_pet_walk01	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	callisto wilderness boss
+seq	10009	npc_callisto_walk01	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	medium	callisto wilderness boss
+seq	10961	npc_capybara_idle01	stay	-	medium	frog quest and varlamore both
+seq	10964	npc_capybara_walk_01	stay	-	medium	frog quest and varlamore both
+seq	10963	npc_capybara_water01	stay	-	medium	frog quest and varlamore both
+seq	13547	npc_castaway_dog_idle01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13548	npc_castaway_dog_walk01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13189	npc_clam01_open_idle	sailing	configs/sailing.seq	medium	sailing npcs
+seq	10823	npc_colosseum_bees_attack_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10824	npc_colosseum_bees_despawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10822	npc_colosseum_bees_idle_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10821	npc_colosseum_bees_spawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10802	npc_colosseum_crystal_attack_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10801	npc_colosseum_crystal_charge_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10800	npc_colosseum_crystal_despawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10799	npc_colosseum_crystal_idle_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10798	npc_colosseum_crystal_spawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10817	npc_colosseum_solar_flare_crystal_idle_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10828	npc_colosseum_totem_attack_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10827	npc_colosseum_totem_idle_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10876	npc_colossi_finalboss_01_arena_jump	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10877	npc_colossi_finalboss_01_arena_land	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10888	npc_colossi_finalboss_01_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10884	npc_colossi_finalboss_01_grapple_attack_telegraph	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10874	npc_colossi_finalboss_01_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10882	npc_colossi_finalboss_01_melee_attack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10883	npc_colossi_finalboss_01_melee_attack_telegraph	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10885	npc_colossi_finalboss_01_shieldslam_telegraph	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10875	npc_colossi_finalboss_01_sitting_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10878	npc_colossi_finalboss_01_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10886	npc_colossi_finalboss_tripleattack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10887	npc_colossi_finalboss_tripleattack_shorter	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10893	npc_colossi_javelin_01_artillery_attack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10899	npc_colossi_javelin_01_artillery_fire	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10897	npc_colossi_javelin_01_artillery_slow	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10894	npc_colossi_javelin_01_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10889	npc_colossi_javelin_01_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10892	npc_colossi_javelin_01_range_attack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10896	npc_colossi_javelin_01_spearhead	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10901	npc_colossi_javelin_01_spearhead_fire_fast	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10900	npc_colossi_javelin_01_spearhead_fire_slow	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10890	npc_colossi_javelin_01_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10891	npc_colossi_javelin_01_walkfade	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10879	npc_colossi_javelin_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10903	npc_colossi_shockwave_01_clapattack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10895	npc_colossi_shockwave_01_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10902	npc_colossi_shockwave_01_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10881	npc_colossi_shockwave_01_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10880	npc_colossi_shockwave_01_walk_nosound	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	9532	npc_crondis_idle01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	9534	npc_crondis_trapped01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	9533	npc_crondis_walk01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	12362	npc_custodian_stalker01_ready01	stay	-	medium	varlamore slayer monsters; no home
+seq	12361	npc_custodian_stalker01_walk01	stay	-	medium	varlamore slayer monsters; no home
+seq	12369	npc_custodian_stalker02_attack01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	quest juvenile npc
+seq	12368	npc_custodian_stalker02_death01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	quest juvenile npc
+seq	12363	npc_custodian_stalker02_ready01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	quest juvenile npc
+seq	12365	npc_custodian_stalker02_walk01	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	quest juvenile npc
+seq	12372	npc_custodian_stalker03_ready02	stay	-	medium	varlamore slayer monsters; no home
+seq	12373	npc_custodian_stalker03_walk01	stay	-	medium	varlamore slayer monsters; no home
+seq	12376	npc_custodian_stalker04_ready01	stay	-	medium	varlamore slayer monsters; no home
+seq	12377	npc_custodian_stalker04_walk01	stay	-	medium	varlamore slayer monsters; no home
+seq	12386	npc_custodian_stalker05_ready03	stay	-	medium	varlamore slayer monsters; no home
+seq	12387	npc_custodian_stalker05_walk01	stay	-	medium	varlamore slayer monsters; no home
+seq	14597	npc_dagonhai_attack_magic_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14599	npc_dagonhai_attack_magic_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14601	npc_dagonhai_attack_magic_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14604	npc_dagonhai_attack_magic_guthix_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14593	npc_dagonhai_attack_ranged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14657	npc_dagonhai_cauldron_attack_01_zamorak	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14659	npc_dagonhai_cauldron_attack_02_saradomin	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14661	npc_dagonhai_cauldron_attack_03_bandos	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14678	npc_dagonhai_cauldron_attack_04_guthix_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14679	npc_dagonhai_cauldron_attack_04_guthix_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14656	npc_dagonhai_cauldron_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14609	npc_dagonhai_charge_cauldron_end_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14614	npc_dagonhai_charge_cauldron_end_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14619	npc_dagonhai_charge_cauldron_end_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14607	npc_dagonhai_charge_cauldron_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14612	npc_dagonhai_charge_cauldron_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14617	npc_dagonhai_charge_cauldron_idle_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14611	npc_dagonhai_charge_cauldron_interrupted_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14616	npc_dagonhai_charge_cauldron_interrupted_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14621	npc_dagonhai_charge_cauldron_interrupted_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14652	npc_dagonhai_death_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14653	npc_dagonhai_death_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14654	npc_dagonhai_death_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14581	npc_dagonhai_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14582	npc_dagonhai_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14583	npc_dagonhai_idle_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14584	npc_dagonhai_idle_weakened_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14585	npc_dagonhai_idle_weakened_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14586	npc_dagonhai_idle_weakened_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14623	npc_dagonhai_search_books_end_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14631	npc_dagonhai_search_books_end_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14622	npc_dagonhai_search_books_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14630	npc_dagonhai_search_books_idle_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14625	npc_dagonhai_throw_book_bandos_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14633	npc_dagonhai_throw_book_bandos_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14626	npc_dagonhai_throw_book_saradomin_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14634	npc_dagonhai_throw_book_saradomin_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14624	npc_dagonhai_throw_book_zamorak_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14632	npc_dagonhai_throw_book_zamorak_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14587	npc_dagonhai_walk_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14588	npc_dagonhai_walk_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14589	npc_dagonhai_walk_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14590	npc_dagonhai_walk_weakened_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14591	npc_dagonhai_walk_weakened_02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14592	npc_dagonhai_walk_weakened_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	12459	npc_demonic_grub_death	minigames/minigame_dom	configs/dom.seq	high	dom npcs
+seq	12456	npc_demonic_grub_walk	minigames/minigame_dom	configs/dom.seq	high	dom npcs
+seq	11005	npc_djinn_01_ending	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	10999	npc_djinn_01_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	10991	npc_djinn_01_walk	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11024	npc_djinn_02_ending	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11016	npc_djinn_02_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11018	npc_djinn_02_magic_02	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11015	npc_djinn_03_ending	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11008	npc_djinn_03_magic_02	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	11012	npc_djinn_03_teleport_idle_disappear	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	10992	npc_djinn_04_slayer_death	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	10995	npc_djinn_05_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss spotanims and npcs
+seq	12291	npc_djinn_earth01_attack01	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12295	npc_djinn_earth01_death01	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12287	npc_djinn_earth01_idle01	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12288	npc_djinn_earth01_idle02	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12289	npc_djinn_earth01_walk01	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12290	npc_djinn_earth01_walk02	areas/area_varlamore	configs/varlamore.seq	medium	earth nagua; table hint
+seq	12453	npc_doom_boss_idle_ca	minigames/minigame_dom	configs/dom.seq	high	dom npcs
+seq	12401	npc_doom_boss_pet_idle	minigames/minigame_dom	configs/dom.seq	high	dom npcs
+seq	12402	npc_doom_boss_pet_walk	minigames/minigame_dom	configs/dom.seq	high	dom npcs
+seq	10181	npc_duke_sucellus01_death_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	dt2 duke hint
+seq	10183	npc_duke_sucellus01_death_singleframe_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	dt2 duke hint
+seq	10174	npc_duke_sucellus01_idle_sleep_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	dt2 duke hint
+seq	10177	npc_duke_sucellus01_magic_attack_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	dt2 duke hint
+seq	10175	npc_duke_sucellus01_rig_idle_awake_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	medium	dt2 duke hint
+seq	13270	npc_eagleray01_attack01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13271	npc_eagleray01_death01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13272	npc_eagleray01_death_loop01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13268	npc_eagleray01_idle01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13269	npc_eagleray01_walk01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	14067	npc_efaritay_hallow_attack_maintain_spell_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	14057	npc_efaritay_hallow_attack_melee_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	14052	npc_efaritay_hallow_idle_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	14054	npc_efaritay_hallow_run_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	14068	npc_efaritay_hallow_trapped_idle_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	14053	npc_efaritay_hallow_walk_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 efaritay npcs
+seq	12506	npc_ent_attack_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems npcs
+seq	12508	npc_ent_death_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems npcs
+seq	12504	npc_ent_defend_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems npcs
+seq	12502	npc_ent_ready_01	skill_woodcutting	configs/woodcutting.seq	medium	woodcutting ent npcs
+seq	12503	npc_ent_ready_02	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems npcs
+seq	10528	npc_ent_stump_spawn_to_idle	forestry	configs/forestry.seq	medium	gathering event stumps
+seq	12500	npc_ent_walk_01	skill_woodcutting	configs/woodcutting.seq	medium	woodcutting ent npcs
+seq	12501	npc_ent_walk_02	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	ent totems npcs
+seq	11505	npc_explosive_araxyte_spot	bosses/boss_araxxor	configs/araxxor.seq	medium	araxyte explosion spotanims
+seq	14690	npc_ezekiel_death_sword01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14694	npc_ezekiel_finale01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14695	npc_ezekiel_finale01_vfx	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14697	npc_ezekiel_finale_death01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14696	npc_ezekiel_finale_loop01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14688	npc_ezekiel_heal01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14683	npc_ezekiel_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14691	npc_ezekiel_idle_to_weaken01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14686	npc_ezekiel_magic01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14685	npc_ezekiel_melee01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14687	npc_ezekiel_special01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14684	npc_ezekiel_walk01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14692	npc_ezekiel_weaken01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14693	npc_ezekiel_weaken_to_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	10852	npc_fremennik_warband_archer_human_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10851	npc_fremennik_warband_archer_human_unarmed_def	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10855	npc_fremennik_warband_mage_human_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10854	npc_fremennik_warband_mage_human_unarmed_def	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10858	npc_fremennik_warband_melee_human_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10857	npc_fremennik_warband_melee_human_unarmed_def	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10850	npc_fremennik_warbander_archer_att_colosseum	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10853	npc_fremennik_warbander_mage_zaros_vertical_casting_walkmerge	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	10856	npc_fremennik_warbander_melee_human_sword_stab	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and npcs
+seq	13241	npc_frigatebird_flying_attack_01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13242	npc_frigatebird_flying_death_01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13243	npc_frigatebird_flying_death_01_loop	sailing	configs/sailing.seq	medium	sailing npcs
+seq	13240	npc_frigatebird_flying_idle_01	sailing	configs/sailing.seq	medium	sailing npcs
+seq	12588	npc_gryphon_pet_attack01	stay	-	medium	pet npcs only
+seq	12586	npc_gryphon_pet_idle01	stay	-	medium	pet npcs only
+seq	12587	npc_gryphon_pet_walk01	stay	-	medium	pet npcs only
+seq	14768	npc_guardian_archive_tentacle_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14769	npc_guardian_archive_tentacle_despawn01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14770	npc_guardian_archive_tentacle_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14771	npc_guardian_archive_tentacle_spawn01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	14772	npc_guardian_tentacle_intro_spotnaimn01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa npcs and scripts
+seq	9076	npc_hand_left_attack	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9078	npc_hand_left_death	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9072	npc_hand_left_idle	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9071	npc_hand_left_pursuing	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9075	npc_hand_left_walk	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9077	npc_hand_right_attack	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9079	npc_hand_right_death	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9073	npc_hand_right_idle	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9070	npc_hand_right_pursuing	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	9074	npc_hand_right_walk	quests/quest_kingdomdivided	configs/kingdomdivided.seq	high	xamphur hand npcs
+seq	11104	npc_harpy_eagle_flying_idle_01	stay	-	medium	npcs in several places
+seq	9538	npc_het_idle01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	9540	npc_het_trapped01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	9539	npc_het_walk01	minigames/minigame_toa	configs/toa.seq	high	toa npcs; hint agrees
+seq	11722	npc_huey_tail_idle_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey boss npcs
+seq	11734	npc_hueycoatl_pet_attack_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey boss npcs
+seq	11732	npc_hueycoatl_pet_idle_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	huey boss npcs

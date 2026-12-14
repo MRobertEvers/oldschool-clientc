@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	13442	cert_anglerfish	skill_fishing	configs/fishing.obj	medium	raw fish: fishing
+obj	22247	cert_anguish_kit	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	20099	cert_ankou_body	stay	-	medium	cert of unhomed base; no evidence
+obj	20108	cert_ankou_feet	stay	-	medium	cert of unhomed base; no evidence
+obj	20102	cert_ankou_hands	stay	-	medium	cert of unhomed base; no evidence
+obj	20096	cert_ankou_head	stay	-	medium	cert of unhomed base; no evidence
+obj	20105	cert_ankou_legs	stay	-	medium	cert of unhomed base; no evidence
+obj	10497	cert_anma_p_buttons	quests/quest_animalmagnetism	configs/anma.obj	medium	stem anma_; animal magnetism
+obj	29144	cert_antelopemoon_cooked	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	29141	cert_antelopesun_cooked	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	12906	cert_antivenom4	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12908	cert_antivenom3	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	32646	cargo_crate_platebodies_port_piscarilius	sailing	configs/cargo_crates_bas.obj	high	cargo_crate family; port task crate
+obj	12910	cert_antivenom2	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12912	cert_antivenom1	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	5087	cert_anvil_icon_dummy	stay	-	medium	cert of unhomed base; no evidence
+obj	5993	cert_apple_mush	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	2324	cert_apple_pie	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	32880	cert_aquanite_hopper	stay	-	medium	cert of unhomed base; no evidence
+obj	32877	cert_aquanite_tendon	stay	-	medium	cert of unhomed base; no evidence
+obj	29807	cert_aranea_boots	stay	-	medium	cert of unhomed base; no evidence
+obj	12828	cert_arcane_sigil	stay	-	medium	cert of unhomed base; no evidence
+obj	13509	cert_arceuus_corpse_abyssal	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13506	cert_arceuus_corpse_aviansie	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13464	cert_arceuus_corpse_bear	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13497	cert_arceuus_corpse_bloodveld	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13473	cert_arceuus_corpse_chaosdruid	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13494	cert_arceuus_corpse_dagannoth	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13503	cert_arceuus_corpse_demon	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13470	cert_arceuus_corpse_dog	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13512	cert_arceuus_corpse_dragon	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13482	cert_arceuus_corpse_elf	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13476	cert_arceuus_corpse_giant	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13449	cert_arceuus_corpse_goblin	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+loc	22938	dorgesh_1stairs_top	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	placed 42_82 dorgeshkaan; stairs
+obj	26998	cert_arceuus_corpse_hellhound	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13488	cert_arceuus_corpse_horror	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13455	cert_arceuus_corpse_imp	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13491	cert_arceuus_corpse_kalphite	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13458	cert_arceuus_corpse_minotaur	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13452	cert_arceuus_corpse_monkey	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13479	cert_arceuus_corpse_ogre	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13461	cert_arceuus_corpse_scorpion	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13485	cert_arceuus_corpse_troll	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13500	cert_arceuus_corpse_tzhaar	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	13467	cert_arceuus_corpse_unicorn	skill_magic	configs/magic.obj	medium	arceuus reanimation corpses; magic dbrow
+obj	28299	cert_archer_icon	stay	-	medium	cert of unhomed base; no evidence
+obj	10811	cert_arctic_pine_log	minigames/game_mortton	configs/mortton.obj	high	cert; base obj home game_mortton
+obj	10813	cert_arctic_pine_split	stay	-	medium	cert of unhomed base; no evidence
+obj	11829	cert_armadyl_chestplate	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	11827	cert_armadyl_helmet	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	11831	cert_armadyl_skirt	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	27270	cert_armadylean_component	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	770	cert_arravcertificate	stay	-	medium	cert of unhomed base; no evidence
+obj	764	cert_arravshield1	stay	-	medium	cert of unhomed base; no evidence
+obj	766	cert_arravshield2	stay	-	medium	cert of unhomed base; no evidence
+varp	6082	varp_hc_stockmarket_rank68	player	configs/player.varp	medium	family varp_hc_stockmarket_rank in player
+obj	1906	cert_asgarnian_ale	stay	-	medium	cert of unhomed base; no evidence
+obj	5997	cert_asgarnian_hops	skill_farming	configs/farming.obj	medium	crop: farming
+obj	593	cert_ashes	skill_prayer	configs/prayer.obj	medium	ashes: prayer product
+obj	262	cert_avantoe	skill_herblore	configs/herblore.obj	medium	herb: herblore
+obj	104	cert_avantoevial	skill_herblore	configs/herblore.obj	medium	herb: herblore
+obj	31089	cert_avernic_treads	stay	-	medium	cert of unhomed base; no evidence
+obj	5752	cert_axemans_folly	stay	-	medium	cert of unhomed base; no evidence
+obj	535	cert_babydragon_bones	general	configs/bones.obj	medium	bones: shared by many features
+obj	28900	cert_babywyrm_bones	general	configs/bones.obj	medium	bones: shared by many features
+obj	6969	cert_baguette	stay	-	medium	cert of unhomed base; no evidence
+obj	752	cert_ball_gnomeball_game	minigames/game_gnomeball	configs/gnomeball.obj	medium	stem gnomeball
+obj	31455	cert_ball_of_cotton	stay	-	medium	cert of unhomed base; no evidence
+obj	1760	cert_ball_of_wool	stay	-	medium	cert of unhomed base; no evidence
+obj	19590	cert_ballista_frame_heavy	stay	-	medium	cert of unhomed base; no evidence
+obj	19587	cert_ballista_frame_light	stay	-	medium	cert of unhomed base; no evidence
+obj	19599	cert_ballista_incomplete_heavy	stay	-	medium	cert of unhomed base; no evidence
+obj	19596	cert_ballista_incomplete_light	stay	-	medium	cert of unhomed base; no evidence
+obj	19593	cert_ballista_limbs	stay	-	medium	cert of unhomed base; no evidence
+obj	19611	cert_ballista_rope	stay	-	medium	cert of unhomed base; no evidence
+obj	19602	cert_ballista_spring	stay	-	medium	cert of unhomed base; no evidence
+obj	19608	cert_ballista_unstrung_heavy	stay	-	medium	cert of unhomed base; no evidence
+obj	19605	cert_ballista_unstrung_light	stay	-	medium	cert of unhomed base; no evidence
+obj	1964	cert_banana	stay	-	medium	cert of unhomed base; no evidence
+obj	3178	cert_banana_left	stay	-	medium	cert of unhomed base; no evidence
+obj	4628	cert_bandit_brew	stay	-	medium	cert of unhomed base; no evidence
+obj	11837	cert_bandos_boots	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	11833	cert_bandos_chestplate	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	11835	cert_bandos_skirt	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	26412	cert_bandosian_component	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	5081	cert_bank_icon_dummy	stay	-	medium	cert of unhomed base; no evidence
+obj	29132	cert_barbkebbit_cooked	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	6007	cert_barley	skill_farming	configs/farming.obj	medium	crop: farming
+obj	6009	cert_barley_malt	stay	-	medium	cert of unhomed base; no evidence
+obj	31256	cert_barnacle_blaster	stay	-	medium	cert of unhomed base; no evidence
+obj	4713	cert_barrows_ahrim_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4873	cert_barrows_ahrim_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4709	cert_barrows_ahrim_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4861	cert_barrows_ahrim_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4715	cert_barrows_ahrim_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4879	cert_barrows_ahrim_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	30549	cert_barrows_ahrim_ornament_kit	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4867	cert_barrows_ahrim_weapon_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4721	cert_barrows_dharok_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4897	cert_barrows_dharok_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4717	cert_barrows_dharok_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4885	cert_barrows_dharok_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4723	cert_barrows_dharok_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4903	cert_barrows_dharok_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4891	cert_barrows_dharok_weapon_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4729	cert_barrows_guthan_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4921	cert_barrows_guthan_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4725	cert_barrows_guthan_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4909	cert_barrows_guthan_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4731	cert_barrows_guthan_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4927	cert_barrows_guthan_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4737	cert_barrows_karil_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4945	cert_barrows_karil_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4733	cert_barrows_karil_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4933	cert_barrows_karil_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4739	cert_barrows_karil_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4951	cert_barrows_karil_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4939	cert_barrows_karil_weapon_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4750	cert_barrows_torag_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4969	cert_barrows_torag_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4746	cert_barrows_torag_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4957	cert_barrows_torag_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4752	cert_barrows_torag_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4975	cert_barrows_torag_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4963	cert_barrows_torag_weapon_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4758	cert_barrows_verac_body	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4993	cert_barrows_verac_body_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4754	cert_barrows_verac_head	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4981	cert_barrows_verac_head_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4760	cert_barrows_verac_legs	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4999	cert_barrows_verac_legs_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	4987	cert_barrows_verac_weapon_broken	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	22604	cert_basalt	stay	-	medium	cert of unhomed base; no evidence
+obj	5612	cert_basic_tk_body	stay	-	medium	cert of unhomed base; no evidence
+obj	5611	cert_basic_tk_helm	stay	-	medium	cert of unhomed base; no evidence
+obj	5613	cert_basic_tk_legs	stay	-	medium	cert of unhomed base; no evidence
+obj	9671	cert_basic_tk_pack_female	stay	-	medium	cert of unhomed base; no evidence
+obj	9667	cert_basic_tk_pack_orange	stay	-	medium	cert of unhomed base; no evidence
+obj	9669	cert_basic_tk_pack_yellow	stay	-	medium	cert of unhomed base; no evidence
+obj	9675	cert_basic_tk_rank2_body	stay	-	medium	cert of unhomed base; no evidence
+obj	9673	cert_basic_tk_rank2_helm	stay	-	medium	cert of unhomed base; no evidence
+obj	9677	cert_basic_tk_rank2_legs	stay	-	medium	cert of unhomed base; no evidence
+obj	9679	cert_basic_tk_rank2_plateskirt	stay	-	medium	cert of unhomed base; no evidence
+obj	24269	cert_basilisk_jaw	stay	-	medium	cert of unhomed base; no evidence
+obj	5377	cert_basket_empty	stay	-	medium	cert of unhomed base; no evidence
+obj	5379	cert_basket_apple_1	stay	-	medium	cert of unhomed base; no evidence
+obj	5381	cert_basket_apple_2	stay	-	medium	cert of unhomed base; no evidence
+obj	5383	cert_basket_apple_3	stay	-	medium	cert of unhomed base; no evidence
+obj	5385	cert_basket_apple_4	stay	-	medium	cert of unhomed base; no evidence
+obj	5387	cert_basket_apple_5	stay	-	medium	cert of unhomed base; no evidence
+obj	5409	cert_basket_banana_1	stay	-	medium	cert of unhomed base; no evidence
+obj	5411	cert_basket_banana_2	stay	-	medium	cert of unhomed base; no evidence
+obj	5413	cert_basket_banana_3	stay	-	medium	cert of unhomed base; no evidence
+obj	5415	cert_basket_banana_4	stay	-	medium	cert of unhomed base; no evidence
+obj	5417	cert_basket_banana_5	stay	-	medium	cert of unhomed base; no evidence
+obj	5389	cert_basket_orange_1	stay	-	medium	cert of unhomed base; no evidence
+obj	5391	cert_basket_orange_2	stay	-	medium	cert of unhomed base; no evidence
+obj	5393	cert_basket_orange_3	stay	-	medium	cert of unhomed base; no evidence
+obj	5395	cert_basket_orange_4	stay	-	medium	cert of unhomed base; no evidence
+obj	5397	cert_basket_orange_5	stay	-	medium	cert of unhomed base; no evidence
+obj	5399	cert_basket_strawberry_1	stay	-	medium	cert of unhomed base; no evidence
+obj	5401	cert_basket_strawberry_2	stay	-	medium	cert of unhomed base; no evidence
+obj	5403	cert_basket_strawberry_3	stay	-	medium	cert of unhomed base; no evidence
+obj	5405	cert_basket_strawberry_4	stay	-	medium	cert of unhomed base; no evidence
+obj	5407	cert_basket_strawberry_5	stay	-	medium	cert of unhomed base; no evidence
+obj	5961	cert_basket_tomato_1	stay	-	medium	cert of unhomed base; no evidence
+obj	5963	cert_basket_tomato_2	stay	-	medium	cert of unhomed base; no evidence
+obj	5965	cert_basket_tomato_3	stay	-	medium	cert of unhomed base; no evidence
+obj	5967	cert_basket_tomato_4	stay	-	medium	cert of unhomed base; no evidence
+obj	5969	cert_basket_tomato_5	stay	-	medium	cert of unhomed base; no evidence
+obj	366	cert_bass	stay	-	medium	cert of unhomed base; no evidence
+obj	531	cert_bat_bones	general	configs/bones.obj	medium	bones: shared by many features
+obj	7940	cert_battle_tortoise_shell	stay	-	medium	cert of unhomed base; no evidence
+obj	1392	cert_battlestaff	skill_combat	configs/combat.obj	high	cert; base obj in skill_combat
+obj	12246	cert_beanie_hat	stay	-	medium	cert of unhomed base; no evidence
+obj	23292	cert_bear_slippers	stay	-	medium	cert of unhomed base; no evidence
+obj	1918	cert_beer	stay	-	medium	cert of unhomed base; no evidence
+obj	1920	cert_beer_glass	stay	-	medium	cert of unhomed base; no evidence
+obj	28317	cert_bellator_ring	bosses/boss_dt2	configs/dt2.obj	medium	Desert Treasure II ring
+obj	31249	cert_belles_folly	stay	-	medium	cert of unhomed base; no evidence
+obj	31246	cert_belles_folly_tarnished	stay	-	medium	cert of unhomed base; no evidence
+obj	2636	cert_berret_black	stay	-	medium	cert of unhomed base; no evidence
+obj	2634	cert_berret_blue	stay	-	medium	cert of unhomed base; no evidence
+obj	12248	cert_berret_red	stay	-	medium	cert of unhomed base; no evidence
+obj	2638	cert_berret_white	stay	-	medium	cert of unhomed base; no evidence
+obj	28296	cert_berserker_icon	stay	-	medium	cert of unhomed base; no evidence
+obj	6738	cert_berzerker_ring	stay	-	medium	cert of unhomed base; no evidence
+obj	23238	cert_beserker_necklace_ornament_kit	skill_combat	configs/combat.obj	medium	equipment; siblings in skill_combat
+obj	20602	cert_beta_elder_maul	quests/quest_daddyshome	configs/daddyshome.obj	medium	quest_daddyshome script; furniture text
+obj	20605	cert_beta_elder_wand	quests/quest_daddyshome	configs/daddyshome.obj	medium	quest_daddyshome script; furniture text
+obj	20072	cert_bgs_ornament_kit	areas/area_godwars	configs/godwars.obj	medium	godwars gear
+obj	12758	cert_bh_blue_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12790	cert_bh_clue_box	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12747	cert_bh_emblem	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	23487	cert_bh_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_emblem; bounty hunter
+obj	34060	cert_bh_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12760	cert_bh_green_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12770	cert_bh_ice_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12787	cert_bh_imbue_magicshortbow	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+loc	2448	grandtree_downtree	quests/quest_grandtree	configs/quest_grandtree.loc	high	lostcity quest_grandtree; script grandtree
+obj	12784	cert_bh_imbue_ringofwealth	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12772	cert_bh_lava_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	30577	cert_bh_supply_crate	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	30620	cert_bh_supply_crate_anglerfish	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	30617	cert_bh_supply_crate_manta_ray	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12764	cert_bh_white_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	12762	cert_bh_yellow_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	stem bh_; bounty hunter
+obj	533	cert_big_bones	general	configs/bones.obj	medium	bones: shared by many features
+obj	306	cert_big_net	skill_fishing	configs/fishing.obj	medium	fishing tool
+obj	414	cert_bigoysterpearls	stay	-	medium	cert of unhomed base; no evidence
+obj	31206	cert_bingo_altar_icon_scroll	stay	-	medium	cert of unhomed base; no evidence
+obj	31194	cert_bingo_swords	stay	-	medium	cert of unhomed base; no evidence
+obj	31197	cert_bingo_swords_black	stay	-	medium	cert of unhomed base; no evidence
+obj	31203	cert_bingo_swords_green	stay	-	medium	cert of unhomed base; no evidence
+obj	31200	cert_bingo_swords_pink	stay	-	medium	cert of unhomed base; no evidence
+obj	31182	cert_bingo_tabard	stay	-	medium	cert of unhomed base; no evidence
+obj	31185	cert_bingo_tabard_black	stay	-	medium	cert of unhomed base; no evidence
+obj	31191	cert_bingo_tabard_green	stay	-	medium	cert of unhomed base; no evidence
+obj	31188	cert_bingo_tabard_pink	stay	-	medium	cert of unhomed base; no evidence
+obj	31209	cert_bingo_torch_scroll	stay	-	medium	cert of unhomed base; no evidence
+obj	20783	cert_bird_nest_empty	stay	-	medium	cert of unhomed base; no evidence
+obj	22202	cert_birdhouse_magic	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+loc	8149	herb_3_dead	skill_farming	configs/farming.loc	high	herb patch stage; farming_herb_patch refs
+obj	22196	cert_birdhouse_mahogany	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	22193	cert_birdhouse_maple	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	21513	cert_birdhouse_normal	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	21516	cert_birdhouse_oak	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	22205	cert_birdhouse_redwood	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	21522	cert_birdhouse_teak	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	21519	cert_birdhouse_willow	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	22199	cert_birdhouse_yew	skill_hunter	configs/birdhouse.obj	high	stem birdhouse; hunter birdhouse table
+obj	6005	cert_bittercap_mushroom	stay	-	medium	cert of unhomed base; no evidence
+obj	1686	cert_black_amulet	stay	-	medium	cert of unhomed base; no evidence
+obj	1475	cert_black_bead	stay	-	medium	cert of unhomed base; no evidence
+obj	1020	cert_black_cape	stay	-	medium	cert of unhomed base; no evidence
+obj	20027	cert_black_demon_mask	stay	-	medium	cert of unhomed base; no evidence
+obj	2492	cert_black_dragon_vambraces	stay	-	medium	cert of unhomed base; no evidence
+obj	2504	cert_black_dragonhide_body	stay	-	medium	cert of unhomed base; no evidence
+obj	12382	cert_black_dragonhide_body_gold	stay	-	medium	cert of unhomed base; no evidence
+obj	12386	cert_black_dragonhide_body_trim	stay	-	medium	cert of unhomed base; no evidence
+obj	2498	cert_black_dragonhide_chaps	stay	-	medium	cert of unhomed base; no evidence
+obj	12384	cert_black_dragonhide_chaps_gold	stay	-	medium	cert of unhomed base; no evidence
+obj	12388	cert_black_dragonhide_chaps_trim	stay	-	medium	cert of unhomed base; no evidence
+obj	20247	cert_black_leprechaun_hat	stay	-	medium	cert of unhomed base; no evidence
+obj	1667	cert_black_necklace	skill_slayer	configs/slayer.obj	medium	slayer_rewards dbrow icon
+obj	25077	graceful_top_trailblazer_worn	stay	-	high	no evidence
+obj	12298	cert_black_pickaxe	skill_combat	configs/combat.obj	high	cert; base obj home skill_combat
+obj	23367	cert_black_platebody_h1	stay	-	medium	cert of unhomed base; no evidence
+obj	23370	cert_black_platebody_h2	stay	-	medium	cert of unhomed base; no evidence
+obj	23373	cert_black_platebody_h3	stay	-	medium	cert of unhomed base; no evidence
+obj	23376	cert_black_platebody_h4	stay	-	medium	cert of unhomed base; no evidence
+obj	23379	cert_black_platebody_h5	stay	-	medium	cert of unhomed base; no evidence
+obj	1648	cert_black_ring	skill_slayer	configs/slayer.obj	medium	slayer_rewards dbrow icon
+obj	582	cert_black_robe	stay	-	medium	cert of unhomed base; no evidence
+obj	1016	cert_black_skirt	stay	-	medium	cert of unhomed base; no evidence

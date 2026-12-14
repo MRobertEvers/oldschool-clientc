@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	12967	cert_set_bronze_skirt_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	12864	cert_set_cannon	skill_combat	configs/combat.obj	medium	combat gear
+obj	13065	cert_set_combat_potion	skill_combat	configs/combat.obj	medium	combat gear
+obj	31155	cert_set_dagganoth_mage_armour	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagganoth armour set
+obj	31152	cert_set_dagganoth_melee_armour	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagganoth armour set
+obj	31158	cert_set_dagganoth_range_armour	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	dagganoth armour set
+obj	24334	cert_set_dagonhai_robes	skill_combat	configs/combat.obj	medium	combat gear
+obj	13172	cert_set_dhide_ancient	skill_combat	configs/combat.obj	medium	combat gear
+obj	13170	cert_set_dhide_armadyl	skill_combat	configs/combat.obj	medium	combat gear
+obj	13168	cert_set_dhide_bandos	skill_combat	configs/combat.obj	medium	combat gear
+obj	12872	cert_set_dhide_black	skill_combat	configs/combat.obj	medium	combat gear
+obj	12868	cert_set_dhide_blue	skill_combat	configs/combat.obj	medium	combat gear
+obj	23125	cert_set_dhide_gilded	skill_combat	configs/combat.obj	medium	combat gear
+obj	12866	cert_set_dhide_green	skill_combat	configs/combat.obj	medium	combat gear
+obj	13166	cert_set_dhide_guthix	skill_combat	configs/combat.obj	medium	combat gear
+obj	12870	cert_set_dhide_red	skill_combat	configs/combat.obj	medium	combat gear
+obj	13164	cert_set_dhide_saradomin	skill_combat	configs/combat.obj	medium	combat gear
+obj	13162	cert_set_dhide_zamorak	skill_combat	configs/combat.obj	medium	combat gear
+obj	21883	cert_set_dragon_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	21886	cert_set_dragon_skirt	skill_combat	configs/combat.obj	medium	combat gear
+obj	23668	cert_set_dragonstone_armour	skill_combat	configs/combat.obj	medium	combat gear
+obj	31143	cert_set_eclipse_moon_armour	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	moons armour set
+obj	13176	cert_set_halloween_mask	general	configs/general.obj	medium	generic cosmetic set
+obj	13150	cert_set_holy_book	skill_prayer	configs/prayer.obj	medium	prayer book set
+obj	31170	cert_set_huey_armour	bosses/boss_hueycoatl	configs/hueycoatl.obj	medium	hueycoatl armour set
+obj	24489	cert_set_inquisitors_armour	bosses/boss_nightmare	configs/nightmare.obj	medium	nightmare drop set
+obj	12973	cert_set_iron_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	12981	cert_set_iron_legs_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	12977	cert_set_iron_legs_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	12975	cert_set_iron_skirt	skill_combat	configs/combat.obj	medium	combat gear
+obj	12983	cert_set_iron_skirt_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	12979	cert_set_iron_skirt_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	22439	cert_set_justiciar_armour	minigames/minigame_tob	configs/tob.obj	medium	tob armour set
+obj	26555	cert_set_league_3_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	26558	cert_set_league_3_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	26561	cert_set_league_3_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	28778	cert_set_league_4_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	28781	cert_set_league_4_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	28784	cert_set_league_4_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	30332	cert_set_league_5_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	30335	cert_set_league_5_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	30338	cert_set_league_5_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	33452	cert_set_league_6_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	33455	cert_set_league_6_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	33458	cert_set_league_6_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	27356	cert_set_masori_fortified	minigames/minigame_toa	configs/toa.obj	medium	toa armour set
+obj	13001	cert_set_mithril_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	13009	cert_set_mithril_legs_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	13005	cert_set_mithril_legs_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	13003	cert_set_mithril_skirt	skill_combat	configs/combat.obj	medium	combat gear
+obj	13011	cert_set_mithril_skirt_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	13007	cert_set_mithril_skirt_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	31167	cert_set_mixed_hide_armour	skill_combat	configs/combat.obj	medium	combat gear
+obj	23114	cert_set_mystic_blue	skill_combat	configs/combat.obj	medium	combat gear
+obj	23117	cert_set_mystic_dark	skill_combat	configs/combat.obj	medium	combat gear
+obj	23120	cert_set_mystic_dusk	skill_combat	configs/combat.obj	medium	combat gear
+obj	23111	cert_set_mystic_light	skill_combat	configs/combat.obj	medium	combat gear
+obj	30745	cert_set_oathplate_armour	areas/area_yamas_lair	configs/yamas_lair.obj	medium	yama drops
+obj	21280	cert_set_obsidian_armour	minigames/minigame_fightcave	configs/fightcave.obj	medium	tzhaar gear
+obj	13174	cert_set_partyhat	general	configs/general.obj	medium	generic cosmetic set
+obj	13025	cert_set_rune_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	13061	cert_set_rune_legs_ancient	skill_combat	configs/combat.obj	medium	combat gear
+obj	13053	cert_set_rune_legs_armadyl	skill_combat	configs/combat.obj	medium	combat gear
+obj	13057	cert_set_rune_legs_bandos	skill_combat	configs/combat.obj	medium	combat gear
+obj	13033	cert_set_rune_legs_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	13037	cert_set_rune_legs_goldplate	skill_combat	configs/combat.obj	medium	combat gear
+obj	13049	cert_set_rune_legs_guthix	skill_combat	configs/combat.obj	medium	combat gear
+obj	13041	cert_set_rune_legs_saradomin	skill_combat	configs/combat.obj	medium	combat gear
+obj	13029	cert_set_rune_legs_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	13045	cert_set_rune_legs_zamorak	skill_combat	configs/combat.obj	medium	combat gear
+obj	13027	cert_set_rune_skirt	skill_combat	configs/combat.obj	medium	combat gear
+obj	13063	cert_set_rune_skirt_ancient	skill_combat	configs/combat.obj	medium	combat gear
+obj	13055	cert_set_rune_skirt_armadyl	skill_combat	configs/combat.obj	medium	combat gear
+obj	13059	cert_set_rune_skirt_bandos	skill_combat	configs/combat.obj	medium	combat gear
+obj	13035	cert_set_rune_skirt_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	13039	cert_set_rune_skirt_goldplate	skill_combat	configs/combat.obj	medium	combat gear
+obj	13051	cert_set_rune_skirt_guthix	skill_combat	configs/combat.obj	medium	combat gear
+obj	13043	cert_set_rune_skirt_saradomin	skill_combat	configs/combat.obj	medium	combat gear
+obj	13031	cert_set_rune_skirt_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	13047	cert_set_rune_skirt_zamorak	skill_combat	configs/combat.obj	medium	combat gear
+obj	12985	cert_set_steel_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	20383	cert_set_steel_legs_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	20377	cert_set_steel_legs_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	12987	cert_set_steel_skirt	skill_combat	configs/combat.obj	medium	combat gear
+obj	20386	cert_set_steel_skirt_gold	skill_combat	configs/combat.obj	medium	combat gear
+obj	20380	cert_set_steel_skirt_trim	skill_combat	configs/combat.obj	medium	combat gear
+obj	29425	cert_set_sunfire_fanatic	minigames/minigame_colosseum	configs/colosseum.obj	medium	colosseum armour
+obj	13067	cert_set_supercombat_potion	skill_combat	configs/combat.obj	medium	combat gear
+obj	31161	cert_set_swampbark_armour	skill_combat	configs/combat.obj	medium	combat gear
+obj	31146	cert_set_torva_armour	skill_combat	configs/combat.obj	medium	combat gear
+obj	25381	cert_set_trailblazer_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25384	cert_set_trailblazer_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25387	cert_set_trailblazer_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	24470	cert_set_twisted_relichunter_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	24473	cert_set_twisted_relichunter_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	24476	cert_set_twisted_relichunter_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	13152	cert_set_unholy_book	skill_prayer	configs/prayer.obj	medium	prayer book set
+obj	31149	cert_set_virtus_armour	bosses/boss_dt2	configs/dt2.obj	medium	dt2 armour and rings
+obj	2081	cert_sgg	stay	-	high	no recognizable stem or test record
+obj	20075	cert_sgs_ornament_kit	skill_combat	configs/combat.obj	medium	combat gear
+obj	25482	cert_shades_blood_scroll	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25449	cert_shades_lock_black	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25443	cert_shades_lock_bronze	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25455	cert_shades_lock_gold	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25452	cert_shades_lock_silver	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25446	cert_shades_lock_steel	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	25479	cert_shades_swamp_scroll	minigames/game_mortton	configs/mortton.obj	medium	shades of morton items
+obj	386	cert_shark	skill_fishing	configs/fishing.obj	medium	fish product
+obj	34066	cert_shark_lure_pack	skill_fishing	configs/fishing.obj	medium	fishing product
+obj	12606	cert_sharp_ring	general	configs/general.obj	medium	generic noted item; no specific home
+obj	25827	cert_shayzien_lizardkicker	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1736	cert_shears	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	3362	cert_shellpoint_blue	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3356	cert_shellpoint_swamp	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3360	cert_shellpoint_yellow	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3352	cert_shellround_blue	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3354	cert_shellround_orange	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3346	cert_shellround_swamp	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3350	cert_shellround_yellow	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	622	cert_shiloshipticket	general	configs/general.obj	medium	generic noted item; no specific home
+obj	23301	cert_shoulder_parrot	general	configs/general.obj	medium	generic noted item; no specific home
+obj	316	cert_shrimp	skill_fishing	configs/fishing.obj	medium	fish product
+obj	2977	cert_sickle_mould	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	951	cert_silk	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	2356	cert_silver_bar	skill_smithing	configs/smithing.obj	medium	smithing product
+obj	7651	cert_silver_dust	general	configs/general.obj	medium	generic noted item; no specific home
+obj	443	cert_silver_ore	skill_mining	configs/mining.obj	medium	ore product
+obj	994	cert_sinister_key	general	configs/general.obj	medium	generic noted item; no specific home
+obj	22007	cert_skeletal_visage	skill_prayer	configs/prayer.obj	medium	prayer bone or ash
+obj	2425	cert_skinpaste	minigames/minigame_vorkath	configs/vorkath.obj	medium	text Vorkath head
+obj	965	cert_skull	quests/quest_priest	configs/priest.obj	medium	ghost skull; lostcity quest_priest
+obj	21271	cert_slayer_eternal_gem	skill_slayer	configs/slayer.obj	medium	slayer item
+obj	4165	cert_slayer_facemask	skill_slayer	configs/slayer.obj	medium	slayer item
+obj	4159	cert_slayer_leafbladed_spear	skill_slayer	configs/slayer.obj	medium	leaf-bladed spear slayer weapon
+obj	4163	cert_slayer_rock_hammer	skill_slayer	configs/slayer.obj	medium	slayer item
+obj	5760	cert_slayers_respite	general	configs/general.obj	medium	generic noted item; no specific home
+obj	22431	cert_slepe_bloody_bracer	general	configs/general.obj	medium	generic noted item; no specific home
+obj	11000	cert_slice_goblin_history_book	general	configs/general.obj	medium	generic noted item; no specific home
+obj	412	cert_smalloysterpearls	general	configs/general.obj	medium	generic noted item; no specific home
+obj	734	cert_smashed_glass	skill_crafting	configs/crafting.obj	medium	crafting material
+obj	13234	cert_smouldering_stone	general	configs/general.obj	medium	generic noted item; no specific home
+obj	3364	cert_snail_corpse1	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	866	mithril_knife	skill_combat	configs/combat.obj	medium	throwing knife; combat scripts
+obj	3366	cert_snail_corpse2	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3368	cert_snail_corpse3	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3370	cert_snail_corpse_cooked1	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3372	cert_snail_corpse_cooked2	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3374	cert_snail_corpse_cooked3	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	34802	cert_snailquest_snelm	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	6327	cert_snakeskin_bandana	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6323	cert_snakeskin_body	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6329	cert_snakeskin_boots	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6325	cert_snakeskin_chaps	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6331	cert_snakeskin_vambraces	general	configs/general.obj	medium	generic noted item; no specific home
+obj	9289	xbows_crossbow_bolts_mithril_poisoned	skill_fletching	configs/fletching.obj	medium	poisoned bolts; fletching family
+obj	3001	cert_snapdragon	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	3005	cert_snapdragonvial	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	232	cert_snape_grass	general	configs/general.obj	medium	generic noted item; no specific home
+obj	3344	cert_snelm_point_blue	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3338	cert_snelm_point_swamp	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3342	cert_snelm_point_yellow	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3334	cert_snelm_round_blue	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3336	cert_snelm_round_orange	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3328	cert_snelm_round_swamp	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	3332	cert_snelm_round_yellow	areas/area_mortmyre	configs/mortmyre.obj	medium	snelm and snail corpse items
+obj	1782	cert_soda_ash	skill_crafting	configs/crafting.obj	medium	crafting material
+varp	435	varp_main_feud_var	quests/quest_thefeud	configs/thefeud.varp	high	feud varbits use it
+obj	1762	cert_softclay	skill_crafting	configs/crafting.obj	medium	crafting material
+obj	9014	cert_sos_security_book	general	configs/general.obj	medium	generic noted item; no specific home
+obj	9015	cert_sos_stronghold_book	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1461	cert_soul_talisman	skill_slayer	configs/slayer.obj	medium	slayer item
+obj	25200	cert_soul_wars_bones	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	soul wars item
+obj	953	cert_spade	general	configs/general.obj	medium	generic noted item; no specific home
+obj	12824	cert_spectral_sigil	general	configs/general.obj	medium	generic noted item; no specific home
+obj	2008	cert_spicespot	general	configs/general.obj	medium	generic noted item; no specific home
+obj	2214	cert_spicy_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	2157	cert_spicy_toads_legs	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	23390	cert_spiked_manacles	general	configs/general.obj	medium	generic noted item; no specific home
+obj	32639	cargo_crate_gems_port_piscarilius	sailing	configs/sailing.obj	medium	port task cargo crate
+obj	10078	cert_spiked_vambraces	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1970	cert_spinach_roll	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	6054	cert_spirit_roots	general	configs/general.obj	medium	generic noted item; no specific home
+obj	9991	cert_spit_burned_beast_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9983	cert_spit_burned_bird_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	7231	cert_spit_burned_rabbit_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	7234	cert_spit_iron	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9987	cert_spit_raw_beast_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9979	cert_spit_raw_bird_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9989	cert_spit_roasted_beast_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9981	cert_spit_roasted_bird_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	3185	mm_small_zombie_monkey_bones	quests/quest_mm	configs/mm.obj	high	monkey madness bones script
+obj	7232	cert_spit_roasted_rabbit_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9993	cert_spit_skewered_beast_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	9985	cert_spit_skewered_bird_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	7235	cert_spit_skewered_chompy	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	7233	cert_spit_skewered_rabbit_meat	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	6967	cert_square_sandwich	stay	-	high	no recognizable stem or test record
+obj	31573	cert_squid_beak	skill_fishing	configs/fishing.obj	medium	fishing product
+obj	31570	cert_squid_paste	skill_fishing	configs/fishing.obj	medium	fishing product
+obj	568	cert_stafforb	general	configs/general.obj	medium	generic noted item; no specific home
+obj	22626	cert_statius_full_helm	general	configs/general.obj	medium	generic noted item; no specific home
+obj	22629	cert_statius_platebody	general	configs/general.obj	medium	generic noted item; no specific home
+varp	2231	varp_hosdun_status	stay	-	medium	hosdun unknown; no placement
+obj	12799	cert_steam_staff_upgrade_kit	general	configs/general.obj	medium	generic noted item; no specific home
+obj	29413	cert_steamforge_brew	general	configs/general.obj	medium	generic noted item; no specific home
+obj	2354	cert_steel_bar	skill_smithing	configs/smithing.obj	medium	smithing product
+obj	20179	cert_steel_full_helm_gold	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20194	cert_steel_full_helm_trim	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1270	cert_steel_pickaxe	skill_mining	configs/mining.obj	medium	pickaxe tool
+obj	1120	cert_steel_platebody	sailing	configs/sailing.obj	medium	only port task loot sacks use it
+obj	20170	cert_steel_platebody_gold	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20185	cert_steel_platebody_trim	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20173	cert_steel_platelegs_gold	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20188	cert_steel_platelegs_trim	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20176	cert_steel_plateskirt_gold	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20191	cert_steel_plateskirt_trim	general	configs/general.obj	medium	generic noted item; no specific home
+obj	30896	cert_steel_ring	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1326	cert_steel_scimitar	sailing	configs/sailing.obj	medium	only port task loot sacks use it
+obj	1998	cert_stew1	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	2000	cert_stew2	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	2004	cert_stew	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	24741	cert_strange_old_lockpick_full	general	configs/general.obj	medium	generic noted item; no specific home
+obj	5505	cert_strawberry	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	7328	cert_strawboater_black	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	7326	cert_strawboater_blue	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	7324	cert_strawboater_green	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	7322	cert_strawboater_orange	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	12310	cert_strawboater_pink	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	12312	cert_strawboater_purple	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	7320	cert_strawboater_red	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	12314	cert_strawboater_white	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	114	cert_strength4	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1723	cert_stringsnake	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1717	cert_stringstar	general	configs/general.obj	medium	generic noted item; no specific home
+obj	1701	cert_strung_diamond_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	1703	cert_strung_dragonstone_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	1697	cert_strung_emerald_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	1693	cert_strung_gold_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	21112	cert_strung_jade_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	6582	cert_strung_onyx_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	21109	cert_strung_opal_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	1699	cert_strung_ruby_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	1695	cert_strung_sapphire_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10568	cert_strung_sapphire_amulet_7	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10570	cert_strung_sapphire_amulet_6	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10572	cert_strung_sapphire_amulet_5	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10574	cert_strung_sapphire_amulet_4	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10576	cert_strung_sapphire_amulet_3	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10578	cert_strung_sapphire_amulet_2	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	10580	cert_strung_sapphire_amulet_1	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	21115	cert_strung_topaz_amulet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	31727	cert_strykewyrm_bones	skill_prayer	configs/prayer.obj	medium	prayer bone or ash
+obj	2371	cert_studs	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	7219	cert_summer_pie	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	29379	cert_sun_kissed_bone	general	configs/general.obj	medium	generic noted item; no specific home
+obj	29410	cert_sunbeam_ale	general	configs/general.obj	medium	generic noted item; no specific home

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	11032	enakh_big_wall_stage_4_r	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	4789	mm_bamboo_largedoor_open	quests/quest_mm	configs/quest_mm.loc	high	lostcity quest_mm; stem mm_
+loc	11031	enakh_big_wall_stage_5_l	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11030	enakh_big_wall_stage_5_r	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11029	enakh_big_wall_stage_fall_l	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11028	enakh_big_wall_stage_fall_r	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11114	enakh_boulderkit_falloff1_pt1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11115	enakh_boulderkit_falloff1_pt2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11116	enakh_boulderkit_falloff1_pt3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11117	enakh_boulderkit_falloff1_pt4	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11118	enakh_boulderkit_falloff2_pt1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11119	enakh_boulderkit_falloff2_pt2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11120	enakh_boulderkit_falloff2_pt3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11121	enakh_boulderkit_falloff2_pt4	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11024	enakh_brazier_candle_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11025	enakh_brazier_coal_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11018	enakh_brazier_coal_remains	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11017	enakh_brazier_log_remains	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11023	enakh_brazier_maple_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11020	enakh_brazier_normal_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11021	enakh_brazier_oak_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11019	enakh_brazier_wax	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	25826	kr_courthouse_double_door_l_open	quests/quest_kingsransom	configs/kingsransom.loc	medium	stem kr_ kings ransom courthouse
+loc	11022	enakh_brazier_willow_lit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10954	enakh_building_area	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11072	enakh_building_tip1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11073	enakh_building_tip2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11074	enakh_building_tip3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11075	enakh_building_tip4	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11157	enakh_cutscene_bonepile	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11112	enakh_deadtree	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11058	enakh_door_k_sigil_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11065	enakh_door_left_arm_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11069	enakh_door_left_leg_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11054	enakh_door_m_sigil_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11056	enakh_door_r_sigil_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11067	enakh_door_right_arm_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11071	enakh_door_right_leg_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11052	enakh_door_z_sigil_inactive	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10972	enakh_fallen_statue_larm	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10977	enakh_fallen_statue_larm_lleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10984	enakh_fallen_statue_larm_lleg_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10976	enakh_fallen_statue_larm_rarm	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10982	enakh_fallen_statue_larm_rarm_lleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10983	enakh_fallen_statue_larm_rarm_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10978	enakh_fallen_statue_larm_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10986	enakh_fallen_statue_limbful	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10971	enakh_fallen_statue_limbless	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10974	enakh_fallen_statue_lleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10981	enakh_fallen_statue_lleg_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10973	enakh_fallen_statue_rarm	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10979	enakh_fallen_statue_rarm_lleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10985	enakh_fallen_statue_rarm_lleg_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10980	enakh_fallen_statue_rarm_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10975	enakh_fallen_statue_rleg	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11006	enakh_fountain_multiloc	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11007	enakh_frozen_fountain	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11008	enakh_furnace_multiloc	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11081	enakh_ladder_on_ground	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11113	enakh_leaflessbush	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11141	enakh_light_prison	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11079	enakh_light_streaming	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11097	enakh_mining_stone	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11098	enakh_mining_stone2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11009	enakh_new_furnace_unlit	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11158	enakh_new_furnace_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11109	enakh_oldfencing	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11110	enakh_oldfencing_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11111	enakh_oldfencing_3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10990	enakh_pedestal_blood	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10994	enakh_pedestal_blood_ice	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11003	enakh_pedestal_blood_ice_shadow	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11004	enakh_pedestal_blood_ice_shadow_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11002	enakh_pedestal_blood_ice_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10995	enakh_pedestal_blood_shadow	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11001	enakh_pedestal_blood_shadow_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10996	enakh_pedestal_blood_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10989	enakh_pedestal_dim	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10988	enakh_pedestal_headless	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10991	enakh_pedestal_ice	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10997	enakh_pedestal_ice_shadow	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11000	enakh_pedestal_ice_shadow_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10998	enakh_pedestal_ice_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10992	enakh_pedestal_shadow	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10999	enakh_pedestal_shadow_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11059	enakh_pedestal_sigil_nothing	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10993	enakh_pedestal_smoke	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10951	enakh_pentyn_spell	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11084	enakh_rock1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11085	enakh_rock2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11086	enakh_rock3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11087	enakh_rock4	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11093	enakh_rock1_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11094	enakh_rock2_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11095	enakh_rock3_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11096	enakh_rock4_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11090	enakh_rock_dugupsoil_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11091	enakh_rock_dugupsoil_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11092	enakh_rock_dugupsoil_3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11088	enakh_rockslide	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11089	enakh_rockslide2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11076	enakh_rubble1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11077	enakh_rubble2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11078	enakh_rubble3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11099	enakh_sandy_rock1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11100	enakh_sandy_rock2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11101	enakh_sandy_rock3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11102	enakh_sandy_rock4	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11105	enakh_sandy_rock1_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11106	enakh_sandy_rock2_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11107	enakh_sandy_rock3_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11108	enakh_sandy_rock4_small	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11103	enakh_sandy_rockslide	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11104	enakh_sandy_rockslide2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11080	enakh_scaffold	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11046	enakh_secret_boulder_multiloc_e	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11045	enakh_secret_boulder_multiloc_n	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11047	enakh_secret_boulder_multiloc_s	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11048	enakh_secret_boulder_multiloc_w	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11122	enakh_secret_boulder_surround	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	29486	hillgiant_boss_entrance_r	minigames/minigame_obor	configs/obor.loc	medium	hill giant boss gate; dungeon placed
+loc	11123	enakh_secret_boulder_surround5	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11083	enakh_spade	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10961	enakh_statue_camel	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10965	enakh_statue_camel_crack_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10969	enakh_statue_camel_crack_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10960	enakh_statue_icthlarin	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10964	enakh_statue_icthlarin_crack_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10968	enakh_statue_icthlarin_crack_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10958	enakh_statue_lazim	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10962	enakh_statue_lazim_crack_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10966	enakh_statue_lazim_crack_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10955	enakh_statue_stage_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10956	enakh_statue_stage_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10957	enakh_statue_stage_3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10959	enakh_statue_zamorak	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10963	enakh_statue_zamorak_crack_1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	10967	enakh_statue_zamorak_crack_2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11128	enakh_temple_blockpile1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	37831	sanctuary_stairs_2x3	areas/area_slepe	configs/slepe.loc	medium	model slp_church_crypt
+loc	33341	enakh_temple_blockpile_active_noop	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11133	enakh_temple_cavewall_top	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11136	enakh_temple_heiro	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11137	enakh_temple_heiro_big_l	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11138	enakh_temple_heiro_big_r	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11134	enakh_temple_ledge1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11135	enakh_temple_ledge3	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11159	enakh_temple_pit1	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11160	enakh_temple_pit5	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11129	enakh_temple_torch_fire	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11124	enakh_temple_wall	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11126	enakh_temple_wall_damage	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11127	enakh_temple_wall_damage_lev2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11125	enakh_temple_wall_lev2	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11131	enakh_temple_wall_top	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11132	enakh_temple_wall_top5	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11130	enakh_temple_wall_torch	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	11082	enakh_wheel_barrow	quests/quest_enakhraslament	configs/enakhraslament.loc	high	stem enakh_; quest stem table
+loc	57112	ent_totems_admire_loc_1	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57113	ent_totems_admire_loc_2	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57114	ent_totems_admire_loc_3	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57103	ent_totems_animal_a	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	544	viking_pike_defence_broken	skill_agility	configs/agility.loc	high	agility maplinks use it; shortcut
+loc	57104	ent_totems_animal_b	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57105	ent_totems_animal_c	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57106	ent_totems_animal_d	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57107	ent_totems_animal_e	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57085	ent_totems_base_magic	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57075	ent_totems_base_maple	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57064	ent_totems_base_none	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57066	ent_totems_base_oak	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57090	ent_totems_base_redwood	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57070	ent_totems_base_willow	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57080	ent_totems_base_yew	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57086	ent_totems_carved_base_magic	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57076	ent_totems_carved_base_maple	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57065	ent_totems_carved_base_oak	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57091	ent_totems_carved_base_redwood	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57071	ent_totems_carved_base_willow	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57081	ent_totems_carved_base_yew	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57108	ent_totems_decor_01	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57109	ent_totems_decor_02	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57110	ent_totems_decor_03	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57111	ent_totems_decor_04	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57117	ent_totems_entling_test	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57087	ent_totems_low_magic	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57077	ent_totems_low_maple	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57067	ent_totems_low_oak	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57092	ent_totems_low_redwood	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57072	ent_totems_low_willow	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57082	ent_totems_low_yew	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57088	ent_totems_mid_magic	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57078	ent_totems_mid_maple	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57068	ent_totems_mid_oak	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57093	ent_totems_mid_redwood	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57073	ent_totems_mid_willow	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57083	ent_totems_mid_yew	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57096	ent_totems_offerings_a	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57097	ent_totems_offerings_b	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57098	ent_totems_offerings_c	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57099	ent_totems_offerings_d	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57095	ent_totems_offerings_none	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57016	ent_totems_site_1_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57021	ent_totems_site_1_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57017	ent_totems_site_1_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57018	ent_totems_site_1_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57020	ent_totems_site_1_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57019	ent_totems_site_1_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57022	ent_totems_site_2_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57027	ent_totems_site_2_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57023	ent_totems_site_2_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57024	ent_totems_site_2_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57026	ent_totems_site_2_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57025	ent_totems_site_2_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57028	ent_totems_site_3_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57033	ent_totems_site_3_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57029	ent_totems_site_3_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57030	ent_totems_site_3_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57032	ent_totems_site_3_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57031	ent_totems_site_3_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57034	ent_totems_site_4_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57039	ent_totems_site_4_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57035	ent_totems_site_4_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57036	ent_totems_site_4_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57038	ent_totems_site_4_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57037	ent_totems_site_4_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57040	ent_totems_site_5_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57045	ent_totems_site_5_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57041	ent_totems_site_5_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57042	ent_totems_site_5_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57044	ent_totems_site_5_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57043	ent_totems_site_5_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57046	ent_totems_site_6_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57051	ent_totems_site_6_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57047	ent_totems_site_6_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57048	ent_totems_site_6_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57050	ent_totems_site_6_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57049	ent_totems_site_6_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57052	ent_totems_site_7_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57057	ent_totems_site_7_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+npc	16714	alliance_temple_knight_1	areas/area_guthixian_archive	configs/guthixian_archive.npc	medium	script folder guthixian_archive
+loc	57053	ent_totems_site_7_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57054	ent_totems_site_7_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57056	ent_totems_site_7_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57055	ent_totems_site_7_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57058	ent_totems_site_8_base	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57063	ent_totems_site_8_decoration	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57059	ent_totems_site_8_low	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57060	ent_totems_site_8_mid	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57062	ent_totems_site_8_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57061	ent_totems_site_8_top	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57100	ent_totems_spirit_offerings	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57101	ent_totems_spirit_offerings02	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57102	ent_totems_spirit_offerings03	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57089	ent_totems_top_magic	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57079	ent_totems_top_maple	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder

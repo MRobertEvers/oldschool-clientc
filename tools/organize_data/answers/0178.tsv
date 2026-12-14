@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	57201	civitas_shelf01_books02_alt01	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52417	civitas_shelf01_bow01	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	57202	civitas_shelf01_bow01_alt01	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52418	civitas_shelf01_skull01	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	57203	civitas_shelf01_skull01_alt01	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	62517	civitas_stairs_1x3_bazaar	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52644	civitas_stairs_2x3_dark01_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52486	civitas_stairs_top_mine	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52392	civitas_table_rich_1	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	52393	civitas_table_rich_2	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	60527	civitas_table_rich_1_small1	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	50760	civitas_vine01_hanging02	areas/area_varlamore	configs/varlamore.loc	medium	stem civitas_; varlamore
+loc	41729	clan_banner	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46244	clan_hall_combat_mat_corner	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46246	clan_hall_combat_mat_middle	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	31579	chaos_temple_laddertop	areas/area_taverly	configs/taverly.loc	low	placed 45_54 taverly
+loc	46245	clan_hall_combat_mat_side	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46243	clan_hall_combat_ringwall	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41625	clan_hall_exit_bunker	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41618	clan_hall_exit_crystalline	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41621	clan_hall_exit_fremennik	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41619	clan_hall_exit_gothic	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41617	clan_hall_exit_medieval	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41622	clan_hall_exit_tropical_left	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41623	clan_hall_exit_tropical_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41620	clan_hall_exit_underground	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46248	clan_hall_party_room_chest_closed	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46249	clan_hall_party_room_chest_open	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46250	clan_hall_party_room_lever	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41626	clan_hall_storage	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46247	clan_hall_weapons_rack_gloves+woodenstuff	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41616	clan_hub_icon	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41724	clan_hub_portal	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41727	clan_hub_portal_ornament	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41725	clan_hub_portal_torch_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41726	clan_hub_portal_torch_left	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41650	clan_medieval_altar	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41721	clan_medieval_bank_sign	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41642	clan_medieval_bar_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41733	clan_medieval_bar_invisible_stool	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41643	clan_medieval_bar_middle3	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41644	clan_medieval_bar_stool	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41701	clan_medieval_church_pew	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41676	clan_medieval_clan_banner	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41678	clan_medieval_clan_banner_black	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41682	clan_medieval_clan_banner_blue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	56476	vmq4_teumo_house_stairs_down	quests/quest_heartofdarkness	configs/quest_heartofdarkness.loc	medium	vmq4 stem; Teumo house
+loc	41686	clan_medieval_clan_banner_green	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41690	clan_medieval_clan_banner_lightblue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41680	clan_medieval_clan_banner_orange	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41692	clan_medieval_clan_banner_pink	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41677	clan_medieval_clan_banner_raised	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41679	clan_medieval_clan_banner_raised_black	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41683	clan_medieval_clan_banner_raised_blue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41687	clan_medieval_clan_banner_raised_green	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41691	clan_medieval_clan_banner_raised_lightblue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41681	clan_medieval_clan_banner_raised_orange	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41693	clan_medieval_clan_banner_raised_pink	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41685	clan_medieval_clan_banner_raised_red	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41689	clan_medieval_clan_banner_raised_yellow	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41684	clan_medieval_clan_banner_red	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41688	clan_medieval_clan_banner_yellow	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41646	clan_medieval_diningchair	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41647	clan_medieval_diningtable01	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41648	clan_medieval_diningtable02	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41649	clan_medieval_diningtable03	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41654	clan_medieval_fireplace	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41671	clan_medieval_gateway_left	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41672	clan_medieval_gateway_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41734	clan_medieval_inactive_diningchair	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41732	clan_medieval_invisible_diningchair	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41635	clan_medieval_keg_large_01	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41636	clan_medieval_keg_large_02	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41637	clan_medieval_keg_large_03	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41638	clan_medieval_keg_large_04	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41639	clan_medieval_keg_large_05	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	11373	mithrilrock2	skill_mining	configs/mining.loc	high	mining rocks
+loc	41640	clan_medieval_keg_large_06	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41641	clan_medieval_keg_stacked	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41694	clan_medieval_kitchen_table01	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41695	clan_medieval_kitchen_table02	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41645	clan_medieval_larder	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41698	clan_medieval_posh_rug_corner	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41700	clan_medieval_posh_rug_middle	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41699	clan_medieval_posh_rug_side	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41697	clan_medieval_potsandpans	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41628	clan_medieval_railing_overhang_wood01_straight	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41629	clan_medieval_railing_overhang_wood01_straight_staircase_end	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41630	clan_medieval_railing_overhang_wood01_supportbottom_left	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41631	clan_medieval_railing_overhang_wood01_supportbottom_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41632	clan_medieval_railing_overhang_wood01_supporttop_left	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41633	clan_medieval_railing_overhang_wood01_supporttop_right	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41722	clan_medieval_rope_barrier	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41653	clan_medieval_sofa	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41657	clan_medieval_stairs_left_side_1	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41658	clan_medieval_stairs_left_side_2	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41659	clan_medieval_stairs_left_side_3	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41661	clan_medieval_stairs_left_steps_1	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41662	clan_medieval_stairs_left_steps_2	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41663	clan_medieval_stairs_left_steps_3	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41660	clan_medieval_stairs_left_wall	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46251	clan_medieval_stairs_outside01	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	46252	clan_medieval_stairs_outside02	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41664	clan_medieval_stairs_right_side_1	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41665	clan_medieval_stairs_right_side_2	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41666	clan_medieval_stairs_right_side_3	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41668	clan_medieval_stairs_right_steps_1	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41669	clan_medieval_stairs_right_steps_2	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41670	clan_medieval_stairs_right_steps_3	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41667	clan_medieval_stairs_right_wall	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41703	clan_medieval_suitofarmour	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41704	clan_medieval_suitofarmour_black	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41706	clan_medieval_suitofarmour_blue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41708	clan_medieval_suitofarmour_green	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41710	clan_medieval_suitofarmour_lightblue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41705	clan_medieval_suitofarmour_orange	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41711	clan_medieval_suitofarmour_pink	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41707	clan_medieval_suitofarmour_red	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41709	clan_medieval_suitofarmour_yellow	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41712	clan_medieval_wallshield	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41713	clan_medieval_wallshield_black	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41715	clan_medieval_wallshield_blue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41717	clan_medieval_wallshield_green	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41719	clan_medieval_wallshield_lightblue	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41714	clan_medieval_wallshield_orange	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41720	clan_medieval_wallshield_pink	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41716	clan_medieval_wallshield_red	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41718	clan_medieval_wallshield_yellow	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41673	clan_medieval_watchtower_support_lvl1	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41702	clan_medieval_window_church	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41651	clan_piano	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41730	clan_recruitment_board	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41728	clan_recruitment_table	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	41652	clan_sworddummy	areas/area_clan_hall	configs/clan_hall.loc	medium	stem clan_hall/clan_medieval
+loc	27094	clancup_portal_challengearea_enter	minigames/minigame_clancup	configs/clancup.loc	high	stem clancup_
+loc	27096	clancup_portal_from_battlearea	minigames/minigame_clancup	configs/clancup.loc	high	stem clancup_
+loc	26790	clanwars_barrier_brownstone	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26791	clanwars_barrier_brownstone_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26784	clanwars_barrier_darkrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26785	clanwars_barrier_darkrock_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+obj	10069	hunting_light_cape	skill_hunter	configs/hunter.obj	medium	hunter cape; level requirement dbrow
+loc	26788	clanwars_barrier_elfwood	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26789	clanwars_barrier_elfwood_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26786	clanwars_barrier_greyrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26787	clanwars_barrier_greyrock_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26794	clanwars_barrier_invisible	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7821	clanwars_barrier_smallbrownstone	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7822	clanwars_barrier_smallbrownstone_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26792	clanwars_barrier_swamp	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26793	clanwars_barrier_swamp_sinking	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26644	clanwars_challengeportal_e	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26643	clanwars_challengeportal_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26642	clanwars_challengeportal_w	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26728	clanwars_exitportal_darkrock_n	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26727	clanwars_exitportal_darkrock_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26734	clanwars_exitportal_elfwood_n	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26733	clanwars_exitportal_elfwood_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26732	clanwars_exitportal_greyrock_n	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26731	clanwars_exitportal_greyrock_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26737	clanwars_exitportal_small_purple	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7820	clanwars_exitportal_smallwood_n	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7819	clanwars_exitportal_smallwood_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26736	clanwars_exitportal_swamp_n	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26735	clanwars_exitportal_swamp_s	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26698	clanwars_hill_losing_domination	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26696	clanwars_hill_losing_majority	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26694	clanwars_hill_neutral	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26697	clanwars_hill_winning_domination	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26695	clanwars_hill_winning_majority	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	40698	clanwars_leaves_01	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	40699	clanwars_leaves_02	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26293	clanwars_plankfloater	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	16774	lunar_moonclan_door_baba_yaga	areas/area_lunar_isle	configs/lunar_isle.loc	medium	stem lunar_moonclan
+loc	26738	clanwars_prisonportal_darkrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26739	clanwars_prisonportal_elfwood	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26740	clanwars_prisonportal_swamp	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26689	clanwars_prisonwall	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26692	clanwars_teleporter_active	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26693	clanwars_teleporter_broken	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7812	clanwars_tournament_altar	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7816	clanwars_tournament_deposit_box	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7818	clanwars_tournament_mole_hill	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7817	clanwars_tournament_pollbooth_blue	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	3834	clanwars_tournament_table	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	7811	clanwars_tournament_table_supplies	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26748	clanwars_viewing_brownstone	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26742	clanwars_viewing_darkrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26746	clanwars_viewing_elfwood	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26744	clanwars_viewing_greyrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26747	clanwars_viewing_start_brownstone	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26741	clanwars_viewing_start_darkrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26745	clanwars_viewing_start_elfwood	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26743	clanwars_viewing_start_greyrock	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26749	clanwars_viewing_start_swamp	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	26750	clanwars_viewing_swamp	minigames/game_clanwars	configs/clanwars.loc	high	stem clanwars_
+loc	44119	cliff_desert_groundrocks01	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44120	cliff_desert_groundrocks02	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44121	cliff_desert_groundrocks03	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44114	cliff_desert_house01	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44115	cliff_desert_house02	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44116	cliff_desert_house03	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44097	cliff_desert_rock01	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44099	cliff_desert_rock02	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44100	cliff_desert_rock03	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44101	cliff_desert_rock04	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44094	cliff_desert_rock01_notes	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44104	cliff_desert_rock04_roof	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44117	cliff_desert_rock_decorative01	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44095	cliff_desert_walltop	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	44096	cliff_desert_walltop02	areas/area_desert	configs/desert.loc	high	stem cliff_desert; placed desert high
+loc	9573	cliff_dugupsoil_1	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9574	cliff_dugupsoil_2	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9575	cliff_dugupsoil_3	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9579	cliff_dugupsoil_1_dark	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9576	cliff_dugupsoil_1_mid	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9580	cliff_dugupsoil_2_dark	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9577	cliff_dugupsoil_2_mid	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9581	cliff_dugupsoil_3_dark	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	9578	cliff_dugupsoil_3_mid	general	configs/cliff.loc	medium	soil scenery in several areas
+loc	18968	climbing_rope_top	general	configs/climbing_rope.loc	medium	rope scenery in many areas
+loc	23643	climbingrocks_falloffgray	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness only
+loc	23642	climbingrocks_inactive2gray	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness only
+loc	23641	climbingrocks_inactivegray	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness only
+loc	959	clockface	general	configs/clockface.loc	medium	clock in several areas
+loc	960	clockface_back	areas/area_shayzien	configs/shayzien.loc	medium	placed shayzien only
+loc	694	clothesmodel1	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	695	clothesmodel2	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	9689	clothesmodel_man1	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	9690	clothesmodel_man2	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	9687	clothesmodel_woman1	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	9688	clothesmodel_woman2	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	1045	clothesshopsign	areas/area_seers	configs/seers.loc	medium	placed seers only
+loc	2760	clothing_store_icon	general	configs/clothes_shop.loc	medium	shop dummies in many areas
+loc	11345	cloudfloor	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	7768	cactus_4_dead	skill_farming	configs/farming.loc	high	farming patch state
+loc	16381	cloudfloor_blocker	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11351	cloudfloor_endcorner	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11352	cloudfloor_endcorner2	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11353	cloudfloor_endcorner3	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11346	cloudfloor_endside	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11347	cloudfloor_endside2	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11348	cloudfloor_endside4	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11349	cloudfloor_endside3	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	11350	cloudfloor_endside5	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	16380	cloudfloor_thinner	general	configs/cloudfloor.loc	low	placed in several unnamed squares
+loc	26634	clue_noticeboard	minigames/game_trail	configs/trail.loc	medium	treasure trail boards
+loc	6567	clue_noticeboard_watson	minigames/game_trail	configs/trail.loc	medium	treasure trail boards
+loc	6615	clue_suggestion_list	minigames/game_trail	configs/trail.loc	medium	treasure trail boards
+loc	55778	coa_arrav_venom_pool	quests/quest_curseofarrav	configs/quest_curseofarrav.loc	high	stem coa_; curse of arrav
+loc	55784	coa_mastaba_floor_puzzle_lever	quests/quest_curseofarrav	configs/quest_curseofarrav.loc	high	stem coa_; curse of arrav
+loc	50203	coa_mastaba_lever_1	quests/quest_curseofarrav	configs/quest_curseofarrav.loc	high	stem coa_; curse of arrav
+loc	50204	coa_mastaba_lever_2	quests/quest_curseofarrav	configs/quest_curseofarrav.loc	high	stem coa_; curse of arrav
+loc	50206	coa_mastaba_lever_on	quests/quest_curseofarrav	configs/quest_curseofarrav.loc	high	stem coa_; curse of arrav

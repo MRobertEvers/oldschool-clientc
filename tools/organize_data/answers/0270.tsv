@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	36479	prif_clan_tower_roof_f	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36486	prif_clan_tower_roof_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36474	prif_clan_tower_roof_a	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36475	prif_clan_tower_roof_b	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+obj	32796	cargo_crate_granite_void_knights_outpost	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+loc	36476	prif_clan_tower_roof_c	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36477	prif_clan_tower_roof_d	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36478	prif_clan_tower_roof_e	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36480	prif_clan_tower_roof_g	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36481	prif_clan_tower_roof_h	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36482	prif_clan_tower_roof_i	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36483	prif_clan_tower_roof_j	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36484	prif_clan_tower_roof_k	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36485	prif_clan_tower_roof_l	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36487	prif_clan_tower_roof_n	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36488	prif_clan_tower_roof_o	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36489	prif_clan_tower_roof_p	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36490	prif_clan_tower_teleporter	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36581	prif_crystal_chest_open	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36582	prif_crystal_chest_closed	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	37342	prif_crystal_chest	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36492	prif_crystal_lamp	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36493	prif_crystal_spire_light	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36382	prif_crystal_staircase_f	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36389	prif_crystal_staircase_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36377	prif_crystal_staircase_a	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36378	prif_crystal_staircase_b	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36379	prif_crystal_staircase_c	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36380	prif_crystal_staircase_d	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36381	prif_crystal_staircase_e	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36383	prif_crystal_staircase_g	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36384	prif_crystal_staircase_h	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36385	prif_crystal_staircase_i	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36386	prif_crystal_staircase_j	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36387	prif_crystal_staircase_k	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36388	prif_crystal_staircase_l	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36390	prif_crystal_staircase_top_arches	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36600	prif_easter_egg_sign	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36599	prif_forest_arch	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	11790	varrock_spiralstairs_taller	areas/varrock	configs/varrock.loc	high	placed varrock high; maplink stairs
+loc	36595	prif_forest_bust1	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36596	prif_forest_bust2	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36593	prif_forest_cenotaph	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36594	prif_forest_tragedy	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36555	prif_furnace	skill_smithing	configs/smithing_sources.loc	medium	furnace Smelt op; skill object
+loc	36112	prif_gauntlet_floor_00	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36113	prif_gauntlet_floor_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36114	prif_gauntlet_floor_02	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36115	prif_gauntlet_floor_03	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36116	prif_gauntlet_floor_04	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36117	prif_gauntlet_floor_05	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36118	prif_gauntlet_floor_06	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36119	prif_gauntlet_floor_07	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36120	prif_gauntlet_floor_08	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36121	prif_gauntlet_floor_09	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36122	prif_gauntlet_floor_10	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36123	prif_gauntlet_floor_11	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36124	prif_gauntlet_floor_12	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36125	prif_gauntlet_floor_13	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36126	prif_gauntlet_floor_14	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36127	prif_gauntlet_floor_15	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36128	prif_gauntlet_floor_16	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36129	prif_gauntlet_floor_17	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36130	prif_gauntlet_floor_18	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36131	prif_gauntlet_floor_19	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36132	prif_gauntlet_floor_20	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36133	prif_gauntlet_floor_21	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36134	prif_gauntlet_floor_22	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36135	prif_gauntlet_floor_23	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36136	prif_gauntlet_floor_24	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36137	prif_gauntlet_floor_25	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36138	prif_gauntlet_floor_26	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36139	prif_gauntlet_floor_27	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36140	prif_gauntlet_floor_28	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36141	prif_gauntlet_floor_29	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36142	prif_gauntlet_floor_30	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36143	prif_gauntlet_floor_31	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36144	prif_gauntlet_floor_32	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36145	prif_gauntlet_floor_33	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36146	prif_gauntlet_floor_34	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36147	prif_gauntlet_floor_35	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36148	prif_gauntlet_floor_36	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36009	prif_gauntlet_floor_00_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36010	prif_gauntlet_floor_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36011	prif_gauntlet_floor_02_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36012	prif_gauntlet_floor_03_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36013	prif_gauntlet_floor_04_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36014	prif_gauntlet_floor_05_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36015	prif_gauntlet_floor_06_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36016	prif_gauntlet_floor_07_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36017	prif_gauntlet_floor_08_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36018	prif_gauntlet_floor_09_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36019	prif_gauntlet_floor_10_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36020	prif_gauntlet_floor_11_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36021	prif_gauntlet_floor_12_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36022	prif_gauntlet_floor_13_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36023	prif_gauntlet_floor_14_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36024	prif_gauntlet_floor_15_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36025	prif_gauntlet_floor_16_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36026	prif_gauntlet_floor_17_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36027	prif_gauntlet_floor_18_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36028	prif_gauntlet_floor_19_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36029	prif_gauntlet_floor_20_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36030	prif_gauntlet_floor_21_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36031	prif_gauntlet_floor_22_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36032	prif_gauntlet_floor_23_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36033	prif_gauntlet_floor_24_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36034	prif_gauntlet_floor_25_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36035	prif_gauntlet_floor_26_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36036	prif_gauntlet_floor_27_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36037	prif_gauntlet_floor_28_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+npc	15076	0_38_42_rarefish	skill_fishing	configs/fishing.npc	high	real; fishing spot Cage Harpoon
+loc	36038	prif_gauntlet_floor_29_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36039	prif_gauntlet_floor_30_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36040	prif_gauntlet_floor_31_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36041	prif_gauntlet_floor_32_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36042	prif_gauntlet_floor_33_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36043	prif_gauntlet_floor_34_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36044	prif_gauntlet_floor_35_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36045	prif_gauntlet_floor_36_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36152	prif_gauntlet_floor_tile_03	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36155	prif_gauntlet_floor_tile_broken_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36156	prif_gauntlet_floor_tile_broken_02	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36157	prif_gauntlet_floor_tile_broken_03	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36158	prif_gauntlet_floor_tile_broken_04	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36159	prif_gauntlet_floor_tile_broken_05	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36160	prif_gauntlet_floor_tile_broken_06	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36161	prif_gauntlet_floor_tile_broken_07	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36162	prif_gauntlet_floor_tile_broken_08	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36052	prif_gauntlet_floor_tile_broken_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36053	prif_gauntlet_floor_tile_broken_02_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36054	prif_gauntlet_floor_tile_broken_03_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36055	prif_gauntlet_floor_tile_broken_04_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36056	prif_gauntlet_floor_tile_broken_05_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36057	prif_gauntlet_floor_tile_broken_06_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36058	prif_gauntlet_floor_tile_broken_07_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36059	prif_gauntlet_floor_tile_broken_08_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36096	prif_gauntlet_wall_arch_blue_lit_inactive	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36105	prif_gauntlet_wall_edge	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36002	prif_gauntlet_wall_edge_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36098	prif_gauntlet_wall_top_arch_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36099	prif_gauntlet_wall_top_arch_02	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	35995	prif_gauntlet_wall_top_arch_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	35996	prif_gauntlet_wall_top_arch_02_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36100	prif_gauntlet_wall_top_tree	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	35997	prif_gauntlet_wall_top_tree_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem prif_gauntlet; corrupted gauntlet floors
+loc	36589	prif_gwenith_windmill_base_empty	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	37343	prif_gwenith_windmill_base	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36585	prif_gwenith_windmill_beam	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36586	prif_gwenith_windmill_beam_support	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36587	prif_gwenith_windmill_engine_center	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36584	prif_gwenith_windmill_millsail_join	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36588	prif_gwenith_windmill_millstone	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36250	prif_house_arch	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	13096	poordoor_doubler_inner	doors	configs/doubledoors.loc	high	follows doors openpoordoor_doubler
+loc	36260	prif_house_arch_stone	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36251	prif_house_door_open	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36252	prif_house_door_closed	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36258	prif_house_door_stone_open	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36259	prif_house_door_stone_closed	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36326	prif_house_fence	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36327	prif_house_fence_amlodd	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36283	prif_house_roof_stone_beam_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36285	prif_house_roof_stone_beam_high_corner	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36286	prif_house_roof_stone_beam_high_long	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36284	prif_house_roof_stone_beam_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36293	prif_house_roof_stone_chimney	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36288	prif_house_roof_stone_filler_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36289	prif_house_roof_stone_filler_edge_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36290	prif_house_roof_stone_filler_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36291	prif_house_roof_stone_filler_low_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36262	prif_house_roof_stone_side_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36263	prif_house_roof_stone_side_edge_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36266	prif_house_roof_stone_side_high	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36267	prif_house_roof_stone_side_high_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36264	prif_house_roof_stone_side_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36265	prif_house_roof_stone_side_low_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36268	prif_house_roof_stone_side_top	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36269	prif_house_roof_stone_slope_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36273	prif_house_roof_stone_slope_edge_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36274	prif_house_roof_stone_slope_edge_window_half	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36275	prif_house_roof_stone_slope_edge_window_half_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36271	prif_house_roof_stone_slope_high	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36279	prif_house_roof_stone_slope_high_deco	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36280	prif_house_roof_stone_slope_high_deco_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+obj	23703	2dosedivineattack	skill_herblore	configs/herblore.obj	medium	divine potion dose
+loc	36270	prif_house_roof_stone_slope_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36276	prif_house_roof_stone_slope_low_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36277	prif_house_roof_stone_slope_low_window_half	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36278	prif_house_roof_stone_slope_low_window_half_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36272	prif_house_roof_stone_slope_top	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36281	prif_house_roof_stone_slope_top_deco	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36315	prif_house_roof_wood_beam_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36317	prif_house_roof_wood_beam_high_corner	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36319	prif_house_roof_wood_beam_high_inner	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36318	prif_house_roof_wood_beam_high_long	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36316	prif_house_roof_wood_beam_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36325	prif_house_roof_wood_chimney	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36320	prif_house_roof_wood_filler_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36321	prif_house_roof_wood_filler_edge_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36324	prif_house_roof_wood_filler_high	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36322	prif_house_roof_wood_filler_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36323	prif_house_roof_wood_filler_low_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36294	prif_house_roof_wood_side_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36295	prif_house_roof_wood_side_edge_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36298	prif_house_roof_wood_side_high	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36299	prif_house_roof_wood_side_high_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36296	prif_house_roof_wood_side_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36297	prif_house_roof_wood_side_low_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36300	prif_house_roof_wood_side_top	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36301	prif_house_roof_wood_slope_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36305	prif_house_roof_wood_slope_edge_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36306	prif_house_roof_wood_slope_edge_window_half	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36307	prif_house_roof_wood_slope_edge_window_half_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36303	prif_house_roof_wood_slope_high	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36311	prif_house_roof_wood_slope_high_deco	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36312	prif_house_roof_wood_slope_high_deco_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36302	prif_house_roof_wood_slope_low	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36308	prif_house_roof_wood_slope_low_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36309	prif_house_roof_wood_slope_low_window_half	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36310	prif_house_roof_wood_slope_low_window_half_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36304	prif_house_roof_wood_slope_top	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36313	prif_house_roof_wood_slope_top_deco	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36247	prif_house_wall	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	40309	porcine_hole_rope	quests/quest_porcineofinterest	configs/porcineofinterest.loc	high	stem porcine_
+loc	36248	prif_house_wall2	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36255	prif_house_wall_stone	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36256	prif_house_wall_stone2	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36249	prif_house_window	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36257	prif_house_window_stone	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36613	prif_inn_indoor_stool	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36612	prif_inn_outdoor_stool	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	37958	prif_iorwerth_dungeon_camp_tent	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36660	prif_library_books_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36661	prif_library_books_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36662	prif_library_books_03	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36663	prif_library_cart_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36664	prif_library_cart_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36665	prif_library_cart_03	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36619	prif_library_pillar_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36620	prif_library_pillar_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36621	prif_library_pillar_03	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36614	prif_library_teleporter1	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36615	prif_library_teleporter2	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36491	prif_memoriam_device	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36216	prif_mine_cavetop	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36217	prif_mine_crystal_outcrop_1	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36218	prif_mine_crystal_outcrop_2	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36556	prif_mine_entrance	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36220	prif_mine_mushroom_1	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36211	prif_mine_wall	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36219	prif_mine_wall_deposit	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36212	prif_mine_wall_lamp	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36213	prif_mine_wall_support_left	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	36214	prif_mine_wall_support_right	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas
+loc	37344	prif_recipes	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif_; placed prifddinas

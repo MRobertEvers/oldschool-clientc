@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	12972	set_iron_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12980	set_iron_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12976	set_iron_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12974	set_iron_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12982	set_iron_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12978	set_iron_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	22438	set_justiciar_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	26554	set_league_3_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	26557	set_league_3_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	26560	set_league_3_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	28777	set_league_4_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	28780	set_league_4_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	28783	set_league_4_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	30331	set_league_5_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	30334	set_league_5_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	30337	set_league_5_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	33451	set_league_6_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	33454	set_league_6_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	33457	set_league_6_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	27355	set_masori_fortified	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13000	set_mithril_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13008	set_mithril_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13004	set_mithril_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13002	set_mithril_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	28338	soulreaper	stay	-	medium	dbrows span league, action; no owner
+obj	13010	set_mithril_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13006	set_mithril_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31166	set_mixed_hide_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23113	set_mystic_blue	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23116	set_mystic_dark	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23119	set_mystic_dusk	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23110	set_mystic_light	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	30744	set_oathplate_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	21279	set_obsidian_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13173	set_partyhat	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13024	set_rune_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13060	set_rune_legs_ancient	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13052	set_rune_legs_armadyl	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13056	set_rune_legs_bandos	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13032	set_rune_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13036	set_rune_legs_goldplate	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13048	set_rune_legs_guthix	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13040	set_rune_legs_saradomin	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13028	set_rune_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13044	set_rune_legs_zamorak	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13026	set_rune_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13062	set_rune_skirt_ancient	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13054	set_rune_skirt_armadyl	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13058	set_rune_skirt_bandos	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+loc	4546	horror_far_left_door	quests/quest_horror	configs/quest_horror.loc	high	lostcity quest_horror.loc; script
+obj	13034	set_rune_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13038	set_rune_skirt_goldplate	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13050	set_rune_skirt_guthix	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13042	set_rune_skirt_saradomin	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13030	set_rune_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13046	set_rune_skirt_zamorak	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12984	set_steel_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	20382	set_steel_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	20376	set_steel_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12986	set_steel_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	20385	set_steel_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	20379	set_steel_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	29424	set_sunfire_fanatic	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13066	set_supercombat_potion	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31160	set_swampbark_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31145	set_torva_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	25380	set_trailblazer_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	25383	set_trailblazer_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	25386	set_trailblazer_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	24469	set_twisted_relichunter_t1	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	24472	set_twisted_relichunter_t2	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	24475	set_twisted_relichunter_t3	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13151	set_unholy_book	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31148	set_virtus_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	24792	severed_leg	quests/quest_generalsshadow	configs/generalsshadow.obj	medium	same text as shadow_maj severed leg
+obj	25127	sewervalve_obj	stay	-	high	no refs, no placement
+obj	20074	sgs_ornament_kit	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	25422	shade_bleached_bones	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25430	shadekey_gold_black	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25424	shadekey_gold_bloodred	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+loc	8541	cabbage_1_watered	skill_farming	configs/farming_allotment.loc	high	allotment patch crop loc
+obj	25426	shadekey_gold_brown	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25428	shadekey_gold_crimson	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25432	shadekey_gold_purple	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25476	shades_blood_diary	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25481	shades_blood_scroll	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25463	shades_coffin_black	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25471	shades_coffin_black_open	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25457	shades_coffin_broken	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25459	shades_coffin_bronze	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25469	shades_coffin_bronze_open	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25467	shades_coffin_gold	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25473	shades_coffin_gold_open	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25465	shades_coffin_silver	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25472	shades_coffin_silver_open	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25461	shades_coffin_steel	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25470	shades_coffin_steel_open	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25448	shades_lock_black	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25442	shades_lock_bronze	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25454	shades_lock_gold	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25451	shades_lock_silver	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25445	shades_lock_steel	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25440	shades_prayer_boots	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25436	shades_prayer_bottom	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25438	shades_prayer_helm	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25434	shades_prayer_top	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25474	shades_swamp_diary	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	25478	shades_swamp_scroll	minigames/game_mortton	configs/mortton.obj	high	script game_mortton; existing mortton.obj
+obj	10856	shadow_maj_seers_note	quests/quest_generalsshadow	configs/generalsshadow.obj	high	stem shadow_maj_; declared quest folder
+obj	10857	shadow_maj_severed_leg_inv	quests/quest_generalsshadow	configs/generalsshadow.obj	high	stem shadow_maj_; declared quest folder
+obj	28272	shadow_quartz	quests/quest_deserttreasure	configs/deserttreasure.obj	high	script quest_deserttreasure; quartz family
+obj	1854	shantay_pass	areas/area_alkharid	configs/alkharid.obj	medium	Shantay pass; scripts area_alkharid, al kharid shops
+obj	30900	shark_lure	stay	-	medium	scripts split zulrah and general_use
+obj	34065	shark_lure_pack	stay	-	medium	script general_use only
+obj	12605	sharp_ring	item_imbue	configs/item_imbue.obj	medium	ring enums shared by imbuable rings
+obj	13361	shayzien_body_1	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13366	shayzien_body_2	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13371	shayzien_body_3	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13376	shayzien_body_4	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13381	shayzien_body_5	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13358	shayzien_boots_1	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13363	shayzien_boots_2	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13368	shayzien_boots_3	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13373	shayzien_boots_4	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13378	shayzien_boots_5	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13396	shayzien_crime_reward	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13395	shayzien_gang_intelligence	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13357	shayzien_gloves_1	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13362	shayzien_gloves_2	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13367	shayzien_gloves_3	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13372	shayzien_gloves_4	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13377	shayzien_gloves_5	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13359	shayzien_helm_1	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13364	shayzien_helm_2	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13369	shayzien_helm_3	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13374	shayzien_helm_4	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+loc	15512	ii_fencegate_r	doors	configs/doors.loc	medium	owner ii_fencegate_rc in doors; placed two areas
+obj	13379	shayzien_helm_5	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13360	shayzien_legs_1	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13365	shayzien_legs_2	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13370	shayzien_legs_3	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13375	shayzien_legs_4	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13380	shayzien_legs_5	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	25826	shayzien_lizardkicker	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13382	shayzien_medpack	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	13394	shayzien_meeting_note	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	25829	shayzien_notes	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	25831	shayzien_war_scroll	areas/area_shayzien	configs/shayzien.obj	medium	stem shayzien_; stem table area_shayzien
+obj	22366	shayzienquest_crystal_dummy	quests/quest_taleoftherighteous	configs/taleoftherighteous.obj	medium	stem shayzienquest_; script taleoftherighteous
+obj	22365	shayzienquest_favour_scroll	quests/quest_taleoftherighteous	configs/taleoftherighteous.obj	medium	stem shayzienquest_; script taleoftherighteous
+obj	25706	shayzienquest_note	quests/quest_taleoftherighteous	configs/taleoftherighteous.obj	medium	stem shayzienquest_; script taleoftherighteous
+obj	34479	shepard_choco_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34551	shepard_choco_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34481	shepard_merle_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34553	shepard_merle_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34483	shepard_toasted_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34555	shepard_toasted_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34485	shiba_tan_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34557	shiba_tan_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34489	shiba_toasted_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34561	shiba_toasted_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34487	shiba_white_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34559	shiba_white_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	32916	shipwright_icon_dummy	quests/quest_pandemonium	configs/pandemonium.obj	medium	script quest_pandemonium
+obj	23300	shoulder_parrot	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	33667	sickly_maggot_egg	stay	-	high	placeholder only; no owner
+obj	29663	sigil_of_adroit_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29664	sigil_of_adroit_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26131	sigil_of_aggression_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26132	sigil_of_aggression_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28492	sigil_of_agile_fortune_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28493	sigil_of_agile_fortune_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29678	sigil_of_arcane_swiftness_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29679	sigil_of_arcane_swiftness_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	33057	sigil_of_automation_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	33058	sigil_of_automation_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26008	sigil_of_barrows_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26009	sigil_of_barrows_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26065	sigil_of_binding_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26066	sigil_of_binding_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	33055	sigil_of_conclusion_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	33056	sigil_of_conclusion_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	25993	sigil_of_consistency_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	25994	sigil_of_consistency_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29657	sigil_of_deception_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29658	sigil_of_deception_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26011	sigil_of_deft_strikes_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26012	sigil_of_deft_strikes_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26098	sigil_of_devotion_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26099	sigil_of_devotion_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	33061	sigil_of_efficiency_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	33062	sigil_of_efficiency_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+inv	65	junglestore	areas/area_karamja	configs/karamja.inv	high	lostcity area_karamja karamja.inv
+obj	26017	sigil_of_enhanced_harvest_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26018	sigil_of_enhanced_harvest_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26068	sigil_of_escaping_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26069	sigil_of_escaping_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	33059	sigil_of_eternal_belief_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	33060	sigil_of_eternal_belief_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26056	sigil_of_exaggeration_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26057	sigil_of_exaggeration_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28519	sigil_of_faith_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28520	sigil_of_faith_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26125	sigil_of_finality_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26126	sigil_of_finality_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26005	sigil_of_fortification_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26006	sigil_of_fortification_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26014	sigil_of_freedom_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26015	sigil_of_freedom_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26104	sigil_of_garments_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26105	sigil_of_garments_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29675	sigil_of_gunslinger_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29676	sigil_of_gunslinger_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28480	sigil_of_hoarding_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28481	sigil_of_hoarding_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26143	sigil_of_last_recall_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26144	sigil_of_last_recall_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29660	sigil_of_lithe_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29661	sigil_of_lithe_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29648	sigil_of_meticulousness_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29649	sigil_of_meticulousness_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26053	sigil_of_mobility_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26054	sigil_of_mobility_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26095	sigil_of_nature_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26096	sigil_of_nature_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29666	sigil_of_onslaught_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29667	sigil_of_onslaught_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26128	sigil_of_pious_protection_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26129	sigil_of_pious_protection_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28513	sigil_of_precision_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28514	sigil_of_precision_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26122	sigil_of_preservation_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26123	sigil_of_preservation_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26080	sigil_of_prosperity_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26081	sigil_of_prosperity_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26134	sigil_of_rampage_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26135	sigil_of_rampage_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29654	sigil_of_rampart_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29655	sigil_of_rampart_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26140	sigil_of_remote_storage_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26141	sigil_of_remote_storage_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	25990	sigil_of_resilience_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	25991	sigil_of_resilience_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	28489	sigil_of_resistance_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	28490	sigil_of_resistance_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29669	sigil_of_restoration_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	29670	sigil_of_restoration_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	29651	sigil_of_revoked_limitation_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	22251	oak_shield	skill_fletching	configs/fletching.obj	high	dbrow fletching_oak; script crafting
+obj	29652	sigil_of_revoked_limitation_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26107	sigil_of_slaughter_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26108	sigil_of_slaughter_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26059	sigil_of_specialised_strikes_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26060	sigil_of_specialised_strikes_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow
+obj	26041	sigil_of_stamina_attuned	minigames/minigame_deadman	configs/deadman.obj	medium	sigil family; attuned counterpart of deadman sigil
+obj	26042	sigil_of_stamina_unattuned	minigames/minigame_deadman	configs/deadman.obj	high	sigil; deadman skull shop dbrow

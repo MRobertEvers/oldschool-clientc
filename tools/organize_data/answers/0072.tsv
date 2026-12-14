@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	28937	cert_sunfire_body	minigames/minigame_colosseum	configs/colosseum.obj	medium	colosseum armour
+obj	28934	cert_sunfire_helm	minigames/minigame_colosseum	configs/colosseum.obj	medium	colosseum armour
+obj	28940	cert_sunfire_legs	minigames/minigame_colosseum	configs/colosseum.obj	medium	colosseum armour
+obj	28885	cert_sunlight_antler	general	configs/general.obj	medium	generic noted item; no specific home
+obj	29422	cert_sunshine	general	configs/general.obj	medium	generic noted item; no specific home
+obj	4609	cert_super_kebab	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	6471	cert_supercompost_potion_4	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	6473	cert_supercompost_potion_3	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	6475	cert_supercompost_potion_2	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	6477	cert_supercompost_potion_1	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	2151	cert_swamp_toad	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	25390	cert_swampbark_body	skill_combat	configs/combat.obj	medium	combat gear
+obj	25393	cert_swampbark_gauntlets	skill_combat	configs/combat.obj	medium	combat gear
+obj	25396	cert_swampbark_greaves	skill_combat	configs/combat.obj	medium	combat gear
+obj	25399	cert_swampbark_helm	skill_combat	configs/combat.obj	medium	combat gear
+obj	25402	cert_swampbark_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	5987	cert_sweetcorn	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	5991	cert_sweetcorn_burnt	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	5989	cert_sweetcorn_cooked	skill_cooking	configs/cooking.obj	medium	food or cooking item
+obj	374	cert_swordfish	skill_fishing	configs/fishing.obj	medium	fish product
+obj	31557	cert_swordtip_squid	skill_fishing	configs/fishing.obj	medium	fish product
+obj	2188	cert_tangled_toads_legs	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	254	cert_tarromin	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	96	cert_tarrominvial	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	33110	cert_tbone_steak	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	33113	cert_tbone_steak_burned	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6304	cert_tbw_spider_on_shaft_burnt	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6300	cert_tbw_spider_on_shaft_cooked	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6296	cert_tbw_spider_on_shaft_raw	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6302	cert_tbw_spider_on_stick_burnt	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6298	cert_tbw_spider_on_stick_cooked	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6294	cert_tbw_spider_on_stick_raw	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	6360	cert_tbw_villager_armband_blue	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6348	cert_tbw_villager_armband_cream	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6380	cert_tbw_villager_armband_purple	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6370	cert_tbw_villager_armband_yellow	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6356	cert_tbw_villager_hat_blue	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6346	cert_tbw_villager_hat_cream	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6376	cert_tbw_villager_hat_purple	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6366	cert_tbw_villager_hat_yellow	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6354	cert_tbw_villager_robe_blue	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6344	cert_tbw_villager_robe_cream	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6374	cert_tbw_villager_robe_purple	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6364	cert_tbw_villager_robe_yellow	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6358	cert_tbw_villager_sandals_blue	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6350	cert_tbw_villager_sandals_cream	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6378	cert_tbw_villager_sandals_purple	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6368	cert_tbw_villager_sandals_yellow	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6352	cert_tbw_villager_shirt_blue	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6342	cert_tbw_villager_shirt_cream	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6372	cert_tbw_villager_shirt_purple	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6362	cert_tbw_villager_shirt_yellow	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3124	cert_tbwt_beast_bones	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3149	cert_tbwt_burnt_karambwan	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3189	cert_tbwt_cleaning_cloth	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3145	cert_tbwt_cooked_karambwan	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3126	cert_tbwt_jogre_bones	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3158	cert_tbwt_karambwan_vessel	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3160	cert_tbwt_karambwan_vessel_loaded_with_karambwanji	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3147	cert_tbwt_poorly_cooked_karambwan	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbwt karambwan
+obj	3143	cert_tbwt_raw_karambwan	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	3163	cert_tbwt_sliced_banana	quests/quest_tbwt	configs/tbwt.obj	medium	stem tbw tai bwo wannai
+obj	6334	cert_teak_logs	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting product
+obj	12805	cert_tear_of_saradomin	general	configs/general.obj	medium	generic noted item; no specific home
+obj	26982	cert_temp_lion_helm01	stay	-	high	no recognizable stem or test record
+obj	7802	cert_templetrek_swamp_snake_hide	minigames/minigame_templetrek	configs/templetrek.obj	medium	stem templetrek
+obj	25572	cert_tempoross_damp_egg	minigames/minigame_tempoross	configs/tempoross.obj	medium	stem tempoross
+obj	34680	cert_tfa_zeal_reward	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	stem tfa guthixian archive
+obj	12862	cert_tg14_meal	seasonal	configs/seasonal.obj	medium	thanksgiving meal
+obj	6286	cert_thatching_spar_dense	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6282	cert_thatching_spar_light	general	configs/general.obj	medium	generic noted item; no specific home
+obj	6284	cert_thatching_spar_med	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20111	cert_the_bowl	general	configs/general.obj	medium	generic noted item; no specific home
+obj	23225	cert_thieving_bag	skill_thieving	configs/thieving.obj	medium	thieving item
+obj	5526	cert_tiara	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	5528	cert_tiara_air	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5550	cert_tiara_blood	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5534	cert_tiara_body	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	26802	cert_tiara_catalytic	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5544	cert_tiara_chaos	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5540	cert_tiara_cosmic	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5548	cert_tiara_death	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5536	cert_tiara_earth	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	26805	cert_tiara_elemental	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5538	cert_tiara_fire	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	26789	cert_tiara_gold	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	5546	cert_tiara_law	skill_farming	configs/farming.obj	medium	tithe farm autoweed toggle
+obj	5530	cert_tiara_mind	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5524	cert_tiara_mould	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	5542	cert_tiara_nature	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	5552	cert_tiara_soul	skill_farming	configs/farming.obj	medium	tithe farm autoweed toggle
+obj	5532	cert_tiara_water	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	22122	cert_tiara_wrath	skill_runecraft	configs/runecraft.obj	medium	runecraft tiara
+obj	8838	cert_timberbeam	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting product
+obj	439	cert_tin_ore	skill_mining	configs/mining.obj	medium	ore product
+obj	591	cert_tinderbox	skill_firemaking	configs/firemaking.obj	medium	firemaking tool
+obj	27217	cert_toa_loot_poo	minigames/minigame_toa	configs/toa.obj	medium	toa loot
+obj	27340	cert_toa_supply_energy_2	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27342	cert_toa_supply_energy_1	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27324	cert_toa_supply_heal_overtime_2	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27326	cert_toa_supply_heal_overtime_1	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27350	cert_toa_supply_panicheal_1	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27336	cert_toa_supply_prayer_overtime_2	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27338	cert_toa_supply_prayer_overtime_1	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27344	cert_toa_supply_stats_2	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	27346	cert_toa_supply_stats_1	minigames/minigame_toa	configs/toa.obj	medium	toa supply potion
+obj	2256	cert_toad_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	2218	cert_toad_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	gnome cooking product
+obj	2999	cert_toadflax	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	3003	cert_toadflaxvial	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	30067	cert_tome_of_earth_uncharged	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20717	cert_tome_of_fire_uncharged	general	configs/general.obj	medium	generic noted item; no specific home
+obj	25577	cert_tome_of_water_uncharged	general	configs/general.obj	medium	generic noted item; no specific home
+obj	29959	cert_tonameyo_white	stay	-	high	no recognizable stem or test record
+obj	12433	cert_top_hat	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	21124	cert_topaz_bracelet	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	21097	cert_topaz_necklace	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	21088	cert_topaz_ring	skill_crafting	configs/crafting.obj	medium	crafting product
+obj	12435	cert_tophat_monacle	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	595	cert_torch_lit	skill_firemaking	configs/firemaking.obj	high	lostcity firemaking; text Torch
+obj	597	cert_torch_unlit	skill_firemaking	configs/firemaking.obj	medium	firemaking tool
+obj	23349	cert_tormented_kit	skill_combat	configs/combat.obj	medium	combat gear
+obj	29581	cert_tormented_synapse	bosses/boss_tormented_demons	configs/tormented_demons.obj	medium	tormented demon drop
+obj	270	cert_torstol	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	112	cert_torstolvial	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	20063	cert_torture_kit	skill_combat	configs/combat.obj	medium	combat gear
+obj	26410	cert_torva_chest	skill_combat	configs/combat.obj	medium	combat gear
+obj	26409	cert_torva_helm	skill_combat	configs/combat.obj	medium	combat gear
+obj	26411	cert_torva_legs	skill_combat	configs/combat.obj	medium	combat gear
+obj	21731	cert_tourmaline_core	general	configs/general.obj	medium	generic noted item; no specific home
+obj	20241	cert_town_crier_coat	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	28691	cert_toxic_blowpipe_ornament_kit	skill_combat	configs/combat.obj	medium	combat gear
+obj	10355	cert_trail_amulet_of_glory_4	trail	configs/trail.obj	medium	treasure trail reward
+obj	10357	cert_trail_amulet_of_glory_3	trail	configs/trail.obj	medium	treasure trail reward
+obj	10359	cert_trail_amulet_of_glory_2	trail	configs/trail.obj	medium	treasure trail reward
+obj	10361	cert_trail_amulet_of_glory_1	trail	configs/trail.obj	medium	treasure trail reward
+obj	10363	cert_trail_amulet_of_glory	trail	configs/trail.obj	medium	treasure trail reward
+inv	304	lletyafoodshop1	shop/lletya	configs/lletya.inv	high	single script folder shop/lletya
+obj	11965	cert_trail_amulet_of_glory_6	trail	configs/trail.obj	medium	treasure trail reward
+obj	11967	cert_trail_amulet_of_glory_5	trail	configs/trail.obj	medium	treasure trail reward
+obj	10367	cert_trail_amulet_of_magic	trail	configs/trail.obj	medium	treasure trail reward
+obj	10365	cert_trail_amulet_of_strength	trail	configs/trail.obj	medium	treasure trail reward
+obj	12493	cert_trail_ancient_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	12497	cert_trail_ancient_coif	trail	configs/trail.obj	medium	treasure trail reward
+obj	12509	cert_trail_armadyl_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	12501	cert_trail_bandos_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	10323	cert_trail_bob_shirt_black	trail	configs/trail.obj	medium	treasure trail reward
+obj	10319	cert_trail_bob_shirt_blue	trail	configs/trail.obj	medium	treasure trail reward
+loc	8098	palm_tree_1_dead	skill_farming	configs/farming.loc	high	fruit tree patch loc family
+obj	10321	cert_trail_bob_shirt_green	trail	configs/trail.obj	medium	treasure trail reward
+obj	10325	cert_trail_bob_shirt_purple	trail	configs/trail.obj	medium	treasure trail reward
+obj	10317	cert_trail_bob_shirt_red	trail	configs/trail.obj	medium	treasure trail reward
+obj	12336	cert_trail_briefcase	trail	configs/trail.obj	medium	treasure trail reward
+obj	2715	cert_trail_clue_easy_map001_casket	trail	configs/trail.obj	medium	treasure trail reward
+obj	2718	cert_trail_clue_easy_map002_casket	trail	configs/trail.obj	medium	treasure trail reward
+obj	2721	cert_trail_clue_easy_map003_casket	trail	configs/trail.obj	medium	treasure trail reward
+obj	12320	cert_trail_crier_hat	trail	configs/trail.obj	medium	treasure trail reward
+obj	10403	cert_trail_elegant_pants_male	trail	configs/trail.obj	medium	treasure trail reward
+obj	10423	cert_trail_elegant_pants_female	trail	configs/trail.obj	medium	treasure trail reward
+loc	61828	sangvesti_myrmel_manor_back_door	areas/area_vampyrium	configs/vampyrium.loc	medium	placed vampyrium; door
+obj	10431	cert_trail_elegant_pants_female_b	trail	configs/trail.obj	medium	treasure trail reward
+obj	10435	cert_trail_elegant_pants_female_g	trail	configs/trail.obj	medium	treasure trail reward
+obj	12346	cert_trail_elegant_pants_female_gold	trail	configs/trail.obj	medium	treasure trail reward
+obj	10439	cert_trail_elegant_pants_female_p	trail	configs/trail.obj	medium	treasure trail reward
+obj	12342	cert_trail_elegant_pants_female_pink	trail	configs/trail.obj	medium	treasure trail reward
+obj	10427	cert_trail_elegant_pants_female_r	trail	configs/trail.obj	medium	treasure trail reward
+obj	10411	cert_trail_elegant_pants_male_b	trail	configs/trail.obj	medium	treasure trail reward
+obj	10415	cert_trail_elegant_pants_male_g	trail	configs/trail.obj	medium	treasure trail reward
+obj	12350	cert_trail_elegant_pants_male_gold	trail	configs/trail.obj	medium	treasure trail reward
+obj	10419	cert_trail_elegant_pants_male_p	trail	configs/trail.obj	medium	treasure trail reward
+loc	7719	whiteberry_bush_6	skill_farming	configs/farming.loc	high	bush patch loc family
+obj	12318	cert_trail_elegant_pants_male_pink	trail	configs/trail.obj	medium	treasure trail reward
+obj	10407	cert_trail_elegant_pants_male_r	trail	configs/trail.obj	medium	treasure trail reward
+obj	10401	cert_trail_elegant_shirt_male	trail	configs/trail.obj	medium	treasure trail reward
+obj	10421	cert_trail_elegant_shirt_female	trail	configs/trail.obj	medium	treasure trail reward
+obj	10429	cert_trail_elegant_shirt_female_b	trail	configs/trail.obj	medium	treasure trail reward
+obj	10433	cert_trail_elegant_shirt_female_g	trail	configs/trail.obj	medium	treasure trail reward
+obj	12344	cert_trail_elegant_shirt_female_gold	trail	configs/trail.obj	medium	treasure trail reward
+obj	10437	cert_trail_elegant_shirt_female_p	trail	configs/trail.obj	medium	treasure trail reward
+obj	12340	cert_trail_elegant_shirt_female_pink	trail	configs/trail.obj	medium	treasure trail reward
+obj	10425	cert_trail_elegant_shirt_female_r	trail	configs/trail.obj	medium	treasure trail reward
+obj	11924	malediction_ward	skill_combat	configs/combat.obj	medium	shield; used by enums only
+obj	10409	cert_trail_elegant_shirt_male_b	trail	configs/trail.obj	medium	treasure trail reward
+obj	10413	cert_trail_elegant_shirt_male_g	trail	configs/trail.obj	medium	treasure trail reward
+obj	12348	cert_trail_elegant_shirt_male_gold	trail	configs/trail.obj	medium	treasure trail reward
+obj	10417	cert_trail_elegant_shirt_male_p	trail	configs/trail.obj	medium	treasure trail reward
+obj	12316	cert_trail_elegant_shirt_male_pink	trail	configs/trail.obj	medium	treasure trail reward
+obj	10405	cert_trail_elegant_shirt_male_r	trail	configs/trail.obj	medium	treasure trail reward
+obj	10351	cert_trail_fighter_helm	trail	configs/trail.obj	medium	treasure trail reward
+obj	10395	cert_trail_flared_pants	trail	configs/trail.obj	medium	treasure trail reward
+obj	23268	cert_trail_gilded_dhide_chaps	trail	configs/trail.obj	medium	treasure trail reward
+obj	23259	cert_trail_gilded_dhide_coif	trail	configs/trail.obj	medium	treasure trail reward
+obj	11724	nzone2dose2rangerspotion	minigames/minigame_nightmarezone	configs/nightmarezone.obj	high	stem nzone; nmz script
+obj	23265	cert_trail_gilded_dhide_top	trail	configs/trail.obj	medium	treasure trail reward
+obj	23262	cert_trail_gilded_dhide_vambraces	trail	configs/trail.obj	medium	treasure trail reward
+obj	23277	cert_trail_gilded_pickaxe	trail	configs/trail.obj	medium	trail gilded pickaxe
+obj	10379	cert_trail_guthix_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	10455	cert_trail_guthix_mitre	trail	configs/trail.obj	medium	treasure trail reward
+obj	10467	cert_trail_guthix_robe_l	trail	configs/trail.obj	medium	treasure trail reward
+obj	10463	cert_trail_guthix_robe_t	trail	configs/trail.obj	medium	treasure trail reward
+obj	10345	cert_trail_mage_amulet	trail	configs/trail.obj	medium	treasure trail reward
+obj	10397	cert_trail_pantaloons	trail	configs/trail.obj	medium	treasure trail reward
+obj	12356	cert_trail_pirate_hat	trail	configs/trail.obj	medium	treasure trail reward
+obj	23355	cert_trail_power_ammy	trail	configs/trail.obj	medium	treasure trail reward
+obj	10335	cert_trail_ranger_coif	trail	configs/trail.obj	medium	treasure trail reward
+obj	10333	cert_trail_ranger_legs	trail	configs/trail.obj	medium	treasure trail reward
+obj	10331	cert_trail_ranger_torso	trail	configs/trail.obj	medium	treasure trail reward
+obj	10337	cert_trail_ranger_vambraces	trail	configs/trail.obj	medium	treasure trail reward
+obj	10387	cert_trail_saradomin_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	10453	cert_trail_saradomin_mitre	trail	configs/trail.obj	medium	treasure trail reward
+obj	10465	cert_trail_saradomin_robe_l	trail	configs/trail.obj	medium	treasure trail reward
+obj	10459	cert_trail_saradomin_robe_t	trail	configs/trail.obj	medium	treasure trail reward
+obj	10349	cert_trail_silver_plate_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	10347	cert_trail_silver_plate_legs	trail	configs/trail.obj	medium	treasure trail reward
+obj	23243	cert_trail_silver_plate_skirt	trail	configs/trail.obj	medium	treasure trail reward
+obj	10399	cert_trail_sleeping_cap	trail	configs/trail.obj	medium	treasure trail reward
+obj	12438	cert_trail_third_cape	trail	configs/trail.obj	medium	treasure trail reward
+obj	10393	cert_trail_wig	trail	configs/trail.obj	medium	treasure trail reward
+obj	10371	cert_trail_zamorak_chest	trail	configs/trail.obj	medium	treasure trail reward
+obj	10457	cert_trail_zamorak_mitre	trail	configs/trail.obj	medium	treasure trail reward
+obj	10469	cert_trail_zamorak_robe_l	trail	configs/trail.obj	medium	treasure trail reward
+obj	10461	cert_trail_zamorak_robe_t	trail	configs/trail.obj	medium	treasure trail reward
+obj	25067	cert_trailblazer_axe	seasonal	configs/seasonal.obj	medium	trailblazer tool
+obj	25057	cert_trailblazer_banner	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25014	cert_trailblazer_cane	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25100	cert_trailblazer_graceful_kit	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25060	cert_trailblazer_harpoon	seasonal	configs/seasonal.obj	medium	trailblazer tool
+obj	25088	cert_trailblazer_home_teleport_scroll	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25064	cert_trailblazer_pickaxe	seasonal	configs/seasonal.obj	medium	trailblazer tool
+obj	25011	cert_trailblazer_relic_hunter_boots_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25026	cert_trailblazer_relic_hunter_boots_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25038	cert_trailblazer_relic_hunter_boots_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25002	cert_trailblazer_relic_hunter_hood_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25017	cert_trailblazer_relic_hunter_hood_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25029	cert_trailblazer_relic_hunter_hood_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25008	cert_trailblazer_relic_hunter_legs_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25023	cert_trailblazer_relic_hunter_legs_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25035	cert_trailblazer_relic_hunter_legs_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25005	cert_trailblazer_relic_hunter_top_t3	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25020	cert_trailblazer_relic_hunter_top_t2	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25032	cert_trailblazer_relic_hunter_top_t1	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25097	cert_trailblazer_rug	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25094	cert_trailblazer_statue	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	25091	cert_trailblazer_tool_ornamentkit	seasonal	configs/seasonal.obj	medium	league relic hunter set
+obj	29278	cert_trappers_tipple	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	31821	cert_trawlers_trust	minigames/game_trawler	configs/trawler.obj	medium	fishing trawler item
+obj	6968	cert_triangle_sandwich	macro_sandwich_lady	configs/macro_sandwich_lady.obj	medium	sandwich lady item
+obj	334	cert_trout	skill_fishing	configs/fishing.obj	medium	fish product
+obj	362	cert_tuna	skill_fishing	configs/fishing.obj	medium	fish product
+obj	24653	cert_tut2_raw_shrimp	tutorial	configs/tutorial.obj	medium	tutorial item
+obj	19959	cert_tuxedo_body	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	19974	cert_tuxedo_body_white	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	19971	cert_tuxedo_bowtie	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	19986	cert_tuxedo_bowtie_white	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	19968	cert_tuxedo_feet	general	configs/general.obj	medium	generic cosmetic or misc item
+obj	19983	cert_tuxedo_feet_white	general	configs/general.obj	medium	generic cosmetic or misc item

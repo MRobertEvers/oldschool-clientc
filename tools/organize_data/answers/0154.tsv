@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	12622	100_osman_trellis_winter_end	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12620	100_osman_trellis_winter_single	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12623	100_osman_trellis_winter_t	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12624	100_osman_trellis_winter_x	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12630	100_osman_wall_autumn_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12631	100_osman_wall_autumn_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12654	100_osman_wall_spring_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12711	100_osman_wall_spring_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	11957	100_osman_wall_summer_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	11958	100_osman_wall_summer_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12236	100_osman_wall_winter_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12237	100_osman_wall_winter_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12632	100_osman_wallback_autumn	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12712	100_osman_wallback_spring	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	11959	100_osman_wallback_summer	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12601	100_osman_wallback_winter	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12628	100_osman_walltop_autumn_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12629	100_osman_walltop_autumn_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12652	100_osman_walltop_spring_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12653	100_osman_walltop_spring_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	11955	100_osman_walltop_summer_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	11956	100_osman_walltop_summer_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	34764	fire_altar	skill_runecraft	configs/runecraft.loc	high	Craft-rune altar; lostcity runecraft
+loc	12127	100_osman_walltop_winter_l	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12235	100_osman_walltop_winter_r	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	13414	100_osman_winter_dugupsoil_1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	13415	100_osman_winter_dugupsoil_2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	13416	100_osman_winter_dugupsoil_3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12531	100_pirate_bubbles	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12260	100_portal_chicken	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12365	100_rings_froze	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12366	100_tile	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12367	100_tile_low	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12368	100_tile_low2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12533	100guide_spot_centre	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12535	100guide_spot_corner	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12534	100guide_spot_edge	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	12532	100guide_spotlight	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	content code 100_; ruling recipefordisaster
+loc	14073	10_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14075	10_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14074	10_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14076	14_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14078	14_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14077	14_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14079	15_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14081	15_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14080	15_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14082	18_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14084	18_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14083	18_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14085	19_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14087	19_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14086	19_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14058	1_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14060	1_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14059	1_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	33454	1v1arena_dungeon_brazier	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29553	1v1arena_dungeon_brazier_blue	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29552	1v1arena_dungeon_brazier_wide	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29555	1v1arena_dungeon_brazier_wide_blue	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29556	1v1arena_dungeon_brazier_wide_yellow	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29554	1v1arena_dungeon_brazier_yellow	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33456	1v1arena_dungeon_chalice	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33452	1v1arena_dungeon_fence	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29546	1v1arena_dungeon_lowwall	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29547	1v1arena_dungeon_lowwall_pillar	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33453	1v1arena_dungeon_pillar	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29548	1v1arena_dungeon_pillar_dark01	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29549	1v1arena_dungeon_pillar_dark02	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33467	1v1arena_dungeon_rug_corner	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33466	1v1arena_dungeon_rug_middle	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33465	1v1arena_dungeon_rug_side	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33472	1v1arena_dungeon_skewsteps_corner	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33473	1v1arena_dungeon_skewsteps_corner2	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33470	1v1arena_dungeon_skewsteps_drain	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33471	1v1arena_dungeon_skewsteps_plain	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33468	1v1arena_dungeon_skewsteps_rug	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33469	1v1arena_dungeon_skewsteps_rug_m	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29558	1v1arena_dungeon_skewsteps_rug_middle	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33455	1v1arena_dungeon_statue	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29557	1v1arena_dungeon_statue_dark01	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33463	1v1arena_dungeon_tiles_f	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33458	1v1arena_dungeon_tiles_a	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33459	1v1arena_dungeon_tiles_b	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33460	1v1arena_dungeon_tiles_c	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33461	1v1arena_dungeon_tiles_d	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	42429	1v1arena_dungeon_tiles_d_altar	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	42430	1v1arena_dungeon_tiles_d_water	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33462	1v1arena_dungeon_tiles_e	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	52972	1v1arena_dungeon_tiles_e_bank_icon	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	52971	1v1arena_dungeon_tiles_e_dungeonentrance_icon_clickable	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	52973	1v1arena_dungeon_tiles_e_sword_store_icon	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+varp	4133	varp_colosseum_wave_start_time	minigames/minigame_colosseum	configs/colosseum.varp	high	single script folder colosseum
+loc	33447	1v1arena_dungeon_wall	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33449	1v1arena_dungeon_wall_arch	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33451	1v1arena_dungeon_wall_arch_m	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33450	1v1arena_dungeon_wall_arch_mid	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33448	1v1arena_dungeon_wall_top	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33444	1v1arena_portal_higher	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33443	1v1arena_portal_lower	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33445	1v1arena_portal_roof	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33446	1v1arena_portal_wall	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33441	1v1arena_scryingpool	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	33442	1v1arena_supplies	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29550	1v1arena_wallshield	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	29551	1v1arena_wallshield_wide	areas/area_ferox_enclave	configs/ferox_enclave.loc	medium	1v1 arena; portal to Ferox Enclave
+loc	14088	23_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14090	23_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14089	23_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14091	24_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14093	24_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14092	24_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14094	25_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14096	25_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14095	25_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	58502	25th_grid_blank	stay	-	medium	generic decor; no owner evidence
+loc	14097	27_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14099	27_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14098	27_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14100	29_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14102	29_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14101	29_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	1054	2_handedsign	areas/area_taverly	configs/taverly.loc	medium	sign placed Taverley high
+loc	14103	30_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14105	30_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14104	30_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14109	33_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14111	33_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14110	33_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14112	36_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14114	36_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14113	36_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14115	37_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14117	37_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14116	37_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14118	38_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14120	38_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14119	38_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14061	3_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14063	3_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+obj	7639	burgh_rod_command_final_10	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.obj	medium	script quest_inaidofthemyreque; Rod of Ivandis
+loc	14062	3_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14121	42_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14123	42_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14122	42_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14126	43_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14125	43_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14127	45_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14129	45_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14128	45_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14130	47_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14132	47_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14131	47_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14133	49_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14135	49_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14134	49_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14064	4_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14066	4_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14065	4_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	6405	4d_standing_torch1	stay	-	medium	generic decor; no owner evidence
+loc	6407	4d_standing_torch2	stay	-	medium	generic decor; no owner evidence
+loc	6409	4d_standing_torch3	stay	-	medium	generic decor; no owner evidence
+loc	6411	4d_standing_torch4	stay	-	medium	generic decor; no owner evidence
+loc	2111	slayertower_door_mirror	areas/area_slayer_tower	configs/slayer_tower.loc	medium	placed slayer tower; door of area
+loc	14136	50_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14138	50_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14137	50_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14142	53_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14144	53_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14143	53_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14145	55_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14147	55_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14146	55_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14148	56_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14150	56_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14149	56_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14151	57_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14153	57_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14152	57_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14154	59_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14156	59_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14155	59_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	43851	60_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	43853	60_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	43852	60_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14162	63_fairy_mushroom_ring_cornerb	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14161	63_fairy_mushroom_ring_edgeb	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14160	63_fairy_mushroom_ringb	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	12128	64_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	12130	64_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	12129	64_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	16184	65_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	16186	65_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	16185	65_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14067	6_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14069	6_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14068	6_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14070	7_fairy_mushroom_ring	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14072	7_fairy_mushroom_ring_corner	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	14071	7_fairy_mushroom_ring_edge	general	configs/fairy_mushroom_ring.loc	medium	same ring scenery in many areas
+loc	27028	abyssalsire_exit_lever_inactive	bosses/boss_abyssal_sire	configs/abyssal_sire.loc	high	abyssalsire stem; stem table
+loc	20248	abyssalsire_fairy_mushroom_ring	bosses/boss_abyssal_sire	configs/abyssal_sire.loc	high	abyssalsire stem; stem table
+loc	56451	aec_illusion_debug_cube	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56452	aec_illusion_falloff_1	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56456	aec_illusion_falloff_4	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56457	aec_illusion_falloff_5	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56461	aec_illusion_falloff_8	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56454	aec_illusion_falloff_2l	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56453	aec_illusion_falloff_2r	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	10218	dagexp_ladder24	minigames/minigame_dagannothkings	configs/dagannothkings.loc	medium	dagexp stem; placed waterbirth island
+loc	56460	aec_illusion_falloff_7l	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56459	aec_illusion_falloff_7r	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56465	aec_illusion_ground_decor1	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	56466	aec_illusion_ground_decor2	stay	-	medium	unknown aec_ stem; debug-like decor
+loc	34648	aerial_fishing_king_worm	skill_fishing	configs/fishing.loc	medium	aerial fishing resource
+loc	10048	afk_bloodwood_tree	skill_woodcutting	configs/woodcutting.loc	high	tree with Chop op
+loc	53021	afl_bush1_noop	stay	-	low	unknown afl_ stem; one placement only
+loc	53020	afl_bush1_op	stay	-	low	unknown afl_ stem; one placement only
+loc	53023	afl_bush2_noop	stay	-	low	unknown afl_ stem; one placement only
+loc	53022	afl_bush2_op	stay	-	low	unknown afl_ stem; one placement only
+loc	50878	afl_catbed	stay	-	low	unknown afl_ stem; one placement only
+loc	53012	afl_catbed_noop	stay	-	low	unknown afl_ stem; one placement only
+loc	50881	afl_housetrap_set	stay	-	low	unknown afl_ stem; one placement only
+loc	50879	afl_housetrap_unset_noop	stay	-	low	unknown afl_ stem; one placement only
+loc	16566	aggie_courtyard_barrel	areas/draynor	configs/draynor.loc	medium	aggie stem; placed Draynor high
+loc	16562	aggie_table_small	areas/draynor	configs/draynor.loc	medium	aggie stem; placed Draynor high
+loc	60617	agility_oneway_right_icon	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10854	agility_pyramid_climbing_rocks_falloff	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10853	agility_pyramid_climbing_rocks_inactive	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10897	agility_pyramid_corner1	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10848	agility_pyramid_door_bottom_hotspot	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10849	agility_pyramid_door_bottom_hotspot_mirror	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10844	agility_pyramid_dugupsoil1	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10845	agility_pyramid_dugupsoil2	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+obj	12265	trail_bandos_robe_t	minigames/game_trail	configs/trail_rewards.obj	medium	trail reward dbrow
+loc	10846	agility_pyramid_dugupsoil3	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10847	agility_pyramid_dugupsoil4	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10904	agility_pyramid_gap1	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10905	agility_pyramid_gap2	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10906	agility_pyramid_gap3	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10902	agility_pyramid_ledge1	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10903	agility_pyramid_ledge2	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10874	agility_pyramid_penny_loc	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10872	agility_pyramid_penny_multiloc_level_2	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10873	agility_pyramid_penny_multiloc_level_4	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10866	agility_pyramid_plank_centre	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10898	agility_pyramid_side1	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10899	agility_pyramid_side2	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10900	agility_pyramid_side3	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10901	agility_pyramid_side4	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10907	agility_pyramid_side2_lowwall	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10908	agility_pyramid_side4_steps	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10925	agility_pyramid_side4_steps_offsety	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10850	agility_pyramid_stairs_icon	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10839	agility_pyramid_tent_end	skill_agility	configs/agility.loc	high	agility pyramid course scenery
+loc	10840	agility_pyramid_tent_end_mirror	skill_agility	configs/agility.loc	high	agility pyramid course scenery

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	497	champions_lesserdemon_fire_launch	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	498	champions_lesserdemon_fire_travel	quests/quest_championschallenge	configs/championschallenge.spotanim	high	champions stem; declared quest
+spotanim	151	chargeearthorb_casting	skill_magic	configs/magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	152	chargefireorb_casting	skill_magic	configs/magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	149	chargewaterorb_casting	skill_magic	configs/magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	150	chargewindorb_casting	skill_magic	configs/magic.spotanim	high	magic_spell dbrow in skill_magic
+spotanim	908	chinchompa_grenade	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	240	chompy_toad_exploding	quests/quest_chompybird	configs/chompybird.spotanim	medium	script quest_chompybird
+spotanim	2659	coa_blades	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	2657	coa_electricity_proj	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	3022	coa_elias_bind_spotanim_01	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	2658	coa_player_grapple_spot	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	3014	coa_throwaxe_arrav	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	3016	coa_throwaxe_arrav_backcatch	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	3017	coa_throwaxe_arrav_backcatch_impact	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	3015	coa_throwaxe_arrav_short	quests/quest_curseofarrav	configs/curseofarrav.spotanim	medium	coa stem; arrav npcs
+spotanim	354	comedy_smoke_fall	stay	-	high	used by four quests
+spotanim	102	confuse_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	104	confuse_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	103	confuse_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	982	contact_darkning	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	984	contact_offensive	skill_combat	configs/combat.spotanim	medium	weapon effect reused by crystal staff, dawnbringer
+spotanim	985	contact_offensive_impact	skill_combat	configs/combat.spotanim	medium	weapon effect reused by crystal staff, dawnbringer
+spotanim	986	contact_offensive_travel	skill_combat	configs/combat.spotanim	medium	weapon effect reused by crystal staff, dawnbringer
+spotanim	2081	contact_scarab_ranged	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	983	contact_summon	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	988	contact_swarm_centre	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	991	contact_swarm_centre_rev	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	987	contact_swarm_front	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	990	contact_swarm_front_rev	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	989	contact_swarm_rear	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	992	contact_swarm_rear_rev	quests/quest_contact	configs/contact.spotanim	medium	contact stem; script quest_contact
+spotanim	47	cooking_make_wine_spotanim	skill_cooking	configs/cooking.spotanim	high	script skill_cooking
+spotanim	3452	crab_boss_remains_idle_spot	quests/quest_crabquest	configs/crabquest.spotanim	medium	crab stem; declared quest
+spotanim	4022	crab_flyingpenguin	quests/quest_crabquest	configs/crabquest.spotanim	medium	crab stem; declared quest
+spotanim	2129	crondis_column_trap_anim	minigames/minigame_toa	configs/toa.spotanim	high	script toa; crondis stem
+spotanim	27	crossbowbolt_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	145	crumbleundead_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	147	crumbleundead_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	146	crumbleundead_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1705	crystal_dark_beast_range_travel	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1706	crystal_dark_beast_range_travel_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1703	crystal_dragon_magic_impact	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1704	crystal_dragon_magic_impact_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1701	crystal_dragon_magic_travel	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1702	crystal_dragon_magic_travel_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	3547	crystal_flecked_shatter_spotanim	stay	-	high	no refs; crystal flecked unplaced
+spotanim	1717	crystal_hunllef_crystals_hit	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1718	crystal_hunllef_crystals_hit_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1709	crystal_hunllef_magic_impact	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1710	crystal_hunllef_magic_impact_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1707	crystal_hunllef_magic_travel	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1708	crystal_hunllef_magic_travel_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1715	crystal_hunllef_prayer_impact	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1716	crystal_hunllef_prayer_impact_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1713	crystal_hunllef_prayer_travel	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1714	crystal_hunllef_prayer_travel_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1711	crystal_hunllef_range_travel	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1712	crystal_hunllef_range_travel_hm	minigames/minigame_gauntlet	configs/gauntlet.spotanim	high	script minigame_gauntlet
+spotanim	1689	crystal_smallaxe_swoosh_spotanim	skill_combat	configs/combat.spotanim	medium	small axe swoosh like dragon sibling
+spotanim	1719	crystal_staff_casting	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1722	crystal_staff_casting_hm	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1721	crystal_staff_impact	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1724	crystal_staff_impact_hm	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1720	crystal_staff_projectile	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1723	crystal_staff_projectile_hm	skill_combat	configs/combat.spotanim	medium	staff effects reuse combat visuals
+spotanim	1969	crystal_teleother_spot	stay	-	high	no refs or scripts
+spotanim	108	curse_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	110	curse_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	109	curse_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1869	dark_demonbane_cast_spotanim	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1870	dark_demonbane_hit_spotanim	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	483	dark_spec_spot	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1100	darkbow_dragon_head_flying_impact_anim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1099	darkbow_dragon_head_flying_projanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1101	darkbow_generic_smoke_arrow_flight	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1103	darkbow_smoke_arrow_impact	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1543	dawnbringer_casting	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1546	dawnbringer_casting_spec	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1545	dawnbringer_impact	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1548	dawnbringer_impact_spec	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1544	dawnbringer_projectile	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1547	dawnbringer_projectile_spec	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	3565	deadman_2026_home_tele_spotanim_full	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3566	deadman_2026_home_tele_spotanim_01	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3567	deadman_2026_home_tele_spotanim_02	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3568	deadman_2026_home_tele_spotanim_03	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3569	deadman_2026_home_tele_spotanim_04	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3570	deadman_2026_home_tele_spotanim_05	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3571	deadman_2026_home_tele_spotanim_06	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3573	deadman_2026_sotd_special_extra	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	3572	deadman_2026_sotd_special_start	minigames/minigame_deadman	configs/deadman.spotanim	high	deadman stem; declared
+spotanim	465	deal_spotanim	quests/quest_rumdeal	configs/rumdeal.spotanim	medium	deal stem; rumdeal cast
+spotanim	356	deserttreasure_cracks_floor_spotanim	quests/quest_deserttreasure	configs/deserttreasure.spotanim	high	stem; scripts deserttreasure
+spotanim	2262	deserttreasure_cracks_floor_spotanim_quick	quests/quest_deserttreasure	configs/deserttreasure.spotanim	high	stem; scripts deserttreasure
+spotanim	355	deserttreasure_scarab_cracks_wall	quests/quest_deserttreasure	configs/deserttreasure.spotanim	high	stem; scripts deserttreasure
+spotanim	503	devious_assassin_teleport_spotanim	quests/quest_deviousminds	configs/deviousminds.spotanim	high	script quest_deviousminds
+spotanim	504	devious_assassin_teleportreverse_spotanim	quests/quest_deviousminds	configs/deviousminds.spotanim	high	script quest_deviousminds
+spotanim	505	devious_explosion	quests/quest_deviousminds	configs/deviousminds.spotanim	high	script quest_deviousminds
+spotanim	1211	dh_sword_update_armadyl_special_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1212	dh_sword_update_bandos_special_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1213	dh_sword_update_saradomin_god_special_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1209	dh_sword_update_saradomin_special_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1210	dh_sword_update_zamorak_special_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1034	dorgesh_artifact_spell_spot	areas/dorgeshkaan	configs/dorgeshkaan.spotanim	medium	dorgesh stem; script area
+spotanim	1035	dorgesh_ball_spotanim	areas/dorgeshkaan	configs/dorgeshkaan.spotanim	medium	dorgesh stem
+spotanim	1036	dorgesh_grapple_spot	areas/dorgeshkaan	configs/dorgeshkaan.spotanim	medium	dorgesh stem
+spotanim	65	double_springtrap_release	stay	-	high	used by upass and mm
+spotanim	66	double_springtrap_reset	stay	-	high	used by upass and mm
+spotanim	2656	dov_dimintheis_receive_shield_spotanim	quests/quest_defenderofvarrock	configs/defenderofvarrock.spotanim	medium	dov stem
+spotanim	3834	dr_dodge_visuals	stay	-	high	no refs; dr_ stem unknown
+spotanim	1116	dragon_arrow_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1171	dragon_claws_spot	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1468	dragon_crossbowbolt_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1897	dragon_halberd_special_east_blue	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1893	dragon_halberd_special_east_darkred	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1172	dragon_halberd_special_east_red	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1234	dragon_halberd_special_east_white	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1896	dragon_halberd_special_north_blue	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1892	dragon_halberd_special_north_darkred	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	506	dragon_halberd_special_north_red	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1233	dragon_halberd_special_north_white	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1895	dragon_halberd_special_south_blue	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1891	dragon_halberd_special_south_darkred	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	478	dragon_halberd_special_south_red	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1232	dragon_halberd_special_south_white	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1898	dragon_halberd_special_west_blue	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1894	dragon_halberd_special_west_darkred	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1231	dragon_halberd_special_west_red	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1235	dragon_halberd_special_west_white	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1301	dragon_javelin_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	393	dragon_ranged_fire_attack	minigames/minigame_cox	configs/cox.spotanim	medium	script minigame_cox
+spotanim	1154	dragon_slayer_qip_fire_spotanim	quests/quest_dragon	configs/dragon.spotanim	high	script quest_dragon
+spotanim	1155	dragon_slayer_qip_fireball_projectile	quests/quest_dragon	configs/dragon.spotanim	high	script quest_dragon
+spotanim	479	dragon_smallaxe_swoosh_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1320	dragon_taxe_launch	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1317	dragon_taxe_launch_spec	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1319	dragon_taxe_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	1318	dragon_taxe_travel_spec	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	28	dragon_tknife_travel	skill_combat	configs/combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	559	dragon_two_handed_sword_blast	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1292	dragon_warhammer_sa_spotanim	skill_combat	configs/combat.spotanim	high	weapon special; scripts skill_combat
+spotanim	1813	drakan_incinerate_death	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	1071	dream_everlasting_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1072	dream_everlasting_transform_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1669	dream_humidify_spell_projanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1061	dream_humidify_spell_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	2294	dream_humidify_spell_spotanim_norain	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1074	dream_hunter_spell_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1057	dream_illusive_diggin_spotanim_1	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1058	dream_illusive_diggin_spotanim_2	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1073	dream_illusive_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1075	dream_illusive_stomped_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1066	dream_inadequacy_mouth_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1065	dream_inadequacy_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1068	dream_inadequacy_transform_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1063	dream_plank_make_spell_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1067	dream_razor_beast_spawn_projanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1064	dream_razor_beast_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1059	dream_spell_monsterexam_statspy_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1060	dream_spell_playerexam_statspy_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1062	dream_spellbook_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1069	dream_untouchable_spawn_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1070	dream_untouchable_transform_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	1056	dream_zeds_spotanim	quests/quest_dreammentor	configs/dreammentor.spotanim	medium	dream stem; dreammentor cast
+spotanim	268	druid_shooting_star	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	264	druidicspirit_bloom_player_spotanim	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	263	druidicspirit_bloom_spotanim	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	255	druidicspirit_druidsshield	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	266	druidicspirit_effect	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	259	druidicspirit_priest_bless	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	269	druidpouch_impact	quests/quest_druidspirit	configs/druidspirit.spotanim	high	scripts quest_druidspirit
+spotanim	1475	ds2_robert_spec_launch	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	ds2 stem
+spotanim	1476	ds2_robert_spec_travel	quests/quest_dragonslayer2	configs/dragonslayer2.spotanim	high	ds2 stem
+spotanim	2529	dt2_guardian_rock_fall	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 boss mechanic
+spotanim	2506	dt2_leviathan_bomb01	bosses/boss_dt2	configs/dt2.spotanim	medium	dt2 leviathan boss
+spotanim	2316	dt2_wight_curse_casting	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 wight stem
+spotanim	2544	dt2_wight_curse_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2543	dt2_wight_curse_travel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2533	dt2_wight_ketla_dodge_travel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2532	dt2_wight_ketla_focus_shot	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2546	dt2_wight_ketla_focus_shot_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2530	dt2_wight_ketla_ranged_travel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2545	dt2_wight_lightning	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2538	dt2_wight_persten_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2537	dt2_wight_persten_travel	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2531	dt2_wight_skull_spotanim	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2315	dt2_wight_slam_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2301	dt2_wight_teleport	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	2539	dt2_wight_vial_impact	quests/quest_deserttreasureii	configs/deserttreasureii.spotanim	medium	dt2 stem
+spotanim	696	dttd_bone_crossbowbolt_travel	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	698	dttd_bone_crossbowbolt_travel_sp_attack	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	695	dttd_bone_dealer_coat_opening	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	692	dttd_bowl_magic	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	704	dttd_dagger_sp_attack_spotanim	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	701	dttd_drill_machine_broken_parts_proj_1	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	702	dttd_drill_machine_broken_parts_proj_2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	703	dttd_drill_machine_broken_parts_proj_3	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	700	dttd_drill_machine_smashing_smoke	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	691	dttd_sigmund_vanish	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	693	dttd_zanik_arm_puts_lid_on_box	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	694	dttd_zaniks_crossbow_drawn_and_fired	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.spotanim	high	dttd stem; scripts quest
+spotanim	346	dwarf_rock_explosion	stay	-	high	no refs or scripts
+spotanim	291	eadgar_stunned	quests/quest_eadgar	configs/eadgar.spotanim	high	script quest_eadgar
+spotanim	290	eadgar_thrown_club	quests/quest_eadgar	configs/eadgar.spotanim	high	script quest_eadgar
+spotanim	957	eaglepeak_mechbird_start_e	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	956	eaglepeak_mechbird_start_n	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	958	eaglepeak_mechbird_start_s	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	959	eaglepeak_mechbird_start_w	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	960	eaglepeak_mechbird_travel	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	961	eaglepeak_mecheagle_spot_ne	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	963	eaglepeak_mecheagle_spot_ne_180	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	962	eaglepeak_mecheagle_spot_sw	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	964	eaglepeak_mecheagle_spot_sw_180	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	965	eaglepeak_uberkebbit_projanim	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	966	eaglepeak_uberkebbit_spotanim	quests/quest_eaglepeak	configs/eaglepeak.spotanim	high	eaglepeak stem; script
+spotanim	138	earthblast_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	140	earthblast_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	139	earthblast_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	123	earthbolt_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	125	earthbolt_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	124	earthbolt_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	96	earthstrike_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	98	earthstrike_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	97	earthstrike_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1461	earthsurge_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	2905	earthsurge_casting_fast	skill_combat	configs/combat.spotanim	medium	earthsurge spell family
+spotanim	1463	earthsurge_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1462	earthsurge_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	164	earthwave_casting	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	166	earthwave_impact	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	165	earthwave_travel	skill_combat	configs/combat.spotanim	high	magic_spell dbrow in skill_combat
+spotanim	1273	ectophial_pour_spotanim	quests/quest_ghostsahoy	configs/ghostsahoy.spotanim	medium	script quest_ghostsahoy
+spotanim	1789	eldritch_smoke_impact	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	1787	eldritch_smoke_travel	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	1788	eldritch_smoke_travel_back	quests/quest_sinsofthefather	configs/sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	537	enakh_blood_blitz_travel	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	531	enakh_boneguard_glow_large_attack	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	532	enakh_boneguard_glow_large_block	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	534	enakh_boneguard_glow_large_death	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	530	enakh_boneguard_glow_large_ready	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	533	enakh_boneguard_glow_large_walk	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	526	enakh_boneguard_glow_small_attack	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	527	enakh_boneguard_glow_small_block	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	529	enakh_boneguard_glow_small_death	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	535	enakh_enakhra_transform_spotanim	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	539	enakh_ice_barrage_impact	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	540	enakh_ice_burst_travel	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	536	enakh_shadow_blitz_travel	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem
+spotanim	538	enakh_spell_blood_barrage_impact	quests/quest_enakhraslament	configs/enakhraslament.spotanim	high	enakh stem

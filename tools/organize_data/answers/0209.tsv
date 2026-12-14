@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	23888	fai_varrock_stone_short_wall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23889	fai_varrock_stone_short_wall_cut	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23892	fai_varrock_stone_short_wall_cut_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7167	fai_varrock_stool_1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5554	fai_varrock_suitofarmour	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	60839	fai_varrock_suitofarmour_with_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	60838	fai_varrock_suitofarmour_without_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	4502	fai_varrock_swing_lantern	general	configs/lanterns.loc	medium	fai_varrock stem; placed in several areas
+loc	4503	fai_varrock_swing_lantern_unlit	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2723	fai_varrock_swings	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2785	fai_varrock_sword_display	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	1764	fai_varrock_sword_dummy	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3019	fai_varrock_sword_shop_poster	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3020	fai_varrock_sword_shop_poster02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3021	fai_varrock_sword_shop_poster03	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2290	fai_varrock_sword_shop_sign	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2783	fai_varrock_sword_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	60830	fai_varrock_sword_table_with_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	60829	fai_varrock_sword_table_without_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2916	fai_varrock_swordcase_scimitar	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2782	fai_varrock_swordcase_shortswords	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	2977	fai_varrock_swordcase_swords	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	47415	fai_varrock_table_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47416	fai_varrock_table_hairdresser02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2490	fai_varrock_tent_peak	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2461	fai_varrock_tent_peg_coner	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2462	fai_varrock_tent_peg_coner_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2464	fai_varrock_tent_slope1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2489	fai_varrock_tent_slope2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2463	fai_varrock_tentdoor	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2460	fai_varrock_tentwall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23767	fai_varrock_thatched_roof_balcony	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23768	fai_varrock_thatched_roof_balcony_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7418	fai_varrock_throne	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3042	fai_varrock_toolset	general	configs/toolsets.loc	medium	fai_varrock stem; placed in several areas
+loc	3043	fai_varrock_toolset_02	general	configs/toolsets.loc	medium	fai_varrock stem; placed in several areas
+loc	2725	fai_varrock_toy_building_blocks	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2729	fai_varrock_toy_dolls_balls	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2726	fai_varrock_toy_wooden_weapons	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4492	fai_varrock_trophy_bass_4	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4490	fai_varrock_trophy_kursk_2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4491	fai_varrock_trophy_swordfish_4	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4500	fai_varrock_two_candles	general	configs/candles.loc	medium	fai_varrock stem; placed in several areas
+loc	15494	fai_varrock_underground	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15497	fai_varrock_underground_double	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15498	fai_varrock_underground_double_term_l	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15499	fai_varrock_underground_double_term_r	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15495	fai_varrock_underground_join	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15496	fai_varrock_underground_join_mirror	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15500	fai_varrock_underground_support	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	15501	fai_varrock_underground_support2	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed Varrock sewers
+loc	2214	fai_varrock_unfinished_weapons_01	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	2215	fai_varrock_unfinished_weapons_02	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	2273	fai_varrock_unfinished_weapons_03	general	configs/weapon_displays.loc	medium	fai_varrock stem; placed in several areas
+loc	2135	fai_varrock_varrock_barrel_of_staffs	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14859	fai_varrock_wallhanging_sarodomin_star	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	472	fai_varrock_walls_crumble_low1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	473	fai_varrock_walls_crumble_low2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	455	fai_varrock_walls_poor_crumble	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	459	fai_varrock_walls_poor_crumble_left	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	456	fai_varrock_walls_poor_crumble_double	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	457	fai_varrock_walls_poor_crumble_double_left	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	458	fai_varrock_walls_poor_crumble_double_small	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	460	fai_varrock_walls_poor_crumble_inv	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	461	fai_varrock_walls_poor_crumble_inv_left	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	462	fai_varrock_walls_poor_crumble_small	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	464	fai_varrock_walls_poor_crumble_small_inv	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	465	fai_varrock_walls_poor_crumble_small_inv_left	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47399	fai_varrock_wallshelf_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47400	fai_varrock_wallshelf_hairdresser02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5103	fai_varrock_wallshield	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7193	fai_varrock_wardrobe	general	configs/wardrobes.loc	medium	fai_varrock stem; placed in several areas
+loc	7198	fai_varrock_wardrobe_posh2	general	configs/wardrobes.loc	medium	fai_varrock stem; placed in several areas
+loc	4058	fai_varrock_washing_line_5	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4487	fai_varrock_washing_line_3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4059	fai_varrock_washing_line_post_4	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23862	fai_varrock_watchtower_corner_lvl3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23865	fai_varrock_watchtower_roof_3x3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23859	fai_varrock_watchtower_support_lvl1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23860	fai_varrock_watchtower_support_lvl2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23863	fai_varrock_watchtower_wall_lvl3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23861	fai_varrock_watchtower_wooden_beam_lvl2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+obj	6685	4dosepotionofsaradomin	skill_herblore	configs/herblore.obj	medium	potion product (Saradomin brew)
+loc	3044	fai_varrock_weaponcase_bows	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2978	fai_varrock_weaponcase_large	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3018	fai_varrock_weaponcase_large_privatecollection	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3646	fai_varrock_well	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2724	fai_varrock_whirly_washing_line	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5097	fai_varrock_whistle	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2564	fai_varrock_windmill_balcony	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+npc	6784	0_47_59_lavafish	skill_fishing	configs/fishing.npc	high	lostcity fishing spot; real data
+loc	2565	fai_varrock_windmill_balcony_wall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2566	fai_varrock_windmill_balcony_wall_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2573	fai_varrock_windmill_base_empty	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	14960	fai_varrock_windmill_base	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2568	fai_varrock_windmill_beam	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2570	fai_varrock_windmill_beam_support	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2571	fai_varrock_windmill_engine_center	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2572	fai_varrock_windmill_millstone	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2562	fai_varrock_windmill_term	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2563	fai_varrock_windmill_term_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2554	fai_varrock_windmill_wall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+obj	22740	brut_dragon_spear_p++	stay	-	medium	weapon variant; no refs or placement
+loc	2555	fai_varrock_windmill_wall_type2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2556	fai_varrock_windmill_wall_type2_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2557	fai_varrock_windmill_wall_type2_mirror_5	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2558	fai_varrock_windmill_window	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2560	fai_varrock_windmill_window_large	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2561	fai_varrock_windmill_window_large_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2453	fai_varrock_wine_rack	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23854	fai_varrock_wooden_railing_cut	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7175	fai_varrock_wooden_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47401	fai_varrock_wooden_table_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47406	fai_varrock_wooden_table_hairdresser02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7169	fai_varrock_wooden_table_small	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23852	fai_varrock_woodenrailing	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23857	fai_varrock_woodenrailing_filler_fix	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23858	fai_varrock_woodenrailing_filler_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23853	fai_varrock_woodensupport	general	configs/supports.loc	medium	fai_varrock stem; placed in several areas
+loc	3209	fai_varrock_woodpile	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	40426	fai_varrock_woodpile_alt	general	configs/wood_piles.loc	medium	fai_varrock stem; placed in several areas
+loc	2279	fai_varrock_workbench	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	6812	fai_varrock_zamorak_rugcorner	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	6814	fai_varrock_zamorak_rugmiddle	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	6813	fai_varrock_zamorak_rugside	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23733	fai_varrockwall	general	configs/varrock_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	23734	fai_varrockwall_hillskew	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	11585	fai_viking_roof_filler	stay	-	medium	viking stem; placement unknown
+loc	24246	fai_wall_fix_one	areas/area_falador	configs/falador.loc	high	placed Falador; fai_ wall fix
+loc	24247	fai_wall_fix_two	areas/area_falador	configs/falador.loc	high	placed Falador; fai_ wall fix
+loc	12671	fai_wiztower_battlements	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12543	fai_wiztower_big_wooden_table	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12540	fai_wiztower_bookcase_wall	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12687	fai_wiztower_bridge_basic_floor	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12693	fai_wiztower_bridge_corner_floor	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12694	fai_wiztower_bridge_corner_floor_mirror	areas/area_wizard_tower	configs/wizard_tower.loc	medium	fai_wiztower stem
+loc	12688	fai_wiztower_bridge_cut_corner_floor	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12689	fai_wiztower_bridge_cut_corner_floor_mirror	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12692	fai_wiztower_bridge_edge_floor	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12690	fai_wiztower_bridge_floor_wall_corner	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12691	fai_wiztower_bridge_floor_wall_corner_mirror	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12685	fai_wiztower_bridge_link_inner	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12686	fai_wiztower_bridge_link_inner_mirror	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12683	fai_wiztower_bridge_link_under_pole	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12684	fai_wiztower_bridge_link_under_pole_mirror	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12696	fai_wiztower_bridge_walls	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12682	fai_wiztower_bridgesupport	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12698	fai_wiztower_floor_diagonal	areas/area_wizard_tower	configs/wizard_tower.loc	medium	fai_wiztower stem
+loc	12695	fai_wiztower_internal_walls	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12542	fai_wiztower_lantern	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12541	fai_wiztower_table	areas/area_wizard_tower	configs/wizard_tower.loc	medium	fai_wiztower stem
+loc	12674	fai_wiztower_upper_walls	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12680	fai_wiztower_upper_walls_window	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12672	fai_wiztower_wall_battlements	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12662	fai_wiztower_walls	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12663	fai_wiztower_walls_terminator_left	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12664	fai_wiztower_walls_terminator_right	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12669	fai_wiztower_walls_window	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	12544	fai_wiztower_wooden_table_small	areas/area_wizard_tower	configs/wizard_tower.loc	high	fai_wiztower stem; placed wizard tower
+loc	16249	fairy2_bow_crates	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16278	fairy2_bullrush_falloff	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16282	fairy2_bullrush_falloff_cave	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16275	fairy2_bullrush_large	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16279	fairy2_bullrush_large_cave	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16276	fairy2_bullrush_small	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16280	fairy2_bullrush_small_cave	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16277	fairy2_bullrush_tile	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16281	fairy2_bullrush_tile_cave	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16255	fairy2_centaur_area_rocks1	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16256	fairy2_centaur_area_rocks2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16257	fairy2_centaur_area_rocks3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16258	fairy2_centaur_area_rocks4	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16259	fairy2_centaur_area_rocks5	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16297	fairy2_cliff_wall_top	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16292	fairy2_cliffwall	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16248	fairy2_crate_wands	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16240	fairy2_crutch	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16241	fairy2_crutch2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16242	fairy2_crutch3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16239	fairy2_first_aid_box	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16285	fairy2_forest	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16287	fairy2_forest2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16289	fairy2_forest3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16293	fairy2_forest_cliff_join	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16294	fairy2_forest_cliff_join_mirror	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16298	fairy2_forest_cliff_top_edge_corner	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16299	fairy2_forest_cliff_top_edge_corner_mirror	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16286	fairy2_forest_top	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16288	fairy2_forest_top2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16290	fairy2_forest_top3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16300	fairy2_forest_top_edge	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16301	fairy2_forest_top_edge_corner	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16291	fairy2_forest_top_simple	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16295	fairy2_foresttop_cliff_join	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16296	fairy2_foresttop_cliff_join_mirror	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16283	fairy2_large_mossy_rock	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16284	fairy2_large_mossy_rock2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16271	fairy2_little_flowers_1	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16272	fairy2_little_flowers_2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16273	fairy2_little_flowers_3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16274	fairy2_little_flowers_4	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16245	fairy2_map_table	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16246	fairy2_map_table_stool	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16243	fairy2_medical_screen	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16244	fairy2_medical_table	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16265	fairy2_pine_tree_large	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16264	fairy2_pine_tree_medium	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	58199	fairy2_pine_tree_small	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+npc	10809	nylocas_boss_magic_hard	minigames/minigame_tob	configs/tob.npc	high	scripts minigames/minigame_tob; nylocas
+loc	16267	fairy2_plant_1	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16268	fairy2_plant_2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16269	fairy2_plant_3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16270	fairy2_plant_4	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16234	fairy2_stretcher1	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	50051	vmq1_prisondoor	areas/varrock	configs/varrock.loc	medium	gate placed Varrock palace
+loc	16235	fairy2_stretcher2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16236	fairy2_stretcher3	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16237	fairy2_stretcher4	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16238	fairy2_stretcher5	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16304	fairy2_stretcher_queen_empty	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16305	fairy2_stretcher_queen	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16306	fairy2_stretcher_queen2	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16254	fairy2_tactical_map_frame	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	16247	fairy2_wall_map	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+obj	4893	barrows_dharok_body_75	skill_combat	configs/barrows.obj	high	name family skill_combat; scripts
+loc	16302	fairy2_waterfall_bottom	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 content code; stem family
+loc	12107	fairy_barrel	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	16253	fairy_barrel_blue	quests/quest_fairytale2	configs/fairytale2.loc	medium	placed 36_69 with fairy2 camp
+loc	12068	fairy_bench_lft	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12069	fairy_bench_rht	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12066	fairy_bench_viles_lft	quests/quest_fairytale2	configs/fairytale2.loc	high	used by fairytale2_bench multi
+loc	12067	fairy_bench_viles_rht	quests/quest_fairytale2	configs/fairytale2.loc	high	used by fairytale2_bench multi
+loc	12064	fairy_cert_large	quests/quest_fairytale2	configs/fairytale2.loc	medium	used by fairytale2 multi
+loc	12065	fairy_cert_small	quests/quest_fairytale2	configs/fairytale2.loc	medium	healing certificate; fairytale2 pair
+loc	12120	fairy_chest_closed	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12114	fairy_cow_in_wheel	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	41420	fairy_crate_2_noop	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	41421	fairy_crate_noop	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12125	fairy_draynor_gravestone	quests/quest_fairytale1	configs/fairytale1.loc	medium	fairy stem; Draynor gravestone
+loc	12049	fairy_dugupsoil_1	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12050	fairy_dugupsoil_2	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12051	fairy_dugupsoil_3	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12116	fairy_empty_shelf	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12111	fairy_fat_cow	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12089	fairy_fountain_small	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12100	fairy_furnace	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	16180	fairy_furnace_door_left	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12101	fairy_furnace_glow	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12110	fairy_gag_banner	quests/quest_fairytale1	configs/fairytale1.loc	medium	fairy stem; Draynor G.A.G. banner
+loc	12092	fairy_godfathers_throne	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12044	fairy_mushroom_gate	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12124	fairy_mushroom_railing	areas/area_lostcity	configs/lostcity.loc	medium	fairy stem; placed Zanaris squares
+loc	12003	fairy_mushroom_ring3	general	configs/fairy_rings.loc	medium	fairy ring; enums of fairy rings
+loc	12094	fairy_mushroom_ring	general	configs/fairy_rings.loc	medium	fairy ring; enums of fairy rings
+loc	12095	fairy_mushroom_ring2	general	configs/fairy_rings.loc	medium	fairy ring; enums of fairy rings
+loc	12097	fairy_mushroom_ring_corner	general	configs/fairy_rings.loc	medium	fairy ring; enums of fairy rings

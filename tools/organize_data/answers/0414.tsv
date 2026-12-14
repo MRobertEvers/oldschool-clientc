@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	693	wave_impact	skill_combat	configs/skill_combat.seq	medium	wave spells; skill_combat spells
+seq	692	wave_travel	skill_combat	configs/skill_combat.seq	medium	wave spells; skill_combat spells
+seq	11756	wbr_vention_hellhound_attack	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	high	follows owner npcs
+seq	11754	wbr_vention_hellhound_death	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	high	follows owner npcs
+seq	11755	wbr_vention_hellhound_defend	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	high	follows owner npcs
+seq	9985	wbr_vetion_entrance_frame	bosses/boss_wilderness_singles	configs/wilderness_singles.seq	high	follows owner npcs
+seq	2351	weak_door_fall	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2356	weak_door_fall_north	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2353	weak_door_fall_west	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2352	weak_door_fallen	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2358	weak_door_fallen_north	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2355	weak_door_fallen_west	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2357	weak_door_north	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	2354	weak_door_west	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	follows owner npcs
+seq	671	weaken_casting	skill_combat	configs/skill_combat.seq	high	script; dbrow skill_combat
+seq	673	weaken_impact	skill_combat	configs/skill_combat.seq	high	script; dbrow skill_combat
+seq	672	weaken_travel	skill_combat	configs/skill_combat.seq	high	script; dbrow skill_combat
+seq	11472	weapon_morrigans_javelin_projanim	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	11469	weapon_morrigans_javelin_spotanim	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	11471	weapon_morrigans_taxe_projanim	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	11470	weapon_morrigans_taxe_spotanim	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	11222	weapon_sword_osmumten03_special	skill_combat	configs/skill_combat.seq	medium	weapon special effect
+seq	1733	weathervain	stay	-	high	no evidence of home
+seq	488	weathervane	quests/quest_onesmallfavour	configs/onesmallfavour.seq	medium	script onesmallfavour
+seq	6550	werewolf_update_angry_chathead	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	script sinsofthefather
+seq	6536	werewolf_update_attack	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6537	werewolf_update_death	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6538	werewolf_update_defend	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6542	werewolf_update_on_throne	quests/quest_championschallenge	configs/championschallenge.seq	high	follows owner npc
+seq	6539	werewolf_update_ready	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6545	werewolf_update_ready_with_human	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	high	follows owner npc
+seq	6543	werewolf_update_transform_werewolf	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6541	werewolf_update_walk	areas/area_canifis	configs/canifis.seq	medium	canafis werewolf npcs
+seq	6544	werewolf_update_walk_with_human	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	high	follows owner npc
+seq	6548	werewolf_update_walk_with_stick	skill_agility	configs/skill_agility.seq	medium	follows owner agility
+seq	11143	wgs_armadyl_guardian_human_death	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11144	wgs_armadyl_guardian_human_sword_slash	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11146	wgs_armadyl_guardian_human_weapon_bow_venator01_shoot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11278	wgs_assassin_smokebomb	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11235	wgs_broav_clothes_scent	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11237	wgs_broav_pitfall	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11236	wgs_broav_point	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11232	wgs_broav_ready_and_extra	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11233	wgs_broav_ready_timer	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11234	wgs_broav_walk	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11334	wgs_dark_squall_shapeshift_part01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11335	wgs_dark_squall_shapeshift_part02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11315	wgs_elite_guard_mage_zapped	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11460	wgs_gas_cloud_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11461	wgs_gas_cloud_02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11333	wgs_hazelmere_crystalspell	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11318	wgs_hazelmere_seed	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11317	wgs_hazelmere_teleport	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11319	wgs_hazelmere_teleport_in	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11330	wgs_hazelmere_teleport_in_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11329	wgs_hazelmere_teleport_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11439	wgs_hero_stand	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11289	wgs_heroic_bridge_jump	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11290	wgs_heroic_climb_success_one	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11291	wgs_heroic_climb_success_two	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11276	wgs_hit_by_darts	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11264	wgs_human_electrocuted	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11331	wgs_human_ko	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	12209	wgs_human_ko_dead_idle	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11332	wgs_human_ko_idle	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11145	wgs_idria_human_castwave	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11321	wgs_lucien_powering_up_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11279	wgs_old_druid_drop	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11280	wgs_old_druid_drop_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11262	wgs_pick_lock	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11267	wgs_player_coughs	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11268	wgs_player_coughs_loop	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11320	wgs_player_dive	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11238	wgs_player_gives_clothes	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11272	wgs_player_going_unconscious	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11263	wgs_player_inspect	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11269	wgs_player_opens_bedchest	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11265	wgs_player_pulls_book_out	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11266	wgs_player_pushes_book_back	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11274	wgs_player_regaining_consciousness	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11270	wgs_player_revealing_bedchest	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11281	wgs_player_slipping_spy_the_orb	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11282	wgs_player_slipping_spy_the_orb_part_two	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11273	wgs_player_unconscious	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11271	wgs_player_walk_through_painting	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11167	wgs_potion_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11283	wgs_shining_light_on_seed	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11150	wgs_shining_light_on_seed_projanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11149	wgs_shining_light_on_seed_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11307	wgs_silif_prison_injured	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11148	wgs_snapdragon_desk_seed_enriched	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11147	wgs_snapdragon_desk_seed_enriched_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11296	wgs_spy_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11297	wgs_spy_ready_female	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11287	wgs_surok_banging_prison_bars	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11336	wgs_surok_hit	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11337	wgs_surok_injured	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11459	wgs_surok_surge_earth01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11456	wgs_surok_surge_fire01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11458	wgs_surok_surge_water01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11457	wgs_surok_surge_wind01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11288	wgs_thaersk_drinks_potion	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11306	wgs_touch_cube	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11462	wgs_vfx_human_electrocuted_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	11284	wgs_washerman_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	stem wgs
+seq	496	whippingplant_attack	areas/draynor	configs/draynor.seq	medium	single script draynor
+seq	456	whirlpool	minigames/minigame_kraken	configs/kraken.seq	medium	script minigame_kraken
+seq	3940	wild_banner	areas/area_wilderness	configs/wilderness.seq	medium	wilderness locs/script
+seq	245	wild_cave_chainmace_crush	skill_combat	configs/skill_combat.seq	high	follows owner obj
+seq	7200	wild_cave_chainmace_defend	skill_combat	configs/skill_combat.seq	high	follows owner obj
+seq	244	wild_cave_chainmace_ready	skill_combat	configs/skill_combat.seq	high	follows owner obj
+seq	248	wild_cave_chainmace_run	skill_combat	configs/skill_combat.seq	high	follows owner obj
+seq	247	wild_cave_chainmace_walk	skill_combat	configs/skill_combat.seq	high	follows owner obj
+seq	6132	wild_ditch_jump	areas/area_wilderness	configs/wilderness.seq	medium	wilderness locs/script
+seq	3941	wild_falloff_meteor_blast	stay	-	high	no evidence of home
+seq	3942	wild_falloff_meteor_flying	stay	-	high	no evidence of home
+seq	7854	wild_zealot_death	minigames/minigame_deadman	configs/deadman.seq	medium	follows owner npc
+seq	7965	wild_zealot_defend	minigames/minigame_deadman	configs/deadman.seq	medium	follows owner npc
+seq	7851	wild_zealot_idle	minigames/minigame_deadman	configs/deadman.seq	medium	follows owner npc
+seq	7966	wild_zealot_projectile	minigames/minigame_deadman	configs/deadman.seq	medium	follows owner npc
+seq	7852	wild_zealot_walk	minigames/minigame_deadman	configs/deadman.seq	medium	follows owner npc
+seq	3946	wilderness_portal_anim	areas/area_wilderness	configs/wilderness.seq	medium	wilderness locs/script
+seq	3944	wilderness_portal_stone_glow	areas/area_wilderness	configs/wilderness.seq	medium	wilderness locs/script
+seq	6954	wildy_hub_entrance_glow	areas/area_ferox_enclave	configs/ferox_enclave.seq	medium	wildy_hub stem
+seq	1071	willowthewisp	stay	-	high	no evidence of home
+seq	1220	wind_catapult	quests/quest_regicide	configs/regicide.seq	medium	script regicide
+seq	3576	windchimes	skill_construction	configs/skill_construction.seq	high	script; dbrow construction
+seq	1228	winddown_catapult	quests/quest_regicide	configs/regicide.seq	medium	script regicide
+seq	11592	wine_jug_splash	quests/quest_deathontheisle	configs/deathontheisle.seq	medium	script deathontheisle
+seq	7321	wint_brazier_lit	minigames/minigame_wintertodt	configs/wintertodt.seq	high	stem wintertodt
+seq	7174	wint_light_brazier_bruma	minigames/minigame_wintertodt	configs/wintertodt.seq	high	stem wintertodt
+seq	7320	winter_fire	minigames/minigame_wintertodt	configs/wintertodt.seq	high	stem wintertodt
+seq	7322	wintertodt_idle_b	minigames/minigame_wintertodt	configs/wintertodt.seq	high	stem wintertodt
+seq	7323	wintertodt_resting	minigames/minigame_wintertodt	configs/wintertodt.seq	high	stem wintertodt
+seq	468	witchcharms	stay	-	high	no evidence of home
+seq	473	wiztorch	stay	-	high	no evidence of home
+seq	13062	wolf_giant_wolpertinger_desummoned	stay	-	high	no evidence of home
+seq	2167	wom_bed_attack	areas/draynor	configs/draynor.seq	medium	follows owner draynor
+seq	2168	wom_bed_block	areas/draynor	configs/draynor.seq	medium	follows owner draynor
+seq	2169	wom_bed_death	areas/draynor	configs/draynor.seq	medium	follows owner draynor
+seq	2170	wom_bed_ready	areas/draynor	configs/draynor.seq	medium	follows owner draynor
+seq	2749	wom_stuck_in_tree	areas/draynor	configs/draynor.seq	low	wom_tree loc
+seq	1219	woodspring	quests/quest_regicide	configs/regicide.seq	medium	script regicide
+seq	15171	wotw_human_seppuku	quests/quest_writingsonthewall	configs/writingsonthewall.seq	high	stem wotw
+seq	15172	wotw_human_seppuku_idle	quests/quest_writingsonthewall	configs/writingsonthewall.seq	high	stem wotw
+seq	7136	wounded_dead	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer
+seq	1147	wounded_sitting	stay	-	high	no evidence of home
+seq	11660	wyrm_agility_termite_idle	skill_agility	configs/skill_agility.seq	medium	varlamore wyrm agility locs
+seq	8270	wyrm_attack_melee	areas/area_neypotzli	configs/neypotzli.seq	low	follows owner npc
+seq	8272	wyrm_death	minigames/minigame_karuulm	configs/karuulm.seq	low	superior wyrm npcs
+seq	8267	wyrm_ready	minigames/minigame_karuulm	configs/karuulm.seq	low	superior wyrm npcs
+seq	8269	wyrm_transition_down	minigames/minigame_karuulm	configs/karuulm.seq	low	superior wyrm npcs
+seq	8266	wyrm_walk	minigames/minigame_karuulm	configs/karuulm.seq	low	superior wyrm npcs
+seq	2983	wyvern_skeleton_block	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	low	skeletal wyvern npcs
+seq	2987	wyvern_skeleton_death	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	low	skeletal wyvern npcs
+seq	2984	wyvern_skeleton_ready	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	low	skeletal wyvern npcs
+seq	2992	wyvern_skeleton_travel_breath	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	low	skeletal wyvern npcs
+seq	2982	wyvern_skeleton_walk	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.seq	low	skeletal wyvern npcs
+seq	14992	xarth_attack_aoe_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14989	xarth_attack_flame_blast_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14984	xarth_attack_magic_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14983	xarth_attack_melee_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14985	xarth_attack_ranged_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15005	xarth_corpse_absorbed_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15003	xarth_corpse_death_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14999	xarth_corpse_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15000	xarth_corpse_walk_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14995	xarth_death_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14979	xarth_idle_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14980	xarth_walk_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	4448	xbows_blood_sacrifice	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4445	xbows_clear_mind_glow	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4452	xbows_diamond_tip	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4451	xbows_down_to_earth	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4450	xbows_dragons_breath	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4461	xbows_draw_grapple_toshoot_up_cliff	areas/area_godwars	configs/godwars.seq	low	grapple; script godwars
+seq	4449	xbows_earths_fury	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4463	xbows_enchanting_tips_spot	skill_magic	configs/skill_magic.seq	high	script; dbrow skill_magic
+seq	4453	xbows_fire_and_climbed_grapple	areas/area_godwars	configs/godwars.seq	low	grapple; script godwars
+seq	1778	xbows_fire_and_climbed_grapple_fast	areas/area_godwars	configs/godwars.seq	low	grapple; script godwars
+seq	1779	xbows_human_fire_and_climb_grapple_fast	areas/area_godwars	configs/godwars.seq	low	grapple; script godwars
+seq	4230	xbows_human_fire_and_reload	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	7552	xbows_human_fire_and_reload_pvn	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	4591	xbows_human_ready	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	4228	xbows_human_run	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	4226	xbows_human_walk_f	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	4227	xbows_human_walk_b	skill_combat	configs/skill_combat.seq	medium	crossbow weapon anims
+seq	4447	xbows_life_leach	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4443	xbows_lucky_lightening_strike	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4446	xbows_magical_poison	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	4444	xbows_sea_curse_waterfall	skill_combat	configs/skill_combat.seq	medium	crossbow bolt special effects
+seq	5785	yak_just_ready_update	areas/area_fremennik_isles	configs/fremennik_isles.seq	high	follows owner npc
+seq	5782	yak_update_attack	areas/area_fremennik_isles	configs/fremennik_isles.seq	high	follows owner npc
+seq	5784	yak_update_death	areas/area_fremennik_isles	configs/fremennik_isles.seq	high	follows owner npc
+seq	5783	yak_update_defend	areas/area_fremennik_isles	configs/fremennik_isles.seq	high	follows owner npc
+seq	5781	yak_update_walk	areas/area_fremennik_isles	configs/fremennik_isles.seq	high	follows owner npc
+seq	12169	yama_loc_glyph_activate_fire	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	yama stem
+seq	12171	yama_loc_glyph_activate_shadow	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	yama stem
+seq	12170	yama_loc_glyph_deactivate_fire	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	yama stem
+seq	12172	yama_loc_glyph_deactivate_shadow	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	yama stem
+seq	13911	yama_loc_glyph_pulsing_fire	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	low	myq6 entry hall locs
+seq	13910	yama_loc_glyph_pulsing_fire_spawn	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	low	myq6 entry hall locs
+seq	12173	yama_loc_inactive	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	yama stem
+seq	294	yeti_attack	stay	-	high	no evidence of home
+seq	295	yeti_block	stay	-	high	no evidence of home
+seq	297	yeti_death	stay	-	high	no evidence of home
+seq	296	yeti_ready	stay	-	high	no evidence of home
+seq	293	yeti_walk	stay	-	high	no evidence of home
+seq	8766	zalcano_attack_loop	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8435	zalcano_attack_rock_fall	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8440	zalcano_death	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8436	zalcano_defend	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8452	zalcano_enchanted_rock_impact	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8451	zalcano_enchanted_rock_proj	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8438	zalcano_fallen_idle	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8429	zalcano_idle	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8442	zalcano_pentagram	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8447	zalcano_pet_walk	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8450	zalcano_rock_fall	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8448	zalcano_rock_idle	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8444	zalcano_runecraft	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	8430	zalcano_walk	bosses/boss_zalcano	configs/zalcano.seq	high	stem zalcano
+seq	7837	zamorak_demon_boss_idle	minigames/minigame_deadman	configs/deadman.seq	medium	deadman breach boss npcs
+seq	7839	zamorak_demon_boss_walk	minigames/minigame_deadman	configs/deadman.seq	medium	deadman breach boss npcs
+seq	651	zap	stay	-	high	no evidence of home
+seq	1978	zaros_casting	quests/quest_sinsofthefather	configs/sinsofthefather.seq	medium	script sinsofthefather
+seq	10091	zaros_casting_walkmerge	skill_combat	configs/skill_combat.seq	medium	blood spells; follows owner
+seq	1979	zaros_vertical_casting	quests/quest_wanted	configs/wanted.seq	medium	script wanted
+seq	10092	zaros_vertical_casting_walkmerge	skill_combat	configs/skill_combat.seq	medium	blood spells; follows owner
+seq	9168	zcb_attack_pvn	skill_combat	configs/skill_combat.seq	high	script skill_combat
+seq	5156	zep_2nd_test_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5141	zep_balloon_ready	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5109	zep_basket_crashed	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5155	zep_fill_sandbag	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5140	zep_making_balloon	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5146	zep_peasant_ready1	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5147	zep_peasant_ready2	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5148	zep_peasant_ready3	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5149	zep_peasant_ready4	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5150	zep_peasant_walk1	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5151	zep_peasant_walk2	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5152	zep_peasant_walk3	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5153	zep_peasant_walk4	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5142	zep_set_off_balloon	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5145	zep_test_balloon_on_fire	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5144	zep_test_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	5143	zep_test_balloon_setoff	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	stem zep
+seq	7638	zgs_special_player	skill_combat	configs/skill_combat.seq	high	script skill_combat
+seq	1601	zipline_bite	skill_agility	configs/skill_agility.seq	high	script skill_agility
+seq	1602	zipline_slide	skill_agility	configs/skill_agility.seq	high	script skill_agility

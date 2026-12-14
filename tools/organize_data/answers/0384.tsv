@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	4578	eyeglo_goblin_scared_run	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4585	eyeglo_hazelmere_mind_meld	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	11406	eyeglo_hazelmere_mind_meld_short	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4584	eyeglo_hazelmere_mind_meld_spot_anim	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4575	eyeglo_lightning_strike	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4579	eyeglo_machine_sabortage	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4574	eyeglo_map_anim	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4586	eyeglo_mind_meld_player	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	11407	eyeglo_mind_meld_player_short	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4559	eyeglo_plant_anim	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4581	eyeglo_reaching_for_machine_controls	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4573	eyeglo_shadow_overlay	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4558	eyeglo_singing_bowl_human	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4572	eyeglo_spirit_tree_look_down	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4570	eyeglo_spirit_tree_ready	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4576	eyeglo_spirit_tree_stump_reveal	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	4557	eyeglo_table_deco	quests/quest_theeyesofglouphrie	configs/eyeglo.seq	high	stem eyeglo; quest
+seq	3237	fai_canary_in_cage	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3208	fai_dwarf_ready_crate	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3207	fai_dwarf_walk_crate	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3216	fai_racoon_eating	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3213	fai_racoon_ready	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3215	fai_racoon_turn	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	3214	fai_racoon_walk	areas/area_falador	configs/falador.seq	medium	fai stem; falador npcs
+seq	4132	fai_varrock_air_vent_smoke	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6106	fai_varrock_bench_sit	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	5800	fai_varrock_broom_ready	general	configs/fai_varrock_npc.seq	medium	npcs of several quests
+seq	5799	fai_varrock_brooming	general	configs/fai_varrock_npc.seq	medium	npcs of several quests
+seq	4628	fai_varrock_candle_anim	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6492	fai_varrock_central_square	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6484	fai_varrock_child_ready	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6485	fai_varrock_child_ready_offset	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6466	fai_varrock_child_swings	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	4124	fai_varrock_cookingpot_fire	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	4627	fai_varrock_crystalball_anim	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	4129	fai_varrock_fortune_teller_shop_sign	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6489	fai_varrock_guard_attack	quests/quest_arthur	configs/arthur.seq	medium	owner sir_mordred; arthur
+seq	6490	fai_varrock_guard_death	quests/quest_arthur	configs/arthur.seq	medium	owner sir_mordred; arthur
+seq	6488	fai_varrock_guard_defend	quests/quest_arthur	configs/arthur.seq	medium	owner sir_mordred; arthur
+seq	6487	fai_varrock_guard_ready	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	6486	fai_varrock_guard_walk	areas/varrock	configs/varrock.seq	high	stem fai_varrock
+seq	4130	fai_varrock_hearth_fire	general	configs/smithy.seq	medium	locs of varrock and others
+seq	6469	fai_varrock_ikov_lucien_ready	general	configs/fai_varrock_npc.seq	medium	npcs of several quests
+seq	4127	fai_varrock_lantern_anim	general	configs/lantern.seq	medium	lantern locs of several areas
+seq	5744	fai_varrock_lathe	general	configs/smithy.seq	medium	locs of varrock and others
+seq	6468	fai_varrock_limp_walk	general	configs/fai_varrock_npc.seq	medium	npcs of several quests
+seq	6493	fai_varrock_mill_engine2	general	configs/windmill.seq	medium	windmill locs of two areas
+seq	6494	fai_varrock_mill_stone	general	configs/windmill.seq	medium	windmill locs of two areas
+seq	6495	fai_varrock_millsail	general	configs/windmill.seq	medium	windmill locs of two areas
+seq	4125	fai_varrock_oillamp_anim	general	configs/lantern.seq	medium	lantern locs of several areas
+seq	4131	fai_varrock_runeshop_sign	general	configs/shop_sign.seq	medium	sign locs of several areas
+seq	4128	fai_varrock_shop_sign	general	configs/shop_sign.seq	medium	sign locs of several areas
+seq	5743	fai_varrock_smith_drill	general	configs/smithy.seq	medium	locs of varrock and others
+seq	4595	fai_varrock_swing_lantern	general	configs/lantern.seq	medium	lantern locs of several areas
+seq	6470	fai_varrock_wheat_sway	general	configs/wheat.seq	medium	wheat locs of several areas
+seq	653	failedspell	skill_magic	configs/magic_spells.seq	medium	spell spotanims
+seq	4311	fairy2_centaur_ready	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4310	fairy2_centaur_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4317	fairy2_queenwake	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4328	fairy2_secateur_enchant	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4313	fairy2_starflower_die	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4315	fairy2_starflower_fullgrown	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4312	fairy2_starflower_grow	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	4314	fairy2_starflower_seed	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3251	fairy_appear	stay	-	medium	chicken quest or unclear; no home
+seq	110	fairy_attack	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	111	fairy_block	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	113	fairy_death	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3347	fairy_dragon_fire	stay	-	medium	chicken quest or unclear; no home
+seq	3346	fairy_dragon_flame	stay	-	medium	chicken quest or unclear; no home
+seq	3258	fairy_flower_enchant	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	10397	fairy_flower_enchant_short	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3248	fairy_godfather_ready	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3249	fairy_godfather_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3252	fairy_greek_choir_ready	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3253	fairy_greek_choir_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	112	fairy_ready	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	9334	fairy_ring_portal_opening	quests/quest_landofthegoblins	configs/landofthegoblins.seq	medium	lotg fairy ring portal locs
+seq	9335	fairy_ring_ready	quests/quest_landofthegoblins	configs/landofthegoblins.seq	medium	lotg fairy ring portal locs
+seq	3246	fairy_viles_lft	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	3247	fairy_viles_rht	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	106	fairy_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy npcs of Fairytale II
+seq	5200	falcon_hit	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	5201	falcon_hit_post	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	5198	falcon_launch	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	5202	falcon_on_prey	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	5203	falcon_ready	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	5199	falcon_travel	skill_hunter	configs/hunter.seq	medium	falconry hunting
+seq	1951	falling_comedy_smoke	stay	-	medium	shared spotanims; no home
+seq	3442	fantail_fish_ready	stay	-	medium	100_ fish npcs; quest unknown
+seq	3441	fantail_fish_walk	stay	-	medium	100_ fish npcs; quest unknown
+seq	2285	farming_fill_glass	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2284	farming_fill_keg	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2287	farming_filling_plantpot	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2295	farming_ingredient_sprinkle	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2296	farming_ingredient_sprinkle_spotanim	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2289	farming_keg_drink	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2290	farming_keg_scoop	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2292	farming_pick_mushroom	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2166	farming_pig_ready	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2165	farming_pig_walk	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2288	farming_plant_cure	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2283	farming_pour_water	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	8197	farming_pour_water_bottomlessbucket	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2273	farming_raking	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2291	farming_seed_dibbing	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	10721	farming_seed_dibbing_nodib	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2269	farming_slice_watermelon	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2904	farming_tools_leprechaun_ready	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2271	farming_trowel_dig	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2272	farming_trowel_digging	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	11121	farming_trowel_shortdig	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2286	farming_turn_valve	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2270	farming_useloom	skill_crafting	configs/crafting.seq	medium	loom; crafting script
+seq	2293	farming_watering	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	2294	farming_watering_water	skill_farming	configs/farming.seq	high	stem farming; farming scripts
+seq	3812	fear_attack	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane fear npcs
+seq	3813	fear_death	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane fear npcs
+seq	3811	fear_parry	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane fear npcs
+seq	3810	fear_ready	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane fear npcs
+seq	3809	fear_walk	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane fear npcs
+seq	1621	fenk_bookcase_open	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1620	fenk_capstone_moves	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1630	fenk_fireplace_candle	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1629	fenk_fireplace_glow	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1633	fenk_human_poke	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1632	fenk_lightning	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	1631	fenk_signpost_swing	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	stem fenk; quest scripts
+seq	5189	ferret_attack	skill_hunter	configs/hunter.seq	medium	hunting_ferret npc
+seq	5190	ferret_death	skill_hunter	configs/hunter.seq	medium	hunting_ferret npc
+seq	5188	ferret_ready	skill_hunter	configs/hunter.seq	medium	hunting_ferret npc
+seq	5187	ferret_walk	skill_hunter	configs/hunter.seq	medium	hunting_ferret npc
+seq	13536	fetid_water_goo_05	sailing	configs/sailing.seq	medium	sailing locs
+seq	13537	fetid_water_vfx	sailing	configs/sailing.seq	medium	sailing locs
+seq	13539	fetid_water_vfx_1x1	sailing	configs/sailing.seq	medium	sailing locs
+seq	13538	fetid_water_vfx_long	sailing	configs/sailing.seq	medium	sailing locs
+seq	1897	feud_crawling_ready	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1895	feud_hot_sauce_poisoning	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1894	feud_poisoning_beer	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1883	feud_safe_opens	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1884	feud_safe_opens_jewels	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1882	feud_safe_turns	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1885	feud_turns_9	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1886	feud_turns_8	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1887	feud_turns_7	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1888	feud_turns_6	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1889	feud_turns_5	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1890	feud_turns_4	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1891	feud_turns_3	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1892	feud_turns_2	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	1893	feud_turns_1	quests/quest_thefeud	configs/thefeud.seq	high	stem feud; quest scripts
+seq	3127	fever_explosion	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3134	fever_load_cannon1	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3135	fever_load_cannon2	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3133	fever_load_cannon1_cannister	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3137	fever_nail_plank	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	8927	fever_nail_plank_imcando_hammer	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3129	fever_player_rope_swing_base_anim	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3131	fever_player_rope_swing_land_fail	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3130	fever_player_rope_swing_land_success	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3128	fever_player_rope_swing_start	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3136	fever_prod_cannon1	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3123	fever_rope_swing	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	3132	fever_rope_tie	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	13718	fever_spider_death	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; quest
+seq	14185	feyal_vyre_attack	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	sotfa forest vyre npcs
+seq	14187	feyal_vyre_death	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	sotfa forest vyre npcs
+seq	14186	feyal_vyre_defend	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	sotfa forest vyre npcs
+seq	14184	feyal_vyre_ready	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	sotfa forest vyre npcs
+seq	14183	feyal_vyre_walk	quests/quest_sinsofthefather	configs/sinsofthefather.seq	low	sotfa forest vyre npcs
+seq	7728	fi_bone_fossil_idle	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7721	fi_bone_pool_idle	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7726	fi_bone_shroom_idle	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7725	fi_bone_sluice_open	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7731	fi_dkl_bone_machine_inactive	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7733	fi_dkl_pendant_machine_inactive	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	7735	fi_dkl_shield_machine_inactive	areas/area_fossil_island	configs/fossil_island.seq	high	fossil island locs and npcs
+seq	2416	fight_arena_hk_hearth_fire	general	configs/smithy.seq	low	furnace hearth loc
+seq	475	fire	general	configs/fire.seq	medium	used by many features
+seq	902	fire_arrow	quests/quest_deserttreasure	configs/deserttreasure.seq	medium	single quest script
+seq	1227	fire_catapult	quests/quest_regicide	configs/regicide.seq	medium	single quest script
+seq	3105	fire_effect	stay	-	medium	no clear home
+seq	11981	fire_giant_branda_queen_attack_aoe01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11992	fire_giant_branda_queen_death01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11970	fire_giant_branda_queen_idle01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11991	fire_giant_branda_queen_inactive02	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11972	fire_giant_branda_queen_walk01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	4502	fire_liquid	stay	-	medium	no clear home
+seq	11947	fire_minion_attack01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11957	fire_minion_death01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11945	fire_minion_idle01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	11946	fire_minion_walk01	bosses/boss_royal_titans	configs/royal_titans.seq	high	rt fire queen and minions
+seq	1920	fire_object	stay	-	medium	no clear home
+seq	2621	firebat_attack	general	configs/firebat.seq	medium	quest and fight cave share
+seq	2620	firebat_death	general	configs/firebat.seq	medium	quest and fight cave share
+seq	2622	firebat_defend	general	configs/firebat.seq	medium	quest and fight cave share
+seq	2618	firebat_ready	general	configs/firebat.seq	medium	quest and fight cave share
+seq	2619	firebat_walk	general	configs/firebat.seq	medium	quest and fight cave share
+seq	6811	firebird_update_attack	general	configs/firebird.seq	medium	phoenix npcs and pets
+seq	6812	firebird_update_death	general	configs/firebird.seq	medium	phoenix npcs and pets
+seq	6810	firebird_update_defend	general	configs/firebird.seq	medium	phoenix npcs and pets
+seq	6808	firebird_update_fly	general	configs/firebird.seq	medium	phoenix npcs and pets
+seq	6809	firebird_update_ready	general	configs/firebird.seq	medium	phoenix npcs and pets
+seq	5264	firebreath	general	configs/firebreath.seq	medium	shared effects
+seq	373	firebreath_travel	general	configs/firebreath.seq	medium	shared effects
+seq	477	fireplace	skill_construction	configs/construction.seq	medium	poh fireplace dbrows
+seq	476	firewall	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	medium	cof firewall locs
+seq	13605	fisherman_shipwreck_depleted_idle	sailing	configs/sailing.seq	medium	sailing locs
+seq	13604	fisherman_shipwreck_full_idle	sailing	configs/sailing.seq	medium	sailing locs
+seq	447	fishingspot_ready	skill_fishing	configs/fishing.seq	medium	fishing spots
+seq	448	fishingspot_walk	skill_fishing	configs/fishing.seq	medium	fishing spots
+seq	7393	fishstabber	skill_fishing	configs/fishing.seq	medium	fishing spots
+seq	1730	flag_moves	general	configs/flag.seq	medium	flag locs of many areas
+seq	917	flagblowing	general	configs/flag.seq	medium	flag locs of many areas
+seq	1734	flagflutter	general	configs/flag.seq	medium	flag locs of many areas
+seq	471	flagpole	general	configs/flag.seq	medium	flag locs of many areas
+seq	901	flamewall	stay	-	medium	no clear home
+seq	8932	flickering_flame_calm	stay	-	medium	no clear home
+seq	1689	flip	general	configs/flip.seq	medium	scripts of many features
+seq	912	flower_growing	quests/quest_waterfall	configs/waterfall.seq	medium	waterfall quest flower loc
+seq	6931	fly_paper_ready	quests/quest_murder	configs/murder.seq	medium	murder qip loc
+seq	492	flytrap	stay	-	medium	no clear home
+seq	10074	forestry_2h_axe_chopping_3a	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10069	forestry_2h_axe_chopping_adamant	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10067	forestry_2h_axe_chopping_black	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10064	forestry_2h_axe_chopping_bronze	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10072	forestry_2h_axe_chopping_crystal	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10073	forestry_2h_axe_chopping_crystal_inactive	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10071	forestry_2h_axe_chopping_dragon	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10065	forestry_2h_axe_chopping_iron	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10068	forestry_2h_axe_chopping_mithril	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10070	forestry_2h_axe_chopping_rune	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10066	forestry_2h_axe_chopping_steel	skill_woodcutting	configs/woodcutting.seq	high	woodcutting scripts
+seq	10082	forestry_campfire	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10562	forestry_campfire_burning_achey_tree_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14481	forestry_campfire_burning_achey_tree_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10563	forestry_campfire_burning_arctic_pine_log	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14482	forestry_campfire_burning_arctic_pine_log_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10564	forestry_campfire_burning_blisterwood_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14483	forestry_campfire_burning_blisterwood_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	13667	forestry_campfire_burning_camphor_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14494	forestry_campfire_burning_camphor_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10561	forestry_campfire_burning_generic	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14480	forestry_campfire_burning_generic_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	13668	forestry_campfire_burning_ironwood_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14495	forestry_campfire_burning_ironwood_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10565	forestry_campfire_burning_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14484	forestry_campfire_burning_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10566	forestry_campfire_burning_magic_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14485	forestry_campfire_burning_magic_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts

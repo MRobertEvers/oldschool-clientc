@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	18176	placeholder_overgrowncatobject_browngrey	stay	-	medium	no evidence names a home
+obj	18178	placeholder_overgrowncatobject_hell	stay	-	medium	no evidence names a home
+obj	18173	placeholder_overgrowncatobject_light	stay	-	medium	no evidence names a home
+obj	15478	placeholder_oysterempty	stay	-	medium	no evidence names a home
+obj	15477	placeholder_oystershell	stay	-	medium	no evidence names a home
+obj	14074	placeholder_pack_airrune	stay	-	medium	no evidence names a home
+obj	21700	placeholder_pack_airrune_tzhaar	stay	-	medium	no evidence names a home
+obj	18215	placeholder_pack_amylase	stay	-	medium	no evidence names a home
+obj	14088	placeholder_pack_basket	stay	-	medium	no evidence names a home
+obj	14085	placeholder_pack_bone_bolt	stay	-	medium	no evidence names a home
+obj	14081	placeholder_pack_box_trap	stay	-	medium	no evidence names a home
+obj	22662	placeholder_pack_bucket	stay	-	medium	no evidence names a home
+obj	14079	placeholder_pack_chaosrune	stay	-	medium	no evidence names a home
+obj	19706	placeholder_pack_compost	stay	-	medium	no evidence names a home
+obj	14076	placeholder_pack_earthrune	stay	-	medium	no evidence names a home
+obj	21706	placeholder_pack_earthrune_tzhaar	stay	-	medium	no evidence names a home
+obj	25281	placeholder_pack_essencerune	stay	-	medium	no evidence names a home
+obj	14084	placeholder_pack_eye_newt	stay	-	medium	no evidence names a home
+obj	14070	placeholder_pack_feather	stay	-	medium	no evidence names a home
+obj	14077	placeholder_pack_firerune	stay	-	medium	no evidence names a home
+obj	21709	placeholder_pack_firerune_tzhaar	stay	-	medium	no evidence names a home
+obj	14071	placeholder_pack_fishing_bait	stay	-	medium	no evidence names a home
+obj	20744	placeholder_pack_jug_empty	stay	-	medium	no evidence names a home
+obj	14082	placeholder_pack_magic_imp_box	stay	-	medium	no evidence names a home
+obj	14078	placeholder_pack_mindrune	stay	-	medium	no evidence names a home
+obj	14080	placeholder_pack_ojibway_bird_snare	stay	-	medium	no evidence names a home
+obj	14083	placeholder_pack_olive_oil	stay	-	medium	no evidence names a home
+obj	14086	placeholder_pack_plant_pot_compost	stay	-	medium	no evidence names a home
+varp	5463	varp_sailing_boat_1_customisation_5	sailing	configs/sailing.varp	high	stem sailing_boat
+obj	14087	placeholder_pack_sack	stay	-	medium	no evidence names a home
+obj	14072	placeholder_pack_slayer_broad_arrowhead	stay	-	medium	no evidence names a home
+obj	14073	placeholder_pack_slayer_broad_bolt_unfinished	stay	-	medium	no evidence names a home
+obj	16251	placeholder_pack_softclay	stay	-	medium	no evidence names a home
+obj	24852	placeholder_pack_softclay_guild	stay	-	medium	no evidence names a home
+obj	14068	placeholder_pack_vial_empty	stay	-	medium	no evidence names a home
+obj	14069	placeholder_pack_vial_water	stay	-	medium	no evidence names a home
+obj	14075	placeholder_pack_waterrune	stay	-	medium	no evidence names a home
+obj	21703	placeholder_pack_waterrune_tzhaar	stay	-	medium	no evidence names a home
+obj	34774	placeholder_painted_shortbow	stay	-	medium	no evidence names a home
+obj	34768	placeholder_painted_shortsword	stay	-	medium	no evidence names a home
+obj	17160	placeholder_paladinbadge1	stay	-	medium	no evidence names a home
+obj	17161	placeholder_paladinbadge2	stay	-	medium	no evidence names a home
+obj	17162	placeholder_paladinbadge3	stay	-	medium	no evidence names a home
+obj	18958	placeholder_palm_leaf	stay	-	medium	no evidence names a home
+obj	13794	placeholder_palm_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13851	placeholder_papaya	stay	-	medium	no evidence names a home
+obj	13793	placeholder_papaya_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	18035	placeholder_papyrus	stay	-	medium	no evidence names a home
+obj	18036	placeholder_papyrus_used	stay	-	medium	no evidence names a home
+obj	18030	placeholder_paramayaticket	stay	-	medium	no evidence names a home
+obj	19100	placeholder_partial_cake	stay	-	medium	no evidence names a home
+obj	19103	placeholder_partial_chocolate_cake	stay	-	medium	no evidence names a home
+obj	18941	placeholder_pastry_dough	stay	-	medium	no evidence names a home
+obj	18956	placeholder_peach	stay	-	medium	no evidence names a home
+obj	15183	placeholder_pearl_bolttips	stay	-	medium	no evidence names a home
+obj	14022	placeholder_pegasian_crystal	stay	-	medium	no evidence names a home
+obj	15290	placeholder_penancepet	minigames/minigame_barbarianassault	configs/barbarianassault.obj	medium	penance pet
+obj	29894	placeholder_pendant_of_ates	stay	-	medium	no evidence names a home
+obj	16835	placeholder_peng_bongos	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+loc	4082	templewallcorner_3	minigames/game_mortton	configs/mortton.loc	high	lostcity and family mortton
+obj	16837	placeholder_peng_book	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16836	placeholder_peng_cowbell	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16843	placeholder_peng_id	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16840	placeholder_peng_report_1	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16841	placeholder_peng_report_2	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16842	placeholder_peng_report_3	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16838	placeholder_peng_suit_unwound	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	16839	placeholder_peng_suit_wound	quests/quest_coldwar	configs/coldwar.obj	medium	Cold War penguin items
+obj	15962	placeholder_penguin_mask	stay	-	medium	no evidence names a home
+obj	13894	placeholder_perfect_gold_bar	quests/quest_crest	configs/crest.obj	medium	Family Crest items
+obj	16238	placeholder_perfect_gold_ore	quests/quest_crest	configs/crest.obj	medium	Family Crest items
+obj	17650	placeholder_perfect_ruby_necklace	quests/quest_crest	configs/crest.obj	medium	Family Crest items
+obj	17649	placeholder_perfect_ruby_ring	quests/quest_crest	configs/crest.obj	medium	Family Crest items
+obj	31819	placeholder_perildance_bitter	stay	-	medium	no evidence names a home
+obj	15735	placeholder_pest_field_ration	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	15745	placeholder_pest_seal_8	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	21442	placeholder_pest_seal_1	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	20476	placeholder_pest_void_knight_gloves_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33493	placeholder_pest_void_knight_gloves_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33495	placeholder_pest_void_knight_gloves_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	20474	placeholder_pest_void_knight_mace_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	20470	placeholder_pest_void_knight_robes_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33485	placeholder_pest_void_knight_robes_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33487	placeholder_pest_void_knight_robes_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	20466	placeholder_pest_void_knight_top_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33477	placeholder_pest_void_knight_top_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	33479	placeholder_pest_void_knight_top_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	stem pest
+obj	15247	placeholder_pestle_and_mortar	skill_herblore	configs/herblore.obj	medium	herblore tool
+obj	17584	placeholder_petecandlestick	stay	-	medium	no evidence names a home
+obj	17863	placeholder_phoenixkey1	stay	-	medium	no evidence names a home
+obj	9998	4dosehunting	skill_herblore	configs/herblore.obj	medium	hunter potion
+obj	17864	placeholder_phoenixkey2	stay	-	medium	no evidence names a home
+obj	20694	placeholder_phoenixpet	stay	-	medium	no evidence names a home
+obj	18921	placeholder_pie_shell	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	18920	placeholder_piedish	skill_cooking	configs/cooking.obj	medium	cooking item
+obj	16302	placeholder_piedish_unfired	skill_crafting	configs/crafting.obj	medium	unfired pottery
+obj	17281	placeholder_pigeoncage	stay	-	medium	no evidence names a home
+obj	17280	placeholder_pigeons	stay	-	medium	no evidence names a home
+obj	15457	placeholder_pike	stay	-	medium	no evidence names a home
+obj	31667	placeholder_pillarvial	stay	-	medium	no evidence names a home
+obj	19140	placeholder_pineapple_pizza	stay	-	medium	no evidence names a home
+obj	19071	placeholder_pineapple_punch	stay	-	medium	no evidence names a home
+obj	19090	placeholder_pineapple_ring	stay	-	medium	no evidence names a home
+obj	13792	placeholder_pineapple_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	14374	placeholder_pink_skirt	stay	-	medium	no evidence names a home
+obj	16497	placeholder_pipcandle_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16500	placeholder_pipfeather_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16499	placeholder_piphammer_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16494	placeholder_pipkey_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16495	placeholder_pipkey_iron	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16501	placeholder_pipneedle_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16498	placeholder_pippot_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16496	placeholder_piptinderbox_gold	quests/quest_priestperil	configs/priestperil.obj	medium	stem pip priest in peril
+obj	16928	placeholder_pirate_bandana_blue	stay	-	medium	no evidence names a home
+obj	16931	placeholder_pirate_bandana_brown	stay	-	medium	no evidence names a home
+obj	18761	placeholder_pirate_bandana_eyepatch	stay	-	medium	no evidence names a home
+obj	18763	placeholder_pirate_bandana_eyepatch_blue	stay	-	medium	no evidence names a home
+obj	18764	placeholder_pirate_bandana_eyepatch_brown	stay	-	medium	no evidence names a home
+obj	18762	placeholder_pirate_bandana_eyepatch_red	stay	-	medium	no evidence names a home
+obj	16925	placeholder_pirate_bandana_red	stay	-	medium	no evidence names a home
+obj	16921	placeholder_pirate_bandanna	stay	-	medium	no evidence names a home
+varp	5730	varp_teletab_last_crafted	stay	-	medium	no evidence names a home
+obj	16922	placeholder_pirate_boots	stay	-	medium	no evidence names a home
+obj	16657	placeholder_pirate_casket	stay	-	medium	no evidence names a home
+obj	18766	placeholder_pirate_crabclaw_hook	stay	-	medium	no evidence names a home
+obj	18768	placeholder_pirate_hat_berret_mime_mask	stay	-	medium	no evidence names a home
+obj	18767	placeholder_pirate_hat_cavalier_highway_mask	stay	-	medium	no evidence names a home
+obj	18765	placeholder_pirate_hat_eyepatch	stay	-	medium	no evidence names a home
+obj	16923	placeholder_pirate_legs	stay	-	medium	no evidence names a home
+obj	16929	placeholder_pirate_legs_blue	stay	-	medium	no evidence names a home
+obj	16932	placeholder_pirate_legs_brown	stay	-	medium	no evidence names a home
+obj	16926	placeholder_pirate_legs_red	stay	-	medium	no evidence names a home
+obj	16920	placeholder_pirate_torso	stay	-	medium	no evidence names a home
+obj	16927	placeholder_pirate_torso_blue	stay	-	medium	no evidence names a home
+obj	16930	placeholder_pirate_torso_brown	stay	-	medium	no evidence names a home
+obj	16924	placeholder_pirate_torso_red	stay	-	medium	no evidence names a home
+obj	15789	placeholder_piratehat	stay	-	medium	no evidence names a home
+obj	15950	placeholder_piratehat_eyepatch	stay	-	medium	no evidence names a home
+obj	16166	placeholder_piratehook	stay	-	medium	no evidence names a home
+obj	16656	placeholder_piratemessage	stay	-	medium	no evidence names a home
+obj	18478	placeholder_piscarilius_bucket_sandworms	areas/area_piscarilius	configs/piscarilius.obj	medium	stem piscarilius
+obj	18480	placeholder_piscarilius_pack_sandworms	areas/area_piscarilius	configs/piscarilius.obj	medium	stem piscarilius
+obj	18479	placeholder_piscarilius_sandworms	areas/area_piscarilius	configs/piscarilius.obj	medium	stem piscarilius
+obj	15993	placeholder_pith_helmet	stay	-	medium	no evidence names a home
+obj	19119	placeholder_pitta_bread	stay	-	medium	no evidence names a home
+obj	19131	placeholder_pizza_base	stay	-	medium	no evidence names a home
+obj	16881	placeholder_plague_jacket	stay	-	medium	no evidence names a home
+obj	16882	placeholder_plague_trousers	stay	-	medium	no evidence names a home
+obj	17274	placeholder_plaguesample	stay	-	medium	no evidence names a home
+obj	19134	placeholder_plain_pizza	stay	-	medium	no evidence names a home
+obj	17058	placeholder_plainwig	stay	-	medium	no evidence names a home
+obj	31434	placeholder_plank_camphor	skill_construction	configs/construction.obj	medium	construction planks
+loc	44916	pvpa_desertgate_closed	minigames/game_pvparena	configs/pvparena.loc	medium	stem pvpa
+obj	31437	placeholder_plank_ironwood	skill_construction	configs/construction.obj	medium	construction planks
+obj	14941	placeholder_plank_mahogany	skill_construction	configs/construction.obj	medium	construction planks
+obj	14939	placeholder_plank_oak	skill_construction	configs/construction.obj	medium	construction planks
+obj	31440	placeholder_plank_rosewood	skill_construction	configs/construction.obj	medium	construction planks
+obj	24883	placeholder_plank_sack	skill_construction	configs/construction.obj	medium	construction planks
+obj	14940	placeholder_plank_teak	skill_construction	configs/construction.obj	medium	construction planks
+obj	13744	placeholder_plant_cure	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13721	placeholder_plantpot_empty	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13724	placeholder_plantpot_acorn	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13730	placeholder_plantpot_acorn_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13842	placeholder_plantpot_apple_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13826	placeholder_plantpot_apple_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13834	placeholder_plantpot_apple_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13843	placeholder_plantpot_banana_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13827	placeholder_plantpot_banana_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13835	placeholder_plantpot_banana_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13849	placeholder_plantpot_calquat_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13833	placeholder_plantpot_calquat_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13841	placeholder_plantpot_calquat_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31504	placeholder_plantpot_camphor_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31491	placeholder_plantpot_camphor_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31497	placeholder_plantpot_camphor_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22858	placeholder_plantpot_celastrus_tree_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22849	placeholder_plantpot_celastrus_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22853	placeholder_plantpot_celastrus_tree_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13723	placeholder_plantpot_compost	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	23660	placeholder_plantpot_crystal_tree_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	23656	placeholder_plantpot_crystal_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	23658	placeholder_plantpot_crystal_tree_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13845	placeholder_plantpot_curry_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	9794	skillcape_mining_hood	skill_mining	configs/mining.obj	medium	mining skillcape
+obj	13829	placeholder_plantpot_curry_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13837	placeholder_plantpot_curry_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22868	placeholder_plantpot_dragonfruit_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22863	placeholder_plantpot_dragonfruit_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22865	placeholder_plantpot_dragonfruit_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31507	placeholder_plantpot_ironwood_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31493	placeholder_plantpot_ironwood_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31499	placeholder_plantpot_ironwood_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13740	placeholder_plantpot_magic_tree_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13728	placeholder_plantpot_magic_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13734	placeholder_plantpot_magic_tree_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21482	placeholder_plantpot_mahogany_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21472	placeholder_plantpot_mahogany_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21476	placeholder_plantpot_mahogany_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13738	placeholder_plantpot_maple_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13726	placeholder_plantpot_maple_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13732	placeholder_plantpot_maple_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13736	placeholder_plantpot_oak_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13844	placeholder_plantpot_orange_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13828	placeholder_plantpot_orange_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13836	placeholder_plantpot_orange_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13848	placeholder_plantpot_palm_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13832	placeholder_plantpot_palm_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13840	placeholder_plantpot_palm_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13847	placeholder_plantpot_papaya_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13831	placeholder_plantpot_papaya_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13839	placeholder_plantpot_papaya_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13846	placeholder_plantpot_pineapple_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13830	placeholder_plantpot_pineapple_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13838	placeholder_plantpot_pineapple_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22861	placeholder_plantpot_redwood_tree_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22851	placeholder_plantpot_redwood_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	22855	placeholder_plantpot_redwood_tree_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31510	placeholder_plantpot_rosewood_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31495	placeholder_plantpot_rosewood_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	31501	placeholder_plantpot_rosewood_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13741	placeholder_plantpot_spirit_tree_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13729	placeholder_plantpot_spirit_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13735	placeholder_plantpot_spirit_tree_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21479	placeholder_plantpot_teak_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21470	placeholder_plantpot_teak_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	21474	placeholder_plantpot_teak_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13722	placeholder_plantpot_unfired	skill_crafting	configs/crafting.obj	medium	unfired pottery
+obj	13737	placeholder_plantpot_willow_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13725	placeholder_plantpot_willow_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13731	placeholder_plantpot_willow_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13739	placeholder_plantpot_yew_sapling	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13727	placeholder_plantpot_yew_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13733	placeholder_plantpot_yew_seed_watered	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	14441	placeholder_platinum	stay	-	medium	no evidence names a home
+obj	28580	placeholder_pog_yewnocks_note	stay	-	medium	no evidence names a home
+obj	23078	placeholder_poh_alchemical_hydra_head	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	23080	placeholder_poh_alchemical_hydra_head_stuffed	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	20612	placeholder_poh_ancient_signet	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	29789	placeholder_poh_araxyte_head	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	20616	placeholder_poh_arceuus_signet	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14820	placeholder_poh_banner_arrav	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14821	placeholder_poh_banner_asgarnia	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14822	placeholder_poh_banner_dorgeshuun	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14823	placeholder_poh_banner_dragon	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14824	placeholder_poh_banner_fairy	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14825	placeholder_poh_banner_guthix	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14826	placeholder_poh_banner_ham	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14827	placeholder_poh_banner_horse	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14828	placeholder_poh_banner_jogre	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14829	placeholder_poh_banner_kandarin	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14830	placeholder_poh_banner_misthalin	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14831	placeholder_poh_banner_money	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14832	placeholder_poh_banner_saradomin	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14833	placeholder_poh_banner_skull	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14834	placeholder_poh_banner_varrock	skill_construction	configs/construction.obj	medium	POH trophy or banner
+obj	14835	placeholder_poh_banner_zamorak	skill_construction	configs/construction.obj	medium	POH trophy or banner

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	23719	cert_1dosedivinestrength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	156	cert_1dosefisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27639	cert_1doseforgottenbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30147	cert_1dosegoading	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31600	cert_1dosehaemostaticdressing	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	10005	cert_1dosehunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	6692	cert_1dosepotionofsaradomin	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	194	cert_1dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	144	cert_1doseprayerrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	174	cert_1doserangerspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12632	cert_1dosestamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27212	cert_1dosestatrenewal	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	132	cert_1dosestatrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30885	cert_1dosesurge	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3037	cert_2dose1agility	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2457	cert_2dose1antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	124	cert_2dose1attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	136	cert_2dose1defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3013	cert_2dose1energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3045	cert_2dose1magic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+loc	51643	hunterguild_rope_up01	areas/area_varlamore	configs/varlamore.loc	medium	placed 24_47 varlamore; Hunter Guild
+obj	30132	cert_2dose1prayer_regeneration	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	118	cert_2dose1strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	11956	cert_2dose2antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	184	cert_2dose2antipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	148	cert_2dose2attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12700	cert_2dose2combat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	166	cert_2dose2defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3021	cert_2dose2energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31609	cert_2dose2fisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31633	cert_2dose2hunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3029	cert_2dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31645	cert_2dose2stamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	160	cert_2dose2strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	21985	cert_2dose3antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31621	cert_2dose3energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22216	cert_2dose4antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	26415	cert_2doseancientbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	178	cert_2doseantipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31657	cert_2dosearmadylbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22468	cert_2dosebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22456	cert_2dosebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	9744	cert_2dosecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	11785	acb	areas/area_godwars	configs/godwars.obj	medium	godwars unique; scripts godwars
+obj	23704	cert_2dosedivineattack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24642	cert_2dosedivinebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24630	cert_2dosedivinebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23692	cert_2dosedivinecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23728	cert_2dosedivinedefence	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23752	cert_2dosedivinemagic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23740	cert_2dosedivinerange	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23716	cert_2dosedivinestrength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	154	cert_2dosefisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27636	cert_2doseforgottenbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30144	cert_2dosegoading	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31597	cert_2dosehaemostaticdressing	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	10003	cert_2dosehunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	6690	cert_2dosepotionofsaradomin	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	192	cert_2dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	142	cert_2doseprayerrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	172	cert_2doserangerspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12630	cert_2dosestamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27209	cert_2dosestatrenewal	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	130	cert_2dosestatrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30882	cert_2dosesurge	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23340	cert_3a_druidic_bottoms	stay	-	medium	cert of unhomed base; no evidence
+npc	7977	corscurs_thief_sick	quests/quest_corsaircurse	configs/corsaircurse.npc	high	real; script quest_corsaircurse
+obj	23346	cert_3a_druidic_cloak	stay	-	medium	cert of unhomed base; no evidence
+obj	23337	cert_3a_druidic_top	stay	-	medium	cert of unhomed base; no evidence
+obj	20015	cert_3a_pickaxe	skill_combat	configs/combat.obj	high	cert; base obj home skill_combat
+obj	3035	cert_3dose1agility	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2455	cert_3dose1antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	122	cert_3dose1attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	134	cert_3dose1defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3011	cert_3dose1energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3043	cert_3dose1magic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30129	cert_3dose1prayer_regeneration	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	116	cert_3dose1strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	11954	cert_3dose2antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	182	cert_3dose2antipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	146	cert_3dose2attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12698	cert_3dose2combat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	164	cert_3dose2defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3019	cert_3dose2energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31606	cert_3dose2fisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31630	cert_3dose2hunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3027	cert_3dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31642	cert_3dose2stamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	158	cert_3dose2strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	21982	cert_3dose3antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31618	cert_3dose3energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22213	cert_3dose4antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	26414	cert_3doseancientbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	176	cert_3doseantipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31654	cert_3dosearmadylbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22465	cert_3dosebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22453	cert_3dosebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	9742	cert_3dosecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23701	cert_3dosedivineattack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24639	cert_3dosedivinebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24627	cert_3dosedivinebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23689	cert_3dosedivinecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23725	cert_3dosedivinedefence	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23749	cert_3dosedivinemagic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23737	cert_3dosedivinerange	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23713	cert_3dosedivinestrength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	152	cert_3dosefisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27633	cert_3doseforgottenbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30141	cert_3dosegoading	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31594	cert_3dosehaemostaticdressing	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	10001	cert_3dosehunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	6688	cert_3dosepotionofsaradomin	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	190	cert_3dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	140	cert_3doseprayerrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	170	cert_3doserangerspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12628	cert_3dosestamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27206	cert_3dosestatrenewal	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	128	cert_3dosestatrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30879	cert_3dosesurge	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3033	cert_4dose1agility	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2453	cert_4dose1antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2429	cert_4dose1attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2433	cert_4dose1defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3009	cert_4dose1energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3041	cert_4dose1magic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30126	cert_4dose1prayer_regeneration	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	11952	cert_4dose2antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2449	cert_4dose2antipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2437	cert_4dose2attack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12696	cert_4dose2combat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2443	cert_4dose2defense	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3017	cert_4dose2energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31603	cert_4dose2fisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31627	cert_4dose2hunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	3025	cert_4dose2restore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31639	cert_4dose2stamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2441	cert_4dose2strength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	21979	cert_4dose3antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31615	cert_4dose3energy	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22210	cert_4dose4antidragon	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	26413	cert_4doseancientbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2447	cert_4doseantipoison	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31651	cert_4dosearmadylbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22462	cert_4dosebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	22450	cert_4dosebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	9740	cert_4dosecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23698	cert_4dosedivineattack	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24636	cert_4dosedivinebastion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	24624	cert_4dosedivinebattlemage	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23686	cert_4dosedivinecombat	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23722	cert_4dosedivinedefence	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23746	cert_4dosedivinemagic	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23734	cert_4dosedivinerange	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	23710	cert_4dosedivinestrength	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2439	cert_4dosefisherspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27630	cert_4doseforgottenbrew	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30138	cert_4dosegoading	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	31591	cert_4dosehaemostaticdressing	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	9999	cert_4dosehunting	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	6686	cert_4dosepotionofsaradomin	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2451	cert_4dosepotionofzamorak	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2435	cert_4doseprayerrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2445	cert_4doserangerspotion	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	12626	cert_4dosestamina	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	27203	cert_4dosestatrenewal	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	2431	cert_4dosestatrestore	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	30876	cert_4dosesurge	skill_herblore	configs/herblore.obj	high	cert; base obj home skill_herblore
+obj	25776	cert_abyssal_ashes	skill_prayer	configs/prayer.obj	medium	ashes: prayer product
+obj	2863	cert_achey_tree_logs	skill_woodcutting	configs/woodcutting.obj	medium	logs: woodcutting product
+obj	196	cert_acne_potion	stay	-	medium	cert of unhomed base; no evidence
+obj	1272	cert_adamant_pickaxe	skill_combat	configs/combat.obj	high	cert; base obj home skill_combat
+obj	23393	cert_adamant_platebody_h1	stay	-	medium	cert of unhomed base; no evidence
+obj	23396	cert_adamant_platebody_h2	stay	-	medium	cert of unhomed base; no evidence
+obj	23399	cert_adamant_platebody_h3	stay	-	medium	cert of unhomed base; no evidence
+obj	23402	cert_adamant_platebody_h4	stay	-	medium	cert of unhomed base; no evidence
+obj	23405	cert_adamant_platebody_h5	stay	-	medium	cert of unhomed base; no evidence
+obj	2362	cert_adamantite_bar	skill_smithing	configs/smithing.obj	medium	bar: smithing product
+obj	450	cert_adamantite_ore	skill_mining	configs/mining.obj	medium	ore: mining product
+obj	7199	cert_admiral_pie	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	22827	cert_aerial_fishing_bluegill	skill_fishing	configs/fishing.obj	medium	stem aerial_fishing
+obj	22830	cert_aerial_fishing_common_tench	skill_fishing	configs/fishing.obj	medium	stem aerial_fishing
+obj	22836	cert_aerial_fishing_greater_siren	skill_fishing	configs/fishing.obj	medium	stem aerial_fishing
+obj	22833	cert_aerial_fishing_mottled_eel	skill_fishing	configs/fishing.obj	medium	stem aerial_fishing
+obj	12431	cert_afro	stay	-	medium	cert of unhomed base; no evidence
+obj	6753	cert_agrith_desert_robe_dyed	stay	-	medium	cert of unhomed base; no evidence
+obj	6751	cert_agrith_desert_shirt_dyed	stay	-	medium	cert of unhomed base; no evidence
+obj	20069	cert_ags_ornament_kit	areas/area_godwars	configs/godwars.obj	medium	Armadyl godsword kit; godwars
+obj	34405	cert_air_diamond	stay	-	medium	cert of unhomed base; no evidence
+obj	574	cert_air_orb	stay	-	medium	cert of unhomed base; no evidence
+obj	29994	cert_aldarium	stay	-	medium	cert of unhomed base; no evidence
+obj	20057	cert_ale_gods	stay	-	medium	cert of unhomed base; no evidence
+obj	5768	cert_ale_yeast	stay	-	medium	cert of unhomed base; no evidence
+obj	9523	cert_aluft_batta_tin	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9525	cert_aluft_batta_tin_empty	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9521	cert_aluft_blurberry_special	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9519	cert_aluft_choc_saturday	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9545	cert_aluft_chocchip_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9554	cert_aluft_chocolate_bomb	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9488	cert_aluft_coctail_glass_empty	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	lostcity gnome cocktails; aluft stem
+obj	9490	cert_aluft_coctail_glass_empty_dummy	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	lostcity gnome cocktails; aluft stem
+obj	9517	cert_aluft_drunk_dragon	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9528	cert_aluft_fruit_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9515	cert_aluft_fruit_blast	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9473	cert_aluft_gnome_goggles	stay	-	medium	cert of unhomed base; no evidence
+obj	9476	cert_aluft_gnome_mint_cake	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	13614	zeah_graceful_boots_lovakengj_worn	player	configs/weight_reducing.obj	medium	weight_reducing enums in player
+obj	9471	cert_aluft_gnome_scarf	stay	-	medium	cert of unhomed base; no evidence
+obj	9513	cert_aluft_pineapple_punch	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9511	cert_aluft_sgg	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9541	cert_aluft_spicy_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9552	cert_aluft_tangled_toads_legs	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9530	cert_aluft_toad_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9539	cert_aluft_toad_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9550	cert_aluft_veg_ball	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9534	cert_aluft_vegetable_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9509	cert_aluft_wizard_blizzard	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9532	cert_aluft_worm_batta	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9543	cert_aluft_worm_crunchies	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	9548	cert_aluft_worm_hole	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	aluft gnome cooking food
+obj	21348	cert_amethyst	stay	-	medium	cert of unhomed base; no evidence
+obj	1596	cert_amulet_mould	stay	-	medium	cert of unhomed base; no evidence
+obj	1479	cert_amulet_of_accuracy	stay	-	medium	cert of unhomed base; no evidence
+obj	34408	cert_amulet_of_air	stay	-	medium	cert of unhomed base; no evidence
+obj	21161	cert_amulet_of_bounty	stay	-	medium	cert of unhomed base; no evidence
+obj	21164	cert_amulet_of_chemistry	stay	-	medium	cert of unhomed base; no evidence
+obj	1730	cert_amulet_of_defence	stay	-	medium	cert of unhomed base; no evidence
+obj	23310	cert_amulet_of_defence_t	stay	-	medium	cert of unhomed base; no evidence
+obj	34420	cert_amulet_of_earth	stay	-	medium	cert of unhomed base; no evidence
+obj	34426	cert_amulet_of_fire	stay	-	medium	cert of unhomed base; no evidence
+varp	913	varp_zep_if_var	quests/quest_enlightenedjourney	configs/zep_flight.varp	medium	zep_if varbits; zeppelin quest
+obj	1705	cert_amulet_of_glory	stay	-	medium	cert of unhomed base; no evidence
+obj	1707	cert_amulet_of_glory_1	stay	-	medium	cert of unhomed base; no evidence
+obj	1709	cert_amulet_of_glory_2	stay	-	medium	cert of unhomed base; no evidence
+obj	1711	cert_amulet_of_glory_3	stay	-	medium	cert of unhomed base; no evidence
+obj	1713	cert_amulet_of_glory_4	stay	-	medium	cert of unhomed base; no evidence
+obj	11977	cert_amulet_of_glory_5	stay	-	medium	cert of unhomed base; no evidence
+obj	11979	cert_amulet_of_glory_6	stay	-	medium	cert of unhomed base; no evidence
+obj	19708	cert_amulet_of_glory_inf	stay	-	medium	cert of unhomed base; no evidence
+obj	1728	cert_amulet_of_magic	stay	-	medium	cert of unhomed base; no evidence
+obj	29487	cert_amulet_of_magic_cursed	stay	-	medium	cert of unhomed base; no evidence
+obj	1732	cert_amulet_of_power	stay	-	medium	cert of unhomed base; no evidence
+obj	29802	cert_amulet_of_rancour	stay	-	medium	cert of unhomed base; no evidence
+obj	34763	cert_amulet_of_sight	stay	-	medium	cert of unhomed base; no evidence
+obj	1726	cert_amulet_of_strength	stay	-	medium	cert of unhomed base; no evidence
+obj	34414	cert_amulet_of_water	stay	-	medium	cert of unhomed base; no evidence
+obj	21019	cert_ancestral_hat	minigames/minigame_cox	configs/cox.obj	medium	Ancestral robes: Chambers of Xeric
+obj	21025	cert_ancestral_robe_bottom	minigames/minigame_cox	configs/cox.obj	medium	Ancestral robes: Chambers of Xeric
+obj	21022	cert_ancestral_robe_top	minigames/minigame_cox	configs/cox.obj	medium	Ancestral robes: Chambers of Xeric
+obj	2298	cert_anchovie_pizza	skill_cooking	configs/cooking.obj	medium	cooked food
+obj	320	cert_anchovies	skill_fishing	configs/fishing.obj	medium	raw fish: fishing
+obj	26400	cert_ancient_ceremonial_boots	stay	-	medium	cert of unhomed base; no evidence
+obj	26399	cert_ancient_ceremonial_gloves	stay	-	medium	cert of unhomed base; no evidence
+obj	26397	cert_ancient_ceremonial_legs	stay	-	medium	cert of unhomed base; no evidence
+loc	15575	100_ilm_light_streaming_with_vine	stay	-	medium	unplaced, unknown 100_ quest
+obj	26398	cert_ancient_ceremonial_mask	stay	-	medium	cert of unhomed base; no evidence
+obj	26396	cert_ancient_ceremonial_top	stay	-	medium	cert of unhomed base; no evidence

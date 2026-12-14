@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	18997	sos_fam_skeleton_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18998	sos_fam_skeleton_2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18999	sos_fam_skeleton_3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17003	sos_fam_wall	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17004	sos_fam_wall_lite	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17005	sos_fam_wall_spike	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17006	sos_fam_wall_thin	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17007	sos_fam_wall_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	17008	sos_fam_wall_top_half	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23663	sos_pest_bones1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23664	sos_pest_bones2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23665	sos_pest_bones3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23666	sos_pest_bones4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23708	sos_pest_dangersign	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23662	sos_pest_door_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23670	sos_pest_dugupsoil1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23671	sos_pest_dugupsoil2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23699	sos_pest_dugupsoil3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+obj	32618	cargo_crate_crab_paste_port_khazard	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow; sailing
+loc	23667	sos_pest_skeleton_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23668	sos_pest_skeleton_2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23669	sos_pest_skeleton_3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23700	sos_pest_tendrils	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23702	sos_pest_tendrils_corner	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23701	sos_pest_tendrils_falloff	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23648	sos_pest_wall	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23649	sos_pest_wall2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23650	sos_pest_wall3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23652	sos_pest_wall_doorframe	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23651	sos_pest_wall_light	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23657	sos_pest_wall_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23658	sos_pest_wall_top2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23659	sos_pest_wall_top3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23660	sos_pest_wall_top4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+obj	22209	4dose4antidragon	skill_herblore	configs/herblore.obj	medium	antifire potion (4); herblore product
+loc	23661	sos_pest_wall_top_half	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20788	sos_skelly_bag	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20661	sos_war_bones1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20662	sos_war_bones2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20663	sos_war_bones3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20664	sos_war_bones4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20787	sos_war_dangersign	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19211	sos_war_door_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20655	sos_war_floor1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20657	sos_war_rail_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20658	sos_war_rail_5	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20665	sos_war_skeleton_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20780	sos_war_skeleton_2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20781	sos_war_skeleton_3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20659	sos_war_spike	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20660	sos_war_spike_up	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19173	sos_war_wall	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19208	sos_war_wall_doorframe	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19204	sos_war_wall_light	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19205	sos_war_wall_light_up	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19212	sos_war_wall_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19213	sos_war_wall_top2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19214	sos_war_wall_top3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20653	sos_war_wall_top4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	20654	sos_war_wall_top_half	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	35456	sote_amlodd_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35455	sote_amlodd_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35800	sote_barrel_fish_full	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37266	sote_barrel_fish	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35801	sote_barrel_fish_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35804	sote_barricade	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35806	sote_barricade_burning	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35805	sote_barricade_leave	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35908	sote_burnt_grass_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35909	sote_burnt_grass_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35910	sote_burnt_grass_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35911	sote_burnt_grass_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35441	sote_busts_amlodd	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35033	sote_busts_amlodd_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35442	sote_busts_baxtorian	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35034	sote_busts_baxtorian_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35443	sote_busts_hefin	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35035	sote_busts_hefin_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+obj	20926	raids_vial_twisted_weak_2	skill_herblore	configs/herblore.obj	medium	potion family enum owned by herblore
+loc	35444	sote_busts_iorwerth	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35036	sote_busts_iorwerth_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35445	sote_busts_meilyr	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35037	sote_busts_meilyr_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35446	sote_busts_trahaearn	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35038	sote_busts_trahaearn_lvl2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	36725	sote_cadarn_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35452	sote_cadarn_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35451	sote_cadarn_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35818	sote_citizen_male_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35819	sote_citizen_male_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35820	sote_citizen_male_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35821	sote_citizen_male_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35822	sote_citizen_male_5	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35823	sote_citizen_male_6	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35824	sote_citizen_female_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35825	sote_citizen_female_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35826	sote_citizen_female_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35827	sote_citizen_female_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35828	sote_citizen_female_5	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35829	sote_citizen_female_6	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	36726	sote_crwys_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35454	sote_crwys_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35453	sote_crwys_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35807	sote_dead_mourner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35808	sote_dead_mourner2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35809	sote_dead_mourner3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35813	sote_debris_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35814	sote_debris_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35926	sote_elf_iorwerth_dead1a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35927	sote_elf_iorwerth_dead2a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35928	sote_elf_iorwerth_dead3a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35929	sote_elf_iorwerth_dead4a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35930	sote_elf_iorwerth_dead5a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35916	sote_elf_rebel_dead1a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35921	sote_elf_rebel_dead1b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35917	sote_elf_rebel_dead2a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35922	sote_elf_rebel_dead2b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35918	sote_elf_rebel_dead3a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35923	sote_elf_rebel_dead3b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35919	sote_elf_rebel_dead4a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35924	sote_elf_rebel_dead4b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35920	sote_elf_rebel_dead5a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35925	sote_elf_rebel_dead5b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35905	sote_elf_village_bankrail_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	7641	jangerberry_bush_berry_1	skill_farming	configs/farming.loc	high	farming patch product; used_by farming patches
+loc	35874	sote_elf_village_bench	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35903	sote_elf_village_rail1_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35904	sote_elf_village_rail1_burnt_blockwalk_only	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35906	sote_elf_village_rail2_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35873	sote_elf_village_table	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35902	sote_elf_village_wall_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35907	sote_elf_village_wall_window_burnt	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35810	sote_fire	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35811	sote_fire_2x1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35812	sote_fire_large	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37267	sote_fishing_net	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37272	sote_flowers	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35842	sote_flowers_vis	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35467	sote_forgotten_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37320	sote_grave	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35914	sote_grave_vis	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	36728	sote_hefin_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35458	sote_hefin_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35457	sote_hefin_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35832	sote_herb_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35833	sote_herb_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35834	sote_herb_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37270	sote_herb_patch	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35830	sote_herb_patch_weeded	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35831	sote_herb_seed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37302	sote_hunting_cart	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35870	sote_hunting_cart_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35869	sote_hunting_cart_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37301	sote_hunting_lamp	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35868	sote_hunting_lamp_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35867	sote_hunting_lamp_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37298	sote_hunting_mushrooms1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37299	sote_hunting_mushrooms2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37300	sote_hunting_mushrooms3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35864	sote_hunting_mushrooms2_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35863	sote_hunting_mushrooms2_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35866	sote_hunting_mushrooms3_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35865	sote_hunting_mushrooms3_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37292	sote_hunting_mushrooms_initial	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37294	sote_hunting_rock1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37295	sote_hunting_rock2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37296	sote_hunting_rock3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37297	sote_hunting_rock4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35854	sote_hunting_rock1_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35853	sote_hunting_rock1_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35856	sote_hunting_rock2_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35855	sote_hunting_rock2_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	32562	myq4_serafina_door	quests/quest_tasteofhope	configs/tasteofhope.loc	high	scripts quest_tasteofhope
+loc	35858	sote_hunting_rock3_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35857	sote_hunting_rock3_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35860	sote_hunting_rock4_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35859	sote_hunting_rock4_op	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37293	sote_hunting_rock_initial	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35850	sote_hunting_trail	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37274	sote_hunting_trail_1	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37277	sote_hunting_trail_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37280	sote_hunting_trail_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37283	sote_hunting_trail_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37286	sote_hunting_trail_5	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37289	sote_hunting_trail_6	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37275	sote_hunting_trail_1_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37276	sote_hunting_trail_1_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37278	sote_hunting_trail_2_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37279	sote_hunting_trail_2_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37281	sote_hunting_trail_3_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37282	sote_hunting_trail_3_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37284	sote_hunting_trail_4_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37285	sote_hunting_trail_4_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37287	sote_hunting_trail_5_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37288	sote_hunting_trail_5_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37290	sote_hunting_trail_6_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37291	sote_hunting_trail_6_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35851	sote_hunting_trail_corner	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35852	sote_hunting_trail_corner_mirror	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	36729	sote_iorwerth_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35460	sote_iorwerth_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35459	sote_iorwerth_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	36730	sote_ithell_seal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35462	sote_ithell_seal_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35461	sote_ithell_seal_fixed	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35076	sote_library_dispenser	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35075	sote_library_exit	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35079	sote_library_handhold_noop	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35080	sote_library_handhold_noop_blue	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35081	sote_library_handhold_noop_green	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	35077	sote_library_pack	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37075	sote_light_0_a_2_to_0_b_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37076	sote_light_0_a_2_to_0_b_2_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37077	sote_light_0_a_2_to_0_b_2_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37078	sote_light_0_a_4_south	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37079	sote_light_0_a_4_south_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37080	sote_light_0_a_4_south_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37081	sote_light_0_a_4_to_0_b_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37082	sote_light_0_a_4_to_0_b_4_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37083	sote_light_0_a_4_to_0_b_4_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37198	sote_light_0_a_8_to_0_b_8	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37199	sote_light_0_a_8_to_0_b_8_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+obj	20702	wint_potion1	minigames/minigame_wintertodt	configs/wintertodt.obj	medium	scripts minigame_wintertodt; rejuvenation potion
+loc	37200	sote_light_0_a_8_to_0_b_8_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37087	sote_light_0_b_3_to_0_c_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37088	sote_light_0_b_3_to_0_c_3_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37089	sote_light_0_b_3_to_0_c_3_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37090	sote_light_0_b_4_east	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37091	sote_light_0_b_4_east_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37092	sote_light_0_b_4_east_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37093	sote_light_0_b_4_north	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37094	sote_light_0_b_4_north_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37095	sote_light_0_b_4_north_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37084	sote_light_0_b_4_to_0_b_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37085	sote_light_0_b_4_to_0_b_3_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37086	sote_light_0_b_4_to_0_b_3_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37195	sote_light_0_b_7_north	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37196	sote_light_0_b_7_north_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37197	sote_light_0_b_7_north_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37192	sote_light_0_b_7_south	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37193	sote_light_0_b_7_south_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37194	sote_light_0_b_7_south_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37189	sote_light_0_b_7_west	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37190	sote_light_0_b_7_west_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37191	sote_light_0_b_7_west_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37201	sote_light_0_b_8_south	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37202	sote_light_0_b_8_south_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37203	sote_light_0_b_8_south_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37099	sote_light_0_c_2_to_0_c_3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37100	sote_light_0_c_2_to_0_c_3_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37101	sote_light_0_c_2_to_0_c_3_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37102	sote_light_0_c_2_to_0_d_2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37103	sote_light_0_c_2_to_0_d_2_size3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37104	sote_light_0_c_2_to_0_d_2_size4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights
+loc	37096	sote_light_0_c_3_to_0_c_4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; Prifddinas seals/lights

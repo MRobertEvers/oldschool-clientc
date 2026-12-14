@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	9358	sailing_sea_low_level_drinks	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9361	sailing_sea_low_level_weather	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9290	sailing_sea_lumbridge_basin	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9349	sailing_sea_lunar_bay	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9351	sailing_sea_lunar_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9301	sailing_sea_menaphite_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9287	sailing_sea_miscellaneous	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9329	sailing_sea_misty_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9343	sailing_sea_moonshadow	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9291	sailing_sea_mudskipper_sound	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9315	sailing_sea_mythic_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9286	sailing_sea_northern_ocean	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9299	sailing_sea_ooglog_channel	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9310	sailing_sea_pearl_bank	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9335	sailing_sea_pilgrims_passage	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9341	sailing_sea_piscatoris_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9340	sailing_sea_porth_gwenith	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9337	sailing_sea_porth_neigwl	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9326	sailing_sea_rainbow_reef	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9306	sailing_sea_red_reef	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9292	sailing_sea_rimmington_strait	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9324	sailing_sea_sapphire_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9305	sailing_sea_sea_of_shells	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9320	sailing_sea_sea_of_souls	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9356	sailing_sea_shiverwake_expanse	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9283	sailing_sea_shrouded_ocean	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9321	sailing_sea_soul_bay	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9327	sailing_sea_southern_expanse	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9355	sailing_sea_stoneheart_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9295	sailing_sea_strait_of_khazard	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9328	sailing_sea_sunset_bay	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9284	sailing_sea_sunset_ocean	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9323	sailing_sea_the_everdeep	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9311	sailing_sea_the_lonely_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9302	sailing_sea_the_simian_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9319	sailing_sea_the_skullhorde	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9303	sailing_sea_the_storm_tempor	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9338	sailing_sea_tirannwn_bight	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9309	sailing_sea_tortugan_sea	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9304	sailing_sea_turtle_belt	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9282	sailing_sea_unquiet_ocean	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9342	sailing_sea_vagabonds_rest	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9346	sailing_sea_vs_belt	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9357	sailing_sea_weiss_melt	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9354	sailing_sea_weissmere	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9325	sailing_sea_western_gate	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9285	sailing_sea_western_ocean	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9350	sailing_sea_winters_edge	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9314	sailing_sea_wyrms_waters	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	9318	sailing_sea_zul_egil	sailing	configs/sailing_sea.dbrow	high	sailing_sea charting rows
+dbrow	8549	sailing_ship_stock_raft	sailing	configs/sailing_ship_stock.dbrow	high	used by sailing_boat_shop
+dbrow	8550	sailing_ship_stock_skiff	sailing	configs/sailing_ship_stock.dbrow	high	used by sailing_boat_shop
+dbrow	8551	sailing_ship_stock_sloop	sailing	configs/sailing_ship_stock.dbrow	high	used by sailing_boat_shop
+dbrow	16252	sailing_sidepanel_facility_bosuns_workbench	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8131	sailing_sidepanel_facility_button_clear	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8132	sailing_sidepanel_facility_button_follow_target	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8136	sailing_sidepanel_facility_button_wind_catcher_button	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8133	sailing_sidepanel_facility_cannon	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8141	sailing_sidepanel_facility_chum_station	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8135	sailing_sidepanel_facility_gale_catcher	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	16253	sailing_sidepanel_facility_graphic_bosuns_workbench	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8142	sailing_sidepanel_facility_graphic_chum_station	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8140	sailing_sidepanel_facility_graphic_salvaging_hook	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8146	sailing_sidepanel_facility_graphic_trawling	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8137	sailing_sidepanel_facility_graphic_wind_catcher_count_1	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8138	sailing_sidepanel_facility_graphic_wind_catcher_count_2	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8124	sailing_sidepanel_facility_helm	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8125	sailing_sidepanel_facility_helm_graphic	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8126	sailing_sidepanel_facility_helm_text	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8127	sailing_sidepanel_facility_hull	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8128	sailing_sidepanel_facility_hull_graphic	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8129	sailing_sidepanel_facility_hull_text	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	16251	sailing_sidepanel_facility_objbutton_cannonball	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8120	sailing_sidepanel_facility_sails	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8121	sailing_sidepanel_facility_sails_button_main	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8122	sailing_sidepanel_facility_sails_button_slow	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8123	sailing_sidepanel_facility_sails_button_speed	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8139	sailing_sidepanel_facility_salvaging_hook	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	16254	sailing_sidepanel_facility_text_bosuns_workbench	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8148	sailing_sidepanel_facility_trawling_button_lower_depth_1	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8149	sailing_sidepanel_facility_trawling_button_lower_depth_2	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8150	sailing_sidepanel_facility_trawling_button_lower_depth_3	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8147	sailing_sidepanel_facility_trawling_button_raise	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8143	sailing_sidepanel_facility_trawling_depth_1	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8144	sailing_sidepanel_facility_trawling_depth_2	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8145	sailing_sidepanel_facility_trawling_depth_3	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	8134	sailing_sidepanel_facility_wind_catcher	sailing	configs/sailing_sidepanel.dbrow	high	sailing sidepanel facility family
+dbrow	7014	salve_graveyard_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport coords; magic spell users
+dbrow	16966	samoyed	quests/quest_ruffsituation	configs/ruffsituation.dbrow	medium	dog breed pets; ruff situation pets
+dbrow	2371	samurai	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	11968	sangvesti	general_use	configs/ambient_sfx.dbrow	medium	single script folder general_use
+dbrow	6128	scratchingpost_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	6994	senntisten_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport coords; magic spell users
+dbrow	2409	shaved	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	16967	shepard	quests/quest_ruffsituation	configs/ruffsituation.dbrow	medium	dog breed pets; ruff situation pets
+dbrow	16968	shiba	quests/quest_ruffsituation	configs/ruffsituation.dbrow	medium	dog breed pets; ruff situation pets
+dbrow	3617	shoes_basic	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	3618	shoes_elven	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	3615	short	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	2350	short_facial_hair	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	2402	shortlocs	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	3626	sidepony	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	2377	sidewedge	player	configs/player_design.dbrow	medium	character design styles enum
+dbrow	6046	simple_wall_crest_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	6040	sink_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; script skill_construction
+dbrow	6398	slayer_ammo_unlocked	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6182	slayer_boss_task_zulrah	minigames/minigame_zulrah	configs/zulrah.dbrow	medium	zulrah boss task; script folder zulrah
+dbrow	16932	slayer_broad_arrows	skill_fletching	configs/arrows/arrows.dbrow	medium	arrow fletching table
+dbrow	6396	slayer_helm_unlocked	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6394	slayer_rewards_autokill_desertlizards	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6392	slayer_rewards_autokill_gargoyles	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6393	slayer_rewards_autokill_rockslugs	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6395	slayer_rewards_autokill_zygomites	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6414	slayer_rewards_longer_aberrantspectres	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6405	slayer_rewards_longer_abyssaldemons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6432	slayer_rewards_longer_adamantdragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6400	slayer_rewards_longer_ankou	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9418	slayer_rewards_longer_aquanites	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6448	slayer_rewards_longer_araxytes	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6415	slayer_rewards_longer_aviansies	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6439	slayer_rewards_longer_basilisk	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6406	slayer_rewards_longer_blackdemons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6402	slayer_rewards_longer_blackdragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6413	slayer_rewards_longer_bloodveld	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6417	slayer_rewards_longer_cavehorrors	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6422	slayer_rewards_longer_cavekraken	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6449	slayer_rewards_longer_custodians	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6399	slayer_rewards_longer_darkbeasts	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6418	slayer_rewards_longer_dustdevils	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6431	slayer_rewards_longer_fossilwyverns	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	16388	slayer_rewards_longer_frost_dragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6420	slayer_rewards_longer_gargoyles	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6407	slayer_rewards_longer_greaterdemons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9642	slayer_rewards_longer_gryphons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6403	slayer_rewards_longer_metaldragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6416	slayer_rewards_longer_mithrildragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6421	slayer_rewards_longer_nechryael	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6446	slayer_rewards_longer_revenants	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6433	slayer_rewards_longer_runedragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6429	slayer_rewards_longer_scabarites	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6419	slayer_rewards_longer_skeletalwyverns	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6404	slayer_rewards_longer_spiritualgwd	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6401	slayer_rewards_longer_suqah	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6442	slayer_rewards_longer_vampyres	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9419	slayer_rewards_longer_wyrms	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9417	slayer_rewards_unlock_aquanites	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6410	slayer_rewards_unlock_aviansies	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6440	slayer_rewards_unlock_basilisk	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6412	slayer_rewards_unlock_bosses	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6435	slayer_rewards_unlock_fossilwyvernblock	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6436	slayer_rewards_unlock_grotesquekills	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9420	slayer_rewards_unlock_gryphons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6438	slayer_rewards_unlock_helm_araxyte	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6424	slayer_rewards_unlock_helm_black	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6425	slayer_rewards_unlock_helm_green	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	9641	slayer_rewards_unlock_helm_hooded	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6437	slayer_rewards_unlock_helm_hydra	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	16325	slayer_rewards_unlock_helm_league_6	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6427	slayer_rewards_unlock_helm_purple	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6426	slayer_rewards_unlock_helm_red	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6434	slayer_rewards_unlock_helm_turquoise	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6441	slayer_rewards_unlock_helm_twisted	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6423	slayer_rewards_unlock_lizardmen	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6409	slayer_rewards_unlock_mithrildragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6430	slayer_rewards_unlock_notedmithrilbars	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6408	slayer_rewards_unlock_reddragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6444	slayer_rewards_unlock_storage	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6428	slayer_rewards_unlock_superiormobs	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6411	slayer_rewards_unlock_tzhaar	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6443	slayer_rewards_unlock_vampyres	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6447	slayer_rewards_unlock_warped_creatures	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6445	slayer_rewards_unlock_wilderness_newtasks	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	16387	slayer_rewards_weighted_frost_dragons	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6397	slayer_ring_unlocked	interface_slayer	configs/slayer_unlock.dbrow	medium	slayer rewards unlock; follows enum owner
+dbrow	6254	slayer_target_aberrantspectres	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6255	slayer_target_abyssaldemons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6320	slayer_target_adamantdragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6292	slayer_target_ankou	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	9415	slayer_target_aquanites	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6339	slayer_target_araxytes	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6306	slayer_target_aviansies	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6315	slayer_target_bandits	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6251	slayer_target_banshees	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6256	slayer_target_basilisks	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6221	slayer_target_bats	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6226	slayer_target_bears	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6218	slayer_target_birds	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6243	slayer_target_blackdemons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6240	slayer_target_blackdragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6334	slayer_target_blackknight	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6261	slayer_target_bloodveld	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6238	slayer_target_bluedragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6311	slayer_target_boss	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6296	slayer_target_brinerats	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6271	slayer_target_bronzedragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6291	slayer_target_catablepon	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6276	slayer_target_cavebugs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6250	slayer_target_cavecrawlers	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6293	slayer_target_cavehorrors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6304	slayer_target_cavekraken	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6275	slayer_target_caveslimes	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6323	slayer_target_chaosdruids	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6257	slayer_target_cockatrice	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6219	slayer_target_cows	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6333	slayer_target_crabs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6252	slayer_target_crawlinghands	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6278	slayer_target_crocodiles	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6340	slayer_target_custodians	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6248	slayer_target_dagannoth	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6279	slayer_target_darkbeasts	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6316	slayer_target_darkwarriors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6235	slayer_target_dogs	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6325	slayer_target_drakes	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6262	slayer_target_dustdevils	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6270	slayer_target_dwarves	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6267	slayer_target_earthwarriors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6269	slayer_target_elves	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6314	slayer_target_ents	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6282	slayer_target_feverspiders	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6229	slayer_target_firegiants	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6290	slayer_target_fleshcrawlers	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6318	slayer_target_fossilwyverns	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	9416	slayer_target_frost_dragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6259	slayer_target_gargoyles	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6225	slayer_target_ghosts	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6236	slayer_target_ghouls	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6215	slayer_target_goblins	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6242	slayer_target_greaterdemons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6237	slayer_target_greendragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	9414	slayer_target_gryphons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6283	slayer_target_harpiebugswarms	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6244	slayer_target_hellhounds	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6227	slayer_target_hillgiants	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6234	slayer_target_hobgoblins	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6326	slayer_target_hydras	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6288	slayer_target_icefiends	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6228	slayer_target_icegiants	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6232	slayer_target_icewarriors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6253	slayer_target_infernalmages	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6272	slayer_target_irondragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6263	slayer_target_jellies	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6294	slayer_target_junglehorrors	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6266	slayer_target_kalphite	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6286	slayer_target_killerwatts	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6258	slayer_target_kurask	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6317	slayer_target_lavadragons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6338	slayer_target_lesser_nagua	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6241	slayer_target_lesserdemons	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6302	slayer_target_lizardmen	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem
+dbrow	6281	slayer_target_lizards	skill_slayer	configs/slayer_task.dbrow	high	slayer_task table; slayer stem

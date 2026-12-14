@@ -1,0 +1,243 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	3956	varp_dt2_noprotect	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3957	varp_dt2_noprotect_2	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3958	varp_dt2_noprotect_3	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3785	varp_dt2_rewards	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3961	varp_dt2_scar_maze	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3962	varp_dt2_scar_maze_1_rift	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3963	varp_dt2_scar_maze_1_rift_extra	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3964	varp_dt2_scar_maze_2_room	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3965	varp_dt2_scar_maze_2_room_extra	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3953	varp_dt2_secondary	quests/quest_deserttreasureii	configs/deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	795	varp_dttd_region	quests/quest_deathtothedorgeshuun	configs/dttd_extra.varp	medium	stem dttd
+varp	797	varp_dttd_temp	quests/quest_deathtothedorgeshuun	configs/dttd_extra.varp	medium	stem dttd
+varp	284	varp_duel2accept	minigames/game_duelarena	configs/duel.varp	high	stem duel
+varp	286	varp_dueloptions	minigames/game_duelarena	configs/duel.varp	high	stem duel
+varp	429	varp_easter_2005	seasonal	configs/easter.varp	medium	easter event varps
+varp	2223	varp_easter19	seasonal	configs/easter.varp	medium	easter event varps
+varp	2672	varp_easter20	seasonal	configs/easter.varp	medium	easter event varps
+varp	2937	varp_easter21	seasonal	configs/easter.varp	medium	easter event varps
+varp	993	varp_easter07_varp	seasonal	configs/easter.varp	medium	easter event varps
+varp	1564	varp_easter17_varp	seasonal	configs/easter.varp	medium	easter event varps
+varp	3415	varp_easter22_main	seasonal	configs/easter.varp	medium	easter event varps
+varp	3776	varp_easter23_main	seasonal	configs/easter.varp	medium	easter event varps
+varp	4197	varp_easter24_main	seasonal	configs/easter.varp	medium	easter event varps
+varp	4696	varp_easter25_dance_choices	seasonal	configs/easter.varp	medium	easter event varps
+varp	4695	varp_easter25_main	seasonal	configs/easter.varp	medium	easter event varps
+varp	5476	varp_easter26_main	seasonal	configs/easter.varp	medium	easter event varps
+varp	431	varp_easter_2005_last_giver	seasonal	configs/easter.varp	medium	easter event varps
+varp	430	varp_easter_2005_last_recipient	seasonal	configs/easter.varp	medium	easter event varps
+varp	3076	varp_ehc_rating_varp	stay	-	medium	unknown code ehc
+varp	898	varp_elemental_quest_2_temp	quests/quest_elementalworkshopii	configs/elementalworkshopii.varp	high	stem elemental_quest_2
+varp	1115	varp_elite_clues_temp	minigames/game_trail	configs/trail.varp	medium	elite clue varbits
+varp	1113	varp_elite_skill_challenges	minigames/game_trail	configs/trail.varp	medium	elite clue varbits
+varp	5509	varp_endless_harvest_last_category	minigames/minigame_leagues	configs/leagues.varp	medium	league relic endless harvest
+varp	5510	varp_endless_harvest_last_loc	minigames/minigame_leagues	configs/leagues.varp	medium	league relic endless harvest
+varp	4758	varp_ent_totems	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4766	varp_ent_totems_site_1_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4767	varp_ent_totems_site_1_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4768	varp_ent_totems_site_2_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4769	varp_ent_totems_site_2_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4770	varp_ent_totems_site_3_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4771	varp_ent_totems_site_3_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4772	varp_ent_totems_site_4_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4773	varp_ent_totems_site_4_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4774	varp_ent_totems_site_5_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4775	varp_ent_totems_site_5_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4776	varp_ent_totems_site_6_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4777	varp_ent_totems_site_6_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4778	varp_ent_totems_site_7_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4779	varp_ent_totems_site_7_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4780	varp_ent_totems_site_8_a	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4781	varp_ent_totems_site_8_b	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	4762	varp_ent_totems_transmit_1	minigames/minigame_ent_totems	configs/ent_totems.varp	high	stem ent_totems; declared
+varp	1336	varp_eoc_bits	stay	-	medium	unknown code eoc
+varp	4910	varp_event_league_relics	minigames/minigame_leagues	configs/leagues.varp	medium	league relic endless harvest
+varp	4911	varp_event_rewards_xp_sharer_varp1	stay	-	medium	xp sharer event; no folder
+varp	4912	varp_event_rewards_xp_sharer_varp2	stay	-	medium	xp sharer event; no folder
+varp	1418	varp_family_quest_varp	quests/quest_crest	configs/quest_crest.varp	medium	family quest varbits
+varp	2094	varp_farmguild_contract	skill_farming	configs/farming.varp	medium	farming guild contracts
+varp	5715	varp_ffg_primary	stay	-	medium	unknown code ffg
+varp	4973	varp_fletching_table_fave_1	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4974	varp_fletching_table_fave_2	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4975	varp_fletching_table_fave_3	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4976	varp_fletching_table_fave_4	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4977	varp_fletching_table_fave_5	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4978	varp_fletching_table_fave_6	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4979	varp_fletching_table_fave_7	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	4980	varp_fletching_table_fave_8	skill_fletching	configs/fletching.varp	high	stem fletching
+varp	203	varp_flour	stay	-	medium	generic flour varp; mixed varbits
+varp	984	varp_follower_food_track_1	general	configs/follower.varp	medium	follower shared by quests
+varp	985	varp_follower_food_track_2	general	configs/follower.varp	medium	follower shared by quests
+varp	986	varp_follower_food_track_3	general	configs/follower.varp	medium	follower shared by quests
+varp	447	varp_follower_npc	general	configs/follower.varp	medium	follower shared by quests
+varp	5612	varp_follower_npc_secondary	general	configs/follower.varp	medium	follower shared by quests
+varp	448	varp_follower_obj	general	configs/follower.varp	medium	follower shared by quests
+varp	3897	varp_forestry_temp_1	forestry	configs/forestry.varp	high	forestry events
+varp	1633	varp_fossil_perm_transmit_noprotect	areas/area_fossil_island	configs/fossil_island.varp	medium	stem fossil; declared area
+varp	1649	varp_fossil_pool2	areas/area_fossil_island	configs/fossil_island.varp	medium	stem fossil; declared area
+varp	1654	varp_fossil_temp_transmit2	minigames/minigame_volcanic_mine	configs/volcanic_mine.varp	medium	volcanic mine varbits
+varp	1644	varp_fossil_vm	minigames/minigame_volcanic_mine	configs/volcanic_mine.varp	medium	volcanic mine varbits
+varp	1645	varp_fossil_vm1	minigames/minigame_volcanic_mine	configs/volcanic_mine.varp	medium	volcanic mine varbits
+varp	1646	varp_fossil_vm2	minigames/minigame_volcanic_mine	configs/volcanic_mine.varp	medium	volcanic mine varbits
+varp	1647	varp_fossil_vm3	minigames/minigame_volcanic_mine	configs/volcanic_mine.varp	medium	volcanic mine varbits
+varp	3698	varp_fsw_perm_int_1	stay	-	medium	unknown code fsw
+varp	3699	varp_fsw_temp_int_1	stay	-	medium	unknown code fsw
+varp	1667	varp_gargboss_temp_transmit_noprot	minigames/minigame_grotesque	configs/grotesque.varp	high	gargoyle boss statues
+varp	4004	varp_gathering_event_woodcutting_leprechaun	forestry	configs/forestry.varp	high	forestry events
+varp	2333	varp_gauntlet_map_1	minigames/minigame_gauntlet	configs/gauntlet.varp	high	stem gauntlet
+varp	2334	varp_gauntlet_map_2	minigames/minigame_gauntlet	configs/gauntlet.varp	high	stem gauntlet
+varp	3204	varp_ge_itemsink_obj_0	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3206	varp_ge_itemsink_obj_1	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3208	varp_ge_itemsink_obj_2	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3210	varp_ge_itemsink_obj_3	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3212	varp_ge_itemsink_obj_4	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3214	varp_ge_itemsink_obj_5	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3216	varp_ge_itemsink_obj_6	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3218	varp_ge_itemsink_obj_7	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	4725	varp_ge_last_offer_item	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	4727	varp_ge_last_offer_price	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	4726	varp_ge_last_offer_quantity	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	4728	varp_ge_last_offer_type	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	2674	varp_ge_last_searched	interface_grandexchange	configs/ge.varp	high	stem ge
+varp	3170	varp_gim_general_1	stay	-	medium	group ironman; no folder
+varp	3171	varp_gim_general_2	stay	-	medium	group ironman; no folder
+varp	3172	varp_gim_temp_1	stay	-	medium	group ironman; no folder
+varp	841	varp_gnome_cuisine_var	quests/quest_aluftaloft	configs/aluftaloft.varp	medium	varbits aluft cooking
+varp	5706	varp_goat_pit_varp	stay	-	medium	goat pit; no folder
+varp	5709	varp_golem_crafting_core	stay	-	medium	golem crafting unclear
+varp	5710	varp_golem_crafting_side	stay	-	medium	golem crafting unclear
+varp	3395	varp_gotr_perm_0	minigames/minigame_gotr	configs/gotr.varp	high	stem gotr
+varp	3402	varp_gotr_rewards_perm	minigames/minigame_gotr	configs/gotr.varp	high	stem gotr
+varp	3399	varp_gotr_temp_0	minigames/minigame_gotr	configs/gotr.varp	high	stem gotr
+varp	6268	varp_graveyard_primary	quests/quest_graveyard	configs/graveyard.varp	high	stem graveyard
+varp	6269	varp_graveyard_secondary	quests/quest_graveyard	configs/graveyard.varp	high	stem graveyard
+varp	4923	varp_great_conch_general	areas/area_great_conch	configs/great_conch.varp	medium	stem great_conch
+varp	4008	varp_group_gathering_buff_temp	forestry	configs/forestry.varp	high	forestry events
+varp	942	varp_gublinch_event	stay	-	medium	gublinch event; no folder
+varp	2725	varp_hallowed_general	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2726	varp_hallowed_general_2	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2727	varp_hallowed_general_3	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2728	varp_hallowed_general_4	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2729	varp_hallowed_general_5	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2767	varp_hallowed_tools	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	2730	varp_hallowed_treasure	minigames/minigame_sepulchre	configs/sepulchre.varp	high	Hallowed Sepulchre varbits
+varp	3748	varp_hazeelcult_secondary	quests/quest_hazeelcult	configs/hazeelcult.varp	high	stem hazeelcult
+varp	6215	varp_hc_general_use_0	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6216	varp_hc_general_use_0_no_reset	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6217	varp_hc_interface_temp	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6222	varp_hc_tracking_0	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6223	varp_hc_tracking_1	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6224	varp_hc_tracking_2	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6225	varp_hc_tracking_3	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6226	varp_hc_tracking_4	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	6247	varp_hc_tracking_5	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	3894	varp_hfs_primary	stay	-	medium	unknown code
+varp	4165	varp_hg_qtn	stay	-	medium	unknown code
+varp	2202	varp_hh_constructed_beginner	stay	-	medium	unknown code hh
+varp	1365	varp_hh_constructed_easy	stay	-	medium	unknown code hh
+varp	1368	varp_hh_constructed_elite	stay	-	medium	unknown code hh
+varp	1367	varp_hh_constructed_hard	stay	-	medium	unknown code hh
+varp	1369	varp_hh_constructed_master	stay	-	medium	unknown code hh
+varp	1366	varp_hh_constructed_medium	stay	-	medium	unknown code hh
+varp	3357	varp_hopespear_base	stay	-	medium	hopespear; quest unclear
+varp	4446	varp_huey_rewards_int	bosses/boss_hueycoatl	configs/hueycoatl.varp	high	stem huey; declared
+varp	681	varp_hundred_dwarf	stay	-	medium	numbered quest code; unclear
+varp	685	varp_hundred_ilm_var_1	stay	-	medium	numbered quest code; unclear
+varp	5608	varp_hunting_stymphike_trap_status	skill_hunter	configs/hunter.varp	high	stem hunting; trails traps
+varp	922	varp_hunting_trail_basevar4	skill_hunter	configs/hunter.varp	high	stem hunting; trails traps
+varp	923	varp_hunting_trail_basevar5	skill_hunter	configs/hunter.varp	high	stem hunting; trails traps
+varp	924	varp_hunting_trail_basevar6	skill_hunter	configs/hunter.varp	high	stem hunting; trails traps
+varp	4494	varp_hw24	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	4921	varp_hw25	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	5996	varp_hw26	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	5997	varp_hw26_2	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	911	varp_hw06_ghosts_var_2	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	1143	varp_hw07_main	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	1424	varp_hw16_main	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	1664	varp_hw17_variable	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	1665	varp_hw17_variable2	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	2603	varp_hw19_tracker	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	3184	varp_hw21_main	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	3706	varp_hw22_int_2	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	4492	varp_hw24_pixels_1	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	4493	varp_hw24_pixels_2	seasonal	configs/halloween.varp	medium	halloween event varps
+varp	4736	varp_ic_primary	stay	-	medium	unknown code
+varp	1018	varp_ii_player	minigames/minigame_puropuro	configs/puropuro.varp	medium	Impetuous Impulses merged
+varp	2894	varp_ii_player2	minigames/minigame_puropuro	configs/puropuro.varp	medium	Impetuous Impulses merged
+varp	1425	varp_ironman_var_1	player	configs/ironman.varp	medium	hardcore ironman tracking
+varp	3703	varp_item_transmog_active_obj	general	configs/item_transmog.varp	medium	shared item transmog
+varp	2088	varp_kebos_blessing_tracker	areas/area_kebos	configs/kebos.varp	medium	Kebos blessing
+varp	2091	varp_kebos_farmguild	skill_farming	configs/farming.varp	medium	farming guild contracts
+varp	470	varp_keldagrim_temp_var	areas/area_keldagrim	configs/keldagrim.varp	high	stem keldagrim
+varp	477	varp_keldagrim_train_var	areas/area_keldagrim	configs/keldagrim.varp	high	stem keldagrim
+varp	1670	varp_kots_perm_transmit	stay	-	medium	unknown code kots
+varp	2085	varp_kourend_achievement_diary	interface_diaries	configs/diaries.varp	high	Kourend diary
+varp	2087	varp_kourend_achievement_diary_multistage	interface_diaries	configs/diaries.varp	high	Kourend diary
+varp	5536	varp_last_npc_elemental_weakness	interface_combat	configs/combat_tab.varp	low	elemental weakness display; real
+varp	3373	varp_latest_speedrun_panel	quests	configs/speedrun.varp	medium	speedrun panel quests
+varp	3275	varp_league_3_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4556	varp_league_5_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4601	varp_league_5_rewards	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5507	varp_league_6_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5582	varp_league_6_rewards	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5530	varp_league_6_tasks_varp1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5531	varp_league_6_tasks_varp2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5532	varp_league_6_tasks_varp3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5533	varp_league_6_temp_varp1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2801	varp_league_areas	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4919	varp_league_bank_heist_last_destination	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4570	varp_league_combat_mastery_interface	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4566	varp_league_combat_mastery_paths	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4567	varp_league_combat_mastery_points	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4568	varp_league_combat_mastery_points_extra	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4569	varp_league_combat_mastery_temp	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5517	varp_league_default_teleport_last_destination	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4571	varp_league_echo_killcount_1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4572	varp_league_echo_killcount_2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4573	varp_league_echo_killcount_3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4574	varp_league_echo_pb_1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4575	varp_league_echo_pb_2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4576	varp_league_echo_pb_3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4033	varp_league_extra	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2802	varp_league_fairys_flight_last_destination	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2607	varp_league_general_tasks	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2608	varp_league_general_tasks_2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2609	varp_league_general_tasks_3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2610	varp_league_general_tasks_4	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2836	varp_league_general_tasks_5	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2837	varp_league_general_tasks_6	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4050	varp_league_general_tasks_7	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4051	varp_league_general_tasks_8	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4052	varp_league_general_tasks_9	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4053	varp_league_general_tasks_10	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4054	varp_league_general_tasks_11	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4577	varp_league_general_tasks_12	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4578	varp_league_general_tasks_13	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4579	varp_league_general_tasks_14	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4580	varp_league_general_tasks_15	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4581	varp_league_general_tasks_16	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4582	varp_league_general_tasks_17	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4583	varp_league_general_tasks_18	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4584	varp_league_general_tasks_19	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4585	varp_league_general_tasks_20	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4586	varp_league_general_tasks_21	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4587	varp_league_general_tasks_22	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4588	varp_league_general_tasks_23	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4589	varp_league_general_tasks_24	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4590	varp_league_general_tasks_25	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2838	varp_league_general_tasks_temp	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4057	varp_league_guardian_tracking	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2803	varp_league_last_recall_source_coord	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4554	varp_league_last_recall_stored_stats	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4602	varp_league_pet_metamorphs	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2615	varp_league_points_claimed	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5515	varp_league_relic_general_perm	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5545	varp_league_relic_general_temp	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	2632	varp_league_relics	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	4558	varp_league_relics_other	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5523	varp_league_reusable_item_varp1	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5524	varp_league_reusable_item_varp2	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5525	varp_league_reusable_item_varp3	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5526	varp_league_reusable_item_varp4	minigames/minigame_leagues	configs/leagues.varp	high	stem league
+varp	5527	varp_league_reusable_item_varp5	minigames/minigame_leagues	configs/leagues.varp	high	stem league

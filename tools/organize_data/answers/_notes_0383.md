@@ -1,0 +1,11 @@
+Least sure decisions (all seqs; ownership inferred from users):
+- elemental_air/water_* (and fire): put with quest_elemental_workshop on the strength of elemental_fire's owner; alternative general/elemental or stay.
+- enakh_light_streaming: general (locs of five features) rather than quest_enakhraslament.
+- ent_boss_*: minigame_magearena2 (ma2 Guthix npcs) rather than minigame_ent_totems stem hint.
+- fai_varrock_* shared locs (lantern, windmill, wheat, signs, smithy) sent to general; rest of family to areas/varrock; guard attack/death/defend to quest_arthur.
+- feyal_vyre_*: quest_sinsofthefather (sotfa npcs) vs areas/area_vampyrium.
+- gargoyle_*: area_slayer_tower vs skill_slayer.
+- gnome_* people anims: areas/area_gnome vs general.
+- frog_change_into_human: macro_frog vs quest_ribbitingtale.
+- Shared generic anims (giant_, ghost_, goblin_, goat_) go to general/configs/<family>.seq.
+- Easter anims to seasonal; emote_* all to interface_emote.

@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	32495	shay_cave_wall_top_corner_inner	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+obj	32946	cargo_crate_coconuts_catherby_1	sailing	configs/sailing.obj	medium	cargo crate used by sailing courier task
+loc	32496	shay_cave_wall_top_corner_outer	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	32497	shay_cave_wall_top_edge	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	32525	shay_cave_wall_top_plane	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	32524	shay_cave_xeric_relief	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	29897	shay_corpse1	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	29975	shay_corpse2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	29976	shay_corpse3	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	29977	shay_corpse4	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	29978	shay_corpse5	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	31716	shay_rose_grave	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42222	shayzien_agility_beam_placeholer	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42223	shayzien_agility_decking01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42224	shayzien_agility_decking_edge01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42225	shayzien_agility_decking_edge02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42244	shayzien_agility_hay01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42245	shayzien_agility_hay02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42242	shayzien_agility_haystack01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42243	shayzien_agility_haystack02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42210	shayzien_agility_ladder_middle	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42236	shayzien_agility_monkeybars	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42237	shayzien_agility_monkeybars02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42238	shayzien_agility_monkeybars03	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42226	shayzien_agility_palisade01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42227	shayzien_agility_palisade02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42228	shayzien_agility_post	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42229	shayzien_agility_ropefence01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42231	shayzien_agility_ropefence02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42232	shayzien_agility_ropefence03	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42230	shayzien_agility_ropefence01_m	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42233	shayzien_agility_support01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42234	shayzien_agility_support02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42241	shayzien_agility_tightrope_end01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	43872	shayzien_agility_tightrope_end02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42239	shayzien_agility_tightrope_mid01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42240	shayzien_agility_tightrope_mid02	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	43871	shayzien_agility_tightrope_mid03	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42235	shayzien_agility_wood01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42103	shayzien_altar_broken	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42140	shayzien_armchair_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	8961	shayzien_artillery_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42085	shayzien_artillery_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27187	shayzien_banister_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27188	shayzien_banister_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27189	shayzien_banister_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27190	shayzien_banister_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27191	shayzien_banister_05	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27192	shayzien_banister_06	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27193	shayzien_banister_07	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27194	shayzien_banister_08	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+npc	348	grab_evil_twin_with_claw_three_yellow	macro_evil_twin	configs/macro_evil_twin.npc	high	evil twin family; single script folder
+loc	27206	shayzien_bank_barrier_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27207	shayzien_bank_barrier_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27208	shayzien_bank_barrier_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42005	shayzien_bank_bars	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+npc	1285	shadeshadow_level5	minigames/game_mortton	configs/mortton_shades.npc	high	lostcity mortton_shades; placed mortton
+loc	42008	shayzien_bank_bars_door	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42006	shayzien_bank_bars_end01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42007	shayzien_bank_bars_end02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27209	shayzien_bank_table_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27210	shayzien_bank_table_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27220	shayzien_barrel	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42246	shayzien_barrel_agility01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42072	shayzien_barrel_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27229	shayzien_barrel_large	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27228	shayzien_barrel_large_tap	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27227	shayzien_barrel_stacked	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42074	shayzien_barrel_stacked_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27221	shayzien_barrel_tap	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27222	shayzien_barrel_water	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42073	shayzien_barrel_water_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27365	shayzien_barricade	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	49460	shayzien_barricade_2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27366	shayzien_battering_ram_broken	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27367	shayzien_battle_spike_crossbow	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42199	shayzien_bench01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27335	shayzien_big_bed	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27336	shayzien_bigger_bed	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27373	shayzien_black_debris_wood	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27374	shayzien_black_debris_wood_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42206	shayzien_blackboard	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27368	shayzien_broken_catapult	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27369	shayzien_broken_crates	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27364	shayzien_cart	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42084	shayzien_cart_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42160	shayzien_cat_shrine	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42158	shayzien_chest_closed	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42161	shayzien_chest_stolen	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42163	shayzien_church_altar	skill_prayer	configs/prayer.loc	medium	altar goes to skill prayer
+loc	27361	shayzien_church_brazier	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27214	shayzien_church_lectern	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27211	shayzien_church_pew_left	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27212	shayzien_church_pew_right	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27213	shayzien_church_pew_middle	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42149	shayzien_clothesshop_clothesmodel011	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42150	shayzien_clothesshop_clothrolls01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42144	shayzien_clothesshop_fabric01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42145	shayzien_clothesshop_fabric02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42146	shayzien_clothesshop_hangingfabricl	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+varp	2950	varp_musicmulti_21	interface_music	configs/music.varp	high	music varp family
+loc	42147	shayzien_clothesshop_hangingfabricr	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42142	shayzien_clothesshop_rack01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42143	shayzien_clothesshop_rack02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42141	shayzien_clothesshop_shelf01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42148	shayzien_clothesshop_table	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	57638	shayzien_clothesshop_table_alt01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	8962	shayzien_conc_block_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	8968	shayzien_conc_block_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27223	shayzien_crate_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27224	shayzien_crate_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27225	shayzien_crate_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27226	shayzien_crate_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42066	shayzien_crate_01_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42068	shayzien_crate_02_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	33110	shayzien_crate_02_inactive	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42069	shayzien_crate_02_inactive_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42070	shayzien_crate_03_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42071	shayzien_crate_04_dark	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27205	shayzien_crate_bandages	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27230	shayzien_crimefighting_noticeboard	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42159	shayzien_fireplace	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	13430	shayzien_flag_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	13432	shayzien_flag_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	13433	shayzien_flag_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	13434	shayzien_flag_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42051	shayzien_flag_agility01	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	56383	shayzien_flag_agility01_offset	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	56384	shayzien_flag_agility01_offset2	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42052	shayzien_flag_arrows01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42053	shayzien_flag_arrows02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	56385	shayzien_flag_arrows01_offset	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	56386	shayzien_flag_arrows01_offset2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	56387	shayzien_flag_arrows02_offset	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	56388	shayzien_flag_arrows02_offset2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42050	shayzien_flag_default01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42054	shayzien_flag_missing01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27166	shayzien_floor_wood_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27167	shayzien_floor_wood_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27168	shayzien_floor_wood_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27169	shayzien_floor_wood_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27170	shayzien_floor_wood_05	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27171	shayzien_floor_wood_06	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27172	shayzien_floor_wood_07	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27173	shayzien_floor_wood_08	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27174	shayzien_floor_wood_09	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27175	shayzien_floor_wood_pillar_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27176	shayzien_floor_wood_pillar_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27177	shayzien_floor_wood_pillar_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27178	shayzien_floor_wood_pillar_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	14758	wild_laddertop_dungeon	areas/area_wilderness	configs/wilderness.loc	medium	ladder placed wilderness
+loc	27179	shayzien_floor_wood_pillar_05	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27180	shayzien_floor_wood_pillar_06	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42162	shayzien_fountain	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	13435	shayzien_gabion_defence	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42026	shayzien_gate_end_bottom	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42032	shayzien_gate_end_bottom_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42029	shayzien_gate_end_top	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42035	shayzien_gate_end_top_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42025	shayzien_gate_mid_bottom	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42031	shayzien_gate_mid_bottom_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42028	shayzien_gate_mid_top	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42034	shayzien_gate_mid_top_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42024	shayzien_gate_start_bottom	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42030	shayzien_gate_start_bottom_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42027	shayzien_gate_start_top	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42033	shayzien_gate_start_top_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42154	shayzien_general_shelf	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42155	shayzien_general_shelf2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42156	shayzien_general_shelf3	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42157	shayzien_general_shelf4	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27363	shayzien_handholds_middle	skill_agility	configs/agility.loc	medium	shayzien agility course obstacle
+loc	42412	shayzien_hedge_corner	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42413	shayzien_hedge_end	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42411	shayzien_hedge_middle	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42048	shayzien_infirmary_tentdoor	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42045	shayzien_infirmary_tentroof	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42049	shayzien_infirmary_tentroof_centre	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42046	shayzien_infirmary_tentroof_corner	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42047	shayzien_infirmary_tentwall	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42135	shayzien_lantern01_lit_idle01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42132	shayzien_lantern01_lit_static	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42134	shayzien_lantern01_lit_swayl	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42133	shayzien_lantern01_lit_swayr	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42139	shayzien_lantern01_unlit_idle01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42136	shayzien_lantern01_unlit_static	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42138	shayzien_lantern01_unlit_swayl	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42137	shayzien_lantern01_unlit_swayr	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27337	shayzien_large_table	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27338	shayzien_lounge_bed	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27339	shayzien_lounge_bed_small	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27372	shayzien_massive_crossbow	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42044	shayzien_military_tent	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42093	shayzien_necro_cauldron	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42094	shayzien_necro_symbol	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42010	shayzien_palisade_1	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42011	shayzien_palisade_2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42013	shayzien_palisade_3	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42015	shayzien_palisade_4	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42016	shayzien_palisade_5	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42017	shayzien_palisade_6	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42012	shayzien_palisade_2_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+obj	20552	br_rune_battleaxe	stay	-	high	no evidence, generic item
+loc	42014	shayzien_palisade_3_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42816	shayzien_palisade_5_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27195	shayzien_pillar_01_base	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27196	shayzien_pillar_01_middle	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27197	shayzien_pillar_02_base	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27198	shayzien_pillar_02_middle	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	46845	shayzien_pillow	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42204	shayzien_pillow_cat	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42198	shayzien_potted_plant	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42152	shayzien_range_shop_sign	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27216	shayzien_range_target_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27217	shayzien_range_target_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27218	shayzien_range_target_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27219	shayzien_range_target_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42096	shayzien_river_cave	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27147	shayzien_roof_tile_01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27148	shayzien_roof_tile_02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27149	shayzien_roof_tile_03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27150	shayzien_roof_tile_04	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27151	shayzien_roof_tile_05	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27152	shayzien_roof_tile_06	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27153	shayzien_roof_tile_07	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27154	shayzien_roof_tile_08	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27155	shayzien_roof_tile_09	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27156	shayzien_roof_tile_10	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27157	shayzien_roof_tile_11	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27158	shayzien_roof_tile_12	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27159	shayzien_roof_tile_13	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27160	shayzien_roof_tile_14	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27161	shayzien_roof_tile_15	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27162	shayzien_roof_tile_16	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27163	shayzien_roof_tile_17	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27164	shayzien_roof_tile_18	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	27165	shayzien_roof_tile_19	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42018	shayzien_ropefence01	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42020	shayzien_ropefence02	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42021	shayzien_ropefence03	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42019	shayzien_ropefence01_m	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42057	shayzien_shack_roof	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42058	shayzien_shack_roof1	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42059	shayzien_shack_roof2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42062	shayzien_shack_roof_edge	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42063	shayzien_shack_roof_edge_2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42064	shayzien_shack_roof_edge_2_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42065	shayzien_shack_roof_edge_mirror	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42060	shayzien_shack_roof_mid2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42061	shayzien_shack_roof_mid_edge2	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42055	shayzien_shack_wall	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42056	shayzien_shack_wall_window	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	10801	shayzien_silk_stall	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien
+loc	42104	shayzien_sleepingbag	areas/area_shayzien	configs/shayzien.loc	medium	stem shayzien

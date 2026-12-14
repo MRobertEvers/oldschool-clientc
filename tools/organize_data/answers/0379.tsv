@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	596	chatscared1	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	597	chatscared2	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	592	chatshifty1	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	593	chatshifty2	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	594	chatshifty3	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	595	chatshifty4	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	571	chatshock1	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	572	chatshock2	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	573	chatshock3	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	13976	chatshock_idle	general	configs/human.seq	medium	lostcity general human.seq; many users
+seq	10825	chest_colosseum01_reward01_spawn_01	minigames/minigame_colosseum	configs/colosseum.seq	medium	loc colosseum_reward
+seq	15081	chest_guthixian01_opened_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15079	chest_guthixian01_unopened_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15101	chest_guthixian02_open01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15102	chest_guthixian02_opened01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	15099	chest_guthixian02_unopened01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	6851	chest_kicked_open	quests/quest_itgronigen	configs/itgronigen.seq	high	single script itgronigen
+seq	55	chicken_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	56	chicken_block	stay	-	high	generic or multi-user; evidence points nowhere
+seq	57	chicken_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3264	chicken_shrine	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3343	chickenquest_evil_chicken_nest	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5186	chinchompa_flailing_death	skill_hunter	configs/skill_hunter.seq	medium	chinchompa hunter ammo spotanims
+seq	1022	chompy_toad_death	quests/quest_chompybird	configs/chompybird.seq	medium	toad bloat; chompy bird quest script
+seq	1023	chompy_toad_explode	quests/quest_chompybird	configs/chompybird.seq	medium	toad bloat; chompy bird quest script
+seq	1019	chompy_toad_inflate	quests/quest_chompybird	configs/chompybird.seq	high	toad bloat; chompy bird quest script
+seq	1018	chompy_toad_ready	quests/quest_chompybird	configs/chompybird.seq	medium	toad bloat; chompy bird quest script
+seq	1021	chompy_toad_walk	quests/quest_chompybird	configs/chompybird.seq	medium	toad bloat; chompy bird quest script
+seq	6761	chompy_update_attack	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6762	chompy_update_death	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6763	chompy_update_defend	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6766	chompy_update_fly_down	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6768	chompy_update_permadeath	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6764	chompy_update_ready_and_extra	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	6765	chompy_update_walk	quests/quest_chompybird	configs/chompybird.seq	high	stem chompy; quest script and npcs
+seq	2133	church_windowlight	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2789	churn_milk	general_use	configs/general_use.seq	medium	single script general_use
+seq	2792	churn_milk_long	general_use	configs/general_use.seq	high	single script general_use
+seq	2791	churn_milk_medium	general_use	configs/general_use.seq	high	single script general_use
+seq	2790	churn_milk_short	general_use	configs/general_use.seq	high	single script general_use
+seq	10940	civitas_fountain01_idle_01	quests/quest_twilightspromise	configs/twilightspromise.seq	medium	vmq2 fountain npc; quest script
+seq	10942	civitas_fountain01_knight01_dunk_walk_01	quests/quest_twilightspromise	configs/twilightspromise.seq	high	vmq2 fountain npc; quest script
+seq	9025	clan_medieval_barstool_eating	areas/area_clan_hall	configs/clan_hall.seq	high	stem clan_; clan hall decor
+seq	9024	clan_medieval_barstool_sitting	areas/area_clan_hall	configs/clan_hall.seq	high	stem clan_; clan hall decor
+seq	9023	clan_medieval_diningchair_eating	areas/area_clan_hall	configs/clan_hall.seq	high	stem clan_; clan hall decor
+seq	9022	clan_medieval_diningchair_sitting	areas/area_clan_hall	configs/clan_hall.seq	high	stem clan_; clan hall decor
+seq	8455	clan_tower_teleporter_idle	areas/area_clan_hall	configs/clan_hall.seq	high	stem clan_; clan hall decor
+seq	6110	clanwars_barrier_sink	minigames/game_clanwars	configs/clanwars.seq	medium	clanwars barrier locs
+seq	1675	claw_attack	bosses/boss_corp	configs/corp.seq	medium	corp spirit beast spotanims
+seq	1674	claw_attack_burst	bosses/boss_corp	configs/corp.seq	medium	corp spirit beast spotanims
+seq	2917	clay_golem_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2919	clay_golem_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2918	clay_golem_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	1913	clay_golem_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	1912	clay_golem_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	1058	cleave	skill_combat	configs/skill_combat.seq	high	special attack scripts
+seq	3838	climb_down_soul	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	3167	cloud_lightning_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3168	cloud_lightning_strike	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3169	cloud_rain	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13550	clue_turtle_idle01	sailing	configs/sailing.seq	high	sailing npcs and locs
+seq	13551	clue_turtle_swim01	sailing	configs/sailing.seq	high	sailing npcs and locs
+seq	10757	coa_amascut_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10763	coa_amascut_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10759	coa_apmeken_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10765	coa_apmeken_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11794	coa_arrav_axe_projanim_01	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11795	coa_arrav_axe_projanim_02	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11796	coa_arrav_axe_spotanim_01	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11786	coa_arrav_catchaxe	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11787	coa_arrav_catchaxe_back	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11785	coa_arrav_throwaxe	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10751	coa_blades	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10755	coa_brazier_fire	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10769	coa_candle_effect	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10762	coa_crondis_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10768	coa_crondis_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10750	coa_electricity_proj	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11792	coa_elias_bind_01	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11793	coa_elias_bind_spotanim_01	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10746	coa_falling_impassable_rubble	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10747	coa_falling_impassable_rubble_fallen	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10748	coa_fire_laser	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10756	coa_floor_tile_raise	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10773	coa_fort_fire	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10774	coa_fort_fire_small	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11790	coa_grapple_cross	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11791	coa_grapple_drop	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11789	coa_grapple_start	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10758	coa_het_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10764	coa_het_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10744	coa_human_detection_spell	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10760	coa_icthlarin_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10766	coa_icthlarin_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10745	coa_pedestal_heart	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10749	coa_player_grapple_spot	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10761	coa_scabaras_reform	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10767	coa_scabaras_reformed	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10752	coa_sliding_doors	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10753	coa_sliding_doors_opened	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10754	coa_sliding_doors_return	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10776	coa_stone_golem_attack	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10779	coa_stone_golem_death	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10777	coa_stone_golem_defend	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10778	coa_stone_golem_ready	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10775	coa_stone_golem_walk	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10770	coa_torch	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10771	coa_torch_low	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11788	coa_tumeken_fire	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10772	coa_uzer_fire	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	10743	coa_water_drops	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	11797	coa_zombie_spawn	quests/quest_curseofarrav	configs/curseofarrav.seq	high	stem coa_; mom2/mah3 locs
+seq	5284	cockatiel_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	1562	cockatrice_attack	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1563	cockatrice_death	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1560	cockatrice_defend	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1561	cockatrice_ready	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1559	cockatrice_walk	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	10028	coffin_vetion_candles01	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2131	collapsing_floor	quests/quest_losttribe	configs/losttribe.seq	high	script and loc lost_tribe
+seq	9135	combat_achievements_teleport_reappear_spotanim	interface_combat_achievements	configs/interface_combat_achievements.seq	medium	combat achievements teleport spotanims
+seq	9134	combat_achievements_teleport_spotanim	interface_combat_achievements	configs/interface_combat_achievements.seq	medium	combat achievements teleport spotanims
+seq	3816	confattack	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	3821	confdeath	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	3820	confparry	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	3818	confrange	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	3815	confready	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	668	confuse_casting	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	670	confuse_impact	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	669	confuse_travel	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	3819	confwalk	quests/quest_soulsbane	configs/soulsbane.seq	high	soulbane conf beast npcs; script
+seq	5457	contact_boss_attack	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5456	contact_boss_death	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	9801	contact_boss_death_and_rev	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	9802	contact_boss_death_no_delay	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5458	contact_boss_defend	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5455	contact_boss_ready	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5452	contact_boss_spawn	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	9800	contact_boss_spawn_quick	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5453	contact_boss_spawn_rev	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5454	contact_boss_walk	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5459	contact_darkning	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5442	contact_extinguish_light	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5476	contact_fall	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5451	contact_locust_bow_attack	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5449	contact_locust_death	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5448	contact_locust_defend	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5450	contact_locust_lance_attack	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5447	contact_locust_ready	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5445	contact_locust_spawn_fade	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5446	contact_locust_walk	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5460	contact_offensive	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5461	contact_offensive_impact	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5443	contact_offensive_spell	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5462	contact_offensive_travel	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5467	contact_spawn_centre	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5468	contact_spawn_centre_rev	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5465	contact_spawn_front	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5466	contact_spawn_front_rev	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5469	contact_spawn_rear	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5470	contact_spawn_rear_rev	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5463	contact_summon	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	5444	contact_summon_swarm	quests/quest_contact	configs/contact.seq	high	stem contact_; npcs and spotanims
+seq	1676	corpbeast_death	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	1677	corpbeast_defend	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	1687	corpbeast_doublestomp_spotanim	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	1678	corpbeast_idle	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	1682	corpbeast_stomp_attack	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	7974	corpbeast_walk_improved	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	1684	corpbeast_walking	bosses/boss_corp	configs/corp.seq	medium	corp beast npcs and pets
+seq	4325	cosmic_crystal_moves	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairytale2 cosmic entity; cosmic2 locs
+seq	4307	cosmic_entity_attack	quests/quest_fairytale2	configs/fairytale2.seq	high	fairytale2 cosmic entity; cosmic2 locs
+seq	4323	cosmic_entity_ball	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairytale2 cosmic entity; cosmic2 locs
+seq	4324	cosmic_entity_bubbles	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairytale2 cosmic entity; cosmic2 locs
+seq	4305	cosmic_entity_death	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairytale2 cosmic entity; cosmic2 locs
+seq	4306	cosmic_entity_defend	quests/quest_fairytale2	configs/fairytale2.seq	high	fairytale2 cosmic entity; cosmic2 locs
+seq	4303	cosmic_entity_ready	quests/quest_fairytale2	configs/fairytale2.seq	high	fairytale2 cosmic entity; cosmic2 locs
+seq	4304	cosmic_entity_walk	quests/quest_fairytale2	configs/fairytale2.seq	high	fairytale2 cosmic entity; cosmic2 locs
+seq	59	cow_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13783	cow_boss_attack	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13778	cow_boss_charge	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13784	cow_boss_death	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13787	cow_boss_defend	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13781	cow_boss_idle	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13790	cow_boss_spawn	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13785	cow_boss_stomp	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	13782	cow_boss_walk	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	62	cow_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5852	cow_just_ready_update	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5849	cow_update_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5855	cow_update_dairy	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5851	cow_update_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5850	cow_update_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5848	cow_update_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	13802	cowboss_pet_emote_spotanim	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cowboss npcs; quest script
+seq	3428	crab_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3429	crab_block	stay	-	high	generic or multi-user; evidence points nowhere
+seq	12483	crab_boss_attack	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12482	crab_boss_death	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12480	crab_boss_idle	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12484	crab_boss_remains_disintegrate	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12485	crab_boss_remains_idle	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12486	crab_boss_remains_idle_spot	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	12481	crab_boss_spawn	areas/area_varlamore	configs/varlamore.seq	high	gemstone crab; varlamore script
+seq	3430	crab_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3425	crab_into_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	3427	crab_outof_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	8461	crab_rave	areas/area_prifddinas	configs/prifddinas.seq	high	npc prif_ry
+seq	3424	crab_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	14511	crab_sand_circle_1	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14512	crab_sand_circle_2	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14513	crab_sand_circle_3	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14514	crab_sand_circle_4	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14515	crab_sand_circle_5	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14516	crab_sand_circle_6	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14517	crab_sand_circle_7	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14518	crab_sand_circle_8	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	14519	crab_sand_circle_initial	quests/quest_crabquest	configs/crabquest.seq	high	crab circle locs; crab quest cast
+seq	3426	crab_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	524	crater	stay	-	high	generic or multi-user; evidence points nowhere
+seq	227	crawler_attack	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	228	crawler_death	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1504	crawler_parry	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	226	crawler_ready	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	225	crawler_walk	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1592	crawlinghand_attack	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1590	crawlinghand_death	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1591	crawlinghand_defend	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1588	crawlinghand_ready	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	1589	crawlinghand_walk	skill_slayer	configs/skill_slayer.seq	medium	slayer monster npcs
+seq	2039	croc_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9804	croc_attack_merge	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	2038	croc_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2035	croc_parry	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2037	croc_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2036	croc_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	9547	crondis_column_trap_anim	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9559	crondis_poison_spotanim	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9560	crondis_poison_spotanim_2	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9561	crondis_poison_spotanim_3	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9563	crondis_spear_trap_activate	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9562	crondis_spear_trap_idle	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	9565	crondis_spear_trap_spear02	minigames/minigame_toa	configs/toa.seq	high	crondis toa; toa scripts
+seq	6784	crow_update_fly	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6785	crow_update_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6786	crow_update_ready_2	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6787	crow_update_ready_3	stay	-	high	generic or multi-user; evidence points nowhere
+seq	684	crumbleundead_casting	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	686	crumbleundead_impact	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat
+seq	685	crumbleundead_travel	skill_combat	configs/skill_combat.seq	high	combat spell dbrows in skill_combat

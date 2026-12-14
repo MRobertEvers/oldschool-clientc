@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	28707	mm2_cave_boss_wall_lev1_straight_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28708	mm2_cave_boss_wall_lev1_straight_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28693	mm2_cave_boss_wall_top_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28694	mm2_cave_boss_wall_top_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28695	mm2_cave_boss_wall_top_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28696	mm2_cave_boss_wall_top_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28697	mm2_cave_boss_wall_top_05	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28698	mm2_cave_boss_wall_top_06	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+npc	1534	memberfish	skill_fishing	configs/fishing.npc	high	fishing spot; skill_fishing scripts
+loc	28699	mm2_cave_boss_wall_top_corner_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28700	mm2_cave_boss_wall_top_corner_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28701	mm2_cave_boss_wall_top_corner_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28702	mm2_cave_boss_wall_top_corner_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28717	mm2_cave_boss_waterfall_large	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28718	mm2_cave_boss_waterfall_large_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28820	mm2_cave_boss_waterfall_large_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28719	mm2_cave_boss_waterfall_small	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28720	mm2_cave_boss_waterfall_small_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28821	mm2_cave_boss_waterfall_small_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28731	mm2_cave_secret_bunker_floor_corner01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28732	mm2_cave_secret_bunker_floor_corner02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28733	mm2_cave_secret_bunker_floor_plane	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28728	mm2_cave_secret_bunker_floor_straight01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28729	mm2_cave_secret_bunker_floor_straight02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28730	mm2_cave_secret_bunker_floor_straight03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28734	mm2_cave_secret_bunker_lev0	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28741	mm2_cave_secret_bunker_lev1_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28743	mm2_cave_secret_bunker_lev1_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28738	mm2_cave_secret_bunker_lev0_hold	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28735	mm2_cave_secret_bunker_lev0_stepside_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28736	mm2_cave_secret_bunker_lev0_stepside_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28742	mm2_cave_secret_bunker_lev1_hold	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28744	mm2_cave_secret_bunker_lev1_hold_upper	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28745	mm2_cave_secret_bunker_lev1_join01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28746	mm2_cave_secret_bunker_lev1_join02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28747	mm2_cave_secret_bunker_lev1_top	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28749	mm2_cave_secret_bunker_lev2_corner_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28750	mm2_cave_secret_bunker_lev2_corner_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28748	mm2_cave_secret_bunker_lev2_straight	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28751	mm2_cave_secret_bunker_lev2_top	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28737	mm2_cave_secret_bunker_pit_lev0	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28752	mm2_cave_secret_bunker_step_rocks	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28739	mm2_cave_secret_bunker_top	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28740	mm2_cave_secret_bunker_top5	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28686	mm2_cavern_entrance	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28785	mm2_chest_closed	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27256	mm2_crashsite_monkeycrate	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27103	mm2_crashsite_wall_bottom_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27104	mm2_crashsite_wall_bottom_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27105	mm2_crashsite_wall_end_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27249	mm2_crashsite_wall_end_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27252	mm2_crashsite_wall_top_short_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27255	mm2_crashsite_wall_top_short_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27250	mm2_crashsite_wall_top_tall_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27251	mm2_crashsite_wall_top_tall_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28765	mm2_gap_jump	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28766	mm2_gap_jump_8	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28680	mm2_glider_postquest	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28658	mm2_glough_branch_up_hidden	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28667	mm2_gloughs_barrels	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28669	mm2_gloughs_table	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28723	mm2_gravestone_nieve	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28722	mm2_gravestone_nieve_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28685	mm2_kruk_battle_exit	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28675	mm2_kruks_remains	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28808	mm2_kruks_tracks_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14955	mm2_lab_banister_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14956	mm2_lab_banister_end_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14957	mm2_lab_banister_end_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14951	mm2_lab_banister_outer_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14952	mm2_lab_banister_outer_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14953	mm2_lab_banister_outer_end_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14954	mm2_lab_banister_outer_end_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1306	mm2_lab_cage_broken_door	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1305	mm2_lab_cage_door_frame	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14949	mm2_lab_floor	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14950	mm2_lab_floor_bridge	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	16467	mm2_lab_incubator_corrupted	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	15638	mm2_lab_incubator_healthy	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28806	mm2_lab_lever_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	20789	mm2_lab_lever_off	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	23116	mm2_lab_lever_on	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	25368	mm2_lab_mutagen_mixer	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	24068	fai_falador_outdoorstairs_top	areas/area_falador	configs/area_falador.loc	high	stairs placed Falador; fai_ stem
+loc	25372	mm2_lab_pipe_corner_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	25373	mm2_lab_pipe_corner_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	26593	mm2_lab_pipe_end_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	26751	mm2_lab_pipe_end_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	26752	mm2_lab_pipe_end_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27091	mm2_lab_pipe_end_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	25370	mm2_lab_pipe_middle_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	25371	mm2_lab_pipe_middle_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27099	mm2_lab_pipe_tsection	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14958	mm2_lab_roof_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14959	mm2_lab_roof_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14961	mm2_lab_roof_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14962	mm2_lab_roof_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14963	mm2_lab_roof_05	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14964	mm2_lab_roof_06	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14965	mm2_lab_roof_07	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	8030	curry_tree_fruit_4	skill_farming	configs/farming.loc	high	farming patch product; patch refs
+loc	14966	mm2_lab_roof_08	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14967	mm2_lab_roof_09	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14968	mm2_lab_roof_10	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14969	mm2_lab_roof_11	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	14970	mm2_lab_roof_12	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	15613	mm2_lab_roof_13	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	15614	mm2_lab_roof_14	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	545	mm2_lab_wall_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	546	mm2_lab_wall_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	547	mm2_lab_wall_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	548	mm2_lab_wall_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	549	mm2_lab_wall_05	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	550	mm2_lab_wall_06	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	12261	mm2_lab_wall_broken_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	12262	mm2_lab_wall_broken_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	551	mm2_lab_wall_end_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	552	mm2_lab_wall_end_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1310	mm2_lab_wall_inner_corner	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1507	mm2_lab_wall_join01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1508	mm2_lab_wall_join02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1307	mm2_lab_wall_outer_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1308	mm2_lab_wall_outer_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1309	mm2_lab_wall_outer_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1315	mm2_lab_wall_outer_end01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1316	mm2_lab_wall_outer_end02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1317	mm2_lab_wall_outer_lower01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1504	mm2_lab_wall_outer_lower02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1505	mm2_lab_wall_window_left	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	1506	mm2_lab_wall_window_right	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27502	mm2_lesmith_corpse	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28763	mm2_log_walk	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28772	mm2_maze_exit_hole	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28774	mm2_maze_exit_hole_corner	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28773	mm2_maze_exit_hole_side	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28799	mm2_maze_return_open	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28798	mm2_maze_return_hidden	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28677	mm2_monkey_boat	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28812	mm2_monkey_boat_post_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28679	mm2_monkey_boat_return	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28791	mm2_monkey_fire	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28725	mm2_monkeybars_mid	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28726	mm2_monkeybars_mid_support	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28809	mm2_other_tracks_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28760	mm2_pillar_base_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28761	mm2_pillar_base_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28762	mm2_pillar_base_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28759	mm2_pillar_jump	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28651	mm2_platform_door	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28817	mm2_postquest_brazier	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28818	mm2_postquest_brazier_lit	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28819	mm2_postquest_brazier_multi	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28786	mm2_rocks_breakable	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28787	mm2_rocks_rubble	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28674	mm2_secret_entrance_hidden	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28673	mm2_secret_entrance_revealed	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28682	mm2_secret_lab_entrance	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28681	mm2_secret_lab_entrance_hidden	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28683	mm2_secret_lab_exit	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27504	mm2_ship_parts_ballista1	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27505	mm2_ship_parts_ballista2	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28645	mm2_shipyard_barrel_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28646	mm2_shipyard_barrel_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28648	mm2_shipyard_cage	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28639	mm2_shipyard_crate_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28640	mm2_shipyard_crate_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28641	mm2_shipyard_crate_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28642	mm2_shipyard_crate_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28643	mm2_shipyard_crate_05	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28644	mm2_shipyard_crate_06	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27506	mm2_shipyard_pier_floor_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27507	mm2_shipyard_pier_floor_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27508	mm2_shipyard_pier_floor_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+npc	14510	scrambled_chicken	quests/quest_scrambled	configs/scrambled.npc	high	single script folder quest_scrambled
+loc	27786	mm2_shipyard_pier_floor_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27981	mm2_shipyard_pier_floor_05	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27982	mm2_shipyard_pier_floor_06	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	27983	mm2_shipyard_pier_floor_07	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28598	mm2_shipyard_pier_floor_08	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28599	mm2_shipyard_pier_floor_09	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28649	mm2_shipyard_pipe	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28600	mm2_shipyard_scafold_beam_01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28601	mm2_shipyard_scafold_beam_02	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28602	mm2_shipyard_scafold_beam_03	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28603	mm2_shipyard_scafold_beam_04	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28616	mm2_shipyard_scafold_corner_corner_base	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28613	mm2_shipyard_scafold_corner_middle	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28611	mm2_shipyard_scafold_corner_tsection	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28617	mm2_shipyard_scafold_corner_tsection_base	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28609	mm2_shipyard_scafold_corner_upper	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28608	mm2_shipyard_scafold_straight_half	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28610	mm2_shipyard_scafold_straight_upper	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28614	mm2_shipyard_support_corner_base	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28615	mm2_shipyard_support_corner_straight_base	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	33665	lily_fullygrown_dead	skill_farming	configs/farming.loc	high	farming patch product; patch refs
+loc	28604	mm2_shipyard_support_corner_upper_left	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28605	mm2_shipyard_support_corner_upper_right	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28612	mm2_shipyard_support_straight_middle	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28606	mm2_shipyard_support_straight_upper1	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28607	mm2_shipyard_support_straight_upper2	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28654	mm2_shipyard_vine_swing	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28650	mm2_shipyard_window	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28753	mm2_step_rocks_top	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28655	mm2_stronghold_fence	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28656	mm2_stronghold_fence_broken	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28796	mm2_thieving_chest_closed	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28784	mm2_thieving_door_inactive	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28771	mm2_tile_blend_corner	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28770	mm2_tile_blend_edge	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28768	mm2_tile_broken	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28769	mm2_tile_broken_anim	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28767	mm2_tile_walk	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28778	mm2_trap_darts	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28776	mm2_trap_tripwire	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28754	mm2_vine_swing	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28755	mm2_vine_walk	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28789	mm2_web	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	high	ruling mm2_ stem; owner ruling
+loc	28803	mm_bankdesk	areas/area_ape_atoll	configs/ape_atoll.loc	low	bank furniture placed Ape Atoll
+loc	29109	mm_deposit_box	areas/area_ape_atoll	configs/ape_atoll.loc	low	bank furniture placed Ape Atoll
+loc	14974	mm_door_unopenable	quests/quest_mm	configs/quest_mm.loc	medium	mm_ stem Monkey Madness; ape atoll door
+loc	55396	mm_herb_1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	55397	mm_herb_2	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	55398	mm_herb_3	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	55399	mm_herb_4	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54941	mm_herb_dead	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54942	mm_herb_ready	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	28804	mm_jungleplant_fat	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	medium	used by mm2_glider_postquest
+loc	54949	mm_lab_barrel_clay01_food01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54951	mm_lab_barrel_clay_wine01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54952	mm_lab_barrel_clay_wine02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54950	mm_lab_barrel_woven01_food01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54917	mm_lab_conveyor	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54966	mm_lab_fx_spore_cyan_moonlight01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54967	mm_lab_fx_spore_cyan_moonlight02	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54968	mm_lab_light_godray02_large01_bright01	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54881	mm_lab_machine_agitator_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	55390	mm_lab_machine_agitator	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54886	mm_lab_machine_agitator_aa1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54885	mm_lab_machine_agitator_aaa	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54887	mm_lab_machine_agitator_aam	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54889	mm_lab_machine_agitator_lla	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54888	mm_lab_machine_agitator_lll	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54890	mm_lab_machine_agitator_llm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54891	mm_lab_machine_agitator_mal	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54884	mm_lab_machine_agitator_mm1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54883	mm_lab_machine_agitator_mma	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54882	mm_lab_machine_agitator_mmm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54892	mm_lab_machine_alembic_empty	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	55391	mm_lab_machine_alembic	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54897	mm_lab_machine_alembic_aa1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54896	mm_lab_machine_alembic_aaa	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+varp	5295	varp_music_playlist_2_7	interface_music	configs/music.varp	high	name family varp_music_playlist
+loc	54898	mm_lab_machine_alembic_aam	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54900	mm_lab_machine_alembic_lla	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54899	mm_lab_machine_alembic_lll	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground
+loc	54901	mm_lab_machine_alembic_llm	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	mm_lab/herb mixology; varlamore underground

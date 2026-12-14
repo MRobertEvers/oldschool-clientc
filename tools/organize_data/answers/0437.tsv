@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	7859	varbit_arcquest_hunting_trail_1	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7860	varbit_arcquest_hunting_trail_2	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7861	varbit_arcquest_hunting_trail_3	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7862	varbit_arcquest_hunting_trail_4	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7863	varbit_arcquest_hunting_trail_5	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7864	varbit_arcquest_hunting_trail_6	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	7857	varbit_arcquest_reward	quests/quest_ascentofarceuus	configs/quest_ascentofarceuus.varbit	high	stem arcquest; scripts ascent
+varbit	4458	varbit_ardougne_diary_easy_complete	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4461	varbit_ardougne_diary_elite_complete	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4460	varbit_ardougne_diary_hard_complete	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4459	varbit_ardougne_diary_medium_complete	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	6291	varbit_ardougne_easy_count	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	6294	varbit_ardougne_elite_count	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4502	varbit_ardougne_elite_reward	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	6293	varbit_ardougne_hard_count	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4501	varbit_ardougne_hard_reward	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	6292	varbit_ardougne_med_count	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	4500	varbit_ardougne_medium_reward	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	14719	varbit_arenaquest_bouncer_cutscene	quests/quest_arena	configs/quest_arena.varbit	high	stem; script quest_arena
+varbit	14720	varbit_arenaquest_khazard_cutscene	quests/quest_arena	configs/quest_arena.varbit	high	stem; script quest_arena
+varbit	14717	varbit_arenaquest_met_sammy	quests/quest_arena	configs/quest_arena.varbit	high	stem; script quest_arena
+varbit	14718	varbit_arenaquest_scorpion_cutscene	quests/quest_arena	configs/quest_arena.varbit	high	stem; script quest_arena
+varbit	18283	varbit_arhein_met	quests/quest_currentaffairs	configs/quest_currentaffairs.varbit	medium	script quest_currentaffairs
+varbit	6486	varbit_askelladen_hasop	quests/quest_viking	configs/quest_viking.varbit	medium	viking npc; script quest_viking
+varbit	11232	varbit_ates_piece_hunt	stay	-	medium	no home evidenced
+varbit	3578	varbit_atjun_easy_done	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	3611	varbit_atjun_hard_done	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	3599	varbit_atjun_med_done	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	3598	varbit_atjun_med_reward	interface_diaries	configs/diaries.varbit	medium	diary stem; script interface_diaries
+varbit	5668	varbit_auto_smash_vials	player	configs/player.varbit	medium	player setting; scripts player
+varbit	2668	varbit_autocast_defmode	skill_combat	configs/combat.varbit	high	script skill_combat
+varbit	275	varbit_autocast_set	skill_combat	configs/combat.varbit	high	script skill_combat
+varbit	276	varbit_autocast_spell	skill_combat	configs/combat.varbit	high	script skill_combat
+varbit	602	varbit_ballista	quests/quest_tree	configs/quest_tree.varbit	medium	script quest_tree
+varbit	13677	varbit_bank_chest_access	minigames/minigame_deadman	configs/deadman.varbit	medium	deadman chest locs
+varbit	4150	varbit_bank_currenttab	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	3959	varbit_bank_insertmode	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	3755	varbit_bank_leaveplaceholders	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	6590	varbit_bank_quantity_type	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	3960	varbit_bank_requestedquantity	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4171	varbit_bank_tab_1	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4172	varbit_bank_tab_2	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4173	varbit_bank_tab_3	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4174	varbit_bank_tab_4	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4175	varbit_bank_tab_5	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4176	varbit_bank_tab_6	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4177	varbit_bank_tab_7	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4178	varbit_bank_tab_8	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	4179	varbit_bank_tab_9	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	3958	varbit_bank_withdrawnotes	interface_bank	configs/bank.varbit	high	stem bank; script interface_bank
+varbit	3268	varbit_barbassault_egg_multi	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem barbassault
+varbit	4768	varbit_barbassault_gamblecount	minigames/minigame_barbarianassault	configs/barbarianassault.varbit	high	stem barbassault
+varbit	13714	varbit_barcrawl_progress	quests/quest_barcrawl	configs/quest_barcrawl.varbit	high	script quest_barcrawl
+varbit	1394	varbit_barrows_chest_open	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	474	varbit_barrows_door_f	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	481	varbit_barrows_door_m	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	469	varbit_barrows_door_a	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	470	varbit_barrows_door_b	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	471	varbit_barrows_door_c	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	472	varbit_barrows_door_d	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	473	varbit_barrows_door_e	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	475	varbit_barrows_door_g	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	476	varbit_barrows_door_h	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	477	varbit_barrows_door_i	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	478	varbit_barrows_door_j	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	479	varbit_barrows_door_k	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	480	varbit_barrows_door_l	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	482	varbit_barrows_door_n	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	483	varbit_barrows_door_o	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	484	varbit_barrows_door_p	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	457	varbit_barrows_killed_ahrim	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	458	varbit_barrows_killed_dharok	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	459	varbit_barrows_killed_guthan	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	460	varbit_barrows_killed_karil	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	461	varbit_barrows_killed_torag	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	462	varbit_barrows_killed_verac	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	4743	varbit_barrows_ladder_visible	minigames/minigame_barrows	configs/barrows.varbit	high	stem barrows; script minigame_barrows
+varbit	18274	varbit_bas	stay	-	medium	no home evidenced
+varbit	18278	varbit_bas_blood_lock	stay	-	medium	no home evidenced
+varbit	18279	varbit_bas_ice_lock	stay	-	medium	no home evidenced
+varbit	18277	varbit_bas_shadow_lock	stay	-	medium	no home evidenced
+varbit	18276	varbit_bas_smoke_lock	stay	-	medium	no home evidenced
+varbit	10992	varbit_baw	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16844	varbit_baw_killer_wasp_1_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16845	varbit_baw_killer_wasp_2_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16846	varbit_baw_killer_wasp_3_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16841	varbit_baw_wasp_1_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16842	varbit_baw_wasp_2_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	16843	varbit_baw_wasp_3_state	quests/quest_birdsandthewasps	configs/quest_birdsandthewasps.varbit	high	stem baw; declared quest
+varbit	13841	varbit_bcs	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13863	varbit_bcs_burner_1	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13864	varbit_bcs_burner_2	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13865	varbit_bcs_burner_3	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13849	varbit_bcs_emblem_rotation	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13843	varbit_bcs_excavation_status	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13847	varbit_bcs_found_mould	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13848	varbit_bcs_found_tomb	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13845	varbit_bcs_investigated_citizens	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13844	varbit_bcs_investigated_entry	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13850	varbit_bcs_lily_type	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13842	varbit_bcs_mehhar_returned	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13853	varbit_bcs_owed_partisan	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13851	varbit_bcs_questcomplete_type	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13859	varbit_bcs_urn_1	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13860	varbit_bcs_urn_2	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13861	varbit_bcs_urn_3	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	13862	varbit_bcs_urn_4	quests/quest_beneathcursedsands	configs/quest_beneathcursedsands.varbit	high	stem bcs; scripts beneathcursedsands
+varbit	12063	varbit_bim	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	12066	varbit_bim_burntof	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	12065	varbit_bim_checkal	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	12067	varbit_bim_claimed_reward	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	12064	varbit_bim_marley	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	12131	varbit_bim_workout_counter	quests/quest_belowicemountain	configs/quest_belowicemountain.varbit	high	stem bim; scripts belowicemountain
+varbit	9106	varbit_biohazard_free_clothes	quests/quest_biohazard	configs/quest_biohazard.varbit	high	stem; script quest_biohazard
+varbit	9105	varbit_biohazard_met_julie	quests/quest_biohazard	configs/quest_biohazard.varbit	high	stem; script quest_biohazard
+varbit	9104	varbit_biohazard_met_omart	quests/quest_biohazard	configs/quest_biohazard.varbit	high	stem; script quest_biohazard
+varbit	9107	varbit_biohazard_postquest_chat	quests/quest_biohazard	configs/quest_biohazard.varbit	high	stem; script quest_biohazard
+varbit	16776	varbit_bkf_lamps	quests/quest_blackknight	configs/quest_blackknight.varbit	medium	bkf black knights fortress
+varbit	945	varbit_blast_furnace_adamantite_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	953	varbit_blast_furnace_adamantite_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	936	varbit_blast_furnace_bars_hot	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	941	varbit_blast_furnace_bronze_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	949	varbit_blast_furnace_coal	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	5357	varbit_blast_furnace_coffer	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	5356	varbit_blast_furnace_coinsincoffer	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	959	varbit_blast_furnace_copper_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	939	varbit_blast_furnace_fuel_low_reading	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	947	varbit_blast_furnace_gold_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	955	varbit_blast_furnace_gold_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	14180	varbit_blast_furnace_helper_disabled	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	942	varbit_blast_furnace_iron_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	951	varbit_blast_furnace_iron_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	944	varbit_blast_furnace_mithril_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	952	varbit_blast_furnace_mithril_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	946	varbit_blast_furnace_runite_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	954	varbit_blast_furnace_runite_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	948	varbit_blast_furnace_silver_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	956	varbit_blast_furnace_silver_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	943	varbit_blast_furnace_steel_bars	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	937	varbit_blast_furnace_temperature_reading	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	950	varbit_blast_furnace_tin_ore	minigames/minigame_blastfurnace	configs/blastfurnace.varbit	high	stem; script minigame_blastfurnace
+varbit	1981	varbit_blood_tithe_visible	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	medium	burgh locs; script quest
+varbit	15408	varbit_bloodwood_tree_bucket_placed1	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15412	varbit_bloodwood_tree_bucket_placed2	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15418	varbit_bloodwood_tree_bucket_placed3	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15423	varbit_bloodwood_tree_bucket_placed4	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15428	varbit_bloodwood_tree_bucket_placed5	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15433	varbit_bloodwood_tree_bucket_placed6	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15413	varbit_bloodwood_tree_visual_state1	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15414	varbit_bloodwood_tree_visual_state2	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15419	varbit_bloodwood_tree_visual_state3	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15424	varbit_bloodwood_tree_visual_state4	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15429	varbit_bloodwood_tree_visual_state5	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	15434	varbit_bloodwood_tree_visual_state6	skill_woodcutting	configs/woodcutting.varbit	medium	bloodwood tree locs
+varbit	6144	varbit_bob_invisible	quests/quest_atailoftwocats	configs/quest_atailoftwocats.varbit	medium	follows owner npc
+varbit	598	varbit_bolren_got_orbs	quests/quest_tree	configs/quest_tree.varbit	medium	Bolren; tree gnome village
+varbit	6707	varbit_bond_npc_hide	areas/varrock	configs/varrock.varbit	medium	follows owner npc varrock
+varbit	15749	varbit_bookofscrolls_ardeaglais	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5684	varbit_bookofscrolls_cerberus	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	16238	varbit_bookofscrolls_chasmoffire	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	11029	varbit_bookofscrolls_colossal_wyrm	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5673	varbit_bookofscrolls_digsite	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5680	varbit_bookofscrolls_elf	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5674	varbit_bookofscrolls_feldip	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	10967	varbit_bookofscrolls_guthixian_temple	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5682	varbit_bookofscrolls_lumberyard	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5675	varbit_bookofscrolls_lunarisle	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5676	varbit_bookofscrolls_mortton	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5681	varbit_bookofscrolls_mosles	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5672	varbit_bookofscrolls_nardah	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5677	varbit_bookofscrolls_pestcontrol	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5678	varbit_bookofscrolls_piscatoris	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	6056	varbit_bookofscrolls_revenants	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	10968	varbit_bookofscrolls_selected_teleport_highbits	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	10966	varbit_bookofscrolls_selected_teleport_lowbits	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	10995	varbit_bookofscrolls_spidercave	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5679	varbit_bookofscrolls_taibwo	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	8252	varbit_bookofscrolls_watson_highbits	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	8253	varbit_bookofscrolls_watson_lowbits	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5683	varbit_bookofscrolls_zulandra	skill_magic	configs/magic.varbit	medium	script skill_magic
+varbit	5304	varbit_br_tutorial	stay	-	medium	no home evidenced
+varbit	3393	varbit_brain_barrel_setup	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3385	varbit_brain_broken_steps	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3396	varbit_brain_clamp_given	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3390	varbit_brain_crate	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3389	varbit_brain_door_message	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3388	varbit_brain_fenk_puzzle	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3405	varbit_brain_flour_level	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3394	varbit_brain_fuse_1	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3395	varbit_brain_fuse_2	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3398	varbit_brain_hammer_given	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3391	varbit_brain_harmless_crate	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3399	varbit_brain_jars_given	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3407	varbit_brain_multi_monk	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3386	varbit_brain_read_prayers	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3404	varbit_brain_secret_wall_state	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3410	varbit_brain_seen_wallbreaker	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3400	varbit_brain_staples_given	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3401	varbit_brain_statue_pushed	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3397	varbit_brain_tongs_given	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3383	varbit_brain_tranquility_intro_chat	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	3387	varbit_brain_words	quests/quest_thegreatbrainrobbery	configs/quest_thegreatbrainrobbery.varbit	high	stem brain; scripts quest
+varbit	2286	varbit_brew_dan_bottle_1	stay	-	medium	no home evidenced
+varbit	2287	varbit_brew_san_bottle_1	stay	-	medium	no home evidenced
+varbit	738	varbit_brewing_barrel_varbit_1	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	739	varbit_brewing_barrel_varbit_2	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	11384	varbit_brewing_barrel_varbit_3	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	11386	varbit_brewing_barrel_varbit_4	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	736	varbit_brewing_vat_varbit_1	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	737	varbit_brewing_vat_varbit_2	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	11383	varbit_brewing_vat_varbit_3	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	11385	varbit_brewing_vat_varbit_4	quests/quest_forgettabletale	configs/quest_forgettabletale.varbit	medium	script forgettabletale; brewing locs
+varbit	176	varbit_bridgerung1	quests/quest_routequest	configs/quest_routequest.varbit	high	script quest_routequest
+varbit	177	varbit_bridgerung2	quests/quest_routequest	configs/quest_routequest.varbit	high	script quest_routequest
+varbit	178	varbit_bridgerung3	quests/quest_routequest	configs/quest_routequest.varbit	high	script quest_routequest
+varbit	6583	varbit_brimstone_opening_konar_chest	minigames/minigame_brimstone	configs/brimstone.varbit	medium	brimstone chest locs
+varbit	9613	varbit_brut_miniquest	stay	-	medium	no home evidenced
+varbit	15451	varbit_bucket_aranei_met	stay	-	medium	no home evidenced
+varbit	1991	varbit_burgh_axes_crate	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1977	varbit_burgh_bank_booth_open	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1979	varbit_burgh_bank_teller	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1978	varbit_burgh_bank_wall	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1992	varbit_burgh_food_crate	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1976	varbit_burgh_food_type	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1980	varbit_burgh_furnace_fix	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1970	varbit_burgh_inn_colapsed_wall	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1972	varbit_burgh_inn_rubble_pile	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1971	varbit_burgh_inn_trapdoor	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	2005	varbit_burgh_ivan_food_give	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	2006	varbit_burgh_rubble_bucket_message	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1974	varbit_burgh_store_roof	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1984	varbit_burgh_store_stocked	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1975	varbit_burgh_store_wall	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1982	varbit_burgh_temple_trapdoor	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1993	varbit_burgh_tinderbox_crate	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1973	varbit_burgh_wall_plaque_read	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	1969	varbit_burghvillagerfoodpelt	quests/quest_inaidofthemyreque	configs/quest_inaidofthemyreque.varbit	high	stem burgh; scripts quest
+varbit	12393	varbit_busy	stay	-	medium	no home evidenced
+varbit	14815	varbit_ca_points	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12875	varbit_ca_teleport_count_trollheim	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12863	varbit_ca_tier_status_easy	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12866	varbit_ca_tier_status_elite	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12868	varbit_ca_tier_status_grandmaster	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12865	varbit_ca_tier_status_hard	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12867	varbit_ca_tier_status_master	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12864	varbit_ca_tier_status_medium	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12885	varbit_ca_total_tasks_completed_easy	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12888	varbit_ca_total_tasks_completed_elite	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12890	varbit_ca_total_tasks_completed_grandmaster	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface
+varbit	12887	varbit_ca_total_tasks_completed_hard	interface_combat_achievements	configs/combat_achievements.varbit	high	stem ca; script interface

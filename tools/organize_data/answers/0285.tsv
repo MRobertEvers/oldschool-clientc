@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	37834	sanctuary_fork_candles	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	54716	doti_cellar_stair_exit_villa	quests/quest_deathontheisle	configs/quest_deathontheisle.loc	high	stem doti_; scripts quest_deathontheisle
+loc	37821	sanctuary_gate_open	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37822	sanctuary_gate_open_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37820	sanctuary_gate_pillar	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37782	sanctuary_pillar_1x1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37783	sanctuary_pillar_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37851	sanctuary_pillar_chain	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37784	sanctuary_pillar_fade_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37785	sanctuary_pillar_tall_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37883	sanctuary_platform_a1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37885	sanctuary_platform_a2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37886	sanctuary_platform_a3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37884	sanctuary_platform_a1_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37887	sanctuary_platform_b1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37888	sanctuary_platform_b2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37890	sanctuary_platform_b3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37892	sanctuary_platform_b4	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37889	sanctuary_platform_b2_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37891	sanctuary_platform_b3_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37893	sanctuary_platform_c1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37894	sanctuary_platform_c2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37896	sanctuary_platform_c3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37895	sanctuary_platform_c2_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37906	sanctuary_platform_corner	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37897	sanctuary_platform_d1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37899	sanctuary_platform_d2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37901	sanctuary_platform_d3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37898	sanctuary_platform_d1_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37900	sanctuary_platform_d2m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37902	sanctuary_platform_e1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37903	sanctuary_platform_e2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37904	sanctuary_platform_e3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37909	sanctuary_platform_lvl2_01	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37910	sanctuary_platform_lvl2_02	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37911	sanctuary_platform_lvl2_03	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37912	sanctuary_platform_lvl2_04	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37913	sanctuary_platform_lvl2_05	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37914	sanctuary_platform_lvl2_07	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37915	sanctuary_platform_lvl2_08	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37916	sanctuary_platform_lvl2_09	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37917	sanctuary_platform_lvl2_10	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37918	sanctuary_platform_lvl2_11	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37919	sanctuary_platform_lvl2_12	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37920	sanctuary_platform_lvl2_13	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37921	sanctuary_platform_lvl2_14	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37922	sanctuary_platform_lvl2_15	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37923	sanctuary_platform_lvl2_16	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37924	sanctuary_platform_lvl2_17	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37925	sanctuary_platform_lvl2_18	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+inv	443	templeknight_armoury1	shop/falador_park	configs/falador_park.inv	high	scripts shop/falador_park only
+loc	37926	sanctuary_platform_lvl2_19	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37927	sanctuary_platform_lvl2_20	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37928	sanctuary_platform_lvl2_21	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37929	sanctuary_platform_lvl2_22	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37930	sanctuary_platform_lvl2_23	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+npc	11173	tobquest_vyrewatch_cutscene	quests/quest_nightatthetheatre	configs/nightatthetheatre.npc	high	script folder quest_nightatthetheatre
+loc	37931	sanctuary_platform_lvl2_24	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37932	sanctuary_platform_lvl2_25	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37933	sanctuary_platform_lvl2_26	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37934	sanctuary_platform_lvl2_27	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37935	sanctuary_platform_lvl2_28	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37905	sanctuary_platform_middle	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37908	sanctuary_platform_side	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37907	sanctuary_platform_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37825	sanctuary_pool	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37786	sanctuary_rug_corner	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37787	sanctuary_rug_side	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37866	sanctuary_sleepy_nightmare	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37843	sanctuary_statue	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37842	sanctuary_statue_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37824	sanctuary_statue_bottom	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37823	sanctuary_statue_middle	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37818	sanctuary_statue_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37819	sanctuary_statue_top_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37828	sanctuary_table_1x1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37829	sanctuary_table_2x1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37830	sanctuary_table_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37837	sanctuary_table_end1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37838	sanctuary_table_end2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37839	sanctuary_table_mid	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37773	sanctuary_tall_spikes	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37774	sanctuary_tall_spikes_join	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37775	sanctuary_tall_spikes_join_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37788	sanctuary_tiles	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37793	sanctuary_tiles_corn	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37789	sanctuary_tiles_dmg1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37790	sanctuary_tiles_dmg2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37792	sanctuary_tiles_incorn	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37791	sanctuary_tiles_side	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37746	sanctuary_wall	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37747	sanctuary_wall_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37761	sanctuary_wall_open	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37755	sanctuary_wall_brick	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37756	sanctuary_wall_brick_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37757	sanctuary_wall_brick_webby_a	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37758	sanctuary_wall_brick_webby_a_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37759	sanctuary_wall_brick_webby_b	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37760	sanctuary_wall_brick_webby_b_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	8613	strawberry_1_dead	skill_farming	configs/farming_patches.loc	high	used by farming patches
+loc	37770	sanctuary_wall_low	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37771	sanctuary_wall_low_pillar	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37762	sanctuary_wall_open_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37763	sanctuary_wall_parapet	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37764	sanctuary_wall_parapet_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37772	sanctuary_wall_spikes	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37766	sanctuary_wall_tall	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37767	sanctuary_wall_tall_damage1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37768	sanctuary_wall_tall_damage2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37769	sanctuary_wall_tall_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37754	sanctuary_wall_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37748	sanctuary_wall_upper	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37749	sanctuary_wall_upper_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37765	sanctuary_wall_upper_arch	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37750	sanctuary_wall_upper_web_a	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37751	sanctuary_wall_upper_web_a_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37752	sanctuary_wall_upper_web_b	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37753	sanctuary_wall_upper_web_b_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37879	sanctuary_walls_colour_dark	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37880	sanctuary_walls_colour_dark_grn	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37881	sanctuary_walls_colour_fade_grn	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37867	sanctuary_walls_colour_grn	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37868	sanctuary_walls_colour_grn_dk	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37871	sanctuary_walls_colour_orng	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37872	sanctuary_walls_colour_orng_dk	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37877	sanctuary_walls_colour_osat	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37876	sanctuary_walls_colour_osat_bright	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37875	sanctuary_walls_colour_osat_bright_cont	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37878	sanctuary_walls_colour_osat_dark	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37873	sanctuary_walls_colour_red	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37874	sanctuary_walls_colour_red_dk	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37869	sanctuary_walls_colour_yel	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37870	sanctuary_walls_colour_yel_dk	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37799	sanctuary_zam_sigil_bot	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37794	sanctuary_zam_sigil_corn_ne	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37797	sanctuary_zam_sigil_corn_nw	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37796	sanctuary_zam_sigil_corn_se	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37795	sanctuary_zam_sigil_corn_sw	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	37798	sanctuary_zam_sigil_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; Sins of Father sanctuary
+loc	728	sand_detail1	stay	-	high	unnamed detail, placed everywhere
+loc	729	sand_detail2	stay	-	high	unnamed detail, placed everywhere
+loc	730	sand_detail3	stay	-	high	unnamed detail, placed everywhere
+loc	9498	sanddune_plant1	general	configs/sand.loc	low	plain scenery in several areas
+loc	9499	sanddune_plant2	general	configs/sand.loc	low	plain scenery in several areas
+loc	9500	sanddune_plant3	general	configs/sand.loc	low	plain scenery in several areas
+loc	9501	sanddune_plant4	general	configs/sand.loc	low	plain scenery in several areas
+loc	20989	sandpit_icon	stay	-	high	unnamed detail, placed everywhere
+loc	12588	sandy_rock_pool	general	configs/sand.loc	low	rock pool scenery in several areas
+loc	12590	sandy_rock_pool_bits	general	configs/sand.loc	low	rock pool scenery in several areas
+obj	6332	mahogany_logs	general	configs/logs.obj	high	item shared by many skills
+loc	12589	sandy_rock_pool_small	general	configs/sand.loc	low	rock pool scenery in several areas
+loc	17953	sang_boat_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17954	sang_boat_fixed	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12945	sang_boat_water_multiloc	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17925	sang_boathouse_boat_supports	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12946	sang_boathouse_chute	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17956	sang_boathouse_chute_broken	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17957	sang_boathouse_chute_fixed	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17924	sang_boathouse_chute_mirror	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12949	sang_boathouse_floorboard_left	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12950	sang_boathouse_floorboard_right	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12948	sang_boathouse_floorboard_bottom	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12951	sang_boathouse_floorboard_top	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12952	sang_boathouse_floorboard_top_left	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12953	sang_boathouse_floorboard_top_right	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12954	sang_boathouse_poor_roof_a	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17926	sang_boathouse_poor_roof_d	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17927	sang_boathouse_poor_roof_g	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12955	sang_boathouse_poor_roof_h	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17928	sang_boathouse_poor_roof_s	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12956	sang_boathouse_poor_roof_z	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17918	sang_boathouse_roof_1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17919	sang_boathouse_roof_2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17920	sang_boathouse_roof_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17921	sang_boathouse_roof	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12957	sang_floorboard_boat_support_bl	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12958	sang_floorboard_boat_support_br	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12959	sang_floorboard_boat_support_tl	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	12960	sang_floorboard_boat_support_tr	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17983	sang_myreque_hideout_rug_trapdoor_hidden	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17982	sang_myreque_hideout_symbol_active	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	18145	sang_myreque_hideout_symbol_active_in	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	18144	sang_myreque_hideout_symbol_active_out	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	18120	sang_myreque_hideout_trapdoor_multiloc	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17674	sang_viaduct_stone1	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	17675	sang_viaduct_stone2	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem sang_; boathouse and Myreque hideout
+loc	61859	sangvesti_anvil	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61853	sangvesti_bank_crank_base	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61849	sangvesti_bank_trapdoor_closed	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61850	sangvesti_bank_trapdoor_open	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61817	sangvesti_bookshelf_1	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61818	sangvesti_bookshelf_2	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61819	sangvesti_bridgehouse_door	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61807	sangvesti_chapel_chest	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61808	sangvesti_chapel_chest_open	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61851	sangvesti_chapel_trapdoor	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61868	sangvesti_door_broken_l_noop	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61860	sangvesti_door_l_noop	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61867	sangvesti_door_l_noop_crank	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61865	sangvesti_door_l_noop_jovkai	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61866	sangvesti_door_l_noop_myrmel	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	7948	apple_tree_claim_xp	skill_farming	configs/farming_patches.loc	high	used by farming patches
+loc	61863	sangvesti_door_l_noop_shadum	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61861	sangvesti_door_l_noop_vitur	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61864	sangvesti_door_r_noop_shadum	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61862	sangvesti_door_r_noop_vitur	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61852	sangvesti_fancy_house_crank_base	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61855	sangvesti_interior_bank_door_noop	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61816	sangvesti_pantry	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61812	sangvesti_pub_barrel_empty_a	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61813	sangvesti_pub_barrel_empty_b	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61814	sangvesti_pub_barrel_full_a	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61815	sangvesti_pub_barrel_full_b	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61858	sangvesti_shed	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	61848	sangvesti_trapdoor	areas/area_vampyrium	configs/vampyrium.loc	medium	stem sangvesti_; placed area_vampyrium
+loc	34896	sarachnis_lair_walldecor_blood	minigames/minigame_sarachnis	configs/sarachnis.loc	medium	stem sarachnis_; Sarachnis lair
+loc	34897	sarachnis_lair_web_unslashable	minigames/minigame_sarachnis	configs/sarachnis.loc	medium	stem sarachnis_; Sarachnis lair
+loc	60759	sarachnis_web_noop	minigames/minigame_sarachnis	configs/sarachnis.loc	medium	stem sarachnis_; Sarachnis lair
+loc	34898	sarachnis_web_peek	minigames/minigame_sarachnis	configs/sarachnis.loc	medium	stem sarachnis_; Sarachnis lair
+loc	7101	saradomin_cape	areas/area_mage_arena	configs/mage_arena.loc	medium	scripts area_mage_arena; Mage Arena prop
+loc	7102	saradomin_staff	areas/area_mage_arena	configs/mage_arena.loc	medium	scripts area_mage_arena; Mage Arena prop
+loc	9585	sarim_bannister	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9586	sarim_bannister_end	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9519	sarim_barrel	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9520	sarim_barrel_fish	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9521	sarim_barrel_tap	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9531	sarim_bench2	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9515	sarim_bettys_cauldron	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9514	sarim_bettys_chair	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9607	sarim_bookcase2_offset	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9516	sarim_counter	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9535	sarim_crate3	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9517	sarim_port_shack_counterwall	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9743	sarim_port_shack_counterwall_front	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9518	sarim_port_shack_counterwall_mirror	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9513	sarim_seagull_droppings	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9526	sarim_shelves_runes_1	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9527	sarim_shelves_runes_2	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9528	sarim_shelves_runes_3	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9529	sarim_shelves_runes_4	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9524	sarim_ship_chain	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9453	sarim_shipfloor	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9462	sarim_shipfloor_damaged2_l	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9463	sarim_shipfloor_damaged2_r	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9460	sarim_shipfloor_damaged_l	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9461	sarim_shipfloor_damaged_r	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9457	sarim_shipfloor_half	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9458	sarim_shipfloor_half_mirror	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9459	sarim_shipfloor_hole	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9454	sarim_shipfloor_mirror	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9455	sarim_shipfloor_puddle	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9447	sarim_shipladder_bridge_ledge	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery
+loc	9583	sarim_spiralstairs_fix	areas/port_sarim	configs/port_sarim.loc	medium	stem sarim_; Port Sarim scenery

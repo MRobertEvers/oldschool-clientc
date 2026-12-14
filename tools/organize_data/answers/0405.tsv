@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	1287	shade_sink	minigames/game_mortton	configs/mortton.seq	medium	shade family; mortton npcs
+seq	1281	shade_walk	minigames/game_mortton	configs/mortton.seq	medium	shade family; mortton npcs
+seq	1290	shadeshadow_ready	minigames/game_mortton	configs/mortton.seq	medium	shade family; mortton npcs
+seq	1291	shadeshadow_sink	minigames/game_mortton	configs/mortton.seq	medium	shade family; mortton npcs
+seq	1289	shadeshadow_walk	minigames/game_mortton	configs/mortton.seq	medium	shade family; mortton npcs
+seq	2738	shadow_attack	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	owner mourning_shadow_beast
+seq	2739	shadow_death	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	owner mourning_shadow_beast
+seq	2736	shadow_defend	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	owner mourning_shadow_beast
+seq	5810	shadow_maj_seer_ready	quests/quest_generalsshadow	configs/generalsshadow.seq	high	stem shadow_maj; owner npcs
+seq	5809	shadow_maj_seer_walk	quests/quest_generalsshadow	configs/generalsshadow.seq	high	stem shadow_maj; owner npcs
+seq	5811	shadow_maj_severed_leg_spot	quests/quest_generalsshadow	configs/generalsshadow.seq	high	stem shadow_maj; owner npcs
+seq	2740	shadow_ready	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	owner mourning_shadow_beast
+seq	2737	shadow_walk	quests/quest_mourningsendparti	configs/mourningsendparti.seq	medium	owner mourning_shadow_beast
+seq	10738	sharathteerk_attack_melee_01	stay	-	medium	no clear owner; shared anim
+seq	10736	sharathteerk_idle_01	stay	-	medium	no clear owner; shared anim
+seq	10737	sharathteerk_walk_01	stay	-	medium	no clear owner; shared anim
+seq	10	shark_walk	stay	-	medium	no clear owner; shared anim
+seq	1060	shatter	stay	-	medium	no clear owner; shared anim
+seq	7192	shay_lizard_warrior_attack_melee	stay	-	medium	no clear owner; shared anim
+seq	7193	shay_lizard_warrior_attack_ranged	stay	-	medium	no clear owner; shared anim
+seq	7196	shay_lizard_warrior_death	stay	-	medium	no clear owner; shared anim
+seq	7194	shay_lizard_warrior_defend	stay	-	medium	no clear owner; shared anim
+seq	7191	shay_lizard_warrior_ready	stay	-	medium	no clear owner; shared anim
+seq	7195	shay_lizard_warrior_walk	stay	-	medium	no clear owner; shared anim
+seq	7970	shayzien_boulder_roll	quests/quest_taleoftherighteous	configs/taleoftherighteous.seq	medium	shayzien quest npc and loc
+seq	9089	shayzien_lantern01_idle01	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	9087	shayzien_lantern01_sway01	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	9088	shayzien_lantern01_sway02	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	8200	shayzien_lizard_boss_chant	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7159	shayzien_lizard_boss_hands_to_head	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7152	shayzien_lizard_boss_jump	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	6946	shayzien_lizard_boss_land	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7157	shayzien_lizard_boss_minion_summon	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	8199	shayzien_lizard_boss_pray	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7160	shayzien_lizard_boss_rise	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	8198	shayzien_lizard_boss_sit	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7158	shayzien_lizard_boss_tail_swipe	areas/area_shayzien	configs/shayzien.seq	medium	stem shayzien_; lanterns, lizard boss
+seq	7971	shayzien_orb_glow	quests/quest_taleoftherighteous	configs/taleoftherighteous.seq	medium	shayzien quest npc and loc
+seq	250	sheep_attack	stay	-	medium	no clear owner; shared anim
+seq	251	sheep_block	stay	-	medium	no clear owner; shared anim
+seq	253	sheep_death	stay	-	medium	no clear owner; shared anim
+seq	252	sheep_ready	stay	-	medium	no clear owner; shared anim
+seq	5338	sheep_update_attack	stay	-	medium	no clear owner; shared anim
+seq	5336	sheep_update_death	stay	-	medium	no clear owner; shared anim
+seq	5337	sheep_update_defend	stay	-	medium	no clear owner; shared anim
+seq	5335	sheep_update_ready	stay	-	medium	no clear owner; shared anim
+seq	5345	sheep_update_shaggy_ready	areas/lumbridge	configs/lumbridge.seq	medium	owner shaggy sheep npcs in lumbridge
+seq	5344	sheep_update_shaggy_walk	areas/lumbridge	configs/lumbridge.seq	medium	owner shaggy sheep npcs in lumbridge
+seq	5334	sheep_update_walk	stay	-	medium	no clear owner; shared anim
+seq	249	sheep_walk	stay	-	medium	no clear owner; shared anim
+seq	12437	shield_death	minigames/minigame_dom	configs/dom.seq	medium	follows owner dom shockwave shield
+seq	12435	shield_idle	minigames/minigame_dom	configs/dom.seq	medium	follows owner dom shockwave shield
+seq	3901	shifter_attack	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	stem shifter; pest shifters
+seq	3903	shifter_death	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	stem shifter; pest shifters
+seq	3899	shifter_ready	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	stem shifter; pest shifters
+seq	3898	shifter_walk	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	stem shifter; pest shifters
+seq	464	shiphull_leaking	quests/quest_cabinfever	configs/cabinfever.seq	medium	fever hole locs
+seq	3444	shoal_ready	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100_ pirate fish shoal npcs
+seq	3443	shoal_walk	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100_ pirate fish shoal npcs
+seq	1064	shove	stay	-	medium	no clear owner; shared anim
+seq	8551	shura_ready	areas/area_morytania_underground	configs/morytania_underground.seq	medium	follows owner shura
+seq	8552	shura_walk	areas/area_morytania_underground	configs/morytania_underground.seq	medium	follows owner shura
+seq	7099	sire_idle_four	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	4529	sire_idle_one	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	7097	sire_idle_three	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	4533	sire_idle_two	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	4527	sire_sleeping	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	4534	sire_walk	bosses/boss_abyssal_sire	configs/abyssal_sire.seq	high	abyssal sire npcs
+seq	1145	sitting_eating	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	burgh villagers sitting; quest scripts
+seq	1144	sitting_ready	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.seq	medium	burgh villagers sitting; quest scripts
+seq	1673	sitting_ready_backwards	stay	-	medium	no clear owner; shared anim
+seq	1952	sitting_ready_east	stay	-	medium	no clear owner; shared anim
+seq	1953	sitting_ready_north	stay	-	medium	no clear owner; shared anim
+seq	1955	sitting_ready_south	stay	-	medium	no clear owner; shared anim
+seq	1954	sitting_ready_west	stay	-	medium	no clear owner; shared anim
+seq	346	sitting_throne	quests/quest_upass	configs/upass.seq	high	iban throne; upass script
+seq	347	sitting_throne_attack	quests/quest_upass	configs/upass.seq	high	iban throne; upass script
+seq	2268	sittingdog_ready	stay	-	medium	no clear owner; shared anim
+seq	2759	situps	stay	-	medium	no clear owner; shared anim
+seq	2763	situps_5	macro_drill_demon	configs/macro_drill_demon.seq	high	script macro_drill_demon
+seq	255	skavid_attack	stay	-	medium	no clear owner; shared anim
+seq	256	skavid_block	stay	-	medium	no clear owner; shared anim
+seq	258	skavid_death	stay	-	medium	no clear owner; shared anim
+seq	257	skavid_ready	stay	-	medium	no clear owner; shared anim
+seq	254	skavid_walk	stay	-	medium	no clear owner; shared anim
+seq	260	skeleton_attack	stay	-	medium	no clear owner; shared anim
+seq	2554	skeleton_become_skeleton_death	stay	-	medium	no clear owner; shared anim
+seq	1442	skeleton_beforesummon	stay	-	medium	no clear owner; shared anim
+seq	261	skeleton_block	quests/quest_enakhraslament	configs/enakhraslament.seq	medium	enakh cutscene skeleton npc
+seq	263	skeleton_death	stay	-	medium	no clear owner; shared anim
+seq	1498	skeleton_hound_summon	quests/quest_routequest	configs/routequest.seq	medium	single script routequest
+seq	3171	skeleton_killerwatt_electricshock	stay	-	medium	no clear owner; shared anim
+seq	262	skeleton_ready	quests/quest_enakhraslament	configs/enakhraslament.seq	medium	enakh cutscene skeleton npc
+seq	5526	skeleton_strike_casting	stay	-	medium	no clear owner; shared anim
+seq	5487	skeleton_update_attack_sword	stay	-	medium	no clear owner; shared anim
+seq	5485	skeleton_update_attack_weapon	stay	-	medium	no clear owner; shared anim
+seq	5516	skeleton_update_champ_projectile	stay	-	medium	no clear owner; shared anim
+seq	5515	skeleton_update_champ_spotanim	stay	-	medium	no clear owner; shared anim
+seq	13672	skeleton_update_champion_attack_thrall	skill_magic	configs/skill_magic.seq	medium	arceuus thrall spell anims
+seq	5510	skeleton_update_champion_ready	quests/quest_championschallenge	configs/championschallenge.seq	medium	follows owner champions skeleton
+seq	13670	skeleton_update_champion_ready_thrall	skill_magic	configs/skill_magic.seq	medium	arceuus thrall spell anims
+seq	5511	skeleton_update_champion_walk	stay	-	medium	no clear owner; shared anim
+seq	13671	skeleton_update_champion_walk_thrall	skill_magic	configs/skill_magic.seq	medium	arceuus thrall spell anims
+seq	5491	skeleton_update_death	stay	-	medium	no clear owner; shared anim
+seq	5489	skeleton_update_defend	stay	-	medium	no clear owner; shared anim
+seq	5527	skeleton_update_despawn	quests/quest_fairytale1	configs/fairytale1.seq	medium	single script fairytale1
+seq	5499	skeleton_update_giant_attack	stay	-	medium	no clear owner; shared anim
+seq	5501	skeleton_update_giant_defend	stay	-	medium	no clear owner; shared anim
+seq	5493	skeleton_update_giant_ready	stay	-	medium	no clear owner; shared anim
+seq	5495	skeleton_update_giant_vary2_ready	stay	-	medium	no clear owner; shared anim
+seq	5505	skeleton_update_giant_vary3_ready	stay	-	medium	no clear owner; shared anim
+seq	5506	skeleton_update_giant_vary3_walk	stay	-	medium	no clear owner; shared anim
+seq	5497	skeleton_update_giant_walk	stay	-	medium	no clear owner; shared anim
+seq	5519	skeleton_update_gorilla_attack	quests/quest_mm	configs/mm.seq	medium	mm_skeleton gorilla npc
+seq	5521	skeleton_update_gorilla_death	quests/quest_mm	configs/mm.seq	medium	mm_skeleton gorilla npc
+seq	5520	skeleton_update_gorilla_defend	quests/quest_mm	configs/mm.seq	medium	mm_skeleton gorilla npc
+seq	5517	skeleton_update_gorilla_ready	quests/quest_mm	configs/mm.seq	medium	mm_skeleton gorilla npc
+seq	5518	skeleton_update_gorilla_walk	quests/quest_mm	configs/mm.seq	medium	mm_skeleton gorilla npc
+seq	5523	skeleton_update_mage_casting	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	15264	skeleton_update_ranged_ready	stay	-	medium	no clear owner; shared anim
+seq	5483	skeleton_update_ready	stay	-	medium	no clear owner; shared anim
+seq	9048	skeleton_update_thrall_spawn	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	thrall spawn; wgs script only
+seq	13684	skeleton_update_thrall_spawn_raised	skill_magic	configs/skill_magic.seq	medium	arceuus thrall spell anims
+seq	5479	skeleton_update_walk	stay	-	medium	no clear owner; shared anim
+seq	5481	skeleton_update_walk_shield	stay	-	medium	no clear owner; shared anim
+seq	259	skeleton_walk	quests/quest_enakhraslament	configs/enakhraslament.seq	medium	enakh cutscene skeleton npc
+seq	5529	skeleton_weaken_casting_spotanim	stay	-	medium	no clear owner; shared anim
+seq	6737	skill_brut_whirlpool_anim	minigames/minigame_kraken	configs/kraken.seq	medium	kraken tentacle whirlpool
+seq	4960	skill_cape_attack_spotanim	skill_combat	configs/skill_combat.seq	medium	skillcape emote spot; combat skill
+seq	4968	skill_cape_slayer_spotanim	skill_slayer	configs/skill_slayer.seq	medium	skillcape emote spot; slayer skill
+seq	4966	skill_cape_thieving_spotanim	skill_thieving	configs/skill_thieving.seq	medium	skillcape emote spot; thieving
+seq	4963	skillcape_farming	skill_farming	configs/skill_farming.seq	high	skillcape farming; farming script
+seq	4978	skillcapes_spot_agility	skill_agility	configs/skill_agility.seq	medium	skillcape emote spot; agility
+seq	4976	skillcapes_spot_firemaking	skill_firemaking	configs/skill_firemaking.seq	medium	skillcape emote spot; firemaking
+seq	4970	skillcapes_spot_herblore	skill_herblore	configs/skill_herblore.seq	medium	skillcape emote spot; herblore
+seq	4972	skillcapes_spot_hitpoints	skill_combat	configs/skill_combat.seq	medium	skillcape emote spot; combat skill
+seq	5159	skillcapes_spot_hunting	skill_hunter	configs/skill_hunter.seq	medium	skillcape emote spot; hunting
+seq	4980	skillcapes_spot_prayer	skill_prayer	configs/skill_prayer.seq	medium	skillcape emote spot; prayer
+seq	4974	skillcapes_spot_range	skill_combat	configs/skill_combat.seq	medium	skillcape emote spot; combat skill
+seq	4982	skillcapes_spot_strength	skill_combat	configs/skill_combat.seq	medium	skillcape emote spot; combat skill
+seq	1658	slayer_abyssal_whip_attack	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1659	slayer_abyssal_whip_defend	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1661	slayer_abyssal_whip_run	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1660	slayer_abyssal_whip_walk	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	13637	slayer_aquanite_attack	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	13635	slayer_aquanite_death	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	13636	slayer_aquanite_defend	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	13634	slayer_aquanite_ready	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	13633	slayer_aquanite_walk	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	1665	slayer_granite_maul_attack	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1666	slayer_granite_maul_defend	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1662	slayer_granite_maul_ready	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1664	slayer_granite_maul_run	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1667	slayer_granite_maul_special_attack	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1663	slayer_granite_maul_walk	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	3111	slayer_harpie_death	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	3108	slayer_harpie_swarm	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	2776	slayer_lizard_attack	stay	-	medium	no clear owner; shared anim
+seq	2778	slayer_lizard_death	stay	-	medium	no clear owner; shared anim
+seq	2777	slayer_lizard_defend	stay	-	medium	no clear owner; shared anim
+seq	2774	slayer_lizard_ready	stay	-	medium	no clear owner; shared anim
+seq	2775	slayer_lizard_walk	stay	-	medium	no clear owner; shared anim
+seq	8898	slayer_lizard_walk_fast	stay	-	medium	no clear owner; shared anim
+seq	1576	slayer_magicdart_cast	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1577	slayer_magicdart_travel	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	1668	slayer_maul_sp_attack	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	13641	slayer_sup_aquanite_ready	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	13640	slayer_sup_aquanite_walk	skill_slayer	configs/skill_slayer.seq	medium	follows owner slayer npcs
+seq	1669	slayer_whip_sp_attack	skill_combat	configs/skill_combat.seq	medium	magic spell dbrow of skill_combat
+seq	8570	sleepwalker_death	bosses/boss_nightmare	configs/nightmare.seq	medium	follows owner nightmare sleepwalkers
+seq	8568	sleepwalker_idle	bosses/boss_nightmare	configs/nightmare.seq	medium	follows owner nightmare sleepwalkers
+seq	8569	sleepwalker_ready	bosses/boss_nightmare	configs/nightmare.seq	medium	follows owner nightmare sleepwalkers
+seq	8534	sleepwalker_walk	bosses/boss_nightmare	configs/nightmare.seq	medium	follows owner nightmare sleepwalkers
+seq	8048	slepe_chair_slouch	areas/area_slepe	configs/slepe.seq	high	stem slepe_; ruling area_slepe
+seq	8049	slepe_sleeping	areas/area_slepe	configs/slepe.seq	high	stem slepe_; ruling area_slepe
+seq	6191	slice_arrow_death	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6142	slice_arrow_hit_spot	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6167	slice_cave_goblins_crowd_cheering_var_1	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6168	slice_cave_goblins_crowd_cheering_var_2	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6159	slice_dorgesh_urtaq_arguing	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6205	slice_dwarf_1_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6206	slice_dwarf_2_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6207	slice_dwarf_3_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6208	slice_dwarf_4_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6160	slice_dwarf_alvijar_arguing	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6164	slice_dwarf_crowd_cheering_var_1	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6165	slice_dwarf_crowd_cheering_var_2	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6166	slice_dwarf_crowd_cheering_var_3	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6170	slice_dwarf_train_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6169	slice_flash	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6196	slice_goblin_cleaning	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6194	slice_goblin_excavate	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6143	slice_ham_agent_arrow_launch	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6145	slice_ham_agent_arrow_launch_proj	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6144	slice_ham_agent_arrow_launch_spot	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6151	slice_hostage_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6150	slice_hostage_walk	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	10030	slice_player_hide_loop	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6198	slice_player_hide_stand	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	10029	slice_player_hide_start	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6147	slice_player_mace_special_attack	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6148	slice_player_mace_special_attack_spot	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6146	slice_player_thrown_out_anim	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6213	slice_player_train_blast_past	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6209	slice_player_untie_zanik	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6185	slice_surface_goblin_armed_attack	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6182	slice_surface_goblin_death	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6192	slice_surface_goblin_death_by_arrow	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6195	slice_surface_goblin_death_by_firebolt	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6190	slice_surface_goblin_death_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6183	slice_surface_goblin_defend	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6189	slice_surface_goblin_defend_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6193	slice_surface_goblin_running_scared	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6154	slice_surface_goblin_sergent_attack	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6156	slice_surface_goblin_sergent_death	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6155	slice_surface_goblin_sergent_defend	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6157	slice_surface_goblin_sergent_hide	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6153	slice_surface_goblin_sergent_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6158	slice_surface_goblin_sergent_stand_up	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6152	slice_surface_goblin_sergent_walk	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6188	slice_surface_goblin_squat_attack_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6203	slice_surface_goblin_squat_generals_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6202	slice_surface_goblin_squat_generals_walk	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6181	slice_surface_goblin_squat_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6186	slice_surface_goblin_squat_ready_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	9340	slice_surface_goblin_squat_run	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	15170	slice_surface_goblin_squat_run_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6200	slice_surface_goblin_squat_shield_spear_ready	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6199	slice_surface_goblin_squat_spear_attack_shield	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6184	slice_surface_goblin_squat_unarmed_attack	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6180	slice_surface_goblin_squat_walk	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6201	slice_surface_goblin_squat_walk_shield_armed	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6187	slice_surface_goblin_squat_walk_spear	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6171	slice_train_anim_01	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6172	slice_train_anim_02	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6173	slice_train_anim_03	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6174	slice_train_anim_04	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6175	slice_train_anim_05	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6176	slice_train_anim_06	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6177	slice_train_anim_07	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6178	slice_train_anim_08	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6179	slice_train_anim_09	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6161	slice_zanik_address_goblin_crowd	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6163	slice_zanik_address_goblin_crowd_calm	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6162	slice_zanik_address_goblin_crowd_var	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6214	slice_zanik_jump_from_track_north	quests/quest_anothersliceofham	configs/anothersliceofham.seq	medium	stem slice_; quest anim set
+seq	6215	slice_zanik_jump_from_track_south	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6149	slice_zanik_public_address	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6084	slice_zanik_teleport_sphere_breaking	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs
+seq	6210	slice_zanik_train_blast_past	quests/quest_anothersliceofham	configs/anothersliceofham.seq	high	stem slice_; quest scripts and npcs

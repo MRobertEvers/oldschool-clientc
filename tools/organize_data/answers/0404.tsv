@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	13334	sailing_alpha_helm_raft01_inactive01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13346	sailing_alpha_helm_small01_active01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13347	sailing_alpha_helm_small01_active01_loop	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13345	sailing_alpha_helm_small01_inactive01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	1177	sailing_ballistic_attractor_idle_on	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13373	sailing_boat_sail_kandarin_1x3_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13367	sailing_boat_sail_kandarin_1x3_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13875	sailing_boat_sail_kandarin_1x3_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13374	sailing_boat_sail_kandarin_1x3_down_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13882	sailing_boat_sail_kandarin_1x3_down_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13371	sailing_boat_sail_kandarin_1x3_down_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13879	sailing_boat_sail_kandarin_1x3_down_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13881	sailing_boat_sail_kandarin_1x3_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13369	sailing_boat_sail_kandarin_1x3_full_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13877	sailing_boat_sail_kandarin_1x3_full_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13372	sailing_boat_sail_kandarin_1x3_full_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13880	sailing_boat_sail_kandarin_1x3_full_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13370	sailing_boat_sail_kandarin_1x3_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13878	sailing_boat_sail_kandarin_1x3_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13375	sailing_boat_sail_kandarin_1x3_half_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13368	sailing_boat_sail_kandarin_1x3_half_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13876	sailing_boat_sail_kandarin_1x3_half_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13883	sailing_boat_sail_kandarin_1x3_half_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13382	sailing_boat_sail_kandarin_2x5_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13376	sailing_boat_sail_kandarin_2x5_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13884	sailing_boat_sail_kandarin_2x5_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13383	sailing_boat_sail_kandarin_2x5_down_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13891	sailing_boat_sail_kandarin_2x5_down_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13380	sailing_boat_sail_kandarin_2x5_down_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13888	sailing_boat_sail_kandarin_2x5_down_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13890	sailing_boat_sail_kandarin_2x5_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13378	sailing_boat_sail_kandarin_2x5_full_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13886	sailing_boat_sail_kandarin_2x5_full_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13381	sailing_boat_sail_kandarin_2x5_full_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13889	sailing_boat_sail_kandarin_2x5_full_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13379	sailing_boat_sail_kandarin_2x5_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13887	sailing_boat_sail_kandarin_2x5_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13384	sailing_boat_sail_kandarin_2x5_half_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13377	sailing_boat_sail_kandarin_2x5_half_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13885	sailing_boat_sail_kandarin_2x5_half_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13892	sailing_boat_sail_kandarin_2x5_half_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13404	sailing_boat_sail_kandarin_3x10_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13398	sailing_boat_sail_kandarin_3x10_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13395	sailing_boat_sail_kandarin_3x10_furled	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13401	sailing_boat_sail_kandarin_3x10_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13391	sailing_boat_sail_kandarin_3x8_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13385	sailing_boat_sail_kandarin_3x8_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13893	sailing_boat_sail_kandarin_3x8_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13392	sailing_boat_sail_kandarin_3x8_down_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13900	sailing_boat_sail_kandarin_3x8_down_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13389	sailing_boat_sail_kandarin_3x8_down_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13897	sailing_boat_sail_kandarin_3x8_down_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13899	sailing_boat_sail_kandarin_3x8_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13387	sailing_boat_sail_kandarin_3x8_full_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13895	sailing_boat_sail_kandarin_3x8_full_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13390	sailing_boat_sail_kandarin_3x8_full_to_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13898	sailing_boat_sail_kandarin_3x8_full_to_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13388	sailing_boat_sail_kandarin_3x8_half	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13896	sailing_boat_sail_kandarin_3x8_half_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13393	sailing_boat_sail_kandarin_3x8_half_to_full	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13386	sailing_boat_sail_kandarin_3x8_half_to_down	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13894	sailing_boat_sail_kandarin_3x8_half_to_down_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13901	sailing_boat_sail_kandarin_3x8_half_to_full_offset	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13171	sailing_boat_trial_flag_2x5_idle_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13172	sailing_boat_trial_flag_2x5_idle_02	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13306	sailing_boats_brazier_kandarin_1x3_idle_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13175	sailing_boats_crystal_extractor_kandarin_active_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13177	sailing_boats_crystal_extractor_kandarin_extracted_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13174	sailing_boats_crystal_extractor_kandarin_inactive_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13566	sailing_boats_salvage_hook_kandarin_1x3_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13565	sailing_boats_salvage_hook_kandarin_1x3_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13568	sailing_boats_salvage_hook_kandarin_1x3_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13573	sailing_boats_salvage_hook_kandarin_2x5_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13572	sailing_boats_salvage_hook_kandarin_2x5_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13575	sailing_boats_salvage_hook_kandarin_2x5_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13580	sailing_boats_salvage_hook_kandarin_3x8_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13579	sailing_boats_salvage_hook_kandarin_3x8_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13582	sailing_boats_salvage_hook_kandarin_3x8_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13586	sailing_boats_salvage_hook_kandarin_ui	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13440	sailing_boats_trawling_net_kandarin_2x5_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13441	sailing_boats_trawling_net_kandarin_2x5_lower_level_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13442	sailing_boats_trawling_net_kandarin_2x5_lower_level_02	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13443	sailing_boats_trawling_net_kandarin_2x5_lower_level_03	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13446	sailing_boats_trawling_net_kandarin_2x5_reset_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13453	sailing_boats_trawling_net_kandarin_3x8_idle_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13461	sailing_boats_trawling_net_kandarin_3x8_idle_02	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13455	sailing_boats_trawling_net_kandarin_3x8_lower_level_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13456	sailing_boats_trawling_net_kandarin_3x8_lower_level_02	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13457	sailing_boats_trawling_net_kandarin_3x8_lower_level_03	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13463	sailing_boats_trawling_net_kandarin_3x8_lower_level_01_port	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13464	sailing_boats_trawling_net_kandarin_3x8_lower_level_02_port	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13465	sailing_boats_trawling_net_kandarin_3x8_lower_level_03_port	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13460	sailing_boats_trawling_net_kandarin_3x8_reset_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13468	sailing_boats_trawling_net_kandarin_3x8_reset_01_port	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13157	sailing_bt_crate_proj	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13155	sailing_bt_rapids_idle	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13156	sailing_bt_rapids_speed_boost	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13152	sailing_bt_telegraph_tier1	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13153	sailing_bt_telegraph_tier2	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13154	sailing_bt_telegraph_tier3	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13173	sailing_bt_toad_proj_travel	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13162	sailing_bt_vfx_water_rapids01_deadly01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13159	sailing_bt_vfx_water_rapids01_gentle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13158	sailing_bt_vfx_water_rapids01_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13161	sailing_bt_vfx_water_rapids01_powerful01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13160	sailing_bt_vfx_water_rapids01_strong01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13323	sailing_cannon01_small01_attack01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13321	sailing_cannon01_small01_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13221	sailing_dolphin_attack01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13223	sailing_dolphin_death01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13224	sailing_dolphin_death_loop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13220	sailing_dolphin_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13319	sailing_facilities_anchor01_large01_active01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13320	sailing_facilities_anchor01_large01_inactive01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13313	sailing_facilities_anchor01_small01_active01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13314	sailing_facilities_anchor01_small01_inactive01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13437	sailing_fathom_stone_kandarin_2x5_idle_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13438	sailing_fathom_stone_kandarin_2x5_use_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13356	sailing_helm_3x8_inactive01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13284	sailing_helm_wheel_large01_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13178	sailing_human_crystal_extractor_kandarin_collect_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13691	sailing_human_sail_kandarin_3x10_trim_sails	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13569	sailing_human_salvage_hook_kandarin_1x3_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13570	sailing_human_salvage_hook_kandarin_1x3_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13571	sailing_human_salvage_hook_kandarin_1x3_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13576	sailing_human_salvage_hook_kandarin_2x5_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	1180	sailing_human_salvage_hook_kandarin_2x5_drop01_crew	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13577	sailing_human_salvage_hook_kandarin_2x5_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13578	sailing_human_salvage_hook_kandarin_2x5_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13583	sailing_human_salvage_hook_kandarin_3x8_drop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	1181	sailing_human_salvage_hook_kandarin_3x8_drop01_crew	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13584	sailing_human_salvage_hook_kandarin_3x8_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13585	sailing_human_salvage_hook_kandarin_3x8_reset01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13451	sailing_human_trawling_net_kandarin_2x5_engage01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13452	sailing_human_trawling_net_kandarin_2x5_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13474	sailing_human_trawling_net_kandarin_3x8_engage01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13475	sailing_human_trawling_net_kandarin_3x8_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13084	sailing_intro_anne_push	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13083	sailing_intro_human_overboard	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13206	sailing_monodon_death_loop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13201	sailing_monodon_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13210	sailing_orca_attack01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13213	sailing_orca_death01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13212	sailing_orca_death_loop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13209	sailing_orca_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13501	sailing_sea_hazardous_waters_fog_01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13502	sailing_sea_hazardous_waters_fog_02	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13204	sailing_shark_death_loop01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13198	sailing_shark_idle01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13423	sailing_windcatcher01_small01_idle01_active	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13422	sailing_windcatcher01_small01_idle01_inactive	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	13179	sailing_windgust01	sailing	configs/sailing.seq	high	stem sailing_; sailing scripts and locs
+seq	5263	salamander_ready	stay	-	medium	no clear owner; shared anim
+seq	5262	salamander_walk	stay	-	medium	no clear owner; shared anim
+seq	1057	sanctuary	stay	-	medium	no clear owner; shared anim
+seq	2882	sand_storm_npc	stay	-	medium	no clear owner; shared anim
+seq	4759	sang_crawling	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4758	sang_crawling_ready	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	7281	sang_mining_wall_3a_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4764	sang_mining_wall_adamant_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	6109	sang_mining_wall_black_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4761	sang_mining_wall_bronze_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8343	sang_mining_wall_crystal_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4766	sang_mining_wall_dragon_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	644	sang_mining_wall_dragon_pickaxe_pretty	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8311	sang_mining_wall_gilded_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4480	sang_mining_wall_infernal_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4762	sang_mining_wall_iron_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8785	sang_mining_wall_league_trailblazer_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4765	sang_mining_wall_mithril_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4760	sang_mining_wall_rune_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4763	sang_mining_wall_steel_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	11828	sang_mining_wall_trailblazer_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8885	sang_mining_wall_trailblazer_pickaxe_no_infernal	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	11829	sang_mining_wall_trailblazer_reloaded_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	11830	sang_mining_wall_trailblazer_reloaded_pickaxe_no_infernal	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8342	sang_mining_wall_zalcano_pickaxe	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	4757	sang_repair_boat	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	8924	sang_repair_boat_imcando_hammer	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.seq	medium	stem sang_; quest wall mining
+seq	9029	sanguinesti_staff_heal_justiciar	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	8071	sanguinesti_staff_travel	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	9028	sanguinesti_staff_travel_justiciar	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	14220	sangvesti_bridge_lower	stay	-	medium	no clear owner; shared anim
+seq	14218	sangvesti_bridge_lower_loop	stay	-	medium	no clear owner; shared anim
+seq	14219	sangvesti_bridge_raise_loop	stay	-	medium	no clear owner; shared anim
+seq	10668	santa_attack	seasonal	configs/seasonal.seq	medium	follows owner santa transmog
+seq	10673	santa_death	seasonal	configs/seasonal.seq	medium	follows owner santa transmog
+seq	10674	santa_idle	seasonal	configs/seasonal.seq	medium	follows owner santa transmog
+seq	10666	santa_walk	seasonal	configs/seasonal.seq	medium	follows owner santa transmog
+seq	647	saradomin_lightning	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	1132	saradomin_sword_special_player	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	3698	sawmill_saw	skill_construction	configs/skill_construction.seq	medium	poh sawmill loc
+seq	1948	scarab_attack	stay	-	medium	no clear owner; shared anim
+seq	1946	scarab_parry	stay	-	medium	no clear owner; shared anim
+seq	1947	scarab_ready	stay	-	medium	no clear owner; shared anim
+seq	1949	scarab_spiral	minigames/minigame_pyramidplunder	configs/pyramidplunder.seq	medium	follows owner scarab swarm npc
+seq	1945	scarab_swarming	stay	-	medium	no clear owner; shared anim
+seq	6254	scorpion_update_attack_tail	stay	-	medium	no clear owner; shared anim
+seq	6256	scorpion_update_death	stay	-	medium	no clear owner; shared anim
+seq	6255	scorpion_update_defend	stay	-	medium	no clear owner; shared anim
+seq	6262	scorpion_update_fight_arena_walk	stay	-	medium	no clear owner; shared anim
+seq	6252	scorpion_update_ready	stay	-	medium	no clear owner; shared anim
+seq	6253	scorpion_update_walk	stay	-	medium	no clear owner; shared anim
+seq	12312	scrambled_alan_enter_hands_on_hip	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12314	scrambled_alan_fall	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12313	scrambled_alan_hands_on_hip	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12316	scrambled_alan_walk_into_hands_on_hips	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12315	scrambled_alan_walk_offset	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12307	scrambled_egg_idle	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12308	scrambled_egg_splat	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12309	scrambled_egg_splat_offset01	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12310	scrambled_egg_splat_offset02	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12311	scrambled_egg_splattered_idle	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	12328	scrambled_human_whetstone	quests/quest_scrambled	configs/scrambled.seq	high	stem scrambled_; quest npcs
+seq	7545	screaming_banshee_ready	skill_slayer	configs/skill_slayer.seq	medium	superior banshee slayer npcs
+seq	1104	screaming_banshee_walk	skill_slayer	configs/skill_slayer.seq	medium	superior banshee slayer npcs
+seq	8056	scythe_of_vitur_attack	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	8057	scythe_of_vitur_ready	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	3467	seagull_attack	stay	-	medium	no clear owner; shared anim
+seq	1015	seagull_death	stay	-	medium	no clear owner; shared anim
+seq	1014	seagull_defend	stay	-	medium	no clear owner; shared anim
+seq	4786	seaslug_boat_repair	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4795	seaslug_controls_right	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4797	seaslug_controls_left	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4796	seaslug_crane_right	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4798	seaslug_crane_left	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4807	seaslug_grab_n_destroy	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4804	seaslug_human_kick	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4789	seaslug_ken_leap	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4809	seaslug_player_drying_sticks	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	932	seaslug_ready	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4808	seaslug_squashed_spotanim	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4792	seaslug_torch_possessed_spotanim	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4794	seaslug_torch_slug_spotanim	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4810	seaslug_twigs_n_glass	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	933	seaslug_walk	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4787	seaslug_water_in	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4790	seaslug_water_out	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	4788	seaslug_water_ready	quests/quest_seaslug	configs/seaslug.seq	high	stem seaslug_; quest scripts
+seq	13564	seaweed_surface_idle01	sailing	configs/sailing.seq	medium	sailing seaweed outcrop locs
+seq	3525	see_no_evil_monkey_ready	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	follows owner hundred_ilm_mizaru
+seq	8982	self_imbue	skill_magic	configs/skill_magic.seq	medium	arceuus spellbook spotanim
+seq	9442	sg_grindstone_repair	quests/quest_sleepinggiants	configs/sleepinggiants.seq	high	script and synth sleepinggiants
+seq	7640	sgs_special_player	skill_combat	configs/skill_combat.seq	medium	combat weapon scripts and specs
+seq	1283	shade_attack	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts
+seq	1285	shade_attack2	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts
+seq	1286	shade_block	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts
+seq	1308	shade_heaven	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts
+seq	1282	shade_ready	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts
+seq	1288	shade_rise	minigames/game_mortton	configs/mortton.seq	medium	shade npcs of Mort'ton; mortton scripts

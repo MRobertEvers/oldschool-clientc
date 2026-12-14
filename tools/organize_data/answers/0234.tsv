@@ -1,0 +1,242 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	19339	hunting_trail_clue3_0	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	42118	wallkit_shayzien_door01_r	areas/area_shayzien	configs/shayzien.loc	medium	door placed shayzien; follows doors
+loc	19340	hunting_trail_clue3_1	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19341	hunting_trail_clue3_2	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19342	hunting_trail_clue3_3	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19343	hunting_trail_clue3_4	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	4096	temple_pyre_willow	minigames/game_mortton	configs/mortton.loc	high	lostcity mortton; struct in mortton
+loc	19344	hunting_trail_clue3_5	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19345	hunting_trail_clue3_6	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19346	hunting_trail_clue3_7	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19347	hunting_trail_clue3_8	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19348	hunting_trail_clue3_9	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19349	hunting_trail_clue4_0	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19350	hunting_trail_clue4_1	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19351	hunting_trail_clue4_2	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19352	hunting_trail_clue4_3	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19353	hunting_trail_clue4_4	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19354	hunting_trail_clue4_5	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19355	hunting_trail_clue4_6	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19366	hunting_trail_clue1_10	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19367	hunting_trail_clue1_11	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19368	hunting_trail_clue1_12	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19369	hunting_trail_clue1_13	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19370	hunting_trail_clue1_14	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19371	hunting_trail_clue1_15	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19382	hunting_trail_clue2_10	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19383	hunting_trail_clue2_11	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19384	hunting_trail_clue2_12	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19385	hunting_trail_clue2_13	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19386	hunting_trail_clue2_14	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19387	hunting_trail_clue2_15	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19429	hunting_trail_end_bush35_55	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19624	hunting_trail_fade	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19627	hunting_trail_fade180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19491	hunting_trail_fade180_corner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53233	hunting_trail_fade180_corner_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53229	hunting_trail_fade180_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30531	hunting_trail_fade180_fossilcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19649	hunting_trail_fade180_polarcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19636	hunting_trail_fade_corner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19639	hunting_trail_fade_corner_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19630	hunting_trail_fade_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30526	hunting_trail_fade_fossil	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30527	hunting_trail_fade_fossil180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30530	hunting_trail_fade_fossilcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19644	hunting_trail_fade_polar	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19645	hunting_trail_fade_polar180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19648	hunting_trail_fade_polarcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19492	hunting_trail_spawn4	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19707	hunting_trail_spawn5	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19710	hunting_trail_spawn6	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19484	hunting_trail_visible	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19622	hunting_trail_visible180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19633	hunting_trail_visible180_corner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53231	hunting_trail_visible180_corner_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53227	hunting_trail_visible180_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30529	hunting_trail_visible180_fossilcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19647	hunting_trail_visible180_polarcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19488	hunting_trail_visible_corner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53230	hunting_trail_visible_corner_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	53226	hunting_trail_visible_dark	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30524	hunting_trail_visible_fossil	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30525	hunting_trail_visible_fossil180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	30528	hunting_trail_visible_fossilcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19642	hunting_trail_visible_polar	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19643	hunting_trail_visible_polar180	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	19646	hunting_trail_visible_polarcorner	skill_hunter	configs/hunter.loc	high	hunting_trail; hunter tracking
+loc	31620	hw17_jarvis_bush	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	31633	hw17_jarvis_gravestone	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	31619	hw17_jarvis_gravestone_visible	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	37435	hw19_slimey_sink	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46309	hw22_bundle_hay01_bale01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46310	hw22_bundle_hay01_bale02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46311	hw22_bundle_hay01_stack01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46255	hw22_communitygoal_0	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46256	hw22_communitygoal_1	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46257	hw22_communitygoal_2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46258	hw22_communitygoal_3	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46259	hw22_communitygoal_4	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46281	hw22_decoration_candy01_bowl01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46300	hw22_decoration_reaper01_scarecrow01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46301	hw22_decoration_reaper01_scarecrow02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+npc	10773	xarpus_death_hard	minigames/minigame_tob	configs/tob.npc	high	xarpus; tob script; real
+loc	46298	hw22_decoration_shade01_default01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55434	hw22_decoration_shade01_default01_offset01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55435	hw22_decoration_shade01_default01_offset02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+varp	4142	varp_dizanas_quiver_temp_ammo	interface_equipment	configs/quiver.varp	medium	quiver varp; equipment script
+loc	55436	hw22_decoration_shade01_default01_offset03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55437	hw22_decoration_shade01_default01_offset04	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46308	hw22_decoration_skeleton01_gravestone01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55439	hw22_decoration_skeleton01_gravestone01_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46307	hw22_decoration_skeleton01_stocks01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55438	hw22_decoration_skeleton01_stocks01_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46299	hw22_decoration_wallbeast01_candy01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46297	hw22_decoration_wreath01_pumpkin01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46312	hw22_hay_1	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46313	hw22_hay_2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46270	hw22_lantern_pumpkin01_alt01_lit01_small02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46264	hw22_lantern_pumpkin01_alt01_small01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46267	hw22_lantern_pumpkin01_alt01_small03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55427	hw22_lantern_pumpkin01_alt01_small01_offset01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55428	hw22_lantern_pumpkin01_alt01_small01_offset02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46260	hw22_lantern_pumpkin01_group01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55456	hw22_lantern_pumpkin01_group02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55458	hw22_lantern_pumpkin01_group03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55460	hw22_lantern_pumpkin01_group04	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55462	hw22_lantern_pumpkin01_group05	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55455	hw22_lantern_pumpkin01_group01_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55450	hw22_lantern_pumpkin01_group01_biege01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55452	hw22_lantern_pumpkin01_group01_blue01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55451	hw22_lantern_pumpkin01_group01_red01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55453	hw22_lantern_pumpkin01_group01_white01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55454	hw22_lantern_pumpkin01_group01_yellow01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55457	hw22_lantern_pumpkin01_group02_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55459	hw22_lantern_pumpkin01_group03_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55461	hw22_lantern_pumpkin01_group04_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55463	hw22_lantern_pumpkin01_group05_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46261	hw22_lantern_pumpkin01_large01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46273	hw22_lantern_pumpkin01_lit01_group01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55433	hw22_lantern_pumpkin01_lit01_group01_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46268	hw22_lantern_pumpkin01_lit01_large01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55440	hw22_lantern_pumpkin01_lit01_large01_biege01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55442	hw22_lantern_pumpkin01_lit01_large01_blue01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55441	hw22_lantern_pumpkin01_lit01_large01_red01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55443	hw22_lantern_pumpkin01_lit01_large01_white01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55444	hw22_lantern_pumpkin01_lit01_large01_yellow01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46269	hw22_lantern_pumpkin01_lit01_small02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46271	hw22_lantern_pumpkin01_lit01_small03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55445	hw22_lantern_pumpkin01_lit01_small02_biege01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55447	hw22_lantern_pumpkin01_lit01_small02_blue01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46272	hw22_lantern_pumpkin01_lit01_small02_offset01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55429	hw22_lantern_pumpkin01_lit01_small02_offset02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55446	hw22_lantern_pumpkin01_lit01_small02_red01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55448	hw22_lantern_pumpkin01_lit01_small02_white01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55449	hw22_lantern_pumpkin01_lit01_small02_yellow01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55430	hw22_lantern_pumpkin01_lit01_small03_offset01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55431	hw22_lantern_pumpkin01_lit01_small03_offset02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55432	hw22_lantern_pumpkin01_lit01_small03_offset03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46263	hw22_lantern_pumpkin01_small01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46265	hw22_lantern_pumpkin01_small02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46266	hw22_lantern_pumpkin01_small03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46262	hw22_lantern_pumpkin01_stack01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46274	hw22_lantern_turnip01_baby01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46277	hw22_lantern_turnip01_large01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55464	hw22_lantern_turnip01_lit01_group01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55465	hw22_lantern_turnip01_lit01_group02	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55472	hw22_lantern_turnip01_lit01_group03	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55473	hw22_lantern_turnip01_lit01_group04	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55468	hw22_lantern_turnip01_lit01_group01_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55466	hw22_lantern_turnip01_lit01_group01_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55470	hw22_lantern_turnip01_lit01_group01_2x2_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55469	hw22_lantern_turnip01_lit01_group02_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55467	hw22_lantern_turnip01_lit01_group02_2x2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55471	hw22_lantern_turnip01_lit01_group02_2x2_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55474	hw22_lantern_turnip01_lit01_group03_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55475	hw22_lantern_turnip01_lit01_group04_m	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46280	hw22_lantern_turnip01_lit01_large01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46279	hw22_lantern_turnip01_lit01_medium01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46278	hw22_lantern_turnip01_lit01_small01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46276	hw22_lantern_turnip01_medium01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46275	hw22_lantern_turnip01_small01	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	46323	hw22_trick_junk_source	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55641	hw24_carving_table	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	29607	herb_snapdragon_diseased_1	skill_farming	configs/farming.loc	high	herb patch states; farming family
+obj	20962	raids_vial_prayer_weak_2	skill_herblore	configs/herblore.obj	medium	potion enum in herblore; family hint
+loc	55642	hw24_carving_table_ops	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55643	hw24_carving_table_ops2	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55621	hw24_pumpkin_patch	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55607	hw24_pumpkin_plant_beige	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55612	hw24_pumpkin_plant_darkgreen	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55610	hw24_pumpkin_plant_orange	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55613	hw24_pumpkin_plant_powdergrey	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55611	hw24_pumpkin_plant_red	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55608	hw24_pumpkin_plant_white	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55609	hw24_pumpkin_plant_yellow	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55614	hw24_pumpkin_seedling_beige	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55619	hw24_pumpkin_seedling_darkgreen	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55617	hw24_pumpkin_seedling_orange	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55620	hw24_pumpkin_seedling_powdergrey	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55618	hw24_pumpkin_seedling_red	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55615	hw24_pumpkin_seedling_white	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55616	hw24_pumpkin_seedling_yellow	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55638	hw24_storage_bin_empty	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55639	hw24_storage_bin_halffull	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	55640	hw24_storage_bin_ops	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	57730	hw25_spooky_lamp_vis	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	50778	hw26_jackolantern_smashed	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	50777	hw26_jackolantern_whole	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	50779	hw26_onion_crate	seasonal	configs/halloween.loc	medium	hwNN_ halloween event stem
+loc	34511	hydraboss_pool	minigames/minigame_hydra	configs/hydra.loc	medium	hydraboss stem
+loc	34512	hydraboss_pool_straight	minigames/minigame_hydra	configs/hydra.loc	medium	hydraboss stem
+loc	51307	ice03_shard01_stalactite01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51308	ice03_shard01_stalactite02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51301	ice03_shard01_stalagmite01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51302	ice03_shard01_stalagmite02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51303	ice03_shard01_stalagmite03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51304	ice03_shard01_stalagmite04	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51305	ice03_shard01_stalagmite05	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51306	ice03_shard01_stalagmite06	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	51099	ice03_snow02_footsteps01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	55999	ice_giant_eldric_king_death01_floor01	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric ice giant; royal titans
+loc	56000	ice_giant_eldric_king_death01_floor02	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric ice giant; royal titans
+loc	55997	ice_giant_eldric_king_spawn01_floor01	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric ice giant; royal titans
+loc	55998	ice_giant_eldric_king_spawn01_floor02	bosses/boss_royal_titans	configs/royal_titans.loc	medium	Eldric ice giant; royal titans
+loc	6460	ice_marker	areas/area_camdozaal	configs/camdozaal.loc	medium	mostly placed camdozaal
+loc	47572	ice_mountain_shortcut_middle	areas/area_falador	configs/falador.loc	medium	placed falador square
+loc	33212	ice_wolf_4	stay	-	high	unplaced, no refs
+loc	6469	icefloor_ledge_e	stay	-	medium	two unlabeled squares, no refs
+loc	6465	icefloor_ledge_five	stay	-	medium	two unlabeled squares, no refs
+loc	5040	icefloor_ledge_flat	stay	-	medium	two unlabeled squares, no refs
+loc	6464	icefloor_ledge_four	stay	-	medium	two unlabeled squares, no refs
+loc	5041	icefloor_ledge_one	stay	-	medium	two unlabeled squares, no refs
+loc	6458	icefloor_ledge_one_offset	stay	-	medium	two unlabeled squares, no refs
+loc	6467	icefloor_ledge_q	stay	-	medium	two unlabeled squares, no refs
+loc	6470	icefloor_ledge_r	stay	-	medium	two unlabeled squares, no refs
+loc	6466	icefloor_ledge_six	stay	-	medium	two unlabeled squares, no refs
+loc	6459	icefloor_ledge_six_offset	stay	-	medium	two unlabeled squares, no refs
+loc	6471	icefloor_ledge_t	stay	-	medium	two unlabeled squares, no refs
+loc	6463	icefloor_ledge_three	stay	-	medium	two unlabeled squares, no refs
+loc	5042	icefloor_ledge_two	stay	-	medium	two unlabeled squares, no refs
+loc	6468	icefloor_ledge_w	stay	-	medium	two unlabeled squares, no refs
+loc	54572	iceslide_tapo01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54573	iceslide_tapo02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54574	iceslide_tapo03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54575	iceslide_tapo04	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54576	iceslide_tapo05	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54577	iceslide_tapo06	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54578	iceslide_tapo01_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54579	iceslide_tapo02_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54580	iceslide_tapo03_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54581	iceslide_tapo04_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54582	iceslide_tapo05_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	54583	iceslide_tapo06_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli squares
+loc	52686	icon_boat_left	areas/area_varlamore	configs/varlamore.loc	medium	map icons placed varlamore squares
+loc	52687	icon_boat_right	areas/area_varlamore	configs/varlamore.loc	medium	map icons placed varlamore squares
+loc	52689	icon_boat_down	areas/area_varlamore	configs/varlamore.loc	medium	map icons placed varlamore squares
+loc	52688	icon_boat_up	areas/area_varlamore	configs/varlamore.loc	medium	map icons placed varlamore squares
+loc	50851	icon_circle_fairy01	stay	-	medium	icons across unrelated squares
+loc	50852	icon_circle_fairy02	stay	-	medium	icons across unrelated squares
+loc	50853	icon_circle_fairy03	stay	-	medium	icons across unrelated squares
+loc	50854	icon_circle_fairy04	stay	-	medium	icons across unrelated squares

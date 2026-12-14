@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	23510	hosdun_moon_page	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	23504	hosdun_moon_tome	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	25844	hosdun_orange_egg_sac	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
+obj	23512	hosdun_sun_page	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	23506	hosdun_sun_tome	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	23497	hosdun_temple_coin	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
+obj	23502	hosdun_temple_key	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
+obj	23522	hosdun_temple_mask	areas/area_forthos	configs/forthos.obj	high	stem hosdun; stem table forthos
+obj	23514	hosdun_temple_page	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	23508	hosdun_temple_tome	quests/quest_insearchofknowledge	configs/insearchofknowledge.obj	high	script insearchofknowledge; tomes and pages
+obj	24885	hosidius_blueprints	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13419	hosidius_fertiliser	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13421	hosidius_saltpetre	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13407	hosidius_servery_cheese	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13413	hosidius_servery_cooked_meat	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13406	hosidius_servery_incomplete_pizza	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13403	hosidius_servery_meat_pie	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13416	hosidius_servery_meatwater	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13398	hosidius_servery_pastry_dough	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13401	hosidius_servery_pie_shell	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13400	hosidius_servery_piedish	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13410	hosidius_servery_pineapple	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13411	hosidius_servery_pineapple_chunks	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13412	hosidius_servery_pineapple_pizza	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13404	hosidius_servery_pizza_base	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13409	hosidius_servery_plain_pizza	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13397	hosidius_servery_pot_flour	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13414	hosidius_servery_potato	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13415	hosidius_servery_potatowater	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13399	hosidius_servery_raw_meat	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13418	hosidius_servery_stew	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13405	hosidius_servery_tomato	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13402	hosidius_servery_uncooked_meat_pie	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13408	hosidius_servery_uncooked_pizza	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13417	hosidius_servery_uncooked_stew	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13420	hosidius_tithe_fertiliser	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13426	hosidius_tithe_fruit_a	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13427	hosidius_tithe_fruit_b	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13428	hosidius_tithe_fruit_c	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13423	hosidius_tithe_seed_a	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13424	hosidius_tithe_seed_b	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	13425	hosidius_tithe_seed_c	areas/area_hosidius	configs/area_hosidius.obj	high	ruling area_hosidius
+obj	21758	hosidiusquest_accord	quests/quest_depthsofdespair	configs/depthsofdespair.obj	medium	script depthsofdespair; stem hosidiusquest
+obj	21756	hosidiusquest_book	quests/quest_depthsofdespair	configs/depthsofdespair.obj	medium	script depthsofdespair; stem hosidiusquest
+obj	21759	hosidiusquest_favour_scroll	quests/quest_depthsofdespair	configs/depthsofdespair.obj	medium	script depthsofdespair; stem hosidiusquest
+obj	30097	huasca	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30088	huasca_seed	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30090	huasca_seed_2	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30091	huasca_seed_3	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30092	huasca_seed_4	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30093	huasca_seed_5	skill_farming	configs/farming.obj	medium	farming herb dbrow
+obj	30100	huascavial	skill_herblore	configs/potions.obj	medium	unfinished potion
+loc	53046	easter24_crypt_stairs	seasonal	configs/seasonal.loc	low	Easter 2024 event stairs
+obj	30073	huey_coif	bosses/boss_hueycoatl	configs/hueycoatl.obj	high	stem huey; declared hueycoatl boss
+obj	30085	huey_hide	bosses/boss_hueycoatl	configs/hueycoatl.obj	high	stem huey; declared hueycoatl boss
+obj	30103	huey_redberry_antelope	bosses/boss_hueycoatl	configs/hueycoatl.obj	high	stem huey; declared hueycoatl boss
+loc	58559	ironwood_tree	skill_woodcutting	configs/woodcutting.loc	medium	woodcutting tree; script skill_woodcutting
+obj	30123	hueycoatl_book	bosses/boss_hueycoatl	configs/hueycoatl.obj	high	stem huey; declared hueycoatl boss
+obj	30152	hueypet	bosses/boss_hueycoatl	configs/hueycoatl.obj	high	stem huey; declared hueycoatl boss
+obj	30034	human_alchemy01_mill01_interact01_herb01	stay	-	high	no evidence
+loc	4426	castlewars_saradomin_maindoorl_open	minigames/minigame_castlewars	configs/castlewars.loc	medium	stem castlewars; owner in doors
+obj	24273	human_jormungand_stone_01	stay	-	high	no evidence
+obj	24274	human_jormungand_stone_02	stay	-	high	no evidence
+obj	24275	human_jormungand_stone_03	stay	-	high	no evidence
+obj	2068	unfinished_chocolate_saturday2	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	LostCity cocktails; script skill_cooking
+obj	25000	human_league_area_unlock_scroll	stay	-	high	no evidence
+obj	24999	human_league_teleport_stick	stay	-	high	no evidence
+obj	30642	human_prayer_scroll_deadeye_dummy	stay	-	high	no evidence
+loc	1384	deadtree_burnt	skill_woodcutting	configs/woodcutting.loc	high	LostCity burnt tree; woodcutting dbrow
+obj	30643	human_prayer_scroll_mystic_vigour_dummy	stay	-	high	no evidence
+obj	7496	hundred_dave_spice_empty	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7488	hundred_dave_spice_brown_4	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+inv	57	adventurershop	areas/area_ardougne_east	configs/ardougne_east.inv	medium	LostCity ardougne_east inv
+obj	7489	hundred_dave_spice_brown_3	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7490	hundred_dave_spice_brown_2	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7491	hundred_dave_spice_brown_1	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7484	hundred_dave_spice_orange_4	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7485	hundred_dave_spice_orange_3	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7486	hundred_dave_spice_orange_2	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7487	hundred_dave_spice_orange_1	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7480	hundred_dave_spice_red_4	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7481	hundred_dave_spice_red_3	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7482	hundred_dave_spice_red_2	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7483	hundred_dave_spice_red_1	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7492	hundred_dave_spice_yellow_4	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7493	hundred_dave_spice_yellow_3	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7494	hundred_dave_spice_yellow_2	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7495	hundred_dave_spice_yellow_1	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7479	hundred_dave_stew	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7508	hundred_dwarf_asgarnian_ale	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7510	hundred_dwarf_cool_rockcake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7509	hundred_dwarf_hot_rockcake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7497	hundred_fruit_blast	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7579	hundred_ilm_cooked_stuffed_snake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7577	hundred_ilm_correctly_stuffed_snake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7578	hundred_ilm_incorrectly_stuffed_snake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7572	hundred_ilm_red_banana	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7574	hundred_ilm_sliced_red_banana	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7576	hundred_ilm_snake_corpse	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7575	hundred_ilm_tchiki_monkey_nut_paste	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7573	hundred_ilm_tchiki_monkey_nuts	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7515	hundred_pirate_breadcrumbs	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7531	hundred_pirate_burned_fishcake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7520	hundred_pirate_burned_giant_crab_meat	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7536	hundred_pirate_crab_shell_claw	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7537	hundred_pirate_crab_shell_gauntlet	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7538	hundred_pirate_crab_shell_head	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7539	hundred_pirate_crab_shell_helm	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7535	hundred_pirate_diving_backpack	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7534	hundred_pirate_diving_helmet	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7530	hundred_pirate_fishcake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7518	hundred_pirate_giant_crab_meat	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7521	hundred_pirate_giant_crab_meat_5	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7523	hundred_pirate_giant_crab_meat_4	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7524	hundred_pirate_giant_crab_meat_3	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7525	hundred_pirate_giant_crab_meat_2	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7526	hundred_pirate_giant_crab_meat_1	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7528	hundred_pirate_ground_cod	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7527	hundred_pirate_ground_giant_crab_meat	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7517	hundred_pirate_ground_kelp	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7516	hundred_pirate_kelp	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7532	hundred_pirate_mudskipper_hide	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7529	hundred_pirate_raw_fishcake	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7533	hundred_pirate_rock	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	7498	hundred_rewardlamp	quests/quest_recipefordisaster	configs/recipefordisaster.obj	high	stem hundred_; ruling recipefordisaster
+obj	9958	huntguide_barbtailed_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	34807	huntguide_baw_black_honey_buzzard	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	34806	huntguide_baw_honey_buzzard	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9973	huntguide_black_butterfly	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9971	huntguide_blue_butterfly	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9977	huntguide_chinchompa_big_captured	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9976	huntguide_chinchompa_captured	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9969	huntguide_coloured_bird	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9956	huntguide_desert_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9968	huntguide_desert_bird	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28865	huntguide_fennecfox	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9974	huntguide_giant_eagle	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	21511	huntguide_herbiboar	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9962	huntguide_hunting_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9952	huntguide_imp	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28866	huntguide_jerboa	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9955	huntguide_jungle_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9965	huntguide_jungle_bird	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	33825	huntguide_letvek	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28868	huntguide_moon_antlers	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28864	huntguide_moonlight_moth	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9953	huntguide_polar_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9967	huntguide_polar_bird	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9975	huntguide_rabbit	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9961	huntguide_razor2_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9957	huntguide_razor_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9970	huntguide_red_butterfly	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9959	huntguide_sabre_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9963	huntguide_silent_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9964	huntguide_speedy2_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9960	huntguide_speedy_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	33824	huntguide_stymphike	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28867	huntguide_sun_antlers	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28863	huntguide_sunlight_moth	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9972	huntguide_white_butterfly	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9954	huntguide_wood_beast	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9966	huntguide_wood_bird	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29174	hunting_antelopemoon_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29171	hunting_antelopemoon_horn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29113	hunting_antelopemoon_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29177	hunting_antelopesun_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29168	hunting_antelopesun_horn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29116	hunting_antelopesun_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10131	hunting_barbed_harpoon_using	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10085	hunting_black_spiked_vambraces	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10081	hunting_blue_spiked_vambraces	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10173	hunting_book_of_birds	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10008	hunting_box_trap	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28851	hunting_camoflauge_robe_desert_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28845	hunting_camoflauge_robe_jungle_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10065	hunting_camoflauge_robe_polar	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28857	hunting_camoflauge_robe_polar_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10053	hunting_camoflauge_robe_wood	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28839	hunting_camoflauge_robe_wood_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28869	hunting_crossbow_sunlight	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10090	hunting_desert_feather	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10171	hunting_eagle_cape	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10167	hunting_eagle_feather	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10168	hunting_eagle_feathers2	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10169	hunting_eagle_feathers3	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10170	hunting_eagle_feathers4	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	10172	hunting_fake_beak	quests/quest_eaglepeak	configs/eaglepeak.obj	medium	script quest_eaglepeak
+obj	29163	hunting_fennecfox_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29110	hunting_fennecfox_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10092	hunting_ferret	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10136	hunting_fish_special	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10095	hunting_fur_jaguar_perfect	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10093	hunting_fur_jaguar_shabby	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10099	hunting_fur_leopard_perfect	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10097	hunting_fur_leopard_shabby	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10103	hunting_fur_tiger_perfect	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10101	hunting_fur_tiger_shabby	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29119	hunting_graahk_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10079	hunting_green_spiked_vambraces	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	9951	hunting_icon	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29166	hunting_jerboa_tail	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10088	hunting_jungle_feather	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29125	hunting_kyatt_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29122	hunting_larupia_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10164	hunting_lasso	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10073	hunting_light_cape_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10006	hunting_ojibway_bird_snare	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10089	hunting_polar_feather	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10134	hunting_rabbit_foot	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10138	hunting_raw_fish_special	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10140	hunting_raw_fish_special_burnt	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10083	hunting_red_spiked_vambraces	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10031	hunting_snare	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10087	hunting_stripy_bird_feather	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	33655	hunting_stymphike_spear	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28854	hunting_trousers_desert_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28848	hunting_trousers_jungle_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10067	hunting_trousers_polar	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28860	hunting_trousers_polar_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10055	hunting_trousers_wood	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	28842	hunting_trousers_wood_worn	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	11525	hunting_wimpy_feather	skill_fishing	configs/fishing.obj	medium	LostCity fishing feather
+obj	10091	hunting_woodland_feather	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29101	huntingbeast_barbed_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10107	huntingbeast_bigspike	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10113	huntingbeast_claws	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10123	huntingbeast_desert_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10119	huntingbeast_jungle_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10117	huntingbeast_polar_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10109	huntingbeast_sabreteeth	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10111	huntingbeast_sabreteeth_dust	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10115	huntingbeast_silent_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10127	huntingbeast_speedy2_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29107	huntingbeast_speedy2_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10125	huntingbeast_speedy_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10105	huntingbeast_spike	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29104	huntingbeast_wild_meat	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10121	huntingbeast_woodland_fur	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10159	huntingbow_bigbolts	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	10158	huntingbow_bolts	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	29309	huntsmans_kit	skill_hunter	configs/hunter.obj	high	stem hunting; hunter dbrows and scripts
+obj	34461	husky_bw_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	34509	husky_bw_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	34465	husky_choco_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	34513	husky_choco_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	34463	husky_grey_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	34511	husky_grey_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	dog pet family; same as greyhound
+obj	9919	hw06_evil_root	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9920	hw06_pumpkin_head	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9924	hw06_spooky_body	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9921	hw06_spooky_boots	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9922	hw06_spooky_gloves	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9925	hw06_spooky_head	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9923	hw06_spooky_legs	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9918	hw06_spray_charge_black	seasonal	configs/seasonal.obj	medium	Halloween 2006 event
+obj	9915	hw06_spray_charge_blue	seasonal	configs/seasonal.obj	medium	Halloween 2006 event

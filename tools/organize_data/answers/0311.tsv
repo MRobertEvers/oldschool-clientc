@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	45631	toa_wardens_citizen_skeleton	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45605	toa_wardens_default_charging_platform	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45627	toa_wardens_default_obelisk_platform	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45603	toa_wardens_default_steps_corner	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45604	toa_wardens_default_steps_corner02	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45601	toa_wardens_default_steps_straight	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45602	toa_wardens_default_steps_straight_filler	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45584	toa_wardens_drip	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45585	toa_wardens_floortrim01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45586	toa_wardens_floortrim02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45587	toa_wardens_floortrim03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45588	toa_wardens_floortrim04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45747	toa_wardens_obelisk_base	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45729	toa_wardens_p3_brokentile02	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45733	toa_wardens_p3_brokentile03	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45734	toa_wardens_p3_brokentile04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45582	toa_wardens_pillar01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45583	toa_wardens_pillar02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45600	toa_wardens_pool_broken_floor	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45594	toa_wardens_pool_channel_connector01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45595	toa_wardens_pool_channel_diagonal01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45596	toa_wardens_pool_channel_diagonal_connector01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45597	toa_wardens_pool_channel_diagonal_connector01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45593	toa_wardens_pool_channel_straight01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45599	toa_wardens_pool_corner_inside01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45598	toa_wardens_pool_corner_outside01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45589	toa_wardens_pool_filler01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45590	toa_wardens_pool_straight01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45591	toa_wardens_pool_straight02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45592	toa_wardens_pool_straight02_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45628	toa_wardens_skulls01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45629	toa_wardens_skulls02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45630	toa_wardens_skulls03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45637	toa_wardens_warped_amascut	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45638	toa_wardens_warped_amascut_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45632	toa_wardens_warped_floating_debris01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45633	toa_wardens_warped_floating_debris02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45634	toa_wardens_warped_floating_debris03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45635	toa_wardens_warped_floating_debris04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45636	toa_wardens_warped_floating_debris05	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45643	toa_wardens_warped_floortile	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45646	toa_wardens_warped_floortile_02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45645	toa_wardens_warped_floortile_dark	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45648	toa_wardens_warped_floortile_dark_02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45644	toa_wardens_warped_floortile_light	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45647	toa_wardens_warped_floortile_light_02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45649	toa_wardens_warped_floortile_missing	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45650	toa_wardens_warped_lvl0_01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45651	toa_wardens_warped_lvl0_02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45652	toa_wardens_warped_lvl0_03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45653	toa_wardens_warped_lvl0_04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45654	toa_wardens_warped_lvl0_05	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45655	toa_wardens_warped_lvl0_06	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45656	toa_wardens_warped_lvl0_07	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45657	toa_wardens_warped_lvl0_08	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45658	toa_wardens_warped_lvl0_09	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45659	toa_wardens_warped_lvl0_10	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45660	toa_wardens_warped_lvl0_11	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45661	toa_wardens_warped_lvl0_12	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45662	toa_wardens_warped_lvl0_13	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45663	toa_wardens_warped_lvl0_14	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45664	toa_wardens_warped_lvl0_15	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45665	toa_wardens_warped_lvl0_16	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45666	toa_wardens_warped_lvl0_17	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45667	toa_wardens_warped_lvl0_18	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45668	toa_wardens_warped_lvl0_19	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45669	toa_wardens_warped_lvl0_20	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45670	toa_wardens_warped_lvl0_21	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45671	toa_wardens_warped_lvl0_22	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45672	toa_wardens_warped_lvl0_23	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45673	toa_wardens_warped_lvl0_24	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45674	toa_wardens_warped_lvl0_25	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45675	toa_wardens_warped_lvl0_26	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45676	toa_wardens_warped_lvl0_27	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45677	toa_wardens_warped_lvl0_28	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45678	toa_wardens_warped_lvl0_29	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45679	toa_wardens_warped_lvl0_30	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45680	toa_wardens_warped_lvl0_31	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45681	toa_wardens_warped_lvl0_32	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45682	toa_wardens_warped_lvl0_33	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45683	toa_wardens_warped_lvl0_34	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45684	toa_wardens_warped_lvl0_35	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45685	toa_wardens_warped_lvl0_36	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45686	toa_wardens_warped_lvl0_37	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45687	toa_wardens_warped_lvl0_38	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45688	toa_wardens_warped_lvl0_39	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45689	toa_wardens_warped_lvl0_40	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45690	toa_wardens_warped_lvl0_41	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45691	toa_wardens_warped_lvl0_42	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45692	toa_wardens_warped_lvl0_43	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45693	toa_wardens_warped_lvl0_44	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45694	toa_wardens_warped_lvl0_45	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45695	toa_wardens_warped_lvl0_46	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45696	toa_wardens_warped_lvl0_47	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45697	toa_wardens_warped_lvl0_48	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45698	toa_wardens_warped_lvl0_49	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45699	toa_wardens_warped_lvl0_50	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45700	toa_wardens_warped_lvl0_51	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45701	toa_wardens_warped_lvl0_52	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45702	toa_wardens_warped_lvl0_53	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45703	toa_wardens_warped_lvl0_54	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45704	toa_wardens_warped_lvl0_55	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45705	toa_wardens_warped_lvl0_56	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45706	toa_wardens_warped_lvl0_57	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45707	toa_wardens_warped_lvl0_58	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45708	toa_wardens_warped_lvl0_59	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45709	toa_wardens_warped_lvl0_60	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45710	toa_wardens_warped_lvl0_61	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45711	toa_wardens_warped_lvl0_62	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45712	toa_wardens_warped_lvl0_63	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45713	toa_wardens_warped_lvl0_64	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45714	toa_wardens_warped_lvl0_65	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45715	toa_wardens_warped_lvl0_66	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45716	toa_wardens_warped_lvl0_67	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45717	toa_wardens_warped_lvl0_68	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45718	toa_wardens_warped_lvl0_69	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45719	toa_wardens_warped_lvl0_70	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45720	toa_wardens_warped_lvl0_71	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45725	toa_wardens_warped_outside_crumble_corner01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45721	toa_wardens_warped_outside_crumble_straight01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45722	toa_wardens_warped_outside_crumble_straight02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45723	toa_wardens_warped_outside_crumble_straight03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45724	toa_wardens_warped_outside_crumble_straight03_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45639	toa_wardens_warped_pillar_broken01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45640	toa_wardens_warped_pillar_broken02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45641	toa_wardens_warped_pillar_broken03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45642	toa_wardens_warped_pillar_broken04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45507	toa_zebak_bubbles	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	58525	toa_zebak_bubbles_blue	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45533	toa_zebak_bush_01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45534	toa_zebak_bush_02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45535	toa_zebak_bush_03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45536	toa_zebak_bush_04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45537	toa_zebak_bush_05	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45532	toa_zebak_crocodile01_sunken01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45510	toa_zebak_debris01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45512	toa_zebak_debris02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45514	toa_zebak_debris03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45511	toa_zebak_debris01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45513	toa_zebak_debris02_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45515	toa_zebak_debris03_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45540	toa_zebak_debris_stone	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45541	toa_zebak_debris_stone02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45542	toa_zebak_debris_stone03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	46233	toa_zebak_debris_stone02_inactive	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45544	toa_zebak_door_top	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45550	toa_zebak_dugupsoil01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45551	toa_zebak_dugupsoil02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45516	toa_zebak_pillar01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45517	toa_zebak_pillar02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45569	toa_zebak_pillar05	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45527	toa_zebak_pottery08_sunken01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45518	toa_zebak_ribcage01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45538	toa_zebak_ripple01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45539	toa_zebak_ripple02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45545	toa_zebak_rocks01	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45546	toa_zebak_rocks02	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45547	toa_zebak_rocks03	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45548	toa_zebak_rocks04	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45549	toa_zebak_rocks05	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	46234	toa_zebak_rocks04_noblockrange	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	46235	toa_zebak_rocks05_noblockrange	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45577	toa_zebak_shield01	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45520	toa_zebak_wall01_basic01b	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45519	toa_zebak_wall01_basic01c	minigames/minigame_toa	configs/toa.loc	high	stem toa_; placed
+loc	45521	toa_zebak_wall01_basic01d	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	45508	toa_zebak_water	minigames/minigame_toa	configs/toa.loc	high	stem toa_
+loc	32533	tob_announcement_leaflet	minigames/minigame_tob	configs/tob.loc	medium	stem tob_
+loc	32971	tob_bloat_chain_hook_boots	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	32949	tob_bloat_chain_hook_hand1	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32950	tob_bloat_chain_hook_hand2	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32951	tob_bloat_chain_hook_hand1_anim	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32952	tob_bloat_chain_hook_hand2_anim	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32954	tob_bloat_chain_hook_head2	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32961	tob_bloat_corpse1	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32962	tob_bloat_corpse2	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32963	tob_bloat_corpse3	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32964	tob_bloat_corpse4	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32965	tob_bloat_corpse5	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32969	tob_bloat_corpse_active	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	32942	tob_bloat_drain_corner	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32943	tob_bloat_drain_corner2	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32941	tob_bloat_drain_straight	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32946	tob_bloat_grate_east	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32944	tob_bloat_grate_middle	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32945	tob_bloat_grate_north	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32947	tob_bloat_grate_south	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32948	tob_bloat_grate_west	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32955	tob_bloat_pillar	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32959	tob_bloat_vial_2	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32960	tob_bloat_vial_1	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32966	tob_bloat_wall_join	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32967	tob_bloat_wall_join_m	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32970	tob_dungeon_bloat_chain_hook_boots_multi	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32968	tob_dungeon_bloat_dead_merc	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	33084	tob_dungeon_bloat_dead_merc_multi	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	2739	tob_dungeon_camera_1x1	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	42518	tob_dungeon_camera_1x1_noop	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	42517	tob_dungeon_camera_1x1_op	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	8718	tob_dungeon_camera_wall	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	42520	tob_dungeon_camera_wall_noop	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	42519	tob_dungeon_camera_wall_op	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	32974	tob_dungeon_maiden_bottom_wall_tunnel	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32938	tob_dungeon_nylocas_dead_merc	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	32937	tob_dungeon_nylocas_dead_merc_multi	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32874	tob_dungeon_nylocas_platform_01	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32876	tob_dungeon_nylocas_platform_03	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32877	tob_dungeon_nylocas_platform_04	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32878	tob_dungeon_nylocas_platform_05	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32879	tob_dungeon_nylocas_platform_06	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32880	tob_dungeon_nylocas_platform_07	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32881	tob_dungeon_nylocas_platform_08	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32882	tob_dungeon_nylocas_platform_09	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32883	tob_dungeon_nylocas_platform_10	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32884	tob_dungeon_nylocas_platform_11	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32885	tob_dungeon_nylocas_platform_12	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32886	tob_dungeon_nylocas_platform_13	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32887	tob_dungeon_nylocas_platform_14	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32888	tob_dungeon_nylocas_platform_15	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32889	tob_dungeon_nylocas_platform_16	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32890	tob_dungeon_nylocas_platform_17	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32891	tob_dungeon_nylocas_platform_18	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32892	tob_dungeon_nylocas_platform_19	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32893	tob_dungeon_nylocas_platform_20	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32894	tob_dungeon_nylocas_platform_21	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32895	tob_dungeon_nylocas_platform_22	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32896	tob_dungeon_nylocas_platform_23	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32897	tob_dungeon_nylocas_platform_24	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32898	tob_dungeon_nylocas_platform_25	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32899	tob_dungeon_nylocas_platform_26	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32900	tob_dungeon_nylocas_platform_27	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32901	tob_dungeon_nylocas_platform_28	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32902	tob_dungeon_nylocas_platform_29	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32903	tob_dungeon_nylocas_platform_30	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32904	tob_dungeon_nylocas_platform_31	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32905	tob_dungeon_nylocas_platform_32	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32906	tob_dungeon_nylocas_platform_33	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32907	tob_dungeon_nylocas_platform_34	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32908	tob_dungeon_nylocas_platform_35	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32909	tob_dungeon_nylocas_platform_36	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32910	tob_dungeon_nylocas_platform_37	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32911	tob_dungeon_nylocas_platform_38	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32912	tob_dungeon_nylocas_platform_39	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32913	tob_dungeon_nylocas_platform_40	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32940	tob_dungeon_nylocas_twisty	minigames/minigame_tob	configs/tob.loc	high	stem tob_
+loc	32939	tob_dungeon_nylocas_twisty_multi	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32872	tob_dungeon_nylocas_walkway_side_tall_steps	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32873	tob_dungeon_nylocas_walkway_side_tall_steps_mirror	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32866	tob_dungeon_nylocas_walkway_statue_left	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed
+loc	32867	tob_dungeon_nylocas_walkway_statue_right	minigames/minigame_tob	configs/tob.loc	high	stem tob_; placed

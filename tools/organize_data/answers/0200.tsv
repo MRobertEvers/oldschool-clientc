@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	6039	dwarf_ship_floor_pipe	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6040	dwarf_ship_floor_pipe2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6032	dwarf_ship_steam_boiler	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6033	dwarf_ship_steam_boilerl	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6029	dwarf_ship_steam_tower	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6030	dwarf_ship_steam_tower2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6031	dwarf_ship_steam_tower3	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6028	dwarf_ship_steam_wheel	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6034	dwarf_ship_wall_detail	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6035	dwarf_ship_wall_detail2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6023	dwarf_shiphull_back	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6024	dwarf_shiphull_backl	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6025	dwarf_shiphull_backmid	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6017	dwarf_shiphull_front	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6019	dwarf_shiphull_front_lev2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6020	dwarf_shiphull_front_lev2l	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6021	dwarf_shiphull_front_rim	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6022	dwarf_shiphull_front_riml	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6018	dwarf_shiphull_frontl	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6016	dwarf_shiphull_porthole_lev2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6013	dwarf_shiphull_short	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6014	dwarf_shiphull_short_lev2	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6015	dwarf_shiphull_short_lev2_dials	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6036	dwarf_shipladder_angled	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6037	dwarf_shipladder_top_angled	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6026	dwarf_shiprim	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6027	dwarf_shiprim_end	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	5954	dwarf_soil1	general	configs/dwarf_soil.loc	medium	soil placed in several areas
+loc	5955	dwarf_soil2	general	configs/dwarf_soil.loc	medium	soil placed in several areas
+loc	5956	dwarf_soil3	general	configs/dwarf_soil.loc	medium	soil placed in several areas
+loc	5957	dwarf_soil4	general	configs/dwarf_soil.loc	medium	soil placed in several areas
+loc	5958	dwarf_soil5	areas/area_keldagrim	configs/keldagrim.loc	high	dwarf_ stem; placed keldagrim
+loc	6175	dwarf_stat_bottom	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7043	dwarf_stat_bottom_built	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7042	dwarf_stat_bottom_multi	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	6173	dwarf_stat_head	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7033	dwarf_stat_head_company1	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7034	dwarf_stat_head_company2	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7035	dwarf_stat_head_company3	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7036	dwarf_stat_head_company4	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+varp	638	varp_swansong_temp	quests/quest_swansong	configs/swansong.varp	medium	name varp_swansong
+loc	7037	dwarf_stat_head_company5	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7038	dwarf_stat_head_company6	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7039	dwarf_stat_head_company7	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7032	dwarf_stat_head_king	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7031	dwarf_stat_head_multi	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	6174	dwarf_stat_top	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7041	dwarf_stat_top_built	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	7040	dwarf_stat_top_multi	quests/quest_giantdwarf	configs/giantdwarf.loc	medium	giant dwarf statue; placed keldagrim
+loc	9590	dwarfhut_wooden_roof	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	9591	dwarfhut_wooden_roof1	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	14055	dwarfhut_wooden_roof3	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	9593	dwarfhut_wooden_roof_edge	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	11879	dwarfhut_wooden_roof_edge_2	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	14056	dwarfhut_wooden_roof_edge_3	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	11880	dwarfhut_wooden_roof_edge_2_mirror	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	14057	dwarfhut_wooden_roof_edge_3_mirror	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	9594	dwarfhut_wooden_roof_edge_mirror	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	9595	dwarfhut_wooden_roof_mid_edge	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	dwarfhut placed white wolf mountain
+loc	9083	dye_pots	general	configs/dye.loc	medium	dye scenery in several areas
+loc	33172	dye_trader_icon	general	configs/dye.loc	medium	dye scenery in several areas
+loc	9076	dyed_cloth	general	configs/dye.loc	medium	dye scenery in several areas
+loc	26596	dyedfabric_line	areas/area_desert	configs/desert.loc	medium	placed desert high
+loc	12391	100_goblin_ladder_up_charred	quests/quest_landofthegoblins	configs/landofthegoblins.loc	low	100_goblin stem; goblin quest
+loc	26594	dyedfabric_line_l	areas/area_desert	configs/desert.loc	medium	placed desert high
+loc	26595	dyedfabric_line_r	areas/area_desert	configs/desert.loc	medium	placed desert high
+loc	55378	eaa_tools	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.loc	medium	stem eaa
+loc	54699	eaa_tools_noop	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.loc	medium	stem eaa
+loc	4041	eadgar_aviary_parrott_perch_end	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4042	eadgar_aviary_parrott_perch_mid	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4040	eadgar_aviary_wall	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3823	eadgar_cave_sign	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4034	eadgar_druid_washing_line	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4035	eadgar_druid_washing_line_left	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4036	eadgar_druid_washing_line_right	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3820	eadgar_kitchen_foodtrough	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3818	eadgar_kitchen_goat_poo	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3819	eadgar_kitchen_goat_poo_small	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4037	eadgar_puddle	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	4038	eadgar_puddle2	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3824	eadgar_troll_cauldron	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3813	eadgar_troll_crate	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3814	eadgar_troll_crates	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3815	eadgar_troll_crates_2	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	3812	eadgar_troll_thistle_base	quests/quest_eadgar	configs/quest_eadgar.loc	medium	stem eadgar
+loc	19888	eaglepeak_backpack_equip_messy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19887	eaglepeak_backpack_equip_tidy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19920	eaglepeak_birdfeeder_empty	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19921	eaglepeak_birdfeeder_full	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19886	eaglepeak_books_messy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	55351	herb_huasca_fullygrown	skill_farming	configs/farming.loc	high	used by farming herb patches
+loc	19885	eaglepeak_books_tidy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19883	eaglepeak_campfire_fire_messy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19786	eaglepeak_campfire_fire_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19882	eaglepeak_campfire_fire_tidy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19884	eaglepeak_campfire_messy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19881	eaglepeak_campfire_tidy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19923	eaglepeak_cave_entrance_closed	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19924	eaglepeak_cave_entrance_open	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19994	eaglepeak_cave_entrance_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19810	eaglepeak_caveout_big	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19861	eaglepeak_cavewall_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19862	eaglepeak_cavewall_top_dirt1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19863	eaglepeak_cavewall_top_dirt2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19864	eaglepeak_cavewall_top_dirt3	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19865	eaglepeak_cavewall_top_lightdark	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19866	eaglepeak_cavewall_top_lightdark2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19867	eaglepeak_cavewall_top_lightdark5	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19868	eaglepeak_cavewall_top_lightdark52	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19793	eaglepeak_desert_cave_wall	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19794	eaglepeak_desert_cave_wall_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19795	eaglepeak_desert_cave_wall_top5	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19796	eaglepeak_desert_cave_wall_top5_higher	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19781	eaglepeak_dugupsoil1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19782	eaglepeak_dugupsoil2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19783	eaglepeak_dugupsoil3	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19476	eaglepeak_dungeon_pedestal_puzzle2_complete	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19889	eaglepeak_eagle_footprint	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19789	eaglepeak_eagle_footprint_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19869	eaglepeak_eagle_gate_wall	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19877	eaglepeak_eagle_lever1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19878	eaglepeak_eagle_lever2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19856	eaglepeak_eagleexit1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19857	eaglepeak_eagleexit2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19858	eaglepeak_eagleexit3	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19859	eaglepeak_eagleexit4	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19860	eaglepeak_eagleexit_glow	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19844	eaglepeak_entrance_door_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19845	eaglepeak_entrance_dooropen_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19853	eaglepeak_extrawallpiece01	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19854	eaglepeak_extrawallpiece02	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19855	eaglepeak_extrawallpiece03	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19914	eaglepeak_gate_0_feather	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19916	eaglepeak_gate_0_feather_mirror	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19915	eaglepeak_gate_1_feather	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19917	eaglepeak_gate_1_feather_mirror	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19918	eaglepeak_gate_2_feather_mirror	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19912	eaglepeak_gatewall	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19913	eaglepeak_gatewall_mirror	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19890	eaglepeak_human_exitl	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19892	eaglepeak_human_exitr	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19951	eaglepeak_hunting_trail_visible	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19440	eaglepeak_hunting_trail_visible180_corner	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19439	eaglepeak_hunting_trail_visible_corner	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19755	eaglepeak_jungle_cave_wall	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19756	eaglepeak_jungle_cave_wall_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19757	eaglepeak_jungle_cave_wall_top5	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19758	eaglepeak_jungle_cave_wall_top5_higher	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19966	eaglepeak_kebbit_cavel	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19457	eaglepeak_kebbit_caver	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19925	eaglepeak_new_cave_entrance	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19926	eaglepeak_new_cave_entrance_open	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19927	eaglepeak_new_cave_entrance_door	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19896	eaglepeak_puzzle1_entrancel	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19898	eaglepeak_puzzle1_entrancer	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19893	eaglepeak_puzzle1_exitl	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19895	eaglepeak_puzzle1_exitr	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19902	eaglepeak_puzzle2_entrancel	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+obj	4231	roving_crystal_shield_400	skill_combat	configs/combat.obj	medium	family roving_crystal_shield skill_combat
+loc	19904	eaglepeak_puzzle2_entrancer	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19899	eaglepeak_puzzle2_exitl	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19901	eaglepeak_puzzle2_exitr	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19908	eaglepeak_puzzle3_entrancel	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19910	eaglepeak_puzzle3_entrancer	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19905	eaglepeak_puzzle3_exitl	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19907	eaglepeak_puzzle3_exitr	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19872	eaglepeak_rail	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19875	eaglepeak_rail_corner_in	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19876	eaglepeak_rail_corner_out	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19873	eaglepeak_rail_end	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19874	eaglepeak_rail_end_mir	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19779	eaglepeak_rock_falloff1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19780	eaglepeak_rock_falloff2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19880	eaglepeak_sleepingbag_messy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19784	eaglepeak_sleepingbag_multi	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19879	eaglepeak_sleepingbag_tidy	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19776	eaglepeak_wall_1_bottom	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19768	eaglepeak_wall_1_lvl1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19771	eaglepeak_wall_1_lvl0	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+inv	205	razmirebuildingstore	quests/quest_mortton	configs/quest_mortton.inv	medium	single script folder quest_mortton
+loc	19774	eaglepeak_wall_1_lvl0_floor	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19775	eaglepeak_wall_1_lvl0_floor_mirror	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19765	eaglepeak_wall_1_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19777	eaglepeak_wall_2_bottom	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19769	eaglepeak_wall_2_lvl1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19772	eaglepeak_wall_2_lvl0	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19766	eaglepeak_wall_2_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19778	eaglepeak_wall_3_bottom	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19770	eaglepeak_wall_3_lvl1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19773	eaglepeak_wall_3_lvl0	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19767	eaglepeak_wall_3_top	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19954	eaglpeak_trail_segment1	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19957	eaglpeak_trail_segment2	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19960	eaglpeak_trail_segment3	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19963	eaglpeak_trail_segment4	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19441	eaglpeak_trail_segment1_l	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19446	eaglpeak_trail_segment2_l	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19449	eaglpeak_trail_segment2_r	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19451	eaglpeak_trail_segment3_l	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19452	eaglpeak_trail_segment3_r	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19453	eaglpeak_trail_segment4_l	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	19455	eaglpeak_trail_segment4_r	quests/quest_eaglepeak	configs/eaglepeak.loc	high	stem eaglepeak
+loc	60727	easter23_crate_eastereggs_full	seasonal	configs/easter23.loc	medium	easter23 event stem
+loc	60728	easter23_crate_eastereggs_empty	seasonal	configs/easter23.loc	medium	easter23 event stem
+npc	3612	possessed_pickaxe	quests/quest_hauntedmine	configs/quest_hauntedmine.npc	high	single script folder; quest cast
+loc	53124	easter24_altar01_default01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53049	easter24_brazier_unlit	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53050	easter24_brazier_lit	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53048	easter24_brazier_lightable_multi	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53137	easter24_bush01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53132	easter24_candles	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53077	easter24_crate_01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53078	easter24_crate_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53079	easter24_crate_03	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53080	easter24_crate_04	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53081	easter24_crate_open	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53082	easter24_crate_eggs_01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53047	easter24_crypt_wall_spikes_gap	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53094	easter24_egg01_display_stolen01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53095	easter24_egg01_display_stolen02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53096	easter24_egg01_display_stolen03	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53164	easter24_egg01_plinth01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53165	easter24_egg01_plinth02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53085	easter24_egg01_stolen01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53086	easter24_egg01_stolen02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53087	easter24_egg01_stolen03	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53072	easter24_egg_bird_perch	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53092	easter24_egg_display_giant	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53093	easter24_egg_display_giant_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53083	easter24_egg_giant	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53084	easter24_egg_giant_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53073	easter24_egg_pile_01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53074	easter24_egg_pile_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53075	easter24_egg_pile_03	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53076	easter24_egg_pile_04	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53088	easter24_egg_pile_display_01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53089	easter24_egg_pile_display_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53090	easter24_egg_pile_display_03	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53091	easter24_egg_pile_display_04	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53062	easter24_egg_rock	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53063	easter24_egg_rock2	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53064	easter24_egg_rock_empty	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53065	easter24_egg_rock_empty2	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53067	easter24_egg_rock_empty_priest	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53066	easter24_egg_rock_priest	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53138	easter24_fallen_trunk_01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53139	easter24_fallen_trunk_02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53154	easter24_flower01_blue01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53152	easter24_flower01_red01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53130	easter24_fx_spore_gold01	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53131	easter24_fx_spore_gold02	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53051	easter24_melted_choc_1	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53052	easter24_melted_choc_2	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53053	easter24_melted_choc_3	seasonal	configs/easter24.loc	medium	easter24 event stem
+loc	53056	easter24_melted_choc_buried_egg	seasonal	configs/easter24.loc	medium	easter24 event stem

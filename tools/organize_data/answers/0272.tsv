@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	25558	qip_obs_bridge_starting_edge1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25559	qip_obs_bridge_starting_edge2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25464	qip_obs_campfire_unlit	general	configs/campfire.loc	low	obs stem but scenery in many areas
+loc	25465	qip_obs_campfire	general	configs/campfire.loc	low	obs stem but scenery in many areas
+loc	25526	qip_obs_door_left	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25528	qip_obs_door_mid	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25585	qip_obs_dungeon_brickjoin	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25586	qip_obs_dungeon_brickjoin_m	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25587	qip_obs_dungeon_cave	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25412	qip_obs_dungeon_wall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25584	qip_obs_dungeon_wall_arch	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25413	qip_obs_dungeon_wall_inner	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25463	qip_obs_fire_circle	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25419	qip_obs_flowerb3_big	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25510	qip_obs_mainwall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25511	qip_obs_mainwall2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25514	qip_obs_mainwall_crv1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25515	qip_obs_mainwall_crv2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25516	qip_obs_mainwall_crv3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25520	qip_obs_mainwall_crv4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25521	qip_obs_mainwall_crv5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25522	qip_obs_mainwall_crv6	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25512	qip_obs_mainwallm	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25550	qip_obs_obs_roof	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	11662	ranging_ladder_down	minigames/game_ranging	configs/ranging.loc	high	game_ranging script; ladder maplink
+loc	25551	qip_obs_obs_roof2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25552	qip_obs_obs_roof3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25553	qip_obs_obs_roof4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25394	qip_obs_office_inside	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25395	qip_obs_office_inside_term	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25396	qip_obs_office_inside_term2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25445	qip_obs_office_term	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25446	qip_obs_office_termm	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25444	qip_obs_office_wall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25447	qip_obs_office_window	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25448	qip_obs_office_window1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25449	qip_obs_office_window2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25450	qip_obs_office_window3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25411	qip_obs_prof_table	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25555	qip_obs_rail	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25556	qip_obs_railm	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25409	qip_obs_shelf1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25410	qip_obs_shelf2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25398	qip_obs_soil_squished_1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25399	qip_obs_soil_squished_2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25400	qip_obs_soil_squished_3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25443	qip_obs_spiderwebs	general	configs/spiderwebs.loc	low	obs stem but scenery in many areas
+loc	25435	qip_obs_stairs1_edg	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25589	qip_obs_stairs2_dungeon	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25415	qip_obs_stalagtite_01	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25416	qip_obs_stalagtite_falloff	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25578	qip_obs_star_chart1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25579	qip_obs_star_chart2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25580	qip_obs_star_chart3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25581	qip_obs_star_chart4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25582	qip_obs_star_chart5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25583	qip_obs_star_chart6	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25554	qip_obs_tele_base	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25529	qip_obs_topwall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25530	qip_obs_topwall2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25532	qip_obs_topwall_crv1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25534	qip_obs_topwall_crv2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25535	qip_obs_topwall_crv3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25536	qip_obs_topwall_crv4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25538	qip_obs_topwall_crv5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25539	qip_obs_topwall_crv6	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25533	qip_obs_topwall_crv1b	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25541	qip_obs_topwall_crv1bfloor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25540	qip_obs_topwall_crv1floor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25542	qip_obs_topwall_crv3floor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25537	qip_obs_topwall_crv4b	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25544	qip_obs_topwall_crv4bfloor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25543	qip_obs_topwall_crv4floor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25545	qip_obs_topwall_crv6floor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25546	qip_obs_topwallfloor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25547	qip_obs_topwallfloor2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25548	qip_obs_topwallfloor3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25549	qip_obs_topwallfloor4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25476	qip_obs_tsflr1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25477	qip_obs_tsflr2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25478	qip_obs_tsflr3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25479	qip_obs_tsflr4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25480	qip_obs_tsflr5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25481	qip_obs_tsflr6	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25482	qip_obs_tsflr7	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25483	qip_obs_tsflr8	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25484	qip_obs_tsflr9	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25485	qip_obs_tsflr10	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25486	qip_obs_tsflr11	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25487	qip_obs_tsflr12	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25488	qip_obs_tsflr13	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25489	qip_obs_tsflr14	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25490	qip_obs_tsflr15	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25491	qip_obs_tsflr16	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+npc	4084	death_ig_sergeant_drilling	quests/quest_death	configs/quest_death.npc	high	quest_death script; lostcity name
+loc	25492	qip_obs_tsflr17	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25493	qip_obs_tsflr18	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25494	qip_obs_tsflr19	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25495	qip_obs_tsflr20	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25496	qip_obs_tsflr21	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25497	qip_obs_tsflr22	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25498	qip_obs_tsflr23	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25499	qip_obs_tsflr24	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25500	qip_obs_tsflr25	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25501	qip_obs_tsflr26	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25502	qip_obs_tsflr27	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25503	qip_obs_tsflr28	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25504	qip_obs_tsflr29	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25505	qip_obs_tsflr30	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25506	qip_obs_tsflr31	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25507	qip_obs_tsflr32	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25508	qip_obs_tsflr33	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25509	qip_obs_tsflr34	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25451	qip_obs_village_wall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25453	qip_obs_village_wall_crumble1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25454	qip_obs_village_wall_crumble2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25455	qip_obs_village_wall_crumble3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25456	qip_obs_village_wall_crumble4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25457	qip_obs_village_wallm	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25459	qip_obs_village_wallm_crumble1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25460	qip_obs_village_wallm_crumble2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25461	qip_obs_village_wallm_crumble3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25462	qip_obs_village_wallm_crumble4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25458	qip_obs_village_wallmvar	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25452	qip_obs_village_wallvar	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25414	qip_obs_wall_top	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	12967	qip_sheep_shearer_barrel	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12968	qip_sheep_shearer_barrel_farming	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12970	qip_sheep_shearer_bed	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12973	qip_sheep_shearer_chair	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	13003	qip_sheep_shearer_chestclosed	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	13004	qip_sheep_shearer_chestopen	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12976	qip_sheep_shearer_cookingshelfempty	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12980	qip_sheep_shearer_cookingshelvesempty	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12977	qip_sheep_shearer_crate_single	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12978	qip_sheep_shearer_crate_stacked	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12983	qip_sheep_shearer_fencing	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12971	qip_sheep_shearer_large_table	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	13000	qip_sheep_shearer_poor_roof1	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12994	qip_sheep_shearer_rooftop1	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12995	qip_sheep_shearer_rooftop2	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12996	qip_sheep_shearer_rooftop3	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12997	qip_sheep_shearer_rooftop1_mirror	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+inv	1	axeshop	areas/lumbridge	configs/lumbridge.inv	medium	lostcity lumbridge.inv; shop/lumbridge script
+loc	12998	qip_sheep_shearer_rooftop2_mirror	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12999	qip_sheep_shearer_rooftop3_mirror	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12992	qip_sheep_shearer_rooftopedge	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12993	qip_sheep_shearer_rooftopedge_mirror	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12972	qip_sheep_shearer_small_table	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12990	qip_sheep_shearer_walls	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	12991	qip_sheep_shearer_walls_window	quests/quest_sheep	configs/quest_sheep.loc	high	stem qip_sheep_shearer
+loc	23633	qip_soa_newspaper_cart01	quests/quest_shieldofarrav	configs/quest_shieldofarrav.loc	medium	stem qip_soa; placed Varrock
+loc	23632	qip_soa_newspaper_stand	quests/quest_shieldofarrav	configs/quest_shieldofarrav.loc	medium	stem qip_soa; placed Varrock
+loc	23634	qip_soa_shield_display_case	quests/quest_shieldofarrav	configs/quest_shieldofarrav.loc	medium	stem qip_soa; placed Varrock
+loc	23635	qip_soa_shield_display_case_with_shield	quests/quest_shieldofarrav	configs/quest_shieldofarrav.loc	medium	stem qip_soa; placed Varrock
+loc	23636	qip_soa_vtam_corporation_sign	quests/quest_shieldofarrav	configs/quest_shieldofarrav.loc	medium	stem qip_soa; placed Varrock
+loc	20063	qip_watchtower_bunkbed	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20085	qip_watchtower_castlehole_sc	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20084	qip_watchtower_castlewall_sc	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20065	qip_watchtower_chair	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20051	qip_watchtower_crumble_wall	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20052	qip_watchtower_crumble_wall_l	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20053	qip_watchtower_crumble_wall_r	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20041	qip_watchtower_fence1	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20042	qip_watchtower_fence2	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20043	qip_watchtower_fence3	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+varp	5246	varp_music_playlist_1_8	interface_music	configs/music.varp	high	name_family interface_music
+loc	20044	qip_watchtower_fence4	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20048	qip_watchtower_gate_l_inactive	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20047	qip_watchtower_gate_r_inactive	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20064	qip_watchtower_helmetrack	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20058	qip_watchtower_large_table	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20040	qip_watchtower_machine	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20086	qip_watchtower_machine_sound	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20067	qip_watchtower_ogre_shaman_melting_01	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20070	qip_watchtower_ogre_shaman_melting_02	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20073	qip_watchtower_ogre_shaman_melting_03	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20076	qip_watchtower_ogre_shaman_melting_04	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20079	qip_watchtower_ogre_shaman_melting_05	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20082	qip_watchtower_ogre_shaman_melting_06	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20068	qip_watchtower_ogre_shaman_melting_multiloc_01	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20071	qip_watchtower_ogre_shaman_melting_multiloc_02	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20074	qip_watchtower_ogre_shaman_melting_multiloc_03	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20077	qip_watchtower_ogre_shaman_melting_multiloc_04	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20080	qip_watchtower_ogre_shaman_melting_multiloc_05	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20083	qip_watchtower_ogre_shaman_melting_multiloc_06	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20066	qip_watchtower_ogre_shaman_predeath_01	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20069	qip_watchtower_ogre_shaman_predeath_02	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20072	qip_watchtower_ogre_shaman_predeath_03	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20075	qip_watchtower_ogre_shaman_predeath_04	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20078	qip_watchtower_ogre_shaman_predeath_05	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20081	qip_watchtower_ogre_shaman_predeath_06	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20023	qip_watchtower_pillar_crystal_cyan	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20031	qip_watchtower_pillar_crystal_magenta	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20035	qip_watchtower_pillar_crystal_white	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20027	qip_watchtower_pillar_crystal_yellow	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20024	qip_watchtower_pillar_glowing_crystal_cyan	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20032	qip_watchtower_pillar_glowing_crystal_magenta	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20036	qip_watchtower_pillar_glowing_crystal_white	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20028	qip_watchtower_pillar_glowing_crystal_yellow	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20022	qip_watchtower_pillar_nocrystal_cyan	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20030	qip_watchtower_pillar_nocrystal_magenta	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20034	qip_watchtower_pillar_nocrystal_white	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20026	qip_watchtower_pillar_nocrystal_yellow	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20006	qip_watchtower_rope_bridge_end	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20007	qip_watchtower_rope_bridge_end_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20010	qip_watchtower_rope_bridge_floor_1	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20012	qip_watchtower_rope_bridge_floor_2	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20014	qip_watchtower_rope_bridge_floor_3	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20016	qip_watchtower_rope_bridge_floor_4	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20018	qip_watchtower_rope_bridge_floor_5	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	58745	ironwood_tree_2	skill_farming	configs/hardwood_trees.loc	medium	farming hardwood patches; family skill_farming
+loc	20020	qip_watchtower_rope_bridge_floor_6	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20011	qip_watchtower_rope_bridge_floor_1_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20013	qip_watchtower_rope_bridge_floor_2_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20015	qip_watchtower_rope_bridge_floor_3_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20017	qip_watchtower_rope_bridge_floor_4_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20019	qip_watchtower_rope_bridge_floor_5_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20021	qip_watchtower_rope_bridge_floor_6_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20004	qip_watchtower_rope_bridge_middle	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20005	qip_watchtower_rope_bridge_middle_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20008	qip_watchtower_rope_bridge_rope_end	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20009	qip_watchtower_rope_bridge_rope_end_mirror	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20059	qip_watchtower_stool	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20038	qip_watchtower_switch_01	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20039	qip_watchtower_switch_02	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20060	qip_watchtower_table_small	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20057	qip_watchtower_trellis_top	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20054	qip_watchtower_window	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20055	qip_watchtower_windowsil	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20061	qip_watchtower_witchshelf1	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20062	qip_watchtower_witchshelf2	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	stem qip_watchtower; Yanille
+loc	20336	quest_contact_scarab	quests/quest_contact	configs/contact.loc	high	stem quest_contact
+loc	17015	quest_lunar_cannon_symbol_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16900	quest_lunar_chair	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17018	quest_lunar_chest_symbol_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16956	quest_lunar_chest_with_symbol	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16843	quest_lunar_dice_1up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17019	quest_lunar_dice_1up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16844	quest_lunar_dice_2up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+varp	192	varp_murderquest	quests/quest_murder	configs/quest_murder.varp	high	quest_murder scripts use it
+loc	17020	quest_lunar_dice_2up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16845	quest_lunar_dice_3up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17021	quest_lunar_dice_3up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16846	quest_lunar_dice_4up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17022	quest_lunar_dice_4up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16847	quest_lunar_dice_5up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17023	quest_lunar_dice_5up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16848	quest_lunar_dice_6up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	17024	quest_lunar_dice_6up_multi	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16849	quest_lunar_dice_settle_1up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16850	quest_lunar_dice_settle_2up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16851	quest_lunar_dice_settle_3up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16852	quest_lunar_dice_settle_4up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16853	quest_lunar_dice_settle_5up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy
+loc	16854	quest_lunar_dice_settle_6up	quests/quest_lunardiplomacy	configs/lunardiplomacy.loc	high	stem quest_lunar; Lunar Diplomacy

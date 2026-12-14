@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	32830	sailing_tiger_shark_liver	sailing	configs/sailing.obj	high	stem sailing_; port task bounty dbrows
+obj	32837	sailing_vampyre_kraken_ink_sac	sailing	configs/sailing.obj	high	stem sailing_; port task bounty dbrows
+obj	32818	sailing_vampyre_kraken_tentacle	sailing	configs/sailing.obj	high	stem sailing_; port task bounty dbrows
+obj	33145	sailing_veiled_kraken_ink_sac	sailing	configs/sailing.obj	high	stem sailing_; port task bounty dbrows
+obj	33144	sailing_veiled_kraken_tentacle	sailing	configs/sailing.obj	high	stem sailing_; port task bounty dbrows
+obj	32398	sailors_amulet_empty	sailing	configs/salvaging.obj	medium	sailors amulet; enum shared with salvaging
+obj	32399	sailors_amulet	sailing	configs/salvaging.obj	medium	sailors amulet; enum shared with salvaging
+obj	31261	sailors_mirage	stay	-	high	no refs; cocktail with no owner
+obj	28837	salamander_tar_mountain	skill_herblore	configs/herblore.obj	medium	herblore dbrow or script
+obj	32866	salvaging_rare_broken_compass	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32868	salvaging_rare_broken_sextant	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32865	salvaging_rare_dull_knife	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32873	salvaging_rare_lamp_large	sailing	configs/salvaging.obj	medium	stem salvaging_rare; salvaging loot
+obj	32872	salvaging_rare_lamp_med	sailing	configs/salvaging.obj	medium	stem salvaging_rare; salvaging loot
+obj	32871	salvaging_rare_lamp_small	sailing	configs/salvaging.obj	medium	stem salvaging_rare; salvaging loot
+obj	32864	salvaging_rare_mouldy_block	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32869	salvaging_rare_mouldy_doll	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32867	salvaging_rare_rusty_coin	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32863	salvaging_rare_rusty_locket	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	32870	salvaging_rare_smashed_mirror	sailing	configs/salvaging.obj	medium	salvaging loot; enum shared with sailors amulet
+obj	34477	samoyed_black_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34549	samoyed_black_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34473	samoyed_white_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34545	samoyed_white_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34475	samoyed_yellow_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	34547	samoyed_yellow_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	medium	adoptable dog pets of dogq quest
+obj	20047	samurai_boots	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	20041	samurai_gloves	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	20035	samurai_hat	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	20044	samurai_legs	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	20038	samurai_top	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	23318	sandwich_lady_bottom	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	23312	sandwich_lady_hat	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	23315	sandwich_lady_top	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+loc	58771	ironwood_tree_7_dead	skill_farming	configs/farming_hardwood.loc	high	hardwood tree patch locs
+obj	9632	sang_jas_ore	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.obj	medium	stem sang_ with Veliaf message
+obj	9633	sang_veliaf_message	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.obj	high	script and stem table agree
+obj	33787	sangvesti_bolt_cutters	stay	-	medium	no refs, no placement, unknown house keys
+obj	33779	sangvesti_cog	stay	-	medium	no refs, no placement, unknown house keys
+obj	33788	sangvesti_crank_wheel	stay	-	medium	no refs, no placement, unknown house keys
+obj	33780	sangvesti_jovkai_key	stay	-	medium	no refs, no placement, unknown house keys
+obj	33783	sangvesti_myrmel_key	stay	-	medium	no refs, no placement, unknown house keys
+obj	33781	sangvesti_myrmel_key_loop	stay	-	medium	no refs, no placement, unknown house keys
+obj	33782	sangvesti_myrmel_key_tooth	stay	-	medium	no refs, no placement, unknown house keys
+obj	33784	sangvesti_shadum_key	stay	-	medium	no refs, no placement, unknown house keys
+obj	33786	sangvesti_trapdoor_key	stay	-	medium	no refs, no placement, unknown house keys
+obj	33785	sangvesti_vitur_key	stay	-	medium	no refs, no placement, unknown house keys
+obj	33789	sangvesti_vitur_key_book	stay	-	medium	no refs, no placement, unknown house keys
+obj	12891	santa_boots	seasonal	configs/seasonal.obj	medium	Christmas outfit
+obj	12890	santa_gloves	seasonal	configs/seasonal.obj	medium	Christmas outfit
+obj	12888	santa_jacket	seasonal	configs/seasonal.obj	medium	Christmas outfit
+obj	12887	santa_mask	seasonal	configs/seasonal.obj	medium	Christmas outfit
+obj	12889	santa_pants	seasonal	configs/seasonal.obj	medium	Christmas outfit
+obj	33607	sap_treated_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+npc	4710	0_43_47_karambwanji	skill_fishing	configs/fishing.npc	high	lostcity fishing.npc; fishing spot
+obj	33609	sap_treated_magic_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33613	sap_treated_maple_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33617	sap_treated_oak_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33619	sap_treated_redwood_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33615	sap_treated_willow_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33611	sap_treated_yew_logs	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	23495	sarachnispet	minigames/minigame_sarachnis	configs/sarachnis.obj	medium	Sarachnis pet
+obj	25843	sarachnispet_blue	minigames/minigame_sarachnis	configs/sarachnis.obj	medium	Sarachnis pet
+obj	25842	sarachnispet_orange	minigames/minigame_sarachnis	configs/sarachnis.obj	medium	Sarachnis pet
+obj	13256	saradomin_light	areas/area_godwars	configs/godwars.obj	high	script area_godwars
+obj	11891	saradomin_reward_banner	minigames/minigame_castlewars	configs/castlewars.obj	medium	castle wars shop dbrow
+obj	12651	saradominpet	areas/area_godwars	configs/godwars.obj	high	script area_godwars
+obj	27641	saturated_heart	skill_slayer	configs/slayer.obj	medium	script skill_slayer
+obj	32083	sawmill_coupon	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	34072	sawmill_coupon_camphor	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	34074	sawmill_coupon_ironwood	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	34070	sawmill_coupon_mahogany	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	32085	sawmill_coupon_oak	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	34068	sawmill_coupon_teak	general	configs/sawmill_coupon.obj	medium	used by several quests
+obj	27897	scaly_bluehide	stay	-	high	only cert and placeholder refs
+obj	28597	scar_extract_mangled	skill_mining	configs/mining.obj	medium	tainted essence mining dbrow; extracts same family
+obj	28599	scar_extract_scarred	skill_mining	configs/mining.obj	medium	tainted essence mining dbrow; extracts same family
+obj	28595	scar_extract_twisted	skill_mining	configs/mining.obj	medium	tainted essence mining dbrow; extracts same family
+obj	28593	scar_extract_warped	skill_mining	configs/mining.obj	medium	tainted essence mining dbrow; extracts same family
+obj	28591	scar_tainted_essence	skill_mining	configs/mining.obj	medium	tainted essence mining dbrow; extracts same family
+obj	6059	scarecrow_complete	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	6057	scarecrow_torso	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	6058	scarecrow_torso_spear	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	29593	scorching_bow_string	skill_combat	configs/scorching_bow.obj	medium	scorching bow animation family
+obj	13181	scorpia_pet	minigames/minigame_wildy_bosses	configs/wildy_bosses.obj	medium	Scorpia pet; wilderness boss folder
+obj	30989	scrambled_axe_damaged	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30990	scrambled_axe_repaired	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30967	scrambled_chicken_egg	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30968	scrambled_dragon_egg	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	2104	lemon_chunks	skill_cooking	configs/gnome_cooking/gnome_products.obj	medium	lostcity skill_cooking; gnome cocktail ingredient
+obj	30970	scrambled_egg	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30972	scrambled_egg_dummy	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30969	scrambled_jaguar_egg	quests/quest_scrambled	configs/scrambled.obj	high	stem scrambled_; script quest_scrambled
+obj	30904	scroll_case_beginner_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30902	scroll_case_beginner_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30908	scroll_case_easy_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30906	scroll_case_easy_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30920	scroll_case_elite_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30918	scroll_case_elite_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30916	scroll_case_hard_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30914	scroll_case_hard_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30924	scroll_case_master_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30922	scroll_case_master_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30912	scroll_case_medium_major	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30910	scroll_case_medium_minor	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	30926	scroll_case_mimic	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	20238	scroll_charge_dragonstone	skill_hunter	configs/impling_loot.obj	medium	only hunter lucky impling loot rows
+obj	22675	scroll_sack	minigames/game_trail	configs/trail.obj	high	clue reward dbrow or trail script
+obj	5518	scrying_orb_full	quests/quest_entertheabyss	configs/entertheabyss.obj	high	script quest_entertheabyss
+obj	5519	scrying_orb_empty	quests/quest_entertheabyss	configs/entertheabyss.obj	high	script quest_entertheabyss
+obj	28801	scurriuspet	stay	-	high	pet with no refs or placement
+obj	31395	sea_shell	quests/quest_troubledtortugans	configs/troubledtortugans.obj	medium	script quest_troubledtortugans
+obj	9665	seaslug_torch	quests/quest_seaslug	configs/seaslug.obj	high	stem seaslug; script quest_seaslug
+obj	1466	seasluginv	quests/quest_seaslug	configs/seaslug.obj	high	stem seaslug; script quest_seaslug
+obj	6679	seaweed_fishfood_box	stay	-	high	placeholder only; no owner
+obj	21490	seaweed_seed	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	21500	seaweed_seed_2	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	21501	seaweed_seed_3	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	21502	seaweed_seed_4	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	21503	seaweed_seed_5	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	5329	secateurs	skill_farming	configs/farming.obj	medium	farming tool; script skill_farming
+obj	6106	secret_ghost_boots	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	6108	secret_ghost_bottom	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	6111	secret_ghost_cloak	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	6110	secret_ghost_gloves	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	6109	secret_ghost_hat	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	6107	secret_ghost_top	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.obj	medium	stem secret_ghost; ghostly outfit quest reward
+obj	13639	seed_box	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	24482	seed_box_open	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22993	seedbox	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	5171	seeds_skillguide	skill_thieving	configs/thieving.obj	medium	dbrow skill_feature_thieving
+obj	33577	seeking_adamant_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33579	seeking_adamant_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33580	seeking_adamant_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33581	seeking_adamant_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33582	seeking_adamant_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33589	seeking_amethyst_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33591	seeking_amethyst_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33592	seeking_amethyst_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33593	seeking_amethyst_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33594	seeking_amethyst_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33541	seeking_arrow_shaft	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33543	seeking_arrow_shaft_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33544	seeking_arrow_shaft_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	21994	brutal_2dose3antidragon	skill_herblore	configs/herblore.obj	medium	herblore dbrow or script
+obj	33545	seeking_arrow_shaft_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33546	seeking_arrow_shaft_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33553	seeking_bronze_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33555	seeking_bronze_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33556	seeking_bronze_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33557	seeking_bronze_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33558	seeking_bronze_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33595	seeking_dragon_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33597	seeking_dragon_arrow2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33598	seeking_dragon_arrow3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33599	seeking_dragon_arrow4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33600	seeking_dragon_arrow5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33547	seeking_headless_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33549	seeking_headless_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33550	seeking_headless_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33551	seeking_headless_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33552	seeking_headless_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33559	seeking_iron_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33561	seeking_iron_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33562	seeking_iron_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33563	seeking_iron_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33564	seeking_iron_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33571	seeking_mithril_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33573	seeking_mithril_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33574	seeking_mithril_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33575	seeking_mithril_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33576	seeking_mithril_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33583	seeking_rune_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33585	seeking_rune_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33586	seeking_rune_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33587	seeking_rune_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33588	seeking_rune_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33603	seeking_slayer_broad_arrows_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33604	seeking_slayer_broad_arrows_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33605	seeking_slayer_broad_arrows_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33606	seeking_slayer_broad_arrows_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33565	seeking_steel_arrow	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33567	seeking_steel_arrow_2	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33568	seeking_steel_arrow_3	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33569	seeking_steel_arrow_4	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	33570	seeking_steel_arrow_5	skill_fletching	configs/seeking_arrows.obj	medium	bloodwood-treated fletching family
+obj	28304	seer_icon	stay	-	high	placeholder only; no owner
+obj	6731	seer_ring	item_imbue	configs/item_imbue.obj	medium	ring enums shared by imbuable rings
+obj	13137	seers_headband_easy	interface_diaries	configs/diary_rewards.obj	medium	Kandarin diary headgear; lost property listing
+obj	13140	seers_headband_elite	interface_diaries	configs/diary_rewards.obj	medium	Kandarin diary headgear; lost property listing
+obj	13139	seers_headband_hard	interface_diaries	configs/diary_rewards.obj	medium	Kandarin diary headgear; lost property listing
+obj	13138	seers_headband_medium	interface_diaries	configs/diary_rewards.obj	medium	Kandarin diary headgear; lost property listing
+obj	24198	seren_halo	stay	-	high	enums only; no owner
+obj	24151	seren_halo_broken	stay	-	high	placeholder only
+obj	24200	seren_halo_trouver	stay	-	high	enum only; no owner
+obj	12927	serpentine_visage	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	31756	serrated_key	sailing	configs/sailing.obj	high	dbrow sailing_bt_gwenith_glide
+obj	13012	set_adamant_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13020	set_adamant_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+npc	11764	toa_warden_tumeken_phase3_charging	minigames/minigame_toa	configs/toa.npc	high	stem toa_; script minigame_toa
+obj	13016	set_adamant_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13014	set_adamant_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13022	set_adamant_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13018	set_adamant_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	21049	set_ancestral_robes	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12881	set_barrows_ahrim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12877	set_barrows_dharok	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12873	set_barrows_guthan	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12883	set_barrows_karil	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12879	set_barrows_torag	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12875	set_barrows_verac	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12988	set_black_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12996	set_black_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12992	set_black_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12990	set_black_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12998	set_black_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12994	set_black_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31136	set_blood_moon_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31163	set_bloodbark_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31139	set_blue_moon_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13153	set_book_balance	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13159	set_book_darkness	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13157	set_book_law	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13155	set_book_war	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12960	set_bronze_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12968	set_bronze_legs_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12964	set_bronze_legs_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12962	set_bronze_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12970	set_bronze_skirt_gold	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12966	set_bronze_skirt_trim	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12863	set_cannon	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13064	set_combat_potion	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31154	set_dagganoth_mage_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31151	set_dagganoth_melee_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31157	set_dagganoth_range_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	24333	set_dagonhai_robes	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13171	set_dhide_ancient	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13169	set_dhide_armadyl	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13167	set_dhide_bandos	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12871	set_dhide_black	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12867	set_dhide_blue	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23124	set_dhide_gilded	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12865	set_dhide_green	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13165	set_dhide_guthix	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	12869	set_dhide_red	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13163	set_dhide_saradomin	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13161	set_dhide_zamorak	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	21882	set_dragon_legs	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	21885	set_dragon_skirt	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	23667	set_dragonstone_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31142	set_eclipse_moon_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13175	set_halloween_mask	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	13149	set_holy_book	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+obj	31169	set_huey_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum
+npc	6240	tbwt_tamayu_multinpc_house	quests/quest_tbwt	configs/tbwt_npcs.npc	medium	stem tbwt_; quest cast beats Karamja
+obj	24488	set_inquisitors_armour	general	configs/item_sets.obj	medium	Grand Exchange set item; set enum

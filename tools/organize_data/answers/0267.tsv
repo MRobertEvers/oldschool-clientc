@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	49746	pog_sewer_grate_door_top	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49733	pog_sewer_pillar	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49707	pog_sewer_pipe_corner	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49753	pog_sewer_pipe_exit_bottom_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49754	pog_sewer_pipe_exit_bottom_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49755	pog_sewer_pipe_exit_bottom_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49756	pog_sewer_pipe_exit_bottom_01_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49757	pog_sewer_pipe_exit_bottom_02_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49758	pog_sewer_pipe_exit_bottom_03_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49747	pog_sewer_pipe_exit_top_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49748	pog_sewer_pipe_exit_top_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49749	pog_sewer_pipe_exit_top_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49750	pog_sewer_pipe_exit_top_01_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49751	pog_sewer_pipe_exit_top_02_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49752	pog_sewer_pipe_exit_top_03_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49695	pog_sewer_pipe_floor_edge_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49696	pog_sewer_pipe_floor_edge_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49697	pog_sewer_pipe_floor_edge_corner	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49693	pog_sewer_pipe_floor_mid_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49694	pog_sewer_pipe_floor_mid_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49698	pog_sewer_pipe_side_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49702	pog_sewer_pipe_side_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49699	pog_sewer_pipe_side_for_ladder	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49705	pog_sewer_pipe_side_grate_mid	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49706	pog_sewer_pipe_side_grate_mid_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49703	pog_sewer_pipe_side_grate_side	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49704	pog_sewer_pipe_side_grate_side_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49708	pog_sewer_pipe_top_half_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49709	pog_sewer_pipe_top_half_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49710	pog_sewer_pipe_top_half_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49711	pog_sewer_pipe_top_half_01_offset	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49712	pog_sewer_pipe_top_half_02_offset	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49713	pog_sewer_pipe_top_half_03_offset	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49714	pog_sewer_pipe_top_half_blend_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+obj	8724	poh_shield_guthix_rune	skill_construction	configs/construction.obj	high	poh_ stem; construction script
+loc	49716	pog_sewer_pipe_top_half_blend_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49718	pog_sewer_pipe_top_half_blend_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49715	pog_sewer_pipe_top_half_blend_01_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49717	pog_sewer_pipe_top_half_blend_02_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49719	pog_sewer_pipe_top_half_blend_03_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49720	pog_sewer_rail	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49721	pog_sewer_rail_end	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49722	pog_sewer_rail_end_mirror	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49679	pog_shield	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49910	pog_singing_bowl	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49610	pog_singing_bowl_inspect	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49611	pog_singing_bowl_sing	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49594	pog_spirit_tree_alive_initial	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49596	pog_spirit_tree_alive_noop	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49595	pog_spirit_tree_alive_static	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49597	pog_spirit_tree_anim	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49593	pog_spirit_tree_dead_noop	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49654	pog_stool	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49789	pog_tar_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49790	pog_tar_2	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49791	pog_tar_3	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49792	pog_tar_4	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49793	pog_tar_5	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49794	pog_tar_6	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49795	pog_tar_7	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	11380	gemrock1	skill_mining	configs/mining.loc	high	mining resource; follows_owner
+loc	49796	pog_tar_8	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49797	pog_tar_9	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49798	pog_tar_10	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49799	pog_tar_11	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49800	pog_tar_12	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49801	pog_tar_drainoff_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49802	pog_tar_drainoff_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49803	pog_tar_drainoff_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49804	pog_tar_drainoff_04	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49780	pog_tar_falloff_01	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49781	pog_tar_falloff_02	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49782	pog_tar_falloff_03	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49893	pog_tar_flow_pipe	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49894	pog_tar_flow_tar_1	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49895	pog_tar_flow_tar_2	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49896	pog_tar_flow_tar_3	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49656	pog_wood	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	49653	pog_wooden_table	quests/quest_pathofglouphrie	configs/pathofglouphrie.loc	high	stem pog_; placed 21_66 sewer
+loc	13148	poh_bed_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13149	poh_bed_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13150	poh_bed_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13151	poh_bed_4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13152	poh_bed_5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13153	poh_bed_6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13154	poh_bed_7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	6771	poh_bookcase_scrolls1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	6772	poh_bookcase_scrolls2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	6773	poh_bookcase_scrolls3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13126	poh_boxing_ring_mat_corner	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13127	poh_boxing_ring_mat_middle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13325	poh_cage_dungeon_bones	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13313	poh_cage_dungeon_oak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13316	poh_cage_dungeon_oak+steel	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13319	poh_cage_dungeon_steel	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13322	poh_cage_dungeon_steel+spikes	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56099	poh_canifis_window_shutters	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15272	poh_chapel_5_middle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60660	poh_chapelwindow_hotspot_deadman	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56088	poh_civitas_window_shutters	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13660	poh_crystalball_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	6774	poh_curtains_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60647	poh_deadman_window_bingo_01	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60648	poh_deadman_window_bingo_02	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60650	poh_deadman_window_bob	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60651	poh_deadman_window_bob2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60658	poh_deadman_window_gnomechild	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60659	poh_deadman_window_gnomechild2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60652	poh_deadman_window_guthix	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60653	poh_deadman_window_guthix2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60654	poh_deadman_window_saradomin	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60655	poh_deadman_window_saradomin2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60649	poh_deadman_window_shutters	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60656	poh_deadman_window_zamorak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60657	poh_deadman_window_zamorak2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26210	poh_diningchairs_1_inactive	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26211	poh_diningchairs_2_inactive	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26212	poh_diningchairs_3_inactive	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26215	poh_diningchairs_6_inactive	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26216	poh_diningchairs_7_inactive	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	62392	poh_display_angel	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13342	poh_dungeon_candle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13343	poh_dungeon_skulltorch	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15338	poh_dungeon_stairs_4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15339	poh_dungeon_stairs_5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15340	poh_dungeon_stairs_6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15341	poh_dungeon_stairs_7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15334	poh_dungeon_stairs_1_corner	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15332	poh_dungeon_stairs_1_middle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15333	poh_dungeon_stairs_1_side	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15335	poh_dungeon_stairs_1_stairs	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13341	poh_dungeon_torch	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15465	poh_estate_agents_loc_item	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15464	poh_estate_agents_wall_piece	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15532	poh_estateagent_icon	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+obj	32467	cargo_crate_camphor_logs_brimhaven	sailing	configs/cargo_crates_bas.obj	medium	cargo crate family in sailing
+loc	6780	poh_fireplace_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	6784	poh_fireplace_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60272	poh_floordecor_deadman	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13649	poh_globe_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13650	poh_globe_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13651	poh_globe_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13652	poh_globe_4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13653	poh_globe_5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13654	poh_globe_6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13655	poh_globe_7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	4530	poh_grass	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	37445	poh_hosidius_window_shutters	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13722	poh_invisible_2x2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26217	poh_invisible_chair1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26218	poh_invisible_chair2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26219	poh_invisible_chair3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26220	poh_invisible_chair4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26221	poh_invisible_chair5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26222	poh_invisible_chair6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26223	poh_invisible_chair7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26224	poh_invisible_diningchair1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26225	poh_invisible_diningchair2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26226	poh_invisible_diningchair3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26227	poh_invisible_diningchair4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26228	poh_invisible_diningchair5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26229	poh_invisible_diningchair6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26230	poh_invisible_diningchair7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29113	poh_invisible_garden_bench_gnome_left	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29114	poh_invisible_garden_bench_gnome_right	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29115	poh_invisible_garden_bench_marble_left	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29116	poh_invisible_garden_bench_marble_right	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29117	poh_invisible_garden_bench_obsidian_left	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29118	poh_invisible_garden_bench_obsidian_right	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+npc	8296	route_sani_piliu	quests/quest_routequest	configs/routequest.npc	high	lostcity routequest; script folder
+loc	29111	poh_invisible_garden_bench_teak_left	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29112	poh_invisible_garden_bench_teak_right	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26231	poh_invisible_stool_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26232	poh_invisible_stool_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26233	poh_invisible_throne_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26234	poh_invisible_throne_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26235	poh_invisible_throne_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26236	poh_invisible_throne_4	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26237	poh_invisible_throne_5	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26238	poh_invisible_throne_6	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26239	poh_invisible_throne_7	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	29567	poh_invisible_throne_8	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26241	poh_invisible_throneroom_bench_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26242	poh_invisible_throneroom_bench_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13721	poh_invisible_type8	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13723	poh_invisible_type0	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13725	poh_invisible_type1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13724	poh_invisible_typeq	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13697	poh_inviswall_active	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13577	poh_kitchentable_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13578	poh_kitchentable_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13579	poh_kitchentable_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41182	poh_leaguehall_accomplishment_scroll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41162	poh_leaguehall_bannerstand_decorative	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41159	poh_leaguehall_bannerstand_simple	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41172	poh_leaguehall_outfitstand_mahogany	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41165	poh_leaguehall_outfitstand_oak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41129	poh_leaguehall_rug_corner_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41130	poh_leaguehall_rug_corner_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41125	poh_leaguehall_rug_middle_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41126	poh_leaguehall_rug_middle_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41127	poh_leaguehall_rug_side_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41128	poh_leaguehall_rug_side_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41180	poh_leaguehall_statue_decorative	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41179	poh_leaguehall_statue_simple	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41181	poh_leaguehall_statue_trailblazer	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41157	poh_leaguehall_trophycase_mahogany	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	41155	poh_leaguehall_trophycase_oak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26870	poh_menagerie_petfeeder_1	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26871	poh_menagerie_petfeeder_2	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	26872	poh_menagerie_petfeeder_3	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15357	poh_oubliette_6_l	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+obj	21003	elder_maul	minigames/minigame_cox	configs/cox.obj	medium	elder maul from CoX components
+loc	15358	poh_oubliette_6_r	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15359	poh_oubliette_7_l	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15360	poh_oubliette_7_r	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13340	poh_oubliette_invisible_floor_corner	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13338	poh_oubliette_invisible_floor_mid	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13339	poh_oubliette_invisible_floor_side	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	4522	poh_parlour_5_scrolls	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	13580	poh_pet_test	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	5128	poh_plantbig1a	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	5129	poh_plantbig1b	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	5131	poh_plantbig2a	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	5132	poh_plantbig2b	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	15531	poh_portal_icon	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56052	poh_portal_league_5_annakarl	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56073	poh_portal_league_5_ape_atoll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56063	poh_portal_league_5_arceuus_library	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56045	poh_portal_league_5_ardougne	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60779	poh_portal_league_5_barbarian	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56072	poh_portal_league_5_barrows	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56065	poh_portal_league_5_battlefront	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60783	poh_portal_league_5_boat	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56042	poh_portal_league_5_camelot	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56043	poh_portal_league_5_camelot_camelot1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56044	poh_portal_league_5_camelot_seers1st	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56061	poh_portal_league_5_carrallangar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56059	poh_portal_league_5_catherby	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56071	poh_portal_league_5_cemetery	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60777	poh_portal_league_5_dareeyak	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56064	poh_portal_league_5_draynor_manor	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	8321	bittercap_fullygrown_6	skill_farming	configs/farming.loc	high	used by farming mushroom patch
+loc	56041	poh_portal_league_5_falador	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56068	poh_portal_league_5_fenkenstrain	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56054	poh_portal_league_5_fishingguild	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56057	poh_portal_league_5_fortis	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56060	poh_portal_league_5_ghorrock	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56070	poh_portal_league_5_harmony_island	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60781	poh_portal_league_5_iceplateau	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56049	poh_portal_league_5_kharyrll	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60780	poh_portal_league_5_khazard	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56056	poh_portal_league_5_kourend	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	60776	poh_portal_league_5_lassar	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56040	poh_portal_league_5_lumbridge	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction
+loc	56050	poh_portal_league_5_lunarisle	skill_construction	configs/construction.loc	high	poh_ stem; ruling construction

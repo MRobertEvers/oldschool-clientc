@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	5097	rosemary_seed	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5135	rosemary_seed_2	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5136	rosemary_seed_3	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5137	rosemary_seed_4	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5138	rosemary_seed_5	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	31551	rosewood_seed	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	31537	rosewood_seeds_2	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	31538	rosewood_seeds_3	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	31539	rosewood_seeds_4	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	31540	rosewood_seeds_5	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	33188	br_twisted_buckler	stay	-	medium	nothing points to a home
+obj	12601	rotg	stay	-	medium	nothing points to a home
+obj	22665	rotten_ags	stay	-	medium	nothing points to a home
+obj	22321	rotten_cabbage	stay	-	medium	nothing points to a home
+obj	22437	rotten_carrot	stay	-	medium	nothing points to a home
+obj	22666	rotten_chicken	stay	-	medium	nothing points to a home
+obj	31132	rotten_dinhs_bulwark	stay	-	medium	nothing points to a home
+obj	13205	rotten_egg	stay	-	medium	nothing points to a home
+obj	5733	rotten_potato	stay	-	medium	nothing points to a home
+obj	22664	rotten_scythe	stay	-	medium	nothing points to a home
+obj	22541	rotten_strawberry	stay	-	medium	nothing points to a home
+obj	33629	rotten_stymphike_tartare	stay	-	medium	nothing points to a home
+obj	2518	rotten_tomato	general	configs/rotten_tomato.obj	medium	used by quests, shops, farming
+obj	31133	rotten_venator_bow	stay	-	medium	nothing points to a home
+obj	4209	roving_cadarn_book	quests/quest_rovingelves	configs/rovingelves.obj	medium	stem roving_; quest items
+obj	4313	roving_crystal_book	quests/quest_rovingelves	configs/rovingelves.obj	medium	stem roving_; quest items
+obj	4211	roving_elf_crystal	quests/quest_rovingelves	configs/rovingelves.obj	medium	stem roving_; quest items
+obj	4206	roving_new_consecration_seed	quests/quest_rovingelves	configs/rovingelves.obj	high	stem roving_; quest items
+obj	4205	roving_old_consecration_seed	quests/quest_rovingelves	configs/rovingelves.obj	high	stem roving_; quest items
+obj	7973	royal_beam	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	12395	royal_bottom	trail	configs/trail_rewards.obj	medium	elite clue reward dbrow
+obj	7959	royal_box	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7960	royal_box_afterquest	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7967	royal_coal_engine	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	12397	royal_crown	trail	configs/trail_rewards.obj	medium	elite clue reward dbrow
+obj	7961	royal_diary1	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7962	royal_diary2	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7963	royal_diary3	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7964	royal_diary4	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7965	royal_diary5	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7966	royal_letter	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7972	royal_lift_manual	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7958	royal_mining_prop	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7968	royal_official_scroll	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7969	royal_plank_pulley	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7970	royal_plank_pulley_long	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	7971	royal_plank_pulley_longer	quests/quest_royaltrouble	configs/royaltrouble.obj	high	royaltrouble script
+obj	12439	royal_sceptre	trail	configs/trail_rewards.obj	medium	elite clue reward dbrow
+obj	12393	royal_top	trail	configs/trail_rewards.obj	medium	elite clue reward dbrow
+obj	30622	rtbrandapet	bosses/boss_royal_titans	configs/royal_titans.obj	medium	royal titans pets; stem rt
+obj	30624	rteldricpet	bosses/boss_royal_titans	configs/royal_titans.obj	medium	royal titans pets; stem rt
+obj	31724	rubium_geode	skill_mining	configs/mining.obj	medium	mining dbrow
+obj	31722	rubium_splinters	skill_mining	configs/mining.obj	medium	mining dbrow
+obj	25674	ruined_catfish	skill_cooking	configs/cooking.obj	medium	ruined food from preparation
+loc	8178	hammer_hops_1	skill_farming	configs/farming.loc	high	farming patch crop stage
+obj	25662	ruined_cavefish	skill_cooking	configs/cooking.obj	medium	ruined food from preparation
+obj	25656	ruined_guppy	skill_cooking	configs/cooking.obj	medium	ruined food from preparation
+obj	25668	ruined_tetra	skill_cooking	configs/cooking.obj	medium	ruined food from preparation
+obj	28896	rum	general	configs/rum.obj	high	many quests share it
+obj	5621	rune_arrow_p+	stay	-	medium	nothing points to a home
+obj	5627	rune_arrow_p++	stay	-	medium	nothing points to a home
+obj	12391	rune_boots_gold	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	31914	rune_cannonball	sailing	configs/sailing.obj	high	sailing ammunition dbrow
+obj	33402	rune_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing ammunition dbrow
+obj	31928	rune_chainshot_cannonball	sailing	configs/sailing.obj	high	sailing ammunition dbrow
+loc	33672	snapegrass_6	skill_farming	configs/farming.loc	high	farming patch crop stage
+obj	33411	rune_chainshot_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing ammunition dbrow
+obj	6467	rune_dust	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	medium	gardenoftranquility script
+obj	31942	rune_incendiary_cannonball	sailing	configs/sailing.obj	high	sailing ammunition dbrow
+obj	33418	rune_incendiary_cannonball_sidepanel	sailing	configs/sailing.obj	medium	sailing ammunition dbrow
+obj	19580	rune_javelin_head	skill_fletching	configs/fletching.obj	high	fletching dbrow
+obj	20461	rune_parryingdagger_broken	stay	-	medium	nothing points to a home
+obj	23209	rune_platebody_h1	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23212	rune_platebody_h2	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23215	rune_platebody_h3	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23218	rune_platebody_h4	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23221	rune_platebody_h5	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23321	rune_scimitar_ornament_kit_guthix	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23324	rune_scimitar_ornament_kit_saradomin	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	23327	rune_scimitar_ornament_kit_zamorak	trail	configs/trail_rewards.obj	medium	clue reward dbrow
+obj	6466	rune_shards	quests/quest_gardenoftranquility	configs/gardenoftranquility.obj	medium	gardenoftranquility script
+obj	33647	rupture_necklace_fang_dummy	stay	-	medium	nothing points to a home
+obj	33649	rupture_necklace_rupture01_dummy	stay	-	medium	nothing points to a home
+obj	33650	rupture_necklace_rupture02_dummy	stay	-	medium	nothing points to a home
+obj	33648	rupture_necklace_zenyte_dummy	stay	-	medium	nothing points to a home
+obj	5418	sack_empty	general	configs/sack.obj	medium	farming crafting quests share it
+obj	5460	sack_cabbage_1	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5462	sack_cabbage_2	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5464	sack_cabbage_3	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5466	sack_cabbage_4	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5468	sack_cabbage_5	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5470	sack_cabbage_6	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5472	sack_cabbage_7	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5474	sack_cabbage_8	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5476	sack_cabbage_9	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5478	sack_cabbage_10	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5440	sack_onion_1	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5442	sack_onion_2	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5444	sack_onion_3	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5446	sack_onion_4	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5448	sack_onion_5	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5450	sack_onion_6	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5452	sack_onion_7	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5454	sack_onion_8	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5456	sack_onion_9	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5458	sack_onion_10	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5420	sack_potato_1	skill_farming	configs/farming.obj	high	farming seed or produce sack
+loc	1318	evergreen_vsnowy_large	skill_woodcutting	configs/woodcutting.loc	high	lostcity woodcutting; tree table
+obj	5422	sack_potato_2	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5424	sack_potato_3	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5426	sack_potato_4	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5428	sack_potato_5	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5430	sack_potato_6	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5432	sack_potato_7	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5434	sack_potato_8	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5436	sack_potato_9	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	5438	sack_potato_10	skill_farming	configs/farming.obj	high	farming seed or produce sack
+obj	32845	sailing_albatross_beak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32826	sailing_albatross_feather	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32836	sailing_armoured_kraken_ink_sac	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32817	sailing_armoured_kraken_tentacle	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32851	sailing_barracuda_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31989	sailing_boat_bottle_empty	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31992	sailing_boat_bottle_full	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	32053	sailing_boat_hull_part_camphor	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32056	sailing_boat_hull_part_ironwood	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32050	sailing_boat_hull_part_mahogany	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32044	sailing_boat_hull_part_oak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32059	sailing_boat_hull_part_rosewood	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32047	sailing_boat_hull_part_teak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32041	sailing_boat_hull_part_wooden	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32011	sailing_boat_keel_part_adamant	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31999	sailing_boat_keel_part_bronze	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32017	sailing_boat_keel_part_dragon	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32002	sailing_boat_keel_part_iron	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32008	sailing_boat_keel_part_mithril	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32014	sailing_boat_keel_part_rune	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32005	sailing_boat_keel_part_steel	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32074	sailing_boat_large_hull_part_camphor	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32077	sailing_boat_large_hull_part_ironwood	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32071	sailing_boat_large_hull_part_mahogany	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32065	sailing_boat_large_hull_part_oak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32080	sailing_boat_large_hull_part_rosewood	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32068	sailing_boat_large_hull_part_teak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32062	sailing_boat_large_hull_part_wooden	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32032	sailing_boat_large_keel_part_adamant	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32020	sailing_boat_large_keel_part_bronze	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32038	sailing_boat_large_keel_part_dragon	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32023	sailing_boat_large_keel_part_iron	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32029	sailing_boat_large_keel_part_mithril	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32035	sailing_boat_large_keel_part_rune	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32026	sailing_boat_large_keel_part_steel	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31768	sailing_bt_tempor_tantrum_rum_supplies	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32809	sailing_bull_shark_jaw	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32828	sailing_bull_shark_liver	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32820	sailing_butterfly_ray_fin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32839	sailing_butterfly_ray_skin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31770	sailing_chance_encounters_clam_pearl_500	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31773	sailing_chance_encounters_clam_pearl_1000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31776	sailing_chance_encounters_clam_pearl_5000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+loc	18234	slug2_ladder	quests/quest_seaslug	configs/quest_seaslug.loc	medium	stem slug2; placed witchaven
+obj	31779	sailing_chance_encounters_clam_pearl_10000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31782	sailing_chance_encounters_clam_pearl_25000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31785	sailing_chance_encounters_clam_pearl_50000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31788	sailing_chance_encounters_clam_pearl_100000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31791	sailing_chance_encounters_clam_pearl_250000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31794	sailing_chance_encounters_clam_pearl_500000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31797	sailing_chance_encounters_clam_pearl_1000000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31800	sailing_chance_encounters_clam_pearl_2500000	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31879	sailing_charting_black_lobster	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31807	sailing_charting_crowbar	quests/quest_pryingtimes	configs/pryingtimes.obj	medium	pryingtimes script; charting item
+obj	31805	sailing_charting_current_duck	quests/quest_currentaffairs	configs/currentaffairs.obj	medium	currentaffairs script
+obj	31889	sailing_charting_drink_crate_alco_sol	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31888	sailing_charting_drink_crate_alone_at_sea	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31838	sailing_charting_drink_crate_banana_daiquiri	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31860	sailing_charting_drink_crate_bankers_draught	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31837	sailing_charting_drink_crate_barracuda_brew	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31878	sailing_charting_drink_crate_black_lobster	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31872	sailing_charting_drink_crate_blue_lagoon	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31894	sailing_charting_drink_crate_comp_kvass	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31891	sailing_charting_drink_crate_congratulation_wine	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31883	sailing_charting_drink_crate_corpse_reviver	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31851	sailing_charting_drink_crate_creators_cocktail	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31863	sailing_charting_drink_crate_crocodile_tears	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31893	sailing_charting_drink_crate_crystal_vodka	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31856	sailing_charting_drink_crate_crystal_water	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31849	sailing_charting_drink_crate_destructors_cocktail	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31840	sailing_charting_drink_crate_dognose_draught	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31901	sailing_charting_drink_crate_drunk_impling	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31881	sailing_charting_drink_crate_dwarvern_wizard	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31858	sailing_charting_drink_crate_elven_wine	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31874	sailing_charting_drink_crate_endless_night	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31875	sailing_charting_drink_crate_exiles_welcome	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31892	sailing_charting_drink_crate_fish_stoutier	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31864	sailing_charting_drink_crate_fishier_stout	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31867	sailing_charting_drink_crate_fishier_stout_ice	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31869	sailing_charting_drink_crate_fishier_stout_stew	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31865	sailing_charting_drink_crate_fishier_stout_water	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31873	sailing_charting_drink_crate_fishtongue_tonic	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31848	sailing_charting_drink_crate_goldless_ale	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31861	sailing_charting_drink_crate_headless_unicornman	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31882	sailing_charting_drink_crate_kgp_martini	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31839	sailing_charting_drink_crate_kharazi_cooler	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31886	sailing_charting_drink_crate_life_water	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31843	sailing_charting_drink_crate_light_dark	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31900	sailing_charting_drink_crate_lunarshine	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31854	sailing_charting_drink_crate_mango_gin	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31834	sailing_charting_drink_crate_marrow_wine	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31899	sailing_charting_drink_crate_monkfish_stout	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31902	sailing_charting_drink_crate_mystery_cider	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31903	sailing_charting_drink_crate_mystery_fruit	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31847	sailing_charting_drink_crate_myths_mixer	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31844	sailing_charting_drink_crate_ogre_prayer	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+loc	12470	pen_wall_doorr_open	doors	configs/doors.loc	medium	door variant; no area
+obj	31846	sailing_charting_drink_crate_ooglug	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31842	sailing_charting_drink_crate_platinum_rum	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31845	sailing_charting_drink_crate_point_punch	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31890	sailing_charting_drink_crate_portal_perry	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31887	sailing_charting_drink_crate_possible_albumen	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31833	sailing_charting_drink_crate_prying_times	quests/quest_pryingtimes	configs/pryingtimes.obj	high	pryingtimes script
+obj	31895	sailing_charting_drink_crate_puzzlers_poteen	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31885	sailing_charting_drink_crate_reddest_rum	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31897	sailing_charting_drink_crate_roberts_port	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31905	sailing_charting_drink_crate_sailing_cat	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31898	sailing_charting_drink_crate_sea_shandy	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31859	sailing_charting_drink_crate_sea_spray	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31835	sailing_charting_drink_crate_slug_balm	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31831	sailing_charting_drink_crate_smuggled_rum	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31855	sailing_charting_drink_crate_snake_gravy	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31832	sailing_charting_drink_crate_sorodamin_bru	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31852	sailing_charting_drink_crate_soul_bottle	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31862	sailing_charting_drink_crate_soul_juice	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31836	sailing_charting_drink_crate_spinners_gasp	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31876	sailing_charting_drink_crate_suqah_cola	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31871	sailing_charting_drink_crate_toad_cider	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31857	sailing_charting_drink_crate_underground_milk	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31841	sailing_charting_drink_crate_way_home	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31884	sailing_charting_drink_crate_weiss_meltwater	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31896	sailing_charting_drink_crate_wild_whisky	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31877	sailing_charting_drink_crate_winter_sun	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31850	sailing_charting_drink_crate_zogres_kiss	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31853	sailing_charting_drink_crate_zul_rye	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	31803	sailing_charting_spyglass	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31809	sailing_charting_weather_station_empty	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31810	sailing_charting_weather_station_full	sailing	configs/sailing.obj	medium	stem sailing_; sailing dbrows
+obj	33208	sailing_combat_adamant_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33204	sailing_combat_bronze_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33210	sailing_combat_dragon_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33205	sailing_combat_iron_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33207	sailing_combat_mithril_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33209	sailing_combat_rune_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33206	sailing_combat_steel_cannon_dummy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31993	sailing_deed_raft	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31994	sailing_deed_skiff	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31995	sailing_deed_sloop	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32819	sailing_eagle_ray_fin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows

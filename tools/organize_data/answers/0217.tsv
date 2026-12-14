@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	31065	fossil_vm_display_28a_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31066	fossil_vm_display_28a_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31067	fossil_vm_display_28a_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31068	fossil_vm_display_28a_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31069	fossil_vm_display_28a_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31070	fossil_vm_display_28a_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31440	fossil_vm_display_28a	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31071	fossil_vm_display_28b_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31072	fossil_vm_display_28b_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31073	fossil_vm_display_28b_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31074	fossil_vm_display_28b_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31075	fossil_vm_display_28b_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31076	fossil_vm_display_28b_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31441	fossil_vm_display_28b	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31077	fossil_vm_display_29a_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31078	fossil_vm_display_29a_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31079	fossil_vm_display_29a_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31080	fossil_vm_display_29a_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31081	fossil_vm_display_29a_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31082	fossil_vm_display_29a_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31442	fossil_vm_display_29a	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31083	fossil_vm_display_29b_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31084	fossil_vm_display_29b_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31085	fossil_vm_display_29b_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31086	fossil_vm_display_29b_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31087	fossil_vm_display_29b_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31088	fossil_vm_display_29b_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31443	fossil_vm_display_29b	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31089	fossil_vm_display_30a_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31090	fossil_vm_display_30a_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31091	fossil_vm_display_30a_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31092	fossil_vm_display_30a_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31093	fossil_vm_display_30a_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31094	fossil_vm_display_30a_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31444	fossil_vm_display_30a	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31095	fossil_vm_display_30b_0	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31096	fossil_vm_display_30b_01	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31097	fossil_vm_display_30b_02	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31098	fossil_vm_display_30b_03	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31099	fossil_vm_display_30b_04	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31100	fossil_vm_display_30b_05	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31445	fossil_vm_display_30b	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	31025	fossil_volcano_2x2_rock1	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31027	fossil_volcano_2x2_rock_obst	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31026	fossil_volcano_2x2_rock_pillar	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30916	fossil_volcano_agility_rope_bottom	areas/area_fossil_island	configs/fossil_island.loc	medium	fossil stem; placed 59_59 island
+loc	30918	fossil_volcano_agility_rope_middle	areas/area_fossil_island	configs/fossil_island.loc	medium	fossil stem; placed 59_59 island
+loc	30917	fossil_volcano_agility_rope_top	areas/area_fossil_island	configs/fossil_island.loc	medium	fossil stem; placed 59_59 island
+loc	31043	fossil_volcano_chamber	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31044	fossil_volcano_chamber_blocked	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31001	fossil_volcano_falloff	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31002	fossil_volcano_falloff_empty	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31003	fossil_volcano_falloff_1	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31004	fossil_volcano_falloff_2	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31005	fossil_volcano_falloff_3	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31007	fossil_volcano_falloff_5	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31008	fossil_volcano_falloff_6	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31009	fossil_volcano_falloff_7	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31010	fossil_volcano_falloff_8	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31011	fossil_volcano_falloff_9	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31012	fossil_volcano_falloff_10	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31040	fossil_volcano_hotspot	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31041	fossil_volcano_hotspot_icon	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31042	fossil_volcano_hotspot_noclick	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31045	fossil_volcano_large_rock	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31046	fossil_volcano_large_rock_depleted	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31039	fossil_volcano_lava_whirlpool	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	24061	fai_falador_double_door_l_open	areas/area_falador	configs/falador.loc	high	fai_ falador stem
+loc	30997	fossil_volcano_prestepping	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31014	fossil_volcano_upper_falloff_1	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31015	fossil_volcano_upper_falloff_2	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31016	fossil_volcano_upper_falloff_3	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31017	fossil_volcano_upper_falloff_4	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31018	fossil_volcano_upper_falloff_5	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31019	fossil_volcano_upper_falloff_6	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31020	fossil_volcano_upper_falloff_7	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	8792	mourner_hideout_door3_open	quests/quest_elena	configs/quest_elena.loc	medium	mourner hideout; Plague City
+loc	31021	fossil_volcano_upper_falloff_8	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31022	fossil_volcano_upper_falloff_9	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31023	fossil_volcano_upper_falloff_10	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	31024	fossil_volcano_upper_falloff_r	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30990	fossil_volcano_wall_a	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30991	fossil_volcano_wall_b	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30992	fossil_volcano_wall_c	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30993	fossil_volcano_wall_join_a	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30995	fossil_volcano_wall_join_am	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30994	fossil_volcano_wall_join_b	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30996	fossil_volcano_wall_join_bm	minigames/minigame_volcanic_mine	configs/minigame_volcanic_mine.loc	medium	volcano stem; placed 59_158 mine
+loc	30861	fossil_water_stream	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+npc	405	wgs_thaerisk_cemphier_multinpc1_instance	quests/quest_whileguthixsleeps	configs/quest_whileguthixsleeps.npc	high	single script whileguthixsleeps
+loc	31429	fossil_well	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30930	fossil_well_built	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30931	fossil_well_notbuilt	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30865	fossil_wilhelm	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30869	fossil_wyvern_cave_entrance	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30878	fossil_wyvern_cave_exit	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30870	fossil_wyvern_cave_floor_tile	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30893	fossil_wyvern_cave_ledge	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30881	fossil_wyvern_cave_lvl2	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30899	fossil_wyvern_cave_top_lvl1	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30879	fossil_wyvern_cave_wall	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30891	fossil_wyvern_cavefall_wall	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30871	fossil_wyvern_dragonkin_table	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30872	fossil_wyvern_dragonkin_table_broken	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30892	fossil_wyvern_ledge_falloff	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30875	fossil_wyvern_shrine_pillar_small	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30874	fossil_wyvern_shrine_pillar_symbol	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30896	fossil_wyvern_stal1	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30897	fossil_wyvern_stal2	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30876	fossil_wyvern_statue_small_top1	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30877	fossil_wyvern_statue_small_top2	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	57668	fossil_zipwire_ground_spike	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	57669	fossil_zipwire_ripple_left	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	57670	fossil_zipwire_ripple_right	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	57667	fossil_zipwire_start	areas/area_fossil_island	configs/fossil_island.loc	high	fossil stem; placed fossil island
+loc	30571	fossilquest_barge_bottom_back	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30572	fossilquest_barge_bottom_front	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30595	fossilquest_barge_cargo_boundary	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30592	fossilquest_barge_cargo_corner1	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30593	fossilquest_barge_cargo_corner2	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30590	fossilquest_barge_cargo_edge	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30591	fossilquest_barge_cargo_edge2	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30589	fossilquest_barge_cargo_middle	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30569	fossilquest_barge_controls	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30570	fossilquest_barge_controls_docked	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30594	fossilquest_barge_front_sails	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30582	fossilquest_barge_left_slant	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30586	fossilquest_barge_mast_lower	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30585	fossilquest_barge_mast_upper	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30583	fossilquest_barge_right_slant	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30573	fossilquest_barge_rudder	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30588	fossilquest_barge_sail_controls	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30587	fossilquest_barge_trapdoor	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30574	fossilquest_barge_wall_a	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30575	fossilquest_barge_wall_b	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30576	fossilquest_barge_wall_b_m	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30577	fossilquest_barge_wall_c	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30578	fossilquest_barge_wall_c_m	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30581	fossilquest_barge_wall_front	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30579	fossilquest_barge_wall_left_corner	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30580	fossilquest_barge_wall_right_corner	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30596	fossilquest_canal_edge	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30597	fossilquest_canal_edge2	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30598	fossilquest_canal_inner	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30599	fossilquest_skewsteps	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30600	fossilquest_skewsteps1	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	30601	fossilquest_skewsteps2	quests/quest_bonevoyage	configs/quest_bonevoyage.loc	medium	fossilquest barge; digsite to fossil island
+loc	60681	fountain_2x3	areas/area_camelot	configs/camelot.loc	high	placed only Camelot
+loc	47950	fountain_lassar01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	lassar stem; Lassar Undercity
+loc	26783	fountain_of_rune_pinnacle	minigames/minigame_fountain_of_rune	configs/minigame_fountain_of_rune.loc	high	placed in Fountain of Rune
+loc	61109	fountain_sangvesti01_default01	areas/area_vampyrium	configs/vampyrium.loc	high	placed Vampyrium
+loc	61110	fountain_sangvesti01_default02	areas/area_vampyrium	configs/vampyrium.loc	high	placed Vampyrium
+loc	6541	four_diamonds_door_wall_internal_1	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6543	four_diamonds_door_wall_internal_2	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6542	four_diamonds_door_wall_internal_1_mirror	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6544	four_diamonds_door_wall_internal_2_mirror	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6540	four_diamonds_pyramid_corner	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6539	four_diamonds_pyramid_wall	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6538	four_diamonds_sphinx	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6530	four_diamonds_tomb_blockpile1	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6525	four_diamonds_tomb_wall	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6529	four_diamonds_tomb_wall_damage	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6536	four_diamonds_tomb_wall_eye	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6532	four_diamonds_tomb_wall_glyphs	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6527	four_diamonds_tomb_wall_lev2	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6535	four_diamonds_tomb_wall_scarab	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6526	four_diamonds_tomb_wall_tablet	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6531	four_diamonds_tomb_wall_top	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6537	four_diamonds_tomb_wall_torch	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	6549	four_diamonds_well	quests/quest_deserttreasure	configs/quest_deserttreasure.loc	high	Four Diamonds of Azzanadra; desert
+loc	5062	freedomfighterdooropenl	stay	-	medium	no placement or refs
+loc	5063	freedomfighterdooropenr	stay	-	medium	no placement or refs
+loc	5058	freedomfighterundergrounddooropenl	stay	-	medium	no placement or refs
+loc	5059	freedomfighterundergrounddooropenr	stay	-	medium	no placement or refs
+loc	37406	fremennik_boat_stone_no_travel	stay	-	medium	unplaced boat variants; no home evidence
+loc	37407	fremennik_boat_stone_travel	stay	-	medium	unplaced boat variants; no home evidence
+loc	54276	fremennik_boat_sunk	areas/area_varlamore	configs/varlamore.loc	medium	placed 24_51 Varlamore
+loc	32460	fremennik_boat_ungael_no_travel	stay	-	medium	unplaced boat variants; no home evidence
+loc	32461	fremennik_boat_ungael_travel	stay	-	medium	unplaced boat variants; no home evidence
+loc	29712	fremennik_diary_elite_multi	interface_diaries	configs/diaries.loc	medium	Fremennik diary reward orb
+loc	30160	fremennik_diary_elite_teleport	interface_diaries	configs/diaries.loc	medium	Fremennik diary reward orb
+loc	37425	frex_prison_snake_wall_corner_01	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	37426	frex_prison_snake_wall_corner_02	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	37427	frex_prison_snake_wall_straight_01	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	37428	frex_prison_snake_wall_straight_02	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	37429	frex_prison_snake_wall_straight_03	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	37430	frex_prison_snake_wall_straight_04	quests/quest_fremennikexiles	configs/quest_fremennikexiles.loc	high	frex stem; Fremennik Exiles
+loc	21500	fris_banner_one	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21501	fris_banner_two	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21660	fris_banquet_chair01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21661	fris_banquet_lightstream01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21662	fris_banquet_lightstream02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+npc	7691	inferno_nibbler	minigames/minigame_inferno	configs/minigame_inferno.npc	high	single script inferno
+loc	21663	fris_banquet_smallbar01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21664	fris_banquet_smallbar02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21665	fris_banquet_smallbar03	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21666	fris_banquet_smallbar04	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21656	fris_banquet_table01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21657	fris_banquet_table02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+varp	1265	varp_xpdrops_mining_end	stay	-	medium	no evidence beyond name
+loc	21658	fris_banquet_table03	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21659	fris_banquet_table04	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	19112	fris_bones1	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	19113	fris_bones2	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	19114	fris_bones3	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	19115	fris_bones4	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21389	fris_carpentry_table	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21390	fris_farmhand_sacks	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21391	fris_farmhand_tools	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21620	fris_fire	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	8015	banana_tree_3_dead	skill_farming	configs/farming.loc	high	fruit tree patch stages
+loc	21621	fris_fire_base	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21388	fris_herb_table	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21376	fris_long_grass_1	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21377	fris_long_grass_2	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21378	fris_long_grass_3	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21379	fris_long_grass_4	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21529	fris_mine_cliff_edge_1	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21530	fris_mine_cliff_edge_2	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21531	fris_mine_cliff_edge_3	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21532	fris_mine_cliff_edge_4	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21533	fris_mine_cliff_edge_5	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21534	fris_mine_cliff_edge_6	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21535	fris_mine_cliff_edge_7	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21536	fris_mine_cliff_edge_8	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21537	fris_mine_cliff_edge_9	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21538	fris_mine_cliff_edge_10	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21539	fris_mine_cliff_edge_11	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21544	fris_mine_dugupsoil_01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21545	fris_mine_dugupsoil_02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21546	fris_mine_dugupsoil_03	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21547	fris_mine_dugupsoil_04	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21548	fris_mine_dugupsoil_05	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21549	fris_mine_dugupsoil_06	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21550	fris_mine_dugupsoil_07	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21551	fris_mine_rocks_small_01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21552	fris_mine_rocks_small_02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21553	fris_mine_rocks_small_03	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21554	fris_mine_stalagtite_01	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21555	fris_mine_stalagtite_02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21556	fris_mine_stalagtite_falloff	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21516	fris_mine_wall	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21526	fris_mine_wall_column	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21591	fris_mine_wall_column_ladder	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21518	fris_mine_wall_end	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21519	fris_mine_wall_end_02	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21520	fris_mine_wall_end_no_map	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21594	fris_mine_wall_entrance_one	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21596	fris_mine_wall_entrance_three	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21595	fris_mine_wall_entrance_two	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21524	fris_mine_wall_for_mining	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21525	fris_mine_wall_lamp	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21517	fris_mine_wall_rocky	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21527	fris_mine_wall_steps	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles
+loc	21528	fris_mine_wall_steps_2	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	fris stem; placed fremennik isles

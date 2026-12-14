@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	60380	sailing_hazardous_sunbaked_1x1_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60381	sailing_hazardous_sunbaked_1x1_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60382	sailing_hazardous_sunbaked_1x1_03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60378	sailing_hazardous_sunbaked_2x2_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60379	sailing_hazardous_sunbaked_2x2_02	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60377	sailing_hazardous_sunbaked_3x3_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60411	sailing_hazardous_water_boiling_1x1_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60412	sailing_hazardous_water_boiling_1x1_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60413	sailing_hazardous_water_boiling_1x1_03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60414	sailing_hazardous_water_boiling_1x1_04	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60410	sailing_hazardous_water_boiling_2x2_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60409	sailing_hazardous_water_boiling_3x3_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60388	sailing_hazardous_water_cursed_1x1_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60389	sailing_hazardous_water_cursed_1x1_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60386	sailing_hazardous_water_cursed_2x2_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60387	sailing_hazardous_water_cursed_2x2_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60384	sailing_hazardous_water_cursed_3x3_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60385	sailing_hazardous_water_cursed_3x3_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60383	sailing_hazardous_water_cursed_6x3_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60406	sailing_hazardous_water_endless_1x1_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60407	sailing_hazardous_water_endless_1x1_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60408	sailing_hazardous_water_endless_1x1_03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60402	sailing_hazardous_water_endless_2x2_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60403	sailing_hazardous_water_endless_2x2_02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60404	sailing_hazardous_water_endless_2x2_03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60405	sailing_hazardous_water_endless_2x2_04	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60401	sailing_hazardous_water_endless_3x3_01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60397	sailing_hazardous_water_icy_1x1_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60398	sailing_hazardous_water_icy_1x1_02	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60399	sailing_hazardous_water_icy_1x1_03	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60400	sailing_hazardous_water_icy_1x1_04	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60391	sailing_hazardous_water_icy_2x2_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60392	sailing_hazardous_water_icy_2x2_02	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60393	sailing_hazardous_water_icy_2x2_03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60394	sailing_hazardous_water_icy_2x1_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60395	sailing_hazardous_water_icy_2x1_02	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60396	sailing_hazardous_water_icy_2x1_03	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60390	sailing_hazardous_water_icy_3x3_01	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	59757	sailing_hemp_trawling_net	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59761	sailing_hemp_trawling_net_3x8_starboard	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59621	sailing_intro_helm	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59622	sailing_intro_helm_not_in_use	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59620	sailing_intro_navigating	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60481	sailing_intro_salvaging_hook_noops	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58208	sailing_intro_wreck	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59447	sailing_iron_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60089	sailing_islands_dragon_island_dungeon_chest_closed	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60090	sailing_islands_dragon_island_dungeon_chest_open	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60073	sailing_islands_dragon_island_dungeon_entrance_multiloc	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17399	sailing_karamja_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17398	sailing_karamja_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60572	sailing_katana	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59520	sailing_keel_kandarin_2x5_adamant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59522	sailing_keel_kandarin_2x5_dragon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59517	sailing_keel_kandarin_2x5_iron	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59519	sailing_keel_kandarin_2x5_mithril	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59521	sailing_keel_kandarin_2x5_rune	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59518	sailing_keel_kandarin_2x5_steel	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+npc	7461	0_23_53_memberfish	skill_fishing	configs/fishing.npc	high	fishing spot npc; skill fishing
+loc	59527	sailing_keel_kandarin_3x8_adamant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59523	sailing_keel_kandarin_3x8_bronze	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59529	sailing_keel_kandarin_3x8_dragon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59524	sailing_keel_kandarin_3x8_iron	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59526	sailing_keel_kandarin_3x8_mithril	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59528	sailing_keel_kandarin_3x8_rune	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59525	sailing_keel_kandarin_3x8_steel	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59693	sailing_keg_cider	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59692	sailing_keg_grog	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59698	sailing_keg_horizons_lure	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59695	sailing_keg_kraken_ink_stout	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59696	sailing_keg_perildance_bitter	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59697	sailing_keg_trawlers_trust	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59694	sailing_keg_whirlpool_surprise	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59756	sailing_linen_trawling_net	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59760	sailing_linen_trawling_net_3x8_starboard	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59449	sailing_mithril_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59833	sailing_mooring_disembark	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59834	sailing_mooring_embark	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58495	sailing_mooring_last_light_escape	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59871	sailing_mooring_remote_island	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	63925	sailing_mooring_the_graveyard	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60240	sailing_npc_boat_basic_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	9731	newbietree2	tutorial	configs/tutorial.loc	high	scripts tutorial; lostcity tutorial
+loc	60242	sailing_npc_boat_basic_medium_helm	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60244	sailing_npc_boat_basic_medium_sail	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60241	sailing_npc_boat_basic_small_helm	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	29545	sailing_npc_boat_steering_wooden	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60521	sailing_pandemonium_shipplank_off_a	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60523	sailing_pandemonium_shipplank_off_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60520	sailing_pandemonium_shipplank_on_a	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60522	sailing_pandemonium_shipplank_on_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17393	sailing_phantasmys_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17392	sailing_phantasmys_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	29463	sailing_pirate_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17407	sailing_port_harmless_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17406	sailing_port_harmless_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17403	sailing_port_khazard_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17402	sailing_port_khazard_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17405	sailing_port_sarim_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17404	sailing_port_sarim_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17409	sailing_port_tyras_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17408	sailing_port_tyras_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	34949	sailing_prif_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	34948	sailing_prif_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60352	sailing_rapids	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60355	sailing_rapids_deadly	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60354	sailing_rapids_powerful	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60353	sailing_rapids_strong	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	34670	sailing_rimmington_shipplank2_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	34667	sailing_rimmington_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59755	sailing_rope_trawling_net	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59759	sailing_rope_trawling_net_3x8_starboard	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59451	sailing_rune_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59699	sailing_salvaging_station_2x5a	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59700	sailing_salvaging_station_2x5b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59701	sailing_salvaging_station_3x8	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	34672	sailing_sarim_veos_shipplank_off	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	34671	sailing_sarim_veos_shipplank_on	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	59725	sailing_shipyard_boat01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59726	sailing_shipyard_boat02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+obj	9070	lunar_moonclan_torso	areas/area_lunar_isle	configs/lunar_isle.obj	medium	Moonclan armour; lunar clothes shop
+loc	59730	sailing_shipyard_harbour_walls_corner_inside01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59731	sailing_shipyard_harbour_walls_corner_outside01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59727	sailing_shipyard_harbour_walls_straight01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59728	sailing_shipyard_harbour_walls_straight02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59729	sailing_shipyard_harbour_walls_straight02_mirror	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17397	sailing_shipyard_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	17396	sailing_shipyard_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59717	sailing_shipyard_waterplane_8x8	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59738	sailing_shoal_clickbox_bluefin	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59734	sailing_shoal_clickbox_giant_krill	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59741	sailing_shoal_clickbox_glistening	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59735	sailing_shoal_clickbox_haddock	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59737	sailing_shoal_clickbox_halibut	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59739	sailing_shoal_clickbox_marlin	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59740	sailing_shoal_clickbox_shimmering	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59742	sailing_shoal_clickbox_vibrant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59736	sailing_shoal_clickbox_yellowfin	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	33749	potato_cactus_1_diseased	skill_farming	configs/farming_patches.loc	high	used by farming patches
+loc	60028	sailing_shoddy_bench	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60573	sailing_shrimp_rare	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59448	sailing_steel_cannon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	50737	sailing_sunsetcoast_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	50736	sailing_sunsetcoast_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	55335	sailing_sunsetcoast_to_aldarin_shipplank_off	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	55334	sailing_sunsetcoast_to_aldarin_shipplank_on	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60029	sailing_table_1_noop	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59715	sailing_teleportation_focus	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59716	sailing_teleportation_focus_greater	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60030	sailing_wall_crumbly_left	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60032	sailing_wall_crumbly2_left	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60033	sailing_wall_crumbly2_right	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60034	sailing_wall_crumbly2_right_mirrored	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60039	sailing_wall_crumbly_damaged_left	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60040	sailing_wall_crumbly_damaged_right	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60035	sailing_wall_crumbly_right_mirrored	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60024	sailing_wall_poster_generic01	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60025	sailing_wall_poster_generic02	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60026	sailing_wall_poster_generic03	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60027	sailing_wall_poster_generic04	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59683	sailing_wind_catcher_activated	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59684	sailing_wind_catcher_deactivated	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59987	sailors_marker_barracuda	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59988	sailors_marker_deepfin	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59986	sailors_marker_redrock	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	59985	sailors_marker_roberts	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	20927	saltfish	skill_fishing	configs/fishing.loc	high	fishing spot; scripts skill_fishing
+loc	58136	salvage_spot_icon	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	60494	salvaging_hook_adamant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60490	salvaging_hook_bronze	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60496	salvaging_hook_dragon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60491	salvaging_hook_iron	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60505	salvaging_hook_large_adamant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60506	salvaging_hook_large_adamant_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60497	salvaging_hook_large_bronze	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60498	salvaging_hook_large_bronze_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60509	salvaging_hook_large_dragon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60510	salvaging_hook_large_dragon_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60499	salvaging_hook_large_iron	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60500	salvaging_hook_large_iron_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60503	salvaging_hook_large_mithril	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60504	salvaging_hook_large_mithril_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60507	salvaging_hook_large_rune	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60508	salvaging_hook_large_rune_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60501	salvaging_hook_large_steel	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60502	salvaging_hook_large_steel_b	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60493	salvaging_hook_mithril	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60487	salvaging_hook_raft_adamant	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60483	salvaging_hook_raft_bronze	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60489	salvaging_hook_raft_dragon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60484	salvaging_hook_raft_iron	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60486	salvaging_hook_raft_mithril	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60488	salvaging_hook_raft_rune	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60485	salvaging_hook_raft_steel	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	60495	salvaging_hook_rune	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	39771	herb_irit_leaf_fullygrown	skill_farming	configs/farming_patches.loc	high	used by farming patches
+loc	60492	salvaging_hook_steel	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58138	salvaging_station_icon	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58607	salvaging_station_icon_pest_serim_pier	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58582	salvaging_station_icon_pier	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58015	salvaging_station_icon_piscarilius	sailing	configs/sailing.loc	high	stem sailing/salvaging; sailing feature
+loc	58606	salvaging_station_icon_serim_pier	sailing	configs/sailing.loc	medium	stem sailing/salvaging; sailing feature
+loc	2374	samplecupboardopen	stay	-	high	sample test cupboard, no placement
+loc	2373	samplecupboardshut	stay	-	high	sample test cupboard, no placement
+loc	37840	sanctuary_bench	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37841	sanctuary_bench_wide	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37826	sanctuary_brazier	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37864	sanctuary_brick_falloff	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37846	sanctuary_candles_corner	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37848	sanctuary_candles_many	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37847	sanctuary_candles_side	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37776	sanctuary_cave	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37779	sanctuary_cave_alt	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37808	sanctuary_cave_corner	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37807	sanctuary_cave_corner_inner	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37806	sanctuary_cave_corner_small	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37777	sanctuary_cave_damage1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37778	sanctuary_cave_damage2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37802	sanctuary_cave_edge_full1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37803	sanctuary_cave_edge_full2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37800	sanctuary_cave_edge_half1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37801	sanctuary_cave_edge_half2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37804	sanctuary_cave_edge_join1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37805	sanctuary_cave_edge_join2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37809	sanctuary_cave_plane	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37950	sanctuary_cave_plane_sb	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37810	sanctuary_cave_rocks_1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37811	sanctuary_cave_rocks_2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37812	sanctuary_cave_rocks_3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37813	sanctuary_cave_rocks_2x2_1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37814	sanctuary_cave_rocks_2x2_2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37815	sanctuary_cave_rocks_2x2_3	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37816	sanctuary_cave_stalagmite_1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37817	sanctuary_cave_stalagmite_2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37780	sanctuary_cave_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37781	sanctuary_cave_wall	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37862	sanctuary_cave_wall_falloff	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37863	sanctuary_cave_wall_falloff_alt	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37855	sanctuary_cave_wall_join	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37856	sanctuary_cave_wall_join_m	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37854	sanctuary_cave_wall_outer	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37865	sanctuary_cave_wall_pillar	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37858	sanctuary_cave_wall_support_l	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37857	sanctuary_cave_wall_support_r	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37860	sanctuary_cave_wall_top	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37859	sanctuary_cave_wall_upper	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37861	sanctuary_cave_wall_upper_alt	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37844	sanctuary_chest_1x1	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37845	sanctuary_chest_2x2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37850	sanctuary_coffin_floor	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37951	sanctuary_coffin_mother	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37849	sanctuary_coffin_wall	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37827	sanctuary_crate	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	37852	sanctuary_floor_chain	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave
+loc	60732	25th_ladder_top	areas/varrock	configs/varrock.loc	medium	placed Varrock square; ladder
+loc	37853	sanctuary_floor_chain2	quests/quest_sinsofthefather	configs/quest_sinsofthefather.loc	medium	stem sanctuary_; placed sanctuary cave

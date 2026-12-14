@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	40704	snp_cracked_floor_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40705	snp_cracked_floor_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40706	snp_cracked_floor_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40707	snp_cracked_floor_04	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40588	snp_crate	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40544	snp_crate_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40545	snp_crate_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40589	snp_crate_stacked	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40546	snp_crate_stacked_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40547	snp_crate_stacked_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40561	snp_dark_rocks_big_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40562	snp_dark_rocks_big_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40563	snp_dark_rocks_big_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40558	snp_dark_rocks_small_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40559	snp_dark_rocks_small_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40560	snp_dark_rocks_small_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40496	snp_grave_yard_gravestone_1_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40491	snp_grave_yard_gravestone_1_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40497	snp_grave_yard_gravestone_2_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40492	snp_grave_yard_gravestone_2_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40493	snp_grave_yard_gravestone_3_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40498	snp_grave_yard_gravestone_4_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40494	snp_grave_yard_gravestone_4_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40499	snp_grave_yard_gravestone_5_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40495	snp_grave_yard_gravestone_5_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40479	snp_grave_yard_rail_01_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40485	snp_grave_yard_rail_01_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40480	snp_grave_yard_rail_02_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40486	snp_grave_yard_rail_02_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40481	snp_grave_yard_rail_03_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40482	snp_grave_yard_rail_03_mirror_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40488	snp_grave_yard_rail_03_mirror_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40487	snp_grave_yard_rail_03_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40483	snp_grave_yard_rail_end_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40484	snp_grave_yard_rail_end_mirror_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40490	snp_grave_yard_rail_end_mirror_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40489	snp_grave_yard_rail_end_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40500	snp_grave_yard_tomb_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40501	snp_grave_yard_tomb_end_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40502	snp_grave_yard_tomb_end_mirror_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+npc	3067	fai_barbarian_13	npc	configs/barbarian.npc	medium	family fai_barbarian 16 npc; barbarian family
+loc	40505	snp_grave_yard_tomb_end_mirror_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+varp	875	varp_slug2_fragment_complete	quests/quest_theslugmenace	configs/theslugmenace.varp	high	stem slug2_; Witchaven placement
+loc	40504	snp_grave_yard_tomb_end_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40503	snp_grave_yard_tomb_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40507	snp_grave_yard_tomb_roof_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40506	snp_grave_yard_tomb_roof_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40570	snp_lava_crack_floor_1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40571	snp_lava_crack_floor_2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40572	snp_lava_crack_floor_3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40573	snp_lava_crack_floor_4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40574	snp_lava_crack_floor_5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40575	snp_lava_crack_floor_6	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40654	snp_lava_edge1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40655	snp_lava_edge2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40656	snp_lava_edge3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40657	snp_lava_pillar1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40658	snp_lava_pillar2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40659	snp_lava_pillar3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40660	snp_lava_pillar4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40661	snp_lava_pillar5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40662	snp_lava_pillar6	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40663	snp_lava_pillar7	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40664	snp_lava_pillar8	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40665	snp_lava_pillar9	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40666	snp_lava_pillar10	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40667	snp_lava_pillar11	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40668	snp_lava_pillar13	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40669	snp_lava_pillar14	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40535	snp_map_edge_forest_1_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40526	snp_map_edge_forest_1_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40508	snp_map_edge_forest_1_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40517	snp_map_edge_forest_1_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40538	snp_map_edge_forest_1_top_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40529	snp_map_edge_forest_1_top_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40511	snp_map_edge_forest_1_top_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40541	snp_map_edge_forest_1_top_offset_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40532	snp_map_edge_forest_1_top_offset_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40514	snp_map_edge_forest_1_top_offset_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40523	snp_map_edge_forest_1_top_offset_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40520	snp_map_edge_forest_1_top_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40536	snp_map_edge_forest_2_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40527	snp_map_edge_forest_2_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40509	snp_map_edge_forest_2_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40518	snp_map_edge_forest_2_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40539	snp_map_edge_forest_2_top_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40530	snp_map_edge_forest_2_top_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40512	snp_map_edge_forest_2_top_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40542	snp_map_edge_forest_2_top_offset_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	62386	tree_autumn01	skill_woodcutting	configs/trees/normal.loc	high	tree, chop down; woodcutting family
+loc	40533	snp_map_edge_forest_2_top_offset_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40515	snp_map_edge_forest_2_top_offset_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40524	snp_map_edge_forest_2_top_offset_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40521	snp_map_edge_forest_2_top_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40537	snp_map_edge_forest_3_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40528	snp_map_edge_forest_3_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40510	snp_map_edge_forest_3_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40519	snp_map_edge_forest_3_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40540	snp_map_edge_forest_3_top_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40531	snp_map_edge_forest_3_top_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40513	snp_map_edge_forest_3_top_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40543	snp_map_edge_forest_3_top_offset_blank_dark	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40534	snp_map_edge_forest_3_top_offset_blank_light	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40516	snp_map_edge_forest_3_top_offset_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40525	snp_map_edge_forest_3_top_offset_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40522	snp_map_edge_forest_3_top_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40555	snp_moss_rocks_big_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40556	snp_moss_rocks_big_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40557	snp_moss_rocks_big_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40552	snp_moss_rocks_small_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40553	snp_moss_rocks_small_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40554	snp_moss_rocks_small_03	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54125	snp_mossy_rock	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54126	snp_mossy_rock2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40564	snp_normal_rocks_big1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40565	snp_normal_rocks_big2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40566	snp_normal_rocks_big3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40567	snp_normal_rocks_small1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40568	snp_normal_rocks_small2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40569	snp_normal_rocks_small3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40593	snp_pillar	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40643	snp_pillar1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40644	snp_pillar2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40645	snp_pillar3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40646	snp_pillar_fallen1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40647	snp_pillar_fallen2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40648	snp_pillar_fallen3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40649	snp_pillar_fallen4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54119	snp_pillar_floor	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54120	snp_pillar_floor2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54123	snp_pillar_floor5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54124	snp_pillar_floor6	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40650	snp_pillar_top1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40651	snp_pillar_top2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40652	snp_pillar_top3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40653	snp_pillar_top4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	54118	snp_pillar_top5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40550	snp_pillar_torch_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+npc	8615	hydraboss	minigames/minigame_hydra	configs/hydra.npc	high	scripts minigame_hydra; Alchemical Hydra
+loc	40551	snp_pillar_torch_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40708	snp_rocks_brick_old1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40709	snp_rocks_brick_old2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40710	snp_rocks_brick_old3	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40711	snp_rocks_brick_old4	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40712	snp_rocks_brick_old5	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40596	snp_ruin_small_wall1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40597	snp_ruin_small_wall2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58149	snp_ruin_small_wall1_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40602	snp_ruin_small_wall1_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58150	snp_ruin_small_wall2_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40603	snp_ruin_small_wall2_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58156	snp_ruin_small_wall2_mirror_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40594	snp_ruin_window1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40595	snp_ruin_window2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58147	snp_ruin_window1_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40600	snp_ruin_window1_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58153	snp_ruin_window1_mirror_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58148	snp_ruin_window2_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40601	snp_ruin_window2_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58154	snp_ruin_window2_mirror_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40598	snp_ruins_large_wall1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40599	snp_ruins_large_wall2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58151	snp_ruins_large_wall1_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40604	snp_ruins_large_wall1_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58157	snp_ruins_large_wall1_mirror_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58152	snp_ruins_large_wall2_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40605	snp_ruins_large_wall2_mirror	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58158	snp_ruins_large_wall2_mirror_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40606	snp_ruins_rubble1	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40607	snp_ruins_rubble2	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58159	snp_ruins_rubble1_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	58160	snp_ruins_rubble2_lightbrown01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40591	snp_ruins_steps	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40592	snp_ruins_steps_cnr	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40478	snp_temp_barricade_diag_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40477	snp_temp_barricade_diag_red	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40576	snp_vines_grave_yard_rail_01	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40577	snp_vines_grave_yard_rail_02	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40578	snp_vines_grave_yard_rail_cap	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40579	snp_vines_grave_yard_rail_cap_m	minigames/minigame_soul_wars	configs/soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	55992	soaked_page_tempoross_brazier	minigames/minigame_tempoross	configs/tempoross.loc	medium	tempoross in name; Book of Storms
+loc	56424	soc_bed	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56426	soc_bed_investigate	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56425	soc_bed_noop	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56423	soc_puddle_2_multi	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56422	soc_puddle_multi	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56421	soc_puddle_noop	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56441	soc_stalker_victim_1	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56442	soc_stalker_victim_2	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+npc	4057	sir_percival	quests/quest_grail	configs/quest_grail.npc	high	lostcity quest_grail; grail scripts
+loc	56443	soc_stalker_victim_3	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56444	soc_stalker_victim_4	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56445	soc_stalker_victim_5	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56446	soc_stalker_victim_6	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56447	soc_stalker_victim_7	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56448	soc_stalker_victim_8	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56432	soc_wall_inspect	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56434	soc_wall_inspect_noop	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56436	soc_wall_inspect_reinforced	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56429	soc_window	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56430	soc_window_investigate	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	56431	soc_window_noop	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.loc	medium	stem soc_; Varlamore squares
+loc	34956	softclayrock1	skill_mining	configs/mining.loc	high	soft clay rocks, Mine op
+loc	34957	softclayrock2	skill_mining	configs/mining.loc	high	soft clay rocks, Mine op
+loc	55991	soiled_page_huey_brazier	bosses/boss_hueycoatl	configs/hueycoatl.loc	medium	huey in name; Book of Earthen Might
+loc	62401	sophanem_agility_stone_river	areas/area_desert	configs/desert.loc	high	Sophanem stepping stones/gates; placed desert
+loc	62402	sophanem_agility_stone_river_noop	areas/area_desert	configs/desert.loc	high	Sophanem stepping stones/gates; placed desert
+loc	44037	sophanem_gate_left_inactive	areas/area_desert	configs/desert.loc	high	Sophanem stepping stones/gates; placed desert
+loc	44039	sophanem_gate_right_inactive	areas/area_desert	configs/desert.loc	high	Sophanem stepping stones/gates; placed desert
+loc	21785	sorceress_chair	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21783	sorceress_chair_damaged_1	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21784	sorceress_chair_damaged_2	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21795	sorceress_fireplace	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21796	sorceress_pedestal	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21789	sorceress_rug_corner	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21790	sorceress_rug_corner_m	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21787	sorceress_rug_end	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21788	sorceress_rug_end_m	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21786	sorceress_rug_middle	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21791	sorceress_rug_side	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21794	sorceress_shelves	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21793	sorceress_table	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21797	sorceress_wall_deco	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	21798	sorceress_wall_deco_m	areas/area_alkharid	configs/alkharid.loc	high	sorceress stem; placed area_alkharid (high)
+loc	23710	sos_beam	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23930	sos_cave_wall_top_empty	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23923	sos_death_bones1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23924	sos_death_bones2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23925	sos_death_bones3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23926	sos_death_bones4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23721	sos_death_cave_floor_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23722	sos_death_cave_floor_2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23723	sos_death_cave_floor_3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23724	sos_death_cave_floor_4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23927	sos_death_skeleton_1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23928	sos_death_skeleton_2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23929	sos_death_skeleton_3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23726	sos_death_sulphar_gas	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23725	sos_death_sulphar_vent	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23711	sos_death_wall	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23712	sos_death_wall2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23713	sos_death_wall3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	10820	oaktree	skill_woodcutting	configs/trees/oak.loc	high	lostcity skill_woodcutting oak; woodcutting scripts
+loc	23714	sos_death_wall4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23715	sos_death_wall_light	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23716	sos_death_wall_light_glow	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23720	sos_death_wall_top_half	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23717	sos_death_walltop1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23718	sos_death_walltop2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	23719	sos_death_walltop3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18993	sos_fam_bones1	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18994	sos_fam_bones2	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18995	sos_fam_bones3	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18996	sos_fam_bones4	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	19172	sos_fam_dangersign	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares
+loc	18966	sos_fam_door_top	areas/area_stronghold	configs/stronghold.loc	high	stem sos_; Stronghold of Security squares

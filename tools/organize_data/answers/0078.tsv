@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	19488	dragon_javelin_p+	skill_combat	configs/combat.obj	medium	poisoned ammo variants
+obj	19490	dragon_javelin_p++	skill_combat	configs/combat.obj	medium	poisoned ammo variants
+obj	22239	dragon_kiteshield_kit	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	11222	dragon_litarrow	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11223	dragon_litarrow_2	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11224	dragon_litarrow_3	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11225	dragon_litarrow_4	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11226	dragon_litarrow_5	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	20463	dragon_parryingdagger_broken	minigames/minigame_warriorsguild	configs/warriorsguild.obj	medium	dragon defender
+obj	12800	dragon_pickaxe_upgrade_kit	skill_mining	configs/mining.obj	medium	mining tool upgrade
+obj	22242	dragon_platebody_gold	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	22236	dragon_platebody_kit	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	12536	dragon_platelegs_kit	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	20002	dragon_scimitar_ornament_kit	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	31996	dragon_sheet	sailing	configs/sailing.obj	medium	sailing boat dbrow
+obj	11279	dragon_slayer_qip_elvargs_head	quests/quest_dragon	configs/dragon.obj	high	script quest dragon
+obj	12532	dragon_sq_shield_kit	minigames/game_trail	configs/trail.obj	medium	trail reward ornament
+obj	11217	dragon_unlitarrow	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11218	dragon_unlitarrow_2	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11219	dragon_unlitarrow_3	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11220	dragon_unlitarrow_4	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11221	dragon_unlitarrow_5	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	script deserttreasure fire arrows
+obj	11286	dragonfire_visage	general	configs/dragonfire_visage.obj	medium	drops, smithing, vorkath
+obj	22929	dragonfruit	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	22795	dragonfruit_pie	skill_cooking	configs/cooking.obj	medium	cooking dbrow
+obj	22901	dragonfruit_seed_2	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	22902	dragonfruit_seed_3	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	22903	dragonfruit_seed_4	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	22904	dragonfruit_seed_5	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	22877	dragonfruit_tree_seed	skill_farming	configs/farming.obj	high	farming dbrow and scripts
+obj	7372	dragonhide_body_trim	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	7370	dragonhide_body_trim_gold	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	7380	dragonhide_chaps_trim	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	7378	dragonhide_chaps_trim_gold	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	22087	dragonkin_key	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	22092	dragonkin_key_dummy	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	22088	dragonkin_key_frem	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	22091	dragonkin_key_karam	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	22090	dragonkin_key_mory	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	22089	dragonkin_key_zeah	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	scripts dragonslayer2
+obj	23270	dragonmask_adamant	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12524	dragonmask_black	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12520	dragonmask_blue	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12363	dragonmask_bronze	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12518	dragonmask_green	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12365	dragonmask_iron	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12371	dragonmask_lava	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12369	dragonmask_mith	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12522	dragonmask_red	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	23273	dragonmask_rune	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	12367	dragonmask_steel	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+obj	22400	drakans_medallion	quests/quest_tasteofhope	configs/tasteofhope.obj	medium	script tasteofhope
+obj	22783	drake_bones	minigames/minigame_karuulm	configs/karuulm.obj	medium	drake slayer drops
+obj	22957	drake_claw	minigames/minigame_karuulm	configs/karuulm.obj	medium	drake slayer drops
+obj	22960	drake_tooth	minigames/minigame_karuulm	configs/karuulm.obj	medium	drake slayer drops
+obj	11156	dream_astral_shards	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11158	dream_chest	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11155	dream_groundastral	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11159	dream_hunter_box	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11157	dream_lantern	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11151	dream_vial_empty	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11154	dream_vial_full	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11152	dream_vial_water	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	11153	dream_vial_weed	quests/quest_dreammentor	configs/dreammentor.obj	high	stem dream; scripts
+obj	33697	dried_out_venator_heart	areas/area_castle_drakan	configs/castle_drakan.obj	medium	venator of castle drakan
+obj	6655	drill_bottoms	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
+obj	6656	drill_helm	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
+obj	6654	drill_top	macro_drill_demon	configs/macro_drill_demon.obj	high	script macro_drill_demon
+obj	1468	dry_sticks	quests/quest_seaslug	configs/seaslug.obj	high	script seaslug
+obj	22086	ds2_bust_aivas	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22084	ds2_bust_camorra	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22083	ds2_bust_robert	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22085	ds2_bust_tristan	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22051	ds2_crandor_notes	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22037	ds2_karamja_diary	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22065	ds2_lithkren_notes_1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22067	ds2_lithkren_notes_2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22069	ds2_lithkren_notes_3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22071	ds2_lithkren_notes_4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22073	ds2_lithkren_notes_5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22075	ds2_lithkren_notes_6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22077	ds2_lithkren_notes_7	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	25704	ds2_lithkren_notes_complete	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22081	ds2_orb	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22079	ds2_orb_inert	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22096	ds2_potion	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22095	ds2_swamppaste	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22035	ds2_tristan_book	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22053	ds2_ungael_notes_1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22055	ds2_ungael_notes_2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22057	ds2_ungael_notes_3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22059	ds2_ungael_notes_4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22061	ds2_ungael_notes_5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22063	ds2_ungael_notes_6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	25702	ds2_ungael_notes_complete	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	22094	ds2_water_container	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2; scripts
+obj	28369	dt2_anima_portal	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28334	dt2_awakeners_orb	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28410	dt2_banikan_follower_obj	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28403	dt2_charged_cell	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28430	dt2_duke_medallion_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28411	dt2_elder_horn_dummy	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28414	dt2_ghorrock_cell_chisel	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+loc	15771	lotr_ruins_door_boss_exit_2	areas/area_tarn_razorlor	configs/tarn_razorlor.loc	medium	placed 49_72 tarn razorlor
+obj	28413	dt2_ghorrock_cell_knife	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28412	dt2_ghorrock_cell_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28425	dt2_ghorrock_code_converter	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28419	dt2_ghorrock_diamond_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	9787	skillcape_slayer_trimmed	skill_slayer	configs/slayer.obj	medium	slayer cape
+obj	28420	dt2_ghorrock_dragonstone_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28417	dt2_ghorrock_emerald_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28437	dt2_ghorrock_evacuation_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28429	dt2_ghorrock_hint_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+varp	980	varp_brain_quest_var	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.varp	high	scripts brain robbery
+obj	28426	dt2_ghorrock_lantern	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28428	dt2_ghorrock_library_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28415	dt2_ghorrock_lockpick	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28421	dt2_ghorrock_onyx_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+npc	10842	verzik_nylocas_ranged_story	minigames/minigame_tob	configs/tob.npc	high	script tob
+obj	28431	dt2_ghorrock_orders_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28434	dt2_ghorrock_prayer_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28436	dt2_ghorrock_protest_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28422	dt2_ghorrock_rations	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+varp	615	varp_farming_tools	interface_farming	configs/farming.varp	high	name family farming tools
+obj	28432	dt2_ghorrock_refugees_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28433	dt2_ghorrock_request_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28423	dt2_ghorrock_requisition_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28418	dt2_ghorrock_ruby_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28416	dt2_ghorrock_sapphire_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28427	dt2_ghorrock_sliding_cipher	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28424	dt2_ghorrock_square_cipher	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28435	dt2_ghorrock_thankyou_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28382	dt2_kasonde_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28383	dt2_kasonde_potion	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28375	dt2_lassar_anima_portal_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28360	dt2_lassar_icon	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28361	dt2_lassar_icon_part_1	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28362	dt2_lassar_icon_part_2	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28370	dt2_lassar_key_1	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28371	dt2_lassar_key_2	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28372	dt2_lassar_key_3	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28373	dt2_lassar_key_4	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28374	dt2_lassar_key_5	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28376	dt2_lassar_revitalising_idol_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28363	dt2_lassar_rope	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28377	dt2_lassar_shadow_blocker_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28378	dt2_lassar_shadow_torch_t1_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28379	dt2_lassar_shadow_torch_t2_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28380	dt2_lassar_shadow_torch_t3_schematic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28381	dt2_lassar_shadow_torch_t3_schematic_fake	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28405	dt2_medallion_perseriya	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28406	dt2_medallion_sucellus	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28404	dt2_medallion_vardorvis	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28407	dt2_medallion_whisperer	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28408	dt2_pursuer_hairclip	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28368	dt2_revitalising_idol	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28409	dt2_reward_lamp	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28336	dt2_sanguine_torva_kit	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28441	dt2_scar_chest_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28442	dt2_scar_gunpowder	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28468	dt2_scar_maze_1_lore_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28465	dt2_scar_maze_1_lore_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28448	dt2_scar_maze_1_ritual_nerve_air	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28456	dt2_scar_maze_1_ritual_nerve_astral	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28453	dt2_scar_maze_1_ritual_nerve_blood	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28455	dt2_scar_maze_1_ritual_nerve_cosmic	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28458	dt2_scar_maze_1_ritual_nerve_dust	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28445	dt2_scar_maze_1_ritual_nerve_earth	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28447	dt2_scar_maze_1_ritual_nerve_fire	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28460	dt2_scar_maze_1_ritual_nerve_lava	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28454	dt2_scar_maze_1_ritual_nerve_law	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28449	dt2_scar_maze_1_ritual_nerve_mind	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28451	dt2_scar_maze_1_ritual_nerve_nature	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28452	dt2_scar_maze_1_ritual_nerve_smoke	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28450	dt2_scar_maze_1_ritual_nerve_soul	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28459	dt2_scar_maze_1_ritual_nerve_steam	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28446	dt2_scar_maze_1_ritual_nerve_water	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28457	dt2_scar_maze_1_ritual_nerve_wrath	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28461	dt2_scar_maze_1_ritual_translations	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28438	dt2_scar_maze_1_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28469	dt2_scar_maze_2_lore_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28466	dt2_scar_maze_2_lore_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28439	dt2_scar_maze_2_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28470	dt2_scar_maze_3_lore_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28467	dt2_scar_maze_3_lore_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28440	dt2_scar_maze_3_tablet	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28464	dt2_scar_maze_light_lure	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28444	dt2_scar_maze_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28443	dt2_scar_maze_stamina	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28367	dt2_shadow_blocker	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28364	dt2_shadow_torch_t1	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28365	dt2_shadow_torch_t2	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28366	dt2_shadow_torch_t3	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28385	dt2_stranglewood_berries	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28384	dt2_stranglewood_herb	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28389	dt2_stranglewood_key	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28394	dt2_stranglewood_lore_page_1	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28395	dt2_stranglewood_lore_page_2	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28396	dt2_stranglewood_lore_page_3	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28397	dt2_stranglewood_lore_page_4	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28398	dt2_stranglewood_lore_page_5	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28399	dt2_stranglewood_lore_page_6	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28400	dt2_stranglewood_lore_page_7	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28401	dt2_stranglewood_lore_tent_note	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28388	dt2_stranglewood_potion	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28386	dt2_stranglewood_potion_unfinished_1	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28387	dt2_stranglewood_potion_unfinished_2	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28390	dt2_stranglewood_survival_barricade	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28393	dt2_stranglewood_survival_detonator	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28392	dt2_stranglewood_survival_trap	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	28402	dt2_uncharged_cell	quests/quest_deserttreasureii	configs/deserttreasureii.obj	high	stem dt2; scripts
+obj	8870	dttd_dead_zanik	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8887	dttd_follower_obj	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8888	dttd_follower_obj_ham	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8889	dttd_follower_obj_showdown	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8866	dttd_key_1	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8867	dttd_key_2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8868	dttd_key_3	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8869	dttd_key_4	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	8871	dttd_zanik_crate	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd; scripts
+obj	28341	duke_sucellus_mushroom_1	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28343	duke_sucellus_mushroom_2	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28345	duke_sucellus_mushroom_3	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28347	duke_sucellus_mushroom_4	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28342	duke_sucellus_mushroom_1_ground	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28344	duke_sucellus_mushroom_2_ground	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28346	duke_sucellus_mushroom_3_ground	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28348	duke_sucellus_mushroom_4_ground	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28350	duke_sucellus_potion_1_2	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28351	duke_sucellus_potion_1_3	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28352	duke_sucellus_potion_1_4	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28353	duke_sucellus_potion_2_3	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28354	duke_sucellus_potion_2_4	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28355	duke_sucellus_potion_3_4	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28349	duke_sucellus_salt	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28333	duke_sucellus_tablet	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	28250	dukesucelluspet	bosses/boss_dt2	configs/dt2.obj	medium	duke sucellus boss family
+obj	10666	dummy_adamant_heraldic_kiteshield1	stay	-	high	null dummy record
+obj	10669	dummy_adamant_heraldic_kiteshield2	stay	-	high	null dummy record
+obj	10672	dummy_adamant_heraldic_kiteshield3	stay	-	high	null dummy record
+obj	10675	dummy_adamant_heraldic_kiteshield4	stay	-	high	null dummy record
+obj	10678	dummy_adamant_heraldic_kiteshield5	stay	-	high	null dummy record
+obj	10698	dummy_adamant_platebody_gold	stay	-	high	null dummy record
+obj	10697	dummy_adamant_platebody_trim	stay	-	high	null dummy record
+obj	10619	dummy_basic_tk_body	stay	-	high	null dummy record
+obj	22103	dragon_lump	stay	-	high	no home evidence
+obj	22097	dragon_shard	stay	-	high	no home evidence
+obj	22100	dragon_slice	stay	-	high	no home evidence
+obj	24043	dragonstone_armoured_boots	stay	-	high	no home evidence
+obj	24046	dragonstone_gauntlets	stay	-	high	no home evidence
+obj	24034	dragonstone_helmet	stay	-	high	no home evidence
+obj	24037	dragonstone_platebody	stay	-	high	no home evidence
+obj	24040	dragonstone_platelegs	stay	-	high	no home evidence
+obj	26710	dragon_warhammer_ornament	stay	-	high	no home evidence
+obj	34056	dull_sunstone_core	stay	-	high	no home evidence
+obj	33627	dull_zarosian_medal	stay	-	high	no home evidence

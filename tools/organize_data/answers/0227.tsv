@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	38696	hallowed_steps_up	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38428	hallowed_sword_trap	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38430	hallowed_sword_trap_lion	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38438	hallowed_sword_trap_lion_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38429	hallowed_sword_trap_owl	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38437	hallowed_sword_trap_owl_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38432	hallowed_sword_trap_t2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38434	hallowed_sword_trap_t3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38433	hallowed_sword_trap_t2_lion	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38441	hallowed_sword_trap_t2_lion_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38440	hallowed_sword_trap_t2_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38435	hallowed_sword_trap_t3_lion	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38443	hallowed_sword_trap_t3_lion_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38442	hallowed_sword_trap_t3_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38436	hallowed_sword_trap_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38431	hallowed_sword_trap_unicorn	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38439	hallowed_sword_trap_unicorn_thrown	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38447	hallowed_teleport_trap	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38448	hallowed_teleport_trap_forward	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38818	hallowed_treasure_bridge_broken_end1	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38819	hallowed_treasure_bridge_broken_end2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38820	hallowed_treasure_bridge_broken_end1_pool	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38821	hallowed_treasure_bridge_broken_end2_pool	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38822	hallowed_treasure_bridge_panel_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38823	hallowed_treasure_bridge_panel_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38824	hallowed_treasure_bridge_panel_03	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38825	hallowed_treasure_bridge_panel_edge_01	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38826	hallowed_treasure_bridge_panel_edge_02	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38814	hallowed_treasure_construction_decking_final	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38812	hallowed_treasure_construction_decking_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38817	hallowed_treasure_construction_decking_pool_final	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38815	hallowed_treasure_construction_decking_pool_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38816	hallowed_treasure_construction_decking_pool_ready	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38813	hallowed_treasure_construction_decking_ready	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38806	hallowed_treasure_construction_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38811	hallowed_treasure_construction_pool_final	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38809	hallowed_treasure_construction_pool_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38827	hallowed_treasure_magic_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	39534	hallowed_treasure_prayer_barrier_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38799	hallowed_treasure_prayer_final	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38802	hallowed_treasure_prayer_final_mirror	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38797	hallowed_treasure_prayer_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38800	hallowed_treasure_prayer_inactive_mirror	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38791	hallowed_treasure_ranged_hallowed	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38792	hallowed_treasure_ranged_mithril	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38794	hallowed_treasure_ranged_pillar_inactive	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38795	hallowed_treasure_ranged_pillar_lower	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	38796	hallowed_treasure_ranged_pillar_top	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_/hs_; squares 35-40_90-93
+loc	10807	handsand_coffee	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10813	handsand_counter	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10812	handsand_counter_multiloc	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10810	handsand_noticeboard	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10811	handsand_noticeboard2	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10814	handsand_sandpit_anim	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10815	handsand_shopsign	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10808	handsand_table	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	10809	handsand_wastepaper_bin	quests/quest_handinthesand	configs/handsand.loc	high	stem handsand; handsand.varp exists
+loc	11415	hanging_rope	stay	-	medium	no placement; nothing points anywhere
+loc	5555	hanging_tapestry1	areas/lumbridge	configs/lumbridge.loc	medium	placed Lumbridge high; copies elsewhere
+loc	5556	hanging_tapestry2	areas/lumbridge	configs/lumbridge.loc	medium	placed Lumbridge high; copies elsewhere
+loc	46198	hanging_vine_arcane_short	stay	-	medium	no placement; nothing points anywhere
+obj	3026	3dose2restore	skill_herblore	configs/brewing/potions.obj	high	potion; lostcity skill_herblore
+loc	46199	hanging_vine_bloody_short	stay	-	medium	no placement; nothing points anywhere
+loc	51103	hanging_vine_pmoon01	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon; Neypotzli squares
+loc	51104	hanging_vine_pmoon01_short	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	stem pmoon; Neypotzli squares
+loc	899	hangingbannerl	general	configs/hanging_banner.loc	medium	same banner in Lumbridge, Khazard, Wilderness
+loc	900	hangingbannerl_white	general	configs/hanging_banner.loc	medium	same banner in Lumbridge, Khazard, Wilderness
+loc	901	hangingbannerr	general	configs/hanging_banner.loc	medium	same banner in Lumbridge, Khazard, Wilderness
+loc	902	hangingbannerr_white	general	configs/hanging_banner.loc	medium	same banner in Lumbridge, Khazard, Wilderness
+loc	1159	hangingbasket	general	configs/hanging_basket.loc	medium	same basket in many areas
+loc	9077	hangingdyefabricl	general	configs/hanging_dye.loc	medium	same dye fabric in several areas
+loc	9078	hangingdyefabricr	general	configs/hanging_dye.loc	medium	same dye fabric in several areas
+loc	3756	harmless_black_slab	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	3753	harmless_cave_rocks_left	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	3754	harmless_cave_rocks_right	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	3755	harmless_cave_ruins	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6725	harmless_cavewall_top5_outer	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6726	harmless_cavewall_top5_outer2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6722	harmless_cavewall_top_light	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6724	harmless_cavewall_top_outer	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5264	harmless_dead_grass1	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5265	harmless_dead_grass2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5266	harmless_dead_grass3	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	4030	harmless_dead_palm_base	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5261	harmless_dead_palm_leaning_base	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5262	harmless_dead_palm_leaning_mid	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5263	harmless_dead_palm_leaning_top	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+npc	11468	giants_foundry_kovac_quest	quests/quest_sleepinggiants	configs/sleepinggiants.npc	high	single script quest_sleepinggiants
+loc	5267	harmless_dead_palm_leaves	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5268	harmless_dead_palm_leaves_bits	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5005	harmless_dead_palm_mid	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	4027	harmless_dead_palm_stump	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5260	harmless_dead_palm_top	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5259	harmless_dead_palm_uppermid	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	4028	harmless_dead_tree	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	4029	harmless_dead_tree_trunk	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5274	harmless_dugupsoil1	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5275	harmless_dugupsoil2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5276	harmless_dugupsoil3	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6710	harmless_dugupsoil1_cavefloor	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6711	harmless_dugupsoil2_cavefloor	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6712	harmless_dugupsoil3_cavefloor	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6713	harmless_dugupsoil4_cavefloor	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6714	harmless_dugupsoil5_cavefloor	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5271	harmless_dugupsoil_squished1	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5272	harmless_dugupsoil_squished2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5273	harmless_dugupsoil_squished3	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6715	harmless_dungeon_flagstones1	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6716	harmless_dungeon_flagstones2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6717	harmless_dungeon_flagstones3	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6718	harmless_dungeon_flagstones4	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6719	harmless_dungeon_flagstones5	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6720	harmless_dungeon_flagstones6	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6721	harmless_dungeon_flagstones7	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6703	harmless_dungeon_rocks	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6704	harmless_dungeon_rocks2	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5287	harmless_mine_stalagtite_01	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+varp	3146	varp_ca_boss_tasks9	interface_combat_achievements	configs/ca.varp	high	combat achievement task varp
+loc	5551	harmless_mine_stalagtite_02	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5277	harmless_mine_wall	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5285	harmless_mine_wall_for_mining	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5278	harmless_mine_wall_rocky	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5286	harmless_mine_wall_skulls	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5282	harmless_mine_wall_support_left	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5283	harmless_mine_wall_support_right	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	5284	harmless_mine_wall_support_mid	areas/area_mos_leharmless	configs/mos_leharmless.loc	high	stem harmless_; Mos Le Harmless squares
+loc	6707	harmless_rock_pool	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless_ family
+loc	6709	harmless_rock_pool_bits	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless_ family
+loc	6708	harmless_rock_pool_small	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	stem harmless_ family
+loc	1056	harrysfishingsign	areas/area_catherby	configs/catherby.loc	high	Harry sign; placed Catherby
+loc	11446	haunteddoorl_inactive	quests/quest_haunted	configs/quest_haunted.loc	medium	stem haunted; haunted quest scripts
+loc	11447	haunteddoorr_inactive	quests/quest_haunted	configs/quest_haunted.loc	medium	stem haunted; haunted quest scripts
+loc	161	hauntedleverdown	quests/quest_haunted	configs/quest_haunted.loc	medium	stem haunted; haunted quest scripts
+loc	4922	hauntedmine_back_entrance2_inside	quests/quest_hauntedmine	configs/quest_hauntedmine.loc	high	stem hauntedmine; cart tunnels
+loc	29332	hauntedmine_crystalshortcut_entrance	quests/quest_hauntedmine	configs/quest_hauntedmine.loc	high	stem hauntedmine; cart tunnels
+loc	29333	hauntedmine_crystalshortcut_exit	quests/quest_hauntedmine	configs/quest_hauntedmine.loc	high	stem hauntedmine; cart tunnels
+loc	4920	hauntedmine_secondary_entrance_inside	quests/quest_hauntedmine	configs/quest_hauntedmine.loc	high	stem hauntedmine; cart tunnels
+loc	158	hauntedwalll	quests/quest_haunted	configs/quest_haunted.loc	medium	stem haunted; haunted quest scripts
+loc	159	hauntedwallr	quests/quest_haunted	configs/quest_haunted.loc	medium	stem haunted; haunted quest scripts
+loc	60103	haven_tower_basement_cage_small	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60104	haven_tower_basement_cage_small_broken	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60105	haven_tower_basement_cage_tall	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60106	haven_tower_basement_cage_tall_broken	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60109	haven_tower_basement_table_restraint	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60110	haven_tower_basement_table_restraint_skeleton	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60107	haven_tower_basement_table_tools	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60108	haven_tower_basement_table_tools_broken	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60095	haven_tower_basement_wall_stone	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60096	haven_tower_basement_wall_stone_cave_join	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60097	haven_tower_basement_wall_stone_cave_join_mirror	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60098	haven_tower_basement_wall_stone_cave_mid	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60099	haven_tower_basement_wall_stone_cave_support_right	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60100	haven_tower_basement_wall_stone_cave_support_left	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	60101	haven_tower_basement_wall_stone_cave_support_mid	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	placed western ocean underground
+loc	1262	hay_1	general	configs/hay.loc	medium	hay in several areas
+loc	1263	hay_2	general	configs/hay.loc	medium	hay in several areas
+loc	8713	hay_bale	general	configs/hay.loc	medium	hay in several areas
+loc	8715	hay_bale_thin	general	configs/hay.loc	medium	hay in several areas
+loc	60371	hazardous_water_profane_1x1_01	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60372	hazardous_water_profane_1x1_02	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60373	hazardous_water_profane_1x1_03	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60374	hazardous_water_profane_1x1_04	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60375	hazardous_water_profane_1x1_05	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60376	hazardous_water_profane_1x1_06	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60368	hazardous_water_profane_2x2_01	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60369	hazardous_water_profane_2x2_02	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60370	hazardous_water_profane_2x2_03	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	60575	hazardous_water_profane_ghost	areas/area_desert	configs/desert.loc	medium	placement_high desert; one stem
+loc	46714	hazeel_chest_open	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	high	stem hazeel; Hazeel Cult quest
+loc	46715	hazeel_chest_closed_noop	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	high	stem hazeel; Hazeel Cult quest
+loc	46706	hazeelcbopen_noop	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	high	stem hazeel; Hazeel Cult quest
+loc	1178	heather	general	configs/heather.loc	medium	heather in Ardougne, Seers, Witchaven
+loc	1179	heather2	general	configs/heather.loc	medium	heather in Ardougne, Seers, Witchaven
+loc	1180	heather3	general	configs/heather.loc	medium	heather in Ardougne, Seers, Witchaven
+loc	55067	hedge_aldarin01_corner01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	55068	hedge_aldarin01_end01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	55066	hedge_aldarin01_middle01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	23105	hellhound_firewall	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+varp	4981	varp_crab_traps_1	skill_hunter	configs/crab_traps.varp	medium	crab trap varbits; hunter
+loc	23102	hellhound_iron_gate_lowered	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	26571	hellhound_iron_gate_upper	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	21763	hellhound_lair_chains_01	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	21765	hellhound_lair_horns_01	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	21766	hellhound_lair_horns_nobones_01	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	26570	hellhound_lair_torch	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	27059	hellhound_lair_trapdoor	areas/area_taverly	configs/taverly.loc	medium	hellhound lair; Taverley squares
+loc	2737	helmet_store_icon	general	configs/store_icons.loc	medium	shop icon in several areas
+loc	850	helmetrack	general	configs/helmetrack.loc	medium	rack in several areas
+loc	24231	helmetrack_offset_for_falador_castle_wall	areas/area_falador	configs/falador.loc	high	named Falador; placed Falador
+loc	408	henge_diagonal	areas/area_taverly	configs/taverly.loc	medium	placed Taverley
+loc	8144	herb_1_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	8145	herb_2_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	8146	herb_3_diseased	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	8136	herb_patch_weeds_1_mory	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	8137	herb_patch_weeds_2_mory	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	8138	herb_patch_weeds_3_mory	skill_farming	configs/farming.loc	high	farming patch stage; used_by farming patches
+loc	2753	herbalist_store_icon	general	configs/store_icons.loc	medium	shop icon in several areas
+loc	1055	herbalistsign	areas/area_taverly	configs/taverly.loc	medium	placed Taverley
+loc	34444	hespori_cave_rocks_falloff	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34440	hespori_cave_wall_top	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34442	hespori_cave_wall_top_inside_corner	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34443	hespori_cave_wall_top_outside_corner	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+obj	12697	3dose2combat	skill_herblore	configs/brewing/potions.obj	high	potion; lostcity skill_herblore
+loc	34441	hespori_cave_wall_top_straight	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34438	hespori_cave_wall_vines	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34439	hespori_cave_wall_vines_a	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34437	hespori_dead_noop	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	34630	hespori_patch	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33726	hespori_patch_seed	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33725	hespori_patch_weeded	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33722	hespori_patch_weeds_3	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33723	hespori_patch_weeds_2	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33724	hespori_patch_weeds_1	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33727	hespori_plant_1	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33728	hespori_plant_2	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33730	hespori_plant_dead	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	33729	hespori_plant_fullygrown	minigames/minigame_hespori	configs/hespori.loc	high	stem hespori_; Hespori cave
+loc	51755	hg_barrel_basket01_empty01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51754	hg_barrel_basket01_food01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51753	hg_barrel_clay01_empty01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51752	hg_barrel_clay01_food01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51749	hg_barrel_pot01_empty01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51748	hg_barrel_pot01_food01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51751	hg_barrel_woven01_empty01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51750	hg_barrel_woven01_food01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51758	hg_bundle_hay01_landing01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51746	hg_cavekit_roots01_bottom01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51747	hg_cavekit_roots01_top01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51724	hg_chair_tavern02_default01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51726	hg_chair_tavern02_hide01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	17159	dk_meeting_ladder	quests/quest_blackknight	configs/quest_blackknight.loc	medium	only script quest_blackknight
+loc	51727	hg_chair_tavern02_hide02	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51725	hg_chair_tavern02_sewing01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51729	hg_cooking_fire_plate	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51728	hg_cooking_fire_trivet	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51730	hg_cooking_table	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	54450	hg_cooking_table_twilight	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51731	hg_lantern_hanging_large01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51757	hg_nest_quetzal01_default01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51745	hg_pillar_hunterguild01_default01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51737	hg_rug_antelope01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51738	hg_rug_antelope01_corner02	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51739	hg_rug_antelope01_corner03	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51740	hg_rug_antelope01_corner04	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51741	hg_rug_antelope01_edge01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51742	hg_rug_antelope01_edge02	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51743	hg_rug_antelope01_edge03	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51744	hg_rug_antelope01_edge04	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51732	hg_seating_armchair_default01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51756	hg_table_food01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51719	hg_table_tavern02_corner01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51718	hg_table_tavern02_default01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51721	hg_table_tavern02_door01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares
+loc	51722	hg_table_tavern02_square01	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51723	hg_table_tavern02_square01_fur02	areas/area_varlamore	configs/varlamore.loc	medium	stem hg_/aldarin; Varlamore squares
+loc	51720	hg_table_tavern02_taps01	areas/area_varlamore	configs/varlamore.loc	high	stem hg_/aldarin; Varlamore squares

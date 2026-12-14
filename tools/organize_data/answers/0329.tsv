@@ -1,0 +1,249 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	17061	xbows_peninsular_south_tree_grappled	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17060	xbows_peninsular_south_tree_tied	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17071	xbows_raft_bl	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17068	xbows_raft_br	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17070	xbows_raft_tl	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17069	xbows_raft_tr	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17046	xbows_regicide_grapple_tree	quests/quest_regicide	configs/regicide.loc	medium	stem regicide grapple tree
+loc	17081	xbows_regicide_grapple_tree_bottom	quests/quest_regicide	configs/regicide.loc	medium	stem regicide grapple tree
+loc	17080	xbows_regicide_grapple_tree_top	quests/quest_regicide	configs/regicide.loc	medium	stem regicide grapple tree
+loc	31850	xbows_rock_grappled	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17042	xbows_rock_hilltop_basic	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17043	xbows_rock_hilltop_grappled	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31852	xbows_rock_hilltop_obs	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17064	xbows_rock_island_basic	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17065	xbows_rock_island_rope	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31848	xbows_rock_not_grappled	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31854	xbows_rocks	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	33422	xbows_rocks_hiddenop	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31855	xbows_rocks_route	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31851	xbows_rope_diag_with_rocks	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	33421	xbows_rope_diagonal_inactive_obs	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	31849	xbows_rope_diagonal_obs	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17088	xbows_tall_castlewall	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17047	xbows_yanille_castlewall	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17039	xbows_yewtree_basic	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17041	xbows_yewtree_rope_grappled	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	17040	xbows_yewtree_rope_tied	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	27098	xmas15_empty_sofa	seasonal	configs/xmas2015.loc	medium	christmas 2015 event
+loc	33480	xmas18_sapling	seasonal	configs/xmas2018.loc	medium	christmas 2018 event
+loc	40868	xmas2020_poh_roof	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40870	xmas2020_poh_roof_mirror	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40869	xmas2020_poh_roofb	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40862	xmas2020_poh_wall	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40928	xmas20_cavewall	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40890	xmas20_crevice_upstairs	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40925	xmas20_falloff_1	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40926	xmas20_falloff2_1	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40927	xmas20_falloff_3	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	40896	xmas20_pebbles	seasonal	configs/xmas2020.loc	medium	christmas 2020 event
+loc	46536	xmas22_best_times	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46511	xmas22_bush01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46517	xmas22_cabin01_roof01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46518	xmas22_cabin01_roofing01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46519	xmas22_cabin01_roofing02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46520	xmas22_cabin01_wall01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46521	xmas22_cabin0l_window01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46471	xmas22_candycane01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46472	xmas22_candycane02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46473	xmas22_candycane03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46474	xmas22_candycane04	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46459	xmas22_candycane_fence	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46460	xmas22_candycane_fence_end	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46504	xmas22_canopy01_small01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46445	xmas22_coal_deposit_large	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46444	xmas22_coal_deposit_small	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46447	xmas22_conveyor	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46507	xmas22_decoration_holly02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46508	xmas22_decoration_holly03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46505	xmas22_decoration_hollywreath01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46506	xmas22_decoration_hollywreath01_offset01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46442	xmas22_entrance_portal	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46443	xmas22_entrance_portal2	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46509	xmas22_evergreen_snowy_large	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46510	xmas22_evergreen_vsnowy	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46458	xmas22_exit_doorway	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46540	xmas22_fai_falador_roofkit_slate	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46541	xmas22_fai_falador_roofkit_slate_top	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46512	xmas22_footprints_snow01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46513	xmas22_footprints_snow02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46457	xmas22_generic_block_1x1	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46455	xmas22_generic_block_2x2	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46456	xmas22_generic_block_2x2_exit	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46451	xmas22_gingerbread_high	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46449	xmas22_gingerbread_low	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46450	xmas22_gingerbread_medium	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46452	xmas22_gingerbread_negative	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46480	xmas22_hedge01_snow01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46481	xmas22_hedge01_snow02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46482	xmas22_hedge01_snow03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46483	xmas22_hedge01_snow04	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46484	xmas22_hedgecorner01_snow01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46448	xmas22_hopper_npc	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46446	xmas22_hopper_player	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46477	xmas22_ice01_dugupsoil01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46478	xmas22_ice01_dugupsoil02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46479	xmas22_ice01_dugupsoil03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46500	xmas22_pillow_cat	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46537	xmas22_plantpot	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46535	xmas22_poh_doubledoor_inactive	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46467	xmas22_present01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46468	xmas22_present02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46469	xmas22_present03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46470	xmas22_present04	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46492	xmas22_pub01_barstool01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46493	xmas22_pub01_barstool01_tall01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46494	xmas22_pub01_diningchair01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46495	xmas22_pub01_diningtable01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46496	xmas22_pub01_diningtable02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46499	xmas22_pub01_fireplace01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46491	xmas22_pub01_gate01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46497	xmas22_pub01_outdoortable01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46502	xmas22_pub01_rugcorner01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46501	xmas22_pub01_rugmiddle01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46503	xmas22_pub01_rugside01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46485	xmas22_pub01_stairs_left01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46486	xmas22_pub01_stairs_left02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46487	xmas22_pub01_stairs_left03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46488	xmas22_pub01_stairs_righ01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46489	xmas22_pub01_stairs_righ02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46490	xmas22_pub01_stairs_righ03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46454	xmas22_snowball_pile	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46453	xmas22_snowball_pile_special	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46534	xmas22_snowgame01_goldballs01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46532	xmas22_snowgame01_golden01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46527	xmas22_snowgame01_small01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46528	xmas22_snowgame01_small02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46529	xmas22_snowgame01_small03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46530	xmas22_snowgame01_small04	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46531	xmas22_snowgame01_small05	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46522	xmas22_snowgame01_snow01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46523	xmas22_snowgame01_snow02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46524	xmas22_snowgame01_snow03	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46525	xmas22_snowgame01_snow04	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46526	xmas22_snowgame01_snow05	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46533	xmas22_snowgame01_snowballs01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46516	xmas22_snowman01_complete01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46514	xmas22_tree01_potted01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46515	xmas22_tree01_potted02	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	50042	xmas23_candycane01	seasonal	configs/xmas2023.loc	medium	christmas 2023 event
+loc	50043	xmas23_candycane02	seasonal	configs/xmas2023.loc	medium	christmas 2023 event
+loc	50044	xmas23_candycane03	seasonal	configs/xmas2023.loc	medium	christmas 2023 event
+loc	50036	xmas23_shark_child	seasonal	configs/xmas2023.loc	medium	christmas 2023 event
+loc	50046	xmas23_snowman01_complete01	seasonal	configs/xmas2023.loc	medium	christmas 2023 event
+loc	55916	xmas24_bush01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55967	xmas24_candycane01_broken01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55966	xmas24_candycane01_crate01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55919	xmas24_candycane01_default01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55923	xmas24_candycane01_default02	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55927	xmas24_candycane01_default03	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55921	xmas24_candycane01_default01_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55925	xmas24_candycane01_default02_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55929	xmas24_candycane01_default03_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55931	xmas24_candycane01_fence01_default01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55932	xmas24_candycane01_fence01_end01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55968	xmas24_candycane02_broken01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55965	xmas24_candycane02_crate01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55933	xmas24_candycane02_default01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55937	xmas24_candycane02_default02	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55941	xmas24_candycane02_default03	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55935	xmas24_candycane02_default01_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55939	xmas24_candycane02_default02_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55943	xmas24_candycane02_default03_m	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55944	xmas24_candycane02_fence01_default01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55945	xmas24_candycane02_fence01_end01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55963	xmas24_hole_burrow01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55913	xmas24_oaktree01_snow01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55952	xmas24_pub01_fireplace01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55957	xmas24_sunflowers01_broken01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55958	xmas24_sunflowers01_broken02	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55914	xmas24_tree01_snow01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55915	xmas24_tree02_snow01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55953	xmas24_tree03_wintumber01	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	55954	xmas24_tree03_wintumber01_2x2	seasonal	configs/xmas2024.loc	medium	christmas 2024 event
+loc	60599	xmas25_blue_inn_bar_left	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60600	xmas25_blue_inn_bar_right	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60593	xmas25_blue_inn_bar_middle	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60595	xmas25_blue_inn_bar_middle2	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60597	xmas25_blue_inn_bar_middle3	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60589	xmas25_blue_inn_drinks_bar_left	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60591	xmas25_blue_inn_drinks_bar_right	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60585	xmas25_blue_inn_drinks_bar_middle	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60587	xmas25_blue_inn_drinks_bar_middle2	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60611	xmas25_crate01_broccoli01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60608	xmas25_crate01_carrot01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60613	xmas25_crate01_fish01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60612	xmas25_crate01_fruit01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60614	xmas25_crate01_meat01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60609	xmas25_crate01_tomato01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60610	xmas25_crate01_vegetable01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60616	xmas25_snowball_pile	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60576	xmas25_table01_empty01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60578	xmas25_table01_drink01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60579	xmas25_table01_food01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	60580	xmas25_table01_vegetable01	seasonal	configs/xmas2025.loc	medium	christmas 2025 event
+loc	46464	xmas_carpet_corner	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46465	xmas_carpet_corner_alt	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46466	xmas_carpet_end	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46461	xmas_carpet_middle	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46462	xmas_carpet_side	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46463	xmas_carpet_side_alt	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	46476	xmas_ice01_corner01	seasonal	configs/xmas2022.loc	medium	christmas 2022 event
+loc	34659	xmts_pub_sign	areas/area_lumbridge	configs/lumbridge.loc	medium	Sheared Ram; placement high lumbridge
+loc	56329	yama_dugupsoil1	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56330	yama_dugupsoil2	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56331	yama_dugupsoil3	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56332	yama_dugupsoil4	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56333	yama_dugupsoil5	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56334	yama_dugupsoil6	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56248	yama_pedestal	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	56358	yama_shadow_pool	areas/area_yamas_lair	configs/yamas_lair.loc	medium	stem yama; placed yamas lair
+loc	13125	yanille_poh_roof	skill_construction	configs/construction.loc	medium	poh style house kit
+loc	13116	yanille_poh_wall	skill_construction	configs/construction.loc	medium	poh style house kit
+loc	62417	yanille_wallclimb	skill_agility	configs/agility.loc	medium	grapple shortcut family xbows
+loc	9505	yellow_grass1	general	configs/grass.loc	medium	grass in several areas
+loc	9506	yellow_grass2	general	configs/grass.loc	medium	grass in several areas
+loc	9507	yellow_grass3	general	configs/grass.loc	medium	grass in several areas
+loc	42427	yewtree_noop	skill_woodcutting	configs/woodcutting.loc	medium	tree resource
+loc	60169	ynysdail_cave_entrance	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	stem ynysdail; placed western ocean
+loc	60170	ynysdail_cave_exit	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	stem ynysdail; placed western ocean
+loc	60168	ynysdail_cave_wall_lower	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	stem ynysdail; placed western ocean
+loc	60171	ynysdail_stalagtite_01	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	stem ynysdail; placed western ocean
+loc	60172	ynysdail_stalagtite_02	areas/area_western_ocean_underground	configs/western_ocean_underground.loc	medium	stem ynysdail; placed western ocean
+loc	47339	yommitree_dummy_for_loottracker	skill_woodcutting	configs/woodcutting.loc	medium	tree resource
+loc	29727	z_mystery_letter	stay	-	medium	no placement or refs
+loc	36196	zalcano_altar	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36201	zalcano_barrier	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36198	zalcano_entrance	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36197	zalcano_exit	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36195	zalcano_furnace	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36176	zalcano_prison_corner_01	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36179	zalcano_prison_corner_03	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36180	zalcano_prison_corner_04	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36181	zalcano_prison_corner_05	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36173	zalcano_prison_wall_02	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36163	zalcano_prison_wall_01a	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36165	zalcano_prison_wall_01a_doorway	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36169	zalcano_prison_wall_01b	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36166	zalcano_prison_wall_01b_doorway	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36170	zalcano_prison_wall_01c	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36167	zalcano_prison_wall_01c_doorway	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36171	zalcano_prison_wall_01d	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36168	zalcano_prison_wall_01d_doorway	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36174	zalcano_prison_wall_03a	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36175	zalcano_prison_wall_03b	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36186	zalcano_prison_wall_altar_a	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36187	zalcano_prison_wall_altar_b	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36183	zalcano_prison_wall_corner_01b	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36184	zalcano_prison_wall_corner_01c	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36188	zalcano_prison_wall_furnace_a	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36189	zalcano_prison_wall_furnace_b	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36190	zalcano_prison_wall_furnace_c	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36191	zalcano_prison_wall_furnace_d	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36192	zalcano_rock_active	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36194	zalcano_rock_inactive	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36193	zalcano_rock_partial	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36199	zalcano_symbol_damage	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	36200	zalcano_symbol_empower	bosses/boss_zalcano	configs/zalcano.loc	high	stem zalcano; placed prifddinas
+loc	28899	zeah_cata_exit_top	minigames/minigame_catacombs	configs/catacombs.loc	medium	catacombs stem; placed kourend underground

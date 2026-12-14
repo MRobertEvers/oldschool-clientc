@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	4687	synth_swarm	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4365	synth_synth	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4688	synth_tanglefoot	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4849	synth_tbwt	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4850	synth_tbwtcleanup	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16350	synth_tcs	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4851	synth_tearsofguthix	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4548	synth_telegrab	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4549	synth_teleport	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4478	synth_teleportscroll	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4852	synth_templeoflight	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4853	synth_templetrekking	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4689	synth_terrorbird	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4854	synth_thefeud	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4855	synth_thegolem	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4856	synth_thelosttribe	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4475	synth_thenightmareofashihama	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4513	synth_thermonuclear	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4398	synth_thieving	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4974	synth_thieving_dupe1	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4857	synth_throneofmiscellania	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4514	synth_thunderkhopesh	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4690	synth_tiger	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4691	synth_toad	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4858	synth_tob	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4899	synth_tombsofamascut	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4692	synth_torcher	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4888	synth_tormenteddemons	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16381	synth_tortugan	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4859	synth_tote	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4860	synth_touristtrapqip	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4861	synth_toweroflife	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4693	synth_towncrier	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4862	synth_tradefloor	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4863	synth_trawler	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16382	synth_trawling	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4864	synth_treasurehunt	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4865	synth_treevillage	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4694	synth_troll	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4866	synth_trollrescue	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4867	synth_trollromance	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4868	synth_troublebrewing	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4695	synth_turoth	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4399	synth_twilightspromise	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4869	synth_twocats	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4696	synth_tzhaar	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4395	synth_ueyatlalliprotectionspell	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4910	synth_ui	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4941	synth_unarmed	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4870	synth_undeadbarrows	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4871	synth_undeaddungeonlotr	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4550	synth_undeadrot	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4872	synth_undergroundpass	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4697	synth_unicorn	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16375	synth_unquietocean	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4873	synth_unsummoning	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4874	synth_upass4	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4698	synth_vampire	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4875	synth_vampirewarrior	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4754	synth_vardorvisboss	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4373	synth_varlamore	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4400	synth_varlamorepart2	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16326	synth_varlamorepart3	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4876	synth_varrockmuseum	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4980	synth_vetion	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4551	synth_vulnerability	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4699	synth_vulture	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4700	synth_wallbeast	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4877	synth_wanted	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4911	synth_wardensboss	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4942	synth_warhammer	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4878	synth_warriorsguild	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4879	synth_watchtower	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4458	synth_water	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4552	synth_water_dupe1	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4701	synth_watercreature	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4702	synth_waterfiend	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4553	synth_weaken	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4755	synth_weaponreward	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4889	synth_weaponrewards	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4978	synth_weapons	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4880	synth_werewolfagilityarea	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4881	synth_wgs	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4882	synth_wgs2024	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4756	synth_whispererboss	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4459	synth_wilderness	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4979	synth_wildernessbossrework	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4460	synth_wind	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4554	synth_wind_dupe1	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16383	synth_windcatcher	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4894	synth_wiseoldman	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4703	synth_wizard	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4704	synth_wolf	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4439	synth_wood	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4923	synth_wood_dupe1	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4975	synth_woodcutting	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4976	synth_wotf	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4410	synth_wyrmagility	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4492	synth_xmas2023	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4493	synth_xmas2024	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4895	synth_xmas2006evilgublinch	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	16344	synth_yama	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4912	synth_zabakboss	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4555	synth_zap	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4705	synth_zogre	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4896	synth_zogreflesheaters	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4706	synth_zombie	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	4897	synth_zygomites	general	configs/synth.dbrow	medium	synth sound table; many users
+dbrow	6088	telescope_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6136	theme_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6093	throne_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6094	throneroom_cage_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6045	throneroom_chairs_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6114	tipjar_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	4997	tithe_shop_autoweed	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4998	tithe_shop_autoweed_toggle	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4987	tithe_shop_compost	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4986	tithe_shop_farmers_feet	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4983	tithe_shop_farmers_hat	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4985	tithe_shop_farmers_legs	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4984	tithe_shop_farmers_torso	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4990	tithe_shop_grape_blessing	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4989	tithe_shop_grape_seed	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4991	tithe_shop_herb_box	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4994	tithe_shop_herb_sack	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4993	tithe_shop_seed_box	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4992	tithe_shop_seed_pack	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4988	tithe_shop_supercompost	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4995	tithe_shop_watering_can	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	4996	tithe_shop_watering_can_recharge	skill_farming	configs/tithe_farm.dbrow	high	tithe farm shop stock
+dbrow	2363	tonsure	player	configs/player_design.dbrow	medium	character design style
+dbrow	6081	tool_store_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6134	topiary_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	2393	torso_bodice	player	configs/player_design.dbrow	medium	character design style
+dbrow	2392	torso_corsetry	player	configs/player_design.dbrow	medium	character design style
+dbrow	2388	torso_crop_top	player	configs/player_design.dbrow	medium	character design style
+dbrow	2364	torso_cuffed_shirt	player	configs/player_design.dbrow	medium	character design style
+dbrow	2367	torso_dark_buttons	player	configs/player_design.dbrow	medium	character design style
+dbrow	2391	torso_frilly	player	configs/player_design.dbrow	medium	character design style
+dbrow	2369	torso_jacket	player	configs/player_design.dbrow	medium	character design style
+dbrow	2366	torso_light_buttons	player	configs/player_design.dbrow	medium	character design style
+dbrow	2359	torso_plain	player	configs/player_design.dbrow	medium	character design style
+dbrow	2389	torso_polo_neck	player	configs/player_design.dbrow	medium	character design style
+dbrow	2385	torso_princely	player	configs/player_design.dbrow	medium	character design style
+dbrow	2386	torso_ripped_weskit	player	configs/player_design.dbrow	medium	character design style
+dbrow	2373	torso_shirt	player	configs/player_design.dbrow	medium	character design style
+dbrow	2390	torso_simple	player	configs/player_design.dbrow	medium	character design style
+dbrow	2383	torso_stitching	player	configs/player_design.dbrow	medium	character design style
+dbrow	2362	torso_sweater	player	configs/player_design.dbrow	medium	character design style
+dbrow	2361	torso_torn	player	configs/player_design.dbrow	medium	character design style
+dbrow	2387	torso_torn_weskit	player	configs/player_design.dbrow	medium	character design style
+dbrow	2384	torso_two_toned	player	configs/player_design.dbrow	medium	character design style
+dbrow	2365	torso_vest	player	configs/player_design.dbrow	medium	character design style
+dbrow	2376	tousled	player	configs/player_design.dbrow	medium	character design style
+dbrow	6123	toy_box_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6096	trapdoor_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6124	treasure_chest_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6106	treasure_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6109	tree_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	7011	troll_stronghold_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	9646	trollheim_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	2395	twoback	player	configs/player_design.dbrow	medium	character design style
+dbrow	17177	ui_highlighting_fx_pulse_ping_tfa	general	configs/ui_highlighting.dbrow	medium	ui highlighting style family
+dbrow	7037	ui_highlighting_fx_pulse_tutorial_alert	general	configs/ui_highlighting.dbrow	medium	ui highlighting style family
+dbrow	7035	ui_highlighting_fx_pulse_tutorial_cta	general	configs/ui_highlighting.dbrow	medium	ui highlighting style family
+dbrow	2397	undercut	player	configs/player_design.dbrow	medium	character design style
+dbrow	16392	vampyrium	areas/area_vampyrium	configs/vampyrium.dbrow	medium	named for area; ambient sound
+dbrow	6991	varrock_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	2410	viking	player	configs/player_design.dbrow	medium	character design style
+dbrow	2358	vizier_facial_hair	player	configs/player_design.dbrow	medium	character design style
+dbrow	6087	wallchart_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	6051	wardrobe_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	2382	warriormonk	player	configs/player_design.dbrow	medium	character design style
+dbrow	7003	watchtower_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	6995	waterbirth_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	2356	waxed_facial_hair	player	configs/player_design.dbrow	medium	character design style
+dbrow	6060	weapon_rack_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	7012	weiss_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	7016	west_ardougne_teleport	skill_magic	configs/magic_teleports.dbrow	medium	magic teleport spell row
+dbrow	3619	wildspikes	player	configs/player_design.dbrow	medium	character design style
+dbrow	3621	windbraids	player	configs/player_design.dbrow	medium	character design style
+dbrow	6079	workbench_hotspot	skill_construction	configs/poh_hotspot.dbrow	high	poh hotspot; construction scripts
+dbrow	3772	wyrm_agility_rewards_shop_stock_1	skill_agility	configs/wyrm_agility.dbrow	medium	wyrm agility rewards shop
+dbrow	3773	wyrm_agility_rewards_shop_stock_2	skill_agility	configs/wyrm_agility.dbrow	medium	wyrm agility rewards shop
+dbrow	3774	wyrm_agility_rewards_shop_stock_3	skill_agility	configs/wyrm_agility.dbrow	medium	wyrm agility rewards shop
+dbrow	3775	wyrm_agility_rewards_shop_stock_4	skill_agility	configs/wyrm_agility.dbrow	medium	wyrm agility rewards shop
+dbrow	4243	wyrmscraig	areas/area_wyrmscraig	configs/wyrmscraig.dbrow	medium	named for area; ambient sound
+dbrow	4232	xmas24_present_hat_antisanta	seasonal	configs/xmas24.dbrow	medium	xmas24 holiday item transmog
+dbrow	4229	xmas24_present_hat_festive	seasonal	configs/xmas24.dbrow	medium	xmas24 holiday item transmog
+dbrow	4231	xmas24_present_hat_icy	seasonal	configs/xmas24.dbrow	medium	xmas24 holiday item transmog
+dbrow	4230	xmas24_present_hat_simple	seasonal	configs/xmas24.dbrow	medium	xmas24 holiday item transmog
+dbrow	16970	yorkie	stay	-	high	nothing points anywhere
+dbtable	118	action	general	configs/action.dbtable	medium	generic; used by many folders
+dbtable	270	alternate_prayers	skill_prayer	configs/prayers.dbtable	high	prayer variants
+dbtable	234	ambient_sfx	general	configs/ambient_sfx.dbtable	medium	generic ambient sound table
+dbtable	129	amenity	interface_bank	configs/bank.dbtable	low	only script is interface_bank
+dbtable	258	arrow_fletching	skill_fletching	configs/fletching.dbtable	high	arrow fletching recipes
+dbtable	119	bingo_events	general	configs/bingo.dbtable	low	jagex bingo event; no feature folder
+dbtable	120	bingo_grids	general	configs/bingo.dbtable	low	jagex bingo event; no feature folder
+dbtable	148	boat_facilities_default_sprite_data	sailing	configs/boats.dbtable	high	boat records; sailing
+dbtable	147	boat_location_sprite_data	sailing	configs/boats.dbtable	high	boat records; sailing
+dbtable	149	boat_selection_type	sailing	configs/boats.dbtable	high	boat records; sailing
+dbtable	226	butlers_bell_actions	skill_construction	configs/butler.dbtable	high	poh butler actions
+dbtable	247	castle_drakan_door	areas/area_castle_drakan	configs/castle_drakan.dbtable	high	stem castle_drakan
+dbtable	246	castle_drakan_room	areas/area_castle_drakan	configs/castle_drakan.dbtable	high	stem castle_drakan
+dbtable	248	castle_drakan_stairs	areas/area_castle_drakan	configs/castle_drakan.dbtable	high	stem castle_drakan
+dbtable	87	charges	general	configs/charges.dbtable	medium	item charges; many folders use
+dbtable	206	chartering_destinations	transport_charter	configs/charter_port.dbtable	high	charter destinations; script
+dbtable	62	clan_setting_options_list	interface_friends	configs/clan_settings.dbtable	low	clan settings options
+dbtable	26	cluehelper_challenge_box	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	25	cluehelper_challenge_question	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	4	cluehelper_clue_anagram	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	6	cluehelper_clue_cipher	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	7	cluehelper_clue_coordinate	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	8	cluehelper_clue_cryptic	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	9	cluehelper_clue_emote	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	10	cluehelper_clue_fairyring	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	11	cluehelper_clue_falobard	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	12	cluehelper_clue_hotcold	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	5	cluehelper_clue_map	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	13	cluehelper_clue_music	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	14	cluehelper_clue_skillchallenge	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	3	cluehelper_cluetype	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	27	cluehelper_combat_encounter	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	28	cluehelper_outfit	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	21	cluehelper_requirement_obj	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	22	cluehelper_requirement_obj_param_trail_item	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	23	cluehelper_requirement_quest	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	24	cluehelper_requirement_stat	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	18	cluehelper_target_coord	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	19	cluehelper_target_key	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	20	cluehelper_target_kill	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	16	cluehelper_target_loc	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	15	cluehelper_target_npc	minigames/game_trail	configs/cluehelper.dbtable	high	cluehelper; trail scripts
+dbtable	269	combat_anim	skill_combat	configs/combat.dbtable	medium	combat anim and interface data
+dbtable	267	combat_dynamic_anim_sequenced	skill_combat	configs/combat.dbtable	medium	combat anim and interface data
+dbtable	266	combat_dynamic_anims	skill_combat	configs/combat.dbtable	medium	combat anim and interface data
+dbtable	78	combat_interface_weapon_category	skill_combat	configs/combat.dbtable	medium	combat anim and interface data
+dbtable	35	combination_lock_dataset	macro_combilock_pirate	configs/combilock.dbtable	low	combination lock puzzle data
+dbtable	36	combination_lock_values	macro_combilock_pirate	configs/combilock.dbtable	low	combination lock puzzle data
+dbtable	92	comborune_recipe	skill_runecraft	configs/runecraft_combo.dbtable	high	combination rune recipes
+dbtable	255	coordinate_set	general	configs/coordinate_set.dbtable	medium	generic coordinate sets
+dbtable	254	coordinate_set_list	general	configs/coordinate_set.dbtable	medium	generic coordinate sets
+dbtable	2	cr_module	stay	-	high	nothing points anywhere
+dbtable	29	dbg_dummy_table	stay	-	high	nothing points anywhere
+dbtable	273	dbtable_273	stay	-	high	nothing points anywhere
+dbtable	274	dbtable_274	stay	-	high	nothing points anywhere
+dbtable	210	deadmanskull_interface_tab	minigames/minigame_deadman	configs/deadman.dbtable	medium	deadman skull interface
+dbtable	90	didyouknow	general	configs/didyouknow.dbtable	medium	generic tips
+dbtable	109	dom_delve_level	minigames/minigame_dom	configs/dom.dbtable	high	stem dom_; doom of mokhaiotl

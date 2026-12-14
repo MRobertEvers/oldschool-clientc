@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	10567	forestry_campfire_burning_mahogany_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14486	forestry_campfire_burning_mahogany_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10568	forestry_campfire_burning_maple_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14487	forestry_campfire_burning_maple_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10569	forestry_campfire_burning_oak_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14488	forestry_campfire_burning_oak_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10570	forestry_campfire_burning_redwood_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14489	forestry_campfire_burning_redwood_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	13669	forestry_campfire_burning_rosewood_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14496	forestry_campfire_burning_rosewood_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10574	forestry_campfire_burning_spotanim	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10571	forestry_campfire_burning_teak_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14490	forestry_campfire_burning_teak_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10572	forestry_campfire_burning_willow_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14491	forestry_campfire_burning_willow_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10573	forestry_campfire_burning_yew_logs	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	14492	forestry_campfire_burning_yew_logs_noloop	skill_firemaking	configs/firemaking.seq	high	firemaking scripts
+seq	10544	forestry_dryad_despawn_spotanim	forestry	configs/forestry.seq	high	forestry event stem
+seq	10541	forestry_dryad_ready	forestry	configs/forestry.seq	high	forestry event stem
+seq	10545	forestry_dryad_spawn_spotanim	forestry	configs/forestry.seq	high	forestry event stem
+seq	10549	forestry_enchanted_ritual_combined	forestry	configs/forestry.seq	high	forestry event stem
+seq	10550	forestry_enchanted_ritual_start_end	forestry	configs/forestry.seq	high	forestry event stem
+seq	10540	forestry_entling_despawn	forestry	configs/forestry.seq	high	forestry event stem
+seq	10537	forestry_entling_idle	forestry	configs/forestry.seq	high	forestry event stem
+seq	10538	forestry_entling_run	forestry	configs/forestry.seq	high	forestry event stem
+seq	10539	forestry_entling_spawn	forestry	configs/forestry.seq	high	forestry event stem
+seq	10556	forestry_fox_trap_attack	forestry	configs/forestry.seq	high	forestry event stem
+seq	10557	forestry_fox_trap_disarm	forestry	configs/forestry.seq	high	forestry event stem
+seq	10555	forestry_fox_trap_idle	forestry	configs/forestry.seq	high	forestry event stem
+seq	10560	forestry_pheasant_land_spotanim	forestry	configs/forestry.seq	high	forestry event stem
+seq	10533	forestry_poacher_sapling_spawn	forestry	configs/forestry.seq	high	forestry event stem
+seq	10559	forestry_rainbow_glowing_circle	forestry	configs/forestry.seq	high	forestry event stem
+seq	10063	forestry_sapling_spawn	forestry	configs/forestry.seq	high	forestry event stem
+seq	10083	forestry_sitting_tea	forestry	configs/forestry.seq	high	forestry event stem
+seq	10084	forestry_sitting_tea_loop	forestry	configs/forestry.seq	high	forestry event stem
+seq	2341	forgettable_evil_dwarf_laugh	quests/quest_forgettabletale	configs/forgettabletale.seq	high	quest script
+seq	7681	fossil_lava_heat	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7670	fossil_loc_air_pocket	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7671	fossil_loc_clam_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7672	fossil_loc_clam_idle_shut	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7668	fossil_loc_current_stream	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7691	fossil_loc_jumpshroom_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7692	fossil_loc_jumpshroom_jump	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7693	fossil_loc_jumpshroom_squash	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7665	fossil_loc_net_empty_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7667	fossil_loc_uplant_current	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7666	fossil_loc_uplant_wave	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7743	fossil_mine_jump_geyser	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7742	fossil_mine_jump_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7697	fossil_npc_fetal	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7696	fossil_npc_herbiboar_attack	skill_hunter	configs/hunter.seq	medium	herbiboar hunting
+seq	7694	fossil_npc_herbiboar_idle	skill_hunter	configs/hunter.seq	medium	herbiboar hunting
+seq	7688	fossil_npc_herbiboar_stunned	skill_hunter	configs/hunter.seq	medium	herbiboar hunting
+seq	7689	fossil_npc_herbiboar_wake	skill_hunter	configs/hunter.seq	medium	herbiboar hunting
+seq	7695	fossil_npc_herbiboar_walk	skill_hunter	configs/hunter.seq	medium	herbiboar hunting
+seq	7685	fossil_npc_hoopsnake_attack	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7686	fossil_npc_hoopsnake_defend	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7682	fossil_npc_hoopsnake_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7683	fossil_npc_hoopsnake_walk	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7678	fossil_npc_lavabeast_attack	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7679	fossil_npc_lavabeast_defend	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7677	fossil_npc_lavabeast_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7649	fossil_npc_lep_swim_ready	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7648	fossil_npc_leprechaun_bound_pot	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7647	fossil_npc_merfolk_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7669	fossil_npc_merfolk_throne_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7661	fossil_npc_puffer_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7663	fossil_npc_puffer_idle_puffed	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7662	fossil_npc_puffer_swim	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7664	fossil_npc_puffer_swim_puffed	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7698	fossil_npc_tarbeast_splat_spot	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7655	fossil_npc_wyvern_cyclone_loop	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7656	fossil_npc_wyvern_cyclone_spawn	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7652	fossil_npc_wyvern_flight_death	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7659	fossil_npc_wyvern_flight_defend	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7650	fossil_npc_wyvern_flight_idle	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7680	fossil_spot_lavabeast_bomb	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	7740	fossil_tablet_volcano	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	12479	fountain_talteklan01_default01_idle01	general	configs/fountain.seq	low	fountain locs in separate places
+seq	11076	fountain_wall	general	configs/fountain.seq	low	fountain locs in separate places
+seq	1623	frank_ready	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	fenk_creature npcs
+seq	1622	frank_walk	quests/quest_fenkenstrain	configs/fenkenstrain.seq	high	fenk_creature npcs
+seq	13625	fremennik_shipwreck_depleted_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	13624	fremennik_shipwreck_full_idle	sailing	configs/sailing.seq	medium	sailing shipwreck locs
+seq	5768	fris_banner	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5769	fris_boat_bob	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5771	fris_geyser	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	14008	fris_geyser_inactive	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5772	fris_geyser_small	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5777	fris_human_dead_king_hold_aloft	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5778	fris_human_dead_king_hold_aloft_short	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5776	fris_human_dead_king_reach	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5760	fris_human_jig	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5763	fris_human_pie	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5770	fris_iceberg_moves	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5758	fris_juggling	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5757	fris_pie	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5774	fris_pine_attack	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5773	fris_pine_sway	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5775	fris_troll_king_death	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5780	fris_trollking_ice_ball	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	5779	fris_trollking_throw_left_arm	quests/quest_thefremennikisles	configs/thefremennikisles.seq	high	stem fris; quest scripts
+seq	2375	frog_change_into_human	macro_frog	configs/macro_frog.seq	medium	frog random event script
+seq	11569	frost_nagua_slayer_death	quests/quest_perilousmoons	configs/perilousmoons.seq	low	pmoon npc uses nagua
+seq	8904	fsb_death	minigames/minigame_tempoross	configs/tempoross.seq	medium	tempoross npcs
+seq	8867	fsb_pool_idle	sailing	configs/sailing.seq	medium	sailing fishing pool locs
+seq	13140	fsb_pool_idle_rotated	sailing	configs/sailing.seq	medium	sailing fishing pool locs
+seq	8873	fsb_pool_whirligig	minigames/minigame_tempoross	configs/tempoross.seq	medium	tempoross npcs
+seq	8895	fsb_ready	minigames/minigame_tempoross	configs/tempoross.seq	medium	tempoross npcs
+seq	8896	fsb_unengaged	minigames/minigame_tempoross	configs/tempoross.seq	medium	tempoross npcs
+seq	8899	fsb_whirlpool	minigames/minigame_tempoross	configs/tempoross.seq	medium	tempoross npcs
+seq	3336	fungicide_spores_anim	areas/area_fossil_island	configs/fossil_island.seq	high	stem fossil; fossil island
+seq	12529	furnace_wind01_idle	general	configs/furnace.seq	medium	amenity furnace locs
+seq	3126	fuse_lit_spotanim	quests/quest_cabinfever	configs/cabinfever.seq	medium	fever fuse spotanim
+seq	9570	fx_apmeken_blind	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9571	fx_apmeken_gain	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9567	fx_apmeken_sight_long	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	11594	fx_beam_huey	bosses/boss_hueycoatl	configs/huey.seq	medium	huey loot beam
+seq	9260	fx_beam_idle	general	configs/beam.seq	medium	beam locs and spotanims shared
+seq	10605	fx_beam_spawn_and_ready	forestry	configs/forestry.seq	medium	forestry rainbow loc
+seq	9368	fx_beam_strike	general	configs/beam.seq	medium	beam locs and spotanims shared
+seq	9507	fx_cycle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	10426	fx_cycle_6_items	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9509	fx_cycle_masori_head	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9511	fx_cycle_masori_legs	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9510	fx_cycle_masori_top	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9508	fx_cycle_ring	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9523	fx_cycle_shrink	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9514	fx_cycle_staff	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9512	fx_cycle_sword	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9513	fx_cycle_ward	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9153	fx_dmm_rampage01	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9154	fx_dmm_rampage02	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9155	fx_dmm_rampage03	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9156	fx_dmm_rampage04	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9157	fx_dmm_rampage05	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	10386	fx_fire01	bosses/boss_dt2	configs/dt2.seq	low	dt2 scar boat locs
+seq	9808	fx_fire01_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	11080	fx_fire02_spawn_idle	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	pmoon boss fire locs
+seq	8936	fx_fog_ground01_loop	general	configs/fog.seq	medium	fog locs of two areas
+seq	8937	fx_fog_ground04_loop	general	configs/fog.seq	medium	fog locs of two areas
+seq	9086	fx_light_streaming_slower	general	configs/light_streaming.seq	medium	light locs of two areas
+seq	9721	fx_obelisk_wardens01_cast	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9723	fx_obelisk_wardens01_charge	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9724	fx_obelisk_wardens01_charge_part1	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9725	fx_obelisk_wardens01_charge_part2	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9726	fx_obelisk_wardens01_charge_part3	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9728	fx_obelisk_wardens02_open	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9732	fx_obelisk_wardens02_beam	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9727	fx_obelisk_wardens02_bomb	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9729	fx_obelisk_wardens02_close	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9734	fx_obelisk_wardens02_death	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9733	fx_obelisk_wardens02_sweep	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9730	fx_obelisk_wardens02_wave	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9720	fx_obelisk_wardens_phase01_idle01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	14950	fx_ocellus_death_crack_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14949	fx_ocellus_death_skirt_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14946	fx_ocellus_death_sword	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14922	fx_ocellus_deflect_wind_spotanim_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14932	fx_ocellus_deflect_wind_spotanim_90_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14943	fx_ocellus_magic_projanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14944	fx_ocellus_magic_projanim02	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14945	fx_ocellus_magic_projanim_impact01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14940	fx_ocellus_magic_spotanim_in01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14941	fx_ocellus_magic_spotanim_loop01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14942	fx_ocellus_magic_spotanim_out01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14967	fx_ocellus_p3_shadow_slash_lightning_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14969	fx_ocellus_p3_shadow_slash_lightning_superior_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14966	fx_ocellus_p3_shadow_slash_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14968	fx_ocellus_p3_shadow_slash_superior_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14970	fx_ocellus_quadrant_barrier_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14978	fx_ocellus_quadrant_despawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14977	fx_ocellus_quadrant_spawn	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14924	fx_ocellus_shadow_slash_degen_spotanim_07	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14927	fx_ocellus_shadow_slash_degen_spotanim_04	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	14930	fx_ocellus_shadow_slash_degen_spotanim_01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	ocellus; tfa
+seq	9794	fx_orb_dust_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	8996	fx_spellcast_corruption01	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8999	fx_spellcast_darklure	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9002	fx_spellcast_degrime	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8993	fx_spellcast_demonbane	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9036	fx_spellcast_demonbane_xamphur	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9151	fx_spellcast_dmm	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	9152	fx_spellcast_dmm_guardian	minigames/minigame_deadman	configs/deadman.seq	medium	deadman locs and sigils
+seq	8987	fx_spellcast_grasp	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9034	fx_spellcast_grasp_xamphur	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8992	fx_spellcast_offeringdemonic	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8991	fx_spellcast_offeringsinister	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8989	fx_spellcast_resurrect	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8990	fx_spellcast_resurrect03	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8998	fx_spellcast_shadowveil	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8995	fx_spellcast_vilevigour	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9041	fx_spellhit_darkmark01	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8997	fx_spellimpact_corruption01	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9001	fx_spellimpact_darklure	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8994	fx_spellimpact_demonbane	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	8988	fx_spellimpact_grasp	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9035	fx_spellimpact_resurrect01	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9000	fx_spellproj_darklure	skill_magic	configs/magic_spells.seq	medium	arceuus spell effects
+seq	9759	fx_symbol_floor_glow01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9735	fx_wardens_energy_death01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	9736	fx_wardens_energy_grounded01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	10005	fx_webweaver01_impact	stay	-	medium	no clear home
+seq	10006	fx_webweaver01_launch	stay	-	medium	no clear home
+seq	135	g_teleport	stay	-	medium	shared spotanims; no home
+seq	136	g_teleport_reverse	stay	-	medium	shared spotanims; no home
+seq	8836	ga_beast_rock_fall	general	configs/rock_fall.seq	medium	quest and toa and dt2 share
+seq	9805	ga_beast_rock_fall_faster	general	configs/rock_fall.seq	medium	quest and toa and dt2 share
+seq	9806	ga_beast_rock_fall_fastest	general	configs/rock_fall.seq	medium	quest and toa and dt2 share
+seq	7916	galvek_death_loop	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	galvek npcs and loc
+seq	7903	galvek_flight_ready	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	galvek npcs and loc
+seq	7902	galvek_grounded_ready	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	galvek npcs and loc
+seq	7912	galvek_grounded_stomp	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	galvek npcs and loc
+seq	7913	galvek_sleepy	quests/quest_dragonslayer2	configs/dragonslayer2.seq	high	galvek npcs and loc
+seq	4260	game_brew_bottle_machine_vibrate	stay	-	medium	no clear home
+seq	4261	game_brew_bottle_steam	stay	-	medium	no clear home
+seq	4259	game_brew_helper_parrot_ready	stay	-	medium	no clear home
+seq	8864	game_star_bulbo_star_sprite_ready	minigames/game_shootingstars	configs/shootingstars.seq	high	star sprite npcs
+seq	8861	game_star_meteor_impact	minigames/game_shootingstars	configs/shootingstars.seq	high	star sprite npcs
+seq	8866	game_star_star_sprite_despawn	minigames/game_shootingstars	configs/shootingstars.seq	high	star sprite npcs
+seq	2570	garden_cut_shoot	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2573	garden_laugh_with_shield	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2577	garden_picking	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2578	garden_queen_ready	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2579	garden_queen_slap	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2580	garden_slap_hit	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2572	garden_statue_push	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	2574	garden_statue_push_for_cutscene	quests/quest_gardenoftranquility	configs/gardenoftranquility.seq	high	stem garden; quest scripts
+seq	1517	gargoyle_attack	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1518	gargoyle_death	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1515	gargoyle_fly	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	7810	gargoyle_marble_walk	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1519	gargoyle_parry	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1516	gargoyle_ready	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1533	gargoyle_statue_open	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	1532	gargoyle_statue_close	areas/area_slayer_tower	configs/slayer_tower.seq	low	slayer cave gargoyle npcs
+seq	523	gas	general	configs/gas.seq	medium	scripts of many quests
+seq	3185	gasmask_application	quests/quest_elena	configs/elena.seq	medium	alrena gasmask
+seq	8934	gateway_imcando_vault01_glow	areas/area_camdozaal	configs/camdozaal.seq	medium	camdozaal vault barrier locs
+seq	9495	gateway_tomb01_barrier01_idle01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and npcs
+seq	8414	gauntlet_barrier_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	high	stem gauntlet
+seq	8412	gauntlet_fishing_spot_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	high	stem gauntlet
+seq	8413	gauntlet_singing_bowl_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	high	stem gauntlet
+seq	8415	gauntlet_tap_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	high	stem gauntlet
+seq	8411	gauntlet_tool_storage_idle	minigames/minigame_gauntlet	configs/gauntlet.seq	high	stem gauntlet
+seq	8231	gazebo_cat_breathing	general	configs/cat.seq	low	locs of two areas
+seq	6840	generic_look_and_search	general	configs/look_and_search.seq	medium	scripts of many features
+seq	7771	gg_dawn_attack_stun	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg dawn grotesque guardians
+seq	7776	gg_dawn_death	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg dawn grotesque guardians
+seq	7775	gg_dawn_defend	minigames/minigame_grotesque	configs/grotesque.seq	medium	gg dawn grotesque guardians

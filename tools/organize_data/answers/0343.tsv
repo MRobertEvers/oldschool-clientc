@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	6064	fish_trophy_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6999	fishing_guild_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	7128	fletching_blowpipe_camphor	skill_fletching	configs/blowpipe.dbrow	medium	blowpipe crafting table
+dbrow	7129	fletching_blowpipe_ironwood	skill_fletching	configs/blowpipe.dbrow	medium	blowpipe crafting table
+dbrow	7130	fletching_blowpipe_rosewood	skill_fletching	configs/blowpipe.dbrow	medium	blowpipe crafting table
+dbrow	7131	fletching_blowpipe_toxic	skill_fletching	configs/blowpipe.dbrow	medium	blowpipe crafting table
+dbrow	6117	flower_1_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6119	flower_1_noextras_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6118	flower_2_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6120	flower_2_noextras_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6024	forestry_poh_beehive01	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6025	forestry_poh_beehive02	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3284	forestry_shop	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3302	forestry_shop_currency_forestry_currency	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3312	forestry_shop_currency_log_arctic_pine	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3308	forestry_shop_currency_log_magic	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3310	forestry_shop_currency_log_mahogany	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3307	forestry_shop_currency_log_maple	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3304	forestry_shop_currency_log_oak	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3311	forestry_shop_currency_log_redwood	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3309	forestry_shop_currency_log_teak	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3305	forestry_shop_currency_log_willow	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3306	forestry_shop_currency_log_yew	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3313	forestry_shop_currency_ramble_lumberjack_boots	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3314	forestry_shop_currency_ramble_lumberjack_hat	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3315	forestry_shop_currency_ramble_lumberjack_legs	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3316	forestry_shop_currency_ramble_lumberjack_top	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3285	forestry_shop_stock_0	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3286	forestry_shop_stock_1	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3287	forestry_shop_stock_2	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3290	forestry_shop_stock_5	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3291	forestry_shop_stock_6	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3292	forestry_shop_stock_7	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3293	forestry_shop_stock_8	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3294	forestry_shop_stock_9	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3295	forestry_shop_stock_10	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3296	forestry_shop_stock_11	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3297	forestry_shop_stock_12	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3298	forestry_shop_stock_13	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3299	forestry_shop_stock_14	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3300	forestry_shop_stock_15	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3301	forestry_shop_stock_16	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3433	forestry_shop_stock_18	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3434	forestry_shop_stock_19	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3435	forestry_shop_stock_20	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3439	forestry_shop_stock_24	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3440	forestry_shop_stock_25	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3441	forestry_shop_stock_26	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3442	forestry_shop_stock_27	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3443	forestry_shop_stock_28	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3444	forestry_shop_stock_29	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3356	forestry_shop_stock_7_uim	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	3357	forestry_shop_stock_8_uim	forestry	configs/forestry_shop.dbrow	high	stem forestry_shop; forestry script
+dbrow	7018	forgotten_cemetery_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	6108	formal_garden_centerpiece_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	7010	fortis_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	2380	frohawk	player	configs/player_design.dbrow	medium	character design style table
+dbrow	2379	frontspikes	player	configs/player_design.dbrow	medium	character design style table
+dbrow	2375	frontsplit	player	configs/player_design.dbrow	medium	character design style table
+dbrow	2378	frontwedge	player	configs/player_design.dbrow	medium	character design style table
+dbrow	2354	fullmutton_facial_hair	player	configs/player_design.dbrow	medium	character design style table
+dbrow	6138	garden_bench_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6107	garden_centerpiece_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6133	garden_teleport_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	7022	ghorrock_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6085	globe_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2345	goat_facial_hair	player	configs/player_design.dbrow	medium	character design style table
+dbrow	5406	greenman_mask_magic	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	5404	greenman_mask_maple	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	5402	greenman_mask_oak	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	5401	greenman_mask_regular	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	5403	greenman_mask_willow	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	5405	greenman_mask_yew	forestry	configs/greenman_mask.dbrow	medium	greenman mask; forestry event
+dbrow	16964	greyhound	quests/quest_ruffsituation	configs/ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
+dbrow	6099	guard_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6132	habitat_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2347	handlebar_facial_hair	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3629	hands_basic	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3630	hands_plain	player	configs/player_design.dbrow	medium	character design style table
+dbrow	7017	harmony_island_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	6116	hedge_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6083	heraldry_bench_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2415	highbunches	player	configs/player_design.dbrow	medium	character design style table
+dbrow	2413	highpony	player	configs/player_design.dbrow	medium	character design style table
+dbrow	4004	hiscores_activity_bh_hunter	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4003	hiscores_activity_bh_rogue	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3997	hiscores_activity_clue	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	5106	hiscores_activity_collections_logged	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3998	hiscores_activity_colosseum_glory	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3999	hiscores_activity_league_points	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4000	hiscores_activity_lms_rank	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4005	hiscores_activity_pvp_arena	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4002	hiscores_activity_rifts	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4001	hiscores_activity_soul_wars	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4006	hiscores_bosses_abyssal_sire	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4007	hiscores_bosses_alchemical_hydra	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4068	hiscores_bosses_amoxliatl	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4008	hiscores_bosses_araxxor	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4009	hiscores_bosses_artio	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4010	hiscores_bosses_barrows	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4011	hiscores_bosses_bryophyta	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4012	hiscores_bosses_callisto	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4013	hiscores_bosses_calvarion	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4014	hiscores_bosses_cerberus	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4015	hiscores_bosses_chambers_of_xeric	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4016	hiscores_bosses_chambers_of_xeric_cm	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4017	hiscores_bosses_chaos_elemental	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4018	hiscores_bosses_chaos_fanatic	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4019	hiscores_bosses_commander_zilyana	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4020	hiscores_bosses_corporeal_beast	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	9655	hiscores_bosses_cowboss	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4021	hiscores_bosses_crazy_archaeologist	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4022	hiscores_bosses_dagannoth_prime	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4023	hiscores_bosses_dagannoth_rex	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4024	hiscores_bosses_dagannoth_supreme	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4025	hiscores_bosses_deranged_archaeologist	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	5484	hiscores_bosses_doom_of_mokhaiotl	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4026	hiscores_bosses_duke_sucellus	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	17175	hiscores_bosses_fractured_archive	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4027	hiscores_bosses_general_graardor	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4028	hiscores_bosses_giant_mole	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4029	hiscores_bosses_grotesque_guardians	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	9447	hiscores_bosses_gryphon_boss	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4030	hiscores_bosses_hespori	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4031	hiscores_bosses_kalphite_queen	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4032	hiscores_bosses_king_black_dragon	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4033	hiscores_bosses_kraken	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4034	hiscores_bosses_kreearra	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4035	hiscores_bosses_kril_tsutsaroth	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4036	hiscores_bosses_lunar_chests	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	7208	hiscores_bosses_mad_angel	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	7209	hiscores_bosses_maggot_king	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4037	hiscores_bosses_mimic	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4038	hiscores_bosses_nex	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4039	hiscores_bosses_nightmare	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4041	hiscores_bosses_obor	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4042	hiscores_bosses_phantom_muspah	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4040	hiscores_bosses_phosanis_nightmare	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4043	hiscores_bosses_sarachnis	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4044	hiscores_bosses_scorpia	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4045	hiscores_bosses_scurrius	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4046	hiscores_bosses_skotizo	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4047	hiscores_bosses_sol_heredit	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4048	hiscores_bosses_spindel	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4049	hiscores_bosses_tempoross	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4051	hiscores_bosses_the_corrupted_gauntlet	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4050	hiscores_bosses_the_gauntlet	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4069	hiscores_bosses_the_hueycoatl	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4052	hiscores_bosses_the_leviathan	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4234	hiscores_bosses_the_royal_titans	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4053	hiscores_bosses_the_whisperer	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4054	hiscores_bosses_theatre_of_blood	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4055	hiscores_bosses_theatre_of_blood_hard_mode	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4056	hiscores_bosses_thermonuclear_smoke_devil	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4057	hiscores_bosses_tombs_of_amascut	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4058	hiscores_bosses_tombs_of_amascut_expert	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4059	hiscores_bosses_tzkal_zuk	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4060	hiscores_bosses_tztok_jad	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4061	hiscores_bosses_vardorvis	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4062	hiscores_bosses_venenatis	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4063	hiscores_bosses_vetion	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4064	hiscores_bosses_vorkath	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4065	hiscores_bosses_wintertodt	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	5130	hiscores_bosses_yama	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4066	hiscores_bosses_zalcano	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	4067	hiscores_bosses_zulrah	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3978	hiscores_skill_agility	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3974	hiscores_skill_attack	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3995	hiscores_skill_construction	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3985	hiscores_skill_cooking	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3987	hiscores_skill_crafting	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3980	hiscores_skill_defence	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3994	hiscores_skill_farming	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3988	hiscores_skill_firemaking	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3982	hiscores_skill_fishing	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3990	hiscores_skill_fletching	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3981	hiscores_skill_herblore	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3975	hiscores_skill_hitpoints	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3996	hiscores_skill_hunter	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3989	hiscores_skill_magic	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3976	hiscores_skill_mining	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3986	hiscores_skill_prayer	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3983	hiscores_skill_ranged	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3992	hiscores_skill_runecraft	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	9446	hiscores_skill_sailing	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3993	hiscores_skill_slayer	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3979	hiscores_skill_smithing	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3977	hiscores_skill_strength	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3984	hiscores_skill_thieving	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	3991	hiscores_skill_woodcutting	interface_hiscores	configs/hiscores.dbrow	high	hiscores info table; enum
+dbrow	16272	house_inside_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	16273	house_outside_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	16969	husky	quests/quest_ruffsituation	configs/ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
+dbrow	6023	hw20_poh_pumpkin_build	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2320	hw22_treat_cauldron_0	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2321	hw22_treat_cauldron_1	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2322	hw22_treat_cauldron_2	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2323	hw22_treat_cauldron_3	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2324	hw22_treat_cauldron_4	seasonal	configs/seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	16267	ice_plateau_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6073	icon_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6075	incense_burner_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	16925	iron_arrows	skill_fletching	configs/arrow_fletching.dbrow	medium	arrow fletching table
+dbrow	6141	jewllerybox_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	5397	jigsaw_scrambled	quests/quest_scrambled	configs/scrambled.dbrow	high	jigsaw; script quest_scrambled
+dbrow	7005	kharyll_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	6036	kitchen_shelf_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6041	kitchen_table_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	7009	kourend_central_teleport	skill_magic	configs/teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	16959	labrador	quests/quest_ruffsituation	configs/ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
+dbrow	6069	landscape_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6039	larder_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	9648	lassar_teleport	skill_magic	configs/teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	3634	layered	player	configs/player_design.dbrow	medium	character design style table
+dbrow	6084	lectern_hotspot	skill_construction	configs/poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3641	leggings_beach	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3653	leggings_big_hem	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3637	leggings_flares	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3651	leggings_layered	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3643	leggings_leggings	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3649	leggings_long_narrow_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3648	leggings_long_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3646	leggings_patched	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3657	leggings_patched_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3655	leggings_patterned	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3636	leggings_plain	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3642	leggings_princely	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3645	leggings_ripped	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3652	leggings_sash_and_dots	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3654	leggings_sash_and_trousers	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3650	leggings_short_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3640	leggings_shorts	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3644	leggings_side_stripes	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3647	leggings_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3639	leggings_tatty	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3656	leggings_torn_skirt	player	configs/player_design.dbrow	medium	character design style table
+dbrow	3638	leggings_turn_ups	player	configs/player_design.dbrow	medium	character design style table
+dbrow	15611	leprechaun_al_kharid_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15650	leprechaun_aldarin_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15612	leprechaun_ardougne_monastery_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15651	leprechaun_auburnvale_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15613	leprechaun_brimhaven_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15616	leprechaun_canifis_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15614	leprechaun_catherby_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15615	leprechaun_champions_guild_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15617	leprechaun_draynor_manor_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15618	leprechaun_entrana_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15619	leprechaun_etceteria_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15620	leprechaun_falador_farm_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight
+dbrow	15621	leprechaun_falador_park_teleport	skill_farming	configs/leprechaun_teleport.dbrow	medium	leprechaun tool teleport; fairys flight

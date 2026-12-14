@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	9323	lotg_oozing_rock	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9339	lotg_player_dust_walk	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9289	lotg_player_invokes_high_priest	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9309	lotg_player_pushing_sarcophagus	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9284	lotg_player_shields_eyes_end	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9283	lotg_player_shields_eyes_start	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9288	lotg_player_to_goblin_goblin_anim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9286	lotg_player_to_goblin_player_anim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9338	lotg_portal_in_flux	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9298	lotg_preacher_gesticulating	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9305	lotg_raise_undead_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9325	lotg_sarcophagus_closed	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9327	lotg_sarcophagus_open	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9326	lotg_sarcophagus_opening	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9300	lotg_skeletal_claw	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9315	lotg_sneak_under_crypt_door	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9322	lotg_swamp_bubbles	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9321	lotg_unlocking_the_crypt_door	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9337	lotg_vials_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9294	lotg_zanik_lifted_up_in_light_vortex_part_one	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9295	lotg_zanik_lifted_up_in_light_vortex_part_two	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9296	lotg_zanik_light_vortex_one	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9297	lotg_zanik_light_vortex_two	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	9310	lotg_zanik_pushing_sarcophagus	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	lotg stem; quest locs and npcs
+seq	8764	lotr_banker_ready	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	8763	lotr_banker_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5601	lotr_cage_door_open	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5600	lotr_cage_door_closing	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5599	lotr_cage_door_opening	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5637	lotr_enchant_amulet_player_anim	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5659	lotr_enchant_spell_spot	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5632	lotr_floor_spike_activate	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5602	lotr_human_walk_f	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5588	lotr_log_swing	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5591	lotr_pickaxe_attack	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5592	lotr_pickaxe_death	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5590	lotr_pickaxe_defend	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5589	lotr_pickaxe_ready	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5593	lotr_pickaxe_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5603	lotr_possesed_armour_reform	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5604	lotr_possesed_miner_reform	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5598	lotr_ruins_flickering_flame	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5597	lotr_spade_attack	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5596	lotr_spade_death	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5594	lotr_spade_ready	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5595	lotr_spade_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5620	lotr_tarn_human_mutant_to_ghost_transform	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5660	lotr_tarn_mutant_proj_spot	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5613	lotr_tarn_mutant_summon_spell	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5614	lotr_tarn_mutant_summon_spell_spot	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5609	lotr_tarn_razorlor_change_to_mutant_part1	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5611	lotr_tarn_razorlor_change_to_mutant_part2	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5610	lotr_tarn_razorlor_change_to_mutant_spot_part1	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5612	lotr_tarn_razorlor_change_to_mutant_spot_part2	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5608	lotr_tarn_razorlor_human_summon_spell	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5617	lotr_tarn_razorlor_mutant_attack	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5619	lotr_tarn_razorlor_mutant_death	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5618	lotr_tarn_razorlor_mutant_defend	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5616	lotr_tarn_razorlor_mutant_ready	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5615	lotr_tarn_razorlor_mutant_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5624	lotr_terror_dog_attack	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5625	lotr_terror_dog_attack_large	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5629	lotr_terror_dog_burst_green	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5630	lotr_terror_dog_burst_spot	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5627	lotr_terror_dog_death	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5628	lotr_terror_dog_death_large	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5626	lotr_terror_dog_defend	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5623	lotr_terror_dog_look_ready	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5622	lotr_terror_dog_look_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5621	lotr_terror_dog_walk	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5631	lotr_wall_push	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	5605	lotr_waterfall_head	areas/area_tarn_razorlor	configs/tarn_razorlor.seq	medium	lotr stem table; razorlor npcs
+seq	14355	lowerniel_drakan_cutscene_part01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14356	lowerniel_drakan_cutscene_part02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14357	lowerniel_drakan_cutscene_part02_afterimage01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14358	lowerniel_drakan_cutscene_part02_afterimage02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14366	lowerniel_drakan_cutscene_portal_summon_idle01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14363	lowerniel_drakan_cutscene_well_sit_stand_idle01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14331	lowerniel_drakan_stab_hit_stab_afterimage01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14332	lowerniel_drakan_stab_hit_stab_afterimage_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14337	lowerniel_drakan_swipe_hit_swipe_afterimage01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	14338	lowerniel_drakan_swipe_hit_swipe_afterimage_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	lowerniel drakan; myq6 owners
+seq	665	lowlvlalchemy	skill_magic	configs/magic.seq	medium	alchemy spell spotanims
+seq	11163	luc2_bedchest_multiloc_opening	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11215	luc2_book_lever_full	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11259	luc2_brazier_fire	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11152	luc2_brazier_rock	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11151	luc2_brazier_rock_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11246	luc2_brick	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11292	luc2_chasm_cutscene_player	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11293	luc2_chasm_cutscene_player_light_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11303	luc2_crawl	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11301	luc2_crawl_into_skull	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11302	luc2_crawl_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11308	luc2_druid_spirit_fade	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11249	luc2_floorwire	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11248	luc2_floorwire_corner	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11250	luc2_flower_sprouting	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11166	luc2_fools_treasure	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11258	luc2_guthix_flames	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11327	luc2_hazelmere_conceal_telescope	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11217	luc2_hazelmere_crystal_impact	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11216	luc2_hazelmere_crystal_map_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11323	luc2_hazelmere_death	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11219	luc2_hazelmere_incinerated	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11218	luc2_hazelmere_incineration_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11326	luc2_hazelmere_telescope_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11328	luc2_hazelmere_telescope_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11324	luc2_hazelmere_telescope_view	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11325	luc2_hazelmere_telescope_view_to_ready	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11244	luc2_henge_puzzle_rising	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11242	luc2_henge_rise	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11243	luc2_henge_risen	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11241	luc2_henge_sink	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11180	luc2_herb_statue_agility	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11179	luc2_herb_statue_agility_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11178	luc2_herb_statue_agility_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11183	luc2_herb_statue_attack	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11182	luc2_herb_statue_attack_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11181	luc2_herb_statue_attack_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11186	luc2_herb_statue_balance	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11185	luc2_herb_statue_balance_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11184	luc2_herb_statue_balance_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11189	luc2_herb_statue_combat	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11188	luc2_herb_statue_combat_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11187	luc2_herb_statue_combat_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11175	luc2_herb_statue_defence_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11192	luc2_herb_statue_energy	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11191	luc2_herb_statue_energy_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11190	luc2_herb_statue_energy_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11195	luc2_herb_statue_fishing	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11194	luc2_herb_statue_fishing_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11193	luc2_herb_statue_fishing_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11196	luc2_herb_statue_hunting_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11199	luc2_herb_statue_magic_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11202	luc2_herb_statue_prayer_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11207	luc2_herb_statue_ranged	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11206	luc2_herb_statue_ranged_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11205	luc2_herb_statue_ranged_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11210	luc2_herb_statue_restore	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11209	luc2_herb_statue_restore_done	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11208	luc2_herb_statue_restore_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11172	luc2_herb_statue_strength_init	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11162	luc2_ingrediants_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11251	luc2_jail_bar_electricity_no_sound	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11220	luc2_mage_to_ash_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11156	luc2_mechanical_stairs	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11157	luc2_mechanical_stairs_complete	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11158	luc2_movario_base_floorspikes_activate	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11223	luc2_movario_dart_launch_spot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11228	luc2_movario_door	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11231	luc2_movario_door_back_close	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11211	luc2_movario_stair_machine	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11212	luc2_movario_stair_machine_stop	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11168	luc2_movario_ticker	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11298	luc2_moving_a_rock	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11304	luc2_place_key_from_crawl	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11305	luc2_place_key_from_crawl_floor	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11309	luc2_player_herb_statue_add	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11299	luc2_put_orb_into_cheek	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11397	luc2_rib_bone_shard_projectile	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2 bone shard; tormented script
+seq	11396	luc2_rib_bone_shard_spotanim	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2 bone shard; tormented script
+seq	11224	luc2_rope_sway_middle	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11225	luc2_rope_sway_top	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11153	luc2_shattered_halberd_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11154	luc2_shattered_whip_spotanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11155	luc2_smoking_ash	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11164	luc2_stone_jas_energy	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11165	luc2_stone_jas_energy_player	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11226	luc2_stone_sinking	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11300	luc2_taking_ingot_out_of_cheek	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11311	luc2_touching_the_stone_of_jas	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11312	luc2_touching_the_stone_of_jas_silent	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	luc2 stem; quest script and locs
+seq	11776	luc2_undead_accuracy_debuff	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11394	luc2_undead_demon_death	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11403	luc2_undead_demon_death_spot	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11393	luc2_undead_demon_defend	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11387	luc2_undead_demon_explosion_fire	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11400	luc2_undead_demon_explosion_fire_spot	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11405	luc2_undead_demon_fireball_large_proj	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11388	luc2_undead_demon_firey_balls	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11392	luc2_undead_demon_melee	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11391	luc2_undead_demon_ready	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11401	luc2_undead_demon_shield_restore_spot	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11399	luc2_undead_demon_shield_spot	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11389	luc2_undead_demon_spare_ribs	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11395	luc2_undead_demon_summon	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11402	luc2_undead_demon_summon_spotanim	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11398	luc2_undead_demon_swipe_spot	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	11390	luc2_undead_demon_walk	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	luc2_undead_demon; tormented script
+seq	3542	lunar_dream_dream_light_shimmer	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	lunar_dream locs; quest part
+seq	4355	lunar_dream_dream_tree_shimmer	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	lunar_dream locs; quest part
+seq	4357	lunar_dream_hurdles	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	lunar_dream locs; quest part
+seq	4356	lunar_dream_numbers_spin	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	lunar_dream locs; quest part
+seq	4354	lunar_dream_plinth_hover	quests/quest_lunardiplomacy	configs/lunardiplomacy.seq	medium	lunar_dream locs; quest part
+seq	4407	lunar_fighting_me_tele	areas/area_lunar_isle	configs/lunar_isle.seq	medium	lunar stem table
+seq	4402	lunar_hand_hit	areas/area_lunar_isle	configs/lunar_isle.seq	medium	lunar stem table
+seq	7118	lunar_human_magic_geomancy	skill_magic	configs/magic.seq	medium	lunar spell anims; magic script
+seq	4412	lunar_human_magic_summon1	skill_magic	configs/magic.seq	medium	lunar spell anims; magic script
+seq	4413	lunar_human_magic_summon2	skill_magic	configs/magic.seq	medium	lunar spell anims; magic script
+seq	4391	lunar_moonclan_baba_yaga_ready	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4390	lunar_moonclan_baba_yaga_walk	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4126	lunar_moonclan_flower_swing	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4392	lunar_moonclan_hanging_light	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4393	lunar_moonclan_hat_rack	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4400	lunar_scratch	areas/area_lunar_isle	configs/lunar_isle.seq	high	lunar stem; lunar owners
+seq	4423	lunar_teleport	skill_magic	configs/magic.seq	medium	lunar teleport spell; magic script
+seq	4401	lunar_telescope	areas/area_lunar_isle	configs/lunar_isle.seq	medium	lunar pirate lookout npc
+seq	7468	luxgrub_dead	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	7466	luxgrub_death	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	7463	luxgrub_idle_healthy	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	7465	luxgrub_idle_infected	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	7464	luxgrub_idle_sickly	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	7467	luxgrub_vespine_hatch_spotanim	minigames/minigame_cox	configs/cox.seq	high	luxgrub; cox owners
+seq	1413	m_assassin_attack	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1412	m_assassin_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1411	m_glider_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1410	m_glider_unfold	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1402	m_gorilla_attack	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1403	m_gorilla_block	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1404	m_gorilla_death	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1405	m_gorilla_poundchest	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1401	m_gorilla_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1400	m_gorilla_run	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1399	m_gorilla_walk	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1407	m_human_catlike_land	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1408	m_human_land	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1409	m_human_land_getup	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1415	m_mage_attack	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1387	m_monkey_acolyte_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1398	m_monkey_ape_ruler_nod	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1394	m_monkey_attack_bow	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1392	m_monkey_attack_scimitar	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1395	m_monkey_block_bow	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1393	m_monkey_block_scimitar	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1384	m_monkey_death	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1385	m_monkey_dh_walk	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1389	m_monkey_jailofficer_getup	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1390	m_monkey_jailofficer_liedown	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1388	m_monkey_jailofficer_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1386	m_monkey_ready	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1381	m_monkey_run	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1380	m_monkey_walk	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1419	m_normalmonkey_run	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1416	m_pyre_glow	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1383	m_zombie_attack	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	1382	m_zombie_walk	quests/quest_mm	configs/mm.seq	medium	m_ monkey madness stem; quest script
+seq	11631	machinery_alchemy01_agitator01_idle01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	medium	mm_lab machine locs
+seq	11633	machinery_alchemy01_agitator01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	medium	mm_lab machine locs
+seq	11636	machinery_alchemy01_alembic01_idle01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	medium	mm_lab machine locs

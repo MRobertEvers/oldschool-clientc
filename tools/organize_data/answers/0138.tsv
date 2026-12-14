@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	32838	sailing_eagle_ray_skin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33074	sailing_facility_bottle_empty	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	33077	sailing_facility_bottle_full	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32307	sailing_fine_fish_offcuts	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+loc	42125	wallkit_shayzien_door01_double_l_open	areas/area_shayzien	configs/shayzien.loc	medium	stem wallkit_shayzien; door variant
+obj	32849	sailing_fisherman_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32859	sailing_fremennik_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32844	sailing_frigatebird_beak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32825	sailing_frigatebird_feather	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32434	sailing_gerardus_ardent_trinket	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32431	sailing_gerardus_northern_trinket	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32433	sailing_gerardus_shrouded_trinket	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32432	sailing_gerardus_unquiet_trinket	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32812	sailing_great_white_shark_jaw	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32831	sailing_great_white_shark_liver	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32810	sailing_hammerhead_shark_jaw	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32829	sailing_hammerhead_shark_liver	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31338	sailing_intro_cup	quests/quest_pandemonium	configs/pandemonium.obj	high	pandemonium script; sailing intro
+obj	31337	sailing_intro_medallion	quests/quest_pandemonium	configs/pandemonium.obj	high	pandemonium script; sailing intro
+obj	32853	sailing_large_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31986	sailing_log	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31985	sailing_log_initial	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32822	sailing_manta_ray_fin	sailing	configs/sailing.obj	medium	stem sailing_; no refs
+obj	32841	sailing_manta_ray_skin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32857	sailing_mercenary_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32861	sailing_merchant_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32813	sailing_narwhal_blubber	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32832	sailing_narwhal_tusk	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32814	sailing_orca_blubber	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32833	sailing_orca_teeth	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32843	sailing_osprey_beak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32824	sailing_osprey_feather	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32096	sailing_paint_anglers	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32102	sailing_paint_armadylean	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32087	sailing_paint_barracuda	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32106	sailing_paint_guthixian	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32093	sailing_paint_inky	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32110	sailing_paint_merchants	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32099	sailing_paint_salvors	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32113	sailing_paint_sandy	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32108	sailing_paint_saradominist	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32090	sailing_paint_shark	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32104	sailing_paint_zamorakian	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32855	sailing_pirate_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+loc	32642	slp_basement_manor_exit	areas/area_slepe	configs/slepe.loc	medium	stem slp_; manor basement ladder
+obj	32834	sailing_pygmy_kraken_ink_sac	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32815	sailing_pygmy_kraken_tentacle	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32846	sailing_sea_mogre_head	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32827	sailing_sea_mogre_mace	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32203	sailing_skillguide_adamant_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32232	sailing_skillguide_anchor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	33142	sailing_skillguide_ballistic_attractor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32217	sailing_skillguide_boat_cargo_hold_camphor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32218	sailing_skillguide_boat_cargo_hold_ironwood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32216	sailing_skillguide_boat_cargo_hold_mahogany	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32214	sailing_skillguide_boat_cargo_hold_oak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32213	sailing_skillguide_boat_cargo_hold_regular	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32219	sailing_skillguide_boat_cargo_hold_rosewood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32215	sailing_skillguide_boat_cargo_hold_teak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32195	sailing_skillguide_boat_eternal_brazier	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+varp	4519	varp_tracking_potions_sipped	player	configs/tracking.varp	medium	player script varp
+obj	32240	sailing_skillguide_boat_hull_kandarin_2x5_wood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32241	sailing_skillguide_boat_hull_kandarin_3x8_wood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32239	sailing_skillguide_boat_hull_raft_wood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32300	sailing_skillguide_boat_repair_kit	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32304	sailing_skillguide_boat_repair_kit_camphor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32305	sailing_skillguide_boat_repair_kit_ironwood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32303	sailing_skillguide_boat_repair_kit_mahogany	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32301	sailing_skillguide_boat_repair_kit_oak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32306	sailing_skillguide_boat_repair_kit_rosewood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32302	sailing_skillguide_boat_repair_kit_teak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32299	sailing_skillguide_boat_trim	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	33420	sailing_skillguide_bosuns_workbench	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32199	sailing_skillguide_bronze_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32130	sailing_skillguide_camphor_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32131	sailing_skillguide_camphor_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32132	sailing_skillguide_camphor_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32244	sailing_skillguide_cargo_crate	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32227	sailing_skillguide_chum_spreader	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32225	sailing_skillguide_chum_station	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32226	sailing_skillguide_chum_station_advanced	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32223	sailing_skillguide_cotton_trawling_net	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32247	sailing_skillguide_crew_adventurer_ada	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32251	sailing_skillguide_crew_bosun_zarah	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32248	sailing_skillguide_crew_cabin_boy_jenkins	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32246	sailing_skillguide_crew_captain_siad	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32250	sailing_skillguide_crew_jittery_jim	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32245	sailing_skillguide_crew_jobless_jim	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32252	sailing_skillguide_crew_jolly_jim	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32249	sailing_skillguide_crew_oarswoman_olga	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32254	sailing_skillguide_crew_sailor_jakob	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32243	sailing_skillguide_crew_slot_unlock	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32253	sailing_skillguide_crew_spotter_virginia	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32235	sailing_skillguide_crystal_extractor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32205	sailing_skillguide_dragon_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32236	sailing_skillguide_facility_inoculation_station	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32229	sailing_skillguide_fathom_pearl	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32228	sailing_skillguide_fathom_stone	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+loc	5959	magearena_lever_to_cellar	areas/area_mage_arena	configs/mage_arena.loc	high	placed mage arena; stem magearena
+obj	32198	sailing_skillguide_flag_chompy	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32197	sailing_skillguide_flag_gwen	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32196	sailing_skillguide_flag_tempor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32234	sailing_skillguide_gale_catcher	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32151	sailing_skillguide_helm_adamant	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32152	sailing_skillguide_helm_adamant_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32153	sailing_skillguide_helm_adamant_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32139	sailing_skillguide_helm_bronze	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32140	sailing_skillguide_helm_bronze_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32141	sailing_skillguide_helm_bronze_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32157	sailing_skillguide_helm_dragon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32158	sailing_skillguide_helm_dragon_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32159	sailing_skillguide_helm_dragon_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32142	sailing_skillguide_helm_iron	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32143	sailing_skillguide_helm_iron_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32144	sailing_skillguide_helm_iron_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32148	sailing_skillguide_helm_mithril	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32149	sailing_skillguide_helm_mithril_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32150	sailing_skillguide_helm_mithril_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32154	sailing_skillguide_helm_rune	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32155	sailing_skillguide_helm_rune_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32156	sailing_skillguide_helm_rune_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32145	sailing_skillguide_helm_steel	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32146	sailing_skillguide_helm_steel_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32147	sailing_skillguide_helm_steel_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32222	sailing_skillguide_hemp_trawling_net	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32200	sailing_skillguide_iron_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32133	sailing_skillguide_ironwood_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32134	sailing_skillguide_ironwood_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32135	sailing_skillguide_ironwood_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32189	sailing_skillguide_keel_adamant	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32190	sailing_skillguide_keel_adamant_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32181	sailing_skillguide_keel_bronze	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32182	sailing_skillguide_keel_bronze_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32193	sailing_skillguide_keel_dragon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32194	sailing_skillguide_keel_dragon_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32183	sailing_skillguide_keel_iron	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32184	sailing_skillguide_keel_iron_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32187	sailing_skillguide_keel_mithril	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32188	sailing_skillguide_keel_mithril_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32191	sailing_skillguide_keel_rune	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32192	sailing_skillguide_keel_rune_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32185	sailing_skillguide_keel_steel	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32186	sailing_skillguide_keel_steel_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32231	sailing_skillguide_keg	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32221	sailing_skillguide_linen_trawling_net	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32127	sailing_skillguide_mahogany_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32128	sailing_skillguide_mahogany_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32129	sailing_skillguide_mahogany_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32172	sailing_skillguide_mast_camphor	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32173	sailing_skillguide_mast_camphor_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32174	sailing_skillguide_mast_camphor_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32175	sailing_skillguide_mast_ironwood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+loc	33483	lovaquest_tower_dungeon_entry	quests/quest_forsakentower	configs/forsakentower.loc	high	forsakentower script; stem lovaquest
+obj	32176	sailing_skillguide_mast_ironwood_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32177	sailing_skillguide_mast_ironwood_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32169	sailing_skillguide_mast_mahogany	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32170	sailing_skillguide_mast_mahogany_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32171	sailing_skillguide_mast_mahogany_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32163	sailing_skillguide_mast_oak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32164	sailing_skillguide_mast_oak_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32165	sailing_skillguide_mast_oak_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32178	sailing_skillguide_mast_rosewood	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32179	sailing_skillguide_mast_rosewood_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32180	sailing_skillguide_mast_rosewood_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32166	sailing_skillguide_mast_teak	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32167	sailing_skillguide_mast_teak_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32168	sailing_skillguide_mast_teak_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32160	sailing_skillguide_mast_wooden	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32161	sailing_skillguide_mast_wooden_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32162	sailing_skillguide_mast_wooden_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32202	sailing_skillguide_mithril_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32289	sailing_skillguide_mooring_point	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	33422	sailing_skillguide_mystery_dyes	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32242	sailing_skillguide_mystery_ingredient	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32121	sailing_skillguide_oak_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32122	sailing_skillguide_oak_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32123	sailing_skillguide_oak_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32290	sailing_skillguide_oceans_ardent	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32295	sailing_skillguide_oceans_eastern	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32297	sailing_skillguide_oceans_forgotten	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32296	sailing_skillguide_oceans_northern	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32292	sailing_skillguide_oceans_shrouded	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32293	sailing_skillguide_oceans_sunset	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32291	sailing_skillguide_oceans_unquiet	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32298	sailing_skillguide_oceans_untamed	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32294	sailing_skillguide_oceans_western	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32256	sailing_skillguide_port	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32255	sailing_skillguide_port_task	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32275	sailing_skillguide_ports_aldarin	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32266	sailing_skillguide_ports_ardougne	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32265	sailing_skillguide_ports_brimhaven	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32272	sailing_skillguide_ports_cairn_isle	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32264	sailing_skillguide_ports_catherby	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32270	sailing_skillguide_ports_civitas_illa_fortis	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32271	sailing_skillguide_ports_corsair_cove	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32283	sailing_skillguide_ports_deepfin_point	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32269	sailing_skillguide_ports_entrana	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32281	sailing_skillguide_ports_etceteria	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32260	sailing_skillguide_ports_hosidius	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32284	sailing_skillguide_ports_jatizo	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32259	sailing_skillguide_ports_lands_end	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32288	sailing_skillguide_ports_lunar_isle	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32261	sailing_skillguide_ports_musa_point	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32285	sailing_skillguide_ports_neitiznot	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32287	sailing_skillguide_ports_piscatoris	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32267	sailing_skillguide_ports_port_khazard	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+npc	10816	tob_maiden_50_story	minigames/minigame_tob	configs/tob.npc	high	tob script; stem tob_
+obj	32262	sailing_skillguide_ports_port_piscarillius	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32278	sailing_skillguide_ports_port_roberts	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32257	sailing_skillguide_ports_port_sarim	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32282	sailing_skillguide_ports_port_tyras	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32286	sailing_skillguide_ports_prifddinas	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32279	sailing_skillguide_ports_red_rock	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32280	sailing_skillguide_ports_rellekka	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32263	sailing_skillguide_ports_rimmington	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32276	sailing_skillguide_ports_ruins_of_unkah	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32273	sailing_skillguide_ports_sunset_coast	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32258	sailing_skillguide_ports_the_pandemonium	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32274	sailing_skillguide_ports_the_summer_shore	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32277	sailing_skillguide_ports_void_knights_outpost	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32268	sailing_skillguide_ports_witchaven	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	34058	sailing_skillguide_ports_wyrmscraig	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32230	sailing_skillguide_range	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	33421	sailing_skillguide_recoloured_sail	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32118	sailing_skillguide_regular_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32119	sailing_skillguide_regular_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32120	sailing_skillguide_regular_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32220	sailing_skillguide_rope_trawling_net	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32136	sailing_skillguide_rosewood_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32137	sailing_skillguide_rosewood_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32138	sailing_skillguide_rosewood_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32204	sailing_skillguide_rune_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32210	sailing_skillguide_salvaging_hook_adamant	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32206	sailing_skillguide_salvaging_hook_bronze	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32212	sailing_skillguide_salvaging_hook_dragon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32207	sailing_skillguide_salvaging_hook_iron	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32209	sailing_skillguide_salvaging_hook_mithril	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32211	sailing_skillguide_salvaging_hook_rune	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32208	sailing_skillguide_salvaging_hook_steel	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32224	sailing_skillguide_salvaging_station	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32201	sailing_skillguide_steel_cannon	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32124	sailing_skillguide_teak_hull	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32125	sailing_skillguide_teak_hull_skiff	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32126	sailing_skillguide_teak_hull_sloop	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32237	sailing_skillguide_teleportation_focus	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32238	sailing_skillguide_teleportation_focus_greater	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32233	sailing_skillguide_wind_catcher	sailing	configs/sailing.obj	medium	skill guide icon; stem sailing_
+obj	32847	sailing_small_shipwreck_salvage	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32835	sailing_spined_kraken_ink_sac	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32816	sailing_spined_kraken_tentacle	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	31988	sailing_steering_wheel01_dummy_player	stay	-	medium	animation dummy item
+obj	32821	sailing_stingray_fin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32840	sailing_stingray_skin	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32842	sailing_tern_beak	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32823	sailing_tern_feather	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows
+obj	32811	sailing_tiger_shark_jaw	sailing	configs/sailing.obj	high	stem sailing_; sailing dbrows

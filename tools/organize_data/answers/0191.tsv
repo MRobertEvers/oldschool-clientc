@@ -1,0 +1,252 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	22978	dorgesh_lamp_0	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22979	dorgesh_lamp_1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22980	dorgesh_lamp_2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22981	dorgesh_lamp_3	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22982	dorgesh_lamp_4	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22983	dorgesh_lamp_5	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22984	dorgesh_lamp_6	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22985	dorgesh_lamp_7	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22986	dorgesh_lamp_8	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22987	dorgesh_lamp_9	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22988	dorgesh_lamp_10	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22989	dorgesh_lamp_11	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22990	dorgesh_lamp_12	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22991	dorgesh_lamp_13	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22992	dorgesh_lamp_14	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22993	dorgesh_lamp_15	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22994	dorgesh_lamp_16	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22995	dorgesh_lamp_17	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22996	dorgesh_lamp_18	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22997	dorgesh_lamp_19	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22998	dorgesh_lamp_20	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22999	dorgesh_lamp_21	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23000	dorgesh_lamp_22	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23001	dorgesh_lamp_23	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23002	dorgesh_lamp_24	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23003	dorgesh_lamp_25	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23004	dorgesh_lamp_26	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23005	dorgesh_lamp_27	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23006	dorgesh_lamp_28	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23007	dorgesh_lamp_29	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23008	dorgesh_lamp_30	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	23009	dorgesh_lamp_31	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22761	dorgesh_lamp_market_light	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22739	dorgesh_lamp_post_cable_wall	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22757	dorgesh_lamp_post_end0	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22745	dorgesh_lamp_post_one_cable	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22748	dorgesh_lamp_post_two_cable_end	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22764	dorgesh_lamp_stand_light_open	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22763	dorgesh_lamp_stand_light_close_off	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22977	dorgesh_lamp_stand_light_off	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22976	dorgesh_lamp_stand_light_on	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	16552	morytania_railing_sc_fence_1	skill_agility	configs/agility.loc	high	agility dbrow maplink uses; family
+loc	22616	dorgesh_lava_centre	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22617	dorgesh_lava_centre_m	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22618	dorgesh_lava_centre2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22614	dorgesh_lava_corner	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22615	dorgesh_lava_mid	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22610	dorgesh_lava_wall	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22612	dorgesh_lava_wall2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22611	dorgesh_lava_wall_corner	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22613	dorgesh_lava_wall_corner2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22971	dorgesh_no_water_corner2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22792	dorgesh_nursery_hop_scotch5	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22793	dorgesh_nursery_hop_scotch6	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22783	dorgesh_nursery_table	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22635	dorgesh_old_generator_boiler	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22661	dorgesh_old_generator_centre_pipe	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22634	dorgesh_old_generator_console	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22638	dorgesh_old_generator_door	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22639	dorgesh_old_generator_door_r	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22633	dorgesh_old_generator_pipe	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22647	dorgesh_old_generator_pipe_2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22648	dorgesh_old_generator_platform	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22632	dorgesh_old_generator_roof	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22641	dorgesh_old_generator_support2_lv1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22637	dorgesh_old_generator_support_lv2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22640	dorgesh_old_generator_support_lv1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22636	dorgesh_old_generator_wall	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22644	dorgesh_old_lava_centre	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22645	dorgesh_old_lava_centre2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22646	dorgesh_old_lava_corner	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+obj	22435	silver_sickle_enchanted	general	configs/silver_sickle.obj	medium	used by three quests' scripts
+loc	22642	dorgesh_old_lava_wall	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22643	dorgesh_old_lava_wall_corner	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22663	dorgesh_pylon_grapple	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22664	dorgesh_pylon_grapple_base	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22662	dorgesh_pylon_wall	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22679	dorgesh_rich_bed_2by1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22683	dorgesh_rich_chest_open	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22682	dorgesh_rich_chest_closed_empty	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22684	dorgesh_rich_ladder	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22671	dorgesh_rich_shelf	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22672	dorgesh_rich_table_1by1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22677	dorgesh_rich_table_2by1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	17422	dorgesh_rocks_dark2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22652	dorgesh_rocks_dark1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22653	dorgesh_rocks_dark3	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22654	dorgesh_rocks_dark4	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22655	dorgesh_rocks_dark5	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22726	dorgesh_sandpit	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22550	dorgesh_seaweedrock_1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22551	dorgesh_seaweedrock_2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22549	dorgesh_seaweedrock_large	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22845	dorgesh_stately_table_2by1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22837	dorgesh_stately_wall_art1	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22840	dorgesh_stately_wall_art4	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22967	dorgesh_water_corner2	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22968	dorgesh_water_middle	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22728	dorgesh_wire_machine	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22729	dorgesh_wire_machine_empty	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22727	dorgesh_wire_machine_chimney	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22732	dorgesh_wire_machine_cogs	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22733	dorgesh_wire_machine_smoke	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22730	dorgesh_wire_machine_spool	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22731	dorgesh_wire_machine_spool_empty	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+obj	841	shortbow	skill_combat	configs/combat.obj	medium	lostcity skill_combat bows; many users
+loc	22830	dorgesh_zanik_table	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22737	dorgesh_zapper_light_active	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	22736	dorgesh_zapper_light_inactive	areas/dorgeshkaan	configs/dorgeshkaan.loc	high	stem dorgesh_; Dorgesh-Kaan placement
+loc	2096	dorics_wall_deco	quests/quest_doric	configs/quest_doric.loc	low	Doric name; placed 46_53 Taverley
+loc	54705	doti_aldarin_red_amphora_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54704	doti_aldarin_red_amphora_op	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54743	doti_bag_duffel01_default01	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54745	doti_bag_duffel01_default01_gone	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54744	doti_bag_duffel01_default01_vis	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54727	doti_bookshelf_open	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54729	doti_bookshelf_closed_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54728	doti_bookshelf_open_base	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54730	doti_bookshelf_open_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	55386	doti_butler_rack_2	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54725	doti_butler_rack_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54724	doti_butler_rack_op	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54703	doti_cellar_stairs	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54735	doti_changing_bookshelf_base	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54708	doti_clue1	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54709	doti_clue2	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54710	doti_clue3	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54711	doti_clue4	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54712	doti_clue5	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54719	doti_damaged_costume_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54718	doti_damaged_costume_op	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54702	doti_house_window_boards	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54732	doti_poison_crate_noop	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	54731	doti_poison_crate_op	quests/quest_deathontheisle	configs/deathontheisle.loc	high	stem doti_; quest named by stem
+loc	1523	doubledoorhingel	doors	configs/doubledoors.loc	medium	double door hinge piece
+loc	1526	doubledoorhinger	doors	configs/doubledoors.loc	medium	double door hinge piece
+loc	50156	dov_base_balcony_1_m	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50158	dov_base_balcony_1_middle_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50157	dov_base_balcony_1_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50162	dov_base_balcony_2_m_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50161	dov_base_balcony_2_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50153	dov_base_door_closed_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50140	dov_base_entry_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50141	dov_base_entry_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50142	dov_base_entry_open_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50144	dov_base_exit_upper	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50147	dov_base_gate_open	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50148	dov_base_gate_closed_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50104	dov_chain_lightning_1x3	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50107	dov_chain_lightning_1x1	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50111	dov_chain_lightning_1x1_long	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50108	dov_chain_lightning_1x3_long	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50105	dov_chain_lightning_2x4_one	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50109	dov_chain_lightning_2x4_one_long	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50106	dov_chain_lightning_2x4_two	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50110	dov_chain_lightning_2x4_two_long	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50101	dov_dream_theater_forge	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50102	dov_dream_theater_forge_glow	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50103	dov_dream_theater_statue	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50085	dov_hunting_boulder1_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50084	dov_hunting_boulder1_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50087	dov_hunting_boulder2_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50086	dov_hunting_boulder2_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50091	dov_hunting_bush1_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50090	dov_hunting_bush1_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50093	dov_hunting_bush2_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50092	dov_hunting_bush2_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50095	dov_hunting_plant1_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50094	dov_hunting_plant1_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50097	dov_hunting_plant2_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50096	dov_hunting_plant2_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50083	dov_hunting_sign_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50082	dov_hunting_sign_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50098	dov_hunting_trail	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50671	dov_hunting_trail_1	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50674	dov_hunting_trail_2	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50677	dov_hunting_trail_3	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50680	dov_hunting_trail_4	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50683	dov_hunting_trail_5	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50686	dov_hunting_trail_6	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50672	dov_hunting_trail_1_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+npc	3719	sang_myq3_female_flying_vyrewatch_3	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	script folder darknessofhallowvale; myq3
+loc	50673	dov_hunting_trail_1_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50675	dov_hunting_trail_2_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50676	dov_hunting_trail_2_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50678	dov_hunting_trail_3_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50679	dov_hunting_trail_3_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50681	dov_hunting_trail_4_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50682	dov_hunting_trail_4_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50684	dov_hunting_trail_5_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50685	dov_hunting_trail_5_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50687	dov_hunting_trail_6_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50688	dov_hunting_trail_6_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50099	dov_hunting_trail_corner	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50100	dov_hunting_trail_corner_mirror	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50145	dov_red_mist_noop	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50146	dov_red_mist_op	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50117	dov_varrock_fallen_book	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50112	dov_varrock_guard_dead_1	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50113	dov_varrock_guard_dead_2	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50114	dov_varrock_guard_dead_3	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	50115	dov_varrock_guard_dead_4	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.loc	high	stem dov_ defender of varrock
+loc	1077	dragon_inn_plaque	areas/area_yanille	configs/yanille.loc	high	placed area_yanille high
+loc	29873	dragon_slayer_mine_tunnel_right	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	32164	dragon_slayer_mine_tunnel_left_none	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	32163	dragon_slayer_mine_tunnel_right_none	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25056	dragon_slayer_mine_wall_lamp	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25055	dragon_slayer_mine_wall_lamp_single	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25052	dragon_slayer_mine_wall_rocky	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25053	dragon_slayer_mine_wall_support_left	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25054	dragon_slayer_mine_wall_support_right	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25057	dragon_slayer_mine_wall_top	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25201	dragon_slayer_qip_beacon_flame	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+obj	23549	br_1dose2combat	skill_herblore	configs/herblore.obj	medium	potion enum in herblore
+loc	25140	dragon_slayer_qip_brickwall	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25121	dragon_slayer_qip_broken_chains	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25174	dragon_slayer_qip_burnt_fallen_tree	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25190	dragon_slayer_qip_burnt_jungle_tree2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25191	dragon_slayer_qip_burnt_jungle_tree3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25169	dragon_slayer_qip_burnt_tree	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25188	dragon_slayer_qip_burnt_treestump	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25122	dragon_slayer_qip_candle	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25123	dragon_slayer_qip_candle2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25099	dragon_slayer_qip_charred_wall	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25100	dragon_slayer_qip_charred_wall_l	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25101	dragon_slayer_qip_charred_wall_r	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25087	dragon_slayer_qip_corpse_1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25088	dragon_slayer_qip_corpse_2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25089	dragon_slayer_qip_corpse_3	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25090	dragon_slayer_qip_corpse_adventurer	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25133	dragon_slayer_qip_dead_plant	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25200	dragon_slayer_qip_den_beacon	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25194	dragon_slayer_qip_dragon_statue	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25092	dragon_slayer_qip_dugupsoil_01	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25093	dragon_slayer_qip_dugupsoil_02	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25094	dragon_slayer_qip_dugupsoil_03	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25095	dragon_slayer_qip_dugupsoil_04	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25096	dragon_slayer_qip_dugupsoil_05	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25097	dragon_slayer_qip_dugupsoil_06	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25098	dragon_slayer_qip_dugupsoil_07	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25175	dragon_slayer_qip_fern1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25176	dragon_slayer_qip_fern2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25177	dragon_slayer_qip_fern_large1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25178	dragon_slayer_qip_fern_large2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25179	dragon_slayer_qip_fern_large_flower1	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25180	dragon_slayer_qip_fern_large_flower2	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25187	dragon_slayer_qip_halfburnt_tree	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25172	dragon_slayer_qip_hanging_tree	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+loc	25157	dragon_slayer_qip_jenkins	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest
+obj	11808	zgs	skill_combat	configs/combat.obj	medium	godsword; combat and godwars scripts
+loc	25189	dragon_slayer_qip_jungle_tree_burnt	quests/quest_dragon	configs/quest_dragon.loc	medium	stem dragon_slayer_; Dragon Slayer quest

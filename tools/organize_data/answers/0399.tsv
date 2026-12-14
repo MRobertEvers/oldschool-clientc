@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	11733	npc_hueycoatl_pet_walk_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	pet of huey boss
+seq	10862	npc_human_ready_spawn	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10861	npc_human_staffready_spawn	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	12499	npc_jaguar_combat_death	areas/area_varlamore	configs/varlamore.seq	medium	varlamore jaguars own it
+seq	10849	npc_jaguar_human_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10848	npc_jaguar_human_unarmed_def	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10847	npc_jaguar_ranger_claws_attack	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	14774	npc_jelly_jump_1	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	script area_guthixian_archive
+seq	9577	npc_kephri_attack_magic_radial	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9575	npc_kephri_attack_ranged	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9578	npc_kephri_attack_special_eggs	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9583	npc_kephri_dead	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9582	npc_kephri_death	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9572	npc_kephri_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9579	npc_kephri_stunned	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9580	npc_kephri_stunned_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9581	npc_kephri_stunned_wakeup	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9419	npc_kephri_walk01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	13219	npc_kraken01_death01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13218	npc_kraken01_death01_loop	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13214	npc_kraken01_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13216	npc_kraken01_walk02	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	14114	npc_leechfin_swim01	stay	-	high	no evidence of a home
+seq	14267	npc_letvek_idle01	areas/area_vampyrium	configs/vampyrium.seq	medium	owners hunting_letvek vampyrium_tick
+seq	14268	npc_letvek_walk01	areas/area_vampyrium	configs/vampyrium.seq	medium	owners hunting_letvek vampyrium_tick
+seq	10293	npc_leviathan_01_death	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10276	npc_leviathan_01_idle_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10277	npc_leviathan_01_idle_02	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10292	npc_leviathan_01_petwalk	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10298	npc_leviathan_tail01_idle01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10299	npc_leviathan_tail01_idlevariant01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10300	npc_leviathan_tail01_idlevariant02	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	14308	npc_lowerniel_drakan_45_follow_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14306	npc_lowerniel_drakan_45_run01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14307	npc_lowerniel_drakan_45_run_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14321	npc_lowerniel_drakan_combo_left_jab01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14322	npc_lowerniel_drakan_combo_left_jab_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14323	npc_lowerniel_drakan_combo_right_jab01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14324	npc_lowerniel_drakan_combo_right_jab_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14325	npc_lowerniel_drakan_combo_spin01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14326	npc_lowerniel_drakan_combo_spin_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14319	npc_lowerniel_drakan_combo_telegraph_to_ready01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14320	npc_lowerniel_drakan_combo_telegraph_to_ready_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14339	npc_lowerniel_drakan_death01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14340	npc_lowerniel_drakan_death_final_frame01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14300	npc_lowerniel_drakan_idle01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14301	npc_lowerniel_drakan_idle_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14309	npc_lowerniel_drakan_melee_attack01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14314	npc_lowerniel_drakan_phase_in_idle_blood_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14316	npc_lowerniel_drakan_phase_in_idle_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14313	npc_lowerniel_drakan_phase_out_idle_blood_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14315	npc_lowerniel_drakan_phase_out_idle_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14302	npc_lowerniel_drakan_walk01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	14303	npc_lowerniel_drakan_walk01_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	myq6 owners
+seq	9093	npc_lynx_combat_death	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owners mostly ent_totems animals
+seq	9091	npc_lynx_combat_idle	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owners mostly ent_totems animals
+seq	9090	npc_lynx_combat_walk	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owners mostly ent_totems animals
+seq	10958	npc_lynx_combat_walk_fast	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	4588	npc_mad_angel_idle	stay	-	high	no evidence of a home
+seq	1991	npc_mad_angel_inactive	stay	-	high	no evidence of a home
+seq	13936	npc_maggot_king_death_01	stay	-	high	no evidence of a home
+seq	13937	npc_maggot_king_death_02	stay	-	high	no evidence of a home
+seq	13926	npc_maggot_king_idle_01	stay	-	high	no evidence of a home
+seq	13935	npc_maggot_king_pet_walk_forward_01	stay	-	high	no evidence of a home
+seq	13931	npc_maggot_king_walk_right_01	stay	-	high	no evidence of a home
+seq	13932	npc_maggot_king_walk_left_01	stay	-	high	no evidence of a home
+seq	13929	npc_maggot_king_walk_backward_01	stay	-	high	no evidence of a home
+seq	13927	npc_maggot_king_walk_forward_01	stay	-	high	no evidence of a home
+seq	13555	npc_man_castaway_barrelboat01_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13556	npc_man_castaway_debris01_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	9746	npc_mandrill_attack_magic	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9747	npc_mandrill_attack_magic_02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9742	npc_mandrill_attack_melee	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9744	npc_mandrill_attack_ranged_01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9745	npc_mandrill_attack_ranged_02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9751	npc_mandrill_attack_special_end01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9750	npc_mandrill_attack_special_idle01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9748	npc_mandrill_attack_special_jump01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9749	npc_mandrill_attack_special_ranged01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9754	npc_mandrill_despawn01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9755	npc_mandrill_despawn02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9756	npc_mandrill_explode	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9741	npc_mandrill_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9752	npc_mandrill_spawn01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9753	npc_mandrill_spawn02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9737	npc_mandrill_walk01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9739	npc_mandrill_walk02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9738	npc_mandrill_walk01_backwards	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9740	npc_mandrill_walk02_backwards	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	13265	npc_mantaray01_attack01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13266	npc_mantaray01_death01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13267	npc_mantaray01_death_loop01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13263	npc_mantaray01_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13264	npc_mantaray01_walk01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	10865	npc_manticore_01_backwards_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10866	npc_manticore_01_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10867	npc_manticore_01_death_explode	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10863	npc_manticore_01_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10870	npc_manticore_01_spawn_01	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10871	npc_manticore_01_spawn_02	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10868	npc_manticore_01_triple_charge	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10869	npc_manticore_01_triple_throw	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10864	npc_manticore_01_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10844	npc_minotaur_boss_attack_magic	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10843	npc_minotaur_boss_attack_melee	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10846	npc_minotaur_boss_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10841	npc_minotaur_boss_defend	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10840	npc_minotaur_boss_idle	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10845	npc_minotaur_boss_spawn	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10842	npc_minotaur_boss_walk	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	14795	npc_moia_infect_attack_spotanim01	stay	-	high	no evidence of a home
+seq	14796	npc_moia_infect_projanim01	stay	-	high	no evidence of a home
+seq	14794	npc_moia_mage_attack_projanim01	stay	-	high	no evidence of a home
+seq	14800	npc_moia_minion_empower_in_spotanim01	stay	-	high	no evidence of a home
+seq	14803	npc_moia_minion_empower_out_player_spotanim01	stay	-	high	no evidence of a home
+seq	14802	npc_moia_minion_empower_out_spotanim01	stay	-	high	no evidence of a home
+seq	14801	npc_moia_minion_empower_spotanim01	stay	-	high	no evidence of a home
+seq	14793	npc_moia_range_attack_projanim01	stay	-	high	no evidence of a home
+seq	14799	npc_moia_teleport_death_spotanim01	stay	-	high	no evidence of a home
+seq	14798	npc_moia_teleport_in_spotanim01	stay	-	high	no evidence of a home
+seq	14797	npc_moia_teleport_spotanim01	stay	-	high	no evidence of a home
+seq	9939	npc_muspah_death_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9913	npc_muspah_idle_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9917	npc_muspah_pet_walk_backward_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9915	npc_muspah_pet_walk_forward_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9948	npc_muspah_smoke_death_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9947	npc_muspah_smoke_idle_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9950	npc_muspah_spike_despawn_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9949	npc_muspah_spike_spawn_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9952	npc_muspah_spike_spawn_02	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9932	npc_muspah_teleport_appear_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9930	npc_muspah_teleport_attack_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9916	npc_muspah_walk_backward_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	9914	npc_muspah_walk_forward_01	bosses/boss_muspah	configs/muspah.seq	high	muspah family
+seq	13549	npc_ocean_man_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	14939	npc_ocellus_death_spotanim01_test	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14878	npc_ocellus_p2_to_p3_part1	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14881	npc_ocellus_p2_to_p3_part2	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14807	npc_ocellus_phase1_basic_projectile_end	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14806	npc_ocellus_phase1_basic_projectile_start	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14809	npc_ocellus_phase1_charge	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14810	npc_ocellus_phase1_expend	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14811	npc_ocellus_phase1_explode	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14804	npc_ocellus_phase1_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14813	npc_ocellus_phase1_teleport_in	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14812	npc_ocellus_phase1_teleport_out	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14814	npc_ocellus_phase1_transformation	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14805	npc_ocellus_phase1_walk	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14839	npc_ocellus_phase2_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14837	npc_ocellus_phase2_transformation	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14851	npc_ocellus_phase3_basic_projectile_all	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14872	npc_ocellus_phase3_death	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14863	npc_ocellus_phase3_deflect_in	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14864	npc_ocellus_phase3_deflect_loop	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14865	npc_ocellus_phase3_deflect_out	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14840	npc_ocellus_phase3_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14842	npc_ocellus_phase3_melee_basic	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14844	npc_ocellus_phase3_melee_hybrid	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14846	npc_ocellus_phase3_melee_slash	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14848	npc_ocellus_phase3_melee_superior_slash	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14882	npc_ocellus_phase3_pet_idle	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14883	npc_ocellus_phase3_pet_walk	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14869	npc_ocellus_phase3_prayer_in	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14870	npc_ocellus_phase3_prayer_loop	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14871	npc_ocellus_phase3_prayer_out	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14856	npc_ocellus_phase3_soul_fragment_end	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14855	npc_ocellus_phase3_soul_fragment_start	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14857	npc_ocellus_phase3_unleash_in	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14858	npc_ocellus_phase3_unleash_loop	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14861	npc_ocellus_phase3_unleash_out	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14862	npc_ocellus_phase3_unleash_out_90f	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14849	npc_ocellus_phase3_walk	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14859	npc_ocellus_quadrant_destroy_in	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14860	npc_ocellus_quadrant_destroy_loop	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	12497	npc_ocelot_combat_death	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	12495	npc_ocelot_combat_idle	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	13233	npc_osprey_flying_attack_01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13234	npc_osprey_flying_death_01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13235	npc_osprey_flying_death_01_loop	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13232	npc_osprey_flying_idle_01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	12220	npc_parrot_flying_idle_01	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	12219	npc_parrot_idle_01	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	11598	npc_porcupine_combat_death	areas/area_varlamore	configs/varlamore.seq	medium	owners varlamore_ npcs
+seq	10948	npc_quetzal_flying_attack_01	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	10947	npc_quetzal_flying_idle_01	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	10952	npc_quetzal_flying_idle_pet_01	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	11123	npc_quetzal_headpat	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	10945	npc_quetzal_idle_01	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	13132	npc_quetzal_idle_01_silent	quests/quest_pandemonium	configs/pandemonium.seq	medium	owners pandemonium_polly
+seq	10951	npc_quetzal_tame_01	quests/quest_twilightspromise	configs/twilightspromise.seq	medium	script quest_twilightspromise
+seq	10954	npc_quetzal_whistle_01	skill_hunter	configs/hunter.seq	medium	hg_quetzal hunter guild owners
+seq	15269	npc_raeun_idle	quests/quest_graveyard	configs/graveyard.seq	high	graveyard_raeun_echo owner
+seq	15270	npc_raeun_walk	quests/quest_graveyard	configs/graveyard.seq	high	graveyard_raeun_echo owner
+seq	10692	npc_rat_boss_attack_melee_01	bosses/boss_scurrius	configs/scurrius.seq	medium	scurrius boss family
+seq	10705	npc_rat_boss_death_01	bosses/boss_scurrius	configs/scurrius.seq	medium	scurrius boss family
+seq	10687	npc_rat_boss_idle_01	bosses/boss_scurrius	configs/scurrius.seq	medium	scurrius boss family
+seq	10691	npc_rat_boss_run_01	bosses/boss_scurrius	configs/scurrius.seq	medium	scurrius boss family
+seq	10690	npc_rat_boss_walk_01	bosses/boss_scurrius	configs/scurrius.seq	medium	scurrius boss family
+seq	9276	npc_revenant_superior_idle	minigames/minigame_wildyslayer	configs/wildyslayer.seq	medium	wild_cave_superior owner
+seq	9275	npc_revenant_superior_walk	minigames/minigame_wildyslayer	configs/wildyslayer.seq	medium	wild_cave_superior owner
+seq	9529	npc_scabaras_idle01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9531	npc_scabaras_trapped01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9530	npc_scabaras_walk01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9587	npc_scarab_attack	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9590	npc_scarab_death	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9594	npc_scarab_flying_attack	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9597	npc_scarab_flying_death	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9598	npc_scarab_flying_death02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9599	npc_scarab_flying_death03	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9600	npc_scarab_flying_explode01	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9592	npc_scarab_flying_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9593	npc_scarab_flying_idle02	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9596	npc_scarab_flying_spawn	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9586	npc_scarab_idle	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9588	npc_scarab_ranged_attack	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9589	npc_scarab_spawn	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9584	npc_scarab_walk	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	9585	npc_scarab_walk_backwards	minigames/minigame_toa	configs/toa.seq	high	toa scripts and owner npcs
+seq	13248	npc_sea_mogre_attack_melee01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13249	npc_sea_mogre_death_float	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13250	npc_sea_mogre_death_loop	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13246	npc_sea_mogre_idle01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13247	npc_sea_mogre_swimming01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	10859	npc_serpent_mager_casting	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10860	npc_serpent_mager_death	minigames/minigame_colosseum	configs/colosseum.seq	high	colosseum scripts and owners
+seq	10381	npc_shadow_creature_arm_attack_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10383	npc_shadow_creature_arm_death_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10382	npc_shadow_creature_arm_defend_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	10380	npc_shadow_creature_arm_idle_01	bosses/boss_dt2	configs/dt2.seq	high	dt2 boss family
+seq	14555	npc_smork_big_cannon_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14565	npc_smork_big_cannon_attack_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14554	npc_smork_cannon_attack01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14564	npc_smork_cannon_attack_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14579	npc_smork_death_explosion_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14578	npc_smork_goblins_death_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14553	npc_smork_idle01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14573	npc_smork_mage_attack_projanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14574	npc_smork_mage_attack_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14575	npc_smork_mage_hit_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14567	npc_smork_napalm_attack_projanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14569	npc_smork_napalm_despawn_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14570	npc_smork_napalm_fire_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14568	npc_smork_napalm_splat_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14572	npc_smork_range_attack_projanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14571	npc_smork_range_player_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	14577	npc_smork_tower_death_spotanim01	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	tfa_ocellus/smork owners
+seq	12221	npc_spirit_harpy_eagle_flying_idle_01	minigames/minigame_ent_totems	configs/ent_totems.seq	medium	owners mostly ent_totems animals
+seq	13255	npc_stingray01_attack01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13256	npc_stingray01_death01	sailing	configs/sailing.seq	high	owners are sailing_ npcs
+seq	13257	npc_stingray01_death_loop01	sailing	configs/sailing.seq	high	owners are sailing_ npcs

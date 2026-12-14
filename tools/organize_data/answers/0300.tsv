@@ -1,0 +1,250 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	13953	soul_bane_hope_bridge_tower_topm	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13958	soul_bane_hope_bridge_wire_mid	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13960	soul_bane_hope_bridge_wire_mid_bottom	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13961	soul_bane_hope_bridge_wire_mid_bottomm	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13959	soul_bane_hope_bridge_wire_midm	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13930	soul_bane_hope_wall	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13934	soul_bane_hope_wall_top	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	23101	soul_boat	stay	-	medium	soul_ stem; nothing points anywhere
+loc	22495	soul_fern	stay	-	medium	soul_ stem; nothing points anywhere
+loc	21773	soul_skull_eater	stay	-	medium	soul_ stem; nothing points anywhere
+loc	40452	soul_wars_blue_eastern_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40460	soul_wars_blue_exit_portal	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40454	soul_wars_blue_graveyard_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40453	soul_wars_blue_western_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40450	soul_wars_central_obelisk_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40449	soul_wars_central_obelisk_neutral	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40451	soul_wars_central_obelisk_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	41200	soul_wars_clan_waiting_area_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40462	soul_wars_counter_bandages_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	1813	soul_wars_counter_bandages_neutral	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40463	soul_wars_counter_bandages_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40464	soul_wars_counter_barricades_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40465	soul_wars_counter_barricades_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40468	soul_wars_counter_buff_potions_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	41023	soul_wars_counter_buff_potions_neutral	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40469	soul_wars_counter_buff_potions_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40466	soul_wars_counter_potions_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40467	soul_wars_counter_potions_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40475	soul_wars_enclave_portal	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	41199	soul_wars_main_waiting_area_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40458	soul_wars_neutral_eastern_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40459	soul_wars_neutral_western_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40455	soul_wars_red_eastern_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40461	soul_wars_red_exit_portal	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40457	soul_wars_red_graveyard_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40456	soul_wars_red_western_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40447	soul_wars_tent	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40440	soul_wars_tut_blue_exit_portal	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40437	soul_wars_tut_blue_graveyard_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40436	soul_wars_tut_central_obelisk_blue_child	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40435	soul_wars_tut_central_obelisk_neutral_child	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40765	soul_wars_tut_central_obelisk_parent	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40442	soul_wars_tut_counter_bandages	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40443	soul_wars_tut_counter_barricades_blue	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40444	soul_wars_tut_counter_barricades_red	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40446	soul_wars_tut_counter_buff_potions	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40445	soul_wars_tut_counter_potions	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40439	soul_wars_tut_neutral_graveyard_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40441	soul_wars_tut_red_exit_portal	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40438	soul_wars_tut_red_graveyard_barrier	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	23100	soul_wave	stay	-	medium	soul_ stem; nothing points anywhere
+loc	13881	soulbane_firewall	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13880	soulbane_firewall_multi	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13981	soulbane_ravine1	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13982	soulbane_ravine2	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13983	soulbane_ravine3	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13984	soulbane_ravine4	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13985	soulbane_ravine5	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13986	soulbane_ravine6	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13987	soulbane_ravine7	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13988	soulbane_ravine8	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13989	soulbane_ravine9	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13990	soulbane_ravine10	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13991	soulbane_ravine11	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	13992	soulbane_ravine12	quests/quest_soulsbane	configs/soulsbane.loc	high	stem soulbane_; Soul's Bane quest
+loc	40764	soulwars_tournament_table	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40433	soulwars_tournament_table_novis	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	40434	soulwars_tournament_table_vis	minigames/minigame_soul_wars	configs/soul_wars.loc	high	stem soul_wars_; Isle of Souls placement
+loc	9510	southfalador_signpost	areas/area_falador	configs/falador.loc	medium	stem southfalador
+loc	848	spearwall	general	configs/spearwall.loc	medium	spear wall placed in many areas
+loc	849	spearwall_row2	general	configs/spearwall.loc	medium	spear wall placed in many areas
+loc	34938	spearwall_skew	general	configs/spearwall.loc	medium	spear wall placed in many areas
+loc	46236	speedrunning_icon	general	configs/map_icons.loc	medium	map icon locs, many areas
+loc	2780	spice_store_icon	general	configs/map_icons.loc	medium	map icon locs, many areas
+loc	633	spicemarket	stay	-	medium	name only
+loc	23551	spikedpitlow	general	configs/spiked_pit.loc	medium	placed in three areas
+loc	2768	spinningwheel_icon	general	configs/map_icons.loc	medium	map icon locs, many areas
+loc	34924	spiralstairs_noop	ladders_stairs	configs/ladders.loc	medium	staircase no-op variants
+loc	8369	spirit_tree_diseased_fullgrown	skill_farming	configs/farming.loc	medium	spirit tree patch stages
+loc	8357	spirit_tree_stump	skill_farming	configs/farming.loc	medium	spirit tree patch stages
+loc	26259	spirittree_big_1op	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	26261	spirittree_big_2ops_orbs	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	37329	spirittree_prif	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	35949	spirittree_prif_1op	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	35950	spirittree_prif_2ops	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	26263	spirittree_small_2ops	areas/area_gnome	configs/spirit_tree.loc	medium	LostCity spirit_tree.loc in area_gnome
+loc	4048	spooky_tree_base	areas/area_mortmyre	configs/mortmyre.loc	high	placed Mortmyre; LostCity regicide tree
+loc	4049	spooky_tree_mid	areas/area_mortmyre	configs/mortmyre.loc	high	placed Mortmyre; LostCity regicide tree
+loc	5004	spooky_tree_mid_forbridge	areas/area_mortmyre	configs/mortmyre.loc	high	placed Mortmyre; LostCity regicide tree
+loc	4050	spooky_tree_top	areas/area_mortmyre	configs/mortmyre.loc	high	placed Mortmyre; LostCity regicide tree
+loc	432	spookybed	general	configs/spooky_furniture.loc	medium	spooky furniture in many areas
+loc	208	spookycandles	general	configs/spooky_furniture.loc	medium	spooky furniture in many areas
+loc	1111	spookychair	general	configs/spooky_furniture.loc	medium	spooky furniture in many areas
+loc	388	spookywardrobe	general	configs/spooky_furniture.loc	medium	spooky furniture in many areas
+loc	389	spookywardrobe_open	general	configs/spooky_furniture.loc	medium	spooky furniture in many areas
+loc	2746	staff_store_icon	general	configs/map_icons.loc	medium	map icon locs, many areas
+loc	3826	stagamite_small_dusty	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	12573	stagatite_dripping	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	12577	stagatite_large	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	10176	stagnent_water_icon	general	configs/map_icons.loc	medium	map icon locs, many areas
+loc	34923	stairsdown_noop	ladders_stairs	configs/ladders.loc	medium	staircase no-op variants
+loc	46859	stairstop_noop	ladders_stairs	configs/ladders.loc	medium	staircase no-op variants
+loc	6402	stalagmite_large_vdarkbrown	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	42263	stalagmite_rock01_default01	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	42264	stalagmite_rock01_default02	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	50928	stalagmite_rock01_default01_dark02	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	50929	stalagmite_rock01_default02_dark02	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	42265	stalagmite_rock01_falloff	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	43874	stalagmite_rock01_top01	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	43875	stalagmite_rock01_top02	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	54566	stalagmite_snow01_default01	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	54567	stalagmite_snow01_default02	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	58521	stalagmite_snow01_default01b	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	58522	stalagmite_snow01_default02b	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11188	stalagmite_twin	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11944	stalagmite_twin_black	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11946	stalagmite_twin_grey	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11187	stalagtite_small	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11943	stalagtite_small_black	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11945	stalagtite_small_grey	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11189	stalagtite_twin	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	11950	stalagtite_twin_grey	general	configs/stalagmite.loc	medium	cave scenery in many areas
+loc	41950	stall_wood_damaged01	stay	-	medium	one square, no area evidence
+loc	41951	stall_wood_damaged02	stay	-	medium	one square, no area evidence
+loc	863	standard1_asgarnia	general	configs/standard.loc	medium	banner standards in many areas
+loc	864	standard1_kandarin	general	configs/standard.loc	medium	banner standards in many areas
+loc	867	standard1_misthalin	general	configs/standard.loc	medium	banner standards in many areas
+loc	868	standard1_varrock	general	configs/standard.loc	medium	banner standards in many areas
+loc	865	standard2_asgarnia	general	configs/standard.loc	medium	banner standards in many areas
+loc	866	standard2_kandarin	general	configs/standard.loc	medium	banner standards in many areas
+loc	854	standard_blue	general	configs/standard.loc	medium	banner standards in many areas
+loc	855	standard_blue2	general	configs/standard.loc	medium	banner standards in many areas
+loc	856	standard_blue3	general	configs/standard.loc	medium	banner standards in many areas
+loc	5627	standard_blue3_animating	general	configs/standard.loc	medium	banner standards in many areas
+loc	3089	standard_duel	minigames/game_duelarena	configs/duel.loc	medium	placed Duel Arena Al Kharid
+loc	853	standard_red	general	configs/standard.loc	medium	banner standards in many areas
+loc	4044	standard_red_scorpian_catcher	quests/quest_scorpcatcher	configs/quest_scorpcatcher.loc	medium	stem scorpian_catcher
+loc	851	standard_tatty	general	configs/standard.loc	medium	banner standards in many areas
+loc	852	standard_tatty_dark	general	configs/standard.loc	medium	banner standards in many areas
+loc	41230	star_notice_board	minigames/game_shootingstars	configs/star.loc	medium	Shooting Star noticeboard
+loc	897	starchart2	stay	-	medium	name only
+loc	1268	starfish	general	configs/starfish.loc	medium	sea scenery in many areas
+loc	1271	starfishbig	general	configs/starfish.loc	medium	sea scenery in many areas
+loc	588	statue_base	stay	-	medium	name only
+loc	61396	statue_drakan01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61397	statue_drakan01_default02	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61398	statue_drakan01_default03	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61399	statue_drakan01_default04	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61400	statue_drakan01_default05	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61401	statue_drakan01_default06	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61402	statue_drakan01_default07	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61403	statue_drakan01_default01_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61410	statue_drakan01_default01_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61528	statue_drakan01_default01_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61533	statue_drakan01_default01_m_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61404	statue_drakan01_default02_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61411	statue_drakan01_default02_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61405	statue_drakan01_default03_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61412	statue_drakan01_default03_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61529	statue_drakan01_default03_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61406	statue_drakan01_default04_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61413	statue_drakan01_default04_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61407	statue_drakan01_default05_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61414	statue_drakan01_default05_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61530	statue_drakan01_default05_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61534	statue_drakan01_default05_m_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61408	statue_drakan01_default06_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61415	statue_drakan01_default06_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61531	statue_drakan01_default06_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61409	statue_drakan01_default07_m	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61416	statue_drakan01_default07_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61532	statue_drakan01_default07_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	61535	statue_drakan01_default07_m_darkmeyer	areas/area_darkmeyer	configs/darkmeyer.loc	medium	stem _darkmeyer
+loc	4669	statue_herosguild	areas/heroes_guild	configs/heroes_guild.loc	high	stem herosguild; placed Taverley
+loc	4670	statue_herosguild2	areas/heroes_guild	configs/heroes_guild.loc	high	stem herosguild; placed Taverley
+loc	563	statue_king	general	configs/statue.loc	medium	royal statues in many areas
+loc	34968	statue_king_waterfall_quest_plinth	quests/quest_waterfall	configs/quest_waterfall.loc	medium	stem waterfall_quest
+loc	5789	statue_lumbridge	areas/lumbridge	configs/lumbridge.loc	medium	used by lumbridge garden statue
+loc	5790	statue_lumbridge_mirror	areas/lumbridge	configs/lumbridge.loc	medium	used by lumbridge garden statue
+loc	9241	statue_plinth	areas/area_falador	configs/falador.loc	medium	used by falador_statue_saradomin
+loc	9242	statue_plinth_garden	stay	-	medium	name only
+loc	9244	statue_plinth_lumbridge	areas/lumbridge	configs/lumbridge.loc	medium	used by lumbridge garden statue
+loc	564	statue_queen	general	configs/statue.loc	medium	royal statues in many areas
+loc	60993	statue_sangvesti01_alzeph01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60994	statue_sangvesti01_drakan01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60995	statue_sangvesti01_ghrazi01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60996	statue_sangvesti01_jovkai01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60997	statue_sangvesti01_myrmel01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60998	statue_sangvesti01_pyrah01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60999	statue_sangvesti01_shadum01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	61000	statue_sangvesti01_vitur01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	60992	statue_sangvesti_tallbat01_default01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	587	statue_zamarok	areas/area_taverly	configs/taverly.loc	medium	placed Taverley 45_54
+loc	57580	statue_zema01_head01	areas/area_tlati	configs/tlati.loc	medium	placed Tlati; zema stem
+loc	57581	statue_zema01_head02	areas/area_tlati	configs/tlati.loc	medium	placed Tlati; zema stem
+loc	52730	statues_civitas01_chariot01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52731	statues_civitas01_chariot02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52732	statues_civitas01_chariot03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52724	statues_civitas01_freja01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52725	statues_civitas01_freja02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52726	statues_civitas01_freja03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52727	statues_civitas01_imafore01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52728	statues_civitas01_imafore02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52729	statues_civitas01_imafore03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52721	statues_civitas01_itzla01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52722	statues_civitas01_itzla02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52723	statues_civitas01_itzla03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52741	statues_civitas01_jaguar01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52742	statues_civitas01_jaguar02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52733	statues_civitas01_javelin01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52734	statues_civitas01_javelin02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52735	statues_civitas01_javelin03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52736	statues_civitas01_maximus01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52737	statues_civitas01_maximus02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52738	statues_civitas01_maximus03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52739	statues_civitas01_serpent01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52740	statues_civitas01_serpent02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52717	statues_civitas01_zyanyi01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52718	statues_civitas01_zyanyi02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52719	statues_civitas01_zyanyi03	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52720	statues_civitas01_zyanyi04	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	50825	statues_colosseum01_gladiator01	minigames/minigame_colosseum	configs/colosseum.loc	high	Colosseum entrance; placed colosseum
+loc	50826	statues_colosseum01_gladiator02	minigames/minigame_colosseum	configs/colosseum.loc	high	Colosseum entrance; placed colosseum
+loc	51331	statues_dungeon01_eagle01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51332	statues_dungeon01_eagle02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51333	statues_dungeon01_eagle03	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51329	statues_dungeon01_jaguar01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51330	statues_dungeon01_jaguar02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51334	statues_dungeon01_snake01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51335	statues_dungeon01_snake02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51309	statues_nagua01_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51336	statues_nagua01_blood01_prison01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51337	statues_nagua01_blood01_prison02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51310	statues_nagua01_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51338	statues_nagua01_blue01_moonlight01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51339	statues_nagua01_blue01_moonlight02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51340	statues_nagua01_blue01_verdant01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51341	statues_nagua01_blue01_verdant02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	51311	statues_nagua01_eclipse01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed Neypotzli squares
+loc	61001	statues_sangvesti01_drakan01_agility01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre statues; placed Vampyrium
+loc	15929	steam_pump_anim1	stay	-	medium	name only
+loc	52525	steps_civitas02_corner01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52524	steps_civitas02_default01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52522	steps_civitas_corner01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52523	steps_civitas_corner02	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	52521	steps_civitas_default01	minigames/minigame_colosseum	configs/colosseum.loc	medium	placed on colosseum square 28_48
+loc	55318	steps_quetzacalli01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore 23_50
+loc	55319	steps_quetzacalli01_corner02	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore 23_50
+loc	55317	steps_quetzacalli01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore 23_50

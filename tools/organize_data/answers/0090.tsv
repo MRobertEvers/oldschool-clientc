@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	26494	league_3_book_bandos	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26488	league_3_book_guthix	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26496	league_3_book_saradomin	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26498	league_3_book_zamorak	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26490	league_3_book_zaros	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26517	league_3_cane	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27645	league_3_cardthrow	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26547	league_3_fragment_combat	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26544	league_3_fragment_harvesting	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26548	league_3_fragment_misc	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26545	league_3_fragment_production	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26546	league_3_fragment_skilling	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+loc	29579	herb_harralander_diseased_3	skill_farming	configs/farming.loc	high	loc farming_herb_patch diseased state
+obj	26553	league_3_home_teleport	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26563	league_3_home_teleport_2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26564	league_3_home_teleport_3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26565	league_3_home_teleport_4	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26500	league_3_home_teleport_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26549	league_3_key_area_teleport	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26417	league_3_league_points	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+loc	20439	lotr_mine_wall_depleted_r	skill_mining	configs/mining.loc	high	owner locs skill_mining
+obj	26419	league_3_league_points_negative	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26551	league_3_magic_book	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26524	league_3_multicannon_barrels	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26520	league_3_multicannon_base	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26526	league_3_multicannon_furnace	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26528	league_3_multicannon_pack	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26522	league_3_multicannon_stand	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	7340	adamant_heraldic_kiteshield2	skill_combat	configs/combat.obj	medium	family skill_combat 8; heraldic shield
+obj	26539	league_3_mystic_boots	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26537	league_3_mystic_gloves	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26531	league_3_mystic_hat	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26541	league_3_mystic_ornament_pack	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26535	league_3_mystic_robe_bottom	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26533	league_3_mystic_robe_top	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26436	league_3_relic_hunter_boots_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	1432	rune_mace	skill_combat	configs/melee/maces.obj	high	lostcity skill_combat maces.obj
+obj	26448	league_3_relic_hunter_boots_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26460	league_3_relic_hunter_boots_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26427	league_3_relic_hunter_hood_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26439	league_3_relic_hunter_hood_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26451	league_3_relic_hunter_hood_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26433	league_3_relic_hunter_legs_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26445	league_3_relic_hunter_legs_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	4224	roving_crystal_shield_new	quests/quest_rovingelves	configs/rovingelves.obj	medium	stem roving_; quest script and combat dbrow
+obj	26457	league_3_relic_hunter_legs_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26430	league_3_relic_hunter_top_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26442	league_3_relic_hunter_top_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26454	league_3_relic_hunter_top_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26479	league_3_void_kit	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26467	league_3_void_knight_gloves	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27002	league_3_void_knight_gloves_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+npc	16681	tfa_ocellus_p3_void_vine	areas/area_guthixian_archive	configs/tfa_ocellus.npc	high	stem tfa_ocellus; script archive
+obj	26465	league_3_void_knight_robes	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26471	league_3_void_knight_robes_elite	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27004	league_3_void_knight_robes_elite_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27001	league_3_void_knight_robes_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26463	league_3_void_knight_top	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26469	league_3_void_knight_top_elite	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27003	league_3_void_knight_top_elite_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27000	league_3_void_knight_top_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26473	league_3_void_mage_helm	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27005	league_3_void_mage_helm_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26477	league_3_void_melee_helm	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27007	league_3_void_melee_helm_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26475	league_3_void_range_helm	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	27006	league_3_void_range_helm_trouver	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	26421	league_3_weapon_variety_pack	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28755	league_4_adamant_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28693	league_4_alchemy_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28702	league_4_banner	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28699	league_4_death_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28751	league_4_dragon_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28705	league_4_home_teleport_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28711	league_4_pool_rejuvenation	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28708	league_4_rejuvination_pool_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28721	league_4_relic_hunter_boots_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28733	league_4_relic_hunter_boots_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28745	league_4_relic_hunter_boots_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28712	league_4_relic_hunter_hat_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28724	league_4_relic_hunter_hat_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28736	league_4_relic_hunter_hat_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28718	league_4_relic_hunter_legs_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28730	league_4_relic_hunter_legs_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28742	league_4_relic_hunter_legs_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28715	league_4_relic_hunter_top_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28727	league_4_relic_hunter_top_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28739	league_4_relic_hunter_top_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28753	league_4_rune_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28748	league_4_torch	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	28696	league_4_vengeance_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30469	league_5_adamant_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30430	league_5_banner	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30457	league_5_contact_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30557	league_5_curtains	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30455	league_5_death_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30465	league_5_dragon_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30453	league_5_home_teleport_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30353	league_5_league_points	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30355	league_5_league_points_negative	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30459	league_5_nexus_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30567	league_5_poh_superior_garden_teleport_tree	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30500	league_5_poh_superior_garden_teleport_treering	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30461	league_5_portal_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30554	league_5_rug	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30463	league_5_rug_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30467	league_5_rune_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30560	league_5_scrying_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	30563	league_5_spirit_tree_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33349	league_6_adamant_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33299	league_6_banner	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33368	league_6_butler_scroll	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33342	league_6_demonic_quill	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33345	league_6_dragon_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33224	league_6_home_teleport_ancient	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33226	league_6_home_teleport_arceuus	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33225	league_6_home_teleport_lunar	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33223	league_6_home_teleport_standard	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33214	league_6_league_points	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33216	league_6_league_points_negative	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33269	league_6_relic_hunter_boots_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33281	league_6_relic_hunter_boots_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33293	league_6_relic_hunter_boots_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33260	league_6_relic_hunter_hood_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33272	league_6_relic_hunter_hood_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33284	league_6_relic_hunter_hood_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33266	league_6_relic_hunter_legs_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33278	league_6_relic_hunter_legs_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33290	league_6_relic_hunter_legs_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33296	league_6_relic_hunter_sceptre	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33263	league_6_relic_hunter_top_t1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33275	league_6_relic_hunter_top_t2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33287	league_6_relic_hunter_top_t3	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33359	league_6_ritual_kit	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33347	league_6_rune_trophy	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33338	league_6_slayer_helm1	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33340	league_6_slayer_helm2	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33439	league_6_slayer_helm1_i	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33445	league_6_slayer_helm2_i	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33365	league_6_thrall_contract	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33362	league_6_throne	minigames/minigame_leagues	configs/leagues.obj	high	stem league_N; Leagues content
+obj	33233	league_agility_map	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	30361	league_bank_heist_teleport	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	28767	league_bankers_note	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33221	league_barbarian_arm	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33237	league_butlers_bell	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24361	league_clue_box_beginner	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24362	league_clue_box_easy	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24365	league_clue_box_elite	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24364	league_clue_box_hard	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24366	league_clue_box_master	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24363	league_clue_box_medium	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	30363	league_clue_compass_teleport	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33235	league_clue_contract	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33227	league_evil_eye_necklace	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33239	league_flask_of_fervour	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33241	league_flask_of_fervour_empty	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	28769	league_guardian_summon	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	28771	league_relic_agility_boots	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	30365	league_relic_pocket_kingdom_item	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	28775	league_ruinous_powers_book	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25106	league_second_inventory	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25108	league_second_inventory_open	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33231	league_soul_shard	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25117	league_tomato	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25102	league_trailblazer_fairys_flight_teleport	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	28765	league_trailblazer_globetrotter_necklace	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25116	league_trailblazer_harpoon_fishing	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	25104	league_trailblazer_last_recall_teleport	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24998	league_trailblazer_teleport_flint	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	33229	league_transmute_book	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24360	league_tutor_icon_dummy	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	24369	league_twisted_home_teleport	minigames/minigame_leagues	configs/leagues.obj	medium	stem league_; Leagues content
+obj	30402	leagues_megarare_voucher	stay	-	low	bingo dbrows only; unclear
+obj	23381	leather_armour_trim_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	23384	leather_chaps_trim_gold	skill_combat	configs/melee/trails.obj	medium	clue trim reward; lostcity trails.obj family
+obj	22287	leather_shield_info	stay	-	medium	flyer; no refs
+obj	6020	leaves	general	configs/leaves.obj	medium	used by many features and dbrows
+obj	6030	leaves_magic	general	configs/leaves.obj	medium	leaves family; farming and forestry
+obj	6028	leaves_maple	general	configs/leaves.obj	medium	leaves family; farming and forestry
+obj	6022	leaves_oak	general	configs/leaves.obj	medium	leaves family; farming and forestry
+obj	6024	leaves_willow	general	configs/leaves.obj	medium	leaves family; farming and forestry
+obj	6026	leaves_yew	general	configs/leaves.obj	medium	leaves family; farming and forestry
+obj	33621	leechfin	skill_fishing	configs/fishing.obj	high	dbrow skill_feature_fishing_leechfin
+obj	27543	legends_lamp	quests/quest_legends	configs/quest_legends.obj	medium	stem legends_; Legends quest folder
+obj	12359	leprechaun_hat	minigames/game_trail	configs/game_trail.obj	medium	dbrow trail_reward_medium
+obj	30359	leprechauns_vault	minigames/minigame_leagues	configs/leagues.obj	medium	struct shared with league relic items
+obj	20020	lesser_demon_mask	minigames/game_trail	configs/game_trail.obj	medium	dbrow trail_reward_master
+obj	33625	letvek	skill_hunter	configs/hunter.obj	high	dbrow hunter_box_letvek; script hunter
+obj	33833	letvek_in_a_bucket	skill_hunter	configs/hunter.obj	medium	letvek family
+obj	28332	leviathan_tablet	bosses/boss_dt2	configs/dt2.obj	medium	Leviathan DT2 boss; enum 5151
+obj	28252	leviathanpet	bosses/boss_dt2	configs/dt2.obj	medium	Leviathan DT2 boss pet
+obj	12530	light_inf_kit	minigames/game_trail	configs/game_trail.obj	medium	dbrow trail_reward_elite
+obj	20355	light_puzzle_box	minigames/game_trail	configs/game_trail.obj	low	clue puzzle box; name only
+obj	25975	lightbearer	minigames/minigame_toa	configs/toa.obj	high	dbrow action_get_toa_unique; script toa
+obj	27272	lily_of_the_sands	skill_herblore	configs/herblore.obj	high	dbrow herblore_menaphite_remedy
+obj	5100	limpwurt_seed	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	5268	limpwurt_seed_2	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	5269	limpwurt_seed_3	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	5270	limpwurt_seed_4	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	5271	limpwurt_seed_5	skill_farming	configs/farming.obj	high	seed; farming dbrow
+obj	31463	linen_yarn	skill_crafting	configs/crafting.obj	medium	script crafting; spun yarn
+obj	33259	lithic_sceptre_shatter_dummy	minigames/minigame_leagues	configs/leagues.obj	medium	lithic sceptre; leagues echo
+obj	33257	lithic_sceptre_uncharged	minigames/minigame_leagues	configs/leagues.obj	medium	dbrow leagues_echo_grotesque_guardians
+obj	22033	lithkren_diary	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	script dragonslayer2; book enums
+obj	13391	lizardman_fang	general	configs/lizardman_fang.obj	medium	drop tables, general, cox use it
+obj	1523	lockpick	general	configs/lockpick.obj	high	used by many quests and thieving
+obj	9052	locust_meat	stay	-	medium	certs only; no refs
+obj	28140	log_basket_closed	forestry	configs/forestry.obj	high	dbrow forestry_shop_stock
+obj	28142	log_basket_open	forestry	configs/forestry.obj	high	open form of forestry log basket
+obj	24790	long_rope	stay	-	medium	generic rope; one shop ref
+obj	11941	looting_bag	general	configs/looting_bag.obj	medium	used by many quests and wilderness
+obj	22586	looting_bag_open	general	configs/looting_bag.obj	medium	open form of looting bag
+obj	33143	lost_schematic_ballistic_attractor	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	33423	lost_schematic_bosuns_workbench	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32406	lost_schematic_dragon_cannon	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32410	lost_schematic_dragon_keel	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32404	lost_schematic_dragon_salvaging_hook	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32409	lost_schematic_dragon_tiller	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32403	lost_schematic_eternal_brazier	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32402	lost_schematic_gale_catcher	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32412	lost_schematic_key_anglers	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32418	lost_schematic_key_brittle	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32413	lost_schematic_key_buccaneers	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32411	lost_schematic_key_chinchompa	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32415	lost_schematic_key_crownjewel	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32416	lost_schematic_key_deepfin	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32420	lost_schematic_key_grimstone	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32414	lost_schematic_key_lledrith	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32417	lost_schematic_key_shimmering	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32419	lost_schematic_key_sunbleak	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32422	lost_schematic_map_anglers	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32428	lost_schematic_map_brittle	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32423	lost_schematic_map_buccaneers	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32421	lost_schematic_map_chinchompa	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32425	lost_schematic_map_crownjewel	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32426	lost_schematic_map_deepfin	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32430	lost_schematic_map_grimstone	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32424	lost_schematic_map_lledrith	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32427	lost_schematic_map_shimmering	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32429	lost_schematic_map_sunbleak	sailing	configs/sailing.obj	medium	stem lost_schematic; sailing script
+obj	32405	lost_schematic_rosewood_cargohold	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32407	lost_schematic_rosewood_hull	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32408	lost_schematic_rosewood_sail	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	32401	lost_schematic_salvaging_station	sailing	configs/sailing.obj	high	stem lost_schematic; sailing script
+obj	5009	lost_tribe_book	quests/quest_losttribe	configs/losttribe.obj	high	scripts quest_losttribe
+obj	5008	lost_tribe_brooch	quests/quest_losttribe	configs/losttribe.obj	high	scripts quest_losttribe
+obj	5010	lost_tribe_chest_key	quests/quest_losttribe	configs/losttribe.obj	high	scripts quest_losttribe
+obj	5011	lost_tribe_silverware	quests/quest_losttribe	configs/losttribe.obj	high	scripts quest_losttribe
+obj	5012	lost_tribe_treaty	quests/quest_losttribe	configs/losttribe.obj	high	scripts quest_losttribe
+obj	26589	lotg_bone_highpriest1	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins
+obj	26590	lotg_bone_highpriest2	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins
+obj	26591	lotg_bone_highpriest3	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins
+obj	26592	lotg_bone_highpriest4	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins
+obj	26593	lotg_bone_highpriest5	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins
+obj	26594	lotg_grubfoot_follower_obj	quests/quest_landofthegoblins	configs/landofthegoblins.obj	high	stem lotg_; stem table landofthegoblins

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	30079	raids_floor_swamp_edge_1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30080	raids_floor_swamp_edge_2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30081	raids_floor_swamp_edge_corner_1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+obj	6619	white_armoured_boots	areas/area_falador	configs/falador.obj	medium	white knights; falador shop, combat dbrows
+loc	30082	raids_floor_swamp_edge_corner_2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30083	raids_floor_swamp_edge_corner_3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30084	raids_floor_swamp_edge_corner_4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30074	raids_floor_swamp_plane	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30075	raids_floor_swamp_plane_plant_1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30076	raids_floor_swamp_plane_plant_2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30077	raids_floor_swamp_plane_rock_lg	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30078	raids_floor_swamp_plane_rock_sm	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29816	raids_floor_water_edge1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29817	raids_floor_water_edge2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29818	raids_floor_water_edge_corner_1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29819	raids_floor_water_edge_corner_2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29820	raids_floor_water_edge_corner_3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29821	raids_floor_water_edge_corner_4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29825	raids_floor_water_outer_centre	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29822	raids_floor_water_outer_corner1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29823	raids_floor_water_outer_corner2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29824	raids_floor_water_outer_edge1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29812	raids_floor_water_plane	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29813	raids_floor_water_plane_skull1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29814	raids_floor_water_plane_skull2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29815	raids_floor_water_plane_skull3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30086	raids_hells_bells	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	13485	raids_houndmaster_book_vis	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	31634	raids_icedemon_tinderbox	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29752	raids_lasercrabs_xeric_relief	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29892	raids_lava_smoke1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29893	raids_lava_smoke2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29895	raids_lava_smoke4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29890	raids_lavabubbles	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29891	raids_lavabubbles_large	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29776	raids_party_recruitment	minigames/minigame_cox	configs/cox.loc	medium	board script in cox; stands at entrance
+loc	29877	raids_patch_grounddecor	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29806	raids_pillar1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29807	raids_pillar2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29808	raids_pillar3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29809	raids_pillar4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29810	raids_pillar5	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29844	raids_plant1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29845	raids_plant2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29846	raids_plant3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29847	raids_plant4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	28848	raids_reward_lootbeam	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30029	raids_reward_lootbeam_basic	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	37977	raids_reward_lootbeam_dust	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	37976	raids_reward_lootbeam_kit	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	30030	raids_reward_lootbeam_special	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29848	raids_rocks1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29849	raids_rocks2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29850	raids_rocks3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29851	raids_rocks4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29852	raids_rocks5	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29853	raids_rocks6	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29854	raids_rocks7	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29856	raids_rocks_floor1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29857	raids_rocks_floor2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29858	raids_rocks_floor3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29859	raids_rocks_floor4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29860	raids_rocks_floor5	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29861	raids_rocks_floor6	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29862	raids_rocks_floor7	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29855	raids_rocks_large1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29865	raids_root_large	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29864	raids_root_medium	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29863	raids_sacrificial_table	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29790	raids_skull1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+obj	4905	barrows_guthan_head_75	minigames/minigame_barrows	configs/barrows.obj	high	barrows armour family
+loc	29791	raids_skull2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29792	raids_skull3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29793	raids_skull4	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	13482	raids_tekton_book_vis	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	13484	raids_vanguard_book_vis	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	12310	raids_vasanistirio_book_vis	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	13483	raids_vespula_book_vis	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29781	raids_wall_1	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29782	raids_wall_2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29800	raids_wall_top_crystal_large	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29801	raids_wall_top_crystal_large2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29802	raids_wall_top_crystal_large3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29803	raids_wall_top_crystal_small	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29804	raids_wall_top_crystal_small2	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29805	raids_wall_top_crystal_small3	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29788	raids_wall_top_door	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	29866	raids_xeric_relief	minigames/minigame_cox	configs/cox.loc	high	stem raids_; placed cox squares
+loc	997	railing	general	configs/railing.loc	medium	placed in four areas
+loc	24097	railing_modelled	general	configs/railing.loc	medium	placed in four areas
+loc	62673	raise_char_16	stay	-	high	unnamed, area unknown
+loc	52406	ralos_shrine_flowers01	areas/area_varlamore	configs/varlamore.loc	high	placed varlamore; ralos stem
+loc	52407	ralos_shrine_flowers02	areas/area_varlamore	configs/varlamore.loc	high	placed varlamore; ralos stem
+loc	52410	ralos_shrine_taur01	areas/area_varlamore	configs/varlamore.loc	medium	same shrine category as ralos flowers
+loc	22533	ramble_bridge_beam_fix_1	stay	-	high	stem unknown, no placement
+loc	22534	ramble_bridge_beam_fix_2	stay	-	high	stem unknown, no placement
+loc	22535	ramble_bridge_beam_fix_3	stay	-	high	stem unknown, no placement
+loc	22532	ramble_drained_people_collapsed	stay	-	high	stem unknown, no placement
+loc	22496	ramble_swamp_pater_return	stay	-	high	stem unknown, no placement
+loc	16452	randomsound_abyss_ambience	areas/area_abyss	configs/abyss.loc	high	stem abyss; placed abyss
+loc	54144	randomsound_araxxor_cave_ambience	bosses/boss_araxxor	configs/araxxor.loc	medium	stem araxxor; morytania underground
+loc	54145	randomsound_araxxor_cave_ambience_hidden_cave	bosses/boss_araxxor	configs/araxxor.loc	medium	stem araxxor; morytania underground
+loc	54147	randomsound_araxxor_cave_rumble_ambience	bosses/boss_araxxor	configs/araxxor.loc	medium	stem araxxor; morytania underground
+loc	17417	randomsound_bank_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	26302	randomsound_bank_ambience_2	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	33642	randomsound_brimstone_dungeon_drips	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone_dungeon
+loc	33641	randomsound_brimstone_dungeon_rumbling	minigames/minigame_brimstone	configs/brimstone.loc	medium	stem brimstone_dungeon
+loc	16449	randomsound_cave_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17419	randomsound_cave_bubbling	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	54065	randomsound_cavern_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	41742	randomsound_chapel_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17411	randomsound_chickens	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53210	randomsound_church_of_ayaster_crypt_scuttles	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53208	randomsound_church_of_ayaster_large_sparkles	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53207	randomsound_church_of_ayaster_small_sparkles	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53206	randomsound_church_of_ayaster_sparkles	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16446	randomsound_coastal_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	21948	randomsound_creaky_ship_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	33643	randomsound_dark_altar_crystals	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16448	randomsound_desert_ambience	areas/area_desert	configs/desert.loc	high	placed desert high
+loc	23612	randomsound_desert_cave_ambience	areas/area_desert_underground	configs/desert_underground.loc	low	desert cave stem
+loc	16456	randomsound_dripping_water	areas/dorgeshkaan	configs/dorgeshkaan.loc	medium	placement high dorgeshkaan
+loc	21949	randomsound_dripping_water_5	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	54064	randomsound_dungeon_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	27119	randomsound_eatery_ambience	areas/area_piscarilius	configs/piscarilius.loc	medium	placed piscarilius
+loc	53212	randomsound_egg_mine_metal_squeak	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53211	randomsound_egg_mine_rock_fall	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17421	randomsound_elemental_workshop	quests/quest_elemental_workshop	configs/elemental_workshop.loc	medium	elemental workshop stem
+loc	2039	lathastraining_gatel	areas/area_combat_training	configs/combat_training.loc	high	lostcity and placement agree
+loc	16437	randomsound_exotic_birds	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16440	randomsound_farmyard_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16442	randomsound_forest_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58565	randomsound_frogs	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16453	randomsound_gentle_waves	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	26304	randomsound_godwars_entrance_1	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars
+loc	26305	randomsound_godwars_entrance_2	areas/area_godwars	configs/godwars.loc	high	stem godwars; placed godwars
+loc	39090	randomsound_hallowed_sepulchre_wing_gusts	minigames/minigame_sepulchre	configs/sepulchre.loc	medium	stem hallowed_sepulchre
+loc	16445	randomsound_icelands_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58564	randomsound_insects	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58803	rosewood_tree_8_dead	skill_farming	configs/farming.loc	high	hardwood tree patch loc
+loc	58571	randomsound_island_woodland_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58572	randomsound_island_woodland_birds	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16441	randomsound_jungle_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	33648	randomsound_kebos_bees	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; kebos placement
+loc	33645	randomsound_kebos_farm_song_birds	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; kebos placement
+loc	33646	randomsound_kebos_farm_song_birds_more	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; kebos placement
+loc	33644	randomsound_kebos_farm_toad_croak_slow	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; kebos placement
+loc	33647	randomsound_kebos_woodland_birds_farm_ambience	areas/area_kebos	configs/kebos.loc	medium	stem kebos_; kebos placement
+loc	29414	randomsound_l6_yama_cave_ambience	areas/area_yamas_lair	configs/yamas_lair.loc	high	yama cave; placed yamas lair
+loc	17416	randomsound_labour_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16455	randomsound_lapping_water	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	39091	randomsound_lord_drakan_castle	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan castle stem
+loc	17412	randomsound_market_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17413	randomsound_market_chatter	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17414	randomsound_market_voices	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	26303	randomsound_mine_rumbling	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	57654	randomsound_mokhaiotl_dungeon_ambience	minigames/minigame_dom	configs/dom.loc	medium	mokhaiotl is dom boss
+loc	16444	randomsound_morytania_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16435	randomsound_owls	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	21174	randomsound_penguin_calls	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17415	randomsound_pub_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16451	randomsound_ratpits_ambience	minigames/minigame_rat_pits	configs/rat_pits.loc	medium	ratpits stem
+loc	54066	randomsound_rats	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	17410	randomsound_screech_owls	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16447	randomsound_sea_bell_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58567	randomsound_snakes	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16433	randomsound_song_birds	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53205	randomsound_song_birds_ayaster_church_additional	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	46870	randomsound_sotn_dungeon_ambience	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	sotn stem; ghorrock placement
+loc	46869	randomsound_sotn_ice_gap	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	sotn stem; ghorrock placement
+loc	49470	randomsound_stranglewood_ambience	areas/area_stranglewood	configs/stranglewood.loc	high	stem and placement
+loc	16454	randomsound_strong_waves	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16439	randomsound_swamp_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	46212	randomsound_toa_bats	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46207	randomsound_toa_frog1	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46208	randomsound_toa_frog2	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46213	randomsound_toa_gargle	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46202	randomsound_toa_insects	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46209	randomsound_toa_murmur	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46203	randomsound_toa_rattlesnake	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46210	randomsound_toa_rocks	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46214	randomsound_toa_rumble	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46204	randomsound_toa_sand	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46211	randomsound_toa_water_bubble	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46205	randomsound_toa_water_drop	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	46206	randomsound_toa_wind	minigames/minigame_toa	configs/toa.loc	medium	stem toa_
+loc	21808	randomsound_tol_homonculus_cry	quests/quest_toweroflife	configs/toweroflife.loc	medium	tol homunculus
+loc	58563	randomsound_tropical_island_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	58570	randomsound_tropical_island_ambience_02	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	20984	randomsound_undead_dungeon	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	49469	randomsound_underground_lake	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	60544	randomsound_unquiet_ocean_amb_water_drops	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	stem unquiet ocean
+loc	16436	randomsound_various_birds	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+npc	16648	tfa_dagonhai_minion_2_unshielded	areas/area_guthixian_archive	configs/tfa_dagonhai.npc	high	stem tfa_dagonhai; archive scripts
+loc	53203	randomsound_various_birds_ayaster_church	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	52895	randomsound_varlamore_alpaca_baa	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52882	randomsound_varlamore_bare_trees_creak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	54767	randomsound_varlamore_bear_cub_growls	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	54766	randomsound_varlamore_bear_growls	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52896	randomsound_varlamore_bison_grunt	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52884	randomsound_varlamore_bridge_creak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52897	randomsound_varlamore_capybara_squeak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52885	randomsound_varlamore_cold_high_wind	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52887	randomsound_varlamore_colosseum_wind_gusts	minigames/minigame_colosseum	configs/colosseum.loc	high	colosseum stem and placement
+loc	52889	randomsound_varlamore_crows	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52881	randomsound_varlamore_dry_leaves_rustle	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52891	randomsound_varlamore_dwarven_city_rocks	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52890	randomsound_varlamore_dwarven_city_wind	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52900	randomsound_varlamore_flies	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52875	randomsound_varlamore_frogs	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+npc	4128	troll_spectator6	quests/quest_troll	configs/troll.npc	high	lostcity quest_troll; scripts
+loc	52898	randomsound_varlamore_harpy_eagle_scream	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	54771	randomsound_varlamore_herblore_conveyor_01	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
+loc	54770	randomsound_varlamore_ice_cracking	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52899	randomsound_varlamore_insects	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52877	randomsound_varlamore_lapping_water	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52894	randomsound_varlamore_mouse_squeak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52871	randomsound_varlamore_outskirts_birds	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52902	randomsound_varlamore_pm_reward_chest_sparkle	quests/quest_perilousmoons	configs/perilousmoons.loc	medium	pm prefix perilous moons
+loc	54768	randomsound_varlamore_porcupine_growls	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52883	randomsound_varlamore_rock_pool_bubbles	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52880	randomsound_varlamore_rockface_wind	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52879	randomsound_varlamore_rocks_falling	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52901	randomsound_varlamore_rope_creak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52878	randomsound_varlamore_seagulls	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52888	randomsound_varlamore_small_bird_tweets	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52893	randomsound_varlamore_snake_hiss	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52892	randomsound_varlamore_snake_rattle	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52886	randomsound_varlamore_snow_crunch	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52873	randomsound_varlamore_tree_movement	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52874	randomsound_varlamore_tropical_bird	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	54769	randomsound_varlamore_wolf_growls	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52876	randomsound_varlamore_wood_board_creak	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	52872	randomsound_varlamore_woodpecker	areas/area_varlamore	configs/varlamore.loc	medium	stem varlamore_
+loc	17418	randomsound_varrock_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	23541	randomsound_vm_cleaning_rocks	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	medium	vm stem; volcanic mine
+loc	16443	randomsound_wilderness_ambience	areas/area_wilderness	configs/wilderness.loc	medium	stem wilderness; placed there
+loc	16457	randomsound_windchimes	areas/area_prifddinas	configs/prifddinas.loc	medium	placed prifddinas only
+loc	17420	randomsound_wolf_whistle	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16438	randomsound_woodland_ambience	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	16434	randomsound_woodland_birds	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	53209	randomsound_woodland_birds_church_of_ayaster	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	50655	randomsound_zombies	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	50656	randomsound_zombies_cave	general	configs/randomsound.loc	medium	ambient sound loc in many areas
+loc	2772	range_icon	stay	-	medium	map icon, no clear home
+loc	42522	range_icon_kitchen	areas/lumbridge	configs/lumbridge.loc	medium	placed lumbridge high
+loc	48169	range_lassar01_default01	skill_cooking	configs/cooking_sources.loc	medium	range is cooking source
+loc	47925	range_lassar01_default01_shadow	skill_cooking	configs/cooking_sources.loc	medium	range is cooking source
+loc	36699	range_noop	skill_cooking	configs/cooking_sources.loc	medium	range is cooking source
+loc	31856	ranging_guild_mannequin_1	minigames/game_ranging	configs/ranging.loc	medium	ranging guild; placed seers
+loc	31857	ranging_guild_mannequin_2	minigames/game_ranging	configs/ranging.loc	medium	ranging guild; placed seers
+loc	52412	ranul_shrine	areas/area_varlamore	configs/varlamore.loc	medium	same shrine category as ralos flowers
+loc	52414	ranul_shrine_noop	areas/area_varlamore	configs/varlamore.loc	medium	same shrine category as ralos flowers
+loc	2767	rare_trees_icon	stay	-	medium	map icon, no clear home
+loc	20930	rarefish2	skill_fishing	configs/fishing.loc	medium	fishing spot
+loc	1192	rareflower_1	general	configs/flowers.loc	medium	flowers in many areas

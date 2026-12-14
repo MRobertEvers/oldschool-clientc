@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	1246	full_twig	stay	-	high	no area quest or stem evidence
+loc	1249	full_twig_dark	stay	-	high	no area quest or stem evidence
+loc	1251	full_twig_light	stay	-	high	no area quest or stem evidence
+loc	42408	fungi_pinkgill_default01	general	configs/fungi.loc	medium	named scenery in many areas
+loc	57180	fungi_shelf01_cluster01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore only
+loc	57179	fungi_shelf01_default01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore only
+loc	42409	fungi_toadstool_default01	general	configs/fungi.loc	medium	named scenery in many areas
+loc	42410	fungi_toadstool_group01	general	configs/fungi.loc	medium	named scenery in many areas
+loc	946	fur1	stay	-	high	no area quest or stem evidence
+loc	947	fur2	stay	-	high	no area quest or stem evidence
+loc	948	fur3	stay	-	high	no area quest or stem evidence
+loc	949	fur4	stay	-	high	no area quest or stem evidence
+loc	950	fur_a	stay	-	high	no area quest or stem evidence
+loc	951	fur_b	stay	-	high	no area quest or stem evidence
+loc	952	fur_c	stay	-	high	no area quest or stem evidence
+loc	953	fur_d	stay	-	high	no area quest or stem evidence
+loc	2779	fur_store_icon	stay	-	high	no area quest or stem evidence
+loc	632	furmarket	areas/varrock	configs/varrock.loc	high	placed varrock high; fur stall
+loc	2030	furnace	skill_smithing	configs/smithing_sources.loc	medium	furnace Smelt op
+loc	50698	furnace3	skill_smithing	configs/smithing_sources.loc	medium	furnace Smelt op
+loc	54449	furnace_clay01_twilight	skill_cooking	configs/cooking_sources.loc	medium	oven with Cook op
+loc	2742	furnace_icon	stay	-	high	no area quest or stem evidence
+loc	48171	furnace_lassar01_default01	skill_smithing	configs/smithing_sources.loc	medium	furnace Smelt op
+loc	47927	furnace_lassar01_default01_shadow	skill_smithing	configs/smithing_sources.loc	medium	furnace Smelt op
+loc	43481	fx_beam_ball01	stay	-	high	no area quest or stem evidence
+loc	51613	fx_bloom02_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	51614	fx_bloom02_imcando02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	50969	fx_camtorum01_ripple01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	50970	fx_camtorum01_ripple02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	53013	fx_camtorum01_ripple03	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	42310	fx_cave_lightbeams	stay	-	high	no area quest or stem evidence
+loc	60421	fx_crystal01_discharge01	stay	-	high	no area quest or stem evidence
+loc	60422	fx_crystal01_discharge01_offset01	stay	-	high	no area quest or stem evidence
+loc	60423	fx_crystal01_discharge01_offset02	stay	-	high	no area quest or stem evidence
+loc	51040	fx_fire_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	56326	fx_fire_tall01	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	56327	fx_fire_tall02	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	56328	fx_fire_tall03	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	45210	fx_fog01_soulstorm01	stay	-	high	no area quest or stem evidence
+loc	45211	fx_fog01_soulstorm02	stay	-	high	no area quest or stem evidence
+loc	45212	fx_fog01_soulstorm03	stay	-	high	no area quest or stem evidence
+loc	45213	fx_fog01_soulstorm04	stay	-	high	no area quest or stem evidence
+loc	45214	fx_fog02_soulstorm01	stay	-	high	no area quest or stem evidence
+loc	45215	fx_fog02_soulstorm02	stay	-	high	no area quest or stem evidence
+loc	45216	fx_fog02_soulstorm03	stay	-	high	no area quest or stem evidence
+loc	45217	fx_fog02_soulstorm04	stay	-	high	no area quest or stem evidence
+loc	45218	fx_fog03_soulstorm01	stay	-	high	no area quest or stem evidence
+loc	45219	fx_fog03_soulstorm02	stay	-	high	no area quest or stem evidence
+loc	45220	fx_fog03_soulstorm03	stay	-	high	no area quest or stem evidence
+loc	45221	fx_fog03_soulstorm04	stay	-	high	no area quest or stem evidence
+loc	52812	fx_glow01_warm01_wide01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+npc	10780	tob_nylocas_fighting_melee_story	minigames/minigame_tob	configs/tob.npc	high	script folder tob; nylocas
+loc	51581	fx_imcando01_fire01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	51582	fx_imcando01_fire02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem imcando camtorum; placed cam_torum
+loc	56316	fx_smoke_yama01	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	56317	fx_smoke_yama02	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	56318	fx_smoke_yama03	areas/area_yamas_lair	configs/yamas_lair.loc	medium	placed yamas_lair kourend underground
+loc	48348	fx_spore_black	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed lassar undercity
+loc	42309	fx_spore_cyan	areas/area_kourend_underground	configs/kourend_underground.loc	medium	placed kourend underground
+loc	51442	fx_spore_cyan_moonlight01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
+loc	51443	fx_spore_cyan_moonlight02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
+loc	51444	fx_spore_cyan_sunlight01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
+loc	51445	fx_spore_cyan_sunlight02	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli
+loc	51324	fx_spore_cyan_white01	stay	-	high	no area quest or stem evidence
+inv	571	piscarilius_generalstore	shop/port_piscarilius	configs/piscarilius_generalstore.inv	medium	single script folder shop port_piscarilius
+loc	51325	fx_spore_cyan_white02	stay	-	high	no area quest or stem evidence
+loc	63618	fx_spore_mint01	areas/area_northern_ocean_underground	configs/northern_ocean_underground.loc	medium	placed only northern ocean underground
+loc	63619	fx_spore_mint02	areas/area_northern_ocean_underground	configs/northern_ocean_underground.loc	medium	placed only northern ocean underground
+loc	42308	fx_spore_purple	areas/area_kourend_underground	configs/kourend_underground.loc	medium	placed kourend underground
+loc	42307	fx_spore_red	areas/area_kourend_underground	configs/kourend_underground.loc	medium	placed kourend underground
+loc	44585	fx_warp_01	stay	-	high	no area quest or stem evidence
+loc	44586	fx_warp_02	stay	-	high	no area quest or stem evidence
+loc	43688	fx_warp01_tube01	stay	-	high	no area quest or stem evidence
+loc	40377	ga_cave_bones1	stay	-	high	no area quest or stem evidence
+loc	40378	ga_cave_bones2	stay	-	high	no area quest or stem evidence
+loc	40379	ga_cave_bones3	stay	-	high	no area quest or stem evidence
+loc	40380	ga_cave_bones4	stay	-	high	no area quest or stem evidence
+loc	40374	ga_cave_cave_rocks_falloff	stay	-	high	no area quest or stem evidence
+loc	40375	ga_cave_small_drip	stay	-	high	no area quest or stem evidence
+loc	40376	ga_cave_small_drips	stay	-	high	no area quest or stem evidence
+loc	40370	ga_cave_wall_top	stay	-	high	no area quest or stem evidence
+loc	8563	potato_seed_watered	skill_farming	configs/farming.loc	high	used by farming patches
+loc	40372	ga_cave_wall_top_inside_corner	stay	-	high	no area quest or stem evidence
+loc	40373	ga_cave_wall_top_outside_corner	stay	-	high	no area quest or stem evidence
+loc	40371	ga_cave_wall_top_straight	stay	-	high	no area quest or stem evidence
+loc	40368	ga_cave_wall_vines	stay	-	high	no area quest or stem evidence
+loc	40369	ga_cave_wall_vines_a	stay	-	high	no area quest or stem evidence
+loc	40427	ga_fencegate_l	stay	-	high	no area quest or stem evidence
+loc	20849	ga_fencegate_l_flour	stay	-	high	no area quest or stem evidence
+loc	40428	ga_fencegate_r	stay	-	high	no area quest or stem evidence
+loc	20850	ga_fencegate_r_flour	stay	-	high	no area quest or stem evidence
+loc	40429	ga_flour_floor	stay	-	high	no area quest or stem evidence
+loc	20851	ga_flour_floor_child	stay	-	high	no area quest or stem evidence
+loc	20858	ga_mounted_head	stay	-	high	no area quest or stem evidence
+loc	40361	ga_mounted_head_vis	stay	-	high	no area quest or stem evidence
+loc	40363	ga_shelves_noop	stay	-	high	no area quest or stem evidence
+loc	20856	ga_skeleton_noop	stay	-	high	no area quest or stem evidence
+loc	32378	galvek_bomb	stay	-	high	no area quest or stem evidence
+loc	52433	game_board01_chess01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	52434	game_board01_scripta01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	15923	game_brew_bottle_machine_shake	stay	-	high	no area quest or stem evidence
+loc	15998	game_brew_cut_throat_flag	stay	-	high	no area quest or stem evidence
+loc	15997	game_brew_guilded_smile_flag	stay	-	high	no area quest or stem evidence
+loc	270	gangplank	stay	-	high	no area quest or stem evidence
+loc	9255	garden_burthorpe_vines_cured	areas/area_burthorpe	configs/burthorpe.loc	medium	stem burthorpe
+loc	9165	garden_delphinium_patch	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9288	garden_dirtpatch_wall	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9245	garden_king_statue	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9252	garden_king_statue_multi	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9249	garden_king_statue_placed	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9197	garden_orchid_pink_patch	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9198	garden_orchid_yellow_patch	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9289	garden_patch_shadow	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9277	garden_paving_corner_fill	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9276	garden_paving_curved	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9282	garden_paving_curved_castlewall	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9283	garden_paving_curved_castlewall_mirror	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9285	garden_paving_curved_wall	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9286	garden_paving_curved_wall_mirror	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9275	garden_paving_straight	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9284	garden_paving_straight_castlewall	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9279	garden_paving_straight_wall	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9280	garden_paving_straight_wall_intersection	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9281	garden_paving_straight_wall_intersection_mirror	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9190	garden_rosebush_1	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9176	garden_rosebush_patch_pink	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9175	garden_rosebush_patch_red	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9174	garden_rosebush_patch_white	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9189	garden_rosebush_seedling	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	37558	garden_roses_pink_dummy	areas/area_hosidius	configs/hosidius.loc	medium	placed hosidius
+loc	27106	garden_roses_red_dummy	areas/area_hosidius	configs/hosidius.loc	medium	placed hosidius
+loc	37570	garden_roses_white_dummy	areas/area_hosidius	configs/hosidius.loc	medium	placed hosidius
+loc	9253	garden_saradomin_statue_multi	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9223	garden_snowdrop_patch	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	33173	garden_supplier_icon	stay	-	high	unnamed icon in two areas
+loc	9264	garden_trellis	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9272	garden_trellis+castle_corner	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9269	garden_trellis+wall_mirror	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9267	garden_trellis_archway_side	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9266	garden_trellis_archway_top	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9265	garden_trellis_concave	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9273	garden_trellis_walldecor	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	9232	garden_vine_patch	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	7270	garden_wall+fence	areas/area_burthorpe	configs/burthorpe.loc	medium	placed burthorpe
+loc	7271	garden_wall+fence_mirror	areas/area_burthorpe	configs/burthorpe.loc	medium	placed burthorpe
+loc	50081	garden_white_tree_fruit_4_noop	areas/varrock	configs/varrock.loc	medium	garden family; placed varrock high
+loc	981	gardenfencing	stay	-	high	no area quest or stem evidence
+loc	31675	gargboss_gravestone_retrieval	minigames/minigame_grotesque	configs/grotesque.loc	medium	gargoyle boss stem
+loc	31680	gargboss_healsphere_large	minigames/minigame_grotesque	configs/grotesque.loc	medium	gargoyle boss stem
+loc	31679	gargboss_healsphere_med	minigames/minigame_grotesque	configs/grotesque.loc	medium	gargoyle boss stem
+loc	31678	gargboss_healsphere_small	minigames/minigame_grotesque	configs/grotesque.loc	medium	gargoyle boss stem
+loc	577	gargoyle1	stay	-	high	no area quest or stem evidence
+loc	578	gargoyle1_darkbrown	areas/monastery	configs/monastery.loc	medium	placed monastery high
+loc	45375	gateway_tomb01_left01	stay	-	high	no area quest or stem evidence
+loc	45376	gateway_tomb01_right01	stay	-	high	no area quest or stem evidence
+loc	45377	gateway_tomb01_top01	stay	-	high	no area quest or stem evidence
+loc	49936	gathering_event_pheasant_nest01	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	49937	gathering_event_pheasant_nest02	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	47485	gathering_event_sapling_withering_1x1	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	47488	gathering_event_sapling_withering_2x2	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	47491	gathering_event_sapling_withering_3x3	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	50700	gathering_event_sapling_withering_4x4	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	49935	gathering_event_woodcutting_leprechaun_clover	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	49934	gathering_event_woodcutting_leprechaun_rainbow	forestry	configs/gathering_event.loc	high	stem table forestry; event name
+loc	36080	gauntlet_blockade_escape	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	35983	gauntlet_blockade_escape_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36088	gauntlet_chest_open	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	35989	gauntlet_chest_open_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36086	gauntlet_deposit_box	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36085	gauntlet_entrance_dummy	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	35986	gauntlet_entrance_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	35984	gauntlet_lobby_entrance_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	35985	gauntlet_lobby_exit_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36077	gauntlet_range	skill_cooking	configs/cooking_sources.loc	medium	range; skill cooking script
+varp	6075	varp_hc_stockmarket_rank61	player	configs/stockmarket_rank.varp	medium	name family player 99
+loc	36106	gauntlet_vine_wall_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36107	gauntlet_vine_wall_02	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36108	gauntlet_vine_wall_03	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36003	gauntlet_vine_wall_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36004	gauntlet_vine_wall_02_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36005	gauntlet_vine_wall_03_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36111	gauntlet_vine_wall_corner_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36008	gauntlet_vine_wall_corner_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36109	gauntlet_vine_wall_end_01	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36110	gauntlet_vine_wall_end_02	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	28466	archeuus_door_double_left_red_open	doors	configs/doubledoors.loc	high	follows owner doors
+loc	36006	gauntlet_vine_wall_end_01_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	36007	gauntlet_vine_wall_end_02_hm	minigames/minigame_gauntlet	configs/gauntlet.loc	high	stem gauntlet
+loc	32536	gb_log_withaxe	stay	-	high	no area quest or stem evidence
+loc	63332	ge_events_stall01	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	63333	ge_events_stall02	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16459	ge_mapicon_combat	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16458	ge_mapicon_exchange	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16461	ge_mapicon_herbs	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16460	ge_mapicon_logs	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16463	ge_mapicon_ores	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	16462	ge_mapicon_runes	areas/varrock	configs/varrock.loc	medium	placed varrock high
+loc	2755	gem_store_icon	stay	-	high	no area quest or stem evidence
+loc	631	gemmarket	areas/area_alkharid	configs/alkharid.loc	medium	placed alkharid high
+loc	57627	gemstone_grass_tall1	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+npc	3125	tzhaar_fightcave_swarm_5a	minigames/minigame_fightcave	configs/fightcave.npc	high	script fightcave; stem tzhaar_fightcave
+loc	57628	gemstone_grass_tall2	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	41756	gemthiefstall_noop	skill_thieving	configs/thieving.loc	medium	thief stall
+loc	2733	general_store_icon	stay	-	high	no area quest or stem evidence
+loc	1043	generalstoresign	areas/area_alkharid	configs/alkharid.loc	medium	placed alkharid high
+loc	60009	gerardus_charred_chest_closed	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	placed unquiet ocean underground
+loc	60010	gerardus_charred_chest_open	areas/area_unquiet_ocean_underground	configs/unquiet_ocean_underground.loc	medium	placed unquiet ocean underground
+loc	39723	gh_altar	skill_prayer	configs/prayer_altars.loc	medium	altar with Pray op
+loc	39724	gh_anvil	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	62404	gh_climbing_rocks_bottom	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	62405	gh_climbing_rocks_inactive	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	62403	gh_climbing_rocks_top	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39742	gh_rockslide_01	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39743	gh_rockslide_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39744	gh_rockslide_03	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39745	gh_rockslide_04	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39746	gh_rockslide_05	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39747	gh_rockslide_06	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39740	gh_stone_pile1	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39741	gh_stone_pile2	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39722	gh_tent_wall	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39725	gh_wall_01	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39726	gh_wall_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39727	gh_wall_03	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39738	gh_wall_arch_l	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39739	gh_wall_arch_r	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39730	gh_wall_crumble_l	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39731	gh_wall_crumble_l_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39733	gh_wall_crumble_r	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39734	gh_wall_crumble_r_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39728	gh_wall_low_01	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39729	gh_wall_low_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39736	gh_wall_window_01	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39737	gh_wall_window_02	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	39720	gh_well	areas/area_desert	configs/desert.loc	high	stem gh; placed desert high
+loc	48978	ghorrock_arch_snow01a	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48979	ghorrock_arch_snow01b	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48980	ghorrock_arch_snow01c	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48981	ghorrock_arch_snow01d	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48982	ghorrock_arch_snow01d1	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48983	ghorrock_arch_snow01e	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48989	ghorrock_bones01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48990	ghorrock_bones02	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48991	ghorrock_bones03	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48992	ghorrock_bones04	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46691	ghorrock_brazier	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48966	ghorrock_chair01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48967	ghorrock_chair02	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46689	ghorrock_crate_double	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46688	ghorrock_crate_single	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	46692	ghorrock_door_shield01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48986	ghorrock_dugupsoil_1	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48987	ghorrock_dugupsoil_2	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48988	ghorrock_dugupsoil_3	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison
+loc	48984	ghorrock_fence01	areas/area_ghorrock_prison	configs/ghorrock_prison.loc	medium	stem ghorrock; placed ghorrock prison

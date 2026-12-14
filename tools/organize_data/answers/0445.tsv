@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	5226	varbit_hh_constructed_medium001	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5227	varbit_hh_constructed_medium002	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5228	varbit_hh_constructed_medium003	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5229	varbit_hh_constructed_medium004	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5230	varbit_hh_constructed_medium005	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5231	varbit_hh_constructed_medium006	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5232	varbit_hh_constructed_medium007	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5233	varbit_hh_constructed_medium008	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5234	varbit_hh_constructed_medium009	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5235	varbit_hh_constructed_medium010	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5236	varbit_hh_constructed_medium011	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5237	varbit_hh_constructed_medium012	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5238	varbit_hh_constructed_medium013	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5239	varbit_hh_constructed_medium_exp1	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5240	varbit_hh_constructed_medium_exp2	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5241	varbit_hh_constructed_medium_exp3	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5242	varbit_hh_constructed_medium_exp4	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5243	varbit_hh_constructed_medium_exp5	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5244	varbit_hh_constructed_medium_exp6	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5245	varbit_hh_constructed_medium_exp7	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5246	varbit_hh_constructed_medium_exp8	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	5247	varbit_hh_constructed_medium_exp9	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	7970	varbit_hh_constructed_medium_exp10	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	11415	varbit_hh_constructed_medium_exp11	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	11416	varbit_hh_constructed_medium_exp12	minigames/game_trail	configs/trail_stash.varbit	medium	clue tiers; stash units constructed
+varbit	14196	varbit_hitsplat_maxhit_disabled	skill_combat	configs/hitsplat.varbit	medium	hitsplat records use it
+varbit	10236	varbit_hitsplat_tint_disabled	skill_combat	configs/hitsplat.varbit	medium	hitsplat records use it
+varbit	14283	varbit_holding_inventory_location	player	configs/player.varbit	medium	scripts player, quests, gauntlet
+varbit	13619	varbit_hopespear	stay	-	high	only generic quests script
+varbit	38	varbit_horroragilitykey	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	43	varbit_horrorair	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	45	varbit_horrorarrow	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	36	varbit_horrorbridgeleft	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	37	varbit_horrorbridgeright	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	35	varbit_horrordoor	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	42	varbit_horrorearth	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	40	varbit_horrorfire	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	47	varbit_horrorglass	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	48	varbit_horrorlight	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	39	varbit_horrorlighthouseentrance	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	34	varbit_horrorquest	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	44	varbit_horrorsword	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	46	varbit_horrortar	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	41	varbit_horrorwater	quests/quest_horror	configs/quest_horror.varbit	high	stem horror; scripts quest_horror
+varbit	8393	varbit_hosdun_aimeri_status	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8408	varbit_hosdun_burner_open	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8396	varbit_hosdun_chest_status	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8403	varbit_hosdun_knowledge_search	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8400	varbit_hosdun_moon_pages	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8404	varbit_hosdun_moon_tome_returned	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8394	varbit_hosdun_olbertus_status	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	10245	varbit_hosdun_page_prevention	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8407	varbit_hosdun_ralos_favour	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8395	varbit_hosdun_relief_status	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8399	varbit_hosdun_sun_pages	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8405	varbit_hosdun_sun_tome_returned	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8401	varbit_hosdun_temple_pages	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	8406	varbit_hosdun_temple_tome_returned	quests/quest_insearchofknowledge	configs/insearchofknowledge.varbit	high	stem hosdun; scripts insearchofknowledge
+varbit	6030	varbit_hosidius_page	quests/quest_depthsofdespair	configs/depthsofdespair.varbit	medium	scripts quest_depthsofdespair
+varbit	6027	varbit_hosidiusquest	quests/quest_depthsofdespair	configs/depthsofdespair.varbit	medium	scripts quest_depthsofdespair
+varbit	12153	varbit_hosidiusquest_artur_vis	quests/quest_depthsofdespair	configs/depthsofdespair.varbit	medium	scripts quest_depthsofdespair
+varbit	6028	varbit_hosidiusquest_reward	quests/quest_depthsofdespair	configs/depthsofdespair.varbit	medium	scripts quest_depthsofdespair
+varbit	12401	varbit_hpbar_hud_boss	general	configs/hpbar.varbit	medium	used by many bosses and quests
+varbit	12389	varbit_hpbar_hud_boss_disabled	general	configs/hpbar.varbit	medium	used by many bosses and quests
+varbit	16571	varbit_hpbar_hud_extra_base	general	configs/hpbar.varbit	medium	used by many bosses and quests
+varbit	16570	varbit_hpbar_hud_extra_current	general	configs/hpbar.varbit	medium	used by many bosses and quests
+varbit	11411	varbit_huey_food_errand_state	bosses/boss_hueycoatl	configs/hueycoatl.varbit	high	stem huey; declared boss_hueycoatl
+varbit	11362	varbit_huey_in_area	bosses/boss_hueycoatl	configs/hueycoatl.varbit	high	stem huey; declared boss_hueycoatl
+varbit	1881	varbit_hundred_dave_brown	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1878	varbit_hundred_dave_main	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1882	varbit_hundred_dave_orange	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1879	varbit_hundred_dave_red	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1888	varbit_hundred_dave_trapdoor	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1880	varbit_hundred_dave_yellow	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1890	varbit_hundred_dwarf_multi_dad	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1892	varbit_hundred_dwarf_quest	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1914	varbit_hundred_ilm_quest	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1918	varbit_hundred_ilm_red_banana_tree	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1850	varbit_hundred_main_quest_var	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	1852	varbit_hundred_subquest_tally	quests/quest_recipefordisaster	configs/recipefordisaster.varbit	high	stem hundred (100_); scripts RFD
+varbit	2958	varbit_hunt_pitfall_state1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2959	varbit_hunt_pitfall_state2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2960	varbit_hunt_pitfall_state3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2961	varbit_hunt_pitfall_state4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2962	varbit_hunt_pitfall_state5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2963	varbit_hunt_pitfall_state6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2964	varbit_hunt_pitfall_state7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2965	varbit_hunt_pitfall_state8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2966	varbit_hunt_pitfall_state9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2967	varbit_hunt_pitfall_state10	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2968	varbit_hunt_pitfall_state11	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2969	varbit_hunt_pitfall_state12	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2970	varbit_hunt_pitfall_state13	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2971	varbit_hunt_pitfall_state14	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2972	varbit_hunt_pitfall_state15	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2973	varbit_hunt_pitfall_state16	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9767	varbit_hunt_pitfall_state17	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9768	varbit_hunt_pitfall_state18	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9769	varbit_hunt_pitfall_state19	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9770	varbit_hunt_pitfall_state20	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9771	varbit_hunt_pitfall_state21	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9772	varbit_hunt_pitfall_state22	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9773	varbit_hunt_pitfall_state23	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9774	varbit_hunt_pitfall_state24	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	9775	varbit_hunt_pitfall_state25	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3075	varbit_hunting_hidetrapnpcs	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15444	varbit_hunting_stymphike_hiding	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15439	varbit_hunting_stymphike_trap_status_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15440	varbit_hunting_stymphike_trap_status_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15441	varbit_hunting_stymphike_trap_status_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15442	varbit_hunting_stymphike_trap_status_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	15443	varbit_hunting_stymphike_trap_status_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5766	varbit_hunting_trail_ends_fossil	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2974	varbit_hunting_trail_state1_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2975	varbit_hunting_trail_state1_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2976	varbit_hunting_trail_state1_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2977	varbit_hunting_trail_state1_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2978	varbit_hunting_trail_state1_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2979	varbit_hunting_trail_state1_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2980	varbit_hunting_trail_state1_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2981	varbit_hunting_trail_state1_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2982	varbit_hunting_trail_state1_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2983	varbit_hunting_trail_state1_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2985	varbit_hunting_trail_state2_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2986	varbit_hunting_trail_state2_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2987	varbit_hunting_trail_state2_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2988	varbit_hunting_trail_state2_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2989	varbit_hunting_trail_state2_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2990	varbit_hunting_trail_state2_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2991	varbit_hunting_trail_state2_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2992	varbit_hunting_trail_state2_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2993	varbit_hunting_trail_state2_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2994	varbit_hunting_trail_state2_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2995	varbit_hunting_trail_state3_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2996	varbit_hunting_trail_state3_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2997	varbit_hunting_trail_state3_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2998	varbit_hunting_trail_state3_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	2999	varbit_hunting_trail_state3_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3000	varbit_hunting_trail_state3_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3001	varbit_hunting_trail_state3_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3002	varbit_hunting_trail_state3_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3003	varbit_hunting_trail_state3_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3004	varbit_hunting_trail_state3_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3007	varbit_hunting_trail_state4_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3008	varbit_hunting_trail_state4_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3009	varbit_hunting_trail_state4_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3010	varbit_hunting_trail_state4_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3011	varbit_hunting_trail_state4_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3012	varbit_hunting_trail_state4_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3013	varbit_hunting_trail_state4_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3016	varbit_hunting_trail_state4_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3017	varbit_hunting_trail_state4_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3018	varbit_hunting_trail_state5_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3019	varbit_hunting_trail_state5_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3020	varbit_hunting_trail_state5_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3021	varbit_hunting_trail_state5_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3022	varbit_hunting_trail_state5_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3023	varbit_hunting_trail_state5_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3024	varbit_hunting_trail_state5_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3025	varbit_hunting_trail_state5_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3026	varbit_hunting_trail_state5_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3027	varbit_hunting_trail_state5_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3030	varbit_hunting_trail_state6_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3031	varbit_hunting_trail_state6_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3032	varbit_hunting_trail_state6_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3036	varbit_hunting_trail_state6_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3037	varbit_hunting_trail_state6_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3038	varbit_hunting_trail_state6_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3039	varbit_hunting_trail_state6_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3040	varbit_hunting_trail_state6_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3041	varbit_hunting_trail_state6_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3043	varbit_hunting_trail_state7_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3044	varbit_hunting_trail_state7_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3045	varbit_hunting_trail_state7_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3046	varbit_hunting_trail_state7_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3047	varbit_hunting_trail_state7_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3048	varbit_hunting_trail_state7_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3049	varbit_hunting_trail_state7_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3050	varbit_hunting_trail_state7_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3051	varbit_hunting_trail_state7_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3053	varbit_hunting_trail_state8_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3054	varbit_hunting_trail_state8_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3055	varbit_hunting_trail_state8_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3056	varbit_hunting_trail_state8_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3057	varbit_hunting_trail_state8_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3058	varbit_hunting_trail_state8_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3059	varbit_hunting_trail_state8_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3060	varbit_hunting_trail_state8_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	3061	varbit_hunting_trail_state8_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5737	varbit_hunting_trail_state9_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5738	varbit_hunting_trail_state9_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5739	varbit_hunting_trail_state9_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5740	varbit_hunting_trail_state9_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5741	varbit_hunting_trail_state9_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5742	varbit_hunting_trail_state9_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5743	varbit_hunting_trail_state9_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5744	varbit_hunting_trail_state9_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5745	varbit_hunting_trail_state9_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5746	varbit_hunting_trail_state9_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5747	varbit_hunting_trail_state11_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5748	varbit_hunting_trail_state11_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5749	varbit_hunting_trail_state11_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5750	varbit_hunting_trail_state11_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5751	varbit_hunting_trail_state11_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5752	varbit_hunting_trail_state11_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5753	varbit_hunting_trail_state11_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5754	varbit_hunting_trail_state11_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5755	varbit_hunting_trail_state11_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5756	varbit_hunting_trail_state11_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5757	varbit_hunting_trail_state12_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5758	varbit_hunting_trail_state12_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5759	varbit_hunting_trail_state12_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5760	varbit_hunting_trail_state12_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5761	varbit_hunting_trail_state12_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5762	varbit_hunting_trail_state12_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5763	varbit_hunting_trail_state12_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5764	varbit_hunting_trail_state12_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5765	varbit_hunting_trail_state12_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5768	varbit_hunting_trail_state10_0	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5769	varbit_hunting_trail_state10_1	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5770	varbit_hunting_trail_state10_2	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5771	varbit_hunting_trail_state10_3	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5772	varbit_hunting_trail_state10_4	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5773	varbit_hunting_trail_state10_5	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5774	varbit_hunting_trail_state10_6	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5775	varbit_hunting_trail_state10_7	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5776	varbit_hunting_trail_state10_8	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5777	varbit_hunting_trail_state10_9	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	5767	varbit_hunting_trails_used_fossil	skill_hunter	configs/hunter.varbit	high	stem hunting; scripts skill_hunter
+varbit	6008	varbit_hw17_jarvis_dead	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	14589	varbit_hw22_trick_ghostvision	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11438	varbit_hw24_main	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11446	varbit_hw24_pixel_00	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11447	varbit_hw24_pixel_01	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11448	varbit_hw24_pixel_02	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11449	varbit_hw24_pixel_03	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11450	varbit_hw24_pixel_04	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11451	varbit_hw24_pixel_05	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11452	varbit_hw24_pixel_06	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11453	varbit_hw24_pixel_07	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11454	varbit_hw24_pixel_08	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11455	varbit_hw24_pixel_09	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11456	varbit_hw24_pixel_10	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11457	varbit_hw24_pixel_11	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11458	varbit_hw24_pixel_12	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11459	varbit_hw24_pixel_13	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11460	varbit_hw24_pixel_14	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11461	varbit_hw24_pixel_15	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	11441	varbit_hw24_scarecrow	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder
+varbit	18117	varbit_hw25_loc_decoration	seasonal	configs/seasonal.varbit	medium	Halloween event stem hw; seasonal folder

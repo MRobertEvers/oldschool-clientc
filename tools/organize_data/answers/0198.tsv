@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	15716	dttd_machine_broken_parts_1	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15717	dttd_machine_broken_parts_2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15718	dttd_machine_broken_parts_3	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15707	dttd_machine_crate_closed	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15705	dttd_machine_crate_open_with_lid_noblockwalk	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	medium	stem dttd_; placed Dorgeshuun mine
+loc	15706	dttd_machine_crate_open_without_lid	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15697	dttd_machine_parts_crate_big_full	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15698	dttd_machine_parts_crate_big_empty	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15702	dttd_machine_parts_crate_big_full_multi	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+npc	8352	tob_nylocas_big_fighting_ranged	minigames/minigame_tob	configs/tob.npc	high	stem tob_; refs minigame_tob
+loc	15701	dttd_machine_parts_crate_small_full_multi	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15762	dttd_sack_pile_knife	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15761	dttd_sack_pile_large	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15727	dttd_small_drip	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15728	dttd_small_drips	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15763	dttd_tunnel_mineside	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15743	dttd_wall_ham_top5_outer	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15744	dttd_wall_ham_top5_outer2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15742	dttd_wall_ham_top_outer	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15738	dttd_wall_top5_outer	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15739	dttd_wall_top5_outer2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15740	dttd_wall_top_linking	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15741	dttd_wall_top_linking_mirror	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15737	dttd_wall_top_outer	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	15710	dttd_zanik_corpse_juna	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.loc	high	stem dttd_; placed Dorgeshuun mine
+loc	25375	duckblocker	stay	-	medium	blocker in several squares, no area
+loc	3159	duel_arena_bed	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3152	duel_arena_bigwall	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3162	duel_arena_bigwall_countermid	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3160	duel_arena_bigwall_counterside	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3161	duel_arena_bigwall_counterside_mirror	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3158	duel_arena_bigwall_crumbly_bricks	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3153	duel_arena_bigwall_window	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3430	duel_arena_bigwallb	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3202	duel_arena_stone_minimap_icon	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3088	duel_arena_top_corner	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	30167	tut2_nav_entry	tutorial	configs/tutorial.loc	medium	stem tut2; placed tutorial
+loc	3084	duel_arena_topnolean	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3124	duel_scaffold_edge	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3123	duel_scaffold_hillskew	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3125	duel_scaffold_rail	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3126	duel_scaffold_rail_up	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3127	duel_scaffold_rail_up_mirror	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	11438	dugupsmallrocks_lightgrey1	general	configs/dugupsmallrocks.loc	medium	rocks patch in many areas
+loc	11439	dugupsmallrocks_lightgrey2	general	configs/dugupsmallrocks.loc	medium	rocks patch in many areas
+loc	11440	dugupsmallrocks_lightgrey3	general	configs/dugupsmallrocks.loc	medium	rocks patch in many areas
+loc	314	dugupsoil1	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	315	dugupsoil2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	316	dugupsoil3	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	317	dugupsoil4	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	318	dugupsoil5	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51097	dugupsoil02_sun	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	51098	dugupsoil03_sun	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	54351	dugupsoil1_amoxliatl01	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51087	dugupsoil1_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	51090	dugupsoil1_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	343	dugupsoil1_body	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	329	dugupsoil1_desert	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51093	dugupsoil1_eclipse	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	335	dugupsoil1_grey	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	3749	dugupsoil1_lawtemple	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	319	dugupsoil1_light	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	324	dugupsoil1_light2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	5586	dugupsoil1_light_no_glow	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	15629	dugupsoil1_macromaze	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	338	dugupsoil1_sandfloor	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	332	dugupsoil1_soot	general	configs/dugupsoil.loc	medium	ground patch in many areas
+npc	11166	tob_stranger_sotetseg	minigames/minigame_tob	configs/tob.npc	high	stem tob_; refs minigame_tob
+loc	1798	dugupsoil1_squished	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	184	dugupsoil1_upass	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	6397	dugupsoil1_vdarkbrown	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	8919	dugupsoil1_vdarkbrown_alwaysvis	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	54352	dugupsoil2_amoxliatl01	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51088	dugupsoil2_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	51091	dugupsoil2_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	344	dugupsoil2_body	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	330	dugupsoil2_desert	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51094	dugupsoil2_eclipse	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	336	dugupsoil2_grey	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	3750	dugupsoil2_lawtemple	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	320	dugupsoil2_light	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	325	dugupsoil2_light2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	5587	dugupsoil2_light_no_glow	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	15630	dugupsoil2_macromaze	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	339	dugupsoil2_sandfloor	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	333	dugupsoil2_soot	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	185	dugupsoil2_upass	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	6398	dugupsoil2_vdarkbrown	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	8920	dugupsoil2_vdarkbrown_alwaysvis	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	54353	dugupsoil3_amoxliatl01	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	54363	dugupsoil3_amoxliatl02	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51089	dugupsoil3_blood01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	51092	dugupsoil3_blue01	areas/area_neypotzli	configs/neypotzli.loc	medium	placed neypotzli only
+loc	345	dugupsoil3_body	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	331	dugupsoil3_desert	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	51095	dugupsoil3_eclipse	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	337	dugupsoil3_grey	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	3751	dugupsoil3_lawtemple	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	321	dugupsoil3_light	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	326	dugupsoil3_light2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	5588	dugupsoil3_light_no_glow	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	15631	dugupsoil3_macromaze	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	340	dugupsoil3_sandfloor	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	334	dugupsoil3_soot	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	186	dugupsoil3_upass	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	6399	dugupsoil3_vdarkbrown	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	322	dugupsoil4_light	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	341	dugupsoil4_sandfloor	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	6400	dugupsoil4_vdarkbrown	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	8922	dugupsoil4_vdarkbrown_alwaysvis	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	323	dugupsoil5_light	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	342	dugupsoil5_sandfloor	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	6401	dugupsoil5_vdarkbrown	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	8923	dugupsoil5_vdarkbrown_alwaysvis	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	46761	dugupsoil_desert_vault_1	quests/quest_deserttreasureii	configs/deserttreasureii.loc	medium	desert vault stem; placed 54_46
+loc	46762	dugupsoil_desert_vault_2	quests/quest_deserttreasureii	configs/deserttreasureii.loc	medium	desert vault stem; placed 54_46
+loc	46763	dugupsoil_desert_vault_3	quests/quest_deserttreasureii	configs/deserttreasureii.loc	medium	desert vault stem; placed 54_46
+loc	3169	dugupsoil_duel_arena_1	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3170	dugupsoil_duel_arena_2	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3171	dugupsoil_duel_arena_3	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3172	dugupsoil_duel_arena_walkway_1	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3173	dugupsoil_duel_arena_walkway_2	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	3174	dugupsoil_duel_arena_walkway_3	minigames/game_duelarena	configs/duelarena.loc	medium	stem duel_arena
+loc	12595	dugupsoil_midgrey1	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	12596	dugupsoil_midgrey2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	12597	dugupsoil_midgrey3	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	10029	dugupsoil_mourning_1	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	10030	dugupsoil_mourning_2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	10031	dugupsoil_mourning_3	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	46799	dugupsoil_oasis_1	areas/area_desert	configs/desert.loc	medium	only placed in desert
+loc	46800	dugupsoil_oasis_2	areas/area_desert	configs/desert.loc	medium	only placed in desert
+loc	46801	dugupsoil_oasis_3	areas/area_desert	configs/desert.loc	medium	only placed in desert
+loc	2172	dugupsoil_slayer_1	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	2173	dugupsoil_slayer_2	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	2174	dugupsoil_slayer_3	general	configs/dugupsoil.loc	medium	ground patch in many areas
+loc	47565	duke_sucellus_escape	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47566	duke_sucellus_exit	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47524	duke_sucellus_mushrooms_1	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47526	duke_sucellus_mushrooms_2	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47528	duke_sucellus_mushrooms_3	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47530	duke_sucellus_mushrooms_4	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47532	duke_sucellus_mushrooms_1_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47527	duke_sucellus_mushrooms_2_depleted	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47533	duke_sucellus_mushrooms_2_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47534	duke_sucellus_mushrooms_3_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47531	duke_sucellus_mushrooms_4_depleted	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47535	duke_sucellus_mushrooms_4_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47560	duke_sucellus_pestle_mortar	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47567	duke_sucellus_pestle_mortar_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47561	duke_sucellus_pickaxe	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+obj	2883	ogre_bow	quests/quest_chompybird	configs/chompybird.obj	medium	refs quest_chompybird
+loc	47568	duke_sucellus_pickaxe_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47522	duke_sucellus_salt	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47523	duke_sucellus_salt_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	46091	duke_sucellus_scoreboard	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47536	duke_sucellus_vat_check	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47538	duke_sucellus_vat_collect_1_2	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47539	duke_sucellus_vat_collect_1_3	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47540	duke_sucellus_vat_collect_1_4	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47541	duke_sucellus_vat_collect_2_3	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47542	duke_sucellus_vat_collect_2_4	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47543	duke_sucellus_vat_collect_3_4	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	47537	duke_sucellus_vat_noop	bosses/boss_dt2	configs/dt2.loc	medium	Duke Sucellus boss of DT2
+loc	13053	dungeon_candle	stay	-	medium	generic dungeon kit; no area evidence
+loc	13020	dungeon_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13021	dungeon_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+loc	13022	dungeon_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13032	dungeon_cutstone_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13033	dungeon_cutstone_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+loc	13034	dungeon_cutstone_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13029	dungeon_dwarf_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13030	dungeon_dwarf_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+loc	13031	dungeon_dwarf_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13019	dungeon_insidewall	stay	-	medium	generic dungeon kit; no area evidence
+loc	13046	dungeon_insidewall_corner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13076	dungeon_insidewall_cutstone	stay	-	medium	generic dungeon kit; no area evidence
+loc	13077	dungeon_insidewall_cutstone_corner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13069	dungeon_insidewall_dwarf	stay	-	medium	generic dungeon kit; no area evidence
+loc	13070	dungeon_insidewall_dwarf_corner	stay	-	medium	generic dungeon kit; no area evidence
+npc	1488	eaglepeak_eagle_tojungle	quests/quest_eaglepeak	configs/eaglepeak.npc	high	stem eaglepeak; refs quest
+loc	13083	dungeon_insidewall_mixed	stay	-	medium	generic dungeon kit; no area evidence
+loc	13084	dungeon_insidewall_mixed_corner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13055	dungeon_insidewall_roots	stay	-	medium	generic dungeon kit; no area evidence
+loc	13056	dungeon_insidewall_roots_corner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13062	dungeon_insidewall_rubble	stay	-	medium	generic dungeon kit; no area evidence
+loc	13063	dungeon_insidewall_rubble_corner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13035	dungeon_mixed_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13036	dungeon_mixed_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+loc	13037	dungeon_mixed_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13048	dungeon_outsidewall	stay	-	medium	generic dungeon kit; no area evidence
+loc	13079	dungeon_outsidewall_cutstone	stay	-	medium	generic dungeon kit; no area evidence
+loc	13080	dungeon_outsidewall_cutstone_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13081	dungeon_outsidewall_cutstone_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13072	dungeon_outsidewall_dwarf	stay	-	medium	generic dungeon kit; no area evidence
+loc	13073	dungeon_outsidewall_dwarf_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13074	dungeon_outsidewall_dwarf_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13049	dungeon_outsidewall_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13086	dungeon_outsidewall_mixed	stay	-	medium	generic dungeon kit; no area evidence
+loc	13087	dungeon_outsidewall_mixed_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13088	dungeon_outsidewall_mixed_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13050	dungeon_outsidewall_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13058	dungeon_outsidewall_roots	stay	-	medium	generic dungeon kit; no area evidence
+loc	13059	dungeon_outsidewall_roots_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13060	dungeon_outsidewall_roots_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13065	dungeon_outsidewall_rubble	stay	-	medium	generic dungeon kit; no area evidence
+loc	13066	dungeon_outsidewall_rubble_lcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13067	dungeon_outsidewall_rubble_rcorner	stay	-	medium	generic dungeon kit; no area evidence
+loc	13023	dungeon_roots_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13024	dungeon_roots_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+loc	13025	dungeon_roots_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13026	dungeon_rubble_corridorfiller	stay	-	medium	generic dungeon kit; no area evidence
+loc	13027	dungeon_rubble_corridorfillerl	stay	-	medium	generic dungeon kit; no area evidence
+varp	848	varp_eyeglo_temp3	quests/quest_theeyesofglouphrie	configs/eyeglo.varp	medium	eyeglo varbit family
+loc	13028	dungeon_rubble_corridorfillerr	stay	-	medium	generic dungeon kit; no area evidence
+loc	13052	dungeon_torch	stay	-	medium	generic dungeon kit; no area evidence
+loc	34713	dungeon_tree_unpaid	areas/area_brimhaven	configs/brimhaven.loc	medium	dungeon tree entrance of Brimhaven
+loc	13051	dungeon_walltop	stay	-	medium	generic dungeon kit; no area evidence
+loc	13082	dungeon_walltop_cutstone	stay	-	medium	generic dungeon kit; no area evidence
+loc	13075	dungeon_walltop_dwarf	stay	-	medium	generic dungeon kit; no area evidence
+loc	13089	dungeon_walltop_mixed	stay	-	medium	generic dungeon kit; no area evidence
+loc	13061	dungeon_walltop_roots	stay	-	medium	generic dungeon kit; no area evidence
+loc	13068	dungeon_walltop_rubble	stay	-	medium	generic dungeon kit; no area evidence
+loc	2745	dungeonentrance_icon	stay	-	medium	generic dungeon kit; no area evidence
+loc	14108	dungeonentrance_icon_clickable	stay	-	medium	generic dungeon kit; no area evidence
+loc	27120	dungeonkit_bars01_left01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27123	dungeonkit_bars01_right01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	14207	dungeonkit_bars01_slope01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27124	dungeonkit_bars02_left01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27125	dungeonkit_bars02_right01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	14208	dungeonkit_bars02_edge01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27126	dungeonkit_bars03_left01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27127	dungeonkit_bars03_right01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	27128	dungeonkit_bars03_broken01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	14839	dungeonkit_bars03_slope02	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	placed misthalin underground only
+loc	51249	dungeonkit_blood02_splatter01	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51250	dungeonkit_blood02_splatter02	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51251	dungeonkit_blood02_splatter03	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51252	dungeonkit_blood02_splatter04	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51253	dungeonkit_blood02_splatter05	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51254	dungeonkit_blood02_splatter06	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51255	dungeonkit_blood02_splatter07	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51256	dungeonkit_blood02_splatter08	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	51432	dungeonkit_eclipse01_falloff01	areas/area_neypotzli	configs/neypotzli.loc	medium	neypotzli blood/eclipse kit
+loc	50981	dungeonkit_imcando01_alcove01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50982	dungeonkit_imcando01_alcove01_dark01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50989	dungeonkit_imcando01_chain01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50979	dungeonkit_imcando01_double01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50983	dungeonkit_imcando01_double02	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50985	dungeonkit_imcando01_double03	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50980	dungeonkit_imcando01_double01_dark01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50984	dungeonkit_imcando01_double02_dark01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50986	dungeonkit_imcando01_double03_dark01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50990	dungeonkit_imcando01_falloff01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50987	dungeonkit_imcando01_half01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50988	dungeonkit_imcando01_half03	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only
+loc	50993	dungeonkit_imcando01_sewer01_left_dark01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed cam torum only

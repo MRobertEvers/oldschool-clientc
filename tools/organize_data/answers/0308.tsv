@@ -1,0 +1,239 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	45322	toa_bones01_skeleton01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45323	toa_bones01_skeleton02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45324	toa_bones01_skeleton03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45331	toa_bones02_default01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45332	toa_bones02_default02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45333	toa_bones02_default03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45328	toa_bones02_skeleton01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45329	toa_bones02_skeleton02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45330	toa_bones02_skeleton03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45204	toa_brazier01_2x2	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45860	toa_chasm_baba01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45314	toa_chasm_tomb01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45318	toa_chasm_tomb01_cornjoin01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45319	toa_chasm_tomb01_cornjoin01_m	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45317	toa_chasm_tomb01_double01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45316	toa_chasm_tomb01_end01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45315	toa_chasm_tomb01_noblock	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45404	toa_crondis_bush_01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45406	toa_crondis_bush_02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45408	toa_crondis_bush_03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45410	toa_crondis_bush_04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45412	toa_crondis_bush_05	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45413	toa_crondis_bush_06	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45405	toa_crondis_bush_01_recol	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45407	toa_crondis_bush_02_recol	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45409	toa_crondis_bush_03_recol	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45411	toa_crondis_bush_04_recol	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45430	toa_crondis_dirtpatch	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45442	toa_crondis_dugupsoil01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45443	toa_crondis_dugupsoil02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45444	toa_crondis_dugupsoil03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45454	toa_crondis_exit_top	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45440	toa_crondis_patch01_corner01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45441	toa_crondis_patch01_corner02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45437	toa_crondis_patch01_edge01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45438	toa_crondis_patch01_edge02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45439	toa_crondis_patch01_edge03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45422	toa_crondis_poison_tile_edge01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45425	toa_crondis_poison_tile_edge02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45423	toa_crondis_poison_tile_edge01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45424	toa_crondis_poison_tile_edge01_recol	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45421	toa_crondis_poison_tile_inactive	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45419	toa_crondis_poison_tile_recol01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45420	toa_crondis_poison_tile_recol02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45428	toa_crondis_skewsteps_corner	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45429	toa_crondis_skewsteps_corner_light	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45427	toa_crondis_skewsteps_light	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45426	toa_crondis_skewsteps_plain	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45206	toa_crondis_statue01_3x3	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45400	toa_crondis_waterfall_floor_01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45402	toa_crondis_waterfall_floor_02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45401	toa_crondis_waterfall_floor_01_mirror	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45132	toa_door_top	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45133	toa_door_top02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45134	toa_door_top02_nexus	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45141	toa_dugupsoil_sand_1	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45142	toa_dugupsoil_sand_2	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45143	toa_dugupsoil_sand_3	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	47337	toa_dummy_loot_loc_for_loottracker	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	44008	toa_entrance_blocked	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	44009	toa_entrance_blocked_noop	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45145	toa_entrance_kephri01	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45146	toa_entrance_kephri02	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45147	toa_entrance_kephri03	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	45148	toa_entrance_kephri04	minigames/minigame_toa	configs/toa.loc	high	stem toa; minigame_toa
+loc	44372	toa_entrance_lvl0_01_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44373	toa_entrance_lvl0_01_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44374	toa_entrance_lvl0_01_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44375	toa_entrance_lvl0_01_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44376	toa_entrance_lvl0_01_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44377	toa_entrance_lvl0_01_06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44378	toa_entrance_lvl0_01_07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44379	toa_entrance_lvl0_01_08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44380	toa_entrance_lvl0_01_09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44381	toa_entrance_lvl0_01_10	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44382	toa_entrance_lvl0_01_11	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44383	toa_entrance_lvl0_01_12	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44384	toa_entrance_lvl0_01_13	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44385	toa_entrance_lvl0_01_14	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44386	toa_entrance_lvl0_01_15	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44387	toa_entrance_lvl0_02_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44388	toa_entrance_lvl0_02_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44389	toa_entrance_lvl0_02_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44390	toa_entrance_lvl0_02_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44391	toa_entrance_lvl0_02_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44392	toa_entrance_lvl0_03_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44393	toa_entrance_lvl0_03_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44394	toa_entrance_lvl0_03_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44395	toa_entrance_lvl0_03_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44396	toa_entrance_lvl0_03_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44397	toa_entrance_lvl0_04_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44398	toa_entrance_lvl0_04_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44399	toa_entrance_lvl0_04_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44400	toa_entrance_lvl0_04_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44401	toa_entrance_lvl0_04_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44402	toa_entrance_lvl0_05_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44403	toa_entrance_lvl0_05_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44404	toa_entrance_lvl0_05_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44405	toa_entrance_lvl0_05_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44406	toa_entrance_lvl0_05_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44407	toa_entrance_lvl0_06_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44408	toa_entrance_lvl0_06_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44409	toa_entrance_lvl0_06_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44410	toa_entrance_lvl0_06_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44411	toa_entrance_lvl0_06_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44412	toa_entrance_lvl0_07_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44413	toa_entrance_lvl0_07_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44414	toa_entrance_lvl0_07_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44415	toa_entrance_lvl0_07_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44416	toa_entrance_lvl0_07_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44417	toa_entrance_lvl0_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44418	toa_entrance_lvl0_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44419	toa_entrance_lvl0_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44420	toa_entrance_lvl0_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44421	toa_entrance_lvl0_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44422	toa_entrance_lvl0_06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44423	toa_entrance_lvl0_07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44424	toa_entrance_lvl0_08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44425	toa_entrance_lvl0_09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44426	toa_entrance_lvl0_10	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44427	toa_entrance_lvl0_11	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44428	toa_entrance_lvl0_12	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44429	toa_entrance_lvl0_13	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44430	toa_entrance_lvl0_14	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44431	toa_entrance_lvl0_15	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44432	toa_entrance_lvl0_16	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44433	toa_entrance_lvl0_17	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44434	toa_entrance_lvl0_18	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44435	toa_entrance_lvl0_19	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44436	toa_entrance_lvl0_20	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44437	toa_entrance_lvl0_21	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44438	toa_entrance_lvl0_22	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44439	toa_entrance_lvl0_23	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44440	toa_entrance_lvl0_24	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44441	toa_entrance_lvl0_25	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44442	toa_entrance_lvl0_26	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44443	toa_entrance_lvl0_27	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44444	toa_entrance_lvl0_28	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44445	toa_entrance_lvl0_29	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44446	toa_entrance_lvl0_30	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44447	toa_entrance_lvl0_31	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44448	toa_entrance_lvl0_32	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44449	toa_entrance_lvl0_33	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44450	toa_entrance_lvl0_34	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44451	toa_entrance_lvl0_35	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44452	toa_entrance_lvl0_36	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44453	toa_entrance_lvl0_37	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44454	toa_entrance_lvl0_38	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44455	toa_entrance_lvl0_39	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44456	toa_entrance_lvl0_40	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44457	toa_entrance_lvl0_41	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44458	toa_entrance_lvl0_42	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44459	toa_entrance_lvl0_43	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44460	toa_entrance_lvl0_44	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44461	toa_entrance_lvl0_45	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44462	toa_entrance_lvl0_46	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44463	toa_entrance_lvl0_47	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44464	toa_entrance_lvl0_48	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44465	toa_entrance_lvl0_49	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44466	toa_entrance_lvl0_50	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44467	toa_entrance_lvl0_51	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44468	toa_entrance_lvl0_52	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44469	toa_entrance_lvl0_53	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44470	toa_entrance_lvl0_54	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44471	toa_entrance_lvl0_55	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44472	toa_entrance_lvl1_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44474	toa_entrance_lvl1_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44475	toa_entrance_lvl1_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44476	toa_entrance_lvl1_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44477	toa_entrance_lvl1_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44478	toa_entrance_lvl1_06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44479	toa_entrance_lvl1_07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44480	toa_entrance_lvl1_08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44481	toa_entrance_lvl1_09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44482	toa_entrance_lvl1_10	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44483	toa_entrance_lvl1_11	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44484	toa_entrance_lvl1_12	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44485	toa_entrance_lvl1_13	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44486	toa_entrance_lvl1_14	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44487	toa_entrance_lvl1_15	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44488	toa_entrance_lvl1_16	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44489	toa_entrance_lvl1_17	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44490	toa_entrance_lvl1_18	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44491	toa_entrance_lvl1_19	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44492	toa_entrance_lvl1_20	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44493	toa_entrance_lvl1_21	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44494	toa_entrance_lvl1_22	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44495	toa_entrance_lvl1_23	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44496	toa_entrance_lvl1_24	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44497	toa_entrance_lvl1_25	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44498	toa_entrance_lvl1_26	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44499	toa_entrance_lvl1_27	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44500	toa_entrance_lvl1_28	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44501	toa_entrance_lvl1_29	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44502	toa_entrance_lvl1_30	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44503	toa_entrance_lvl1_31	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44504	toa_entrance_lvl1_32	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44505	toa_entrance_lvl1_33	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44506	toa_entrance_lvl1_34	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44507	toa_entrance_lvl1_35	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44508	toa_entrance_lvl1_36	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44509	toa_entrance_lvl1_37	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44510	toa_entrance_lvl1_38	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44511	toa_entrance_lvl1_39	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44512	toa_entrance_lvl1_40	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44513	toa_entrance_lvl1_41	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44514	toa_entrance_lvl1_42	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44515	toa_entrance_lvl1_43	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44516	toa_entrance_lvl1_44	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44517	toa_entrance_lvl1_45	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44518	toa_entrance_lvl1_46	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44519	toa_entrance_lvl1_47	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44520	toa_entrance_lvl1_48	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44521	toa_entrance_lvl1_49	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44522	toa_entrance_lvl1_50	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44523	toa_entrance_lvl1_51	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44524	toa_entrance_lvl1_52	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44525	toa_entrance_lvl1_53	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44526	toa_entrance_lvl1_54	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44527	toa_entrance_lvl1_55	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44528	toa_entrance_lvl1_56	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44529	toa_entrance_lvl1_57	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44530	toa_entrance_lvl1_58	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44531	toa_entrance_lvl1_59	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44532	toa_entrance_lvl1_60	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44533	toa_entrance_lvl1_61	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44534	toa_entrance_lvl1_62	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44535	toa_entrance_lvl1_63	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44536	toa_entrance_lvl2_01	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44537	toa_entrance_lvl2_02	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44538	toa_entrance_lvl2_03	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44539	toa_entrance_lvl2_04	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44540	toa_entrance_lvl2_05	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44541	toa_entrance_lvl2_06	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44542	toa_entrance_lvl2_07	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44543	toa_entrance_lvl2_08	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44544	toa_entrance_lvl2_09	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa
+loc	44473	toa_entrance_lvl1_01_blocked	minigames/minigame_toa	configs/toa.loc	medium	stem toa_entrance; entrance puzzle belongs toa

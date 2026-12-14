@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	30637	giantsoul_amulet_uncharged	quests/quest_sleepinggiants	configs/sleepinggiants.obj	medium	Giants Foundry reward; same family as 0083
+obj	26198	gim_icon_blue_dali	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26185	gim_icon_blue_goaty	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26193	gim_icon_blue_handlebar	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26186	gim_icon_blue_long	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26187	gim_icon_blue_medium	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26188	gim_icon_blue_moustache	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26196	gim_icon_blue_moustache4	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26194	gim_icon_blue_mutton	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26195	gim_icon_blue_muttonfull	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26189	gim_icon_blue_none	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26190	gim_icon_blue_short	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26191	gim_icon_blue_short2	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26192	gim_icon_blue_split	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26199	gim_icon_blue_vizier	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26197	gim_icon_blue_waxed	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26214	gim_icon_red_dali	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26201	gim_icon_red_goaty	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26209	gim_icon_red_handlebar	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26202	gim_icon_red_long	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26203	gim_icon_red_medium	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26204	gim_icon_red_moustache	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26212	gim_icon_red_moustache4	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26210	gim_icon_red_mutton	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26211	gim_icon_red_muttonfull	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26205	gim_icon_red_none	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26206	gim_icon_red_short	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26207	gim_icon_red_short2	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26208	gim_icon_red_split	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26215	gim_icon_red_vizier	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26213	gim_icon_red_waxed	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26184	gim_playericon_blue	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26200	gim_playericon_red	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	4075	glowing_fungus	quests/quest_hauntedmine	configs/quest_hauntedmine.obj	medium	script quest_hauntedmine
+obj	13655	gnomechild_hat	stay	-	high	no evidence
+obj	20275	gnomish_firelighter	skill_firemaking	configs/firemaking.obj	low	firelighter family; wintertodt script
+obj	7331	gnomish_firelighter_blue	skill_firemaking	configs/firemaking.obj	low	firelighter family; wintertodt script
+obj	20278	gnomish_firelighter_charged	skill_firemaking	configs/firemaking.obj	low	firelighter family; wintertodt script
+obj	7330	gnomish_firelighter_green	skill_firemaking	configs/firemaking.obj	low	firelighter family; wintertodt script
+obj	7329	gnomish_firelighter_red	skill_firemaking	configs/firemaking.obj	low	firelighter family; wintertodt script
+obj	34017	goat_pit_fur	areas/area_wyrmscraig	configs/area_wyrmscraig.obj	medium	Wyrmscraig goat pit; hunter dbrow
+obj	34016	goat_pit_spikes	areas/area_wyrmscraig	configs/area_wyrmscraig.obj	medium	Wyrmscraig goat pit; hunter dbrow
+obj	34040	goatpitpet	areas/area_wyrmscraig	configs/area_wyrmscraig.obj	medium	Wyrmscraig goat pit; hunter dbrow
+obj	9055	goblin_armour_black	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	9057	goblin_armour_green	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	9059	goblin_armour_pink	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	9058	goblin_armour_purple	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	9054	goblin_armour_red	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	26567	goblin_armour_white	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	9056	goblin_armour_yellow	quests/quest_gobdip	configs/quest_gobdip.obj	medium	goblin mail; scripts gobdip
+obj	12251	goblin_mask	stay	-	high	no evidence
+obj	11709	goblinraid_staff	stay	-	high	no evidence
+obj	11677	godwars_dwarven_book	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11818	godwars_godsword_blade1	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11820	godwars_godsword_blade2	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11822	godwars_godsword_blade3	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11794	godwars_godsword_blade1+2	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11796	godwars_godsword_blade1+3	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11798	godwars_godsword_blade1+2+3	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11800	godwars_godsword_blade2+3	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	26370	godwars_godsword_hilt_ancient	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11810	godwars_godsword_hilt_armadyl	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11812	godwars_godsword_hilt_bandos	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11814	godwars_godsword_hilt_saradomin	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11816	godwars_godsword_hilt_zamorak	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11842	godwars_knights_scroll_closed	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11843	godwars_knights_scroll_open	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11844	godwars_spiritual_mage_inv	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11845	godwars_spiritual_ranger_inv	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	11846	godwars_spiritual_warrior_inv	areas/area_godwars	configs/godwars.obj	high	stem godwars; script area_godwars
+obj	8784	gold_leaf	stay	-	high	no evidence
+obj	20208	golden_apron	stay	-	high	no evidence
+loc	8275	wildblood_hops_2_diseased	skill_farming	configs/farming.loc	high	diseased crop of farming patches
+obj	22840	golden_tench	skill_fishing	configs/fishing.obj	medium	fishing catch; script skill_fishing
+loc	4068	templewall_base	minigames/game_mortton	configs/mortton.loc	high	follows owner and LostCity mortton
+obj	34026	golem_crafting_droptracking	stay	-	high	no evidence
+loc	8591	onion_3_diseased	skill_farming	configs/farming.loc	high	diseased crop of farming patches
+obj	4619	golem_golemkey	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+npc	65	zombie_entranan2	areas/area_taverly	configs/area_taverly.npc	low	placed 44_152 taverly; entrana zombie
+obj	4622	golem_ink	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	23727	2dosedivinedefence	skill_herblore	configs/potions.obj	medium	potion dose item
+obj	4615	golem_letter	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	22470	1dosebastion	skill_herblore	configs/potions.obj	medium	potion dose item
+obj	4620	golem_mushroom	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4616	golem_notes	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4623	golem_pen	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4621	golem_phoenixfeather	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4624	golem_program	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4618	golem_statuette	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	4617	golem_statuettekey	quests/quest_golem	configs/golem.obj	high	stem golem_; script quest_golem
+obj	19653	golovanova_top	skill_thieving	configs/thieving.obj	medium	fruit stall thieving dbrow
+obj	26914	gotr_amulet_of_the_eye	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26994	gotr_amulet_of_the_eye_blue	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26992	gotr_amulet_of_the_eye_green	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26990	gotr_amulet_of_the_eye_red	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26876	gotr_book	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26883	gotr_cell_tier1	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26884	gotr_cell_tier2	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26885	gotr_cell_tier3	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26886	gotr_cell_tier4	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26882	gotr_cell_uncharged	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26879	gotr_guardian_essence	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26878	gotr_guardian_fragment	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26880	gotr_guardian_stone_catalytic	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26881	gotr_guardian_stone_elemental	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	30887	gotr_guardian_stone_polycatalytic	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26941	gotr_guardian_stone_polyelemental	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26908	gotr_intricate_pouch	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26912	gotr_lost_bag	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26988	gotr_lost_bag_blue	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26986	gotr_lost_bag_green	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26984	gotr_lost_bag_red	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26887	gotr_portal_talisman_air	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26894	gotr_portal_talisman_blood	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26895	gotr_portal_talisman_body	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26892	gotr_portal_talisman_chaos	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26896	gotr_portal_talisman_cosmic	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26893	gotr_portal_talisman_death	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26889	gotr_portal_talisman_earth	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26890	gotr_portal_talisman_fire	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26898	gotr_portal_talisman_law	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26891	gotr_portal_talisman_mind	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26897	gotr_portal_talisman_nature	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26888	gotr_portal_talisman_water	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	26910	gotr_tarnished_locket	minigames/minigame_gotr	configs/gotr.obj	high	stem gotr; declared minigame
+obj	29149	graahk_cooked	skill_cooking	configs/cooking.obj	medium	cooking dbrow product
+obj	11849	grace	skill_agility	configs/agility.obj	high	Mark of Grace; script skill_agility
+obj	33371	grace_hotfoot	skill_agility	configs/agility.obj	high	Mark of Grace; script skill_agility
+obj	11860	graceful_boots	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27459	graceful_boots_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35054	graceful_boots_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35056	graceful_boots_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24758	graceful_boots_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21076	graceful_boots_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25084	graceful_boots_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30060	graceful_boots_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	11852	graceful_cape	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27447	graceful_cape_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35042	graceful_cape_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35044	graceful_cape_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24746	graceful_cape_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21064	graceful_cape_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25072	graceful_cape_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30048	graceful_cape_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	11858	graceful_gloves	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27456	graceful_gloves_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35051	graceful_gloves_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35053	graceful_gloves_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24755	graceful_gloves_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21073	graceful_gloves_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25081	graceful_gloves_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30057	graceful_gloves_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	11850	graceful_hood	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27444	graceful_hood_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35039	graceful_hood_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35041	graceful_hood_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24743	graceful_hood_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21061	graceful_hood_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25069	graceful_hood_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30045	graceful_hood_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	11856	graceful_legs	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27453	graceful_legs_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35048	graceful_legs_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35050	graceful_legs_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24752	graceful_legs_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21070	graceful_legs_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25078	graceful_legs_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30054	graceful_legs_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	11854	graceful_top	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	27450	graceful_top_adventurer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35045	graceful_top_fremennik	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	35047	graceful_top_fremennik_worn	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	24749	graceful_top_hallowed	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21067	graceful_top_skillcapecolour	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	25075	graceful_top_trailblazer	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	30051	graceful_top_wyrm	skill_agility	configs/graceful.obj	high	graceful outfit; script skill_agility
+obj	21643	granite_boots	minigames/minigame_karuulm	configs/karuulm.obj	medium	script minigame_karuulm
+obj	21728	granite_cannonball	cannon	configs/cannon.obj	medium	cannon ammo; script cannon
+obj	33404	granite_cannonball_sidepanel	cannon	configs/cannon.obj	medium	cannon ammo; script cannon
+obj	12849	granite_clamp	stay	-	high	no evidence
+obj	21726	granite_dust	stay	-	high	no evidence
+obj	24229	granite_maul_upgrade	stay	-	high	no evidence
+obj	20747	grape_blessing	skill_farming	configs/farming.obj	medium	tithe farm shop reward
+obj	13657	grape_seed	skill_farming	configs/farming.obj	medium	tithe farm shop reward
+obj	33659	grapevine	stay	-	high	no evidence
+obj	13286	gravedigger_boots	macro_gravedigger	configs/macro_gravedigger.obj	medium	Gravedigger random event outfit
+obj	13287	gravedigger_gloves	macro_gravedigger	configs/macro_gravedigger.obj	medium	Gravedigger random event outfit
+obj	13283	gravedigger_hat	macro_gravedigger	configs/macro_gravedigger.obj	medium	Gravedigger random event outfit
+obj	13285	gravedigger_legs	macro_gravedigger	configs/macro_gravedigger.obj	medium	Gravedigger random event outfit
+obj	13284	gravedigger_top	macro_gravedigger	configs/macro_gravedigger.obj	medium	Gravedigger random event outfit
+obj	35063	graveyard_basic_stake	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35067	graveyard_enchanted_stake	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35072	graveyard_exploration_book_seer	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35073	graveyard_exploration_book_waterlogged	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35076	graveyard_exploration_note_skeleton	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35065	graveyard_infused_stake	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35061	graveyard_logbook_stormbrow	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35062	graveyard_logbook_stormbrow_enchanted	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35060	graveyard_logbook_stormbrow_shut	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35035	graveyard_por_sunken_treasure_2	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35036	graveyard_por_sunken_treasure_3	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35037	graveyard_por_sunken_treasure_4	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35038	graveyard_por_sunken_treasure_5	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35071	graveyard_reward_lamp	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35069	graveyard_soul_essence	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35075	graveyard_treasure_note_mine	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	35074	graveyard_treasure_note_penguin	quests/quest_graveyard	configs/graveyard.obj	high	stem graveyard; ruling quest_graveyard
+obj	20023	greater_demon_mask	stay	-	high	no evidence
+obj	7405	green_logs	stay	-	high	no evidence
+obj	22597	green_salt	stay	-	high	no evidence
+obj	31034	greenman_mask	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31042	greenman_mask_magic	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31040	greenman_mask_maple	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31038	greenman_mask_oak	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31037	greenman_mask_regular	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31039	greenman_mask_willow	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31041	greenman_mask_yew	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31027	greenman_statue	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	31024	greenman_wall_decoration	minigames/minigame_ent_totems	configs/ent_totems.obj	medium	ent totems shop dbrows
+obj	958	grey_wolf_fur	general	configs/fur.obj	medium	fur shared by stalls and tables
+obj	34459	greyhound_cream_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	34537	greyhound_cream_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	34457	greyhound_grey_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	34535	greyhound_grey_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	34455	greyhound_tan_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	34533	greyhound_tan_puppy_object	quests/quest_ruffsituation	configs/ruffsituation.obj	high	ruling quest_ruffsituation
+obj	31218	gridmaster_points	stay	-	high	no evidence
+obj	31220	gridmaster_points_negative	stay	-	high	no evidence
+obj	11211	grim_beans	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11210	grim_golden_goblin	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11196	grim_griffin_feather	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11199	grim_helmet	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11198	grim_musicsheet	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11197	grim_pendant	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11202	grim_shrink_recipe	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11204	grim_shrinking_potion	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11205	grim_turnip	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11206	grim_turnip_countview_2	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11207	grim_turnip_countview_3	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11208	grim_turnip_countview_4	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11209	grim_turnip_countview_5	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	11203	grim_witch_todolist	quests/quest_grimtales	configs/grimtales.obj	high	stem grim_; script quest_grimtales
+obj	9736	ground_desert_goat_horn	skill_herblore	configs/grinding.obj	medium	herblore grinding product
+obj	6681	ground_guam	skill_herblore	configs/grinding.obj	medium	herblore grinding product
+obj	6683	ground_seaweed	skill_herblore	configs/grinding.obj	medium	herblore grinding product
+obj	26168	group_ironman_gloves	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	27046	group_ironman_gloves_unranked	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26156	group_ironman_helm	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	27042	group_ironman_helm_unranked	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26158	group_ironman_platebody02	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26160	group_ironman_platebody03	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26162	group_ironman_platebody04	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	26164	group_ironman_platebody05	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	27048	group_ironman_platebody02_unranked	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	27050	group_ironman_platebody03_unranked	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode
+obj	27052	group_ironman_platebody04_unranked	player	configs/group_ironman.obj	medium	group ironman icons and armour; account mode

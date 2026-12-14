@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	42454	kourend_entrance_statue_piscarilius	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	41847	kourend_entrance_statue_piscarilius_noop	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	41848	kourend_entrance_statue_piscarilius_op	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	42455	kourend_entrance_statue_shayzien	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	41849	kourend_entrance_statue_shayzien_noop	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	41850	kourend_entrance_statue_shayzien_op	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	13705	kourend_footpath_01	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13708	kourend_footpath_04	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13709	kourend_footpath_05	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13710	kourend_footpath_06	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13711	kourend_footpath_07	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13712	kourend_footpath_08	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13713	kourend_footpath_09	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13714	kourend_footpath_10	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13716	kourend_footpath_12	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13717	kourend_footpath_13	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	8106	papaya_tree_1	skill_farming	configs/farming_trees.loc	high	farming tree patch stage
+loc	34317	kourend_footpath_01_task	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	14192	kourend_footprints	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	29731	kourend_kingpainting	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	10284	kourend_ladder_inactive	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	29725	kourend_main_table	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	10352	kourend_roses_white	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	13718	kourend_shay_footpath_01	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	13719	kourend_shay_footpath_02	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	13720	kourend_shay_footpath_03	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14168	kourend_shay_footpath_04	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14179	kourend_shay_footpath_09	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14180	kourend_shay_footpath_10	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14181	kourend_shay_footpath_11	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14182	kourend_shay_footpath_12	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14183	kourend_shay_footpath_13	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14184	kourend_shay_footpath_14	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14185	kourend_shay_footpath_15	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14186	kourend_shay_footpath_16	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	14187	kourend_shay_footpath_17	general	configs/kourend.loc	medium	Kourend scenery in several areas
+loc	13465	kourend_sigil	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	42342	kourend_sigil_2x1	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	14193	kourend_statue_complete_bottom	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	14194	kourend_statue_complete_middle	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	14195	kourend_statue_complete_top	areas/area_kingstown	configs/kingstown.loc	medium	Kourend castle; placed kingstown
+loc	31715	kourendwoodland_roses	stay	-	medium	woodland has no folder; two records
+loc	31714	kourendwoodland_statue	stay	-	medium	woodland has no folder; two records
+loc	25942	kr_arthur_statue	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25812	kr_bank_booth_private_end	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25811	kr_bank_booth_private_end_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25809	kr_bankbooth_closed	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25804	kr_bankdoor_l	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25803	kr_bankdoor_l_inactive	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25806	kr_bankdoor_r	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25802	kr_bankdoor_r_inactive	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25810	kr_banktable	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25936	kr_banktable2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25780	kr_barrel	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25933	kr_barshelf_full1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25934	kr_barshelf_full2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25768	kr_bench	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25822	kr_bigbed	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25836	kr_bkf_basement_crate	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25837	kr_bkf_basement_crates_stacked	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25842	kr_bkf_basement_crumbled_wall	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25833	kr_bkf_basement_dugupsoil1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25834	kr_bkf_basement_dugupsoil2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25835	kr_bkf_basement_dugupsoil3	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25838	kr_bkf_basement_wall	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25839	kr_bkf_basement_wall_exposed_plaster	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	7888	nasturtium_seed_watered	skill_farming	configs/farming_flowers.loc	high	farming flower patch stage
+loc	25840	kr_bkf_basement_wall_top	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25841	kr_bkf_basement_wall_top5	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25782	kr_bookcase2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25927	kr_bookcase	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25600	kr_cam_barreltap	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25667	kr_cam_bedivere_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25601	kr_cam_bench	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25603	kr_cam_bigtable	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25647	kr_cam_chestclosed	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25644	kr_cam_crate1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25645	kr_cam_crate2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	8519	yew_tree_diseased_5	skill_farming	configs/farming_trees.loc	high	farming tree patch stage
+loc	25666	kr_cam_lancelot_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25664	kr_cam_lucan_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25665	kr_cam_palomedes_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25613	kr_cam_railing	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25611	kr_cam_shelves1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25612	kr_cam_shelves2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25616	kr_cam_spookychair	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25615	kr_cam_spookytable	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25610	kr_cam_spookywardrobe	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25599	kr_cam_suitofarmor	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25648	kr_cam_sworddummy	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25650	kr_cam_target	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25605	kr_cam_throne	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25889	kr_cam_tristram_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25652	kr_cam_witchshelf1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25653	kr_cam_witchshelf2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26103	kr_camelot_battlement	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26104	kr_camelot_battlement_helper_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26105	kr_camelot_battlement_helper_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26075	kr_camelot_chair_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26077	kr_camelot_chair_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26076	kr_camelot_chair_01_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26078	kr_camelot_fence_gate_left	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26079	kr_camelot_fence_gate_right	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26108	kr_camelot_flag_wall_decor	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26102	kr_camelot_pillar_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25596	kr_camelot_rugcorner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25598	kr_camelot_rugmiddle	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25597	kr_camelot_rugside	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26074	kr_camelot_table	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	62538	kr_camelot_table_after_zeal	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	62539	kr_camelot_table_base	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26089	kr_camelot_wall	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26101	kr_camelot_wall_above_pillar	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26093	kr_camelot_wall_external	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26094	kr_camelot_wall_external_term_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26095	kr_camelot_wall_external_term_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26096	kr_camelot_wall_helper	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26097	kr_camelot_wall_helper_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26098	kr_camelot_wall_internal	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26099	kr_camelot_wall_internal_term_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26100	kr_camelot_wall_internal_term_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+npc	5466	grab_evil_twin_with_claw_one_green	macro_evil_twin	configs/evil_twin.npc	high	macro_evil_twin script; real data
+loc	26087	kr_camelot_wall_internal_top_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26088	kr_camelot_wall_internal_top_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26090	kr_camelot_wall_term_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26091	kr_camelot_wall_term_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26085	kr_camelot_wall_top_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26086	kr_camelot_wall_top_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26092	kr_camelot_wall_window	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25771	kr_chair	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25793	kr_chestclosed	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25832	kr_court_chair	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26043	kr_court_desk_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26044	kr_court_desk_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26040	kr_court_fence_end	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26041	kr_court_fence_mid	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25830	kr_court_floor_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25831	kr_court_floor_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26036	kr_court_floor_helper_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26037	kr_court_floor_helper_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26038	kr_court_floor_helper_01_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26039	kr_court_floor_helper_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25829	kr_court_invis_loc	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26045	kr_court_npc_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26046	kr_court_npc_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26047	kr_court_npc_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26048	kr_court_npc_04	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26049	kr_court_npc_05	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26050	kr_court_npc_06	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26051	kr_court_stairs	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26022	kr_court_wall_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26023	kr_court_wall_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26031	kr_court_wall_01_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26024	kr_court_wall_beam	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26025	kr_court_wall_beam_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26032	kr_court_wall_door	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26033	kr_court_wall_edge_for_door	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26034	kr_court_wall_edge_for_door_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26026	kr_court_wall_window_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26027	kr_court_wall_window_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26028	kr_court_wall_window_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26029	kr_court_wall_window_04	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26030	kr_court_wall_window_light	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26035	kr_court_witness_wall	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25957	kr_courthouse_base_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25958	kr_courthouse_base_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25959	kr_courthouse_base_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25960	kr_courthouse_base_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25961	kr_courthouse_base_inside_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+inv	921	sebamo_staff_store	shop/misc	configs/sebamo.inv	high	single script folder shop/misc
+loc	25962	kr_courthouse_base_steps_edge	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25963	kr_courthouse_base_steps_edge_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25964	kr_courthouse_base_steps_mid	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25965	kr_courthouse_base_top	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25980	kr_courthouse_jail_bars	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25981	kr_courthouse_jail_bars_locked_gate	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26021	kr_courthouse_logo	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26010	kr_courthouse_pillar	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25982	kr_courthouse_roof_edge_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25983	kr_courthouse_roof_edge_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25985	kr_courthouse_roof_edge_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25987	kr_courthouse_roof_edge_04	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25984	kr_courthouse_roof_edge_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25986	kr_courthouse_roof_edge_03_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25988	kr_courthouse_roof_edge_04_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26000	kr_courthouse_roof_inside_corner_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26002	kr_courthouse_roof_inside_corner_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26001	kr_courthouse_roof_inside_corner_01_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26003	kr_courthouse_roof_inside_corner_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25989	kr_courthouse_roof_mid_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25990	kr_courthouse_roof_mid_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25992	kr_courthouse_roof_mid_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25994	kr_courthouse_roof_mid_04	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25991	kr_courthouse_roof_mid_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25993	kr_courthouse_roof_mid_03_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25995	kr_courthouse_roof_mid_04_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26004	kr_courthouse_roof_overhang	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26005	kr_courthouse_roof_overhang_capped	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26008	kr_courthouse_roof_overhang_capped_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26009	kr_courthouse_roof_overhang_capped_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26006	kr_courthouse_roof_overhang_capped_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26007	kr_courthouse_roof_overhang_inside	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25996	kr_courthouse_roof_small_edge_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25998	kr_courthouse_roof_small_edge_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25997	kr_courthouse_roof_small_edge_01_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25999	kr_courthouse_roof_small_edge_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26011	kr_courthouse_stairs_bottom_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26013	kr_courthouse_stairs_bottom_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26015	kr_courthouse_stairs_bottom_03	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26012	kr_courthouse_stairs_bottom_01_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26014	kr_courthouse_stairs_bottom_02_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26016	kr_courthouse_stairs_bottom_03_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26019	kr_courthouse_stairs_falloff_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26018	kr_courthouse_stairs_falloff_edge	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	26020	kr_courthouse_table	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25966	kr_courthouse_wall	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25968	kr_courthouse_wall_beam_double	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25970	kr_courthouse_wall_beam_single	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25972	kr_courthouse_wall_beam_single_capped	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25973	kr_courthouse_wall_beam_single_capped_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25971	kr_courthouse_wall_beam_single_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25976	kr_courthouse_wall_jail	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25977	kr_courthouse_wall_jail_beam_double	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25978	kr_courthouse_wall_jail_beam_single	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25979	kr_courthouse_wall_jail_beam_single_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25974	kr_courthouse_wall_jail_blend	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25975	kr_courthouse_wall_jail_blend_mirror	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+varp	2983	varp_roguetrader_temp4	quests/quest_thefeud	configs/roguetrader.varp	high	roguetrader varps; thefeud script
+loc	25967	kr_courthouse_wall_window	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25969	kr_courthouse_wall_window_beam_double	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25776	kr_crates	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	2416	kr_doubledoor_l	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	5667	kr_doubledoor_r	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25944	kr_jury_1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25945	kr_jury_2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25946	kr_jury_3	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25947	kr_jury_4	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25950	kr_jury_kr_jury_back	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25948	kr_jury_kr_jury_back_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25949	kr_jury_kr_jury_back_mid	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25951	kr_jury_kr_jury_side	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25952	kr_jury_kr_jury_steps	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25953	kr_jury_side	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25954	kr_jury_steps	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	3391	kr_keep_battlement	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	3392	kr_keep_battlement_helper_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	3393	kr_keep_battlement_helper_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25656	kr_keep_dugupsoil1	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25657	kr_keep_dugupsoil2	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25658	kr_keep_dugupsoil3	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	2666	kr_keep_floor_thickness_corner	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	2662	kr_keep_floor_thickness_diagonal	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	2653	kr_keep_floor_thickness_straight	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25846	kr_keep_pillar	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	5835	kr_keep_wall_end_01	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom
+loc	25845	kr_keep_wall_end_02	quests/quest_kingsransom	configs/kingsransom.loc	high	stem kr_; stem table kingsransom

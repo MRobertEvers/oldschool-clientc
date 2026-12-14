@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	54348	floorkit_gradient06_straight01	stay	-	high	unnamed, unplaced floorkit
+loc	54358	floorkit_gradient07_corner01	stay	-	high	unnamed, unplaced floorkit
+loc	54354	floorkit_gradient07_diagonal01	stay	-	high	unnamed, unplaced floorkit
+loc	54355	floorkit_gradient07_diagonal02	stay	-	high	unnamed, unplaced floorkit
+loc	54356	floorkit_gradient07_diagonal03	stay	-	high	unnamed, unplaced floorkit
+loc	54357	floorkit_gradient07_diagonal04	stay	-	high	unnamed, unplaced floorkit
+loc	54359	floorkit_gradient07_straight01	stay	-	high	unnamed, unplaced floorkit
+loc	54360	floorkit_gradient07_straight01_dark01	stay	-	high	unnamed, unplaced floorkit
+loc	54361	floorkit_gradient07_straight01_dark02	stay	-	high	unnamed, unplaced floorkit
+loc	54362	floorkit_gradient07_straight01_dark03	stay	-	high	unnamed, unplaced floorkit
+loc	54425	floorkit_losanium01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54426	floorkit_losanium01_corner01_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55273	floorkit_losanium01_darkfrost08	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55274	floorkit_losanium01_darkfrost09	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55275	floorkit_losanium01_darkfrost10	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55276	floorkit_losanium01_darkfrost11	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55277	floorkit_losanium01_darkfrost12	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55278	floorkit_losanium01_darkfrost13	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55279	floorkit_losanium01_darkfrost14	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55280	floorkit_losanium01_darkfrost15	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55281	floorkit_losanium01_darkfrost16	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55282	floorkit_losanium01_darkfrost17	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55283	floorkit_losanium01_darkfrost18	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55284	floorkit_losanium01_darkfrost19	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55285	floorkit_losanium01_darkfrost20	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55286	floorkit_losanium01_darkfrost21	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55287	floorkit_losanium01_darkfrost22	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55289	floorkit_losanium01_darkfrost23	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55290	floorkit_losanium01_darkfrost24	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55291	floorkit_losanium01_darkfrost25	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55292	floorkit_losanium01_darkfrost26	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55293	floorkit_losanium01_darkfrost27	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55294	floorkit_losanium01_darkfrost28	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	55288	floorkit_losanium01_darkfrost22_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54421	floorkit_losanium01_diag01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54422	floorkit_losanium01_diag02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54423	floorkit_losanium01_diag01_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54424	floorkit_losanium01_diag02_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54420	floorkit_losanium01_middle01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	54659	floorkit_losanium02_corner01	stay	-	high	unnamed floorkit, no known placement
+loc	54660	floorkit_losanium02_corner01_m	stay	-	high	unnamed floorkit, no known placement
+loc	54661	floorkit_losanium02_crack01	stay	-	high	unnamed floorkit, no known placement
+loc	54662	floorkit_losanium02_crack02	stay	-	high	unnamed floorkit, no known placement
+loc	54663	floorkit_losanium02_crack04	stay	-	high	unnamed floorkit, no known placement
+loc	54664	floorkit_losanium02_crack05	stay	-	high	unnamed floorkit, no known placement
+loc	54655	floorkit_losanium02_diag01	stay	-	high	unnamed floorkit, no known placement
+loc	54656	floorkit_losanium02_diag02	stay	-	high	unnamed floorkit, no known placement
+loc	54657	floorkit_losanium02_diag01_m	stay	-	high	unnamed floorkit, no known placement
+loc	54658	floorkit_losanium02_diag02_m	stay	-	high	unnamed floorkit, no known placement
+loc	54654	floorkit_losanium02_middle01	stay	-	high	unnamed floorkit, no known placement
+loc	56659	floorkit_losanium03_corner01	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56660	floorkit_losanium03_corner01_m	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56655	floorkit_losanium03_diag01	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56656	floorkit_losanium03_diag02	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56657	floorkit_losanium03_diag01_m	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56658	floorkit_losanium03_diag02_m	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	56654	floorkit_losanium03_middle01	areas/area_tlati	configs/tlati.loc	medium	floorkit placed tlati
+loc	61066	floorkit_maggot01_15x2	stay	-	high	unnamed floorkit, no known placement
+loc	42295	hanging_vine_dark	areas/area_kourend_underground	configs/kourend_underground.loc	medium	placement_area kourend underground
+obj	20849	dragon_thrownaxe	skill_combat	configs/combat.obj	medium	script and dbrows skill_combat
+loc	61072	floorkit_maggot01_corner01_5x3	stay	-	high	unnamed floorkit, no known placement
+loc	61073	floorkit_maggot01_corner02_5x3	stay	-	high	unnamed floorkit, no known placement
+obj	19481	heavy_ballista	skill_fletching	configs/fletching.obj	medium	script skill_fletching
+loc	61070	floorkit_maggot01_eggs01	stay	-	high	unnamed floorkit, no known placement
+loc	61071	floorkit_maggot01_eggs02	stay	-	high	unnamed floorkit, no known placement
+loc	61077	floorkit_maggot01_end01	stay	-	high	unnamed floorkit, no known placement
+loc	61075	floorkit_maggot01_half01	stay	-	high	unnamed floorkit, no known placement
+loc	61076	floorkit_maggot01_half01_m	stay	-	high	unnamed floorkit, no known placement
+loc	61068	floorkit_maggot01_hole02	stay	-	high	unnamed floorkit, no known placement
+loc	61069	floorkit_maggot01_hole03	stay	-	high	unnamed floorkit, no known placement
+loc	61067	floorkit_maggot01_hole01_2x2	stay	-	high	unnamed floorkit, no known placement
+loc	61065	floorkit_maggot01_middle01	stay	-	high	unnamed floorkit, no known placement
+loc	61074	floorkit_maggot01_middle01_5x3	stay	-	high	unnamed floorkit, no known placement
+loc	61079	floorkit_maggot02_half01	stay	-	high	unnamed floorkit, no known placement
+loc	61078	floorkit_maggot02_middle01	stay	-	high	unnamed floorkit, no known placement
+loc	61083	floorkit_maggot03_corner01	stay	-	high	unnamed floorkit, no known placement
+loc	61085	floorkit_maggot03_corner02	stay	-	high	unnamed floorkit, no known placement
+loc	61084	floorkit_maggot03_corner01_m	stay	-	high	unnamed floorkit, no known placement
+loc	61080	floorkit_maggot03_default01	stay	-	high	unnamed floorkit, no known placement
+loc	61081	floorkit_maggot03_default02	stay	-	high	unnamed floorkit, no known placement
+loc	61082	floorkit_maggot03_default03	stay	-	high	unnamed floorkit, no known placement
+loc	61087	floorkit_maggot03_end01	stay	-	high	unnamed floorkit, no known placement
+loc	61088	floorkit_maggot03_end01_m	stay	-	high	unnamed floorkit, no known placement
+loc	61086	floorkit_maggot03_half01	stay	-	high	unnamed floorkit, no known placement
+loc	51160	floorkit_moon01_empty01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51165	floorkit_moon01_full01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51161	floorkit_moon01_semi01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51162	floorkit_moon01_semi02	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51163	floorkit_moon01_semi03	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51164	floorkit_moon01_semi04	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51166	floorkit_moon02_empty01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51171	floorkit_moon02_full01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51167	floorkit_moon02_semi01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51168	floorkit_moon02_semi02	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51169	floorkit_moon02_semi03	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51170	floorkit_moon02_semi04	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51172	floorkit_moon03_empty01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51177	floorkit_moon03_full01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51173	floorkit_moon03_semi01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51174	floorkit_moon03_semi02	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51175	floorkit_moon03_semi03	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51176	floorkit_moon03_semi04	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51194	floorkit_moon04_empty01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51199	floorkit_moon04_full01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51195	floorkit_moon04_semi01	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51196	floorkit_moon04_semi02	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51197	floorkit_moon04_semi03	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	51198	floorkit_moon04_semi04	areas/area_neypotzli	configs/neypotzli.loc	medium	moon family placed neypotzli
+loc	56005	floorkit_obsidian01_corner01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56006	floorkit_obsidian01_corner02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56009	floorkit_obsidian01_edge01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56011	floorkit_obsidian01_edge02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56010	floorkit_obsidian01_fill01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56012	floorkit_obsidian01_fill02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56007	floorkit_obsidian01_inner01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56008	floorkit_obsidian01_inner02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56014	floorkit_obsidian02_corner01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56015	floorkit_obsidian02_corner02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56018	floorkit_obsidian02_edge01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56020	floorkit_obsidian02_edge02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56019	floorkit_obsidian02_fill01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56021	floorkit_obsidian02_fill02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56016	floorkit_obsidian02_inner01	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	56017	floorkit_obsidian02_inner02	areas/area_asgarnia_ice_cave	configs/asgarnia_ice_cave.loc	medium	placed only asgarnia ice cave
+loc	51646	floorkit_rookery01_center01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51647	floorkit_rookery01_corner01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51649	floorkit_rookery01_corner02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51650	floorkit_rookery01_corner03	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51652	floorkit_rookery01_corner04	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51648	floorkit_rookery01_corner01_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51651	floorkit_rookery01_corner03_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51653	floorkit_rookery01_edge01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51655	floorkit_rookery01_edge02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51654	floorkit_rookery01_edge01_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51656	floorkit_rookery01_edge02_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	48474	floorkit_strangler01_corner01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48475	floorkit_strangler01_corner01_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48490	floorkit_strangler01_diagonal01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48491	floorkit_strangler01_diagonal01_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48494	floorkit_strangler01_diagonal01_middle01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48484	floorkit_strangler01_end01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48488	floorkit_strangler01_end03	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48485	floorkit_strangler01_end01_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48489	floorkit_strangler01_end03_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48476	floorkit_strangler01_side01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48477	floorkit_strangler01_side02	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48479	floorkit_strangler01_side03	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48481	floorkit_strangler01_side04	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48478	floorkit_strangler01_side02_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48480	floorkit_strangler01_side03_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48495	floorkit_strangler01_vines01_corner01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48496	floorkit_strangler01_vines01_corner01_offset	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48499	floorkit_strangler01_vines01_end01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48501	floorkit_strangler01_vines01_end02	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48500	floorkit_strangler01_vines01_end01_offset	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48502	floorkit_strangler01_vines01_end02_offset	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48497	floorkit_strangler01_vines01_junction01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48498	floorkit_strangler01_vines01_junction01_offset	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48482	floorkit_strangler01_zigzag01	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	48483	floorkit_strangler01_zigzag01_m	areas/area_stranglewood	configs/stranglewood.loc	medium	placed only stranglewood
+loc	47440	floorkit_summoning01_north01	stay	-	high	unnamed floorkit, no known placement
+loc	56402	floorkit_summoning01_north01_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	47436	floorkit_summoning01_northeast01	stay	-	high	unnamed floorkit, no known placement
+loc	47441	floorkit_summoning01_northeast02	stay	-	high	unnamed floorkit, no known placement
+loc	56403	floorkit_summoning01_northeast02_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	47437	floorkit_summoning01_northwest01	stay	-	high	unnamed floorkit, no known placement
+loc	47442	floorkit_summoning01_northwest02	stay	-	high	unnamed floorkit, no known placement
+loc	56404	floorkit_summoning01_northwest02_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	47443	floorkit_summoning01_south01	stay	-	high	unnamed floorkit, no known placement
+loc	56405	floorkit_summoning01_south01_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	47438	floorkit_summoning01_southeast01	stay	-	high	unnamed floorkit, no known placement
+loc	47444	floorkit_summoning01_southeast02	stay	-	high	unnamed floorkit, no known placement
+loc	56406	floorkit_summoning01_southeast02_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	47439	floorkit_summoning01_southwest01	stay	-	high	unnamed floorkit, no known placement
+loc	47445	floorkit_summoning01_southwest02	stay	-	high	unnamed floorkit, no known placement
+loc	56407	floorkit_summoning01_southwest02_purple01	stay	-	high	unnamed floorkit, no known placement
+loc	51397	floorkit_summoning02_corner01	stay	-	high	unnamed floorkit, no known placement
+loc	51299	floorkit_sun01_corner01	stay	-	high	unnamed floorkit, no known placement
+loc	51289	floorkit_sun01_diagonal02	stay	-	high	unnamed floorkit, no known placement
+loc	51290	floorkit_sun01_diagonal02_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51291	floorkit_sun01_diagonal02a	stay	-	high	unnamed floorkit, no known placement
+loc	51292	floorkit_sun01_diagonal02a_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51293	floorkit_sun01_diagonal02b	stay	-	high	unnamed floorkit, no known placement
+loc	51294	floorkit_sun01_diagonal02c	stay	-	high	unnamed floorkit, no known placement
+loc	51295	floorkit_sun01_diagonal02c_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51296	floorkit_sun01_diagonal02d	stay	-	high	unnamed floorkit, no known placement
+varp	4832	varp_slayer_rewards_blocked_4	skill_slayer	configs/slayer_rewards.varp	high	family varp_slayer_rewards_blocked
+loc	51297	floorkit_sun01_diagonal02d_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	6702	harmless_dungeon_exit_left	areas/area_mos_leharmless	configs/mos_leharmless.loc	medium	placed mos le harmless
+loc	51298	floorkit_sun01_diagonal02e	stay	-	high	unnamed floorkit, no known placement
+loc	9745	ship_laddertop_no_approach	minigames/game_trawler	configs/trawler.loc	medium	lostcity trawler counterpart
+loc	51280	floorkit_sun01_half01a	stay	-	high	unnamed floorkit, no known placement
+loc	51272	floorkit_sun01_straight01	stay	-	high	unnamed floorkit, no known placement
+loc	51273	floorkit_sun01_straight01a	stay	-	high	unnamed floorkit, no known placement
+loc	51274	floorkit_sun01_straight01b	stay	-	high	unnamed floorkit, no known placement
+loc	51275	floorkit_sun01_straight01c	stay	-	high	unnamed floorkit, no known placement
+loc	51276	floorkit_sun01_straight01c_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51277	floorkit_sun01_straight01d	stay	-	high	unnamed floorkit, no known placement
+loc	51278	floorkit_sun01_straight01d_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51279	floorkit_sun01_straight01e	stay	-	high	unnamed floorkit, no known placement
+loc	51281	floorkit_sun01_triangle01	stay	-	high	unnamed floorkit, no known placement
+loc	51283	floorkit_sun01_triangle02	stay	-	high	unnamed floorkit, no known placement
+loc	51282	floorkit_sun01_triangle01_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51284	floorkit_sun01_triangle02_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51285	floorkit_sun01_triangle02a	stay	-	high	unnamed floorkit, no known placement
+loc	51286	floorkit_sun01_triangle02a_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	51287	floorkit_sun01_triangle02b	stay	-	high	unnamed floorkit, no known placement
+loc	51288	floorkit_sun01_triangle02b_mirror	stay	-	high	unnamed floorkit, no known placement
+loc	45381	floorkit_tomb_damaged01	stay	-	high	unnamed floorkit, no known placement
+loc	52666	floorkit_wood01_diagonal01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52667	floorkit_wood01_diagonal01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52669	floorkit_wood01_steps_corner01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52671	floorkit_wood01_steps_corner02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52670	floorkit_wood01_steps_corner01_mirror	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52672	floorkit_wood01_steps_corner02_mirror	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52668	floorkit_wood01_steps_straight01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52663	floorkit_wood01_straight01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52664	floorkit_wood01_straight02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52665	floorkit_wood01_straight03	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58124	floorkit_wood01_straight01_port_task_board_icon	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58125	floorkit_wood01_straight01_salvaging_station_icon	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58126	floorkit_wood01_straight02_shipwright_icon	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58127	floorkit_wood01_straight03_ledger_table_icon	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52377	floorkit_wooden01_default01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52384	floorkit_wooden01_default02	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52381	floorkit_wooden01_default01_anvil	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52379	floorkit_wooden01_default01_general_store	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52380	floorkit_wooden01_default01_helmet_store	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58122	floorkit_wooden01_default01_ledger_table	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52383	floorkit_wooden01_default01_range	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	58121	floorkit_wooden01_default01_salvaging_station	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52378	floorkit_wooden01_default01_skewsteps	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52385	floorkit_wooden01_end01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	52386	floorkit_wooden01_end01_m	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	51929	floorkit_wooden02_default01	areas/area_varlamore	configs/varlamore.loc	medium	floorkit placed varlamore
+loc	706	floorweb	stay	-	high	generic unnamed web
+loc	51585	flora_mushroom01_imcando01	stay	-	medium	placed neypotzli and cam torum
+loc	51586	flora_mushroom01_imcando02	stay	-	medium	placed neypotzli and cam torum
+loc	51587	flora_waterlily01_imcando01	areas/area_cam_torum	configs/cam_torum.loc	medium	placed only cam torum
+loc	51588	flora_waterlily01_imcando02	areas/area_cam_torum	configs/cam_torum.loc	medium	placed only cam torum
+loc	51589	flora_waterlily01_imcando03	areas/area_cam_torum	configs/cam_torum.loc	medium	placed only cam torum
+loc	2775	flour_mill_icon	stay	-	high	unnamed map icon, many areas
+loc	7844	flower_patch_weeds_1_mory	skill_farming	configs/farming.loc	high	used by farming flower patch
+loc	7845	flower_patch_weeds_2_mory	skill_farming	configs/farming.loc	high	used by farming flower patch
+loc	7846	flower_patch_weeds_3_mory	skill_farming	configs/farming.loc	high	used by farming flower patch
+loc	51823	flower_sunflower_edge01	areas/area_varlamore	configs/varlamore.loc	medium	placed only varlamore
+loc	51825	flower_sunflower_edge01_red	areas/area_varlamore	configs/varlamore.loc	medium	placed only varlamore
+loc	1199	flowerbed1	general	configs/flowerbed.loc	medium	scenery placed in many areas
+loc	1200	flowerbed_red	general	configs/flowerbed.loc	medium	scenery placed in many areas
+loc	1201	flowerbed_yellow	general	configs/flowerbed.loc	medium	scenery placed in many areas
+loc	42414	flowers_lillies_red01	general	configs/flowers.loc	medium	scenery in several areas; lostcity flowers
+loc	42415	flowers_lillies_red02	general	configs/flowers.loc	medium	scenery in several areas; lostcity flowers
+loc	1075	flying_horse_plaque	areas/area_ardougne_east	configs/ardougne_east.loc	high	flying horse inn; placed ardougne east
+loc	1063	flyinghorsesign	areas/area_ardougne_east	configs/ardougne_east.loc	high	flying horse inn; placed ardougne east
+loc	57586	food_group02_juices01	stay	-	high	unnamed, unplaced
+loc	2769	food_store_icon	stay	-	high	unnamed map icon, many areas

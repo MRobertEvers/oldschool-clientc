@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	5042	dwarf_shorts1	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5044	dwarf_shorts2	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5046	dwarf_shorts3	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5048	dwarf_skirt1	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5050	dwarf_skirt2	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5052	dwarf_skirt3	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5036	dwarf_trousers1	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5038	dwarf_trousers2	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5040	dwarf_trousers3	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5303	dwarf_weed_seed	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	5103	dwellberry_bush_seed	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	5212	dwellberry_seed_2	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	5213	dwellberry_seed_3	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	5214	dwellberry_seed_4	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	5215	dwellberry_seed_5	skill_farming	configs/farming.obj	high	seed; farming dbrows
+obj	9061	dye_left_blue	stay	-	high	mixing seq prop, no data
+obj	9060	dye_left_red	stay	-	high	mixing seq prop, no data
+obj	9062	dye_right_blue	stay	-	high	mixing seq prop, no data
+obj	9063	dye_right_yellow	stay	-	high	mixing seq prop, no data
+obj	29907	eaa_diadem	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29904	eaa_fixed_sail	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29909	eaa_helmet	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29910	eaa_label	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29905	eaa_rune_order	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29906	eaa_store_room_key	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29903	eaa_tattered_sail	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	29908	eaa_tools	quests/quest_ethicallyacquiredantiquities	configs/ethicallyacquiredantiquities.obj	high	stem eaa_; quest scripts
+obj	3271	eadgar_fade_to_black_inv	quests/quest_eadgar	configs/eadgar.obj	low	stem eadgar_; no scripts
+obj	10178	eaglepeak_bird_seed	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_; quest scripts
+obj	10175	eaglepeak_crystal_feather1	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_; quest scripts
+obj	10176	eaglepeak_crystal_feather2	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_; quest scripts
+obj	10177	eaglepeak_crystal_feather3	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_; quest scripts
+obj	10174	eaglepeak_metal_feather	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem eaglepeak_; quest scripts
+obj	34416	earth_emerald	stay	-	medium	gem used only by an enum
+obj	7928	easter06_egg_01	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7929	easter06_egg_02	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7930	easter06_egg_03	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7931	easter06_egg_04	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7932	easter06_egg_05	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7933	easter06_egg_06	seasonal	configs/easter.obj	medium	Easter event item family
+obj	7927	easter06_ring_of_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11019	easter07_chicken_feet	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11021	easter07_chicken_head	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11022	easter07_chicken_legs	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11020	easter07_chicken_wings	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11025	easter07_chocolate_dust	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11027	easter07_egg_blue_inv	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11029	easter07_egg_green_inv	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11030	easter07_egg_orange_inv	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11028	easter07_egg_yellow_inv	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11026	easter07_kebbit_inv	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11023	easter07_magic_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11024	easter07_rabbit_mould	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13183	easter15_blaster_empty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13185	easter15_blaster	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13184	easter15_blaster_explosive	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13186	easter15_ore	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13661	easter16_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13664	easter16_onsie_bottom	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13665	easter16_onsie_gloves	seasonal	configs/easter.obj	medium	Easter event item family
+obj	13663	easter16_onsie_top	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21240	easter17_banana	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21245	easter17_beef	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21251	easter17_chocolate	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21218	easter17_egg_bitter	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21227	easter17_egg_crunchy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21219	easter17_egg_earthy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21226	easter17_egg_fish	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21224	easter17_egg_fluffy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21217	easter17_egg_fresh	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21216	easter17_egg_fruity	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21221	easter17_egg_meaty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21252	easter17_egg_mould	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21223	easter17_egg_rich	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21222	easter17_egg_salty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21225	easter17_egg_smoked	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21220	easter17_egg_spicy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21248	easter17_feathers	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21249	easter17_fish	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21247	easter17_gold	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21214	easter17_head	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21242	easter17_lemon	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21230	easter17_mix_bitter	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21239	easter17_mix_crunchy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21231	easter17_mix_earthy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21238	easter17_mix_fish	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21236	easter17_mix_fluffy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21229	easter17_mix_fresh	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21228	easter17_mix_fruity	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21233	easter17_mix_meaty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21235	easter17_mix_rich	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21234	easter17_mix_salty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21237	easter17_mix_smoked	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21232	easter17_mix_spicy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21241	easter17_papaya	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21250	easter17_rock	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21246	easter17_salt	seasonal	configs/easter.obj	medium	Easter event item family
+obj	28199	iron_axe_2h	skill_woodcutting	configs/axes.obj	medium	felling axe; woodcutting scripts
+obj	21243	easter17_sand	seasonal	configs/easter.obj	medium	Easter event item family
+obj	21244	easter17_spices	seasonal	configs/easter.obj	medium	Easter event item family
+varp	1785	varp_my2arm_perm_1	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.varp	medium	stem my2arm_ varp
+obj	22345	easter18_chocolate	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22348	easter18_egg_mold	seasonal	configs/easter.obj	medium	Easter event item family
+obj	855	yew_longbow	general	configs/bow.obj	medium	common weapon used by many features
+obj	22351	easter18_eggshell_body	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22353	easter18_eggshell_legs	seasonal	configs/easter.obj	medium	Easter event item family
+inv	630	prif_mace_store	shop/prifddinas	configs/prifddinas.inv	high	script folder shop/prifddinas
+obj	22358	easter18_handegg_balance	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22361	easter18_handegg_chaos	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4914	barrows_guthan_weapon_broken	minigames/minigame_barrows	configs/barrows.obj	high	stem barrows_; barrows set
+obj	22355	easter18_handegg_light	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22341	easter18_herb	seasonal	configs/easter.obj	medium	Easter event item family
+loc	33651	lily_1	skill_farming	configs/farming.loc	high	flower patch loc; farming
+obj	22340	easter18_honey	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22344	easter18_idol_balance	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22343	easter18_idol_chaos	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22342	easter18_idol_light	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22337	easter18_jam	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22350	easter18_kindling	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22349	easter18_little_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22346	easter18_nugget	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22347	easter18_potion	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22339	easter18_syrup	seasonal	configs/easter.obj	medium	Easter event item family
+obj	22338	easter18_treacle	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23448	easter19_bunny_mask	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23450	easter19_cocoa	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23456	easter19_liquid	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23451	easter19_milk	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23457	easter19_serum	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23453	easter19_shipment	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23454	easter19_silk_plain	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23455	easter19_silk_red	seasonal	configs/easter.obj	medium	Easter event item family
+obj	23452	easter19_spices	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24549	easter20_cake	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24546	easter20_carrot	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24543	easter20_conch	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24541	easter20_fake_egg_painted	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24542	easter20_fake_egg_unpainted	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24547	easter20_goat_horn	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24535	easter20_magic_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24545	easter20_portal_dummy	seasonal	configs/easter.obj	medium	Easter event item family
+obj	24544	easter20_shell	seasonal	configs/easter.obj	medium	Easter event item family
+obj	25606	easter21_hat	seasonal	configs/easter.obj	medium	Easter event item family
+obj	25608	easter21_iou	seasonal	configs/easter.obj	medium	Easter event item family
+obj	25610	easter21_paint	seasonal	configs/easter.obj	medium	Easter event item family
+obj	25609	easter21_paintitem	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26934	easter22_axle	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26919	easter22_bucket_empty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26920	easter22_bucket_milk	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26921	easter22_bucket_milk_frozen	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26922	easter22_chips1	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26923	easter22_chips2	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26925	easter22_cooler	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26928	easter22_egg_camel	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26927	easter22_egg_melted	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26926	easter22_egg_normal	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26916	easter22_hot_sauce	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26935	easter22_machine	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26936	easter22_machine_frozen	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26924	easter22_potion	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26918	easter22_report	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26939	easter22_reward_crate	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26937	easter22_reward_hat	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26929	easter22_scimitars	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26917	easter22_special_kebab	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26933	easter22_vat_clean	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26932	easter22_vat_dirty	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26930	easter22_washingline	seasonal	configs/easter.obj	medium	Easter event item family
+obj	26931	easter22_wheel	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27892	easter23_chocolate_dust	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27878	easter23_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27882	easter23_egg_half	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27880	easter23_egg_hot	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27884	easter23_egg_mould	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27888	easter23_egg_mould_cooked	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27886	easter23_egg_mould_dusted	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27890	easter23_frozen_milk	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27877	easter23_nest_hat_chick	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27875	easter23_nest_hat_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	27873	easter23_spade	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29445	easter24_egg_mined_01	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29443	easter24_egg_mitre	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29441	easter24_egg_necklace	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29437	easter24_egg_robe_bottom	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29439	easter24_egg_robe_top	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29446	easter24_egg_sack	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29431	easter24_event_book_ayaster	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29433	easter24_reward_book_easter	seasonal	configs/easter.obj	medium	Easter event item family
+obj	29435	easter24_reward_book_easter_open	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30715	easter25_bun	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30714	easter25_bun_raw	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30709	easter25_bun_recipe	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30726	easter25_carrot_hands	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30720	easter25_carrot_hat	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30724	easter25_carrot_legs	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30722	easter25_carrot_torso	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30708	easter25_carrotjuice_glass	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30712	easter25_dough	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30713	easter25_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30706	easter25_fancy_carrot	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30707	easter25_fancy_carrotjuice	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30716	easter25_grapes_cutscene	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30718	easter25_performance_script	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30719	easter25_performance_script_sort	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30711	easter25_raisins	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30717	easter25_raisins_cutscene	seasonal	configs/easter.obj	medium	Easter event item family
+obj	30710	easter25_spices	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33146	easter26_clue_stack	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33151	easter26_egg_companion	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33153	easter26_egg_companion02	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33155	easter26_egg_companion03	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33157	easter26_egg_companion04	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33159	easter26_egg_companion05	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33161	easter26_egg_companion06	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33163	easter26_egg_companion07	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33149	easter26_runaway_egg	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33147	easter26_second_location_egg_box	seasonal	configs/easter.obj	medium	Easter event item family
+obj	33148	easter26_sixth_location_egg_box	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4559	easter_egg_2005_darkblue	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4563	easter_egg_2005_green	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4558	easter_egg_2005_lightblue	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4564	easter_egg_2005_pink	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4561	easter_egg_2005_purple	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4562	easter_egg_2005_red	seasonal	configs/easter.obj	medium	Easter event item family
+obj	4560	easter_egg_2005_white	seasonal	configs/easter.obj	medium	Easter event item family
+obj	11997	easter_helper	stay	-	medium	arceuus corpse list placeholder
+obj	28942	echo_crystal	minigames/minigame_colosseum	configs/colosseum.obj	high	script minigame_colosseum
+obj	30340	echo_gauntlet_crystal_dagger_t3	minigames/minigame_gauntlet	configs/gauntlet.obj	medium	crystal dagger from gauntlet
+obj	30367	echo_godsword	stay	-	medium	joke reward; no home
+obj	31946	echo_pearl	sailing	configs/sailing.obj	medium	fathom pearl in sailing dbrow
+obj	29003	eclipse_atlatl_dummy	quests/quest_perilousmoons	configs/perilousmoons.obj	medium	Eclipse Moon atlatl
+obj	29415	eclipse_wine	skill_thieving	configs/thieving.obj	medium	thieving aldarin villas dbrow
+obj	4251	ectophial	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	4252	ectophial_empty	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	4238	ectoplasm_puddle	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	4278	ectotoken	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	4279	ectotoken_2	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	4281	ectotoken_3	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	Ghosts Ahoy item; quest scripts
+obj	11942	ecumenical_key	areas/area_godwars	configs/godwars.obj	high	script godwars; boss key
+obj	26388	ecumenical_key_shard	areas/area_godwars	configs/godwars.obj	high	script godwars; boss key
+obj	983	edgevilledungeonkey	areas/edgeville	configs/edgeville.obj	high	script areas/edgeville
+obj	23798	elder_cadantine	skill_herblore	configs/herblore.obj	medium	herb and unfinished potion
+obj	23800	elder_cadantine_vial	skill_herblore	configs/herblore.obj	medium	herb and unfinished potion
+obj	33634	elder_venator_fang	stay	-	medium	no refs beyond an enum
+obj	24517	eldritch_orb	bosses/boss_nightmare	configs/nightmare.obj	medium	Nightmare drop; only enum ref
+obj	9716	elem1_qip_rockremains	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	stem elem; workshop I
+obj	9724	elem2_biggear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9725	elem2_medgear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9726	elem2_smallgear	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9723	elem2_spare_pipe	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9720	elem_broken_finger	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9729	elem_elemental_helm	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	stem elem; workshop I
+obj	9728	elem_mind_bar	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9733	elem_mind_helm	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	9727	elem_primed_bar	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elem; quest scripts
+obj	34428	elemental_amulet	general	configs/elemental_amulet.obj	low	used by magic and runecraft dbrows

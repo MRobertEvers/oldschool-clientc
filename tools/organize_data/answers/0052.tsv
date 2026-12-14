@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	21330	amethyst_litarrow	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	fire arrows; desert treasure script
+obj	21328	amethyst_unlitarrow	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	fire arrows; desert treasure script
+obj	28880	ammunition_crossbow_moonlight_countview2	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28881	ammunition_crossbow_moonlight_countview3	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28882	ammunition_crossbow_moonlight_countview4	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28883	ammunition_crossbow_moonlight_countview5	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28874	ammunition_crossbow_sunlight_countview2	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28875	ammunition_crossbow_sunlight_countview3	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28876	ammunition_crossbow_sunlight_countview4	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	28877	ammunition_crossbow_sunlight_countview5	skill_combat	configs/combat.obj	medium	bolt count views; ammunition stem
+obj	30154	amoxliatlpet	stay	-	high	no evidence points anywhere
+obj	1478	amulet_of_accuracy	quests/quest_imp	configs/imp.obj	medium	imp catcher reward; imp script
+obj	34407	amulet_of_air	skill_runecraft	configs/runecraft.obj	medium	runecraft amulet dbrows
+obj	21160	amulet_of_bounty	skill_magic	configs/magic.obj	medium	enchant spell dbrows
+obj	21163	amulet_of_chemistry	skill_magic	configs/magic.obj	medium	enchant spell dbrows
+obj	29990	amulet_of_chemistry_imbued_charged	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	medium	mixology stock amulet dbrow
+obj	29992	amulet_of_chemistry_imbued_charged_dummy	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	medium	mixology stock amulet dbrow
+obj	29988	amulet_of_chemistry_imbued_uncharged	minigames/minigame_mastering_mixology	configs/mastering_mixology.obj	medium	mixology stock amulet dbrow
+obj	23309	amulet_of_defence_t	minigames/game_trail	configs/trail.obj	medium	trail reward dbrow
+loc	5173	fenk_tower_door_open	quests/quest_fenkenstrain	configs/fenkenstrain.loc	medium	fenk stem; fenkenstrain script
+obj	34419	amulet_of_earth	skill_runecraft	configs/runecraft.obj	medium	runecraft amulet dbrows
+obj	34425	amulet_of_fire	skill_runecraft	configs/runecraft.obj	medium	runecraft amulet dbrows
+obj	4250	amulet_of_ghostspeak_enchanted	quests/quest_ghostsahoy	configs/ghostsahoy.obj	medium	ghostsahoy script and enum
+obj	11976	amulet_of_glory_5	general	configs/amulet_of_glory.obj	medium	jewellery used by many features
+obj	11978	amulet_of_glory_6	general	configs/amulet_of_glory.obj	medium	jewellery used by many features
+obj	19707	amulet_of_glory_inf	general	configs/amulet_of_glory.obj	medium	jewellery used by many features
+obj	10500	amulet_of_humanspeak	quests/quest_animalmagnetism	configs/animalmagnetism.obj	medium	single script folder
+obj	30376	amulet_of_kings	stay	-	high	no evidence points anywhere
+obj	29486	amulet_of_magic_cursed	stay	-	high	no evidence points anywhere
+obj	29804	amulet_of_rancour_recol	stay	-	high	no evidence points anywhere
+obj	34762	amulet_of_sight	stay	-	high	no evidence points anywhere
+obj	34413	amulet_of_water	skill_runecraft	configs/runecraft.obj	medium	runecraft amulet dbrows
+obj	12640	amylase	skill_agility	configs/agility.obj	medium	agility rooftops shop dbrow
+obj	24670	ancestral_robes_twisted_kit	minigames/minigame_cox	configs/cox.obj	high	cox script and drop dbrow
+obj	22093	ancient_cavern_key	quests/quest_dragonslayer2	configs/dragonslayer2.obj	medium	dragonslayer2 script
+obj	26229	ancient_ceremonial_boots	areas/area_godwars	configs/godwars.obj	medium	single script folder godwars
+obj	26227	ancient_ceremonial_gloves	areas/area_godwars	configs/godwars.obj	medium	single script folder godwars
+obj	26223	ancient_ceremonial_legs	areas/area_godwars	configs/godwars.obj	medium	single script folder godwars
+obj	26225	ancient_ceremonial_mask	areas/area_godwars	configs/godwars.obj	medium	single script folder godwars
+obj	26221	ancient_ceremonial_top	areas/area_godwars	configs/godwars.obj	medium	single script folder godwars
+obj	27616	ancient_essence	skill_mining	configs/mining.obj	medium	mining dbrow; essence family
+obj	27618	ancient_essence_inv02	skill_mining	configs/mining.obj	medium	mining dbrow; essence family
+obj	27619	ancient_essence_inv03	skill_mining	configs/mining.obj	medium	mining dbrow; essence family
+obj	27620	ancient_essence_inv04	skill_mining	configs/mining.obj	medium	mining dbrow; essence family
+obj	27621	ancient_essence_inv05	skill_mining	configs/mining.obj	medium	mining dbrow; essence family
+obj	27627	ancient_icon	quests/quest_deserttreasure	configs/deserttreasure.obj	medium	single script folder
+obj	33139	ancient_minigame_teleport	skill_magic	configs/magic.obj	medium	magic skill feature dbrow
+obj	28238	ancient_sceptre_blood_broken	stay	-	high	no evidence points anywhere
+obj	33504	ancient_sceptre_blood_trouver_broken	stay	-	high	no evidence points anywhere
+loc	7853	limpwurt_2	skill_farming	configs/farming.loc	high	farming patch loc stem
+obj	33506	ancient_sceptre_blood_trouver_mangled	stay	-	high	no evidence points anywhere
+obj	28242	ancient_sceptre_ice_broken	stay	-	high	no evidence points anywhere
+obj	33508	ancient_sceptre_ice_trouver_broken	stay	-	high	no evidence points anywhere
+obj	33510	ancient_sceptre_ice_trouver_mangled	stay	-	high	no evidence points anywhere
+obj	28244	ancient_sceptre_shadow_broken	stay	-	high	no evidence points anywhere
+obj	33516	ancient_sceptre_shadow_trouver_broken	stay	-	high	no evidence points anywhere
+obj	33518	ancient_sceptre_shadow_trouver_mangled	stay	-	high	no evidence points anywhere
+obj	28240	ancient_sceptre_smoke_broken	stay	-	high	no evidence points anywhere
+obj	33512	ancient_sceptre_smoke_trouver_broken	stay	-	high	no evidence points anywhere
+obj	33514	ancient_sceptre_smoke_trouver_mangled	stay	-	high	no evidence points anywhere
+obj	33827	ancient_sceptre_trouver_broken	stay	-	high	no evidence points anywhere
+obj	33829	ancient_sceptre_trouver_mangled	stay	-	high	no evidence points anywhere
+obj	13441	anglerfish	skill_fishing	configs/fishing.obj	medium	fishing product; fishing scripts
+obj	22246	anguish_kit	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	22940	anima_attas	skill_farming	configs/farming.obj	high	farming special dbrow
+obj	22939	anima_iasor	skill_farming	configs/farming.obj	high	farming special dbrow
+obj	22938	anima_kronos	skill_farming	configs/farming.obj	high	farming special dbrow
+obj	20098	ankou_body	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	20107	ankou_feet	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	20101	ankou_hands	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	20095	ankou_head	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	20104	ankou_legs	minigames/game_trail	configs/trail.obj	medium	master clue reward dbrows
+obj	34819	anl_blessed_compost	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34817	anl_cabbage_potion	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34815	anl_cabbage_water	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34812	anl_combat_lamp	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34808	anl_communication_cabbage	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34825	anl_perfect_cabbage	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34827	anl_perfect_potato	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+loc	7895	nasturtium_1_dead	skill_farming	configs/farming.loc	high	farming patch loc stem
+obj	34829	anl_perfect_rosemary	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34831	anl_perfect_stew	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34821	anl_potion_book	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34833	anl_prayer	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34813	anl_seed_of_growth	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34823	anl_sprout_spy	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	34810	anl_the_bib	quests/quest_anl	configs/anl.obj	medium	anl_ cabbage family
+obj	10498	anma_30_reward	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10495	anma_container	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10492	anma_garb_notes	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10488	anma_iron_bar	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10489	anma_magnet	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10496	anma_p_buttons	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10494	anma_pattern	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10493	anma_trans_notes	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	10490	anma_wood	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma; animalmagnetism scripts
+obj	29143	antelopemoon_cooked	skill_cooking	configs/cooking.obj	medium	cooking dbrows
+obj	29140	antelopesun_cooked	skill_cooking	configs/cooking.obj	medium	cooking dbrows
+obj	31712	anti_odour_salt	skill_herblore	configs/herblore.obj	medium	herblore dbrow
+obj	13288	antipanties	stay	-	high	no evidence points anywhere
+obj	12896	antisanta_boots	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12897	antisanta_coalbox_empty	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12898	antisanta_coalbox_full	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12895	antisanta_gloves	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12893	antisanta_jacket	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12892	antisanta_mask	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	12894	antisanta_pants	seasonal	configs/seasonal.obj	medium	christmas antisanta outfit
+obj	5086	anvil_icon_dummy	skill_smithing	configs/smithing.obj	medium	smithing overview dbrow
+obj	32923	any_nails	skill_construction	configs/construction.obj	medium	construction script and dbrows
+obj	1183	adamant_sq_shield	skill_combat	configs/melee/shields.obj	high	lostcity combat shields
+obj	24129	ap_guide_icon_dummy	tutorial	configs/tutorial.obj	medium	tutorial script
+obj	5992	apple_mush	stay	-	high	no evidence points anywhere
+obj	5228	apple_seed_2	skill_farming	configs/farming.obj	medium	seed; farming scripts
+obj	5229	apple_seed_3	skill_farming	configs/farming.obj	medium	seed; farming scripts
+obj	5230	apple_seed_4	skill_farming	configs/farming.obj	medium	seed; farming scripts
+obj	5231	apple_seed_5	skill_farming	configs/farming.obj	medium	seed; farming scripts
+obj	5283	apple_tree_seed	skill_farming	configs/farming.obj	medium	seed; farming scripts
+obj	6093	applebarrel_full	quests/quest_mourningsendparti	configs/mourningsendparti.obj	medium	single script folder
+obj	32876	aquanite_tendon	stay	-	high	no evidence points anywhere
+obj	29806	aranea_boots	stay	-	high	no evidence points anywhere
+obj	29809	araxxor_easter_egg_note	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor stem and drop dbrow
+obj	29781	araxxor_pet_morph	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor stem and drop dbrow
+obj	29836	araxxorpet	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor stem and drop dbrow
+obj	29838	araxxorpet_cute	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor stem and drop dbrow
+obj	29799	araxyte_fang	bosses/boss_araxxor	configs/araxxor.obj	medium	araxxor stem and drop dbrow
+obj	29784	araxyte_venom_sack	skill_herblore	configs/herblore.obj	medium	herblore dbrow and script
+obj	12827	arcane_sigil	stay	-	high	no evidence points anywhere
+obj	13508	arceuus_corpse_abyssal	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13507	arceuus_corpse_abyssal_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13505	arceuus_corpse_aviansie	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13504	arceuus_corpse_aviansie_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13463	arceuus_corpse_bear	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13462	arceuus_corpse_bear_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13496	arceuus_corpse_bloodveld	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13495	arceuus_corpse_bloodveld_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13472	arceuus_corpse_chaosdruid	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13471	arceuus_corpse_chaosdruid_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13493	arceuus_corpse_dagannoth	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13492	arceuus_corpse_dagannoth_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+varp	4638	varp_collection_overview_last_item7_date	interface_collection	configs/collection.varp	high	collection script folder
+obj	13502	arceuus_corpse_demon	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13501	arceuus_corpse_demon_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13469	arceuus_corpse_dog	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13468	arceuus_corpse_dog_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13511	arceuus_corpse_dragon	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13510	arceuus_corpse_dragon_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13481	arceuus_corpse_elf	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13480	arceuus_corpse_elf_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13475	arceuus_corpse_giant	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13474	arceuus_corpse_giant_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13448	arceuus_corpse_goblin	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13447	arceuus_corpse_goblin_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	26997	arceuus_corpse_hellhound	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	26996	arceuus_corpse_hellhound_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13487	arceuus_corpse_horror	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13486	arceuus_corpse_horror_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13454	arceuus_corpse_imp	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13453	arceuus_corpse_imp_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13490	arceuus_corpse_kalphite	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13489	arceuus_corpse_kalphite_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13457	arceuus_corpse_minotaur	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13456	arceuus_corpse_minotaur_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13451	arceuus_corpse_monkey	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13450	arceuus_corpse_monkey_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13478	arceuus_corpse_ogre	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13477	arceuus_corpse_ogre_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13460	arceuus_corpse_scorpion	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13459	arceuus_corpse_scorpion_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13484	arceuus_corpse_troll	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+varp	5260	varp_music_playlist_1_22	interface_music	configs/music.varp	medium	music playlist name family
+obj	13483	arceuus_corpse_troll_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13499	arceuus_corpse_tzhaar	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13498	arceuus_corpse_tzhaar_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13466	arceuus_corpse_unicorn	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13465	arceuus_corpse_unicorn_initial	skill_magic	configs/magic.obj	medium	ensouled head; magic scripts
+obj	13445	arceuus_essence_block	skill_runecraft	configs/runecraft.obj	medium	runecraft script
+obj	13446	arceuus_essence_block_dark	skill_runecraft	configs/runecraft.obj	medium	runecraft script
+obj	13531	arceuus_library_byrnespeech	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13524	arceuus_library_censusrada	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13514	arceuus_library_darkmanuscript_1	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13515	arceuus_library_darkmanuscript_2	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13516	arceuus_library_darkmanuscript_3	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13517	arceuus_library_darkmanuscript_4	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13518	arceuus_library_darkmanuscript_5	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13519	arceuus_library_darkmanuscript_6	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13520	arceuus_library_darkmanuscript_7	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13521	arceuus_library_darkmanuscript_8	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13522	arceuus_library_darkmanuscript_9	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13523	arceuus_library_darkmanuscript_10	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13525	arceuus_library_diaryricktor7	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13526	arceuus_library_eathramrada	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13528	arceuus_library_hosidiusletter	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13532	arceuus_library_ideologydarkness	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13527	arceuus_library_killingking	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13533	arceuus_library_radajourney	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13513	arceuus_library_reward	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	19637	arceuus_library_soulbearerbook	quests/quest_bearyoursoul	configs/bearyoursoul.obj	high	soul bearer; bearyoursoul script
+obj	13537	arceuus_library_teleportunlock	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13534	arceuus_library_transvergencetheory	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13536	arceuus_library_treacheryroyalty	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13535	arceuus_library_tristessatragedy	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13530	arceuus_library_twillaccord	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	13529	arceuus_library_wintertodtparable	areas/area_arceuus	configs/arceuus.obj	medium	arceuus library books
+obj	33140	arceuus_minigame_teleport	skill_magic	configs/magic.obj	medium	magic skill feature dbrow
+obj	19634	arceuus_soulbearer	quests/quest_bearyoursoul	configs/bearyoursoul.obj	high	soul bearer; bearyoursoul script
+obj	19636	arceuus_soulbearer_damaged	quests/quest_bearyoursoul	configs/bearyoursoul.obj	high	soul bearer; bearyoursoul script
+obj	13578	arceuus_tele_icon	skill_magic	configs/magic.obj	medium	magic skill feature dbrow
+obj	28298	archer_icon	skill_crafting	configs/crafting.obj	low	icon family; berserker icon crafting dbrow
+obj	1464	archery_ticket	minigames/game_ranging	configs/ranging.obj	medium	ranging game script
+obj	23082	architectural_alliance_lamp	stay	-	high	no evidence points anywhere
+obj	34722	archivists_folio_empty	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	archive script and enum
+obj	34723	archivists_folio	areas/area_guthixian_archive	configs/guthixian_archive.obj	medium	archive script and enum
+obj	22778	arcquest_altar_dummy	quests/quest_ascentofarceuus	configs/ascentofarceuus.obj	medium	arcquest stem; quest script
+obj	22777	arcquest_favour_scroll	quests/quest_ascentofarceuus	configs/ascentofarceuus.obj	medium	arcquest stem; quest script
+obj	10812	arctic_pine_split	quests/quest_thefremennikisles	configs/thefremennikisles.obj	medium	fremennik isles script
+obj	23787	ardougne_knight_body	stay	-	high	no evidence points anywhere
+obj	23785	ardougne_knight_helm	stay	-	high	no evidence points anywhere
+obj	23789	ardougne_knight_legs	stay	-	high	no evidence points anywhere
+obj	23791	ardougne_knight_tabard	stay	-	high	no evidence points anywhere
+obj	13121	ardy_cape_easy	interface_diaries	configs/diaries.obj	medium	ardougne diary cloaks
+obj	13124	ardy_cape_elite	interface_diaries	configs/diaries.obj	medium	ardougne diary cloaks
+obj	13123	ardy_cape_hard	interface_diaries	configs/diaries.obj	medium	ardougne diary cloaks
+obj	13122	ardy_cape_medium	interface_diaries	configs/diaries.obj	medium	ardougne diary cloaks
+obj	26715	armadyl_chestplate_ornament	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	24192	armadyl_halo	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	24147	armadyl_halo_broken	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	24194	armadyl_halo_trouver	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	26714	armadyl_helmet_ornament	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	12617	armadyl_page1	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	12618	armadyl_page2	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	12619	armadyl_page3	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	12620	armadyl_page4	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	26716	armadyl_skirt_ornament	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	12610	armadylbook_complete	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	27269	armadylean_component	minigames/minigame_toa	configs/toa.obj	medium	single script folder toa
+obj	12649	armadylpet	areas/area_godwars	configs/godwars.obj	medium	armadyl godwars items
+obj	30320	arrav_axe	quests/quest_curseofarrav	configs/curseofarrav.obj	medium	coa arrav seqs
+obj	11173	arravcertificate_lft	quests/quest_blackarmgang	configs/blackarmgang.obj	high	blackarmgang script
+obj	11174	arravcertificate_rht	quests/quest_blackarmgang	configs/blackarmgang.obj	high	blackarmgang script
+obj	6440	arrow_shaft_2	skill_fletching	configs/fletching.obj	high	fletching dbrows
+obj	6441	arrow_shaft_3	skill_fletching	configs/fletching.obj	high	fletching dbrows
+obj	6442	arrow_shaft_4	skill_fletching	configs/fletching.obj	high	fletching dbrows
+obj	6443	arrow_shaft_5	skill_fletching	configs/fletching.obj	high	fletching dbrows
+obj	34684	ascension_bolts	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34686	ascension_bolts_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34687	ascension_bolts_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34688	ascension_bolts_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34689	ascension_bolts_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34696	ascension_bolts_diamond_enchanted	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34698	ascension_bolts_diamond_enchanted_2	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34699	ascension_bolts_diamond_enchanted_3	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34700	ascension_bolts_diamond_enchanted_4	skill_combat	configs/combat.obj	medium	ranged ammo dbrows
+obj	34701	ascension_bolts_diamond_enchanted_5	skill_combat	configs/combat.obj	medium	ranged ammo dbrows

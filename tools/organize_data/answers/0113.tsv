@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	14153	placeholder_mystic_hat	stay	-	medium	no evidence names a home
+obj	14155	placeholder_mystic_robe_bottom	stay	-	medium	no evidence names a home
+obj	14154	placeholder_mystic_robe_top	stay	-	medium	no evidence names a home
+obj	22115	placeholder_mythical_cape	areas/area_myths_guild	configs/myths_guild.obj	medium	Myths Guild cape
+obj	15609	placeholder_nail_beast_nail	stay	-	medium	no evidence names a home
+obj	16823	placeholder_nails	skill_construction	configs/construction.obj	medium	construction nails
+obj	16858	placeholder_nails_adamant	skill_construction	configs/construction.obj	medium	construction nails
+obj	16856	placeholder_nails_black	skill_construction	configs/construction.obj	medium	construction nails
+obj	16854	placeholder_nails_bronze	skill_construction	configs/construction.obj	medium	construction nails
+obj	31407	placeholder_nails_dragon	skill_construction	configs/construction.obj	medium	construction nails
+obj	16855	placeholder_nails_iron	skill_construction	configs/construction.obj	medium	construction nails
+obj	16857	placeholder_nails_mithril	skill_construction	configs/construction.obj	medium	construction nails
+obj	16859	placeholder_nails_rune	skill_construction	configs/construction.obj	medium	construction nails
+obj	31956	placeholder_narwhal_horn	stay	-	medium	no evidence names a home
+obj	31958	placeholder_narwhal_horn_knife	stay	-	medium	no evidence names a home
+obj	13871	placeholder_nasturtium	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13785	placeholder_nasturtium_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	13746	placeholder_nature_amulet	stay	-	medium	no evidence names a home
+obj	28153	placeholder_nature_offerings	stay	-	medium	no evidence names a home
+obj	28156	placeholder_nature_offerings_component	stay	-	medium	no evidence names a home
+obj	13706	placeholder_naturerune	stay	-	medium	no evidence names a home
+obj	33246	placeholder_natures_recurve	stay	-	medium	no evidence names a home
+obj	16366	placeholder_necklace_mould	skill_crafting	configs/crafting.obj	medium	crafting mould
+obj	18818	placeholder_necklace_of_digsite_5	areas/area_digsite	configs/digsite.obj	medium	digsite necklace
+obj	18819	placeholder_necklace_of_digsite	areas/area_digsite	configs/digsite.obj	medium	digsite necklace
+obj	21468	placeholder_necklace_of_digsite_1	areas/area_digsite	configs/digsite.obj	medium	digsite necklace
+obj	21159	placeholder_necklace_of_faith	stay	-	medium	no evidence names a home
+obj	34403	placeholder_necklace_of_fangs	stay	-	medium	no evidence names a home
+obj	16362	placeholder_necklace_of_minigames_8	stay	-	medium	no evidence names a home
+obj	21460	placeholder_necklace_of_minigames_1	stay	-	medium	no evidence names a home
+obj	21148	placeholder_necklace_of_passage_5	stay	-	medium	no evidence names a home
+obj	21462	placeholder_necklace_of_passage_1	stay	-	medium	no evidence names a home
+obj	33641	placeholder_necklace_of_rupture	stay	-	medium	no evidence names a home
+obj	16270	placeholder_needle	skill_crafting	configs/crafting.obj	medium	crafting tool
+obj	24272	placeholder_neitiznot_faceguard	stay	-	medium	no evidence names a home
+obj	13999	placeholder_nest_box_empty	stay	-	medium	no evidence names a home
+obj	14000	placeholder_nest_box_decentseeds	stay	-	medium	no evidence names a home
+obj	23063	placeholder_nest_box_decentseeds_jan2019	stay	-	medium	no evidence names a home
+loc	7734	whiteberry_bush_fullygrown_diseased	skill_farming	configs/farming.loc	high	farming patch scenery
+obj	14001	placeholder_nest_box_ring	stay	-	medium	no evidence names a home
+obj	15433	placeholder_net	stay	-	medium	no evidence names a home
+obj	34632	placeholder_net_trap	stay	-	medium	no evidence names a home
+obj	17762	placeholder_nettles_picked	stay	-	medium	no evidence names a home
+obj	15588	placeholder_newbie_pot_flour	stay	-	medium	no evidence names a home
+obj	15589	placeholder_newbiebones	stay	-	medium	no evidence names a home
+obj	15586	placeholder_newbielogs	stay	-	medium	no evidence names a home
+obj	15587	placeholder_newbieraw_shrimp	stay	-	medium	no evidence names a home
+obj	15585	placeholder_newcomer_map	stay	-	medium	no evidence names a home
+obj	15057	placeholder_newsletter_sawdust	stay	-	medium	no evidence names a home
+obj	26357	placeholder_nex_frozen_key	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26359	placeholder_nex_frozen_key_armadyl	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26361	placeholder_nex_frozen_key_bandos	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26365	placeholder_nex_frozen_key_saradomin	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26363	placeholder_nex_frozen_key_zamorak	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26367	placeholder_nex_message	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26349	placeholder_nexpet	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	31721	placeholder_nickel_ore	skill_mining	configs/mining.obj	medium	mined ore
+obj	25839	placeholder_nightmare_challenge_morph	bosses/boss_nightmare	configs/nightmare.obj	medium	stem nightmare
+obj	24492	placeholder_nightmarepet	bosses/boss_nightmare	configs/nightmare.obj	medium	stem nightmare
+obj	17095	placeholder_nightshade	stay	-	medium	no evidence names a home
+obj	26369	placeholder_nihil_dust	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26373	placeholder_nihil_horn	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	26232	placeholder_nihil_shard	bosses/boss_nex	configs/nex.obj	medium	Nex family
+obj	16644	placeholder_nitroglycerin	stay	-	medium	no evidence names a home
+obj	33381	placeholder_nosave_world_damage_clamping	stay	-	medium	no evidence names a home
+obj	33379	placeholder_nosave_world_incoming_prayer_damage_modifier	stay	-	medium	no evidence names a home
+obj	16350	placeholder_nostringsnake	stay	-	medium	no evidence names a home
+obj	16347	placeholder_nostringstar	stay	-	medium	no evidence names a home
+obj	4882	barrows_dharok_head_50	skill_combat	configs/combat.obj	high	family skill_combat
+obj	29791	placeholder_noxious_halberd_part_1	stay	-	medium	no evidence names a home
+obj	29793	placeholder_noxious_halberd_part_2	stay	-	medium	no evidence names a home
+obj	29795	placeholder_noxious_halberd_part_3	stay	-	medium	no evidence names a home
+obj	16167	placeholder_ntk_ivory_comb	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16176	placeholder_ntk_jewelled_sceptre_8	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	21445	placeholder_ntk_jewelled_sceptre_1	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	21446	placeholder_ntk_jewelled_sceptre_0	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16168	placeholder_ntk_scarab_gold	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16170	placeholder_ntk_scarab_pottery	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16169	placeholder_ntk_scarab_stone	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16174	placeholder_ntk_seal_gold	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16175	placeholder_ntk_seal_stone	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16171	placeholder_ntk_statuette_gold	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16172	placeholder_ntk_statuette_pottery	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16173	placeholder_ntk_statuette_stone	minigames/minigame_pyramidplunder	configs/pyramidplunder.obj	medium	plunder loot
+obj	16622	placeholder_nuggets	stay	-	medium	no evidence names a home
+obj	17854	placeholder_nulodions_notes	quests/quest_mcannon	configs/mcannon.obj	high	Nulodion cannon quest
+obj	18399	placeholder_nzone_berzerker_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18759	placeholder_nzone_black_mask	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16889	placeholder_nzone_crystal_bow_new	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16892	placeholder_nzone_crystal_halberd_new	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16891	placeholder_nzone_crystal_shield_new	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	21753	placeholder_nzone_granite_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18281	placeholder_nzone_heavy_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16155	placeholder_nzone_herbbox	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16156	placeholder_nzone_herbbox_opened	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18395	placeholder_nzone_ranger_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	16157	placeholder_nzone_redirection	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18279	placeholder_nzone_rotg	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+loc	26374	godwars_rock_rope_bottom1	areas/area_godwars	configs/godwars.loc	medium	stem godwars; script
+obj	16609	placeholder_nzone_salve_amulet	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18816	placeholder_nzone_salve_amulet_e	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18393	placeholder_nzone_seer_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	18283	placeholder_nzone_sharp_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	30150	placeholder_nzone_teletab_aldarin	stay	-	medium	no evidence names a home
+obj	16162	placeholder_nzone_teletab_brimhaven	stay	-	medium	no evidence names a home
+obj	19652	placeholder_nzone_teletab_kourend	stay	-	medium	no evidence names a home
+obj	16160	placeholder_nzone_teletab_pollnivneach	stay	-	medium	no evidence names a home
+obj	23772	placeholder_nzone_teletab_prifddinas	stay	-	medium	no evidence names a home
+obj	16161	placeholder_nzone_teletab_rellekka	stay	-	medium	no evidence names a home
+obj	16158	placeholder_nzone_teletab_rimmington	stay	-	medium	no evidence names a home
+obj	16159	placeholder_nzone_teletab_taverley	stay	-	medium	no evidence names a home
+obj	16164	placeholder_nzone_teletab_trollheim	stay	-	medium	no evidence names a home
+obj	16163	placeholder_nzone_teletab_yanille	stay	-	medium	no evidence names a home
+obj	18397	placeholder_nzone_warrior_ring	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	19711	placeholder_nzone_zenyte_ring_enchanted	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	20658	placeholder_nzone_zenyte_ring_enchanted_recoil	minigames/minigame_nightmarezone	configs/nightmarezone.obj	medium	stem nzone
+obj	13816	placeholder_oak_roots	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	30755	placeholder_oathplate_chest	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	Yama drop
+obj	30752	placeholder_oathplate_helm	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	Yama drop
+obj	30758	placeholder_oathplate_legs	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	Yama drop
+obj	30766	placeholder_oathplate_shards	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.obj	medium	Yama drop
+obj	34716	placeholder_obligator	stay	-	medium	no evidence names a home
+obj	18042	placeholder_observatory_glassblowing_book	stay	-	medium	no evidence names a home
+obj	21300	placeholder_obsidian_helmet	stay	-	medium	no evidence names a home
+obj	21303	placeholder_obsidian_platebody	stay	-	medium	no evidence names a home
+obj	21306	placeholder_obsidian_platelegs	stay	-	medium	no evidence names a home
+obj	20067	placeholder_occult_kit	stay	-	medium	no evidence names a home
+obj	14004	placeholder_occult_necklace	stay	-	medium	no evidence names a home
+obj	32702	cargo_crate_ores_port_tyras	sailing	configs/sailing.obj	high	family sailing
+obj	19721	placeholder_occult_necklace_ornament	stay	-	medium	no evidence names a home
+obj	34647	placeholder_ocelluspet	stay	-	medium	no evidence names a home
+obj	18265	placeholder_odium_shard1	stay	-	medium	no evidence names a home
+obj	18266	placeholder_odium_shard2	stay	-	medium	no evidence names a home
+obj	18267	placeholder_odium_shard3	stay	-	medium	no evidence names a home
+obj	17950	placeholder_ogre_arrow_shaft	quests/quest_chompybird	configs/chompybird.obj	medium	chompy ogre arrows
+obj	17951	placeholder_ogre_headless_arrow	quests/quest_chompybird	configs/chompybird.obj	medium	chompy ogre arrows
+obj	21840	placeholder_ogre_helmet	stay	-	medium	no evidence names a home
+obj	17091	placeholder_ogre_potion	quests/quest_itwatchtower	configs/itwatchtower.obj	medium	watchtower ogre items
+obj	17072	placeholder_ogrerelic	quests/quest_itwatchtower	configs/itwatchtower.obj	medium	watchtower ogre items
+obj	17077	placeholder_ogretooth	quests/quest_itwatchtower	configs/itwatchtower.obj	medium	watchtower ogre items
+obj	16553	placeholder_oil_can	stay	-	medium	no evidence names a home
+obj	18775	placeholder_oil_lamp_unlit	stay	-	medium	no evidence names a home
+obj	18776	placeholder_oil_lamp_lit	stay	-	medium	no evidence names a home
+obj	18777	placeholder_oil_lamp_empty	stay	-	medium	no evidence names a home
+obj	18783	placeholder_oil_lantern_empty	stay	-	medium	no evidence names a home
+obj	18784	placeholder_oil_lantern_unlit	stay	-	medium	no evidence names a home
+obj	18785	placeholder_oil_lantern_lit	stay	-	medium	no evidence names a home
+obj	18786	placeholder_oil_lantern_frame	stay	-	medium	no evidence names a home
+obj	17591	placeholder_oily_fishing_rod	skill_fishing	configs/fishing.obj	medium	fishing tool
+obj	17136	placeholder_olaf2_gate_key_1	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17137	placeholder_olaf2_gate_key_2	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17138	placeholder_olaf2_gate_key_3	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17139	placeholder_olaf2_gate_key_4	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17140	placeholder_olaf2_gate_key_5	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17134	placeholder_olaf2_ulfric_note	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17141	placeholder_olaf2_walkway_repair_barrel_inv	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17132	placeholder_olaf_treasuremap	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17133	placeholder_olaf_windswept_logs	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	1353	steel_axe	skill_woodcutting	configs/woodcutting.obj	medium	lostcity woodcutting axes
+obj	17130	placeholder_olaf_woodcarvinga	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17131	placeholder_olaf_woodcarvingb	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	17129	placeholder_olaf_woodplank	quests/quest_olafsquest	configs/olafsquest.obj	high	stem olaf
+obj	16627	placeholder_old_boot	stay	-	medium	no evidence names a home
+obj	20031	placeholder_old_demon_mask	stay	-	medium	no evidence names a home
+obj	17166	placeholder_old_journal	stay	-	medium	no evidence names a home
+obj	16636	placeholder_old_tooth	stay	-	medium	no evidence names a home
+obj	17605	placeholder_oliveoil4	stay	-	medium	no evidence names a home
+obj	19461	placeholder_oliveoil3	stay	-	medium	no evidence names a home
+obj	19462	placeholder_oliveoil2	stay	-	medium	no evidence names a home
+obj	19463	placeholder_oliveoil1	stay	-	medium	no evidence names a home
+obj	20852	placeholder_olmpet	minigames/minigame_cox	configs/cox.obj	medium	Olm pet
+obj	13797	placeholder_onion_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	18246	placeholder_onyx	stay	-	medium	no evidence names a home
+obj	18248	placeholder_onyx_necklace	stay	-	medium	no evidence names a home
+obj	18247	placeholder_onyx_ring	stay	-	medium	no evidence names a home
+obj	16310	placeholder_opal	stay	-	medium	no evidence names a home
+obj	15168	placeholder_opal_bolt	stay	-	medium	no evidence names a home
+obj	15182	placeholder_opal_bolttips	stay	-	medium	no evidence names a home
+obj	21119	placeholder_opal_bracelet	stay	-	medium	no evidence names a home
+obj	21092	placeholder_opal_necklace	stay	-	medium	no evidence names a home
+obj	21083	placeholder_opal_ring	stay	-	medium	no evidence names a home
+obj	14383	placeholder_orange_cape	stay	-	medium	no evidence names a home
+obj	31118	placeholder_orange_hat	stay	-	medium	no evidence names a home
+obj	13790	placeholder_orange_tree_seed	skill_farming	configs/farming.obj	medium	farming seed or plant pot
+obj	16292	placeholder_orangedye	stay	-	medium	no evidence names a home
+obj	16827	placeholder_orangekey	stay	-	medium	no evidence names a home
+obj	17646	placeholder_orb_of_protection	stay	-	medium	no evidence names a home
+obj	17647	placeholder_orbs_of_protection	stay	-	medium	no evidence names a home
+obj	1942	potato	skill_cooking	configs/cooking.obj	medium	lostcity cooking
+obj	33658	placeholder_orikalkum_gravel	stay	-	medium	no evidence names a home
+obj	23094	placeholder_ornate_boots	stay	-	medium	no evidence names a home
+obj	23100	placeholder_ornate_cape	stay	-	medium	no evidence names a home
+obj	23092	placeholder_ornate_gloves	stay	-	medium	no evidence names a home
+obj	23102	placeholder_ornate_helm	stay	-	medium	no evidence names a home
+obj	23096	placeholder_ornate_legs	stay	-	medium	no evidence names a home
+obj	23098	placeholder_ornate_top	stay	-	medium	no evidence names a home
+obj	27821	placeholder_osb10_balloons	stay	-	medium	no evidence names a home
+obj	27807	placeholder_osb10_bob_slippers	stay	-	medium	no evidence names a home
+obj	27805	placeholder_osb10_cake_hat	stay	-	medium	no evidence names a home
+obj	27813	placeholder_osb10_cape	stay	-	medium	no evidence names a home
+obj	27803	placeholder_osb10_gnomechild_backpack	stay	-	medium	no evidence names a home
+obj	27809	placeholder_osb10_jad_slippers	stay	-	medium	no evidence names a home
+obj	27830	placeholder_osb10_jumper_red	stay	-	medium	no evidence names a home
+obj	27819	placeholder_osb10_plush_gnomechild	stay	-	medium	no evidence names a home
+obj	27815	placeholder_osb10_plush_jad	stay	-	medium	no evidence names a home
+obj	27817	placeholder_osb10_plush_straydog	stay	-	medium	no evidence names a home
+obj	27829	placeholder_osb10_silver_partyhat	stay	-	medium	no evidence names a home
+obj	30649	placeholder_osb12_classicimp_hood	stay	-	medium	no evidence names a home
+obj	30647	placeholder_osb12_classicimp_tail	stay	-	medium	no evidence names a home
+obj	24526	placeholder_osb7_reward_cat_ears	stay	-	medium	no evidence names a home
+obj	25841	placeholder_osb8_banana_hat	stay	-	medium	no evidence names a home
+obj	25501	placeholder_osb8_banana_weapon	stay	-	medium	no evidence names a home
+obj	25503	placeholder_osb8_skillcape_banana	stay	-	medium	no evidence names a home
+obj	26599	placeholder_osb9_bait	stay	-	medium	no evidence names a home
+obj	26628	placeholder_osb9_cookout_banana	stay	-	medium	no evidence names a home
+obj	26642	placeholder_osb9_cookout_bread	stay	-	medium	no evidence names a home
+obj	26644	placeholder_osb9_cookout_bread_burnt	stay	-	medium	no evidence names a home
+obj	26640	placeholder_osb9_cookout_bread_dough	stay	-	medium	no evidence names a home
+obj	26616	placeholder_osb9_cookout_bucket	stay	-	medium	no evidence names a home
+obj	26618	placeholder_osb9_cookout_bucket_of_water	stay	-	medium	no evidence names a home
+obj	26626	placeholder_osb9_cookout_cheese	stay	-	medium	no evidence names a home
+obj	26646	placeholder_osb9_cookout_pizza_banana	stay	-	medium	no evidence names a home
+obj	26648	placeholder_osb9_cookout_pizza_banana_burnt	stay	-	medium	no evidence names a home
+obj	26630	placeholder_osb9_cookout_pizza_base	stay	-	medium	no evidence names a home
+obj	26636	placeholder_osb9_cookout_pizza_plain	stay	-	medium	no evidence names a home
+obj	26638	placeholder_osb9_cookout_pizza_plain_burnt	stay	-	medium	no evidence names a home
+obj	26634	placeholder_osb9_cookout_pizza_uncooked	stay	-	medium	no evidence names a home
+obj	26632	placeholder_osb9_cookout_pizza_unfinished	stay	-	medium	no evidence names a home
+obj	26620	placeholder_osb9_cookout_pot	stay	-	medium	no evidence names a home
+obj	26622	placeholder_osb9_cookout_pot_of_flour	stay	-	medium	no evidence names a home
+obj	26624	placeholder_osb9_cookout_tomato	stay	-	medium	no evidence names a home
+obj	26601	placeholder_osb9_fish	stay	-	medium	no evidence names a home
+obj	26597	placeholder_osb9_notes	stay	-	medium	no evidence names a home
+obj	26604	placeholder_osb9_report	stay	-	medium	no evidence names a home
+obj	26614	placeholder_osb9_treasure_chest	stay	-	medium	no evidence names a home
+obj	26606	placeholder_osb9_treasure_clue_1	stay	-	medium	no evidence names a home
+obj	26608	placeholder_osb9_treasure_clue_2	stay	-	medium	no evidence names a home
+obj	26610	placeholder_osb9_treasure_clue_3	stay	-	medium	no evidence names a home
+obj	26612	placeholder_osb9_treasure_clue_3_challenge	stay	-	medium	no evidence names a home
+obj	16193	placeholder_osman_squirk_autumn	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16197	placeholder_osman_squirk_j_autumn	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16195	placeholder_osman_squirk_j_spring	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16196	placeholder_osman_squirk_j_summer	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16198	placeholder_osman_squirk_j_winter	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16191	placeholder_osman_squirk_spring	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16192	placeholder_osman_squirk_summer	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	16194	placeholder_osman_squirk_winter	skill_thieving	configs/thieving.obj	medium	Sorceress garden squirk
+obj	27249	placeholder_osmumtens_fang_ornament_kit	stay	-	medium	no evidence names a home
+obj	25978	placeholder_osmumtens_khopesh	stay	-	medium	no evidence names a home
+obj	15430	placeholder_osrs_bond	stay	-	medium	no evidence names a home
+obj	15431	placeholder_osrs_bond_untradeable	stay	-	medium	no evidence names a home
+obj	17169	placeholder_othainian_amulet	stay	-	medium	no evidence names a home
+obj	18172	placeholder_overgrowncatobject	stay	-	medium	no evidence names a home
+obj	18175	placeholder_overgrowncatobject_black	stay	-	medium	no evidence names a home
+obj	18177	placeholder_overgrowncatobject_bluegrey	stay	-	medium	no evidence names a home
+obj	18174	placeholder_overgrowncatobject_brown	stay	-	medium	no evidence names a home

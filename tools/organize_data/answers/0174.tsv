@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	44223	bush_desert_default01	areas/area_desert	configs/desert.loc	medium	stem desert; placement high desert
+loc	44224	bush_desert_default02	areas/area_desert	configs/desert.loc	medium	stem desert; placement high desert
+loc	44225	bush_desert_default03	areas/area_desert	configs/desert.loc	medium	stem desert; placement high desert
+loc	44226	bush_desert_default04	areas/area_desert	configs/desert.loc	medium	stem desert; placement high desert
+loc	51326	bush_grass01_sunflower01	areas/area_cam_torum	configs/cam_torum.loc	low	placed Cam Torum square
+loc	51327	bush_grass01_sunflower02	areas/area_cam_torum	configs/cam_torum.loc	low	placed Cam Torum square
+loc	51328	bush_grass01_sunflower03	areas/area_cam_torum	configs/cam_torum.loc	low	placed Cam Torum square
+loc	42397	bush_normal_default01	areas/area_shayzien	configs/shayzien.loc	low	placed Shayzien
+loc	51818	bush_savannah01_spikey01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	51819	bush_savannah01_spikey02	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	40787	bush_shortcut	areas/area_vampyrium	configs/vampyrium.loc	medium	placed Vampyrium
+loc	574	bust1	general	configs/bust.loc	medium	placed in many areas
+loc	575	bust2	general	configs/bust.loc	medium	placed in many areas
+loc	576	bust3	general	configs/bust.loc	medium	placed in many areas
+loc	5791	bust_lumbridge	areas/lumbridge	configs/lumbridge.loc	medium	stem lumbridge; placement high
+loc	48167	cabinet_lassar01_default01_1x1	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed Lassar
+loc	47923	cabinet_lassar01_default01_1x1_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed Lassar
+loc	48168	cabinet_lassar01_default01_2x1	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed Lassar
+loc	47924	cabinet_lassar01_default01_2x1_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed Lassar
+loc	60963	cabinet_sangvesti01_books01	areas/area_castle_drakan	configs/castle_drakan.loc	low	sangvesti kit; castle bookshelves
+loc	60964	cabinet_sangvesti01_books02	areas/area_castle_drakan	configs/castle_drakan.loc	low	sangvesti kit; castle bookshelves
+loc	56956	cacao_tree_fullygrown	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	56449	caerula_bush	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	51501	cam_torum_anvil	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51502	cam_torum_anvil_noop	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51517	cam_torum_bank_gold01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	56971	cam_torum_banner01_large01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	56972	cam_torum_banner01_large01_odd	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	10262	makinghistory_doubledoorl	quests/quest_makinghistory	configs/quest_makinghistory.loc	medium	stem makinghistory
+loc	51511	cam_torum_boiler01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51505	cam_torum_cart01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51499	cam_torum_elevator01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51500	cam_torum_elevator02	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51507	cam_torum_foam01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51508	cam_torum_foam02	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51509	cam_torum_furnace	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51510	cam_torum_furnace_dispenser	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51504	cam_torum_hammer01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	56974	cam_torum_highlord_throne	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	56975	cam_torum_highlord_throne_vis	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51561	cam_torum_market_crafting	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+obj	13090	nzone_crystal_halberd_100	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
+loc	51558	cam_torum_market_gems	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51560	cam_torum_market_potions	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51506	cam_torum_mist01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51514	cam_torum_press01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51503	cam_torum_rockpile01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51496	cam_torum_sacred_forge	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51497	cam_torum_sacred_forge_noop	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51512	cam_torum_steamtower01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51513	cam_torum_steamtower02	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51540	cam_torum_stove	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	56973	cam_torum_throne01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	51498	cam_torum_workbench01	areas/area_cam_torum	configs/cam_torum.loc	high	stem cam_torum; ruling
+loc	41546	camdozaal_altar	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41593	camdozaal_pickaxe_barrel	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41545	camdozaal_preparation_table	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41595	camdozaal_rail	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41597	camdozaal_rail_end_l	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41596	camdozaal_rail_end_r	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41362	camdozaal_vault_barrier_1	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41363	camdozaal_vault_barrier_2	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41364	camdozaal_vault_barrier_3	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41365	camdozaal_vault_barrier_4	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41366	camdozaal_vault_barrier_5	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41367	camdozaal_vault_barrier_6	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41368	camdozaal_vault_barrier_7	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41369	camdozaal_vault_barrier_8	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41370	camdozaal_vault_barrier_9	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41371	camdozaal_vault_barrier_10	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41372	camdozaal_vault_barrier_11	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41373	camdozaal_vault_barrier_12	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41374	camdozaal_vault_barrier_13	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41375	camdozaal_vault_barrier_15	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41376	camdozaal_vault_barrier_18	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41377	camdozaal_vault_barrier_17	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41378	camdozaal_vault_barrier_19	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41539	camdozaal_vault_barrier_closed	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41540	camdozaal_vault_barrier_open	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41544	camdozaal_vault_chest_empty	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	49455	camdozaal_vault_chest_empty_small	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41389	camdozaal_vault_chest_large_1	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41390	camdozaal_vault_chest_large_2	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41391	camdozaal_vault_chest_large_3	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41543	camdozaal_vault_chest_large_available	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41385	camdozaal_vault_chest_medium_1	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41386	camdozaal_vault_chest_medium_2	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41387	camdozaal_vault_chest_medium_3	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41388	camdozaal_vault_chest_medium_4	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41542	camdozaal_vault_chest_medium_available	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41379	camdozaal_vault_chest_small_1	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41380	camdozaal_vault_chest_small_2	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41381	camdozaal_vault_chest_small_3	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41382	camdozaal_vault_chest_small_4	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41383	camdozaal_vault_chest_small_5	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41384	camdozaal_vault_chest_small_6	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41541	camdozaal_vault_chest_small_available	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41537	camdozaal_vault_door	areas/area_camdozaal	configs/camdozaal.loc	high	stem camdozaal; placed there
+loc	41548	camdozaalrock2	skill_mining	configs/mining.loc	medium	mineable rocks; skill resource
+loc	41549	camdozaalrock1_empty	skill_mining	configs/mining.loc	medium	mineable rocks; skill resource
+loc	41550	camdozaalrock2_empty	skill_mining	configs/mining.loc	medium	mineable rocks; skill resource
+loc	60907	campfire_drakan01_ruined01	areas/area_vampyrium	configs/vampyrium.loc	low	placed Vampyrium square
+loc	46809	campfire_oasis	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	58720	camphor_tree_8	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	58721	camphor_tree_9	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	58741	camphor_tree_8_dead	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	58732	camphor_tree_8_diseased	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	58742	camphor_tree_9_dead	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	58733	camphor_tree_9_diseased	skill_farming	configs/farming.loc	medium	farming family; Inspect/Guide ops
+loc	46808	camping_equipment_oasis	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	40382	canafis_door_ground_noop	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	24366	canafis_door_offset	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	24365	canafis_door_open_offset	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	24896	canafis_inside_wall_mid3	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	39500	canafis_ladder_up_noop	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	56154	canafis_poh_roofkit_slate	skill_construction	configs/construction.loc	medium	POH roof/wall kit
+loc	24382	canafis_wall_door	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	7562	belladonna_1	skill_farming	configs/farming.loc	high	farming patch locs
+loc	24383	canafis_wall_door_rt	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	24380	canafis_wall_var2	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	24388	canafis_wall_window_end2	areas/area_canifis	configs/canifis.loc	medium	stem canafis; placed Canifis
+loc	61448	candelabra_drakan01_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	60984	candelabra_sangvesti01_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	60985	candelabra_sangvesti01_default02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	2757	candle_store_icon	general	configs/candles.loc	medium	candles placed in many areas
+loc	202	candles	general	configs/candles.loc	medium	candles placed in many areas
+loc	9159	candles_1	general	configs/candles.loc	medium	candles placed in many areas
+loc	9160	candles_2	general	configs/candles.loc	medium	candles placed in many areas
+loc	9161	candles_2_mirror	general	configs/candles.loc	medium	candles placed in many areas
+loc	211	candles_dark	general	configs/candles.loc	medium	candles placed in many areas
+loc	61431	candles_drakan01_corner01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	61430	candles_drakan01_default01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+obj	2583	black_platebody_trim	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
+loc	61429	candles_drakan01_many01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	61432	candles_drakan01_side01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	drakan/sangvesti kit; castle squares
+loc	56151	canifis_poh_wall_plain	skill_construction	configs/construction.loc	medium	POH roof/wall kit
+loc	60847	canoeing_canoestation_ardougne_zoo	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12165	canoeing_canoestation_barbarianvillage	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	60845	canoeing_canoestation_castle_wars	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12164	canoeing_canoestation_championsguild	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	60848	canoeing_canoestation_chaos_druid_tower	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12166	canoeing_canoestation_edgeville	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12163	canoeing_canoestation_lumbridge	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	39638	canoeing_canoestation_sanctuary	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	60849	canoeing_canoestation_tree_gnome_stronghold	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	60846	canoeing_canoestation_tree_gnome_village	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12169	canoeing_catamaran	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12173	canoeing_caveentrance_brown	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12174	canoeing_caveentrance_muddy	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12168	canoeing_dugout	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12170	canoeing_log	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12167	canoeing_river_multi_canoe	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12171	canoeing_waka	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	12145	canoestation_tree_falling	canoes	configs/canoes.loc	medium	canoe stations; canoes folder
+loc	58518	captain_siad_chair	areas/area_desert	configs/desert.loc	medium	placed desert camp
+loc	58519	captain_siad_chair_vis	areas/area_desert	configs/desert.loc	medium	placed desert camp
+loc	18907	captain_siads_chest_open	areas/area_desert	configs/desert.loc	medium	placed desert camp
+loc	50900	capybara_poo	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	46904	carnillean_dog_grave	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46718	carnillean_dog_grave_vis	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46902	carnilleanbookcase	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46707	carnilleanbookcase_knock	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46709	carnilleanbookcase_noop	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46708	carnilleanbookcase_push	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46711	carnilleanshutchest_broken	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	46710	carnilleanshutchest_normal	quests/quest_hazeelcult	configs/quest_hazeelcult.loc	medium	Carnillean mansion; hazeelcult scripts
+loc	7394	carpet_rolledout	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	7391	carpet_rolledup	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	7392	carpet_rolledup_pile	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	7393	carpet_shadetent	areas/area_desert	configs/desert.loc	medium	placement high desert
+loc	55163	cart_avium01_digsite01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	52452	cart_civitas01_gardening01	areas/area_varlamore	configs/varlamore.loc	medium	placed Varlamore
+loc	61685	castle_drakan_armoury_chest	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61686	castle_drakan_armoury_chest_open	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61742	castle_drakan_armoury_statue_1	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61743	castle_drakan_armoury_statue_2	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61744	castle_drakan_armoury_statue_3	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61745	castle_drakan_armoury_statue_4	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61741	castle_drakan_armoury_weapon_case	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61711	castle_drakan_blood_stockpile	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61712	castle_drakan_blood_stockpile_broken	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61696	castle_drakan_bookcase01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61697	castle_drakan_bookcase02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61621	castle_drakan_bookcase01_secret01	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61622	castle_drakan_bookcase01_secret02	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61623	castle_drakan_bookcase01_secret03	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61624	castle_drakan_bookcase01_secret_inactive	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61645	castle_drakan_bust01_lever_down	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61644	castle_drakan_bust01_lever_hidden	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61646	castle_drakan_bust01_lever_up	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61648	castle_drakan_bust02_lever_down	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61647	castle_drakan_bust02_lever_hidden	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61649	castle_drakan_bust02_lever_up	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61651	castle_drakan_bust03_lever_down	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61650	castle_drakan_bust03_lever_hidden	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61652	castle_drakan_bust03_lever_up	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	8605	strawberry_3_watered	skill_farming	configs/farming.loc	high	farming patch locs
+loc	61654	castle_drakan_bust04_lever_down	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61653	castle_drakan_bust04_lever_hidden	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61655	castle_drakan_bust04_lever_up	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61701	castle_drakan_chapel_altar	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61704	castle_drakan_chapel_blood_basin	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61705	castle_drakan_chapel_ice_basin	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61703	castle_drakan_chapel_shadow_basin	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61706	castle_drakan_chapel_shelves	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61702	castle_drakan_chapel_smoke_basin	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61656	castle_drakan_clock_1	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+obj	4710	barrows_ahrim_weapon	skill_combat	configs/combat.obj	medium	combat gear; family skill_combat
+loc	61657	castle_drakan_clock_2	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61767	castle_drakan_deposit_chest	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61662	castle_drakan_dining_room_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61663	castle_drakan_dining_room_fireplace_fire	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61664	castle_drakan_dining_room_map	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61572	castle_drakan_door	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61573	castle_drakan_door_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61576	castle_drakan_door_alt	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61577	castle_drakan_door_alt_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61583	castle_drakan_door_alt_m_noop	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61582	castle_drakan_door_alt_noop	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61579	castle_drakan_door_m_noop	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61590	castle_drakan_door_moon_full	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61592	castle_drakan_door_moon_crescent	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61593	castle_drakan_door_moon_crescent_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61591	castle_drakan_door_moon_full_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61588	castle_drakan_door_moon_gibbous	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61589	castle_drakan_door_moon_gibbous_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61586	castle_drakan_door_moon_half	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61587	castle_drakan_door_moon_half_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61584	castle_drakan_door_moon_new	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61585	castle_drakan_door_moon_new_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61578	castle_drakan_door_noop	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61574	castle_drakan_door_solid	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61575	castle_drakan_door_solid_m	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61594	castle_drakan_door_to_outside	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61595	castle_drakan_door_to_outside_open	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61596	castle_drakan_door_to_outside_closed	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61598	castle_drakan_door_to_outside_open_noop	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61597	castle_drakan_door_to_outside_opening	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61619	castle_drakan_draynor_passage	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61631	castle_drakan_emblem_gallery_to_west_chapel_hallway	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61638	castle_drakan_emblem_holder_empty	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61639	castle_drakan_emblem_holder_filled	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61637	castle_drakan_emblem_ranis_hallway_to_ranis_chamber	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61635	castle_drakan_emblem_ranis_hallway_to_ranis_parlour	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61636	castle_drakan_emblem_vanesculas_hallway_to_ranis_hallway	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61634	castle_drakan_emblem_vanesculas_hallway_to_vanesculas_study	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61633	castle_drakan_emblem_vanesculas_study_to_vanesculas_chamber	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61632	castle_drakan_emblem_west_chapel_hallway_to_north_chapel_hallway	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61758	castle_drakan_fire	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61759	castle_drakan_fireplace	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61610	castle_drakan_floortrap	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61681	castle_drakan_gallery_chest	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61682	castle_drakan_gallery_chest_open	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61672	castle_drakan_gallery_display_case	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61673	castle_drakan_gallery_display_case_empty	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan
+loc	61680	castle_drakan_gallery_display_case_full	areas/area_castle_drakan	configs/castle_drakan.loc	medium	stem castle_drakan

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	25686	camdozaal_relic_1	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25688	camdozaal_relic_2	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25690	camdozaal_relic_3	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25692	camdozaal_relic_4	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+npc	682	fd_damis_normal	quests/quest_deserttreasure	configs/deserttreasure.npc	high	single script quest; real data
+obj	25694	camdozaal_relic_5	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25651	camdozaal_vault_chest_high	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25650	camdozaal_vault_chest_high_temporary	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25647	camdozaal_vault_chest_low	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25646	camdozaal_vault_chest_low_temporary	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25649	camdozaal_vault_chest_mid	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25648	camdozaal_vault_chest_mid_temporary	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	31577	camphor_blowpipe_empty	skill_combat	configs/combat.obj	low	single script folder combat
+obj	32364	camphor_crate	sailing	configs/cargo_crates_bas.obj	medium	cargo crate; sailing family
+obj	31547	camphor_seed	skill_farming	configs/farming.obj	high	farming seed; single script folder
+obj	31529	camphor_seeds_2	skill_farming	configs/farming.obj	high	farming seed; single script folder
+obj	31530	camphor_seeds_3	skill_farming	configs/farming.obj	high	farming seed; single script folder
+obj	31531	camphor_seeds_4	skill_farming	configs/farming.obj	high	farming seed; single script folder
+obj	31532	camphor_seeds_5	skill_farming	configs/farming.obj	high	farming seed; single script folder
+obj	6707	camulet	quests/quest_enakhraslament	configs/enakhraslament.obj	medium	quest script; camulet
+obj	4527	candle_lantern_empty	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	4529	candle_lantern_unlit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	4531	candle_lantern_lit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	4532	candle_lantern_black_unlit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	4534	candle_lantern_black_lit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	7414	canoeing_paddle	canoes	configs/canoes.obj	medium	canoe paddle
+obj	1052	cape_of_legends	stay	-	high	no evidence
+obj	23351	cape_of_skulls	stay	-	high	no evidence
+varp	6234	varp_recent_quests_e	quests	configs/recent_quests.varp	high	recent_quests family
+obj	31745	captured_wind_mote	sailing	configs/sailing.obj	high	single script folder sailing
+obj	33762	castle_drakan_ancestral_dagger	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33738	castle_drakan_ancient_shield	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33737	castle_drakan_ancient_symbol	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33748	castle_drakan_broken_pipe	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33778	castle_drakan_chemical_vial	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33769	castle_drakan_cloudy_grey_potion	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33772	castle_drakan_cold_white_potion	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33726	castle_drakan_crescent_moon_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33777	castle_drakan_daeyalt_ore	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33731	castle_drakan_drakan_emblem_1	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33732	castle_drakan_drakan_emblem_2	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33733	castle_drakan_drakan_emblem_3	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33754	castle_drakan_empty_syringe	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33765	castle_drakan_fancy_gem_1	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33766	castle_drakan_fancy_gem_2	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33736	castle_drakan_full_crest	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33724	castle_drakan_full_moon_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33755	castle_drakan_full_syringe	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33727	castle_drakan_gibbous_moon_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33767	castle_drakan_gilded_book	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33729	castle_drakan_gilded_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33763	castle_drakan_grid_note	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+varp	5281	varp_music_playlist_1_43	interface_music	configs/music.varp	high	music varp family
+obj	33725	castle_drakan_half_moon_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33730	castle_drakan_lab_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33773	castle_drakan_lab_notes	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33768	castle_drakan_language_book	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33745	castle_drakan_large_clock_hand	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33734	castle_drakan_left_crest_half	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33761	castle_drakan_lockbox	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33764	castle_drakan_mysterious_book	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33728	castle_drakan_new_moon_key	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33759	castle_drakan_old_battleaxe	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33760	castle_drakan_old_mace	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33758	castle_drakan_old_spear	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33757	castle_drakan_old_sword	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33742	castle_drakan_ornate_hourglass	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33740	castle_drakan_ornate_knife	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33741	castle_drakan_ornate_skull	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33746	castle_drakan_poem_scroll	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33743	castle_drakan_potent_barrel	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33776	castle_drakan_pure_essence	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33735	castle_drakan_right_crest_half	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33749	castle_drakan_sharp_knife	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33739	castle_drakan_shield_with_symbol	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33747	castle_drakan_sink_plug	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	32731	cargo_crate_runes_red_rock	sailing	configs/cargo_crates_bas.obj	medium	cargo crate; sailing family
+obj	33744	castle_drakan_small_clock_hand	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33752	castle_drakan_syringe_barrel	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33751	castle_drakan_syringe_needle	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33753	castle_drakan_syringe_plunger	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33771	castle_drakan_thick_red_potion	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33750	castle_drakan_tongs	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33756	castle_drakan_venator_stomach	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33775	castle_drakan_vial_of_blood	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33774	castle_drakan_vial_of_water	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	33770	castle_drakan_weightless_black_potion	areas/area_castle_drakan	configs/castle_drakan.obj	medium	castle_drakan stem table
+obj	4069	castlewars_armour_body	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4504	castlewars_armour_body_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4509	castlewars_armour_body_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20485	castlewars_armour_body_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24158	castlewars_armour_body_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4070	castlewars_armour_legs	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4505	castlewars_armour_legs_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4510	castlewars_armour_legs_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20487	castlewars_armour_legs_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24159	castlewars_armour_legs_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11893	castlewars_armour_skirt	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11894	castlewars_armour_skirt_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11895	castlewars_armour_skirt_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20493	castlewars_armour_skirt_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24162	castlewars_armour_skirt_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30694	castlewars_arrow	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30698	castlewars_arrows2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30699	castlewars_arrows3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30700	castlewars_arrows4	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30701	castlewars_arrows5	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4049	castlewars_bandages	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4053	castlewars_barricade	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30702	castlewars_bolts2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30703	castlewars_bolts3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30704	castlewars_bolts4	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30705	castlewars_bolts5	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25163	castlewars_boots	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25167	castlewars_boots_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25171	castlewars_boots_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25155	castlewars_boots_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25173	castlewars_boots_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4066	castlewars_catapult	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4043	castlewars_catapult_rock	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4047	castlewars_climbing_rope	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4041	castlewars_cloak_saradomin	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4514	castlewars_cloak_saradomin_prize	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4042	castlewars_cloak_zamorak	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4516	castlewars_cloak_zamorak_prize	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30690	castlewars_crate	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4045	castlewars_explosives_potion	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25165	castlewars_full_helm	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25169	castlewars_full_helm_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25174	castlewars_full_helm_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25157	castlewars_full_helm_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	25176	castlewars_full_helm_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	12639	castlewars_guthix_halo	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20541	castlewars_guthix_halo_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24171	castlewars_guthix_halo_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4513	castlewars_hood_saradomin_prize	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4515	castlewars_hood_zamorak_prize	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11898	castlewars_mage_hat	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20499	castlewars_mage_hat_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24165	castlewars_mage_hat_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11897	castlewars_mage_legs	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20497	castlewars_mage_legs_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24164	castlewars_mage_legs_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11896	castlewars_mage_top	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20495	castlewars_mage_top_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24163	castlewars_mage_top_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4055	castlewars_manual	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4071	castlewars_med_helm	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4506	castlewars_med_helm_2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4511	castlewars_med_helm_3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20489	castlewars_med_helm_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24160	castlewars_med_helm_3_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4056	castlewars_no0	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4057	castlewars_no1	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4058	castlewars_no2	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4059	castlewars_no3	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4060	castlewars_no4	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4061	castlewars_no5	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4062	castlewars_no6	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4063	castlewars_no7	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4064	castlewars_no8	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4065	castlewars_no9	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11900	castlewars_range_legs	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20503	castlewars_range_legs_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24167	castlewars_range_legs_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	11901	castlewars_range_quiver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20505	castlewars_range_quiver_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24168	castlewars_range_quiver_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20501	castlewars_range_top_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24166	castlewars_range_top_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	30692	castlewars_rune_replacement	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4037	castlewars_saradomin_banner	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	12637	castlewars_saradomin_halo	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20537	castlewars_saradomin_halo_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24169	castlewars_saradomin_halo_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20491	castlewars_shield_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20483	castlewars_sword_3_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4067	castlewars_ticket	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4051	castlewars_toolkit	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	4039	castlewars_zamorak_banner	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	12638	castlewars_zamorak_halo	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	20539	castlewars_zamorak_halo_broken	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	24170	castlewars_zamorak_halo_trouver	minigames/minigame_castlewars	configs/castlewars.obj	high	castlewars stem
+obj	12361	cat_mask	stay	-	high	no evidence
+obj	21275	cata_boss_claw	minigames/minigame_skotizo	configs/skotizo.obj	medium	ruling skotizo
+obj	19677	cata_shard	minigames/minigame_catacombs	configs/catacombs.obj	medium	cata_ stem; catacombs script
+obj	19679	cata_totem1	minigames/minigame_catacombs	configs/catacombs.obj	medium	cata_ stem; catacombs script
+obj	19681	cata_totem2	minigames/minigame_catacombs	configs/catacombs.obj	medium	cata_ stem; catacombs script
+obj	19683	cata_totem3	minigames/minigame_catacombs	configs/catacombs.obj	medium	cata_ stem; catacombs script
+obj	19685	cata_totem	minigames/minigame_catacombs	configs/catacombs.obj	medium	cata_ stem; catacombs script
+obj	25672	catfish	stay	-	high	no evidence
+obj	12325	cavalier_navy	stay	-	high	no evidence
+obj	12323	cavalier_red	stay	-	high	no evidence
+obj	12321	cavalier_white	stay	-	high	no evidence
+obj	5003	cave_eel	stay	-	high	no evidence
+obj	5013	cave_goblin_mining_helmet_lit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	5014	cave_goblin_mining_helmet_unlit	quests/quest_losttribe	configs/losttribe.obj	low	lost tribe scripts
+obj	25660	cavefish	skill_fishing	configs/fishing.obj	medium	single script folder fishing
+obj	22869	celastrus_tree_seed	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	22905	celastrus_tree_seed_2	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	22906	celastrus_tree_seed_3	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	22907	celastrus_tree_seed_4	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	22908	celastrus_tree_seed_5	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	22935	celastrus_wood	skill_farming	configs/farming.obj	medium	celastrus farming
+obj	25539	celestial_ring	general	configs/celestial_ring.obj	medium	general scripts
+obj	25541	celestial_ring_charged	general	configs/celestial_ring.obj	medium	general scripts
+obj	25543	celestial_signet	general	configs/celestial_ring.obj	medium	general scripts
+obj	25545	celestial_signet_charged	general	configs/celestial_ring.obj	medium	general scripts
+obj	7571	cert_100_jubbly_meat_burned	stay	-	high	no evidence
+obj	7569	cert_100_jubbly_meat_cooked	stay	-	high	no evidence
+obj	7567	cert_100_jubbly_meat_raw	stay	-	high	no evidence
+obj	32632	cargo_crate_antelope_meat_port_piscarilius	sailing	configs/cargo_crates_bas.obj	medium	cargo crate; sailing family
+obj	7559	cert_100guide_airrune_dum	stay	-	high	no evidence
+obj	7561	cert_100guide_chaosrune_dum	stay	-	high	no evidence
+obj	7555	cert_100guide_firerune_dum	stay	-	high	no evidence
+obj	7553	cert_100guide_mithril_arrow_dum	stay	-	high	no evidence
+obj	7551	cert_100guide_onion_seed_dum	stay	-	high	no evidence
+obj	7549	cert_100guide_potato_seed_dum	stay	-	high	no evidence
+obj	7563	cert_100guide_tomato_seed_dum	stay	-	high	no evidence
+obj	7557	cert_100guide_waterrune_dum	stay	-	high	no evidence
+obj	3039	cert_1dose1agility	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	2459	cert_1dose1antidragon	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	126	cert_1dose1attack	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	138	cert_1dose1defense	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	3015	cert_1dose1energy	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	3047	cert_1dose1magic	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	30135	cert_1dose1prayer_regeneration	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	120	cert_1dose1strength	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	11958	cert_1dose2antidragon	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	186	cert_1dose2antipoison	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	150	cert_1dose2attack	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	12702	cert_1dose2combat	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	168	cert_1dose2defense	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	3023	cert_1dose2energy	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	31612	cert_1dose2fisherspotion	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	31636	cert_1dose2hunting	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+varp	4079	varp_total_rat_boss_kills	interface_collection	configs/collection_kc.varp	medium	boss kill count; collection
+obj	3031	cert_1dose2restore	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	31648	cert_1dose2stamina	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	162	cert_1dose2strength	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	21988	cert_1dose3antidragon	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	31624	cert_1dose3energy	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	22219	cert_1dose4antidragon	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	26416	cert_1doseancientbrew	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	180	cert_1doseantipoison	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	31660	cert_1dosearmadylbrew	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	22471	cert_1dosebastion	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	22459	cert_1dosebattlemage	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	9746	cert_1dosecombat	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	23707	cert_1dosedivineattack	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	24645	cert_1dosedivinebastion	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	24633	cert_1dosedivinebattlemage	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	23695	cert_1dosedivinecombat	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	23731	cert_1dosedivinedefence	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	23755	cert_1dosedivinemagic	skill_herblore	configs/herblore.obj	low	note of a herblore potion
+obj	23743	cert_1dosedivinerange	skill_herblore	configs/herblore.obj	low	note of a herblore potion

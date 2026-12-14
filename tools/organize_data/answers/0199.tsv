@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	50994	dungeonkit_imcando01_sewer01_right_dark01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51583	dungeonkit_imcando01_statue01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51584	dungeonkit_imcando01_statue01_default01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	56970	dungeonkit_imcando01_statue01_throne01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51004	dungeonkit_imcando02_corner01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51003	dungeonkit_imcando02_default01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51006	dungeonkit_imcando02_door01_2x1_noop	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51011	dungeonkit_imcando02_entrance01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51012	dungeonkit_imcando02_entrance01_m	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51013	dungeonkit_imcando02_falloff01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51014	dungeonkit_imcando02_falloff01_dark01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51039	dungeonkit_imcando02_filler01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51010	dungeonkit_imcando02_inner01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51009	dungeonkit_imcando02_statue02	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51007	dungeonkit_imcando02_window01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51022	dungeonkit_imcando03_corner01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51021	dungeonkit_imcando03_default01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51024	dungeonkit_imcando03_pattern01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51025	dungeonkit_imcando03_pattern01_m	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51026	dungeonkit_imcando03_statue01	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51027	dungeonkit_imcando03_statue02	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	51023	dungeonkit_imcando03_window01_2x1	areas/area_cam_torum	configs/cam_torum.loc	high	stem imcando; placed cam_torum
+loc	41569	dungeonkit_imcando_pillar01	areas/area_camdozaal	configs/camdozaal.loc	medium	imcando pillar placed camdozaal
+loc	57789	dungeonkit_imcando_pillar02	areas/area_camdozaal	configs/camdozaal.loc	medium	imcando pillar placed camdozaal
+loc	51265	dungeonkit_lava01_gradient01	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51257	dungeonkit_moss01_buildup01	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51258	dungeonkit_moss01_buildup02	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51261	dungeonkit_moss01_buildup03	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51262	dungeonkit_moss01_buildup04	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51259	dungeonkit_moss01_buildup01_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51260	dungeonkit_moss01_buildup02_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51263	dungeonkit_moss01_buildup03_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51264	dungeonkit_moss01_buildup04_mirror	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51241	dungeonkit_snow01_buildup01	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51242	dungeonkit_snow01_buildup02	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51243	dungeonkit_snow01_buildup03	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51244	dungeonkit_snow01_buildup04	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51245	dungeonkit_snow01_buildup05	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51246	dungeonkit_snow01_buildup06	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51247	dungeonkit_snow01_buildup07	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	51248	dungeonkit_snow01_buildup08	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	56913	dungeonkit_tonali01_falloff01	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	56914	dungeonkit_tonali01_falloff01_noblock	areas/area_neypotzli	configs/neypotzli.loc	medium	dungeonkit placed neypotzli
+loc	28836	dungeonkit_walltop01_sewers01	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	sewers placed misthalin underground
+loc	60991	dust_sangvesti01_vampire01	areas/area_vampyrium	configs/vampyrium.loc	medium	vampyre dust placed vampyrium
+loc	2833	towerladder	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	lostcity and scripts agree
+loc	6146	dwarf_bird_cage_stand	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5966	dwarf_blocked_passage	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5964	dwarf_cannon_balls_flight	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5965	dwarf_cannon_balls_flight_gold	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5963	dwarf_cannon_balls_flight_multi	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6000	dwarf_cavewall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8909	dwarf_cavewall_2ndlevel	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6005	dwarf_cavewall_blend	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6006	dwarf_cavewall_blend_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8907	dwarf_cavewall_double_height_fade_down	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8905	dwarf_cavewall_fade_down	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6001	dwarf_cavewall_inside_edge	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6002	dwarf_cavewall_top	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6003	dwarf_cavewall_top5	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6004	dwarf_cavewall_top_higher	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6010	dwarf_city_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6011	dwarf_city_wall_damaged	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6206	dwarf_consortium_table	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6009	dwarf_fire_small	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	9589	dwarf_hut_pier_rail	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9587	dwarf_hut_wall	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	9588	dwarf_hut_wall_window	areas/area_white_wolf_mountain	configs/white_wolf_mountain.loc	medium	placed white wolf mountain high
+loc	6185	dwarf_keldagrim_armour1	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6186	dwarf_keldagrim_armour2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+varp	3418	varp_musicmulti_22	interface_music	configs/music.varp	high	name family interface_music
+loc	6187	dwarf_keldagrim_armour3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6081	dwarf_keldagrim_banktable	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6082	dwarf_keldagrim_banktable2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6050	dwarf_keldagrim_banner_blue	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6051	dwarf_keldagrim_banner_brown	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6052	dwarf_keldagrim_banner_green	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6053	dwarf_keldagrim_banner_purple	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6046	dwarf_keldagrim_banner_red	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8918	dwarf_keldagrim_banner_red_big	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8860	dwarf_keldagrim_banner_red_multi	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6047	dwarf_keldagrim_banner_silver	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6048	dwarf_keldagrim_banner_white	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6049	dwarf_keldagrim_banner_yellow	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6152	dwarf_keldagrim_bar	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6153	dwarf_keldagrim_bar_posh	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6183	dwarf_keldagrim_barracks_bed	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6096	dwarf_keldagrim_big_fireplace	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7002	dwarf_keldagrim_big_statue_crumble_entrance_to	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7003	dwarf_keldagrim_big_statue_crumble_entrance_to_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7004	dwarf_keldagrim_big_statue_entrance_to	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7005	dwarf_keldagrim_big_statue_entrance_to_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7006	dwarf_keldagrim_big_statue_palace	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7007	dwarf_keldagrim_big_statue_palace_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6972	dwarf_keldagrim_bookcase_ladder_special	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6971	dwarf_keldagrim_cavewall_tunnel_cart	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6194	dwarf_keldagrim_chair	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6195	dwarf_keldagrim_chair_posh	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6211	dwarf_keldagrim_chopping_board	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+obj	31590	4dosehaemostaticdressing	stay	-	high	no evidence
+loc	6062	dwarf_keldagrim_clothes	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6063	dwarf_keldagrim_clothes2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6065	dwarf_keldagrim_clothes_table	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6177	dwarf_keldagrim_crate	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6178	dwarf_keldagrim_crates	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6979	dwarf_keldagrim_door_bank_open	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6980	dwarf_keldagrim_door_bank_mirror_open	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	1742	dwarf_keldagrim_door_palace_open_perm	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6058	dwarf_keldagrim_double_shelf	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6059	dwarf_keldagrim_double_shelf2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6061	dwarf_keldagrim_double_shelf_poor	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6985	dwarf_keldagrim_factory_crushing_machine	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6095	dwarf_keldagrim_fireplace	skill_cooking	configs/cooking_sources.loc	medium	fireplace; lostcity cooking_sources
+loc	6181	dwarf_keldagrim_hangingmeat1	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6182	dwarf_keldagrim_hangingmeat2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6119	dwarf_keldagrim_house_chimney_top	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6118	dwarf_keldagrim_house_chimney_top_poor	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6120	dwarf_keldagrim_house_poor_roof	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6122	dwarf_keldagrim_house_poor_roof_corner	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6123	dwarf_keldagrim_house_poor_roof_five	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6124	dwarf_keldagrim_house_poor_roof_five_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6121	dwarf_keldagrim_house_poor_roof_low	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6125	dwarf_keldagrim_house_poor_roof_upper	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6116	dwarf_keldagrim_house_poor_side_chimney	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6138	dwarf_keldagrim_house_rail	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6139	dwarf_keldagrim_house_rail_end	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6141	dwarf_keldagrim_house_rail_end2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6142	dwarf_keldagrim_house_rail_end2_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6140	dwarf_keldagrim_house_rail_end_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6126	dwarf_keldagrim_house_roof	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6128	dwarf_keldagrim_house_roof_corner	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6129	dwarf_keldagrim_house_roof_five	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6130	dwarf_keldagrim_house_roof_five_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6127	dwarf_keldagrim_house_roof_low	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6131	dwarf_keldagrim_house_roof_upper	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6117	dwarf_keldagrim_house_side_chimney	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6132	dwarf_keldagrim_house_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6136	dwarf_keldagrim_house_wall_lvl2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6133	dwarf_keldagrim_house_window	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6983	dwarf_keldagrim_house_window_open	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6137	dwarf_keldagrim_house_window_lvl2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6145	dwarf_keldagrim_interior_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6093	dwarf_keldagrim_kebab_fireplace	skill_cooking	configs/cooking_sources.loc	medium	fireplace; lostcity cooking_sources
+loc	6202	dwarf_keldagrim_lamp	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6203	dwarf_keldagrim_lamp_stand	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7011	dwarf_keldagrim_limpwurt_plant	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7012	dwarf_keldagrim_limpwurt_plant_small	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6143	dwarf_keldagrim_low_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6144	dwarf_keldagrim_low_wall_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8911	dwarf_keldagrim_metal_crate	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8912	dwarf_keldagrim_metal_crates	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6193	dwarf_keldagrim_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6981	dwarf_keldagrim_palace_join	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6982	dwarf_keldagrim_palace_join_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7016	dwarf_keldagrim_palace_pillar	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7017	dwarf_keldagrim_palace_pillar2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6973	dwarf_keldagrim_palace_statue	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6974	dwarf_keldagrim_palace_statue_mirror	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6192	dwarf_keldagrim_pickaxe_repairs	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7013	dwarf_keldagrim_pitcher_plant	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7014	dwarf_keldagrim_pitcher_plant_big	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7015	dwarf_keldagrim_pitcher_plant_massive	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	34010	dragonfruit_tree_2	skill_farming	configs/farming.loc	high	farming patch variants
+loc	6204	dwarf_keldagrim_poor_bed	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6094	dwarf_keldagrim_poor_fireplace	skill_cooking	configs/cooking_sources.loc	medium	fireplace; lostcity cooking_sources
+loc	6134	dwarf_keldagrim_poor_house_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6135	dwarf_keldagrim_poor_house_window	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6179	dwarf_keldagrim_potsandpans1	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6180	dwarf_keldagrim_potsandpans2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6205	dwarf_keldagrim_rich_bed	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6075	dwarf_keldagrim_secretary_smaller_table	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6076	dwarf_keldagrim_secretary_table	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6077	dwarf_keldagrim_secretary_table2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6078	dwarf_keldagrim_secretary_table3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6079	dwarf_keldagrim_secretary_table4	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6054	dwarf_keldagrim_shelf	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6056	dwarf_keldagrim_shelf_books	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6060	dwarf_keldagrim_shelf_poor	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6057	dwarf_keldagrim_shelf_tankards	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6055	dwarf_keldagrim_shelf_toolkit	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6154	dwarf_keldagrim_shelves1	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6155	dwarf_keldagrim_shelves2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6156	dwarf_keldagrim_shelves3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6157	dwarf_keldagrim_shelves4	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7018	dwarf_keldagrim_small_cupboard	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+varp	6025	varp_hc_stockmarket_rank11	player	configs/varp_defaults.varp	medium	family varp_hc_stockmarket_rank player
+loc	7008	dwarf_keldagrim_statue_sculptors_house	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7009	dwarf_keldagrim_statue_sculptors_house2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7010	dwarf_keldagrim_statue_sculptors_house3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6198	dwarf_keldagrim_table_big	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6199	dwarf_keldagrim_table_big_lamp	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6200	dwarf_keldagrim_table_posh	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6201	dwarf_keldagrim_table_posh_lamp	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6196	dwarf_keldagrim_table_small	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6197	dwarf_keldagrim_table_small_lamp	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6208	dwarf_keldagrim_throne	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6207	dwarf_keldagrim_throne_covered	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6991	dwarf_keldagrim_trade_floor_cornerne	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6990	dwarf_keldagrim_trade_floor_cornernw	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6992	dwarf_keldagrim_trade_floor_cornerse	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6993	dwarf_keldagrim_trade_floor_cornersw	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6994	dwarf_keldagrim_trade_floor_edge1	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6995	dwarf_keldagrim_trade_floor_edge2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6996	dwarf_keldagrim_trade_floor_edge3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6997	dwarf_keldagrim_trade_floor_edge4	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6998	dwarf_keldagrim_trade_floor_edge5	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6999	dwarf_keldagrim_trade_floor_edge6	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7000	dwarf_keldagrim_trade_floor_edge7	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	7001	dwarf_keldagrim_trade_floor_edge8	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6987	dwarf_keldagrim_trade_floor_outer_cornerne	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6986	dwarf_keldagrim_trade_floor_outer_cornernw	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6988	dwarf_keldagrim_trade_floor_outer_cornerse	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	8267	wildblood_hops_1_watered	skill_farming	configs/farming.loc	high	farming patch variants
+loc	6989	dwarf_keldagrim_trade_floor_outer_cornersw	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6184	dwarf_keldagrim_very_poor_bed	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6098	dwarf_keldagrim_wall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6191	dwarf_keldagrim_warhammer_repairs	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6066	dwarf_keldagrim_weapon_rack	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6067	dwarf_keldagrim_weapon_rack_full	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6068	dwarf_keldagrim_weapon_rack_full2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6069	dwarf_keldagrim_weapon_rack_full3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6099	dwarf_keldagrim_window	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	60063	dwarf_lighthouse_metal_crate_withpapers	quests/quest_horror	configs/quest_horror.loc	low	lighthouse dwarf crates; Horror lighthouse
+loc	60064	dwarf_lighthouse_metal_crates	quests/quest_horror	configs/quest_horror.loc	low	lighthouse dwarf crates; Horror lighthouse
+loc	5981	dwarf_lights	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5982	dwarf_lights_scorch_mark	general	configs/scorch_mark.loc	medium	scorch marks in keldagrim, prifddinas, tirannwn
+loc	5983	dwarf_lights_scorch_mark_v1	general	configs/scorch_mark.loc	medium	scorch marks in keldagrim, prifddinas, tirannwn
+loc	5984	dwarf_lights_scorch_mark_v2	general	configs/scorch_mark.loc	medium	scorch marks in keldagrim, prifddinas, tirannwn
+loc	6165	dwarf_market_clothes	skill_thieving	configs/thieving.loc	low	steal-from market stall
+loc	6166	dwarf_market_crafting	skill_thieving	configs/thieving.loc	low	steal-from market stall
+loc	8917	dwarf_metal_pitprop	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6007	dwarf_particles	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6008	dwarf_particles2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5993	dwarf_pitprop	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5994	dwarf_pitprop2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5995	dwarf_pitprop3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5996	dwarf_pitprop_l	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5997	dwarf_pitprop_r	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6041	dwarf_raft_base	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6042	dwarf_raft_base_back	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6043	dwarf_raft_boiler	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6044	dwarf_raft_boilerl	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6158	dwarf_red_fungi	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6159	dwarf_red_fungi2	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6160	dwarf_red_fungi3	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	6161	dwarf_red_fungi4	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5988	dwarf_ripple	stay	-	medium	ripple effect, scattered, no area
+loc	5974	dwarf_rock_blankwall	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5985	dwarf_rock_pool	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5987	dwarf_rock_pool_bits	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5986	dwarf_rock_pool_small	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf_ stem; placed keldagrim
+loc	5950	dwarf_rock_rockslide1	general	configs/rockslide.loc	medium	rockslide placed in many areas
+loc	5951	dwarf_rock_rockslide2	general	configs/rockslide.loc	medium	rockslide placed in many areas
+loc	5952	dwarf_rock_rockslide3	general	configs/rockslide.loc	medium	rockslide placed in many areas
+loc	5953	dwarf_rock_rockslide4	general	configs/rockslide.loc	medium	rockslide placed in many areas

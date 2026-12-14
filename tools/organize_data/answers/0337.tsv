@@ -1,0 +1,224 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	1901	cluehelper_fairyring_hard_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1902	cluehelper_fairyring_hard_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1903	cluehelper_fairyring_hard_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1904	cluehelper_fairyring_hard_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1905	cluehelper_fairyring_hard_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1906	cluehelper_fairyring_hard_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1907	cluehelper_fairyring_hard_6	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1908	cluehelper_fairyring_hard_7	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1909	cluehelper_fairyring_hard_8	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1910	cluehelper_fairyring_hard_9	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	3504	cluehelper_fairyring_hard_vm01	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	685	cluehelper_hotcold_beginner_draynor_manor_mushrooms	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	686	cluehelper_hotcold_beginner_draynor_wheat_field	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	687	cluehelper_hotcold_beginner_ice_mountain	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	688	cluehelper_hotcold_beginner_lumbridge_cow_field	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	689	cluehelper_hotcold_beginner_northeast_of_al_kharid_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2297	cluehelper_hotcold_cluequest_3	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	692	cluehelper_hotcold_master_asgarnia_barb	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	694	cluehelper_hotcold_master_asgarnia_cow	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	696	cluehelper_hotcold_master_asgarnia_craft_guild	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	691	cluehelper_hotcold_master_asgarnia_jatix	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	693	cluehelper_hotcold_master_asgarnia_miazrqa	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	698	cluehelper_hotcold_master_asgarnia_mudskipper	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	695	cluehelper_hotcold_master_asgarnia_party_room	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	697	cluehelper_hotcold_master_asgarnia_rimmington	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	699	cluehelper_hotcold_master_asgarnia_troll	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	690	cluehelper_hotcold_master_asgarnia_warriors	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	701	cluehelper_hotcold_master_desert_alkharid_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	703	cluehelper_hotcold_master_desert_bedabin_camp	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	700	cluehelper_hotcold_master_desert_genie	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	702	cluehelper_hotcold_master_desert_menaphos_gate	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	706	cluehelper_hotcold_master_desert_mta	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	705	cluehelper_hotcold_master_desert_pollnivneach	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	707	cluehelper_hotcold_master_desert_shanty	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	708	cluehelper_hotcold_master_desert_ullek	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	704	cluehelper_hotcold_master_desert_uzer	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	716	cluehelper_hotcold_master_feldip_hills_cw_balloon	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	711	cluehelper_hotcold_master_feldip_hills_gnome_gliter	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	709	cluehelper_hotcold_master_feldip_hills_jiggig	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	712	cluehelper_hotcold_master_feldip_hills_rantz	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	714	cluehelper_hotcold_master_feldip_hills_red_chin	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	715	cluehelper_hotcold_master_feldip_hills_se	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	713	cluehelper_hotcold_master_feldip_hills_south	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	710	cluehelper_hotcold_master_feldip_hills_sw	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	728	cluehelper_hotcold_master_fremennik_province_astral_alter	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	722	cluehelper_hotcold_master_fremennik_province_etceteria_castle	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	724	cluehelper_hotcold_master_fremennik_province_fremmy_isles_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	719	cluehelper_hotcold_master_fremennik_province_kelgadrim_entrance	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	721	cluehelper_hotcold_master_fremennik_province_lighthouse	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	730	cluehelper_hotcold_master_fremennik_province_lunar_north	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	729	cluehelper_hotcold_master_fremennik_province_lunar_village	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	723	cluehelper_hotcold_master_fremennik_province_misc_courtyard	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	717	cluehelper_hotcold_master_fremennik_province_mtn_camp	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	727	cluehelper_hotcold_master_fremennik_province_pirates_cove	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	718	cluehelper_hotcold_master_fremennik_province_rellekka_hunter	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	720	cluehelper_hotcold_master_fremennik_province_sw	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	725	cluehelper_hotcold_master_fremennik_province_west_isles_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	726	cluehelper_hotcold_master_fremennik_province_west_jatizso_entrance	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	731	cluehelper_hotcold_master_isle_of_souls_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	748	cluehelper_hotcold_master_kandarin_ba_agility_course	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	747	cluehelper_hotcold_master_kandarin_baxtorian_falls	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	733	cluehelper_hotcold_master_kandarin_catherby	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	740	cluehelper_hotcold_master_kandarin_fight_arena	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	737	cluehelper_hotcold_master_kandarin_fishing_build	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	734	cluehelper_hotcold_master_kandarin_grand_tree	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	742	cluehelper_hotcold_master_kandarin_grave_of_scorpius	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	743	cluehelper_hotcold_master_kandarin_khazard_battlefield	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	736	cluehelper_hotcold_master_kandarin_mcgrubors_wood	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	739	cluehelper_hotcold_master_kandarin_necro_tower	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	746	cluehelper_hotcold_master_kandarin_outpost	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	735	cluehelper_hotcold_master_kandarin_seers	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	732	cluehelper_hotcold_master_kandarin_sinclar_mansion	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	745	cluehelper_hotcold_master_kandarin_sw_tree_gnome_stronghold	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	741	cluehelper_hotcold_master_kandarin_tree_gnome_village	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	744	cluehelper_hotcold_master_kandarin_west_ardy	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	738	cluehelper_hotcold_master_kandarin_witchhaven	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	750	cluehelper_hotcold_master_karamja_brimhaven_fruit_tree	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	755	cluehelper_hotcold_master_karamja_crash_island	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	752	cluehelper_hotcold_master_karamja_glider	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	753	cluehelper_hotcold_master_karamja_kharazi_ne	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	754	cluehelper_hotcold_master_karamja_kharazi_sw	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	749	cluehelper_hotcold_master_karamja_musa_point	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	751	cluehelper_hotcold_master_karamja_west_brimhaven	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	760	cluehelper_hotcold_master_misthalin_draynor_bank	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	759	cluehelper_hotcold_master_misthalin_gertudes	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	761	cluehelper_hotcold_master_misthalin_lumber_yard	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	757	cluehelper_hotcold_master_misthalin_lumbridge	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	758	cluehelper_hotcold_master_misthalin_lumbridge_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	756	cluehelper_hotcold_master_misthalin_varrock_stone_circle	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	762	cluehelper_hotcold_master_morytania_burgh_de_rott	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	763	cluehelper_hotcold_master_morytania_darkmeyer	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	771	cluehelper_hotcold_master_morytania_dragontooth_north	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	772	cluehelper_hotcold_master_morytania_dragontooth_south	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	767	cluehelper_hotcold_master_morytania_haunted_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	765	cluehelper_hotcold_master_morytania_hollows	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	768	cluehelper_hotcold_master_morytania_mausoleum	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	769	cluehelper_hotcold_master_morytania_mos_les_harmless	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	770	cluehelper_hotcold_master_morytania_mos_les_harmless_bar	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	764	cluehelper_hotcold_master_morytania_port_phasmatys	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	773	cluehelper_hotcold_master_morytania_slepe_tents	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	766	cluehelper_hotcold_master_morytania_swamp	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	4963	cluehelper_hotcold_master_sail_buccaneers_haven	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	7053	cluehelper_hotcold_master_sail_drumstick_isle	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	7051	cluehelper_hotcold_master_sail_great_conch	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	3689	cluehelper_hotcold_master_varlamore_aldarin_theatre	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	3489	cluehelper_hotcold_master_varlamore_bazaar	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	3487	cluehelper_hotcold_master_varlamore_oasis	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	5182	cluehelper_hotcold_master_varlamore_rainforest_centre	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	3488	cluehelper_hotcold_master_varlamore_sunset	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	777	cluehelper_hotcold_master_western_province_arandar	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	774	cluehelper_hotcold_master_western_province_eagles_peak	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	778	cluehelper_hotcold_master_western_province_elf_camp_east	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	779	cluehelper_hotcold_master_western_province_elf_camp_nw	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	780	cluehelper_hotcold_master_western_province_lletya	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	775	cluehelper_hotcold_master_western_province_piscatoris	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	776	cluehelper_hotcold_master_western_province_piscatoris_hunter_area	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	781	cluehelper_hotcold_master_western_province_tyras	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	782	cluehelper_hotcold_master_western_province_zulandra	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	783	cluehelper_hotcold_master_wilderness_5	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	784	cluehelper_hotcold_master_wilderness_12	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	785	cluehelper_hotcold_master_wilderness_20	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	786	cluehelper_hotcold_master_wilderness_27	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	787	cluehelper_hotcold_master_wilderness_28	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	788	cluehelper_hotcold_master_wilderness_32	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	789	cluehelper_hotcold_master_wilderness_35	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	790	cluehelper_hotcold_master_wilderness_37	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	791	cluehelper_hotcold_master_wilderness_38	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	792	cluehelper_hotcold_master_wilderness_49	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	793	cluehelper_hotcold_master_wilderness_54	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	807	cluehelper_hotcold_master_zeah_arceuus_house	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	794	cluehelper_hotcold_master_zeah_blastmine_bank	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	795	cluehelper_hotcold_master_zeah_blastmine_north	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	802	cluehelper_hotcold_master_zeah_combat_ring	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	817	cluehelper_hotcold_master_zeah_crimson_swifts	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	816	cluehelper_hotcold_master_zeah_dairy_cow	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	806	cluehelper_hotcold_master_zeah_dark_altar	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	808	cluehelper_hotcold_master_zeah_essence_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	809	cluehelper_hotcold_master_zeah_essence_mine_ne	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	815	cluehelper_hotcold_master_zeah_farming_guild_w	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	811	cluehelper_hotcold_master_zeah_golden_field_tavern	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	805	cluehelper_hotcold_master_zeah_housechurch	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	804	cluehelper_hotcold_master_zeah_library	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	801	cluehelper_hotcold_master_zeah_lizardman	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	797	cluehelper_hotcold_master_zeah_lovakengj_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	796	cluehelper_hotcold_master_zeah_lovakite_furnace	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	812	cluehelper_hotcold_master_zeah_mess_hall	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	800	cluehelper_hotcold_master_zeah_overpass	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	810	cluehelper_hotcold_master_zeah_piscarilus_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	799	cluehelper_hotcold_master_zeah_shayzien_bank	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	803	cluehelper_hotcold_master_zeah_shayzien_bank_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	798	cluehelper_hotcold_master_zeah_sulphr_mine	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	814	cluehelper_hotcold_master_zeah_vannahs_farm_store	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	813	cluehelper_hotcold_master_zeah_watsons_house	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2223	cluehelper_map_beginner_0	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2224	cluehelper_map_beginner_1	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2225	cluehelper_map_beginner_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2226	cluehelper_map_beginner_3	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2227	cluehelper_map_beginner_4	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2303	cluehelper_map_cluequest_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	2228	cluehelper_map_easy_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2229	cluehelper_map_easy_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2230	cluehelper_map_easy_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2231	cluehelper_map_easy_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2232	cluehelper_map_easy_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2233	cluehelper_map_easy_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2234	cluehelper_map_easy_6	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2254	cluehelper_map_elite_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2255	cluehelper_map_elite_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2256	cluehelper_map_elite_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2257	cluehelper_map_elite_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2258	cluehelper_map_elite_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2259	cluehelper_map_elite_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2247	cluehelper_map_hard_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2248	cluehelper_map_hard_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2249	cluehelper_map_hard_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2250	cluehelper_map_hard_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2251	cluehelper_map_hard_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2252	cluehelper_map_hard_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2253	cluehelper_map_hard_6	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2235	cluehelper_map_medium_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2236	cluehelper_map_medium_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2237	cluehelper_map_medium_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2238	cluehelper_map_medium_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2239	cluehelper_map_medium_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2240	cluehelper_map_medium_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2241	cluehelper_map_medium_6	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2242	cluehelper_map_medium_7	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2243	cluehelper_map_medium_8	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2244	cluehelper_map_medium_9	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2245	cluehelper_map_medium_10	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2246	cluehelper_map_medium_11	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	2304	cluehelper_map_sote_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1876	cluehelper_music_easy_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1877	cluehelper_music_easy_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1878	cluehelper_music_easy_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1879	cluehelper_music_easy_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1880	cluehelper_music_easy_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1881	cluehelper_music_easy_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1898	cluehelper_music_elite_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1899	cluehelper_music_elite_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1889	cluehelper_music_hard_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1890	cluehelper_music_hard_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1891	cluehelper_music_hard_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1892	cluehelper_music_hard_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1893	cluehelper_music_hard_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1894	cluehelper_music_hard_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1895	cluehelper_music_hard_6	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1896	cluehelper_music_hard_7	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1897	cluehelper_music_hard_8	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	3503	cluehelper_music_hard_vm01	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1882	cluehelper_music_medium_0	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1883	cluehelper_music_medium_1	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1884	cluehelper_music_medium_2	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1885	cluehelper_music_medium_3	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1886	cluehelper_music_medium_4	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1887	cluehelper_music_medium_5	minigames/game_trail	configs/game_trail.dbrow	high	cluehelper stem; trail obj/script user
+dbrow	1719	cluehelper_outfit_cryptic_master_juna	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1721	cluehelper_outfit_cryptic_master_mage_of_zamorak	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1720	cluehelper_outfit_cryptic_master_sir_vyvin_armour	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1718	cluehelper_outfit_cryptic_master_viggora	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1599	cluehelper_outfit_emote_beginner_0	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1600	cluehelper_outfit_emote_beginner_2	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows
+dbrow	1601	cluehelper_outfit_emote_beginner_3	minigames/game_trail	configs/game_trail.dbrow	medium	cluehelper stem; used by clue dbrows

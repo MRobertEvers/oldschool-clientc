@@ -1,0 +1,247 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	10446	trail_saradomin_cloak	trail	configs/trail.obj	low	trail_ stem; god cloak reward
+loc	40067	con_contract_hosidius_south_range_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40068	con_contract_hosidius_south_range_fixed	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40072	con_contract_longtable_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40077	con_contract_shelves_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40069	con_contract_sidetable_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40081	con_contract_singlebed_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40070	con_contract_table_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39941	con_contract_varrock_mid_bed_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39940	con_contract_varrock_mid_bed_default	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39942	con_contract_varrock_mid_bed_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39946	con_contract_varrock_mid_bed_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39944	con_contract_varrock_mid_bed_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39943	con_contract_varrock_mid_bed_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39945	con_contract_varrock_mid_bed_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39954	con_contract_varrock_mid_chair_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39955	con_contract_varrock_mid_chair_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39959	con_contract_varrock_mid_chair_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39957	con_contract_varrock_mid_chair_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39956	con_contract_varrock_mid_chair_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39958	con_contract_varrock_mid_chair_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39947	con_contract_varrock_mid_dresser_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39989	con_contract_varrock_mid_hotspot1	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39990	con_contract_varrock_mid_hotspot2	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	6109	dwarf_keldagrim_door_poor_open	areas/area_keldagrim	configs/keldagrim.loc	medium	placed Keldagrim; Keldagrim door
+loc	39991	con_contract_varrock_mid_hotspot3	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39992	con_contract_varrock_mid_hotspot4	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39993	con_contract_varrock_mid_hotspot5	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39994	con_contract_varrock_mid_hotspot6	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39995	con_contract_varrock_mid_hotspot7	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39996	con_contract_varrock_mid_hotspot8	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39953	con_contract_varrock_mid_mirror_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39934	con_contract_varrock_mid_shelves_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39935	con_contract_varrock_mid_shelves_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39939	con_contract_varrock_mid_shelves_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39937	con_contract_varrock_mid_shelves_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39936	con_contract_varrock_mid_shelves_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39938	con_contract_varrock_mid_shelves_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39928	con_contract_varrock_mid_table_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39929	con_contract_varrock_mid_table_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39933	con_contract_varrock_mid_table_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39931	con_contract_varrock_mid_table_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39930	con_contract_varrock_mid_table_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39932	con_contract_varrock_mid_table_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39910	con_contract_varrock_north_bookcase_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39911	con_contract_varrock_north_bookcase_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39915	con_contract_varrock_north_bookcase_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39913	con_contract_varrock_north_bookcase_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39912	con_contract_varrock_north_bookcase_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39914	con_contract_varrock_north_bookcase_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39898	con_contract_varrock_north_cabinet1_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39904	con_contract_varrock_north_cabinet2_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39897	con_contract_varrock_north_clock_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39891	con_contract_varrock_north_diningtable_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39892	con_contract_varrock_north_diningtable_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39896	con_contract_varrock_north_diningtable_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39894	con_contract_varrock_north_diningtable_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39893	con_contract_varrock_north_diningtable_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39895	con_contract_varrock_north_diningtable_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39922	con_contract_varrock_north_drawers_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39923	con_contract_varrock_north_drawers_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+obj	26950	pharaohs_sceptre_charged_initial	stay	-	medium	only a placeholder refs it
+loc	39927	con_contract_varrock_north_drawers_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39925	con_contract_varrock_north_drawers_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39924	con_contract_varrock_north_drawers_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39926	con_contract_varrock_north_drawers_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39981	con_contract_varrock_north_hotspot1	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39982	con_contract_varrock_north_hotspot2	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39983	con_contract_varrock_north_hotspot3	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39984	con_contract_varrock_north_hotspot4	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39985	con_contract_varrock_north_hotspot5	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39986	con_contract_varrock_north_hotspot6	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39987	con_contract_varrock_north_hotspot7	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39988	con_contract_varrock_north_hotspot8	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39916	con_contract_varrock_north_wardrobe_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39917	con_contract_varrock_north_wardrobe_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39921	con_contract_varrock_north_wardrobe_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39919	con_contract_varrock_north_wardrobe_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39918	con_contract_varrock_north_wardrobe_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39920	con_contract_varrock_north_wardrobe_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39997	con_contract_varrock_south_hotspot1	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39998	con_contract_varrock_south_hotspot2	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39999	con_contract_varrock_south_hotspot3	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40000	con_contract_varrock_south_hotspot4	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40001	con_contract_varrock_south_hotspot6	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40286	con_contract_varrock_south_hotspot5	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39973	con_contract_varrock_south_medium_bed_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39972	con_contract_varrock_south_medium_bed_default	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39974	con_contract_varrock_south_medium_bed_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39978	con_contract_varrock_south_medium_bed_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39976	con_contract_varrock_south_medium_bed_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39975	con_contract_varrock_south_medium_bed_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39977	con_contract_varrock_south_medium_bed_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39960	con_contract_varrock_south_medium_table_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39961	con_contract_varrock_south_medium_table_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39965	con_contract_varrock_south_medium_table_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39963	con_contract_varrock_south_medium_table_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39962	con_contract_varrock_south_medium_table_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39964	con_contract_varrock_south_medium_table_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39979	con_contract_varrock_south_range_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39980	con_contract_varrock_south_range_fixed	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39966	con_contract_varrock_south_small_table_broken	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	8584	onion_fullygrown	skill_farming	configs/veg_patch.loc	high	farming veg patch; skill_farming script
+loc	39967	con_contract_varrock_south_small_table_editable	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39971	con_contract_varrock_south_small_table_mahogany	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39969	con_contract_varrock_south_small_table_oak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39968	con_contract_varrock_south_small_table_regular	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	39970	con_contract_varrock_south_small_table_teak	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	40075	con_contract_wardrobe_empty	skill_construction	configs/construction_contracts.loc	high	con_contract stem; hotspot tables; stem skill_construction
+loc	57856	conch_beanchair_tortugan01_default01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57860	conch_bed_tortugan01_default01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57878	conch_bucket_tortugan01_sand01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57879	conch_bucket_tortugan02_sand01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57905	conch_cliff_path_entrance	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57906	conch_cliff_path_exit	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57882	conch_crate_tortugan01_empty01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57883	conch_crate_tortugan01_empty01_small	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57885	conch_crate_tortugan01_jellyfish01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57884	conch_crate_tortugan01_water01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57839	conch_fence	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57995	conch_gryphon_belle	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57992	conch_gryphon_bloodsplatter01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57993	conch_gryphon_bloodsplatter02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57994	conch_gryphon_bloodsplatter03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57960	conch_gryphon_droppings01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57961	conch_gryphon_droppings02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57962	conch_gryphon_droppings03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57963	conch_gryphon_droppings04	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57964	conch_gryphon_feathers01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57965	conch_gryphon_feathers02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57966	conch_gryphon_feathers03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57967	conch_gryphon_feathers04	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57968	conch_gryphon_feathers05	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57969	conch_gryphon_feathers06	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57970	conch_gryphon_feathers07	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57971	conch_gryphon_feathers08	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57972	conch_gryphon_feathers09	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57973	conch_gryphon_feathers10	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57974	conch_gryphon_feathers11	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57975	conch_gryphon_feathers12	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57908	conch_gryphon_lair_entrance	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57909	conch_gryphon_lair_exit	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57910	conch_gryphon_nest01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57914	conch_gryphon_nest02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57911	conch_gryphon_nest01a	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57912	conch_gryphon_nest01b	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57913	conch_gryphon_nest01c	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57915	conch_gryphon_task_lair_entrance	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57916	conch_gryphon_task_lair_exit	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57881	conch_plank_tortugan01_stacked01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57854	conch_planter_tortugan_01_default01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57877	conch_pottery_tortugan01_water01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57901	conch_rack_tortugan01_farming01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57902	conch_rack_tortugan01_farming02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57893	conch_rack_tortugan01_scenery01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57894	conch_rack_tortugan01_scenery02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57895	conch_rack_tortugan01_scenery03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57896	conch_rack_tortugan01_scenery01_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57897	conch_rack_tortugan01_scenery02_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57898	conch_rack_tortugan01_scenery03_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57899	conch_rack_tortugan01_scenery04_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57900	conch_rack_tortugan01_scenery05_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57847	conch_roofkit_slope_corner_outside01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57845	conch_roofkit_slope_straight_edge01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57846	conch_roofkit_slope_straight_edge_mirror01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	33735	potato_cactus_1	skill_farming	configs/cactus_patch.loc	high	used by farming cactus patches
+loc	57844	conch_roofkit_slope_straight_middle01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57853	conch_roofkit_support	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57849	conch_roofkit_top_edge_corner01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57850	conch_roofkit_top_edge_corner01_mirror	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57848	conch_roofkit_top_edge_middle01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57852	conch_roofkit_top_edge_middle02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57851	conch_roofkit_top_middle01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57951	conch_rowboat_east	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57950	conch_rowboat_north	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57952	conch_rowboat_south	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57870	conch_shelf_tortugan01_candles01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57871	conch_shelf_tortugan01_food01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57872	conch_shelf_tortugan01_hat01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57873	conch_shelf_tortugan01_tools01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57874	conch_shelf_tortugan02_bottles01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57875	conch_shelf_tortugan02_bottles02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57876	conch_shelf_tortugan02_food01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57857	conch_table_tortugan01_1x1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57858	conch_table_tortugan01_1x2	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57880	conch_table_tortugan01_saw01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57855	conch_tent_tortugan01_default01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57886	conch_tortugan01_jellyfish01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57888	conch_tortugan01_rug01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57889	conch_tortugan01_rug02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57887	conch_tortugan01_torch01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57976	conch_tortugan_shell_cracked01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57977	conch_tortugan_shell_cracked02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57978	conch_tortugan_shell_cracked03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57979	conch_tortugan_shell_cracked04	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57980	conch_tortugan_shell_cracked05	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57982	conch_tortugan_shell_cracked06	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57983	conch_tortugan_shell_cracked07	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57981	conch_tortugan_shell_cracked05_2x2	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57989	conch_tortugan_skeleton_claw01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57991	conch_tortugan_skeleton_complete01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57990	conch_tortugan_skeleton_leg01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57984	conch_tortugan_skeleton_shell01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57985	conch_tortugan_skeleton_shell02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+obj	3463	shadekey_black_black	minigames/game_mortton	configs/mortton.obj	high	lostcity mortton; single script folder
+loc	57986	conch_tortugan_skeleton_skull01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57987	conch_tortugan_skeleton_skull02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57988	conch_tortugan_skeleton_skull03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57907	conch_underwater_cave_entrance	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57827	conch_walkit_painted_lvl0	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57828	conch_walkit_painted_lvl0_window	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57824	conch_walkit_unpainted_lvl0	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57826	conch_walkit_unpainted_lvl0_doorway01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57825	conch_walkit_unpainted_lvl0_window	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57835	conch_walkit_wooden_frame01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57837	conch_walkit_wooden_frame02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57838	conch_walkit_wooden_frame03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57836	conch_walkit_wooden_frame01_mirror	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57830	conch_walkit_wooden_lvl0	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57833	conch_walkit_wooden_lvl1	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57832	conch_walkit_wooden_lvl0_doorway01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57831	conch_walkit_wooden_lvl0_window	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57834	conch_walkit_wooden_lvl1_window	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57840	conch_wallkit_decor_shells01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57841	conch_wallkit_decor_shells02	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57842	conch_wallkit_decor_shells03	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57843	conch_wallkit_decor_shells04	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	57859	conch_wheelbarrow_tortugan01_default01	areas/area_great_conch	configs/great_conch.loc	medium	stem conch_; Tortugan Great Conch scenery
+loc	20345	contact_bakerymarket	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20326	contact_bank_booth_broken_01	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20327	contact_bank_booth_broken_02	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20328	contact_bank_booth_broken_03	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20338	contact_bank_door	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20339	contact_bank_door_mirror	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20329	contact_bank_table_01	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20330	contact_bank_table_02	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20322	contact_bank_vault	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20341	contact_barricade	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	44049	contact_barricade_noop	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20387	contact_bed_green	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20386	contact_bed_red	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	47352	contact_book_table	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20371	contact_brokenlogs	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20352	contact_chair4	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	47351	contact_chair4_big	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact
+loc	20289	contact_chasm_exit	quests/quest_contact	configs/contact.loc	high	stem contact_; stem table quest_contact

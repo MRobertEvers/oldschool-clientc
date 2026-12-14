@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	43487	group_storage_ge	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43494	group_storage_gnome	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43498	group_storage_jatizso	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43488	group_storage_lumbridge	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43499	group_storage_neitiznot	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43496	group_storage_pest	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43492	group_storage_seers	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	43493	group_storage_yanille	general	configs/group_storage.loc	medium	same chest in many towns; no area
+loc	57918	gryphon_boss_whirlwind_active_1	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57920	gryphon_boss_whirlwind_active_2	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57922	gryphon_boss_whirlwind_active_3	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57924	gryphon_boss_whirlwind_active_4	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57926	gryphon_boss_whirlwind_active_5	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57917	gryphon_boss_whirlwind_initial_1	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57919	gryphon_boss_whirlwind_initial_2	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57921	gryphon_boss_whirlwind_initial_3	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57923	gryphon_boss_whirlwind_initial_4	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	57925	gryphon_boss_whirlwind_initial_5	bosses/boss_gryphon	configs/gryphon.loc	medium	stem gryphon_boss; ten whirlwind locs
+loc	31683	guardian_dawn_statue	minigames/minigame_grotesque	configs/grotesque.loc	high	Dawn and Dusk statues; Grotesque Guardians
+loc	31677	guardian_dawn_statue_visible	minigames/minigame_grotesque	configs/grotesque.loc	high	Dawn and Dusk statues; Grotesque Guardians
+loc	31682	guardian_dusk_statue	minigames/minigame_grotesque	configs/grotesque.loc	high	Dawn and Dusk statues; Grotesque Guardians
+loc	31676	guardian_dusk_statue_visible	minigames/minigame_grotesque	configs/grotesque.loc	high	Dawn and Dusk statues; Grotesque Guardians
+loc	19038	gub_wintumber_tree_standard	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	46538	gub_wintumber_tree_standard_noop	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	46539	gub_wintumber_tree_standard_noop_large	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	19030	gublinch_snow_1	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	19031	gublinch_snow_2	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	19033	gublinch_snow_3	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	19034	gublinch_snow_4	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	19035	gublinch_snow_5	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	15615	gublinch_snow_small_1	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	15616	gublinch_snow_small_2	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	15617	gublinch_snow_small_3	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	26703	gublinch_snow_small_4	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	26704	gublinch_snow_small_5	stay	-	medium	unknown event stem; no refs, unplaced or unknown square
+loc	1680	guideropes1	general	configs/guideropes.loc	medium	placed Al Kharid, desert, Fossil Island
+loc	1681	guideropes2	general	configs/guideropes.loc	medium	placed Al Kharid, desert, Fossil Island
+loc	63871	gy_agility_mast01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63665	gy_barrel01_water01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63660	gy_blind_seer_crate	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63862	gy_bridge01_broken03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63857	gy_bridge01_built01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63859	gy_bridge01_built02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63861	gy_bridge01_built03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63858	gy_bridge01_fixed01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63860	gy_bridge01_fixed02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63863	gy_bridge01_fixed03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63842	gy_bridge01_planks01_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63844	gy_bridge01_planks01_damaged01_blocked	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63843	gy_bridge01_planks01_damaged01_unblocked	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63845	gy_bridge02_planks01_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63846	gy_bridge03_planks01_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63888	gy_cage_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63661	gy_crate01_single01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63662	gy_crate01_stacked01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63663	gy_crate01_stacked01_small01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63664	gy_crate02_floating01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63644	gy_echo_1_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63645	gy_echo_2_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63646	gy_echo_3_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63647	gy_echo_4_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63648	gy_echo_5_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63649	gy_echo_6_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63650	gy_echo_no_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63651	gy_echo_staked	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63827	gy_pier_broken01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63828	gy_pier_broken01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63831	gy_pier_cutoff02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63833	gy_pier_cutoff03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63829	gy_pier_cutoff01_corner01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+varp	568	varp_twocats_varbit	quests/quest_atailoftwocats	configs/twocats.varp	high	stem twocats; existing twocats.varp
+loc	63830	gy_pier_cutoff01_corner01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63832	gy_pier_cutoff02_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63834	gy_pier_cutoff03_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63835	gy_pier_edge01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63837	gy_pier_edge02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63836	gy_pier_edge01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63838	gy_pier_edge02_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63840	gy_pier_gangplank01_tile01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63841	gy_pier_gangplank01_tile01_end	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63851	gy_pier_low_pillar01_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63852	gy_pier_low_pillar01_offset02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63854	gy_pier_low_pillar02_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63855	gy_pier_low_pillar02_offset02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63824	gy_pier_middle01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63825	gy_pier_middle02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63826	gy_pier_middle03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63839	gy_pier_support01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63666	gy_planks01_layed01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63667	gy_planks01_layed02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63638	gy_raeun_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63641	gy_raeun_stake_defeated	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63642	gy_raeun_stake_inside_fight	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63639	gy_raeun_stake_no_stake	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+obj	11037	olaf2_brine_sabre	quests/quest_olafsquest	configs/olafsquest.obj	medium	stem olaf2; quest item
+loc	63640	gy_raeun_stake_not_defeated	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63890	gy_rocks01_medium01_outcrop01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63891	gy_rocks02_small01_outcrop01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63892	gy_rocks02_small02_outcrop01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63822	gy_ship_mast01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63823	gy_ship_mast02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63804	gy_ship_medium01_default01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63805	gy_ship_medium01_default01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63631	gy_staging_door	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63632	gy_staging_door_blocked	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63630	gy_staging_door_multi	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63633	gy_staging_logbook_chest_closed	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63634	gy_staging_logbook_chest_open	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63635	gy_staging_mast	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63637	gy_staging_mast_noop	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63636	gy_staging_mast_op	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63624	gy_staging_poi_1	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63625	gy_staging_poi_2	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63626	gy_staging_poi_3	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63653	gy_supply_crate_swordfish	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63652	gy_supply_crate_tuna	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63654	gy_treasure_chest_ruby_closed	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63655	gy_treasure_chest_ruby_open	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63656	gy_treasure_chest_sapphire_closed	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63657	gy_treasure_chest_sapphire_open	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63886	gy_viking_ship01_soldier01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63887	gy_viking_ship01_soldier01_mirror01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+npc	3317	0_48_48_newbiefishing	tutorial	configs/tutorial.npc	high	real; LostCity tutorial; placed Tutorial Island
+loc	63658	gy_waterlogged_book_chest_closed	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63659	gy_waterlogged_book_chest_open	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63866	gy_wreck01_choppable01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63869	gy_wreck01_choppable02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63870	gy_wreck_blocking01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63817	gy_wreck_boat_back01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63806	gy_wreck_boat_mid01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63807	gy_wreck_boat_mid02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63809	gy_wreck_boat_mid04	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63810	gy_wreck_boat_mid05	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63812	gy_wreck_boat_mid06	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63814	gy_wreck_boat_mid07	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63815	gy_wreck_boat_mid08	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63816	gy_wreck_boat_mid09	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63808	gy_wreck_boat_mid03_side01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63811	gy_wreck_boat_mid05_resize01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63813	gy_wreck_boat_mid06_resize01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63818	gy_wreck_boat_rib01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63793	gy_wreck_large01_horizontal01_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63796	gy_wreck_large01_horizontal02_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63799	gy_wreck_large01_horizontal03_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63801	gy_wreck_large01_horizontal04_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63802	gy_wreck_large01_vertical01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63803	gy_wreck_large01_vertical01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63819	gy_wreck_mast01_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63820	gy_wreck_mast01_damaged02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63821	gy_wreck_mast02_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63864	gy_wreck_medium01_choppable01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63867	gy_wreck_medium01_choppable02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63865	gy_wreck_medium01_chopped01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63868	gy_wreck_medium01_chopped02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63770	gy_wreck_medium01_default01_damaged01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63772	gy_wreck_medium01_horizontal01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63776	gy_wreck_medium01_horizontal02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63773	gy_wreck_medium01_horizontal01_diagonal01_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63774	gy_wreck_medium01_horizontal01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63777	gy_wreck_medium01_horizontal02_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63778	gy_wreck_medium01_vertical01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63781	gy_wreck_medium01_vertical02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63786	gy_wreck_medium01_vertical03	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63780	gy_wreck_medium01_vertical01_mirror	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63782	gy_wreck_medium01_vertical02_crashed01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63783	gy_wreck_medium01_vertical02_mirror_offset01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63847	gy_wreck_obstacle01	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63849	gy_wreck_obstacle02	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	63848	gy_wreck_obstacle01_visible	quests/quest_graveyard	configs/graveyard.loc	high	stem gy_; same squares as graveyard_ locs
+loc	41613	gz_barrier	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41615	gz_boardgame_poster	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39137	gz_boardgames_barstool	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39138	gz_boardgames_barstool_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	37606	gz_boardgames_table	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39131	gz_boardgames_table_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39130	gz_boardgames_table_chess	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39136	gz_boardgames_table_chess_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39128	gz_boardgames_table_draughts	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39134	gz_boardgames_table_draughts_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39129	gz_boardgames_table_runelink	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39135	gz_boardgames_table_runelink_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39127	gz_boardgames_table_runesquares	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39133	gz_boardgames_table_runesquares_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39126	gz_boardgames_table_runeversi	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39132	gz_boardgames_table_runeversi_blue	minigames/game_gamesroom/general	configs/boardgames.loc	high	LostCity gamesroom boardgames; stem gz_
+loc	39139	gz_canopy_pillar_01	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	39140	gz_canopy_pillar_02	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	39141	gz_canopy_pillar_03	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+obj	23577	br_3dosepotionofsaradomin	skill_herblore	configs/herblore.obj	medium	potion dose; herblore product
+loc	39142	gz_canopy_pillar_04	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	39144	gz_canopy_small	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41609	gz_fence	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41608	gz_rugcorner	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41005	gz_rugmiddle	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	39145	gz_rugside	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41610	gz_wall_fence_connector_right	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41611	gz_wall_fence_connector_left	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	41612	gz_wall_fence_end	minigames/game_gamesroom/general	configs/gamesroom.loc	medium	stem gz_ with boardgames scenery
+loc	5119	hairdresser_icon	general	configs/hairdresser_icon.loc	medium	placed Varrock, Falador, Cam Torum
+loc	723	halfburiedskeleton2	stay	-	medium	unplaced scenery; nothing points anywhere
+loc	39527	hallowed_construction_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39529	hallowed_construction_multi_2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39531	hallowed_construction_panel_1_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39532	hallowed_construction_panel_2_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39528	hallowed_construction_pool_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39530	hallowed_construction_pool_multi_2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39538	hallowed_f5_bridge_coffin	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38837	hallowed_f5_bridge_coffin_looted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39536	hallowed_f5_grapple_coffin	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38833	hallowed_f5_grapple_coffin_looted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+varp	3752	varp_total_muspah_kills	bosses/boss_muspah	configs/muspah.varp	medium	stem muspah; existing muspah.varp
+loc	39537	hallowed_f5_portal_coffin	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38835	hallowed_f5_portal_coffin_looted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39539	hallowed_final_chest	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39540	hallowed_final_chest_barrier	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38839	hallowed_final_chest_looted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38838	hallowed_final_chest_unlooted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38409	hallowed_fire_trap	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38427	hallowed_fire_trap_animations	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38416	hallowed_fire_trap_t2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38421	hallowed_fire_trap_t3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38417	hallowed_fire_trap_t2_v2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38418	hallowed_fire_trap_t2_v3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38419	hallowed_fire_trap_t2_v4	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38420	hallowed_fire_trap_t2_v5	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38422	hallowed_fire_trap_t3_v2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38423	hallowed_fire_trap_t3_v3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38424	hallowed_fire_trap_t3_v4	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38425	hallowed_fire_trap_t3_v5	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38410	hallowed_fire_trap_v2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38411	hallowed_fire_trap_v3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38412	hallowed_fire_trap_v4	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38413	hallowed_fire_trap_v5	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38414	hallowed_fire_trap_v6	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38415	hallowed_fire_trap_v7	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38408	hallowed_invisible_npc	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	8819	mourning_poordooropen	areas/area_ardougne_west	configs/doors.loc	high	LostCity ardougne_west doors; stem mourning_
+loc	38449	hallowed_lightning_trap_t2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38450	hallowed_lightning_trap_t3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38479	hallowed_lobby_skeleton	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38454	hallowed_locked_stairs	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39533	hallowed_magic_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39525	hallowed_prayer_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39526	hallowed_prayer_multi_mirror	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38444	hallowed_projectile_trap	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38445	hallowed_projectile_trap_t2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38446	hallowed_projectile_trap_t3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39523	hallowed_ranged_grapple	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39524	hallowed_ranged_pillar_multi	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39544	hallowed_reward_coffin_a	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39545	hallowed_reward_coffin_b	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	38831	hallowed_reward_coffin_looted	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39622	hallowed_stairs_floor1	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39623	hallowed_stairs_floor2	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39624	hallowed_stairs_floor3	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table
+loc	39625	hallowed_stairs_floor4	minigames/minigame_sepulchre	configs/sepulchre.loc	high	stem hallowed_; Hallowed Sepulchre stem table

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	25906	slayer_helm_i_verzik	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	25912	slayer_helm_i_zuk	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	25898	slayer_helm_jad	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	19647	slayer_helm_red	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+varp	5195	varp_islands_perm_transmit_0	sailing	configs/sailing.varp	medium	name family sailing; deepfin varbits
+obj	21888	slayer_helm_turquoise	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	24370	slayer_helm_twisted	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	25904	slayer_helm_verzik	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	25910	slayer_helm_zuk	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	13226	slayer_herb_sack	skill_herblore	configs/herblore.obj	high	script skill_herblore; herb sack dbrow
+obj	24478	slayer_herb_sack_open	skill_herblore	configs/herblore.obj	high	script skill_herblore; herb sack dbrow
+obj	33135	slayer_herb_sack_silk	skill_herblore	configs/herblore.obj	high	script skill_herblore; herb sack dbrow
+obj	33137	slayer_herb_sack_silk_open	skill_herblore	configs/herblore.obj	high	script skill_herblore; herb sack dbrow
+obj	6696	slayer_icy_water	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	24942	slayer_reinforced_goggles	quests/quest_porcineofinterest	configs/porcineofinterest.obj	medium	script quest_porcineofinterest x3
+obj	11866	slayer_ring_8	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11867	slayer_ring_7	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11868	slayer_ring_6	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11869	slayer_ring_5	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11870	slayer_ring_4	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11871	slayer_ring_3	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11872	slayer_ring_2	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	11873	slayer_ring_1	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21268	slayer_ring_eternal	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4162	slayer_rock_hammer	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21754	slayer_rock_thrownhammer	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21724	slayer_roof_key	minigames/minigame_grotesque	configs/grotesque.obj	high	script minigame_grotesque
+obj	33133	slayer_spider_silk	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7421	slayer_spray_pump_10	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7422	slayer_spray_pump_9	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7423	slayer_spray_pump_8	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7424	slayer_spray_pump_7	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7425	slayer_spray_pump_6	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7426	slayer_spray_pump_5	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7427	slayer_spray_pump_4	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7428	slayer_spray_pump_3	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7429	slayer_spray_pump_2	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7430	slayer_spray_pump_1	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7431	slayer_spray_pump_0	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+npc	9571	myq5_vanstrom_combat_enrage	quests/quest_sinsofthefather	configs/sinsofthefather.npc	high	stem myq5_; script sinsofthefather
+obj	23490	slayer_wilderness_key	minigames/minigame_larran	configs/larran.obj	medium	Larran key; script minigame_larran
+obj	23492	slayer_wilderness_key_2	minigames/minigame_larran	configs/larran.obj	medium	Larran key; script minigame_larran
+obj	23493	slayer_wilderness_key_4	minigames/minigame_larran	configs/larran.obj	medium	Larran key; script minigame_larran
+obj	23494	slayer_wilderness_key_5	minigames/minigame_larran	configs/larran.obj	medium	Larran key; script minigame_larran
+obj	7420	slayer_zygomite_object	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4144	slayerguide_aberrantspecter	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4149	slayerguide_abyssaldemon	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	32885	slayerguide_aquanite	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4135	slayerguide_banshee	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4139	slayerguide_basilisk	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	24276	slayerguide_basilisk_knight	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4141	slayerguide_bloodveld	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4150	slayerguide_broad_arrows	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21391	slayerguide_brutal_black	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4134	slayerguide_cavecrawler	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4137	slayerguide_cockatrice	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4133	slayerguide_crawlinghand	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	30995	slayerguide_custodian_stalker_elder	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	30993	slayerguide_custodian_stalker_juvenile	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	30994	slayerguide_custodian_stalker_mature	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6637	slayerguide_dark_beast	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23041	slayerguide_drake	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+loc	15191	royal_light_exit_with_rope	quests/quest_royaltrouble	configs/royaltrouble.loc	medium	script quest_royaltrouble
+obj	4145	slayerguide_dustdevil	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6709	slayerguide_fever_spider	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6660	slayerguide_fishing_explosive	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21508	slayerguide_fossilancientwyvern	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	21507	slayerguide_fossilwyvern	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4147	slayerguide_gargoyle	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	32884	slayerguide_gryphon	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	8900	slayerguide_harmless_cave_horror	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23042	slayerguide_hydra	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4140	slayerguide_infernalmage	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4142	slayerguide_jelly	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7160	slayerguide_killerwatt	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4146	slayerguide_kurask	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	28823	slayerguide_lesser_nagua	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6695	slayerguide_lizard	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6661	slayerguide_mogre	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	10997	slayerguide_molanisk	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4148	slayerguide_nechryael	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4138	slayerguide_pyrfiend	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4136	slayerguide_rockslug	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6811	slayerguide_skeletalwyvern	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	6708	slayerguide_slayer_gloves	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23043	slayerguide_sulphurlizards	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	9105	slayerguide_suqah_monster	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	7050	slayerguide_swarm	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	10591	slayerguide_terrordog	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	4143	slayerguide_turoth	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	24708	slayerguide_vampyre	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	33826	slayerguide_venator	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	23040	slayerguide_wyrm	skill_slayer	configs/slayer.obj	high	stem slayer; slayer dbrow or script
+obj	5759	slayers_respite	skill_cooking	configs/cooking.obj	medium	dbrow skill_feature_cooking
+obj	22430	slepe_bloody_bracer	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22416	slepe_book_sister1	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22418	slepe_book_sister2	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22420	slepe_book_sister3	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22428	slepe_church_key	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22424	slepe_manuscript_buried_alive	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22426	slepe_manuscript_crombwick_deed	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	22422	slepe_manuscript_elixir	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	25837	slepe_teleport_consumable	areas/area_slepe	configs/slepe.obj	high	ruling area_slepe; stem slepe_
+obj	11048	slice_artifact_1_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11049	slice_artifact_1_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11054	slice_artifact_2_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11055	slice_artifact_2_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11052	slice_artifact_3_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11053	slice_artifact_3_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11056	slice_artifact_4_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11057	slice_artifact_4_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11050	slice_artifact_5_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11051	slice_artifact_5_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11058	slice_artifact_6_clean	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11059	slice_artifact_6_dirty	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11062	slice_follower_obj	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	10999	slice_goblin_history_book	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	11060	slice_teleport_artifact	quests/quest_anothersliceofham	configs/anothersliceofham.obj	high	stem slice_; script anothersliceofham
+obj	9681	slug2_crystal_ball	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9684	slug2_page1	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+loc	21515	frisb_palisade_ladder_top	areas/area_fremennik_isles	configs/fremennik_isles.loc	medium	ladder placed fremennik isles
+obj	9685	slug2_page2	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9686	slug2_page3	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9687	slug2_page4a	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9688	slug2_page4b	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9689	slug2_page4c	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9700	slug2_quest_complete_dummy	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9693	slug2_rune_air	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9692	slug2_rune_air_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9695	slug2_rune_earth	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9694	slug2_rune_earth_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9699	slug2_rune_fire	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9698	slug2_rune_fire_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9697	slug2_rune_mind	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9696	slug2_rune_mind_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9691	slug2_rune_water	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9690	slug2_rune_water_blank	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9683	slug2_seaslug_young	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9680	slug2_slug_paste	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	9682	slug2_transcript	quests/quest_theslugmenace	configs/theslugmenace.obj	high	stem slug2_; script theslugmenace
+obj	27017	smithing_catalyst	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	27027	smithing_uniform_boots	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	27029	smithing_uniform_gloves	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	27031	smithing_uniform_gloves_ice	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	27025	smithing_uniform_legs	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	27023	smithing_uniform_torso	skill_smithing	configs/smithing.obj	medium	Smiths uniform; smithing structs
+obj	28274	smoke_quartz	quests/quest_deserttreasure	configs/deserttreasure.obj	high	script quest_deserttreasure; quartz family
+obj	12648	smokepet	minigames/minigame_thermy	configs/thermy.obj	medium	smoke devil pet; thermonuclear folder
+obj	22663	smokepet_old	minigames/minigame_thermy	configs/thermy.obj	medium	smoke devil pet; thermonuclear folder
+obj	4697	smokerune	skill_runecraft	configs/runecraft.obj	high	runecraft dbrow
+obj	29587	smouldering_gland	bosses/boss_tormented_demons	configs/tormented_demons.obj	high	script boss_tormented_demons
+obj	29583	smouldering_heart	bosses/boss_tormented_demons	configs/tormented_demons.obj	high	script boss_tormented_demons
+obj	29585	smouldering_pile_of_flesh	bosses/boss_tormented_demons	configs/tormented_demons.obj	high	script boss_tormented_demons
+obj	13233	smouldering_stone	general	configs/smouldering_stone.obj	medium	scripts general and drop tables
+obj	3363	snail_corpse1	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	3365	snail_corpse2	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	3367	snail_corpse3	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	3369	snail_corpse_cooked1	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	3371	snail_corpse_cooked2	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	3373	snail_corpse_cooked3	skill_cooking	configs/snail.obj	high	cooking_snail_corpse dbrows
+obj	34793	snailquest_food	quests/quest_snailquest	configs/snailquest.obj	medium	stem snailquest_; five records, no folder
+obj	34795	snailquest_healing_branch	quests/quest_snailquest	configs/snailquest.obj	medium	stem snailquest_; five records, no folder
+obj	34797	snailquest_healing_dew	quests/quest_snailquest	configs/snailquest.obj	medium	stem snailquest_; five records, no folder
+obj	34799	snailquest_shelter	quests/quest_snailquest	configs/snailquest.obj	medium	stem snailquest_; five records, no folder
+obj	34801	snailquest_snelm	quests/quest_snailquest	configs/snailquest.obj	medium	stem snailquest_; five records, no folder
+obj	4605	snake_flute	general	configs/snake_charm.obj	medium	three quests share it
+obj	12935	snakeboss_book	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	13339	snakeboss_eel	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	12934	snakeboss_scale	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	12921	snakepet	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	12940	snakepet_blue	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	12939	snakepet_orange	minigames/minigame_zulrah	configs/zulrah.obj	medium	Zulrah drop or pet; script zulrah
+obj	5300	snapdragon_seed	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22879	snape_grass_seed	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22893	snape_grass_seed_2	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22894	snape_grass_seed_3	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22895	snape_grass_seed_4	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	22896	snape_grass_seed_5	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+varp	1338	varp_musicmulti_17	interface_music	configs/music.varp	high	music varp family; script interface_music
+obj	34063	snelm_vampyre	stay	-	medium	no refs; owner unclear
+obj	6508	snowdrop_seed_2	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	6509	snowdrop_seed_3	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	6510	snowdrop_seed_4	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	6511	snowdrop_seed_5	skill_farming	configs/farming.obj	high	farming seed or tool; script skill_farming
+obj	34755	soa_lamp	stay	-	medium	lamp; scripts split quests
+obj	25578	soaked_page	skill_runecraft	configs/runecraft.obj	high	runecraft dbrow
+obj	30936	soc_cloth	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.obj	high	stem soc_; script quest_shadowsofcustodia
+obj	30068	soiled_page	skill_runecraft	configs/runecraft.obj	high	runecraft dbrow
+obj	30401	solar_echoing_orb	stay	-	high	leagues echo refs only
+obj	28960	solhereditpet	minigames/minigame_colosseum	configs/colosseum.obj	high	Sol Heredit pet; script colosseum
+obj	9005	sos_boots	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9006	sos_boots2	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	28672	sos_boots3	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9010	sos_half_sceptre1	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9011	sos_half_sceptre2	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9007	sos_half_skull1	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9008	sos_half_skull2	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9012	sos_sceptre	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9003	sos_security_book	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9009	sos_skull	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	25139	sos_skull_sceptre_fragments	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	25141	sos_skull_sceptre_fragments_2	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	25142	sos_skull_sceptre_fragments_3	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	25143	sos_skull_sceptre_fragments_4	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	25144	sos_skull_sceptre_fragments_5	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	9004	sos_stronghold_book	areas/area_stronghold	configs/stronghold.obj	medium	Stronghold of Security items; script area_stronghold
+obj	23796	sote_baxtorian_book	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23792	sote_chemical_1	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23793	sote_chemical_2	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23794	sote_chemical_3	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23795	sote_chemical_4	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23814	sote_clue1	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23815	sote_clue2	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23816	sote_clue3	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23817	sote_clue4	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23782	sote_crystal_black	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23780	sote_crystal_blue	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23779	sote_crystal_cyan	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23804	sote_crystal_dust	skill_herblore	configs/herblore.obj	medium	divine potion ingredient; script skill_herblore
+obj	23784	sote_crystal_fractured	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23778	sote_crystal_green	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23783	sote_crystal_green_dull	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23781	sote_crystal_magenta	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23776	sote_crystal_red	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23810	sote_crystal_seed	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23808	sote_crystal_seed_dead	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23802	sote_crystal_seed_old	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23777	sote_crystal_yellow	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23818	sote_explosive_potion	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23775	sote_mirror	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23812	sote_orb	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	23819	sote_orb_of_light	quests/quest_songoftheelves	configs/songoftheelves.obj	medium	stem sote_ Song of the Elves
+obj	25751	sotetsegpet	minigames/minigame_tob	configs/tob.obj	medium	Sotetseg pet; Theatre of Blood
+obj	33791	sotfa_forest_dead_blood_serpent	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	stem sotfa_ Sins of the Father forest
+obj	33794	sotfa_forest_journal	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	stem sotfa_ Sins of the Father forest
+obj	33792	sotfa_forest_rope	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	stem sotfa_ Sins of the Father forest
+obj	23620	br_statius_warhammer	stay	-	medium	br_ loadout stem; no refs or placement
+obj	33793	sotfa_forest_tick	quests/quest_sinsofthefather	configs/sinsofthefather.obj	medium	stem sotfa_ Sins of the Father forest
+obj	27594	sotn_amulet	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27609	sotn_bowsword	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27595	sotn_crest_sketch	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27598	sotn_ghorrock_cipher	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27600	sotn_ghorrock_duke_note	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27604	sotn_ghorrock_icy_chest	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27607	sotn_ghorrock_jewel	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27608	sotn_ghorrock_key	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27596	sotn_ghorrock_letter	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27603	sotn_ghorrock_lever	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27599	sotn_ghorrock_list	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27597	sotn_ghorrock_map	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27601	sotn_ghorrock_numbers_note	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27602	sotn_ghorrock_settlements_note	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27605	sotn_ghorrock_shard_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	27606	sotn_ghorrock_shard_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.obj	high	stem sotn_; script secretsofthenorth
+obj	25346	soul_cape_blue	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	Soul cape; Soul Wars reward
+obj	25344	soul_cape_red	minigames/minigame_soul_wars	configs/soul_wars.obj	medium	Soul cape; Soul Wars reward

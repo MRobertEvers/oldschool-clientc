@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	10620	dummy_basic_tk_rank2_body	stay	-	high	unnamed dummy model placeholder
+obj	10694	dummy_berret_black	stay	-	high	unnamed dummy model placeholder
+obj	10693	dummy_berret_blue	stay	-	high	unnamed dummy model placeholder
+obj	10695	dummy_berret_white	stay	-	high	unnamed dummy model placeholder
+obj	10665	dummy_black_heraldic_kiteshield1	stay	-	high	unnamed dummy model placeholder
+obj	10671	dummy_black_heraldic_kiteshield3	stay	-	high	unnamed dummy model placeholder
+obj	10674	dummy_black_heraldic_kiteshield4	stay	-	high	unnamed dummy model placeholder
+obj	10677	dummy_black_heraldic_kiteshield5	stay	-	high	unnamed dummy model placeholder
+obj	10691	dummy_black_platebody_gold	stay	-	high	unnamed dummy model placeholder
+obj	10690	dummy_black_platebody_trim	stay	-	high	unnamed dummy model placeholder
+obj	10634	dummy_blackrobetop	stay	-	high	unnamed dummy model placeholder
+obj	10685	dummy_blue_dragonhide_body_trim	stay	-	high	unnamed dummy model placeholder
+obj	10684	dummy_blue_dragonhide_body_trim_gold	stay	-	high	unnamed dummy model placeholder
+obj	11135	dummy_bomber_jacket	stay	-	high	unnamed dummy model placeholder
+obj	10696	dummy_boots_ranger	stay	-	high	unnamed dummy model placeholder
+obj	10689	dummy_boots_wizard	stay	-	high	unnamed dummy model placeholder
+obj	10617	dummy_broodoomask_combat	stay	-	high	unnamed dummy model placeholder
+obj	10616	dummy_broodoomask_disease	stay	-	high	unnamed dummy model placeholder
+obj	10615	dummy_broodoomask_poison	stay	-	high	unnamed dummy model placeholder
+obj	10734	dummy_bunnyears	stay	-	high	unnamed dummy model placeholder
+obj	10635	dummy_cape_of_legends	stay	-	high	unnamed dummy model placeholder
+obj	10610	dummy_castlewars_armour_body	stay	-	high	unnamed dummy model placeholder
+obj	10806	dummy_cavalier_black	stay	-	high	unnamed dummy model placeholder
+obj	10802	dummy_cavalier_brown	stay	-	high	unnamed dummy model placeholder
+obj	10804	dummy_cavalier_dark	stay	-	high	unnamed dummy model placeholder
+obj	31827	dummy_charting_duck	sailing	configs/sailing.obj	medium	used by sailing charting seqs
+obj	31829	dummy_charting_quill	sailing	configs/sailing.obj	medium	used by sailing charting seqs
+obj	31830	dummy_charting_scroll	sailing	configs/sailing.obj	medium	used by sailing charting seqs
+obj	31826	dummy_charting_spyglass	sailing	configs/sailing.obj	medium	used by sailing charting seqs
+obj	31828	dummy_charting_weatherstation	sailing	configs/sailing.obj	medium	used by sailing charting seqs
+obj	10604	dummy_dagganoth_mage_helm	stay	-	high	unnamed dummy model placeholder
+obj	10613	dummy_dagganoth_melee_helm	stay	-	high	unnamed dummy model placeholder
+obj	10614	dummy_dagganoth_ranged_helm	stay	-	high	unnamed dummy model placeholder
+obj	10683	dummy_dragonhide_body_trim	stay	-	high	unnamed dummy model placeholder
+obj	10682	dummy_dragonhide_body_trim_gold	stay	-	high	unnamed dummy model placeholder
+obj	10632	dummy_drill_top	stay	-	high	unnamed dummy model placeholder
+obj	10729	dummy_easter06_ring_of_egg	stay	-	high	unnamed dummy model placeholder
+obj	11016	dummy_easter07_feet	stay	-	high	unnamed dummy model placeholder
+obj	11015	dummy_easter07_head	stay	-	high	unnamed dummy model placeholder
+obj	11018	dummy_easter07_legs	stay	-	high	unnamed dummy model placeholder
+obj	11017	dummy_easter07_torso	stay	-	high	unnamed dummy model placeholder
+obj	10688	dummy_enchanted_robetop	stay	-	high	unnamed dummy model placeholder
+obj	11675	dummy_game_pest_archer_helm	stay	-	high	unnamed dummy model placeholder
+obj	11674	dummy_game_pest_mage_helm	stay	-	high	unnamed dummy model placeholder
+obj	11676	dummy_game_pest_melee_helm	stay	-	high	unnamed dummy model placeholder
+obj	10722	dummy_gub_reindeer_hat	stay	-	high	unnamed dummy model placeholder
+obj	10720	dummy_guthix_cape	stay	-	high	unnamed dummy model placeholder
+obj	11274	dummy_ham_shirt	stay	-	high	unnamed dummy model placeholder
+obj	10770	dummy_headband_black	stay	-	high	unnamed dummy model placeholder
+obj	10772	dummy_headband_brown	stay	-	high	unnamed dummy model placeholder
+obj	10768	dummy_headband_red	stay	-	high	unnamed dummy model placeholder
+obj	10692	dummy_highwaymanmask	stay	-	high	unnamed dummy model placeholder
+obj	10627	dummy_hunting_camoflauge_robe_desert	stay	-	high	unnamed dummy model placeholder
+obj	10626	dummy_hunting_camoflauge_robe_jungle	stay	-	high	unnamed dummy model placeholder
+obj	10628	dummy_hunting_camoflauge_robe_polar	stay	-	high	unnamed dummy model placeholder
+obj	10625	dummy_hunting_camoflauge_robe_wood	stay	-	high	unnamed dummy model placeholder
+obj	10663	dummy_hunting_light_cape	stay	-	high	unnamed dummy model placeholder
+obj	10664	dummy_hunting_lighter_cape	stay	-	high	unnamed dummy model placeholder
+obj	10623	dummy_hunting_torso_jaguar	stay	-	high	unnamed dummy model placeholder
+obj	10624	dummy_hunting_torso_leopard	stay	-	high	unnamed dummy model placeholder
+obj	10622	dummy_hunting_torso_tiger	stay	-	high	unnamed dummy model placeholder
+obj	10723	dummy_hw06_pumpkin_head	stay	-	high	unnamed dummy model placeholder
+obj	10727	dummy_hw06_spooky_body	stay	-	high	unnamed dummy model placeholder
+obj	10724	dummy_hw06_spooky_boots	stay	-	high	unnamed dummy model placeholder
+obj	10725	dummy_hw06_spooky_gloves	stay	-	high	unnamed dummy model placeholder
+obj	10728	dummy_hw06_spooky_head	stay	-	high	unnamed dummy model placeholder
+obj	10726	dummy_hw06_spooky_legs	stay	-	high	unnamed dummy model placeholder
+obj	10633	dummy_laderhosen_top	stay	-	high	unnamed dummy model placeholder
+obj	10609	dummy_lunar_helmet	stay	-	high	unnamed dummy model placeholder
+obj	10608	dummy_lunar_moonclan_hat	stay	-	high	unnamed dummy model placeholder
+obj	10631	dummy_macro_digger_shirt	stay	-	high	unnamed dummy model placeholder
+obj	10721	dummy_macro_frog_mask	stay	-	high	unnamed dummy model placeholder
+obj	10629	dummy_macro_mime_mask	stay	-	high	unnamed dummy model placeholder
+obj	10630	dummy_macro_princess_torso	stay	-	high	unnamed dummy model placeholder
+obj	10605	dummy_magictraining_infinitytop	stay	-	high	unnamed dummy model placeholder
+obj	13282	dummy_max_cape	stay	-	high	unnamed dummy model placeholder
+obj	10621	dummy_mourning_mourner_top	stay	-	high	unnamed dummy model placeholder
+obj	13224	dummy_music_cape	stay	-	high	unnamed dummy model placeholder
+obj	10601	dummy_mystic_hat	stay	-	high	unnamed dummy model placeholder
+obj	10602	dummy_mystic_hat_dark	stay	-	high	unnamed dummy model placeholder
+obj	10603	dummy_mystic_hat_light	stay	-	high	unnamed dummy model placeholder
+obj	10611	dummy_pest_void_knight_top	stay	-	high	unnamed dummy model placeholder
+obj	11278	dummy_pirate_hat_berret_mime_mask	stay	-	high	unnamed dummy model placeholder
+obj	11277	dummy_pirate_hat_cavalier_highway_mask	stay	-	high	unnamed dummy model placeholder
+obj	10774	dummy_piratehat	stay	-	high	unnamed dummy model placeholder
+obj	10945	dummy_ramble_lumberjack_top	stay	-	high	unnamed dummy model placeholder
+obj	10796	dummy_robinhoodhat	stay	-	high	unnamed dummy model placeholder
+obj	10612	dummy_roguesden_helm	stay	-	high	unnamed dummy model placeholder
+obj	10732	dummy_rubber_chicken	stay	-	high	unnamed dummy model placeholder
+obj	10667	dummy_rune_heraldic_kiteshield1	stay	-	high	unnamed dummy model placeholder
+obj	10670	dummy_rune_heraldic_kiteshield2	stay	-	high	unnamed dummy model placeholder
+obj	10673	dummy_rune_heraldic_kiteshield3	stay	-	high	unnamed dummy model placeholder
+obj	10676	dummy_rune_heraldic_kiteshield4	stay	-	high	unnamed dummy model placeholder
+obj	10679	dummy_rune_heraldic_kiteshield5	stay	-	high	unnamed dummy model placeholder
+obj	10798	dummy_rune_platebody_gold	stay	-	high	unnamed dummy model placeholder
+obj	10782	dummy_rune_platebody_goldplate	stay	-	high	unnamed dummy model placeholder
+obj	10780	dummy_rune_platebody_guthix	stay	-	high	unnamed dummy model placeholder
+obj	10778	dummy_rune_platebody_saradomin	stay	-	high	unnamed dummy model placeholder
+obj	10800	dummy_rune_platebody_trim	stay	-	high	unnamed dummy model placeholder
+obj	10776	dummy_rune_platebody_zamorak	stay	-	high	unnamed dummy model placeholder
+obj	10735	dummy_scythe	stay	-	high	unnamed dummy model placeholder
+obj	10607	dummy_secret_ghost_boots	stay	-	high	unnamed dummy model placeholder
+varp	1141	varp_item_redemption	stay	-	medium	varp backing unrelated varbits
+obj	3680	dummy_shoe1	stay	-	high	unnamed dummy model placeholder
+obj	3681	dummy_shoe2	stay	-	high	unnamed dummy model placeholder
+obj	3682	dummy_shoe3	stay	-	high	unnamed dummy model placeholder
+loc	28956	hidey_unbuilt_crate_master	trail	configs/trail_stash.loc	high	hidey crate; stash enums in trail
+obj	3683	dummy_shoe4	stay	-	high	unnamed dummy model placeholder
+obj	3684	dummy_shoe5	stay	-	high	unnamed dummy model placeholder
+obj	3685	dummy_shoe6	stay	-	high	unnamed dummy model placeholder
+npc	16663	tfa_guardian_battery_destroyed	areas/area_guthixian_archive	configs/guthixian_archive.npc	high	stem tfa_; single script folder
+obj	26656	dummy_shoe_elfboot1	stay	-	high	unnamed dummy model placeholder
+obj	26657	dummy_shoe_elfboot2	stay	-	high	unnamed dummy model placeholder
+obj	26658	dummy_shoe_elfboot3	stay	-	high	unnamed dummy model placeholder
+obj	11395	brut_steel_spear_kp	quests/quest_tbwt	configs/tbwt.obj	medium	stem brut_; quest_tbwt script
+obj	26659	dummy_shoe_elfboot4	stay	-	high	unnamed dummy model placeholder
+obj	26660	dummy_shoe_elfboot5	stay	-	high	unnamed dummy model placeholder
+obj	26661	dummy_shoe_elfboot6	stay	-	high	unnamed dummy model placeholder
+loc	9317	pattern_door_b	stay	-	medium	door placed unknown square; ambiguous
+obj	26662	dummy_shoe_woman1	stay	-	high	unnamed dummy model placeholder
+obj	26663	dummy_shoe_woman2	stay	-	high	unnamed dummy model placeholder
+obj	26664	dummy_shoe_woman3	stay	-	high	unnamed dummy model placeholder
+npc	7583	raids_lasercrabs_energy_blue	minigames/minigame_cox	configs/cox.npc	high	stem raids_; script minigame_cox
+obj	26665	dummy_shoe_woman4	stay	-	high	unnamed dummy model placeholder
+obj	26666	dummy_shoe_woman5	stay	-	high	unnamed dummy model placeholder
+obj	26667	dummy_shoe_woman6	stay	-	high	unnamed dummy model placeholder
+obj	26668	dummy_shoe_woman_elfboot1	stay	-	high	unnamed dummy model placeholder
+obj	26669	dummy_shoe_woman_elfboot2	stay	-	high	unnamed dummy model placeholder
+obj	26670	dummy_shoe_woman_elfboot3	stay	-	high	unnamed dummy model placeholder
+obj	26671	dummy_shoe_woman_elfboot4	stay	-	high	unnamed dummy model placeholder
+obj	26672	dummy_shoe_woman_elfboot5	stay	-	high	unnamed dummy model placeholder
+obj	26673	dummy_shoe_woman_elfboot6	stay	-	high	unnamed dummy model placeholder
+obj	10648	dummy_skillcape_agility	stay	-	high	unnamed dummy model placeholder
+obj	10639	dummy_skillcape_attack	stay	-	high	unnamed dummy model placeholder
+obj	10654	dummy_skillcape_construction	stay	-	high	unnamed dummy model placeholder
+obj	10658	dummy_skillcape_cooking	stay	-	high	unnamed dummy model placeholder
+obj	10651	dummy_skillcape_crafting	stay	-	high	unnamed dummy model placeholder
+obj	10641	dummy_skillcape_defence	stay	-	high	unnamed dummy model placeholder
+obj	10661	dummy_skillcape_farming	stay	-	high	unnamed dummy model placeholder
+obj	10659	dummy_skillcape_firemaking	stay	-	high	unnamed dummy model placeholder
+obj	10657	dummy_skillcape_fishing	stay	-	high	unnamed dummy model placeholder
+obj	10652	dummy_skillcape_fletching	stay	-	high	unnamed dummy model placeholder
+obj	10649	dummy_skillcape_herblore	stay	-	high	unnamed dummy model placeholder
+obj	10647	dummy_skillcape_hitpoints	stay	-	high	unnamed dummy model placeholder
+obj	10646	dummy_skillcape_hunting	stay	-	high	unnamed dummy model placeholder
+obj	10644	dummy_skillcape_magic	stay	-	high	unnamed dummy model placeholder
+obj	10655	dummy_skillcape_mining	stay	-	high	unnamed dummy model placeholder
+obj	10643	dummy_skillcape_prayer	stay	-	high	unnamed dummy model placeholder
+obj	10662	dummy_skillcape_qp	stay	-	high	unnamed dummy model placeholder
+obj	10642	dummy_skillcape_ranging	stay	-	high	unnamed dummy model placeholder
+obj	10645	dummy_skillcape_runecrafting	stay	-	high	unnamed dummy model placeholder
+obj	10653	dummy_skillcape_slayer	stay	-	high	unnamed dummy model placeholder
+obj	10656	dummy_skillcape_smithing	stay	-	high	unnamed dummy model placeholder
+obj	10640	dummy_skillcape_strength	stay	-	high	unnamed dummy model placeholder
+obj	10650	dummy_skillcape_thieving	stay	-	high	unnamed dummy model placeholder
+obj	10660	dummy_skillcape_woodcutting	stay	-	high	unnamed dummy model placeholder
+obj	10606	dummy_splitbark_helm	stay	-	high	unnamed dummy model placeholder
+obj	10766	dummy_strawboater_black	stay	-	high	unnamed dummy model placeholder
+obj	10764	dummy_strawboater_blue	stay	-	high	unnamed dummy model placeholder
+obj	10762	dummy_strawboater_green	stay	-	high	unnamed dummy model placeholder
+obj	10760	dummy_strawboater_orange	stay	-	high	unnamed dummy model placeholder
+obj	10758	dummy_strawboater_red	stay	-	high	unnamed dummy model placeholder
+obj	10681	dummy_studded_body_trim_fur	stay	-	high	unnamed dummy model placeholder
+obj	10680	dummy_studded_body_trim_gold	stay	-	high	unnamed dummy model placeholder
+obj	33644	dummy_stymphike_feather01	stay	-	high	unnamed dummy model placeholder
+obj	12401	dummy_teleportscroll	stay	-	high	unnamed dummy model placeholder
+obj	10883	dummy_tol_player_construction_hardhat	stay	-	high	unnamed dummy model placeholder
+obj	10719	dummy_trail_amulet_of_glory	stay	-	high	unnamed dummy model placeholder
+obj	10738	dummy_trail_amulet_of_magic	stay	-	high	unnamed dummy model placeholder
+obj	10736	dummy_trail_amulet_of_strength	stay	-	high	unnamed dummy model placeholder
+obj	10717	dummy_trail_bob_shirt_black	stay	-	high	unnamed dummy model placeholder
+obj	10715	dummy_trail_bob_shirt_blue	stay	-	high	unnamed dummy model placeholder
+obj	10716	dummy_trail_bob_shirt_green	stay	-	high	unnamed dummy model placeholder
+obj	10718	dummy_trail_bob_shirt_purple	stay	-	high	unnamed dummy model placeholder
+obj	10714	dummy_trail_bob_shirt_red	stay	-	high	unnamed dummy model placeholder
+obj	10748	dummy_trail_elegant_shirt_male	stay	-	high	unnamed dummy model placeholder
+obj	10752	dummy_trail_elegant_shirt_male_b	stay	-	high	unnamed dummy model placeholder
+obj	10754	dummy_trail_elegant_shirt_male_g	stay	-	high	unnamed dummy model placeholder
+obj	10756	dummy_trail_elegant_shirt_male_p	stay	-	high	unnamed dummy model placeholder
+obj	10750	dummy_trail_elegant_shirt_male_r	stay	-	high	unnamed dummy model placeholder
+obj	10742	dummy_trail_flared_pants	stay	-	high	unnamed dummy model placeholder
+obj	10794	dummy_trail_guthix_chest	stay	-	high	unnamed dummy model placeholder
+obj	10788	dummy_trail_guthix_robe_t	stay	-	high	unnamed dummy model placeholder
+obj	10709	dummy_trail_heraldic_helm_1_adamant	stay	-	high	unnamed dummy model placeholder
+obj	10699	dummy_trail_heraldic_helm_1_black	stay	-	high	unnamed dummy model placeholder
+obj	10704	dummy_trail_heraldic_helm_1_rune	stay	-	high	unnamed dummy model placeholder
+obj	10710	dummy_trail_heraldic_helm_2_adamant	stay	-	high	unnamed dummy model placeholder
+obj	10700	dummy_trail_heraldic_helm_2_black	stay	-	high	unnamed dummy model placeholder
+obj	10705	dummy_trail_heraldic_helm_2_rune	stay	-	high	unnamed dummy model placeholder
+obj	10711	dummy_trail_heraldic_helm_3_adamant	stay	-	high	unnamed dummy model placeholder
+obj	10701	dummy_trail_heraldic_helm_3_black	stay	-	high	unnamed dummy model placeholder
+obj	10706	dummy_trail_heraldic_helm_3_rune	stay	-	high	unnamed dummy model placeholder
+obj	10712	dummy_trail_heraldic_helm_4_adamant	stay	-	high	unnamed dummy model placeholder
+obj	10702	dummy_trail_heraldic_helm_4_black	stay	-	high	unnamed dummy model placeholder
+obj	10707	dummy_trail_heraldic_helm_4_rune	stay	-	high	unnamed dummy model placeholder
+obj	10713	dummy_trail_heraldic_helm_5_adamant	stay	-	high	unnamed dummy model placeholder
+obj	10703	dummy_trail_heraldic_helm_5_black	stay	-	high	unnamed dummy model placeholder
+obj	10708	dummy_trail_heraldic_helm_5_rune	stay	-	high	unnamed dummy model placeholder
+obj	10744	dummy_trail_pantaloons	stay	-	high	unnamed dummy model placeholder
+obj	10792	dummy_trail_saradomin_chest	stay	-	high	unnamed dummy model placeholder
+obj	10784	dummy_trail_saradomin_robe_t	stay	-	high	unnamed dummy model placeholder
+obj	10746	dummy_trail_sleeping_cap	stay	-	high	unnamed dummy model placeholder
+obj	10740	dummy_trail_wig	stay	-	high	unnamed dummy model placeholder
+obj	10790	dummy_trail_zamorak_chest	stay	-	high	unnamed dummy model placeholder
+obj	10786	dummy_trail_zamorak_robe_t	stay	-	high	unnamed dummy model placeholder
+obj	10731	dummy_trick_or_treat_head	stay	-	high	unnamed dummy model placeholder
+obj	10637	dummy_tzhaar_cape_fire	stay	-	high	unnamed dummy model placeholder
+obj	10636	dummy_tzhaar_cape_obsidian	stay	-	high	unnamed dummy model placeholder
+obj	10618	dummy_white_platebody	stay	-	high	unnamed dummy model placeholder
+obj	10638	dummy_wilderness_cape_1	stay	-	high	unnamed dummy model placeholder
+obj	10730	dummy_win05_marionette_complete_blue_alive	stay	-	high	unnamed dummy model placeholder
+obj	10687	dummy_wizards_robe_trim	stay	-	high	unnamed dummy model placeholder
+obj	10686	dummy_wizards_robe_trim_gold	stay	-	high	unnamed dummy model placeholder
+obj	10733	dummy_xmas_yoyo	stay	-	high	unnamed dummy model placeholder
+obj	29596	duradels_notes_on_demon_slaying	bosses/boss_tormented_demons	configs/tormented_demons.obj	high	script boss_tormented_demons
+obj	21750	duskpet	minigames/minigame_grotesque	configs/grotesque.obj	medium	Guardian of Dusk pet
+obj	30328	dust	general	configs/dust.obj	medium	used by many features
+obj	4696	dustrune	skill_runecraft	configs/runecraft.obj	medium	combination rune; runecraft dbrows
+obj	1590	dusty_key	areas/taverly/dungeon	configs/taverly_dungeon.obj	medium	opens Taverley dungeon; script folder
+obj	5060	dwarf_battleaxe_anim_blunt	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5061	dwarf_battleaxe_anim_sharp	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5059	dwarf_battleaxe_new	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5056	dwarf_battleaxe_old	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5058	dwarf_battleaxe_sapphires	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5057	dwarf_battleaxe_sharpened	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5067	dwarf_clothes	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	4567	dwarf_goldrock_helmet	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	5024	dwarf_jumper1	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5026	dwarf_jumper2	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5028	dwarf_jumper3	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5065	dwarf_library_book	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5066	dwarf_meeting_notes1	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5021	dwarf_minecart_ticket_ice_kelda	areas/area_keldagrim	configs/keldagrim.obj	medium	ticket family; keldagrim scripts
+obj	5020	dwarf_minecart_ticket_kelda_ice	areas/area_keldagrim	configs/keldagrim.obj	medium	ticket family; keldagrim scripts
+obj	5022	dwarf_minecart_ticket_kelda_whitewolf	areas/area_keldagrim	configs/keldagrim.obj	medium	ticket family; keldagrim scripts
+obj	5023	dwarf_minecart_ticket_whitewolf_kelda	areas/area_keldagrim	configs/keldagrim.obj	medium	ticket family; keldagrim scripts
+obj	5062	dwarf_perfect_left_boot	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5064	dwarf_perfect_pair_of_boots	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5063	dwarf_perfect_right_boot	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	5054	dwarf_quest_complete_icon	quests/quest_giantdwarf	configs/giantdwarf.obj	high	scripts quest_giantdwarf; enum_2012
+obj	4574	dwarf_rock_base_schematic	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4568	dwarf_rock_book	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4579	dwarf_rock_cannonball_gold	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	25128	dwarf_rock_diagram	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4569	dwarf_rock_page1	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4570	dwarf_rock_page2	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4571	dwarf_rock_page3	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4572	dwarf_rock_pagex2	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4573	dwarf_rock_pagex3	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4575	dwarf_rock_schematic1	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4576	dwarf_rock_schematic2	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4577	dwarf_rock_schematic3	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	4578	dwarf_rock_schematic_assembled	quests/quest_betweenarock	configs/betweenarock.obj	high	scripts quest_betweenarock; stem dwarf_rock
+obj	5030	dwarf_shirt1	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5032	dwarf_shirt2	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops
+obj	5034	dwarf_shirt3	areas/area_keldagrim	configs/keldagrim.obj	medium	keldagrim clothes shops

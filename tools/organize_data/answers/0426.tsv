@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+struct	604	struct_604	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	605	struct_605	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	689	struct_689	stay	-	high	only unnamed enums use it
+struct	690	struct_690	stay	-	high	only unnamed enums use it
+struct	691	struct_691	stay	-	high	only unnamed enums use it
+struct	692	struct_692	stay	-	high	only unnamed enums use it
+struct	693	struct_693	stay	-	high	only unnamed enums use it
+struct	694	struct_694	stay	-	high	only unnamed enums use it
+struct	695	struct_695	stay	-	high	only unnamed enums use it
+struct	696	struct_696	stay	-	high	only unnamed enums use it
+struct	697	struct_697	stay	-	high	only unnamed enums use it
+struct	698	struct_698	stay	-	high	only unnamed enums use it
+struct	699	struct_699	stay	-	high	only unnamed enums use it
+struct	700	struct_700	stay	-	high	only unnamed enums use it
+struct	701	struct_701	stay	-	high	only unnamed enums use it
+struct	702	struct_702	stay	-	high	only unnamed enums use it
+struct	703	struct_703	stay	-	high	only unnamed enums use it
+struct	704	struct_704	stay	-	high	only unnamed enums use it
+struct	705	struct_705	stay	-	high	only unnamed enums use it
+struct	706	struct_706	stay	-	high	only unnamed enums use it
+struct	707	struct_707	stay	-	high	only unnamed enums use it
+struct	708	struct_708	stay	-	high	only unnamed enums use it
+struct	709	struct_709	stay	-	high	only unnamed enums use it
+struct	710	struct_710	stay	-	high	only unnamed enums use it
+struct	717	struct_717	stay	-	high	only unnamed enums use it
+struct	718	struct_718	stay	-	high	only unnamed enums use it
+struct	723	struct_723	stay	-	high	only unnamed enums use it
+struct	729	struct_729	stay	-	high	only unnamed enums use it
+struct	739	struct_739	stay	-	high	only unnamed enums use it
+struct	740	struct_740	stay	-	high	only unnamed enums use it
+struct	741	struct_741	stay	-	high	only unnamed enums use it
+struct	742	struct_742	stay	-	high	only unnamed enums use it
+struct	743	struct_743	stay	-	high	only unnamed enums use it
+struct	744	struct_744	stay	-	high	only unnamed enums use it
+struct	745	struct_745	stay	-	high	only unnamed enums use it
+struct	746	struct_746	stay	-	high	only unnamed enums use it
+struct	747	struct_747	stay	-	high	only unnamed enums use it
+struct	748	struct_748	stay	-	high	only unnamed enums use it
+struct	749	struct_749	stay	-	high	only unnamed enums use it
+struct	750	struct_750	stay	-	high	only unnamed enums use it
+struct	751	struct_751	stay	-	high	only unnamed enums use it
+struct	752	struct_752	stay	-	high	only unnamed enums use it
+struct	753	struct_753	stay	-	high	only unnamed enums use it
+struct	754	struct_754	stay	-	high	only unnamed enums use it
+struct	755	struct_755	stay	-	high	only unnamed enums use it
+struct	756	struct_756	stay	-	high	only unnamed enums use it
+struct	757	struct_757	stay	-	high	only unnamed enums use it
+struct	758	struct_758	stay	-	high	only unnamed enums use it
+struct	759	struct_759	stay	-	high	only unnamed enums use it
+struct	760	struct_760	stay	-	high	only unnamed enums use it
+struct	761	struct_761	stay	-	high	only unnamed enums use it
+struct	762	struct_762	stay	-	high	only unnamed enums use it
+struct	763	struct_763	stay	-	high	only unnamed enums use it
+struct	764	struct_764	stay	-	high	only unnamed enums use it
+struct	765	struct_765	stay	-	high	only unnamed enums use it
+struct	766	struct_766	stay	-	high	only unnamed enums use it
+struct	767	struct_767	stay	-	high	only unnamed enums use it
+struct	768	struct_768	stay	-	high	only unnamed enums use it
+struct	769	struct_769	stay	-	high	only unnamed enums use it
+struct	771	struct_771	stay	-	high	only unnamed enums use it
+struct	772	struct_772	stay	-	high	only unnamed enums use it
+struct	773	struct_773	stay	-	high	only unnamed enums use it
+struct	774	struct_774	stay	-	high	only unnamed enums use it
+struct	775	struct_775	stay	-	high	only unnamed enums use it
+struct	776	struct_776	stay	-	high	only unnamed enums use it
+struct	777	struct_777	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	780	struct_780	stay	-	high	only unnamed enums use it
+struct	781	struct_781	stay	-	high	only unnamed enums use it
+struct	782	struct_782	stay	-	high	only unnamed enums use it
+struct	783	struct_783	stay	-	high	only unnamed enums use it
+struct	784	struct_784	stay	-	high	only unnamed enums use it
+struct	785	struct_785	stay	-	high	only unnamed enums use it
+struct	786	struct_786	stay	-	high	only unnamed enums use it
+struct	789	struct_789	stay	-	high	only unnamed enums use it
+struct	790	struct_790	stay	-	high	only unnamed enums use it
+struct	791	struct_791	stay	-	high	only unnamed enums use it
+struct	792	struct_792	stay	-	high	only unnamed enums use it
+struct	793	struct_793	stay	-	high	only unnamed enums use it
+struct	794	struct_794	stay	-	high	only unnamed enums use it
+struct	795	struct_795	stay	-	high	only unnamed enums use it
+struct	798	struct_798	stay	-	high	only unnamed enums use it
+struct	799	struct_799	stay	-	high	only unnamed enums use it
+struct	800	struct_800	stay	-	high	only unnamed enums use it
+struct	801	struct_801	stay	-	high	only unnamed enums use it
+struct	802	struct_802	stay	-	high	only unnamed enums use it
+struct	803	struct_803	stay	-	high	only unnamed enums use it
+struct	804	struct_804	stay	-	high	only unnamed enums use it
+struct	807	struct_807	stay	-	high	only unnamed enums use it
+struct	808	struct_808	stay	-	high	only unnamed enums use it
+struct	809	struct_809	stay	-	high	only unnamed enums use it
+struct	810	struct_810	stay	-	high	only unnamed enums use it
+struct	811	struct_811	stay	-	high	only unnamed enums use it
+struct	812	struct_812	stay	-	high	only unnamed enums use it
+struct	813	struct_813	stay	-	high	only unnamed enums use it
+struct	814	struct_814	stay	-	high	only unnamed enums use it
+struct	815	struct_815	stay	-	high	only unnamed enums use it
+struct	816	struct_816	stay	-	high	only unnamed enums use it
+struct	817	struct_817	stay	-	high	only unnamed enums use it
+struct	818	struct_818	stay	-	high	only unnamed enums use it
+struct	819	struct_819	stay	-	high	only unnamed enums use it
+struct	820	struct_820	stay	-	high	only unnamed enums use it
+struct	821	struct_821	stay	-	high	only unnamed enums use it
+struct	822	struct_822	stay	-	high	only unnamed enums use it
+struct	823	struct_823	stay	-	high	only unnamed enums use it
+struct	824	struct_824	stay	-	high	only unnamed enums use it
+struct	825	struct_825	stay	-	high	only unnamed enums use it
+struct	826	struct_826	stay	-	high	only unnamed enums use it
+struct	827	struct_827	stay	-	high	only unnamed enums use it
+struct	828	struct_828	stay	-	high	only unnamed enums use it
+struct	829	struct_829	stay	-	high	only unnamed enums use it
+struct	830	struct_830	stay	-	high	only unnamed enums use it
+struct	831	struct_831	stay	-	high	only unnamed enums use it
+struct	832	struct_832	stay	-	high	only unnamed enums use it
+struct	833	struct_833	stay	-	high	only unnamed enums use it
+struct	834	struct_834	stay	-	high	only unnamed enums use it
+struct	835	struct_835	stay	-	high	only unnamed enums use it
+struct	836	struct_836	stay	-	high	only unnamed enums use it
+struct	837	struct_837	stay	-	high	only unnamed enums use it
+struct	838	struct_838	stay	-	high	only unnamed enums use it
+struct	839	struct_839	stay	-	high	only unnamed enums use it
+struct	840	struct_840	stay	-	high	only unnamed enums use it
+struct	841	struct_841	stay	-	high	only unnamed enums use it
+struct	842	struct_842	stay	-	high	only unnamed enums use it
+struct	843	struct_843	stay	-	high	only unnamed enums use it
+struct	844	struct_844	stay	-	high	only unnamed enums use it
+struct	845	struct_845	stay	-	high	only unnamed enums use it
+struct	846	struct_846	stay	-	high	only unnamed enums use it
+struct	847	struct_847	stay	-	high	only unnamed enums use it
+struct	848	struct_848	stay	-	high	only unnamed enums use it
+struct	849	struct_849	stay	-	high	only unnamed enums use it
+struct	850	struct_850	stay	-	high	only unnamed enums use it
+struct	851	struct_851	stay	-	high	only unnamed enums use it
+struct	852	struct_852	stay	-	high	only unnamed enums use it
+struct	853	struct_853	stay	-	high	only unnamed enums use it
+struct	854	struct_854	stay	-	high	only unnamed enums use it
+struct	855	struct_855	stay	-	high	only unnamed enums use it
+struct	859	struct_859	stay	-	high	only unnamed enums use it
+struct	860	struct_860	stay	-	high	only unnamed enums use it
+struct	868	struct_868	stay	-	high	only unnamed enums use it
+struct	869	struct_869	stay	-	high	only unnamed enums use it
+struct	877	struct_877	stay	-	high	only unnamed enums use it
+struct	878	struct_878	stay	-	high	only unnamed enums use it
+struct	880	struct_880	stay	-	high	only unnamed enums use it
+struct	881	struct_881	minigames/minigame_colosseum	configs/colosseum.struct	medium	sol heredit echo dbrow
+struct	882	struct_882	stay	-	high	only unnamed enums use it
+struct	883	struct_883	stay	-	high	only unnamed enums use it
+struct	886	struct_886	stay	-	high	only unnamed enums use it
+struct	887	struct_887	stay	-	high	only unnamed enums use it
+struct	888	struct_888	stay	-	high	only unnamed enums use it
+struct	889	struct_889	stay	-	high	only unnamed enums use it
+struct	890	struct_890	stay	-	high	only unnamed enums use it
+struct	891	struct_891	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	892	struct_892	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	893	struct_893	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	894	struct_894	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	895	struct_895	stay	-	high	only unnamed enums use it
+struct	896	struct_896	stay	-	high	only unnamed enums use it
+struct	897	struct_897	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	898	struct_898	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	899	struct_899	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	900	struct_900	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	901	struct_901	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	902	struct_902	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	903	struct_903	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	904	struct_904	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	905	struct_905	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	906	struct_906	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	907	struct_907	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	908	struct_908	stay	-	high	only unnamed enums use it
+struct	909	struct_909	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	910	struct_910	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	911	struct_911	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	912	struct_912	stay	-	high	only unnamed enums use it
+struct	913	struct_913	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	914	struct_914	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	915	struct_915	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	916	struct_916	stay	-	high	only unnamed enums use it
+struct	917	struct_917	stay	-	high	only unnamed enums use it
+struct	918	struct_918	stay	-	high	only unnamed enums use it
+struct	919	struct_919	stay	-	high	only unnamed enums use it
+struct	920	struct_920	stay	-	high	only unnamed enums use it
+struct	921	struct_921	stay	-	high	only unnamed enums use it
+struct	922	struct_922	stay	-	high	only unnamed enums use it
+struct	923	struct_923	minigames/minigame_colosseum	configs/colosseum.struct	medium	colosseum scripts; shared enum
+struct	924	struct_924	stay	-	high	only unnamed enums use it
+struct	925	struct_925	stay	-	high	only unnamed enums use it
+struct	926	struct_926	stay	-	high	only unnamed enums use it
+struct	927	struct_927	stay	-	high	only unnamed enums use it
+struct	928	struct_928	stay	-	high	only unnamed enums use it
+struct	929	struct_929	stay	-	high	only unnamed enums use it
+struct	930	struct_930	stay	-	high	only unnamed enums use it
+struct	931	struct_931	stay	-	high	only unnamed enums use it
+struct	932	struct_932	stay	-	high	only unnamed enums use it
+struct	933	struct_933	stay	-	high	only unnamed enums use it
+struct	934	struct_934	stay	-	high	only unnamed enums use it
+struct	935	struct_935	stay	-	high	only unnamed enums use it
+struct	936	struct_936	stay	-	high	only unnamed enums use it
+struct	937	struct_937	stay	-	high	only unnamed enums use it
+struct	938	struct_938	stay	-	high	only unnamed enums use it
+struct	939	struct_939	stay	-	high	only unnamed enums use it
+struct	940	struct_940	stay	-	high	only unnamed enums use it
+struct	941	struct_941	stay	-	high	only unnamed enums use it
+struct	942	struct_942	stay	-	high	only unnamed enums use it
+struct	943	struct_943	stay	-	high	only unnamed enums use it
+struct	944	struct_944	stay	-	high	only unnamed enums use it
+struct	945	struct_945	stay	-	high	only unnamed enums use it
+struct	946	struct_946	stay	-	high	only unnamed enums use it
+struct	947	struct_947	stay	-	high	only unnamed enums use it
+struct	948	struct_948	stay	-	high	only unnamed enums use it
+struct	949	struct_949	stay	-	high	only unnamed enums use it
+struct	950	struct_950	stay	-	high	only unnamed enums use it
+struct	951	struct_951	stay	-	high	only unnamed enums use it
+struct	952	struct_952	stay	-	high	only unnamed enums use it
+struct	953	struct_953	stay	-	high	only unnamed enums use it
+struct	954	struct_954	stay	-	high	only unnamed enums use it
+struct	955	struct_955	stay	-	high	only unnamed enums use it
+struct	956	struct_956	stay	-	high	only unnamed enums use it
+struct	957	struct_957	stay	-	high	only unnamed enums use it
+struct	958	struct_958	stay	-	high	only unnamed enums use it
+struct	959	struct_959	stay	-	high	only unnamed enums use it
+struct	960	struct_960	stay	-	high	only unnamed enums use it
+struct	962	struct_962	stay	-	high	only unnamed enums use it
+struct	963	struct_963	stay	-	high	only unnamed enums use it
+struct	964	struct_964	stay	-	high	only unnamed enums use it
+struct	965	struct_965	stay	-	high	only unnamed enums use it
+struct	966	struct_966	stay	-	high	only unnamed enums use it
+struct	967	struct_967	stay	-	high	only unnamed enums use it
+struct	968	struct_968	stay	-	high	only unnamed enums use it
+struct	969	struct_969	interface_collection	configs/collection.struct	medium	mailbox source enum uses it
+struct	970	struct_970	stay	-	high	only unnamed enums use it
+struct	971	struct_971	stay	-	high	only unnamed enums use it
+struct	972	struct_972	stay	-	high	only unnamed enums use it
+struct	973	struct_973	stay	-	high	only unnamed enums use it
+struct	974	struct_974	stay	-	high	only unnamed enums use it
+struct	975	struct_975	stay	-	high	only unnamed enums use it
+struct	976	struct_976	stay	-	high	only unnamed enums use it
+struct	977	struct_977	stay	-	high	only unnamed enums use it
+struct	978	struct_978	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	979	struct_979	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	980	struct_980	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	981	struct_981	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	982	struct_982	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	983	struct_983	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	984	struct_984	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	985	struct_985	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	986	struct_986	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	987	struct_987	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	988	struct_988	minigames/minigame_deadman	configs/deadman.struct	medium	deadmanskull tab dbrow enum
+struct	989	struct_989	stay	-	high	only unnamed enums use it
+struct	990	struct_990	stay	-	high	only unnamed enums use it

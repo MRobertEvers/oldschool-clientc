@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	8996	brew_navy_slacks_purple	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8993	brew_navy_slacks_red	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8984	brew_piece_o_eight2	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8985	brew_piece_o_eight3	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8951	brew_piece_of_eight	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8930	brew_pipe_section	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8938	brew_red_flower	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8946	brew_red_monkey	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8950	brew_red_pirate_hat	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+loc	3811	eadgar_storeroomdoor_open	quests/quest_eadgar	configs/eadgar.loc	high	eadgar stem; single script folder
+obj	8940	brew_red_rum	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8977	brew_scrapey_bark	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8934	brew_scrapey_logs	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8981	brew_sweetgrubs	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8963	brew_tricorn_black	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8959	brew_tricorn_blue	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8962	brew_tricorn_brown	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8960	brew_tricorn_green	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8965	brew_tricorn_grey	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8964	brew_tricorn_purple	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8961	brew_tricorn_red	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8956	brew_uniform_black	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8952	brew_uniform_blue	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8955	brew_uniform_brown	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8953	brew_uniform_green	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8958	brew_uniform_grey	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8957	brew_uniform_purple	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8954	brew_uniform_red	minigames/minigame_troublebrewing	configs/troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	22975	brimstone_ring	minigames/minigame_brimstone	configs/brimstone.obj	high	single script folder
+obj	22963	broken_dragon_hasta	stay	-	high	no evidence
+obj	31961	broken_dragon_hook	stay	-	high	no evidence
+obj	1469	broken_glass	stay	-	high	no evidence
+obj	33333	broken_iban_staff_orn	stay	-	high	no evidence
+obj	6662	broken_rod	stay	-	high	no evidence
+loc	29586	herb_avantoe_diseased_1	skill_farming	configs/farming.loc	high	diseased patch crop; farming family
+obj	26378	broken_torva_chest	areas/area_godwars	configs/godwars.obj	medium	godwars scripts
+obj	26376	broken_torva_helm	areas/area_godwars	configs/godwars.obj	medium	godwars scripts
+obj	26380	broken_torva_legs	areas/area_godwars	configs/godwars.obj	medium	godwars scripts
+obj	1410	brokenibanstaff	quests/quest_upass	configs/upass.obj	medium	underground pass quest item
+obj	4119	bronze_armoured_boots	stay	-	high	no evidence
+obj	5616	bronze_arrow_p+	stay	-	high	no evidence
+obj	5622	bronze_arrow_p++	stay	-	high	no evidence
+obj	31906	bronze_cannonball	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	33397	bronze_cannonball_sidepanel	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	31918	bronze_chainshot_cannonball	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	33406	bronze_chainshot_cannonball_sidepanel	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	12211	bronze_full_helm_gold	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	12221	bronze_full_helm_trim	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	31932	bronze_incendiary_cannonball	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	33413	bronze_incendiary_cannonball_sidepanel	sailing	configs/sailing.obj	medium	cannonball; sailing script
+obj	19570	bronze_javelin_head	skill_fletching	configs/fletching.obj	high	single script folder
+obj	5642	bronze_javelin_p+	stay	-	high	no evidence
+obj	5648	bronze_javelin_p++	stay	-	high	no evidence
+obj	20449	bronze_parryingdagger_broken	stay	-	high	no evidence
+obj	12205	bronze_platebody_gold	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	12215	bronze_platebody_trim	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	12207	bronze_platelegs_gold	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	12217	bronze_platelegs_trim	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	12209	bronze_plateskirt_gold	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+loc	26572	kharazi_shortcut_vine_end_dead	stay	-	high	no evidence
+obj	12219	bronze_plateskirt_trim	trail	configs/trail.obj	medium	gold/trim armour; clue reward
+obj	6339	broodoomask_combat	stay	-	high	no evidence
+obj	6337	broodoomask_disease	stay	-	high	no evidence
+obj	6335	broodoomask_poison	stay	-	high	no evidence
+obj	11306	brut_aide_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11338	brut_barbarian_bones	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11337	brut_barbarian_bones_bad	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11326	brut_caviar	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11319	brut_daganoth_bow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11341	brut_document_0	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11342	brut_document_1	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11343	brut_document_2	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11344	brut_document_3	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11345	brut_document_4	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11346	brut_document_5	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11347	brut_document_6	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11348	brut_document_7	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11349	brut_document_8	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11350	brut_document_9	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11351	brut_document_10	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11352	brut_document_11	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11353	brut_document_12	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11354	brut_document_13	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11355	brut_document_14	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+loc	30420	mahogany_tree_2_diseased	skill_farming	configs/farming.loc	high	diseased patch crop; farming family
+obj	11356	brut_document_15	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11357	brut_document_16	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11358	brut_document_17	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11359	brut_document_18	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11360	brut_document_19	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11361	brut_document_20	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11362	brut_document_21	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11363	brut_document_22	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11364	brut_document_23	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11365	brut_document_24	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11366	brut_document_25	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11334	brut_fish_cuts	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11323	brut_fishing_rod	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11339	brut_logbook	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11340	brut_logbook_main	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11312	brut_magic_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11310	brut_maple_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11308	brut_oak_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11324	brut_roe	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11320	brut_shark	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11307	brut_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11330	brut_spawning_salmon	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11328	brut_spawning_trout	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11332	brut_sturgeon	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+loc	21120	peng_agility_crushcourse_stepstone01	skill_agility	configs/agility.loc	medium	agility course stone; agility script
+obj	11321	brut_swordfish	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11322	brut_tuna	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11428	brut_vial_fish_full	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11427	brut_vial_fish_half_full	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11309	brut_willow_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	11311	brut_yew_shortbow	quests/quest_barbariantraining	configs/barbariantraining.obj	medium	brut_ stem; barbarian training items
+obj	6032	bucket_compost	skill_farming	configs/farming.obj	high	compost; farming scripts
+obj	4286	bucket_ectoplasm	skill_prayer	configs/prayer.obj	medium	ectofuntus slime; prayer script
+obj	9631	bucket_empty_left	stay	-	high	no evidence
+obj	19991	bucket_helm	stay	-	high	no evidence
+obj	20059	bucket_helm_gold	stay	-	high	no evidence
+obj	33539	bucket_of_bloodwood_sap	stay	-	high	no evidence
+obj	33437	bucket_sulphurous_fertiliser	stay	-	high	no evidence
+obj	6034	bucket_supercompost	skill_farming	configs/farming.obj	high	compost; farming scripts
+obj	21483	bucket_ultracompost	skill_farming	configs/farming.obj	high	compost; farming scripts
+obj	33115	bull_bones	stay	-	high	no evidence
+obj	4546	bullseye_lantern_empty	general	configs/lanterns.obj	medium	lanterns used by many quests
+obj	4548	bullseye_lantern_unlit	general	configs/lanterns.obj	medium	lanterns used by many quests
+obj	4550	bullseye_lantern_lit	general	configs/lanterns.obj	medium	lanterns used by many quests
+obj	20722	bullseye_lantern_empty_lunar_quest	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest lantern variants
+obj	4542	bullseye_lantern_lens	general	configs/lanterns.obj	medium	lanterns used by many quests
+obj	9066	bullseye_lantern_lens_lunar_quest	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest lantern variants
+obj	9065	bullseye_lantern_lit_lunar_quest	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest lantern variants
+obj	4544	bullseye_lantern_nolens	general	configs/lanterns.obj	medium	lanterns used by many quests
+obj	1325	steel_scimitar	skill_combat	configs/melee/scimitars.obj	high	lostcity name; combat scimitars
+obj	9064	bullseye_lantern_unlit_lunar_quest	quests/quest_lunardiplomacy	configs/lunardiplomacy.obj	medium	lunar quest lantern variants
+obj	13182	bunnyfeet	stay	-	high	no evidence
+obj	7634	burgh_book_historiesofhallowland	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7635	burgh_book_moderndaymorytania	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7633	burgh_book_sevenwarriors	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7629	burgh_efaritay_info_scroll	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7630	burgh_generalstore_crate	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7632	burgh_key	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7628	burgh_plaster_inscription_ivandis	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7649	burgh_rod_clay	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7637	burgh_rod_command1	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7638	burgh_rod_command2	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7636	burgh_rod_command_dust	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7621	burgh_rod_control_black	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7622	burgh_rubble_bucket_1	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7624	burgh_rubble_bucket_2	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7626	burgh_rubble_bucket_3	quests/quest_inaidofthemyreque	configs/myreque2.obj	high	burgh_ stem; myreque scripts
+obj	7652	burgh_unfinished_guthix_balance_4	skill_herblore	configs/herblore.obj	medium	herblore potion intermediate
+obj	7654	burgh_unfinished_guthix_balance_3	skill_herblore	configs/herblore.obj	medium	herblore potion intermediate
+obj	7656	burgh_unfinished_guthix_balance_2	skill_herblore	configs/herblore.obj	medium	herblore potion intermediate
+obj	7658	burgh_unfinished_guthix_balance_1	skill_herblore	configs/herblore.obj	medium	herblore potion intermediate
+obj	29681	burn_data	stay	-	high	no evidence
+obj	21166	burning_amulet_5	general	configs/burning_amulet.obj	low	wintertodt script; jewellery
+obj	21169	burning_amulet_4	general	configs/burning_amulet.obj	low	wintertodt script; jewellery
+obj	21171	burning_amulet_3	general	configs/burning_amulet.obj	low	wintertodt script; jewellery
+obj	21173	burning_amulet_2	general	configs/burning_amulet.obj	low	wintertodt script; jewellery
+obj	21175	burning_amulet_1	general	configs/burning_amulet.obj	low	wintertodt script; jewellery
+obj	13443	burnt_anglerfish	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	29159	burnt_antelope	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32347	burnt_bluefin	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	5002	burnt_cave_eel	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	31698	burnt_crab_meat	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	11938	burnt_dark_crab	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	29161	burnt_foxmeat	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32315	burnt_giant_krill	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32323	burnt_haddock	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32339	burnt_halibut	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	31567	burnt_jumbo_squid	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	29155	burnt_kebbit	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	29157	burnt_largebeast	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32355	burnt_marlin	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	7948	burnt_monkfish	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	31706	burnt_rainbow_crab_meat	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	7954	burnt_shrimp	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	3375	burnt_snail	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	31559	burnt_swordtip_squid	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	32331	burnt_yellowfin	skill_cooking	configs/cooking.obj	medium	burnt cooking products
+obj	10022	butterfly_in_jar	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	10012	butterfly_jar	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	10018	butterfly_jar_glacialis	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	28893	butterfly_jar_moonmoth	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	10020	butterfly_jar_ruby	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	10016	butterfly_jar_snowy	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	28890	butterfly_jar_sunmoth	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	10014	butterfly_jar_warlock	skill_hunter	configs/hunter.obj	high	hunter scripts
+obj	27544	ca_ammoslot	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25956	ca_book	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25920	ca_lamp_easy	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25923	ca_lamp_elite	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25925	ca_lamp_grandmaster	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25922	ca_lamp_hard	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25924	ca_lamp_master	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25921	ca_lamp_medium	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25926	ca_offhand_easy	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25932	ca_offhand_elite	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25936	ca_offhand_grandmaster	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25930	ca_offhand_hard	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25934	ca_offhand_master	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25928	ca_offhand_medium	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25938	ca_teleport_anim_offhand_easy	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25947	ca_teleport_anim_offhand_elite	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25953	ca_teleport_anim_offhand_grandmaster	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	27548	ca_teleport_anim_offhand_grandmaster_avernic	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25944	ca_teleport_anim_offhand_hard	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25950	ca_teleport_anim_offhand_master	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	27546	ca_teleport_anim_offhand_master_avernic	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	25941	ca_teleport_anim_offhand_medium	interface_combat_achievements	configs/ca.obj	medium	ca_ stem; combat achievements
+obj	5155	cabbage_seed_2	skill_farming	configs/farming.obj	high	farming seeds
+obj	5156	cabbage_seed_3	skill_farming	configs/farming.obj	high	farming seeds
+obj	5157	cabbage_seed_4	skill_farming	configs/farming.obj	high	farming seeds
+obj	5158	cabbage_seed_5	skill_farming	configs/farming.obj	high	farming seeds
+obj	5324	cabbage_seed	skill_farming	configs/farming.obj	high	farming seeds
+obj	5264	cactus_seed_2	skill_farming	configs/farming.obj	high	farming seeds
+obj	5265	cactus_seed_3	skill_farming	configs/farming.obj	high	farming seeds
+obj	5266	cactus_seed_4	skill_farming	configs/farming.obj	high	farming seeds
+obj	5267	cactus_seed_5	skill_farming	configs/farming.obj	high	farming seeds
+obj	5280	cactus_seed	skill_farming	configs/farming.obj	high	farming seeds
+obj	6016	cactus_spine	skill_farming	configs/farming.obj	high	farming seeds
+obj	22443	cadantine_bloodvial	skill_herblore	configs/herblore.obj	high	single script folder
+obj	5301	cadantine_seed	skill_farming	configs/farming.obj	medium	farming seed
+obj	5102	cadavaberry_bush_seed	skill_farming	configs/farming.obj	high	farming seeds
+obj	5208	cadavaberry_seed_2	skill_farming	configs/farming.obj	high	farming seeds
+obj	5209	cadavaberry_seed_3	skill_farming	configs/farming.obj	high	farming seeds
+obj	5210	cadavaberry_seed_4	skill_farming	configs/farming.obj	high	farming seeds
+obj	5211	cadavaberry_seed_5	skill_farming	configs/farming.obj	high	farming seeds
+obj	30937	caerula_berries	stay	-	high	no evidence
+obj	30042	calcified_acorn	stay	-	high	no evidence
+obj	29088	calcified_deposit	stay	-	high	no evidence
+obj	13178	callisto_pet	stay	-	high	no evidence
+obj	27649	callisto_pet_legacy	stay	-	high	no evidence
+obj	5980	calquat_fruit	skill_farming	configs/farming.obj	medium	calquat farming product
+obj	5769	calquat_fruit_keg_empty	stay	-	high	no evidence
+obj	5256	calquat_tree_seed_2	skill_farming	configs/farming.obj	high	farming seeds
+obj	5257	calquat_tree_seed_3	skill_farming	configs/farming.obj	high	farming seeds
+obj	5258	calquat_tree_seed_4	skill_farming	configs/farming.obj	high	farming seeds
+obj	5259	calquat_tree_seed_5	skill_farming	configs/farming.obj	high	farming seeds
+obj	5290	calquat_tree_seed	skill_farming	configs/farming.obj	high	farming seeds
+obj	25684	camdozaal_barronite_deposit	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25676	camdozaal_barronite_shard	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25678	camdozaal_barronite_shard_2	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25679	camdozaal_barronite_shard_3	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25680	camdozaal_barronite_shard_4	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25681	camdozaal_barronite_shard_5	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25682	camdozaal_barronite_shard_6	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25683	camdozaal_barronite_shard_7	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25698	camdozaal_golem_core_body	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25700	camdozaal_golem_core_chaos	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area
+obj	25696	camdozaal_golem_core_mind	areas/area_camdozaal	configs/camdozaal.obj	medium	camdozaal stem; square table area

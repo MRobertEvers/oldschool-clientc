@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	56568	twilight_stool01_default01	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56566	twilight_table_default01	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56565	twilight_table_food01	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56567	twilight_table_wine01	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56529	twilight_temple_boss_exit	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56541	twilight_temple_door_noop	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56548	twilight_temple_lower_barrel	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56549	twilight_temple_lower_barrel_empty	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56547	twilight_temple_lower_bookcase_noop	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56542	twilight_temple_lower_chest_closed	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56537	twilight_temple_metzli_chamber_chest_closed	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56538	twilight_temple_metzli_chamber_chest_open	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56522	twilight_temple_metzli_painting	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56524	twilight_temple_metzli_painting_can_push	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56523	twilight_temple_metzli_painting_missing_a_piece	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56525	twilight_temple_metzli_painting_noop	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56526	twilight_temple_metzli_painting_wall_can_push	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56520	twilight_temple_metzli_painting_wall_decor	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56521	twilight_temple_metzli_painting_wall_decor_missing	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56519	twilight_temple_metzli_painting_wall_decor_multi	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56527	twilight_temple_metzli_painting_wall_noop	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	54431	twilight_theatre_floor	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	56589	twilight_vanity_default01	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	54430	twilight_wood_skewsteps	quests/quest_twilightspromise	configs/twilightspromise.loc	high	stem twilight_; stem table
+loc	34712	twisted_bow_bush	areas/area_kebos	configs/kebos.loc	medium	placed kebos
+loc	37474	twisted_poh_fillerr	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37470	twisted_poh_roof	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37475	twisted_poh_roots	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37476	twisted_poh_roots_corner	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37472	twisted_poh_roots_filler	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37473	twisted_poh_roots_fillerl	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37478	twisted_poh_roots_inner	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37479	twisted_poh_roots_lcorner	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37480	twisted_poh_roots_rcorner	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37481	twisted_poh_roots_walltop	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37468	twisted_poh_wall_inner	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	37467	twisted_poh_wall_plain	skill_construction	configs/construction.loc	medium	stem poh; twisted house theme
+loc	9436	twocats_bed_made	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	31987	twocats_chest	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9439	twocats_fireplace_lit	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9440	twocats_fireplace_gone_out	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9441	twocats_fireplace_got_wood	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9405	twocats_patch_potato2	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9406	twocats_patch_potato3	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9407	twocats_patch_potato4	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9408	twocats_patch_potato5	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9400	twocats_patch_weed1	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9401	twocats_patch_weed2	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9402	twocats_patch_weed3	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9403	twocats_patch_weeded	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9430	twocats_table_bare	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9433	twocats_table_cake	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9434	twocats_table_cake_milk	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	9432	twocats_table_milk	quests/quest_atailoftwocats	configs/atailoftwocats.loc	high	stem twocats; stem table
+loc	33063	tyob_dungeon_sotetseg_spirit_wall_a	minigames/minigame_tob	configs/tob.loc	medium	stem tyob; Sotetseg Theatre of Blood
+loc	33064	tyob_dungeon_sotetseg_spirit_wall_b	minigames/minigame_tob	configs/tob.loc	medium	stem tyob; Sotetseg Theatre of Blood
+loc	33065	tyob_dungeon_sotetseg_spirit_wall_c	minigames/minigame_tob	configs/tob.loc	medium	stem tyob; Sotetseg Theatre of Blood
+loc	11983	tzhaar_bank_store_icon	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11843	tzhaar_cave_door_open	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11844	tzhaar_cave_door_closed	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11837	tzhaar_cave_fence1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11838	tzhaar_cave_fence2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11839	tzhaar_cave_fence3	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11840	tzhaar_cave_fence4	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11841	tzhaar_cave_fence5	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11842	tzhaar_cave_fence6	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11847	tzhaar_cave_floor_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11848	tzhaar_cave_floor_2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11849	tzhaar_cave_floor_3	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11850	tzhaar_cave_floor_4	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11818	tzhaar_cave_wall_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11819	tzhaar_cave_wall_2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11820	tzhaar_cave_wall_3	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11821	tzhaar_cave_wall_4	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11822	tzhaar_cave_wall_5	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11823	tzhaar_cave_wall_6	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11824	tzhaar_cave_wall_7	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11825	tzhaar_cave_wall_8	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11826	tzhaar_cave_wall_9	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11827	tzhaar_cave_wall_10	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11828	tzhaar_cave_wall_alcove	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11829	tzhaar_cave_wall_alcove2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11830	tzhaar_cave_wall_alcove_light	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11832	tzhaar_cave_wall_entrance	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11831	tzhaar_cave_wall_exit	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11972	tzhaar_cave_wall_overhang_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11973	tzhaar_cave_wall_overhang_2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11974	tzhaar_cave_wall_overhang_3	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11971	tzhaar_cavewall_top	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30266	tzhaar_city_passthrough	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11969	tzhaar_crate	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11970	tzhaar_crates	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11926	tzhaar_eeg1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11966	tzhaar_eeg2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11967	tzhaar_eeg3	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	16181	tzhaar_fairy_mushroom_ring	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	16183	tzhaar_fairy_mushroom_ring_corner	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	16182	tzhaar_fairy_mushroom_ring_edge	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11845	tzhaar_fightpit_door_closed	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11846	tzhaar_fightpit_door_entrance	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11980	tzhaar_fightpit_hiddenorb	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11979	tzhaar_fightpit_orb	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11986	tzhaar_fightpit_orbwall	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11978	tzhaar_forge	skill_smithing	configs/smithing_sources.loc	medium	lava forge smelts
+loc	11984	tzhaar_gem_store_icon	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11853	tzhaar_lava_flow	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11982	tzhaar_magic_store_icon	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11985	tzhaar_minigame_start_icon	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30279	tzhaar_shopcounter_ore	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30274	tzhaar_solidified_npc_1_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30275	tzhaar_solidified_npc_1_2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30276	tzhaar_solidified_npc_2_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30277	tzhaar_solidified_npc_2_2	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30273	tzhaar_stalagmite_1	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11968	tzhaar_statue	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11852	tzhaar_sulphar_gas	general	configs/sulphur.loc	medium	placed wilderness and mage arena
+loc	11851	tzhaar_sulphar_vent	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30269	tzhaar_wall_charging_full	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30270	tzhaar_wall_charging_empty	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30271	tzhaar_wall_charging_pillar	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	30272	tzhaar_wall_charging_steps	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	11981	tzhaar_weapon_store_icon	areas/area_mor_ul_rek	configs/mor_ul_rek.loc	high	stem tzhaar_; placed mor ul rek
+loc	32058	ungael_birthing_pool_corner_90	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32059	ungael_birthing_pool_corner_90_small_right	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32060	ungael_birthing_pool_corner_90_small_left	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32063	ungael_birthing_pool_filler	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32061	ungael_birthing_pool_straight	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32062	ungael_birthing_pool_straight_low	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	31989	ungael_boat	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31822	ungael_crater_entrance_instance	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	47324	ungael_crater_entrance_instance_leave	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	25337	ungael_crater_exit	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31991	ungael_crater_exit_no_op	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31824	ungael_crater_exit_op_instance	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	29868	ungael_crater_shortcut	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	29870	ungael_crater_shortcut_bottom	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31997	ungael_crater_shortcut_bottom_no_op	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31993	ungael_crater_shortcut_no_op	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31994	ungael_crater_shortcut_op	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	29869	ungael_crater_shortcut_top	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	31995	ungael_crater_shortcut_top_no_op	minigames/minigame_vorkath	configs/vorkath.loc	medium	ungael crater; boat scripts vorkath
+loc	32051	ungael_lab_cavewall_top	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32054	ungael_lab_chest_closed	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32057	ungael_lab_chest_open	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32053	ungael_lab_chest_open_quest	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32072	ungael_lab_control_panel	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32067	ungael_lab_crate_icy1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32068	ungael_lab_crate_icy2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32069	ungael_lab_crate_icy3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32052	ungael_lab_door	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32064	ungael_lab_floor_icy1	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32065	ungael_lab_floor_icy2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32066	ungael_lab_floor_icy3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32056	ungael_lab_lever_off	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32055	ungael_lab_lever_on	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32073	ungael_lab_machine_notes	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32074	ungael_lab_machine_notes_2	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32075	ungael_lab_machine_notes_3	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32076	ungael_lab_machine_notes_4	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32077	ungael_lab_machine_notes_5	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32078	ungael_lab_machine_notes_6	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32070	ungael_lab_machinery_incubator_base	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32071	ungael_lab_machinery_incubator_stairs	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32048	ungael_lab_wall	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32049	ungael_lab_wall_door_left	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	32050	ungael_lab_wall_door_right	quests/quest_dragonslayer2	configs/dragonslayer2.loc	medium	ungael lab; placed 35_163
+loc	20981	upass_furnace_glow	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	20982	upass_furnace_stalagmite_left	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	20983	upass_furnace_stalagmite_right	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	35943	upass_ledge_noop	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	35941	upass_pipe7	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	35942	upass_pipe8	quests/quest_upass	configs/quest_upass.loc	high	stem upass_; lostcity upass
+loc	56408	v3_totem_icon	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	61796	vampyrium01_castle01_dugupsoil01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61797	vampyrium01_castle01_dugupsoil02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61798	vampyrium01_castle01_dugupsoil03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61096	vampyrium01_dugupsoil01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61097	vampyrium01_dugupsoil02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61098	vampyrium01_dugupsoil03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61099	vampyrium01_dugupsoil04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61100	vampyrium01_dugupsoil05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61101	vampyrium01_dugupsoil06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61093	vampyrium01_maggot01_dugupsoil01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61094	vampyrium01_maggot01_dugupsoil02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61095	vampyrium01_maggot01_dugupsoil03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61102	vampyrium01_sangvesti01_dugupsoil01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61103	vampyrium01_sangvesti01_dugupsoil02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61104	vampyrium01_sangvesti01_dugupsoil03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29621	vampyrium_castle_front_door_01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29622	vampyrium_castle_front_door_02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29623	vampyrium_castle_front_door_03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29624	vampyrium_castle_front_door_04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33354	vampyrium_castle_front_door_05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33355	vampyrium_castle_front_door_06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33356	vampyrium_castle_front_door_07	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33357	vampyrium_castle_front_door_08	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33358	vampyrium_castle_front_door_09	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33359	vampyrium_castle_front_door_10	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33360	vampyrium_castle_front_door_11	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33361	vampyrium_castle_front_door_12	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33362	vampyrium_castle_front_door_13	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33363	vampyrium_castle_front_door_14	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29615	vampyrium_castle_wall	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29618	vampyrium_castle_wall_diagonal_window_left	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29619	vampyrium_castle_wall_diagonal_window_right	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29620	vampyrium_castle_wall_diagonal_window	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33364	vampyrium_castle_wall_entrance_door_03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33374	vampyrium_castle_wall_lvl0_door_roof	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33365	vampyrium_castle_wall_lvl0_no_window_roof	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33367	vampyrium_castle_wall_lvl0_no_window_roof_corner	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33366	vampyrium_castle_wall_lvl0_no_window_roof_fountain	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33368	vampyrium_castle_wall_lvl0_no_window_roof_inside_corner	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33369	vampyrium_castle_wall_lvl0_no_window_roof_top	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33370	vampyrium_castle_wall_lvl0_window_roof	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29616	vampyrium_castle_wall_outside_corner	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	29617	vampyrium_castle_wall_window	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33371	vampyrium_castle_wall_window_roof_diagonal_left	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33372	vampyrium_castle_wall_window_roof_diagonal_right	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	33373	vampyrium_castle_wall_window_roof_diagonal	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62030	vampyrium_jovkai01_arch01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62031	vampyrium_jovkai01_arch02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62013	vampyrium_jovkai01_bridge01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62014	vampyrium_jovkai01_bridge02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62015	vampyrium_jovkai01_bridge03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62016	vampyrium_jovkai01_bridge04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62017	vampyrium_jovkai01_bridge05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62018	vampyrium_jovkai01_bridge06	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62019	vampyrium_jovkai01_bridge01_fence01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62020	vampyrium_jovkai01_bridge01_fence02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62021	vampyrium_jovkai01_bridge01_fence03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62026	vampyrium_jovkai01_bridge01_fence04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62027	vampyrium_jovkai01_bridge01_fence05	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62023	vampyrium_jovkai01_bridge01_fence01_mirror	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62024	vampyrium_jovkai01_bridge01_fence02_mirror	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62025	vampyrium_jovkai01_bridge01_fence03_mirror	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62022	vampyrium_jovkai01_bridge01_fence03_ruined	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62028	vampyrium_jovkai01_bridge01_fence06_stairs01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62029	vampyrium_jovkai01_bridge01_fence06_stairs01_mirror	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62010	vampyrium_jovkai01_facade01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62011	vampyrium_jovkai01_facade02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62012	vampyrium_jovkai01_facade03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62032	vampyrium_jovkai01_rubble01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62033	vampyrium_jovkai01_rubble02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62034	vampyrium_jovkai01_rubble03	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62036	vampyrium_jovkai01_rubble04	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62035	vampyrium_jovkai01_rubble03a	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62037	vampyrium_jovkai01_rubble04a	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62008	vampyrium_jovkai01_watchtower01	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	62009	vampyrium_jovkai01_watchtower02	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium
+loc	61119	vampyrium_stepping_shortcut_ending	areas/area_vampyrium	configs/vampyrium.loc	high	stem vampyrium; placed vampyrium

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	57069	ent_totems_top_oak	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57094	ent_totems_top_redwood	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57074	ent_totems_top_willow	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57084	ent_totems_top_yew	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57115	ent_totems_trail_part_0	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	57116	ent_totems_trail_part_1	minigames/minigame_ent_totems	configs/ent_totems.loc	high	stem ent_totems; declared folder
+loc	50959	entrance_camtorum_closed01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50966	entrance_camtorum_chain01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50967	entrance_camtorum_chain02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50968	entrance_camtorum_chain02_m	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50961	entrance_camtorum_corner01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50962	entrance_camtorum_corner01_m	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50978	entrance_camtorum_inside01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	62153	myq6_sugadinti_hideout_stairs_down_m	quests/quest_bloodmoonrises	configs/bloodmoonrises.loc	high	stem myq6; declared quest
+loc	50960	entrance_camtorum_side01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50963	entrance_camtorum_top01	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50964	entrance_camtorum_top02	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	50965	entrance_camtorum_top03	areas/area_cam_torum	configs/cam_torum.loc	medium	stem camtorum; placed cam torum
+loc	52209	entrance_colosseum01_floor01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52211	entrance_colosseum01_floor02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52212	entrance_colosseum01_floor03	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52214	entrance_colosseum01_floor04	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52216	entrance_colosseum01_floor05	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52218	entrance_colosseum01_floor06	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52220	entrance_colosseum01_floor07	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52210	entrance_colosseum01_floor01a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52213	entrance_colosseum01_floor03a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52215	entrance_colosseum01_floor04a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52217	entrance_colosseum01_floor05a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52219	entrance_colosseum01_floor06a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52221	entrance_colosseum01_floor07a	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52240	entrance_colosseum02_corner01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52241	entrance_colosseum02_corner01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52222	entrance_colosseum02_door01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52233	entrance_colosseum02_door02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52223	entrance_colosseum02_door01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52224	entrance_colosseum02_side02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52226	entrance_colosseum02_side03	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52228	entrance_colosseum02_side04	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52230	entrance_colosseum02_side05	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52234	entrance_colosseum02_side06	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52236	entrance_colosseum02_side07	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52238	entrance_colosseum02_side08	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52225	entrance_colosseum02_side02_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52227	entrance_colosseum02_side03_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52229	entrance_colosseum02_side04_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52231	entrance_colosseum02_side05_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52235	entrance_colosseum02_side06_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52237	entrance_colosseum02_side07_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52239	entrance_colosseum02_side08_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52242	entrance_colosseum03_back01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52243	entrance_colosseum03_corner01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52244	entrance_colosseum03_corner01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52245	entrance_colosseum03_side01	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52247	entrance_colosseum03_side02	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52249	entrance_colosseum03_side03	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52251	entrance_colosseum03_side04	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52253	entrance_colosseum03_side05	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52246	entrance_colosseum03_side01_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52248	entrance_colosseum03_side02_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52250	entrance_colosseum03_side03_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52252	entrance_colosseum03_side04_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	52254	entrance_colosseum03_side05_m	minigames/minigame_colosseum	configs/colosseum.loc	high	stem colosseum; placed colosseum
+loc	47668	entrance_lassar01_side01	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47736	entrance_lassar01_side01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	54384	entrance_twilight01_tower01	quests/quest_twilightspromise	configs/twilightspromise.loc	medium	stem twilight tower; Varlamore quest
+loc	19934	ep_armor_broken01	stay	-	medium	unknown stem ep; no area or refs
+loc	19932	ep_bookcase01	stay	-	medium	unknown stem ep; no area or refs
+loc	19933	ep_chair01	stay	-	medium	unknown stem ep; no area or refs
+loc	19929	ep_chair_broken01	stay	-	medium	unknown stem ep; no area or refs
+loc	19931	ep_chest_broken01	stay	-	medium	unknown stem ep; no area or refs
+loc	19852	ep_ferret_hill01	stay	-	medium	unknown stem ep; no area or refs
+loc	19995	ep_ferret_wall01	stay	-	medium	unknown stem ep; no area or refs
+loc	19928	ep_table_broken01	stay	-	medium	unknown stem ep; no area or refs
+loc	19930	ep_wood_broken01	stay	-	medium	unknown stem ep; no area or refs
+loc	4707	etc_fish_market	areas/area_miscellania	configs/miscellania.loc	high	placed miscellania high; etc stem
+loc	4708	etc_veg_market	areas/area_miscellania	configs/miscellania.loc	high	placed miscellania high; etc stem
+loc	55990	ever_burning_wint_brazier	minigames/minigame_wintertodt	configs/wintertodt.loc	medium	wint brazier; Book of Eternal Flame
+loc	10059	exchange_bank_wall	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10061	exchange_bank_wall_exchange	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10062	exchange_bank_wall_flap	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16157	exchange_flag_herbs	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16159	exchange_flag_herbs_logs_flipped	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16160	exchange_flag_logs_weapons	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16161	exchange_flag_minerals	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16164	exchange_flag_runes	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16165	exchange_flag_runes_flipped	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16167	exchange_flag_weapons_flipped	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10703	exchange_floor_armoury01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10704	exchange_floor_armoury02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10705	exchange_floor_armoury03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10706	exchange_floor_armoury04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10711	exchange_floor_herbs01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10712	exchange_floor_herbs02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10713	exchange_floor_herbs03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11704	exchange_floor_herbs04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11705	exchange_floor_logs01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11706	exchange_floor_logs02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11707	exchange_floor_logs03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11708	exchange_floor_logs04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11709	exchange_floor_minerals01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11710	exchange_floor_minerals02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11711	exchange_floor_minerals03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11712	exchange_floor_minerals04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11713	exchange_floor_rune01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11714	exchange_floor_rune02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11715	exchange_floor_rune03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11716	exchange_floor_rune04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	11717	exchange_floor_var01_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	15810	exchange_floor_var02_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16010	exchange_floor_var03_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	16155	exchange_floor_var04_1x1	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10063	exchange_lower_centre_pillar	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+obj	2629	rune_kiteshield_trim	skill_combat	configs/melee/trails.obj	medium	lostcity skill_combat trails.obj
+loc	10644	exchange_pillar_icon	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10689	exchange_stairs_var01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10690	exchange_stairs_var01_63	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10691	exchange_stairs_var01_64	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10692	exchange_stairs_var01_65	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10693	exchange_stairs_var01_66	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10694	exchange_stairs_var01_67	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10695	exchange_stairs_var01_69	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10696	exchange_stairs_var01_70	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10699	exchange_stairs_var01_63_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10700	exchange_stairs_var01_64_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10701	exchange_stairs_var01_69_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10702	exchange_stairs_var01_70_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	9371	exchange_stairs_var01_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10645	exchange_top_wall_01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10646	exchange_top_wall_02	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10643	exchange_upper_central_pillar	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+inv	82	ranging_guild_tribalshop	minigames/game_ranging	configs/ranging.inv	high	lostcity game_ranging ranging.inv
+loc	10648	exchange_wall_lower_arch_01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10651	exchange_wall_lower_arch_02	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10650	exchange_wall_lower_arch_01_flip	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10649	exchange_wall_lower_arch_01_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10653	exchange_wall_lower_arch_02_flip	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10652	exchange_wall_lower_arch_02_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10656	exchange_wall_lower_pillar_corner_01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10657	exchange_wall_lower_pillar_corner_02	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10666	exchange_wall_upper_arch_01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10668	exchange_wall_upper_arch_02	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10674	exchange_wall_upper_arch_03	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10676	exchange_wall_upper_arch_04	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10667	exchange_wall_upper_arch_01_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10669	exchange_wall_upper_arch_02_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10675	exchange_wall_upper_arch_03_flip	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10678	exchange_wall_upper_arch_04_flip	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10679	exchange_wall_upper_arch_04_front	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10680	exchange_wall_upper_arch_04_front_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10677	exchange_wall_upper_arch_04_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10681	exchange_wall_upper_for_pillar	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+npc	4851	goblin_cook_charred	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	script folder recipefordisaster
+loc	10683	exchange_wall_upper_for_pillar_flip	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10682	exchange_wall_upper_for_pillar_mirror	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10685	exchange_wall_upper_pillar_corner_01	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	10686	exchange_wall_upper_pillar_corner_02	areas/varrock	configs/varrock.loc	high	Grand Exchange; placed varrock high
+loc	17238	eyeglo_aspidistra_plant	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17208	eyeglo_battle_tortoise_reveal	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17268	eyeglo_brimstails_bridge_broken	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17267	eyeglo_brimstails_bridge_fixed	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17269	eyeglo_brimstails_bridge_multiloc_north	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17270	eyeglo_brimstails_bridge_multiloc_south	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17224	eyeglo_cavewall_top	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17225	eyeglo_cavewall_top5	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17234	eyeglo_chair	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17233	eyeglo_chest_of_drawers	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17256	eyeglo_cliff_edge_1	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17257	eyeglo_cliff_edge_2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17258	eyeglo_cliff_edge_3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17259	eyeglo_cliff_edge_4	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17260	eyeglo_cliff_edge_5	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17261	eyeglo_cliff_edge_6	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17262	eyeglo_cliff_edge_7	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17263	eyeglo_cliff_edge_8	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17264	eyeglo_cliff_edge_9	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17265	eyeglo_cliff_edge_10	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17266	eyeglo_cliff_edge_11	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17271	eyeglo_crate	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17226	eyeglo_dugupsoil_1	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17227	eyeglo_dugupsoil_2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17228	eyeglo_dugupsoil_3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13113	eyeglo_fluffy_reveal_anim	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13106	eyeglo_glouphrie_statue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13105	eyeglo_glouphrie_statue_top	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17281	eyeglo_gnome_cogs_multiloc	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17197	eyeglo_gnome_crowd	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17201	eyeglo_gnome_crowd2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17205	eyeglo_gnome_crowd3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17198	eyeglo_gnome_crowd_banner	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17202	eyeglo_gnome_crowd_banner2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17206	eyeglo_gnome_crowd_banner3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17240	eyeglo_gnome_machine_01_broken	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17242	eyeglo_gnome_machine_01_cogs_broken	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17243	eyeglo_gnome_machine_01_cogs_fixed	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17241	eyeglo_gnome_machine_01_fixed	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17280	eyeglo_gnome_machine_01_multiloc	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17244	eyeglo_gnome_machine_01_pipe	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17246	eyeglo_gnome_machine_02_broken	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17245	eyeglo_gnome_machine_02_fixed	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	49905	eyeglo_gnome_machine_02_fixed_noop	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17247	eyeglo_gnome_machine_02_locked	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17249	eyeglo_gnome_machine_03_broken	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17248	eyeglo_gnome_machine_03_fixed	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	49906	eyeglo_gnome_machine_03_fixed_noop	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13114	eyeglo_gnomestool_crystal_coin	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13115	eyeglo_goblin_crowd	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17199	eyeglo_goblin_crowd2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17203	eyeglo_goblin_crowd3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17196	eyeglo_goblin_crowd_banner	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17200	eyeglo_goblin_crowd_banner2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17204	eyeglo_goblin_crowd_banner3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17207	eyeglo_goblin_standard	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	13104	eyeglo_hazlemere_statue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17141	eyeglo_healthorg_statue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17250	eyeglo_machine_platform_part1	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17251	eyeglo_machine_platform_part2	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17252	eyeglo_machine_platform_part3	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17253	eyeglo_machine_platform_part4	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17254	eyeglo_machine_platform_part5	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17255	eyeglo_machine_platform_part6	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17219	eyeglo_mine_stalagtite_01	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17220	eyeglo_mine_stalagtite_02	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17221	eyeglo_mine_stalagtite_falloff	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17210	eyeglo_mine_wall	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17212	eyeglo_mine_wall_end	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17213	eyeglo_mine_wall_end_02	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17214	eyeglo_mine_wall_end_no_map	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17218	eyeglo_mine_wall_for_mining	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17211	eyeglo_mine_wall_rocky	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17215	eyeglo_mine_wall_support_left	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17216	eyeglo_mine_wall_support_right	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17217	eyeglo_mine_wall_support_mid	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17140	eyeglo_oaknock_statue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+obj	32782	cargo_crate_gems_the_summer_shore	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task dbrow
+loc	17229	eyeglo_rug_corner	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17231	eyeglo_rug_middle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17230	eyeglo_rug_side	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	50054	eyeglo_rug_side_minigame	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17273	eyeglo_silver_spirit_tree	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17274	eyeglo_silver_spirit_tree_look_down	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17279	eyeglo_silver_spirit_tree_shadow	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17277	eyeglo_silver_spirit_tree_split	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17278	eyeglo_silver_spirit_tree_split_preload	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17275	eyeglo_silver_spirit_tree_stump	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17276	eyeglo_silver_spirit_tree_stump_test	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	17237	eyeglo_torch	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.loc	high	stem eyeglo; quest cast
+loc	23976	fai_andromeda_rock_01	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	23977	fai_andromeda_rock_02	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	23978	fai_andromeda_rock_03	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+npc	7561	raids_dogodile_submerged	minigames/minigame_cox	configs/cox.npc	high	script folder cox; raids stem
+loc	23979	fai_andromeda_rock_04	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	23980	fai_andromeda_rock_05	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	23981	fai_andromeda_rock_06	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	11586	fai_barbarian_abode_poor_roof_offset	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder
+loc	11558	fai_barbarian_abode_wall	areas/area_falador	configs/falador.loc	medium	stem fai_; declared Falador folder

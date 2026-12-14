@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	26966	placeholder_bcs_bottle	stay	-	high	no family or placement evidence
+obj	26964	placeholder_bcs_spectacles	stay	-	high	no family or placement evidence
+obj	15863	placeholder_beanie_hat	stay	-	high	no family or placement evidence
+obj	23293	placeholder_bear_slippers	stay	-	high	no family or placement evidence
+obj	25138	placeholder_beekeeper_boots	stay	-	high	no family or placement evidence
+obj	25136	placeholder_beekeeper_gloves	stay	-	high	no family or placement evidence
+obj	25130	placeholder_beekeeper_hat	stay	-	high	no family or placement evidence
+obj	11455	brutal_1dose1energy	skill_herblore	configs/herblore.obj	high	herblore potion enum
+obj	25134	placeholder_beekeeper_legs	stay	-	high	no family or placement evidence
+obj	25132	placeholder_beekeeper_top	stay	-	high	no family or placement evidence
+obj	19158	placeholder_beer	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	19159	placeholder_beer_glass	skill_cooking	configs/cooking.obj	medium	cooking product
+obj	23488	placeholder_beginner_device	stay	-	high	no family or placement evidence
+obj	13780	placeholder_belladonna_seed	skill_farming	configs/farming.obj	medium	farming seed/crop
+obj	28294	placeholder_bellator_icon	bosses/boss_dt2	configs/dt2.obj	medium	DT2 ring component
+obj	28318	placeholder_bellator_ring	bosses/boss_dt2	configs/dt2.obj	medium	DT2 ring component
+obj	28280	placeholder_bellator_vestige	bosses/boss_dt2	configs/dt2.obj	medium	DT2 ring component
+obj	31250	placeholder_belles_folly	stay	-	high	no family or placement evidence
+obj	31247	placeholder_belles_folly_tarnished	stay	-	high	no family or placement evidence
+obj	15781	placeholder_berret_black	stay	-	high	no family or placement evidence
+obj	15780	placeholder_berret_blue	stay	-	high	no family or placement evidence
+obj	15864	placeholder_berret_red	stay	-	high	no family or placement evidence
+obj	15782	placeholder_berret_white	stay	-	high	no family or placement evidence
+obj	28297	placeholder_berserker_icon	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	Dagannoth Kings ring
+obj	18398	placeholder_berzerker_ring	minigames/minigame_dagannothkings	configs/dagannothkings.obj	medium	Dagannoth Kings ring
+obj	23239	placeholder_beserker_necklace_ornament_kit	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	20603	placeholder_beta_elder_maul	quests/quest_daddyshome	configs/daddyshome.obj	high	daddyshome script
+obj	20073	placeholder_bgs_ornament_kit	areas/area_godwars	configs/godwars.obj	medium	godsword ornament kit
+obj	24566	placeholder_bh_2020_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24568	placeholder_bh_2020_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24570	placeholder_bh_2020_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24572	placeholder_bh_2020_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24574	placeholder_bh_2020_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24576	placeholder_bh_2020_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24578	placeholder_bh_2020_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24580	placeholder_bh_2020_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24582	placeholder_bh_2020_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24584	placeholder_bh_2020_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27998	placeholder_bh_2023_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28000	placeholder_bh_2023_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28002	placeholder_bh_2023_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28004	placeholder_bh_2023_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28006	placeholder_bh_2023_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28008	placeholder_bh_2023_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28010	placeholder_bh_2023_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28012	placeholder_bh_2023_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28014	placeholder_bh_2023_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28016	placeholder_bh_2023_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28081	placeholder_bh_abyssal_dagger_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28068	placeholder_bh_barbassault_penance_fighter_torso_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15068	placeholder_bh_blue_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28075	placeholder_bh_brain_anchor_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15093	placeholder_bh_clue_box	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24330	placeholder_bh_crate	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28073	placeholder_bh_darkbow_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28056	placeholder_bh_dragon_boots_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28066	placeholder_bh_dragon_chainbody_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28040	placeholder_bh_dragon_claws_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28079	placeholder_bh_dragon_longsword_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28077	placeholder_bh_dragon_mace_imbue_scroll	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28058	placeholder_bh_dragon_med_helm_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28062	placeholder_bh_dragon_platelegs_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28064	placeholder_bh_dragon_plateskirt_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15058	placeholder_bh_emblem	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15059	placeholder_bh_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15060	placeholder_bh_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15061	placeholder_bh_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15062	placeholder_bh_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15063	placeholder_bh_emblem_6	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15064	placeholder_bh_emblem_7	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15065	placeholder_bh_emblem_8	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15066	placeholder_bh_emblem_9	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15067	placeholder_bh_emblem_10	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28083	placeholder_bh_ep_crate_2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28085	placeholder_bh_ep_crate_3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28087	placeholder_bh_ep_crate_4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28089	placeholder_bh_ep_crate_5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28091	placeholder_bh_ep_crate_6	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28093	placeholder_bh_ep_crate_7	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28095	placeholder_bh_ep_crate_8	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28097	placeholder_bh_ep_crate_9	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28099	placeholder_bh_ep_crate_10	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28071	placeholder_bh_fris_kingly_helm_corrupted	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15069	placeholder_bh_green_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24339	placeholder_bh_hat_tier1	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24341	placeholder_bh_hat_tier2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24343	placeholder_bh_hat_tier3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24345	placeholder_bh_hat_tier4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24347	placeholder_bh_hat_tier5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24349	placeholder_bh_hat_tier6	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15076	placeholder_bh_ice_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15090	placeholder_bh_imbue_magicshortbow	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15088	placeholder_bh_imbue_ringofwealth	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15077	placeholder_bh_lava_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27939	placeholder_bh_morrigans_coif	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27979	placeholder_bh_morrigans_coif_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27981	placeholder_bh_morrigans_coif_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27941	placeholder_bh_morrigans_coif_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27942	placeholder_bh_morrigans_leather_body	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27982	placeholder_bh_morrigans_leather_body_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27984	placeholder_bh_morrigans_leather_body_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27944	placeholder_bh_morrigans_leather_body_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27945	placeholder_bh_morrigans_leather_chaps	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27985	placeholder_bh_morrigans_leather_chaps_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27987	placeholder_bh_morrigans_leather_chaps_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27947	placeholder_bh_morrigans_leather_chaps_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24278	placeholder_bh_mysterious_emblem_1	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24280	placeholder_bh_mysterious_emblem_2	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24282	placeholder_bh_mysterious_emblem_3	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24284	placeholder_bh_mysterious_emblem_4	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24286	placeholder_bh_mysterious_emblem_5	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	28018	placeholder_bh_ornament_kit	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15092	placeholder_bh_rune_pouch	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27930	placeholder_bh_statius_full_helm	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27970	placeholder_bh_statius_full_helm_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27972	placeholder_bh_statius_full_helm_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27932	placeholder_bh_statius_full_helm_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27933	placeholder_bh_statius_platebody	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27973	placeholder_bh_statius_platebody_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27975	placeholder_bh_statius_platebody_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27935	placeholder_bh_statius_platebody_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27936	placeholder_bh_statius_platelegs	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27976	placeholder_bh_statius_platelegs_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27978	placeholder_bh_statius_platelegs_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27938	placeholder_bh_statius_platelegs_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	30578	placeholder_bh_supply_crate	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	30621	placeholder_bh_supply_crate_anglerfish	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	30618	placeholder_bh_supply_crate_manta_ray	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27924	placeholder_bh_vestas_chainbody	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27964	placeholder_bh_vestas_chainbody_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27966	placeholder_bh_vestas_chainbody_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27926	placeholder_bh_vestas_chainbody_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	24620	placeholder_bh_vestas_longsword_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27927	placeholder_bh_vestas_plateskirt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27967	placeholder_bh_vestas_plateskirt_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27969	placeholder_bh_vestas_plateskirt_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27929	placeholder_bh_vestas_plateskirt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15071	placeholder_bh_white_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	15070	placeholder_bh_yellow_paint	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27948	placeholder_bh_zuriels_hood	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27988	placeholder_bh_zuriels_hood_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27990	placeholder_bh_zuriels_hood_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27950	placeholder_bh_zuriels_hood_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27954	placeholder_bh_zuriels_robe_bottom	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27994	placeholder_bh_zuriels_robe_bottom_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27996	placeholder_bh_zuriels_robe_bottom_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27956	placeholder_bh_zuriels_robe_bottom_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27951	placeholder_bh_zuriels_robe_top	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27991	placeholder_bh_zuriels_robe_top_corrupt	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27993	placeholder_bh_zuriels_robe_top_corrupt_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	27953	placeholder_bh_zuriels_robe_top_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	high	stem bh_
+obj	19270	placeholder_big_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	15434	placeholder_big_net	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	15480	placeholder_bigoysterpearls	skill_fishing	configs/fishing.obj	medium	fishing item
+obj	25632	placeholder_bim_steak_sandwich	stay	-	high	no family or placement evidence
+obj	31207	placeholder_bingo_altar_icon_scroll	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31195	placeholder_bingo_swords	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31198	placeholder_bingo_swords_black	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31204	placeholder_bingo_swords_green	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31201	placeholder_bingo_swords_pink	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31183	placeholder_bingo_tabard	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31186	placeholder_bingo_tabard_black	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31192	placeholder_bingo_tabard_green	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31189	placeholder_bingo_tabard_pink	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	31210	placeholder_bingo_torch_scroll	seasonal	configs/seasonal.obj	medium	bingo event item
+obj	13997	placeholder_bird_egg_blue	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13998	placeholder_bird_egg_green	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13996	placeholder_bird_egg_red	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13995	placeholder_bird_nest_empty	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13993	placeholder_bird_nest_decentseeds	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	22801	placeholder_bird_nest_decentseeds_jan2019	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13991	placeholder_bird_nest_egg_blue	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13990	placeholder_bird_nest_egg_green	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13989	placeholder_bird_nest_egg_red	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13994	placeholder_bird_nest_ring	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	13992	placeholder_bird_nest_seeds	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	22799	placeholder_bird_nest_seeds_jan2019	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting drop/product
+obj	17278	placeholder_birdfeed	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	22203	placeholder_birdhouse_magic	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	22197	placeholder_birdhouse_mahogany	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	22194	placeholder_birdhouse_maple	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	21514	placeholder_birdhouse_normal	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	21517	placeholder_birdhouse_oak	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	22206	placeholder_birdhouse_redwood	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	21523	placeholder_birdhouse_teak	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	21520	placeholder_birdhouse_willow	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	22200	placeholder_birdhouse_yew	skill_hunter	configs/hunter.obj	medium	hunter product
+obj	23109	placeholder_birthday_cake	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	32532	cargo_crate_alpaca_wool_deepfin_point	sailing	configs/cargo_crates_bas.obj	high	port task cargo crate
+obj	13867	placeholder_bittercap_mushroom	stay	-	high	no family or placement evidence
+obj	17326	placeholder_bk_dossier	stay	-	high	no family or placement evidence
+obj	17327	placeholder_bk_dossier_wieldable	stay	-	high	no family or placement evidence
+obj	17328	placeholder_bkfortress_cauldron_broken	quests/quest_blackknight	configs/blackknight.obj	high	Black Knights Fortress cauldron
+obj	17677	placeholder_black_bead	stay	-	high	no family or placement evidence
+obj	14377	placeholder_black_cape	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	20028	placeholder_black_demon_mask	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	14203	placeholder_black_dragon_vambraces	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	14113	placeholder_black_dragonhide_body	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15931	placeholder_black_dragonhide_body_gold	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15933	placeholder_black_dragonhide_body_trim	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	14189	placeholder_black_dragonhide_chaps	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15932	placeholder_black_dragonhide_chaps_gold	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15934	placeholder_black_dragonhide_chaps_trim	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	10491	anma_axe	quests/quest_animalmagnetism	configs/animalmagnetism.obj	high	stem anma_
+obj	20248	placeholder_black_leprechaun_hat	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	20456	placeholder_black_parryingdagger_broken	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	14393	placeholder_black_partyhat	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	15889	placeholder_black_pickaxe	skill_combat	configs/combat.obj	high	base lives in skill_combat
+obj	23368	placeholder_black_platebody_h1	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	23371	placeholder_black_platebody_h2	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	23374	placeholder_black_platebody_h3	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	23377	placeholder_black_platebody_h4	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	23380	placeholder_black_platebody_h5	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	13714	placeholder_black_robe	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	18147	placeholder_black_santa_hat	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	14375	placeholder_black_skirt	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15971	placeholder_black_skirt_gold	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15972	placeholder_black_skirt_trim	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	2448	4dose2antipoison	skill_herblore	configs/herblore.obj	high	LostCity skill_herblore
+obj	20268	placeholder_black_unicorn_mask	seasonal	configs/seasonal.obj	medium	event/holiday item
+obj	15973	placeholder_black_wizards_robe_gold	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15974	placeholder_black_wizards_robe_trim	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	29946	placeholder_blackbird_red	skill_hunter	configs/hunter.obj	medium	hunter bird
+obj	16600	placeholder_blackcog	stay	-	high	no family or placement evidence
+obj	16535	placeholder_blackjack_oak	skill_thieving	configs/thieving.obj	medium	blackjack thieving
+obj	19280	placeholder_blackrobebottom	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	19279	placeholder_blackrobetop	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	19990	placeholder_blacksmith_helm	skill_smithing	configs/smithing.obj	medium	smithing outfit
+obj	28358	placeholder_blackstone_fragment	stay	-	high	no family or placement evidence
+obj	14376	placeholder_blackwizhat	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15975	placeholder_blackwizhat_gold	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	15976	placeholder_blackwizhat_trim	skill_combat	configs/combat.obj	medium	gear; base lives in skill_combat
+obj	17588	placeholder_blamish_oil	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	32674	cargo_crate_beer_port_sarim	sailing	configs/cargo_crates_bas.obj	high	port task cargo crate
+obj	17587	placeholder_blamish_snail_slime	skill_herblore	configs/herblore.obj	medium	herblore item
+obj	19225	placeholder_blankrune	skill_runecraft	configs/runecraft.obj	high	runes
+obj	24705	placeholder_blankrune_daeyalt	skill_runecraft	configs/runecraft.obj	high	runes
+obj	19226	placeholder_blankrune_high	skill_runecraft	configs/runecraft.obj	high	runes
+obj	15590	placeholder_blast_furnace_coke_spade	minigames/minigame_blastfurnace	configs/blastfurnace.obj	high	blast furnace
+obj	31076	placeholder_blessed_alan_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29353	placeholder_blessed_babydragon_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29355	placeholder_blessed_babywyrm_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29347	placeholder_blessed_bat_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29349	placeholder_blessed_big_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29429	placeholder_blessed_bone_shard	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29345	placeholder_blessed_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29377	placeholder_blessed_dagannoth_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29357	placeholder_blessed_dragon_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	5515	rcu_pouch_giant_degrade	skill_runecraft	configs/runecraft.obj	high	runecraft pouch dbrow
+obj	29363	placeholder_blessed_dragon_bones_superior	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29367	placeholder_blessed_drake_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29371	placeholder_blessed_fayrg_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	31267	placeholder_blessed_frost_dragon_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29369	placeholder_blessed_hydra_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29359	placeholder_blessed_lava_dragon_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer
+obj	29375	placeholder_blessed_ourg_bones	skill_prayer	configs/prayer.obj	medium	bones/ashes prayer

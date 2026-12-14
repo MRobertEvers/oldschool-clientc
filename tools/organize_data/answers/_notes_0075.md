@@ -1,0 +1,11 @@
+Least sure decisions (batches 0075-0078):
+- crystal_* armour: base set to minigame_gauntlet; clan variants (amlodd, crwys, ...) to areas/area_prifddinas (clan_crystal_variant enum); *_deadman to minigame_deadman. Alternative: whole family in gauntlet.
+- dagganoth_* drops to minigame_dagannothkings; alternative: general or skill_combat gear.
+- dorgesh_* to areas/dorgeshkaan (hints said area_dorgeshkaan, not in taxonomy); light orb items to skill_crafting.
+- dni23_* (60 clothing parts) and dragon metal lump/shard/slice, dragonstone armour: stay, no evidence.
+- cert_/placeholder_ rows follow their base item's family, else stay.
+- Dog pets (chihuahua, collie, corgi) to quest_ruffsituation by the corgi ruling.
+- Clan cloaks/vexillum to area_clan_hall (weak stem hint); alternative: general.
+- champion_cape to quest_championschallenge; champion_lamp stay.
+- duke_sucellus_* herblore items to bosses/boss_dt2 though scripts are herblore.
+- cow outfit pieces stay; cow_slippers to quest_idesofmilk.

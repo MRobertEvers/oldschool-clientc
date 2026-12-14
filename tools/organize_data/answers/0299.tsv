@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	4976	sote_warped_library_bookcase_lvl2_4x1_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37369	sote_warped_library_bookcase_lvl2_4x1_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37370	sote_warped_library_bookcase_lvl2_4x1_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37371	sote_warped_library_bookcase_lvl2_4x1_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37372	sote_warped_library_bookcase_lvl2_4x1_05	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35040	sote_warped_library_bookcase_lvl3_01_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35041	sote_warped_library_bookcase_lvl3_01_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35043	sote_warped_library_bookcase_lvl3_02_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35044	sote_warped_library_bookcase_lvl3_02_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35046	sote_warped_library_bookcase_lvl3_03_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35047	sote_warped_library_bookcase_lvl3_03_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35049	sote_warped_library_bookcase_lvl3_04_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35050	sote_warped_library_bookcase_lvl3_04_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35052	sote_warped_library_bookcase_lvl3_05_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35053	sote_warped_library_bookcase_lvl3_05_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35055	sote_warped_library_bookcase_lvl3_06_amlodd_lower	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35056	sote_warped_library_bookcase_lvl3_06_amlodd_upper	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35449	sote_warped_library_bookcase_warped_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35450	sote_warped_library_bookcase_warped_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35439	sote_warped_library_cart_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35440	sote_warped_library_cart_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35406	sote_warped_library_chair_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35407	sote_warped_library_chair_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35408	sote_warped_library_chair_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35390	sote_warped_library_desk_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35394	sote_warped_library_desk_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35402	sote_warped_library_desk_01_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35409	sote_warped_library_desk_01_both_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35410	sote_warped_library_desk_01_both_out_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35411	sote_warped_library_desk_01_both_out_chair_b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35412	sote_warped_library_desk_01_both_out_chair_c	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35391	sote_warped_library_desk_01_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35392	sote_warped_library_desk_01_chair_b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35393	sote_warped_library_desk_01_chair_c	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35403	sote_warped_library_desk_02_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35413	sote_warped_library_desk_02_both_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35414	sote_warped_library_desk_02_both_out_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35395	sote_warped_library_desk_02_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35396	sote_warped_library_desk_02_chair_b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35397	sote_warped_library_desk_02_chair_c	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35415	sote_warped_library_desk_02_left_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35416	sote_warped_library_desk_02_left_out_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35417	sote_warped_library_desk_02_right_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35418	sote_warped_library_desk_02_right_out_chair_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35398	sote_warped_library_desk_end_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35399	sote_warped_library_desk_end_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35400	sote_warped_library_desk_end_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35401	sote_warped_library_desk_end_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35419	sote_warped_library_desk_end_01_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35420	sote_warped_library_desk_end_02_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35421	sote_warped_library_desk_end_03_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35422	sote_warped_library_desk_end_04_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34974	sote_warped_library_desk_end_lvl2_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34976	sote_warped_library_desk_end_lvl2_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34975	sote_warped_library_desk_end_lvl2_03_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34977	sote_warped_library_desk_end_lvl2_04_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34970	sote_warped_library_desk_lvl2_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34971	sote_warped_library_desk_lvl2_02_both_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34973	sote_warped_library_desk_lvl2_02_left_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34972	sote_warped_library_desk_lvl2_02_right_out	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35423	sote_warped_library_desk_off_4x4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35424	sote_warped_library_desk_off_4x3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35427	sote_warped_library_desk_off_4x2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35428	sote_warped_library_desk_off_4x2_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35429	sote_warped_library_desk_off_4x2_open_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35425	sote_warped_library_desk_off_4x3_open	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35426	sote_warped_library_desk_off_4x3_open_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35404	sote_warped_library_desk_open_02_a	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35405	sote_warped_library_desk_open_02_b	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35374	sote_warped_library_filler_black	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35375	sote_warped_library_filler_black_2x2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35376	sote_warped_library_filler_black_3x3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35377	sote_warped_library_filler_black_4x4	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35378	sote_warped_library_filler_black_5x5	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35379	sote_warped_library_filler_black_6x6	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35380	sote_warped_library_filler_blue	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34978	sote_warped_library_floor_lvl2_centre_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34979	sote_warped_library_floor_lvl2_centre_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34981	sote_warped_library_floor_lvl2_centre_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34982	sote_warped_library_floor_lvl2_centre_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34983	sote_warped_library_floor_lvl2_centre_05	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34984	sote_warped_library_floor_lvl2_centre_06	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34980	sote_warped_library_floor_lvl2_centre_02_icon	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34992	sote_warped_library_floor_lvl2_corner_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34985	sote_warped_library_floor_lvl2_edge_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34986	sote_warped_library_floor_lvl2_edge_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34987	sote_warped_library_floor_lvl2_edge_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34988	sote_warped_library_floor_lvl2_edge_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34989	sote_warped_library_floor_lvl2_end_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34990	sote_warped_library_floor_lvl2_end_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34991	sote_warped_library_floor_lvl2_end_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35073	sote_warped_library_floor_lvl3_corner_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35074	sote_warped_library_floor_lvl3_corner_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35072	sote_warped_library_floor_lvl3_edge_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35381	sote_warped_library_pillar_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35384	sote_warped_library_pillar_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35385	sote_warped_library_pillar_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35382	sote_warped_library_pillar_01_x2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35383	sote_warped_library_pillar_01_x3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35386	sote_warped_library_pillar_light_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35065	sote_warped_library_pillar_light_lvl3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35066	sote_warped_library_pillar_light_lvl3_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34997	sote_warped_library_pillar_lvl2_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34998	sote_warped_library_pillar_lvl2_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	34999	sote_warped_library_pillar_lvl2_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35000	sote_warped_library_pillar_lvl2_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35057	sote_warped_library_pillar_lvl3_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35058	sote_warped_library_pillar_lvl3_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35059	sote_warped_library_pillar_lvl3_03	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35060	sote_warped_library_pillar_lvl3_04	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35061	sote_warped_library_pillar_lvl3_05	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35062	sote_warped_library_pillar_lvl3_06	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35063	sote_warped_library_pillar_lvl3_07	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35064	sote_warped_library_pillar_lvl3_08	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35430	sote_warped_library_rug_centre_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35432	sote_warped_library_rug_corner_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35433	sote_warped_library_rug_corner_02	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35431	sote_warped_library_rug_edge_01	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35447	sote_warped_library_tornado_2x2	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35448	sote_warped_library_tornado_3x3	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37308	sote_well	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35882	sote_well_broken	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35883	sote_well_build	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35884	sote_well_built	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37271	sote_well_cave	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35837	sote_well_cave_blocked	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35838	sote_well_cave_blocked_inspect	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35839	sote_well_cave_blocked_mine	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37309	sote_well_damaged	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35881	sote_well_normal	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	37310	sote_well_top	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	35880	sote_well_top_vis	quests/quest_songoftheelves	configs/songoftheelves.loc	high	stem sote_; placed Prifddinas
+loc	61996	sotfa_cave_exit_noop	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61995	sotfa_cave_exit_op	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61997	sotfa_cave_painting01	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61998	sotfa_cave_painting02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61999	sotfa_cave_painting03	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	62000	sotfa_cave_painting04	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61990	sotfa_forest_abandoned_sack	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61946	sotfa_forest_campfire	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61947	sotfa_forest_campfire02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61948	sotfa_forest_campfire02_offset	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61942	sotfa_forest_corpse01	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61943	sotfa_forest_corpse01_dust01	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61970	sotfa_forest_dead_venator	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61952	sotfa_forest_dense_tree	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61955	sotfa_forest_dense_tree02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61958	sotfa_forest_dense_tree03	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61953	sotfa_forest_dense_tree_chopped	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61956	sotfa_forest_dense_tree_chopped02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61959	sotfa_forest_dense_tree_chopped03	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61954	sotfa_forest_dense_tree_stump	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61957	sotfa_forest_dense_tree_stump02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61960	sotfa_forest_dense_tree_stump03	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61991	sotfa_forest_signpost	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61945	sotfa_forest_sleeping_bag	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61944	sotfa_forest_tree_stump02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	40780	sotfa_shrub	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61972	sotfa_web01_floor01	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61973	sotfa_web01_floor02	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61974	sotfa_web01_floor03	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61975	sotfa_web01_floor04	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61976	sotfa_web01_floor05	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	61977	sotfa_web01_floor06	quests/quest_sinsofthefather	configs/sinsofthefather.loc	medium	stem sotfa_ Sins of the Father
+loc	46600	sotn_assassin_escape	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46622	sotn_assassin_smoke	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	47505	sotn_assassin_smoke_dangerous	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46871	sotn_broken_glass	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46571	sotn_broken_glass_active	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46570	sotn_broken_glass_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46615	sotn_ghorrock_brazier_lit	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46616	sotn_ghorrock_chest_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46617	sotn_ghorrock_chest_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46621	sotn_ghorrock_chest_open	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46604	sotn_ghorrock_gate_open	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46612	sotn_ghorrock_lever_down	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46610	sotn_ghorrock_lever_missing	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46611	sotn_ghorrock_lever_up	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46605	sotn_ghorrock_table_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46606	sotn_ghorrock_table_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46595	sotn_hidden_chest_open	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46594	sotn_hidden_chest_closed_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46592	sotn_hidden_chest_closed_picklock	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46593	sotn_hidden_chest_closed_search	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46898	sotn_hidden_door_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46591	sotn_hidden_door_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46575	sotn_hunting_barrel_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46574	sotn_hunting_barrel_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46585	sotn_hunting_bush_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46584	sotn_hunting_bush_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46876	sotn_hunting_fallen_tree	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46581	sotn_hunting_fallen_tree_noop	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46580	sotn_hunting_fallen_tree_op	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46586	sotn_hunting_trail	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46879	sotn_hunting_trail_1	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46882	sotn_hunting_trail_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46885	sotn_hunting_trail_3	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46888	sotn_hunting_trail_4	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46891	sotn_hunting_trail_5	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46894	sotn_hunting_trail_6	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46880	sotn_hunting_trail_1_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46881	sotn_hunting_trail_1_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46883	sotn_hunting_trail_2_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46884	sotn_hunting_trail_2_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46886	sotn_hunting_trail_3_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46887	sotn_hunting_trail_3_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46889	sotn_hunting_trail_4_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46890	sotn_hunting_trail_4_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46892	sotn_hunting_trail_5_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46893	sotn_hunting_trail_5_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46895	sotn_hunting_trail_6_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46896	sotn_hunting_trail_6_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46587	sotn_hunting_trail_corner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46588	sotn_hunting_trail_corner_mirror	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46872	sotn_rowboat	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46573	sotn_rowboat_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	2856	sotn_window_inner	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46568	sotn_window_inner_broken	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46567	sotn_window_inner_normal	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	2854	sotn_window_outer	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46566	sotn_window_outer_broken	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	46565	sotn_window_outer_normal	quests/quest_secretsofthenorth	configs/secretsofthenorth.loc	medium	stem sotn_ Secrets of the North
+loc	13874	soul_bane_awall	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13883	soul_bane_awall_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13902	soul_bane_cwall_con_wall	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13905	soul_bane_cwall_con_wall_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13903	soul_bane_cwall_con_wallm	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13885	soul_bane_fwall	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13890	soul_bane_fwall_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13962	soul_bane_hope_bridge_floor_tile	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13963	soul_bane_hope_bridge_floor_tilem	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13954	soul_bane_hope_bridge_large_brace	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13955	soul_bane_hope_bridge_large_bracem	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13942	soul_bane_hope_bridge_side_large_bottom	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13943	soul_bane_hope_bridge_side_large_bottomm	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13944	soul_bane_hope_bridge_side_large_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13945	soul_bane_hope_bridge_side_large_topm	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13940	soul_bane_hope_bridge_side_small_bottom	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13941	soul_bane_hope_bridge_side_small_bottomm	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13938	soul_bane_hope_bridge_side_small_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13939	soul_bane_hope_bridge_side_small_topm	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13956	soul_bane_hope_bridge_small_brace	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13957	soul_bane_hope_bridge_small_bracem	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13948	soul_bane_hope_bridge_tower_1	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13950	soul_bane_hope_bridge_tower_2	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13949	soul_bane_hope_bridge_tower_1m	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13951	soul_bane_hope_bridge_tower_2m	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13946	soul_bane_hope_bridge_tower_base	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13947	soul_bane_hope_bridge_tower_basem	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest
+loc	13952	soul_bane_hope_bridge_tower_top	quests/quest_soulsbane	configs/soulsbane.loc	medium	stem soul_bane_ Soul's Bane quest

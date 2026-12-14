@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	40826	darkwood_tree_sapling01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40827	darkwood_tree_sapling02	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40828	darkwood_tree_sapling03	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40829	darkwood_tree_sapling04	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	61961	darkwood_tree_stump_axe01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	61962	darkwood_tree_stump_noaxe01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40796	darkwood_tree_trunk02	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40824	darkwood_tree_trunk01_black02	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40808	darkwood_tree_trunk01_dark02	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40816	darkwood_tree_trunk01_darker02	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40795	darkwood_tree_trunk01_fallen01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40797	darkwood_tree_trunk02_2x2	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+npc	11800	akkha_trail_orb_lightning	minigames/minigame_toa	configs/toa.npc	high	script minigame_toa; akkha stem
+loc	40825	darkwood_tree_trunk02_black01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40809	darkwood_tree_trunk02_dark01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	40817	darkwood_tree_trunk02_darker01	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	62406	darkwood_tree_vampyre_snail_doorway	areas/area_vampyrium	configs/vampyrium.loc	medium	stem darkwood; placed vampyrium
+loc	1072	dead_mans_chest_plaque	areas/area_brimhaven	configs/brimhaven.loc	high	placed brimhaven; dead man's chest sign
+loc	56375	deadman_allstars_finale_barrier	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	56373	deadman_allstars_portal	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	56374	deadman_allstars_portal_exit	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31948	deadman_arena_bank_chest_spawning	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33126	deadman_arena_hanging_banner_blu	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33129	deadman_arena_hanging_banner_grn	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33127	deadman_arena_hanging_banner_red	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33128	deadman_arena_hanging_banner_ylw	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33143	deadman_arena_hugehorn	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33130	deadman_arena_lava_edge_1	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33131	deadman_arena_lava_edge_2	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33132	deadman_arena_lava_edge_3	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33133	deadman_arena_lava_edge_4	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33134	deadman_arena_lava_edge_5	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33135	deadman_arena_lava_edge_6	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33136	deadman_arena_lava_edge_7	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33137	deadman_arena_lava_edge_8	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33138	deadman_arena_lava_edge_9	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33139	deadman_arena_lava_edge_10	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33140	deadman_arena_lava_edge_11	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33141	deadman_arena_lava_floor	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33142	deadman_arena_oak_steel_cage	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33144	deadman_arena_soldier_drummer	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	41430	deadman_arena_soldier_drummer21	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	49565	deadman_blighted_weapons_loot_chosen_weapon	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	49564	deadman_blighted_weapons_loot_cycle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	49563	deadman_boss_spawn_loc	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	49562	deadman_breach_despawn_loc	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	49561	deadman_breach_spawn_loc	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27282	deadman_chest_ahoy	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27281	deadman_chest_ahoy_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27273	deadman_chest_ardougne_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27274	deadman_chest_catherby_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27286	deadman_chest_contact	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27285	deadman_chest_contact_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27272	deadman_chest_falador_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31484	deadman_chest_ge	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31483	deadman_chest_ge_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27278	deadman_chest_gnome_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27288	deadman_chest_jatizso	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27287	deadman_chest_jatizso_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27275	deadman_chest_lightbrown	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27271	deadman_chest_lumbridge	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27270	deadman_chest_lumbridge_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27290	deadman_chest_neitiznot	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27289	deadman_chest_neitiznot_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31583	deadman_chest_opened	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	10211	dagexp_ladder17	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	ladder placed waterbirth island
+varp	1585	varp_total_zuk_kills	minigames/minigame_inferno	configs/inferno.varp	high	inferno script; zuk dbrow, inferno npc
+loc	27284	deadman_chest_pest	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27283	deadman_chest_pest_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27277	deadman_chest_seers	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27276	deadman_chest_seers_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31946	deadman_chest_spawn_point	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31947	deadman_chest_spawn_point_next	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27280	deadman_chest_textured	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27269	deadman_chest_varrock	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27268	deadman_chest_varrock_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27279	deadman_chest_yanille_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33147	deadman_crystal_blood	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33146	deadman_crystal_ice	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33148	deadman_crystal_shadow	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33149	deadman_crystal_smoke	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	34318	deadman_death	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	29559	deadman_death_wider	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60643	deadman_dungeon_corridorfiller	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60286	deadman_dungeon_insidewall	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60274	deadman_dungeon_insidewall_corner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60662	deadman_dungeon_insidewall_sidel	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60661	deadman_dungeon_insidewall_sider	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60284	deadman_dungeon_outsidewall	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60276	deadman_dungeon_outsidewall_corner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60278	deadman_dungeon_outsidewall_lcorner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60280	deadman_dungeon_outsidewall_rcorner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60282	deadman_dungeon_walltop	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31492	deadman_final_banner_blue	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31493	deadman_final_banner_green	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31491	deadman_final_banner_red	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31494	deadman_final_banner_yellow	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31486	deadman_final_bones_small_01	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31487	deadman_final_bones_small_02	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31488	deadman_final_bones_small_03	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31489	deadman_final_bones_small_04	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31490	deadman_final_bones_small_05	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31495	deadman_final_cage_steel	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31496	deadman_final_cage_steel_door	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31502	deadman_final_floor_skull_1	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31503	deadman_final_floor_skull_2	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31504	deadman_final_floor_skull_3	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31505	deadman_final_floor_skull_4	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31506	deadman_final_floor_skull_5	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31507	deadman_final_floor_skull_6	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31508	deadman_final_floor_skull_7	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31509	deadman_final_floor_skull_8	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31510	deadman_final_floor_skull_9	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31511	deadman_final_floor_skull_10	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31512	deadman_final_floor_skull_11	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	44925	pvpa_stagingarea_entry02	minigames/game_pvparena	configs/pvparena.loc	medium	stem pvpa; pvp arena staging steps
+loc	31513	deadman_final_floor_skull_12	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31514	deadman_final_floor_skull_13	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31515	deadman_final_floor_skull_14	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31516	deadman_final_floor_skull_15	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31517	deadman_final_floor_skull_16	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31518	deadman_final_floor_skull_17	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31519	deadman_final_floor_skull_18	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31520	deadman_final_floor_skull_19	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31521	deadman_final_floor_skull_20	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31522	deadman_final_floor_skull_21	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31523	deadman_final_floor_skull_22	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31524	deadman_final_floor_skull_23	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31525	deadman_final_floor_skull_24	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31526	deadman_final_floor_skull_25	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31527	deadman_final_floor_skull_26	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31528	deadman_final_floor_skull_27	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31529	deadman_final_floor_skull_28	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31530	deadman_final_floor_skull_29	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31531	deadman_final_floor_skull_30	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31532	deadman_final_floor_skull_31	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31533	deadman_final_floor_skull_32	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31534	deadman_final_floor_skull_33	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31535	deadman_final_floor_skull_34	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31536	deadman_final_floor_skull_35	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31537	deadman_final_floor_skull_36	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31538	deadman_final_floor_skull_37	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31539	deadman_final_floor_skull_38	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31540	deadman_final_floor_skull_39	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31541	deadman_final_floor_skull_40	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31542	deadman_final_floor_skull_41	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31543	deadman_final_floor_skull_42	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31544	deadman_final_floor_skull_43	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31545	deadman_final_floor_skull_44	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31546	deadman_final_floor_skull_45	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31547	deadman_final_floor_skull_46	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31548	deadman_final_floor_skull_47	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31549	deadman_final_floor_skull_48	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31550	deadman_final_floor_skull_49	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31551	deadman_final_floor_skull_50	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31552	deadman_final_floor_skull_bottom_left	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31553	deadman_final_floor_skull_bottom_right	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31497	deadman_final_skull_floor	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	20797	deadman_final_tower_bottom	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	20798	deadman_final_tower_ladder_bottom	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	20799	deadman_final_tower_ladder_top	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	20796	deadman_final_tower_top	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31500	deadman_final_wall_arena_inside_corner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31499	deadman_final_wall_arena_inside_straight	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31501	deadman_final_wall_arena_outside	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	31498	deadman_final_wall_skeleton	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	20800	deadman_final_wallsupport	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+obj	1225	mithril_dagger_p	skill_combat	configs/melee/daggers.obj	high	lostcity melee daggers; combat scripts
+loc	42805	deadman_flag_stage01	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42806	deadman_flag_stage02	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42807	deadman_flag_stage03	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42808	deadman_flag_stage04	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42810	deadman_flag_stage05	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42811	deadman_flag_stage06	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42812	deadman_flag_stage07	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42813	deadman_flag_stage08	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42814	deadman_flag_stage09	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42809	deadman_flag_stage04_m	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42815	deadman_flag_stage09_bright	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33474	deadman_ice_falloff1	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33475	deadman_ice_falloff2	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	27092	deadman_insurancestall	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	10835	deadman_magictree	skill_woodcutting	configs/trees/magic.loc	medium	tree chop down; skill beats stem
+loc	62400	deadman_poh_gap_where_window_is_not	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60252	deadman_poh_wall	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60256	deadman_poh_wall_crumbly01_l	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60258	deadman_poh_wall_crumbly01_r	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60260	deadman_poh_wall_crumbly02_l	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60262	deadman_poh_wall_crumbly02_r	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60264	deadman_poh_wall_crumbly03_l	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60266	deadman_poh_wall_crumbly03_r	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60254	deadman_poh_window	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60248	deadman_rare_chest_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60250	deadman_rare_chest_opened	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60246	deadman_rare_chest_spawn	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60268	deadman_rubble01	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	60270	deadman_rubble02	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	399	deadman_safezone_indicator	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	28850	deadman_safezone_indicator_multi	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42803	deadman_skull_pile	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42804	deadman_stairs01	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33114	deadman_supplychest_initial	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33115	deadman_supplychest_initial_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33116	deadman_supplychest_jump1	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33118	deadman_supplychest_jump2	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33120	deadman_supplychest_jump3	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33122	deadman_supplychest_jump4	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33124	deadman_supplychest_jump5	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33117	deadman_supplychest_jump1_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33119	deadman_supplychest_jump2_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33121	deadman_supplychest_jump3_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33123	deadman_supplychest_jump4_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33125	deadman_supplychest_jump5_idle	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	42802	deadman_wall_skeleton	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	33476	deadman_winter_steps_corner	minigames/minigame_deadman	configs/deadman.loc	medium	stem deadman_; deadman mode family
+loc	10823	deadman_yewtree	skill_woodcutting	configs/trees/yew.loc	medium	tree chop down; skill beats stem
+loc	10828	deadman_yewtree_insurancestall	skill_woodcutting	configs/trees/yew.loc	medium	tree chop down; skill beats stem
+loc	1058	deadmanschestsign	areas/area_brimhaven	configs/brimhaven.loc	high	placed brimhaven; dead man's chest sign
+loc	57930	great_conch_cliff_shortcut_southeast_bottom	areas/area_great_conch	configs/great_conch.loc	medium	stem great_conch; shortcut climb
+loc	42908	deadoak_snowy	skill_woodcutting	configs/trees/normal.loc	medium	choppable dead tree; lostcity woodcutting
+loc	34933	deadtree1_noop	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	34935	deadtree2_dark_noop	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	34934	deadtree2_noop	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	20846	deadtree2_snowy_noop	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	1288	deadtree2_web_l	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness squares
+loc	1287	deadtree2_web_r	areas/area_wilderness	configs/wilderness.loc	medium	placed wilderness squares
+loc	4051	deadtree4swamp	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	43850	deadtree_burnt_inactive	stay	-	medium	unnamed single placement; no evidence
+loc	63894	deadtree_large01_snow01	skill_woodcutting	configs/trees/normal.loc	medium	choppable dead tree; lostcity woodcutting
+loc	63895	deadtree_large02_snow01	skill_woodcutting	configs/trees/normal.loc	medium	choppable dead tree; lostcity woodcutting
+loc	63893	deadtree_small01_snow01	skill_woodcutting	configs/trees/normal.loc	medium	choppable dead tree; lostcity woodcutting
+loc	1333	deadtree_with_vine	general	configs/dead_tree.loc	medium	dead tree scenery in several areas
+loc	10157	deal_barrel_rack	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10142	deal_brew_control	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10143	deal_brew_control_spin	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10144	deal_brew_control_work	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10145	deal_brewvat1	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10146	deal_brewvat_hopper	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10147	deal_brewvat_hopper_end	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10149	deal_brewvat_pipes	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10150	deal_brewvat_pipes2	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10151	deal_brewvat_pipes3	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10152	deal_brewvat_pipes5	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10153	deal_brewvat_pipes6	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10154	deal_brewvat_pipes7	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10155	deal_brewvat_pipes8	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10156	deal_brewvat_pipes9	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10162	deal_broomcupboard	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10163	deal_broomcupboard_open	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10129	deal_chimney_pipe	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10159	deal_crate2	general	configs/crate.loc	medium	crate placed in several areas
+loc	10160	deal_crate3	general	configs/crate.loc	medium	crate placed in several areas
+loc	10166	deal_lever_down	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10165	deal_lever_up	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10110	deal_low_wall	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10103	deal_overgrown_patch	quests/quest_rumdeal	configs/rumdeal.loc	high	stem deal_; placed braindeath island

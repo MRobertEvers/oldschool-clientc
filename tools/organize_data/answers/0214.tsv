@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	301	foodtrough	general	configs/food_trough.loc	medium	scenery in several areas
+loc	20843	forester_forcewall	forestry	configs/forestry.loc	medium	forester exit portal
+loc	1074	foresters_arms_plaque	areas/area_seers	configs/seers.loc	high	foresters arms pub; placed seers high
+loc	1061	forestersarmsign	areas/area_seers	configs/seers.loc	high	foresters arms pub; placed seers high
+loc	47500	forestry_shop_icon	stay	-	high	unnamed map icon, many areas
+loc	8881	forget_puzzle_entrance	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	stem forget_ puzzle cave
+loc	8882	forget_puzzle_exit	quests/quest_forgettabletale	configs/forgettabletale.loc	medium	stem forget_ puzzle cave
+loc	52580	fortis_crypt_fountain	areas/area_varlamore_underground	configs/varlamore_underground.loc	medium	placed varlamore underground
+loc	52605	fortis_door_double_l_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52610	fortis_door_double_l_open_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52608	fortis_door_double_r_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52611	fortis_door_double_r_open_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52595	fortis_door_l_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52612	fortis_door_l_open_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	55097	fortis_door_r_locked	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52598	fortis_door_r_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52613	fortis_door_r_open_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52465	fortis_general_store_shelf3	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52466	fortis_general_store_shelf4	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52581	fortis_jad_plushie	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	57214	fortis_prison_fence	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52573	fortis_rugcorner	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52575	fortis_rugmiddle	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52574	fortis_rugside	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52582	fortis_sacks	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52583	fortis_sacks_knife	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	51938	fortis_store_hangsack1	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	51939	fortis_store_hangsack2	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52647	fortis_stove	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52648	fortis_stove_noop	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52589	fortis_windmill_base_empty	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52999	fortis_windmill_base	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52585	fortis_windmill_beam	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52586	fortis_windmill_beam_support	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52587	fortis_windmill_engine_center	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	52588	fortis_windmill_millstone	areas/area_varlamore	configs/varlamore.loc	medium	stem fortis_ Civitas illa Fortis
+loc	30957	fossil_air_space	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30985	fossil_ashpile	skill_mining	configs/mining.loc	medium	mineable ash pile
+loc	30986	fossil_ashpile_empty	skill_mining	configs/mining.loc	medium	mineable ash pile
+loc	31427	fossil_bank_chest	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30927	fossil_bank_chest_notbuilt	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30820	fossil_barrel_full	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30821	fossil_barrel_empty	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30819	fossil_barrel_empty_pickaxe	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30818	fossil_barrel_full_pickaxe	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	50905	fossil_barrel_full_pickaxe_generic	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30843	fossil_beach_driftwood_1	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30774	fossil_blockage1	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30956	fossil_bubble_stream	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30806	fossil_bunkbed	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+obj	9809	skillcape_woodcutting_hood	skill_woodcutting	configs/woodcutting.obj	medium	woodcutting skillcape hood
+loc	30848	fossil_cave_stairs_2_top	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+obj	12195	trail_ancient_robe_l	trail	configs/trail.obj	high	trail reward dbrow; stem trail_
+loc	31421	fossil_cep_multi2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31735	ds2_corsair_cove_stairs_ramp	quests/quest_corsaircurse	configs/corsaircurse.loc	medium	script quest_corsaircurse; cove stairs
+loc	31422	fossil_cep_multi3	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31423	fossil_cep_multi4	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31424	fossil_cep_multi5	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31425	fossil_cep_multi6	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30971	fossil_chest_open	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30972	fossil_chest_closed	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30867	fossil_chest_island	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30866	fossil_chuck	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30748	fossil_clam	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30969	fossil_clam_open	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30970	fossil_clam_closed	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31428	fossil_cleaning_bench	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30928	fossil_cleaning_bench_built	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30929	fossil_cleaning_bench_notbuilt	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30810	fossil_crate1	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30811	fossil_crate2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30812	fossil_crate3	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30813	fossil_crate3_inactive	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30814	fossil_crate_stacked	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30815	fossil_crate_stacked_inactive	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30805	fossil_deadbush1	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30750	fossil_decking1_cutoff	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30751	fossil_decking2_cutoff	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30758	fossil_decking_broken	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30807	fossil_decking_corner	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30752	fossil_decking_half	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30753	fossil_decking_half2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30755	fossil_decking_half2_mirror	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30754	fossil_decking_half_mirror	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30756	fossil_decking_q	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30757	fossil_decking_q_m	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30693	fossil_dkl_arch	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30703	fossil_dkl_bramble_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30704	fossil_dkl_bramble_bush_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30705	fossil_dkl_bramble_bush_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30685	fossil_dkl_bridge_center	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30687	fossil_dkl_bridge_corner	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30688	fossil_dkl_bridge_corner_p	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30686	fossil_dkl_bridge_edge	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30689	fossil_dkl_bridge_parapet	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30690	fossil_dkl_bridge_parapet_p1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30691	fossil_dkl_bridge_parapet_p2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30692	fossil_dkl_bridge_parapet_p3	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30720	fossil_dkl_chest1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30721	fossil_dkl_chest2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30708	fossil_dkl_floor_tile_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30709	fossil_dkl_floor_tile_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30710	fossil_dkl_floor_tile_3	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30711	fossil_dkl_floor_tile_4	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30717	fossil_dkl_giant_vial_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30718	fossil_dkl_giant_vial_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30719	fossil_dkl_giant_vial_3	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30732	fossil_dkl_map_crn	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30733	fossil_dkl_map_crn_m	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30731	fossil_dkl_map_edge	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30715	fossil_dkl_pile_of_books_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30716	fossil_dkl_pile_of_books_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30679	fossil_dkl_pillar_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30700	fossil_dkl_railing_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30701	fossil_dkl_roof_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30702	fossil_dkl_roof_dome	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30694	fossil_dkl_smallwall_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30683	fossil_dkl_staircase_ext	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30682	fossil_dkl_staircase_top	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30728	fossil_dkl_stone	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30722	fossil_dkl_stone_crate1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30723	fossil_dkl_stone_crate2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30724	fossil_dkl_stone_crate3	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30729	fossil_dkl_toy_blocks	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30672	fossil_dkl_wall_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30673	fossil_dkl_wall_2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30675	fossil_dkl_wallroof1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30676	fossil_dkl_wallroof2	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	30677	fossil_dkl_window_1	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	29910	fossil_dragonkin_map	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	32444	fossil_dragonkin_map_complete	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	32442	fossil_dragonkin_map_discovered	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	32441	fossil_dragonkin_map_incomplete	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	32443	fossil_dragonkin_map_puzzle	minigames/minigame_lithkren	configs/lithkren.loc	medium	dragonkin laboratory; placed lithkren
+loc	31433	fossil_drift_net1_multi	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31434	fossil_drift_net2_multi	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30981	fossil_drystonewall	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30982	fossil_drystonewall_broken	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30983	fossil_drystonewall_broken_end	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30984	fossil_drystonewall_broken_end_right	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30868	fossil_dummyshroom	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30837	fossil_fallen_trunk_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30670	fossil_flora_swamp_bellshroom	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30671	fossil_flora_swamp_bellshroom_return	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30666	fossil_flora_swamp_dark_crystal	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30662	fossil_flora_swamp_grimlilly	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30668	fossil_flora_swamp_grimlilly_lower	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30665	fossil_flora_swamp_pitcher	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30660	fossil_flora_swamp_skroom_01_large	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30658	fossil_flora_swamp_skroom_01_medium	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30656	fossil_flora_swamp_skroom_01_small	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30661	fossil_flora_swamp_skroom_02_large	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30659	fossil_flora_swamp_skroom_02_medium	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30657	fossil_flora_swamp_skroom_02_small	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30663	fossil_flora_swamp_spinetree	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30664	fossil_flora_swamp_spinetree_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30614	fossil_flora_swamp_tarpit_flat_inner_corner_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30615	fossil_flora_swamp_tarpit_flat_inner_corner_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30616	fossil_flora_swamp_tarpit_flat_inner_edge_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30617	fossil_flora_swamp_tarpit_flat_inner_edge_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30618	fossil_flora_swamp_tarpit_flat_plane_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30619	fossil_flora_swamp_tarpit_inner_corner_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30620	fossil_flora_swamp_tarpit_inner_corner_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30628	fossil_flora_swamp_tarpit_inner_corner_01_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30621	fossil_flora_swamp_tarpit_inner_edge_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30622	fossil_flora_swamp_tarpit_inner_edge_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30629	fossil_flora_swamp_tarpit_inner_edge_01_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30630	fossil_flora_swamp_tarpit_inner_edge_02_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30631	fossil_flora_swamp_tarpit_inner_edge_03_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30632	fossil_flora_swamp_tarpit_inner_edge_04_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30637	fossil_flora_swamp_tarpit_obstacle_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30638	fossil_flora_swamp_tarpit_obstacle_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30639	fossil_flora_swamp_tarpit_obstacle_03	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30641	fossil_flora_swamp_tarpit_obstacle_04	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30643	fossil_flora_swamp_tarpit_obstacle_05	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30644	fossil_flora_swamp_tarpit_obstacle_01_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30645	fossil_flora_swamp_tarpit_obstacle_02_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30646	fossil_flora_swamp_tarpit_obstacle_03_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30647	fossil_flora_swamp_tarpit_obstacle_03_stumps_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+varp	2855	varp_settings_tracking	stay	-	medium	used by unrelated varbits
+loc	8225	krandorian_hops_6_watered	skill_farming	configs/farming.loc	high	used by farming hops patches
+loc	30648	fossil_flora_swamp_tarpit_obstacle_04_pass_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30649	fossil_flora_swamp_tarpit_obstacle_04_stumps_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30650	fossil_flora_swamp_tarpit_obstacle_05_pass_active	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30623	fossil_flora_swamp_tarpit_outer_corner_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+obj	32907	ironwood_logs	skill_firemaking	configs/firemaking.obj	medium	script firemaking; logs
+loc	30624	fossil_flora_swamp_tarpit_outer_corner_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30625	fossil_flora_swamp_tarpit_outer_edge_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30626	fossil_flora_swamp_tarpit_outer_edge_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30633	fossil_flora_swamp_tarpit_outer_edge_01_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30634	fossil_flora_swamp_tarpit_outer_edge_02_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30635	fossil_flora_swamp_tarpit_outer_edge_03_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30636	fossil_flora_swamp_tarpit_outer_edge_04_entrance	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30627	fossil_flora_swamp_tarpit_plane_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30653	fossil_flora_swamp_tarpit_vines_tall	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30607	fossil_flora_swamp_vine_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30669	fossil_flora_swamp_vine_02_lower	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30610	fossil_flora_swamp_vine_corner_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30608	fossil_flora_swamp_vine_edge_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30609	fossil_flora_swamp_vine_edge_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30611	fossil_flora_swamp_vine_top_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30612	fossil_flora_swamp_vine_top_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30613	fossil_flora_swamp_vine_top_03	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30759	fossil_galleon_corner_2x2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30760	fossil_galleon_diag_2x2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30761	fossil_galleon_diag_2x2_m	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30768	fossil_galleon_shiprail	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30769	fossil_galleon_shiprail_2x2diag	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30770	fossil_galleon_shiprail_2x2diag_m	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30764	fossil_galleon_side_lvl1_damaged	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30765	fossil_galleon_side_lvl1_damaged_m	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30763	fossil_galleon_side_lvl1_join	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30766	fossil_galleon_side_lvl1_obstacle	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30762	fossil_galleon_side_lvl1_window	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30767	fossil_galleon_sidelvl1_interior_obstacle	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30862	fossil_grass_lush_long	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30863	fossil_grass_lush_short	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30864	fossil_grass_lush_sparse	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30606	fossil_jumpshroom	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30946	fossil_lab_books_searchable	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30947	fossil_leprechaun_pot	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31432	fossil_loom	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30937	fossil_loom_notbuilt	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30925	fossil_magic_mushtree_canopy3	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30920	fossil_magic_mushtree_trunk1	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30922	fossil_magic_mushtree_trunk2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30924	fossil_magic_mushtree_trunk3	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31048	fossil_mine_jump_centre_to_left	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31051	fossil_mine_jump_centre_to_right	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31049	fossil_mine_jump_centreleft_to_centreright	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31050	fossil_mine_jump_centreright_to_centreleft	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31047	fossil_mine_jump_left_to_centre	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31052	fossil_mine_jump_right_to_centre	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31034	fossil_mining_boulder_attached	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	high	declared volcanic mine boulders
+loc	31035	fossil_mining_boulder_giant	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	high	declared volcanic mine boulders
+loc	31036	fossil_mining_boulder_large	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	high	declared volcanic mine boulders
+loc	31037	fossil_mining_boulder_medium	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	high	declared volcanic mine boulders
+loc	31038	fossil_mining_boulder_small	minigames/minigame_volcanic_mine	configs/volcanic_mine.loc	high	declared volcanic mine boulders
+loc	30799	fossil_mushroom2	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30833	fossil_mushroom_basket_fungi_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30604	fossil_mushroom_bed_empty	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30605	fossil_mushroom_bed_full	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	31426	fossil_mushroom_bed_multi	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30830	fossil_mushroom_blood_stinkhorn_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30831	fossil_mushroom_blood_stinkhorn_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30832	fossil_mushroom_blood_stinkhorn_03	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30840	fossil_mushroom_blood_stinktree	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30841	fossil_mushroom_lifelilly	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30828	fossil_mushroom_pagoda_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30829	fossil_mushroom_pagoda_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30826	fossil_mushroom_star_fungi_red_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30827	fossil_mushroom_star_fungi_red_02	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30834	fossil_mushroom_tree_01	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30839	fossil_mushroom_tree_02_top	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30838	fossil_mushroom_tree_02_trunk	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island
+loc	30835	fossil_mushroom_tree_blue	areas/area_fossil_island	configs/fossil_island.loc	medium	stem fossil_; placed fossil island

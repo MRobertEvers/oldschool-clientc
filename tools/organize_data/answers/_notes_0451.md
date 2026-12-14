@@ -1,0 +1,12 @@
+All four batches held only varbits (no objs or locs). Least sure:
+- pilot_* (glider pilots): areas/area_gnome from the one script; alternative transport_glider.
+- prayer_* incl. *_unlocked: skill_prayer, though the unlock flags are scripted in general or cox; alternative general.
+- sailing_charting_*_complete: whole family to sailing, though two are read by quest scripts (currentaffairs, pryingtimes); alternative those quests.
+- pmoon_lizard_trap_set_*: skill_hunter (script) over quest_perilousmoons (stem pmoon).
+- por_*: quests/quest_graveyard from the graveyard_por loc users alone; no script evidence.
+- poh_hw24_scarecrow_active: skill_construction; alternative seasonal.
+- option_hide_rooftops_override: general (five quests use it); alternative interface_settings_side.
+- randj_lamp_used: quests (script only), low; could be quest_romeojuliet.
+- poll_playershouldvote: tutorial (only script); poll booths stand elsewhere.
+- rune_pouch_*: skill_magic over general or skill_runecraft.
+- stay: osb10_post_npc_state, osm_user, rat_boss_biologist_npc (only npc or loc users, no home).

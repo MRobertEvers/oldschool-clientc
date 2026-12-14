@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	29701	placeholder_dni23_torso_rippedweskit	stay	-	high	placeholder; no stem or evidence
+obj	29693	placeholder_dni23_torso_shirt	stay	-	high	placeholder; no stem or evidence
+obj	29709	placeholder_dni23_torso_simple	stay	-	high	placeholder; no stem or evidence
+obj	29695	placeholder_dni23_torso_stitching	stay	-	high	placeholder; no stem or evidence
+obj	29703	placeholder_dni23_torso_tornweskit	stay	-	high	placeholder; no stem or evidence
+obj	29697	placeholder_dni23_torso_twotoned	stay	-	high	placeholder; no stem or evidence
+obj	17284	placeholder_doctor_gown	stay	-	high	placeholder; no stem or evidence
+obj	21145	placeholder_dodgy_necklace	stay	-	high	placeholder; no stem or evidence
+obj	22377	placeholder_dogadilepet	stay	-	high	placeholder; no stem or evidence
+obj	31100	placeholder_dom_teleport_item	minigames/minigame_dom	configs/dom.obj	medium	stem dom_ (Doom of Mokhaiotl)
+obj	31131	placeholder_dompet	minigames/minigame_dom	configs/dom.obj	medium	stem dom_ (Doom of Mokhaiotl)
+obj	16516	placeholder_doogleleaves	stay	-	high	placeholder; no stem or evidence
+obj	17170	placeholder_doomion_amulet	stay	-	high	placeholder; no stem or evidence
+obj	18408	placeholder_dorgesh_bat_shish	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18413	placeholder_dorgesh_cave_crawler_fillets	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18415	placeholder_dorgesh_cave_eel_sushi	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18419	placeholder_dorgesh_construction_bone	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18420	placeholder_dorgesh_construction_bone_curved	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18407	placeholder_dorgesh_crispy_froglegs	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18406	placeholder_dorgesh_frog_burger	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18405	placeholder_dorgesh_frog_spawn_gumbo	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18404	placeholder_dorgesh_green_gloop_soup	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18410	placeholder_dorgesh_grubs_a_la_mode	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18417	placeholder_dorgesh_light_bulb	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18422	placeholder_dorgesh_lightbulb_nofilament	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18412	placeholder_dorgesh_sauteed_mushrooms	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18425	placeholder_dorgesh_snail_shell	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18418	placeholder_dorgesh_spanner	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18414	placeholder_dorgesh_steamed_pond_loach	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18421	placeholder_dorgesh_swamp_weed	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18416	placeholder_dorgesh_teleport_artifact	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18424	placeholder_dorgesh_tortoise_shell	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18409	placeholder_dorgesh_wall_beast_fingers	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18411	placeholder_dorgesh_whole_roasted_frog	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	18423	placeholder_dorgesh_wire	areas/dorgeshkaan	configs/dorgeshkaan.obj	medium	stem dorgesh_; Dorgesh-Kaan items
+obj	30158	placeholder_doti_butler_tray_a	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	stem doti_ (Death on the Isle)
+obj	30159	placeholder_doti_butler_tray_b	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	stem doti_ (Death on the Isle)
+obj	29917	placeholder_doti_butleruniform	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	stem doti_ (Death on the Isle)
+obj	29919	placeholder_doti_butleruniform_legs	quests/quest_deathontheisle	configs/deathontheisle.obj	medium	stem doti_ (Death on the Isle)
+obj	27013	placeholder_double_ammo_mould	stay	-	high	placeholder; no stem or evidence
+obj	19729	placeholder_double_eye_patch	stay	-	high	placeholder; no stem or evidence
+obj	14599	placeholder_dragon_arrow_p	stay	-	high	placeholder; no stem or evidence
+obj	18228	placeholder_dragon_arrowheads	stay	-	high	placeholder; no stem or evidence
+obj	19153	placeholder_dragon_bitter	stay	-	high	placeholder; no stem or evidence
+obj	21947	placeholder_dragon_bolts_enchanted_diamond	stay	-	high	placeholder; no stem or evidence
+obj	21949	placeholder_dragon_bolts_enchanted_dragonstone	stay	-	high	placeholder; no stem or evidence
+obj	21943	placeholder_dragon_bolts_enchanted_emerald	stay	-	high	placeholder; no stem or evidence
+obj	21935	placeholder_dragon_bolts_enchanted_jade	stay	-	high	placeholder; no stem or evidence
+obj	21951	placeholder_dragon_bolts_enchanted_onyx	stay	-	high	placeholder; no stem or evidence
+obj	21933	placeholder_dragon_bolts_enchanted_opal	stay	-	high	placeholder; no stem or evidence
+obj	21937	placeholder_dragon_bolts_enchanted_pearl	stay	-	high	placeholder; no stem or evidence
+obj	21945	placeholder_dragon_bolts_enchanted_ruby	stay	-	high	placeholder; no stem or evidence
+obj	21941	placeholder_dragon_bolts_enchanted_sapphire	stay	-	high	placeholder; no stem or evidence
+obj	21939	placeholder_dragon_bolts_enchanted_topaz	stay	-	high	placeholder; no stem or evidence
+obj	21925	placeholder_dragon_bolts_p	stay	-	high	placeholder; no stem or evidence
+obj	21970	placeholder_dragon_bolts_unenchanted_diamond	stay	-	high	placeholder; no stem or evidence
+obj	21972	placeholder_dragon_bolts_unenchanted_dragonstone	stay	-	high	placeholder; no stem or evidence
+obj	21966	placeholder_dragon_bolts_unenchanted_emerald	stay	-	high	placeholder; no stem or evidence
+obj	21958	placeholder_dragon_bolts_unenchanted_jade	stay	-	high	placeholder; no stem or evidence
+obj	21974	placeholder_dragon_bolts_unenchanted_onyx	stay	-	high	placeholder; no stem or evidence
+obj	21956	placeholder_dragon_bolts_unenchanted_opal	stay	-	high	placeholder; no stem or evidence
+obj	21960	placeholder_dragon_bolts_unenchanted_pearl	stay	-	high	placeholder; no stem or evidence
+obj	21968	placeholder_dragon_bolts_unenchanted_ruby	stay	-	high	placeholder; no stem or evidence
+obj	21964	placeholder_dragon_bolts_unenchanted_sapphire	stay	-	high	placeholder; no stem or evidence
+obj	21962	placeholder_dragon_bolts_unenchanted_topaz	stay	-	high	placeholder; no stem or evidence
+obj	21931	placeholder_dragon_bolts_unfeathered	stay	-	high	placeholder; no stem or evidence
+obj	19272	placeholder_dragon_bones	stay	-	high	placeholder; no stem or evidence
+obj	22126	placeholder_dragon_bones_superior	stay	-	high	placeholder; no stem or evidence
+obj	18361	placeholder_dragon_boots	stay	-	high	placeholder; no stem or evidence
+obj	22235	placeholder_dragon_boots_gold	stay	-	high	placeholder; no stem or evidence
+obj	22233	placeholder_dragon_boots_kit	stay	-	high	placeholder; no stem or evidence
+obj	32117	placeholder_dragon_cannon_barrel	stay	-	high	placeholder; no stem or evidence
+obj	31917	placeholder_dragon_cannonball	stay	-	high	placeholder; no stem or evidence
+obj	14099	placeholder_dragon_chainbody	stay	-	high	placeholder; no stem or evidence
+obj	16002	placeholder_dragon_chainbody_kit	stay	-	high	placeholder; no stem or evidence
+obj	31931	placeholder_dragon_chainshot_cannonball	stay	-	high	placeholder; no stem or evidence
+obj	14541	placeholder_dragon_dart_tip	stay	-	high	placeholder; no stem or evidence
+obj	16004	placeholder_dragon_full_helm_kit	stay	-	high	placeholder; no stem or evidence
+obj	31945	placeholder_dragon_incendiary_cannonball	stay	-	high	placeholder; no stem or evidence
+obj	19485	placeholder_dragon_javelin	stay	-	high	placeholder; no stem or evidence
+obj	19583	placeholder_dragon_javelin_head	stay	-	high	placeholder; no stem or evidence
+obj	19487	placeholder_dragon_javelin_p	stay	-	high	placeholder; no stem or evidence
+obj	22241	placeholder_dragon_kiteshield_kit	stay	-	high	placeholder; no stem or evidence
+obj	16277	placeholder_dragon_leather	stay	-	high	placeholder; no stem or evidence
+obj	16280	placeholder_dragon_leather_black	stay	-	high	placeholder; no stem or evidence
+obj	16278	placeholder_dragon_leather_blue	stay	-	high	placeholder; no stem or evidence
+obj	16279	placeholder_dragon_leather_red	stay	-	high	placeholder; no stem or evidence
+obj	14592	placeholder_dragon_litarrow	stay	-	high	placeholder; no stem or evidence
+obj	22105	placeholder_dragon_lump	stay	-	high	placeholder; no stem or evidence
+obj	14142	placeholder_dragon_med_helm	stay	-	high	placeholder; no stem or evidence
+obj	20464	placeholder_dragon_parryingdagger_broken	stay	-	high	placeholder; no stem or evidence
+obj	14766	placeholder_dragon_pickaxe	skill_combat	configs/combat.obj	medium	follows base obj in skill_combat
+obj	14767	placeholder_dragon_pickaxe_pretty	skill_combat	configs/combat.obj	medium	follows base obj in skill_combat
+obj	15095	placeholder_dragon_pickaxe_upgrade_kit	stay	-	high	placeholder; no stem or evidence
+obj	21894	placeholder_dragon_platebody	stay	-	high	placeholder; no stem or evidence
+obj	22243	placeholder_dragon_platebody_gold	stay	-	high	placeholder; no stem or evidence
+obj	22238	placeholder_dragon_platebody_kit	stay	-	high	placeholder; no stem or evidence
+obj	14175	placeholder_dragon_platelegs	stay	-	high	placeholder; no stem or evidence
+obj	16003	placeholder_dragon_platelegs_kit	stay	-	high	placeholder; no stem or evidence
+obj	14183	placeholder_dragon_plateskirt	stay	-	high	placeholder; no stem or evidence
+obj	15251	placeholder_dragon_scale_dust	stay	-	high	placeholder; no stem or evidence
+obj	20004	placeholder_dragon_scimitar_ornament_kit	stay	-	high	placeholder; no stem or evidence
+obj	22099	placeholder_dragon_shard	stay	-	high	placeholder; no stem or evidence
+obj	31998	placeholder_dragon_sheet	stay	-	high	placeholder; no stem or evidence
+obj	16832	placeholder_dragon_slayer_qip_elvargs_head	quests/quest_dragon	configs/quest_dragon.obj	medium	Dragon Slayer quest item
+obj	22102	placeholder_dragon_slice	stay	-	high	placeholder; no stem or evidence
+obj	16001	placeholder_dragon_sq_shield_kit	stay	-	high	placeholder; no stem or evidence
+obj	14591	placeholder_dragon_unlitarrow	stay	-	high	placeholder; no stem or evidence
+obj	14200	placeholder_dragon_vambraces	stay	-	high	placeholder; no stem or evidence
+obj	16834	placeholder_dragonfire_visage	stay	-	high	placeholder; no stem or evidence
+obj	22931	placeholder_dragonfruit	stay	-	high	placeholder; no stem or evidence
+obj	22797	placeholder_dragonfruit_pie	stay	-	high	placeholder; no stem or evidence
+obj	22878	placeholder_dragonfruit_tree_seed	stay	-	high	placeholder; no stem or evidence
+obj	16281	placeholder_dragonhide_black	stay	-	high	placeholder; no stem or evidence
+obj	16283	placeholder_dragonhide_blue	stay	-	high	placeholder; no stem or evidence
+obj	14110	placeholder_dragonhide_body	stay	-	high	placeholder; no stem or evidence
+obj	16036	placeholder_dragonhide_body_trim	stay	-	high	placeholder; no stem or evidence
+obj	16035	placeholder_dragonhide_body_trim_gold	stay	-	high	placeholder; no stem or evidence
+obj	14186	placeholder_dragonhide_chaps	stay	-	high	placeholder; no stem or evidence
+obj	16040	placeholder_dragonhide_chaps_trim	stay	-	high	placeholder; no stem or evidence
+obj	16039	placeholder_dragonhide_chaps_trim_gold	stay	-	high	placeholder; no stem or evidence
+obj	16284	placeholder_dragonhide_green	stay	-	high	placeholder; no stem or evidence
+obj	16282	placeholder_dragonhide_red	stay	-	high	placeholder; no stem or evidence
+obj	16822	placeholder_dragonmap	quests/quest_dragon	configs/quest_dragon.obj	medium	Dragon Slayer quest item
+obj	23272	placeholder_dragonmask_adamant	stay	-	high	placeholder; no stem or evidence
+obj	15997	placeholder_dragonmask_black	stay	-	high	placeholder; no stem or evidence
+obj	15995	placeholder_dragonmask_blue	stay	-	high	placeholder; no stem or evidence
+obj	15922	placeholder_dragonmask_bronze	stay	-	high	placeholder; no stem or evidence
+obj	15994	placeholder_dragonmask_green	stay	-	high	placeholder; no stem or evidence
+obj	15923	placeholder_dragonmask_iron	stay	-	high	placeholder; no stem or evidence
+obj	15926	placeholder_dragonmask_lava	stay	-	high	placeholder; no stem or evidence
+obj	15925	placeholder_dragonmask_mith	stay	-	high	placeholder; no stem or evidence
+obj	15996	placeholder_dragonmask_red	stay	-	high	placeholder; no stem or evidence
+obj	23275	placeholder_dragonmask_rune	stay	-	high	placeholder; no stem or evidence
+obj	15924	placeholder_dragonmask_steel	stay	-	high	placeholder; no stem or evidence
+obj	13895	placeholder_dragonshield_a	stay	-	high	placeholder; no stem or evidence
+obj	13896	placeholder_dragonshield_b	stay	-	high	placeholder; no stem or evidence
+obj	16313	placeholder_dragonstone	stay	-	high	placeholder; no stem or evidence
+loc	9467	bluedoor_open	doors	configs/doors.loc	high	follows owner doors; name_family
+obj	24045	placeholder_dragonstone_armoured_boots	stay	-	high	placeholder; no stem or evidence
+obj	24048	placeholder_dragonstone_gauntlets	stay	-	high	placeholder; no stem or evidence
+obj	24036	placeholder_dragonstone_helmet	stay	-	high	placeholder; no stem or evidence
+obj	16333	placeholder_dragonstone_necklace	stay	-	high	placeholder; no stem or evidence
+obj	24039	placeholder_dragonstone_platebody	stay	-	high	placeholder; no stem or evidence
+obj	24042	placeholder_dragonstone_platelegs	stay	-	high	placeholder; no stem or evidence
+obj	16327	placeholder_dragonstone_ring	stay	-	high	placeholder; no stem or evidence
+obj	22401	placeholder_drakans_medallion	stay	-	high	placeholder; no stem or evidence
+obj	22785	placeholder_drake_bones	stay	-	high	placeholder; no stem or evidence
+obj	22959	placeholder_drake_claw	stay	-	high	placeholder; no stem or evidence
+obj	22962	placeholder_drake_tooth	stay	-	high	placeholder; no stem or evidence
+obj	17324	placeholder_dramen_branch	stay	-	high	placeholder; no stem or evidence
+obj	16488	placeholder_dream_astral_shards	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16489	placeholder_dream_chest	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16487	placeholder_dream_groundastral	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16490	placeholder_dream_hunter_box	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16491	placeholder_dream_lantern	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16483	placeholder_dream_vial_empty	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16486	placeholder_dream_vial_full	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+npc	12810	colosseum_jaguar_warrior	minigames/minigame_colosseum	configs/colosseum.npc	high	script minigame_colosseum
+obj	16484	placeholder_dream_vial_water	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	16485	placeholder_dream_vial_weed	quests/quest_dreammentor	configs/dreammentor.obj	medium	stem dream_ (Dream Mentor)
+obj	33698	placeholder_dried_out_venator_heart	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator items; Castle Drakan declared
+obj	18065	placeholder_drill_bottoms	macro_drill_demon	configs/macro_drill_demon.obj	high	stem drill_ (drill demon event)
+obj	18066	placeholder_drill_helm	macro_drill_demon	configs/macro_drill_demon.obj	high	stem drill_ (drill demon event)
+obj	18064	placeholder_drill_top	macro_drill_demon	configs/macro_drill_demon.obj	high	stem drill_ (drill demon event)
+obj	16989	placeholder_druid_pouch	stay	-	high	placeholder; no stem or evidence
+obj	19275	placeholder_druidrobebottom	stay	-	high	placeholder; no stem or evidence
+obj	19276	placeholder_druidrobetop	stay	-	high	placeholder; no stem or evidence
+obj	19077	placeholder_drunk_dragon	stay	-	high	placeholder; no stem or evidence
+obj	17749	placeholder_dry_sticks	stay	-	high	placeholder; no stem or evidence
+obj	22052	placeholder_ds2_crandor_notes	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22038	placeholder_ds2_karamja_diary	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22066	placeholder_ds2_lithkren_notes_1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22068	placeholder_ds2_lithkren_notes_2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22070	placeholder_ds2_lithkren_notes_3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22072	placeholder_ds2_lithkren_notes_4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22074	placeholder_ds2_lithkren_notes_5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22076	placeholder_ds2_lithkren_notes_6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+varp	4399	varp_mag_primary	stay	-	high	generic varbit varp; no stem
+obj	22078	placeholder_ds2_lithkren_notes_7	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	25705	placeholder_ds2_lithkren_notes_complete	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22082	placeholder_ds2_orb	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22080	placeholder_ds2_orb_inert	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22036	placeholder_ds2_tristan_book	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22054	placeholder_ds2_ungael_notes_1	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22056	placeholder_ds2_ungael_notes_2	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22058	placeholder_ds2_ungael_notes_3	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22060	placeholder_ds2_ungael_notes_4	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22062	placeholder_ds2_ungael_notes_5	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	22064	placeholder_ds2_ungael_notes_6	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	25703	placeholder_ds2_ungael_notes_complete	quests/quest_dragonslayer2	configs/dragonslayer2.obj	high	stem ds2_ (Dragon Slayer II)
+obj	28337	placeholder_dt2_sanguine_torva_kit	bosses/boss_dt2	configs/dt2.obj	medium	stem dt2_
+obj	17142	placeholder_dttd_key_1	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd_ (Death to the Dorgeshuun)
+obj	17143	placeholder_dttd_key_2	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd_ (Death to the Dorgeshuun)
+obj	17144	placeholder_dttd_key_3	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd_ (Death to the Dorgeshuun)
+obj	17145	placeholder_dttd_key_4	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.obj	high	stem dttd_ (Death to the Dorgeshuun)
+obj	28251	placeholder_dukesucelluspet	stay	-	high	placeholder; no stem or evidence
+obj	33646	placeholder_dummy_stymphike_feather01	stay	-	high	placeholder; no stem or evidence
+obj	28220	crystal_axe_2h	skill_woodcutting	configs/woodcutting.obj	medium	crystal axe tool; woodcutting scripts
+obj	21751	placeholder_duskpet	stay	-	high	placeholder; no stem or evidence
+obj	30330	placeholder_dust	stay	-	high	placeholder; no stem or evidence
+obj	19263	placeholder_dustrune	stay	-	high	placeholder; no stem or evidence
+obj	17594	placeholder_dusty_key	stay	-	high	placeholder; no stem or evidence
+obj	17719	placeholder_dwarf_battleaxe_anim_blunt	stay	-	high	placeholder; no stem or evidence
+obj	17720	placeholder_dwarf_battleaxe_anim_sharp	stay	-	high	placeholder; no stem or evidence
+obj	17718	placeholder_dwarf_battleaxe_new	stay	-	high	placeholder; no stem or evidence
+obj	17715	placeholder_dwarf_battleaxe_old	stay	-	high	placeholder; no stem or evidence
+obj	17717	placeholder_dwarf_battleaxe_sapphires	stay	-	high	placeholder; no stem or evidence
+obj	17716	placeholder_dwarf_battleaxe_sharpened	stay	-	high	placeholder; no stem or evidence
+obj	17726	placeholder_dwarf_clothes	stay	-	high	placeholder; no stem or evidence
+obj	17431	placeholder_dwarf_goldrock_helmet	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	18609	placeholder_dwarf_jumper1	stay	-	high	placeholder; no stem or evidence
+obj	18610	placeholder_dwarf_jumper2	stay	-	high	placeholder; no stem or evidence
+obj	18611	placeholder_dwarf_jumper3	stay	-	high	placeholder; no stem or evidence
+obj	17724	placeholder_dwarf_library_book	stay	-	high	placeholder; no stem or evidence
+obj	17725	placeholder_dwarf_meeting_notes1	stay	-	high	placeholder; no stem or evidence
+obj	18606	placeholder_dwarf_minecart_ticket_ice_kelda	areas/area_keldagrim	configs/keldagrim.obj	medium	Keldagrim minecart tickets
+obj	18605	placeholder_dwarf_minecart_ticket_kelda_ice	areas/area_keldagrim	configs/keldagrim.obj	medium	Keldagrim minecart tickets
+loc	26663	motherlode_ore_middle	minigames/minigame_motherlode	configs/motherlode.loc	high	motherlode stem; single script folder
+obj	18607	placeholder_dwarf_minecart_ticket_kelda_whitewolf	areas/area_keldagrim	configs/keldagrim.obj	medium	Keldagrim minecart tickets
+obj	18608	placeholder_dwarf_minecart_ticket_whitewolf_kelda	areas/area_keldagrim	configs/keldagrim.obj	medium	Keldagrim minecart tickets
+obj	17721	placeholder_dwarf_perfect_left_boot	stay	-	high	placeholder; no stem or evidence
+obj	17723	placeholder_dwarf_perfect_pair_of_boots	stay	-	high	placeholder; no stem or evidence
+obj	17722	placeholder_dwarf_perfect_right_boot	stay	-	high	placeholder; no stem or evidence
+obj	17714	placeholder_dwarf_quest_complete_icon	stay	-	high	placeholder; no stem or evidence
+obj	17438	placeholder_dwarf_rock_base_schematic	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17432	placeholder_dwarf_rock_book	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17443	placeholder_dwarf_rock_cannonball_gold	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17433	placeholder_dwarf_rock_page1	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17434	placeholder_dwarf_rock_page2	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17435	placeholder_dwarf_rock_page3	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17436	placeholder_dwarf_rock_pagex2	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17437	placeholder_dwarf_rock_pagex3	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17439	placeholder_dwarf_rock_schematic1	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17440	placeholder_dwarf_rock_schematic2	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17441	placeholder_dwarf_rock_schematic3	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	17442	placeholder_dwarf_rock_schematic_assembled	quests/quest_betweenarock	configs/betweenarock.obj	medium	Goldrock/dwarf_rock items
+obj	18612	placeholder_dwarf_shirt1	stay	-	high	placeholder; no stem or evidence
+loc	2670	desert_cactus_full	areas/area_desert	configs/desert.loc	high	LostCity desert.loc; placed area_desert
+obj	18613	placeholder_dwarf_shirt2	stay	-	high	placeholder; no stem or evidence
+obj	18614	placeholder_dwarf_shirt3	stay	-	high	placeholder; no stem or evidence
+obj	18618	placeholder_dwarf_shorts1	stay	-	high	placeholder; no stem or evidence
+obj	18619	placeholder_dwarf_shorts2	stay	-	high	placeholder; no stem or evidence
+obj	18620	placeholder_dwarf_shorts3	stay	-	high	placeholder; no stem or evidence
+obj	18621	placeholder_dwarf_skirt1	stay	-	high	placeholder; no stem or evidence
+obj	18622	placeholder_dwarf_skirt2	stay	-	high	placeholder; no stem or evidence
+obj	18623	placeholder_dwarf_skirt3	stay	-	high	placeholder; no stem or evidence
+obj	18615	placeholder_dwarf_trousers1	stay	-	high	placeholder; no stem or evidence
+obj	18616	placeholder_dwarf_trousers2	stay	-	high	placeholder; no stem or evidence
+obj	18617	placeholder_dwarf_trousers3	stay	-	high	placeholder; no stem or evidence
+obj	15226	placeholder_dwarf_weed	stay	-	high	placeholder; no stem or evidence
+obj	13777	placeholder_dwarf_weed_seed	stay	-	high	placeholder; no stem or evidence
+obj	19299	placeholder_dwarfweedvial	stay	-	high	placeholder; no stem or evidence
+obj	19155	placeholder_dwarven_stout	stay	-	high	placeholder; no stem or evidence
+obj	13812	placeholder_dwellberry_bush_seed	stay	-	high	placeholder; no stem or evidence
+obj	17323	placeholder_eadgar_alco_chunks	quests/quest_eadgar	configs/quest_eadgar.obj	high	stem eadgar_

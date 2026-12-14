@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	27552	piscarilius_fish_barrel_full	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27553	piscarilius_fish_barrel_empty	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	10946	piscarilius_fisherman	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27555	piscarilius_fishingcrane_broken	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+varp	996	varp_olaf2_extra_var	quests/quest_olafsquest	configs/olafsquest.varp	high	olaf2 varbits name the quest
+loc	27556	piscarilius_fishingcrane_repaired	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27626	piscarilius_floor_tile_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27627	piscarilius_floor_tile_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27628	piscarilius_floor_tile_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27629	piscarilius_floor_tile_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27630	piscarilius_floor_tile_05	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27631	piscarilius_floor_tile_06	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27632	piscarilius_floor_tile_07	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27633	piscarilius_floor_tile_08	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	57998	piscarilius_floor_tile_01_bank	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42321	piscarilius_floor_tile_01_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58001	piscarilius_floor_tile_01_fur_trader_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58000	piscarilius_floor_tile_01_general_store	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58003	piscarilius_floor_tile_01_mining_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	57999	piscarilius_floor_tile_01_pub	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	57997	piscarilius_floor_tile_01_shipwright	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58002	piscarilius_floor_tile_01_vegetable_store_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58009	piscarilius_floor_tile_02_archery_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42322	piscarilius_floor_tile_02_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58010	piscarilius_floor_tile_02_fishing_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58007	piscarilius_floor_tile_02_gem_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58004	piscarilius_floor_tile_02_ledger_table	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58005	piscarilius_floor_tile_02_port_task_board	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58012	piscarilius_floor_tile_02_registrar_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58008	piscarilius_floor_tile_02_silk_trader_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58006	piscarilius_floor_tile_02_spice_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58011	piscarilius_floor_tile_02_thieving_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42323	piscarilius_floor_tile_03_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42324	piscarilius_floor_tile_04_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58013	piscarilius_floor_tile_04_silver_shop_icon	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42325	piscarilius_floor_tile_05_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	50062	piscarilius_floor_tile_05_minigame	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42326	piscarilius_floor_tile_06_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42327	piscarilius_floor_tile_07_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42328	piscarilius_floor_tile_08_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27767	piscarilius_junk_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27768	piscarilius_junk_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27769	piscarilius_junk_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27770	piscarilius_junk_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27637	piscarilius_pier_end_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27638	piscarilius_pier_end_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42330	piscarilius_pier_end_01_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42331	piscarilius_pier_end_02_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27647	piscarilius_pier_post_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27648	piscarilius_pier_post_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42340	piscarilius_pier_post_01_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27657	piscarilius_pier_sand_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27658	piscarilius_pier_sand_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27659	piscarilius_pier_sand_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27660	piscarilius_pier_sand_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27649	piscarilius_pier_sand_end_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27650	piscarilius_pier_sand_end_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27651	piscarilius_pier_sand_end_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27652	piscarilius_pier_sand_end_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27653	piscarilius_pier_sand_end_05	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27654	piscarilius_pier_sand_end_06	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27655	piscarilius_pier_sand_end_07	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27656	piscarilius_pier_sand_end_08	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	29663	piscarilius_pier_sand_end_09	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	2148	wizards_tower_ladder	areas/area_wizard_tower	configs/wizard_tower.loc	medium	stem wizards_tower; maplink squares 48_149
+loc	29664	piscarilius_pier_sand_end_10	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27639	piscarilius_pier_side_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27640	piscarilius_pier_side_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27641	piscarilius_pier_side_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27642	piscarilius_pier_side_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27643	piscarilius_pier_side_05	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42332	piscarilius_pier_side_01_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42333	piscarilius_pier_side_02_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42334	piscarilius_pier_side_03_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42335	piscarilius_pier_side_04_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	58014	piscarilius_pier_side_04_salvaging_station	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42336	piscarilius_pier_side_05_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27644	piscarilius_pier_side_end_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27645	piscarilius_pier_side_end_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27646	piscarilius_pier_side_end_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42337	piscarilius_pier_side_end_01_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+obj	2434	4doseprayerrestore	skill_herblore	configs/herblore.obj	high	potion; lostcity herblore
+loc	42338	piscarilius_pier_side_end_02_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	42339	piscarilius_pier_side_end_03_dark	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27661	piscarilius_pillar_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27662	piscarilius_pillar_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27724	piscarilius_range	skill_cooking	configs/cooking.loc	medium	range; skill folder
+loc	27725	piscarilius_range_woodpile	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27592	piscarilius_roof_tile_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27593	piscarilius_roof_tile_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27594	piscarilius_roof_tile_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27595	piscarilius_roof_tile_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27596	piscarilius_roof_tile_05	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27597	piscarilius_roof_tile_06	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27598	piscarilius_roof_tile_07	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27599	piscarilius_roof_tile_08	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27600	piscarilius_roof_tile_09	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27601	piscarilius_roof_tile_10	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27602	piscarilius_roof_tile_11	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27603	piscarilius_roof_tile_12	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27604	piscarilius_roof_tile_13	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27605	piscarilius_roof_tile_14	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27606	piscarilius_roof_tile_15	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27607	piscarilius_roof_tile_16	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27608	piscarilius_roof_tile_17	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27609	piscarilius_roof_tile_18	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27760	piscarilius_rowboat_damaged	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27759	piscarilius_rowboat_repaired	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27722	piscarilius_rubble_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27723	piscarilius_rubble_01_large	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27727	piscarilius_rug_centre_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27729	piscarilius_rug_centre_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27728	piscarilius_rug_centre_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27730	piscarilius_rug_corner_01_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27732	piscarilius_rug_corner_01_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27731	piscarilius_rug_corner_01_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27733	piscarilius_rug_corner_02_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27735	piscarilius_rug_corner_02_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27734	piscarilius_rug_corner_02_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27736	piscarilius_rug_outer_corner_01_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27738	piscarilius_rug_outer_corner_01_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27737	piscarilius_rug_outer_corner_01_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27739	piscarilius_rug_outer_corner_02_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27741	piscarilius_rug_outer_corner_02_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27740	piscarilius_rug_outer_corner_02_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27748	piscarilius_rug_outer_side_01_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27750	piscarilius_rug_outer_side_01_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27749	piscarilius_rug_outer_side_01_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27751	piscarilius_rug_outer_side_02_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27753	piscarilius_rug_outer_side_02_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27752	piscarilius_rug_outer_side_02_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27742	piscarilius_rug_side_01_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27744	piscarilius_rug_side_01_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27743	piscarilius_rug_side_01_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27745	piscarilius_rug_side_02_brown	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27747	piscarilius_rug_side_02_green	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27746	piscarilius_rug_side_02_red	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27678	piscarilius_stool_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27679	piscarilius_stool_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27680	piscarilius_stool_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27700	piscarilius_store_shelves_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27701	piscarilius_store_shelves_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27702	piscarilius_store_shelves_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27699	piscarilius_store_table	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27685	piscarilius_table_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27686	piscarilius_table_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27687	piscarilius_table_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27688	piscarilius_table_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27697	piscarilius_table_beer	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27698	piscarilius_table_broken	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27705	piscarilius_table_dirty_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27706	piscarilius_table_dirty_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27689	piscarilius_table_pub_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27690	piscarilius_table_pub_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27691	piscarilius_table_pub_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27692	piscarilius_table_pub_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27676	piscarilius_tin_bath_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27677	piscarilius_tin_bath_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27558	piscarilius_wall_lower_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	4962	hauntedmine_boss_door	quests/quest_hauntedmine	configs/hauntedmine.loc	high	stem hauntedmine; single script folder
+loc	27559	piscarilius_wall_lower_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27562	piscarilius_wall_lower_end_right	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27563	piscarilius_wall_lower_end_left	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27564	piscarilius_wall_lower_floor_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27565	piscarilius_wall_lower_floor_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27566	piscarilius_wall_lower_floor_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27567	piscarilius_wall_lower_floor_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27572	piscarilius_wall_lower_floor_end_right_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27573	piscarilius_wall_lower_floor_end_left_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27574	piscarilius_wall_lower_floor_end_right_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27575	piscarilius_wall_lower_floor_end_left_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27568	piscarilius_wall_lower_floor_pillar_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27569	piscarilius_wall_lower_floor_pillar_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27570	piscarilius_wall_lower_floor_pillar_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27571	piscarilius_wall_lower_floor_pillar_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27614	piscarilius_wall_lower_floor_window_right_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27615	piscarilius_wall_lower_floor_window_left_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27616	piscarilius_wall_lower_floor_window_right_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27617	piscarilius_wall_lower_floor_window_left_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27618	piscarilius_wall_lower_floor_window_right_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27619	piscarilius_wall_lower_floor_window_left_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27620	piscarilius_wall_lower_floor_window_right_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27621	piscarilius_wall_lower_floor_window_left_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27560	piscarilius_wall_lower_pillar_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27561	piscarilius_wall_lower_pillar_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+obj	32953	cargo_crate_planks_deepfin_point_2	sailing	configs/cargo_crates_bas.obj	high	cargo crate; name family sailing
+loc	27610	piscarilius_wall_lower_window_right_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27611	piscarilius_wall_lower_window_left_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27612	piscarilius_wall_lower_window_right_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27613	piscarilius_wall_lower_window_left_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27584	piscarilius_wall_top_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27585	piscarilius_wall_top_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27586	piscarilius_wall_top_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27587	piscarilius_wall_top_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27588	piscarilius_wall_top_pillar_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27589	piscarilius_wall_top_pillar_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27590	piscarilius_wall_top_pillar_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27591	piscarilius_wall_top_pillar_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27576	piscarilius_wall_upper_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27577	piscarilius_wall_upper_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27578	piscarilius_wall_upper_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27579	piscarilius_wall_upper_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27580	piscarilius_wall_upper_pillar_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27581	piscarilius_wall_upper_pillar_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27582	piscarilius_wall_upper_pillar_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27583	piscarilius_wall_upper_pillar_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27622	piscarilius_wall_upper_window_right_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27623	piscarilius_wall_upper_window_left_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27624	piscarilius_wall_upper_window_right_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27625	piscarilius_wall_upper_window_left_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27675	piscarilius_wardrobe_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27713	piscarilius_washing_line_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27714	piscarilius_washing_line_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27715	piscarilius_washing_line_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27716	piscarilius_washing_line_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27717	piscarilius_washing_line_05	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27711	piscarilius_washing_line_end_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27712	piscarilius_washing_line_end_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27763	piscarilius_wreckage_land_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27764	piscarilius_wreckage_land_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27765	piscarilius_wreckage_land_03	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27766	piscarilius_wreckage_land_04	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27761	piscarilius_wreckage_water_01	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	27762	piscarilius_wreckage_water_02	areas/area_piscarilius	configs/piscarilius.loc	high	stem piscarilius; placed piscarilius
+loc	10084	piscquest_chest_closed	stay	-	medium	one medium square; owner unclear
+loc	31711	piscquest_chest_open	stay	-	medium	one medium square; owner unclear
+loc	41762	piscquest_chest_closed_noop	stay	-	medium	one medium square; owner unclear
+loc	793	pit_edge1_1	stay	-	medium	unplaced-ish pit edges; no owner
+loc	795	pit_edge1corner	stay	-	medium	unplaced-ish pit edges; no owner
+loc	794	pit_edge2corner	stay	-	medium	unplaced-ish pit edges; no owner
+loc	35933	plagueelenadooropen_cross_vis	quests/quest_elena	configs/elena.loc	medium	plagueelena stem; Plague City
+loc	35934	plagueelenadooropen_vis	quests/quest_elena	configs/elena.loc	medium	plagueelena stem; Plague City
+loc	42341	plank_floating_dark	stay	-	medium	no owner; unplaced
+loc	44124	plank_wood01_layed01	areas/area_desert	configs/desert.loc	medium	placed desert
+loc	44125	plank_wood01_layed02	areas/area_desert	configs/desert.loc	medium	placed desert
+loc	1391	plant1	general	configs/plant.loc	high	plant placed in several areas
+loc	1392	plant2	general	configs/plant.loc	high	plant placed in several areas
+loc	1393	plant3	general	configs/plant.loc	high	plant placed in several areas
+loc	1394	plant4	general	configs/plant.loc	high	plant placed in several areas
+npc	11709	toa_path_apmeken_baboon_melee_1	minigames/minigame_toa	configs/toa.npc	high	stem toa_; single script folder
+loc	19822	plant_barrier_555peice	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19823	plant_barrier_clump	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19816	plant_barrier_corner	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19813	plant_barrier_edge	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19814	plant_barrier_edge_b	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19821	plant_barrier_eeepeice_	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19815	plant_barrier_mid	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19819	plant_barrier_wwwpeice	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	19820	plant_barrier_wwwpeice_mirr	general	configs/plant_barrier.loc	low	eagles peak and varlamore squares
+loc	55116	plant_bush01_leafy01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	55117	plant_bush02_leafy01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	55121	plant_bush03_berry01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	55118	plant_bush03_leafy01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	55119	plant_bush04_leafy01	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	55120	plant_bush04_leafy02	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore
+loc	51783	plant_bush_555peice	areas/area_varlamore	configs/varlamore.loc	medium	placed varlamore

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	33807	vampyrium_chunky_potion_4	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33808	vampyrium_chunky_potion_3	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33809	vampyrium_chunky_potion_2	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33810	vampyrium_chunky_potion_1	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33819	vampyrium_congealed_blood	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33815	vampyrium_frothy_potion_4	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33816	vampyrium_frothy_potion_3	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+varp	3805	varp_ground_items_t5_colour	general	configs/settings_ground_items.varp	medium	ground items settings family
+obj	33817	vampyrium_frothy_potion_2	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+loc	6481	desert_trasure_back_door_skew	quests/quest_deserttreasure	configs/deserttreasure.loc	high	quest script; placed desert
+obj	33818	vampyrium_frothy_potion_1	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33802	vampyrium_mystery_jerky	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33820	vampyrium_mystery_kebab	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33811	vampyrium_slimy_potion_4	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33812	vampyrium_slimy_potion_3	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33813	vampyrium_slimy_potion_2	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33814	vampyrium_slimy_potion_1	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33803	vampyrium_sticky_potion_4	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33804	vampyrium_sticky_potion_3	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33805	vampyrium_sticky_potion_2	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	33806	vampyrium_sticky_potion_1	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	22329	vampyrium_vambraces	areas/area_vampyrium	configs/vampyrium.obj	high	stem vampyrium; shop dbrows
+obj	22380	vanguardpet	minigames/minigame_cox	configs/cox.obj	medium	CoX boss pet
+obj	28330	vardorvis_tablet	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	28248	vardorvispet	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	29338	varlamore_bone_statuette01	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29340	varlamore_bone_statuette02	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29342	varlamore_bone_statuette03	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	31123	varlamore_final_token_1	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	31124	varlamore_final_token_2	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	31125	varlamore_final_token_3	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	31126	varlamore_final_token_4	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	31127	varlamore_final_token_5	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29218	varlamore_jaguar_fur	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30109	varlamore_key	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30105	varlamore_key_half_1	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30107	varlamore_key_half_2	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29090	varlamore_mining_teleport	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29093	varlamore_mining_teleport_2	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29094	varlamore_mining_teleport_3	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29095	varlamore_mining_teleport_4	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29096	varlamore_mining_teleport_5	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29097	varlamore_mining_teleport_25	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30122	varlamore_nasty_surprise	stay	-	medium	no refs; placeholder-like tokens
+obj	30113	varlamore_nasty_token_1	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30114	varlamore_nasty_token_2	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30115	varlamore_nasty_token_3	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30116	varlamore_nasty_token_4	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30117	varlamore_nasty_token_5	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30118	varlamore_nasty_token_6	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30119	varlamore_nasty_token_7	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30120	varlamore_nasty_token_8	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	30121	varlamore_nasty_token_9	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29408	varlamore_nice_key	stay	-	medium	no refs; placeholder-like tokens
+obj	29388	varlamore_nice_token_1	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29389	varlamore_nice_token_2	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29390	varlamore_nice_token_3	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29391	varlamore_nice_token_4	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29392	varlamore_nice_token_5	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29393	varlamore_nice_token_6	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29394	varlamore_nice_token_7	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29395	varlamore_nice_token_8	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29396	varlamore_nice_token_9	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29397	varlamore_nice_token_10	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29398	varlamore_nice_token_11	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29399	varlamore_nice_token_12	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29400	varlamore_nice_token_13	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29401	varlamore_nice_token_14	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29402	varlamore_nice_token_15	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29403	varlamore_nice_token_16	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29404	varlamore_nice_token_17	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+npc	10565	tempoross_harpoonfish_fishingspot_north	minigames/minigame_tempoross	configs/tempoross.npc	medium	tempoross stem; fishing spot
+obj	29405	varlamore_nice_token_18	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29406	varlamore_nice_token_19	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29407	varlamore_nice_token_20	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	29325	varlamore_thieving_house_key	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29327	varlamore_thieving_house_key_1	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29328	varlamore_thieving_house_key_2	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29329	varlamore_thieving_house_key_3	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29330	varlamore_thieving_house_key_4	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29331	varlamore_thieving_house_key_5	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29332	varlamore_thieving_house_valuable	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29334	varlamore_thieving_house_valuable_2	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29335	varlamore_thieving_house_valuable_3	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29336	varlamore_thieving_house_valuable_4	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	29337	varlamore_thieving_house_valuable_5	skill_thieving	configs/thieving.obj	high	ruling skill_thieving
+obj	30038	varlamore_wyrm_agility_termite	skill_agility	configs/agility.obj	high	skill_agility script; dbrows
+obj	29900	varlamorian_kebab	areas/area_varlamore	configs/varlamore.obj	medium	varlamore stem
+obj	13104	varrock_armour_easy	interface_diaries	configs/diaries.obj	medium	Varrock diary reward armour
+obj	13107	varrock_armour_elite	interface_diaries	configs/diaries.obj	medium	Varrock diary reward armour
+obj	13106	varrock_armour_hard	interface_diaries	configs/diaries.obj	medium	Varrock diary reward armour
+obj	13105	varrock_armour_medium	interface_diaries	configs/diaries.obj	medium	Varrock diary reward armour
+obj	22382	vasapet	minigames/minigame_cox	configs/cox.obj	medium	CoX boss pet
+obj	30432	venator_bow_ornament_kit	seasonal	configs/leagues.obj	medium	Leagues V echo ornament
+obj	33661	venator_fang	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator drops; Castle Drakan venators
+obj	33695	venator_heart	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator drops; Castle Drakan venators
+obj	28289	venator_icon	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	28310	venator_ring	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	27614	venator_shard	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	33663	venator_tooth	areas/area_castle_drakan	configs/castle_drakan.obj	low	venator drops; Castle Drakan venators
+obj	28283	venator_vestige	bosses/boss_dt2	configs/dt2.obj	medium	DT2 boss item family
+obj	13177	venenatis_pet	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	27648	venenatis_pet_legacy	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	22367	veos_favour_scroll	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21760	veos_kharedsts_memoirs	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21262	veos_lamp	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21770	veos_memoirs_arc_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21762	veos_memoirs_hos_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21768	veos_memoirs_lova_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21764	veos_memoirs_pisc_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21766	veos_memoirs_shay_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21261	veos_orb	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21260	veos_quill	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21259	veos_scroll	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	21772	veos_secret_page	quests/quest_clientofkourend	configs/clientofkourend.obj	medium	veos stem; client of kourend scripts
+obj	22473	verzikpet	minigames/minigame_tob	configs/tob.obj	high	tob script; Verzik pet
+obj	24658	vespulaflyingpet	minigames/minigame_cox	configs/cox.obj	medium	CoX boss pet
+obj	22384	vespulapet	minigames/minigame_cox	configs/cox.obj	medium	CoX boss pet
+obj	27906	vestas_longsword_bh_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh shop inactive items
+obj	27902	vestas_spear_bh_inactive	minigames/game_bountyhunter	configs/bountyhunter.obj	medium	bh shop inactive items
+obj	13179	vetion_pet	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	13180	vetion_pet2	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	27651	vetion_pet2_legacy	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	27650	vetion_pet_legacy	bosses/boss_wilderness_singles	configs/bosses.obj	high	wilderness boss pet; stem table
+obj	22446	vial_blood	minigames/minigame_tob	configs/tob.obj	low	tob script; herblore uses too
+obj	5935	vial_coconut_milk	skill_herblore	configs/herblore.obj	high	herblore script and dbrows
+obj	9947	viking_red_wooden_coin_old	quests/quest_viking	configs/quest_viking.obj	high	quest_viking script
+obj	3667	viking_toyship	stay	-	medium	Boss helper tool; debug item
+obj	24263	vikingexile_ballad	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24254	vikingexile_fang	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24255	vikingexile_gland	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24256	vikingexile_letter	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24257	vikingexile_letterreadonly	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24261	vikingexile_lunarglass_enchanted	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24260	vikingexile_lunarglass_imbued	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+loc	7599	cadavaberry_bush_1_dead	skill_farming	configs/farming.loc	high	farming patch states
+obj	24262	vikingexile_polishing_rock	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24265	vikingexile_v_shield	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24259	vikingexile_v_sigil_enchanted	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	24258	vikingexile_v_sigil_unenchanted	quests/quest_fremennikexiles	configs/fremennikexiles.obj	high	vikingexile stem; quest script
+obj	25769	vile_ashes	general	configs/ashes.obj	medium	used by prayer, magic, quest, npcs
+obj	6311	village_rare_tuber	skill_farming	configs/farming.obj	medium	farming script and dbrows
+obj	6287	village_snake_hide	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6289	village_snake_skin	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6291	village_spider_carcass	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6306	village_trade_sticks	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6307	village_trade_sticks2	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6308	village_trade_sticks3	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6309	village_trade_sticks4	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6310	village_trade_sticks5	areas/area_karamja	configs/karamja.obj	low	village stem; Karamja trading items
+obj	6492	vine_seed_2	stay	-	high	empty record, only garden twin
+obj	6493	vine_seed_3	stay	-	high	empty record, only garden twin
+obj	6494	vine_seed_4	stay	-	high	empty record, only garden twin
+obj	6495	vine_seed_5	stay	-	high	empty record, only garden twin
+obj	30441	virtus_legs_ornament	seasonal	configs/leagues.obj	medium	Leagues V echo ornament
+obj	30437	virtus_mask_ornament	seasonal	configs/leagues.obj	medium	Leagues V echo ornament
+obj	30443	virtus_ornament_kit	seasonal	configs/leagues.obj	medium	Leagues V echo ornament
+obj	30439	virtus_top_ornament	seasonal	configs/leagues.obj	medium	Leagues V echo ornament
+obj	11176	vm_arrow_heads_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11175	vm_digsite_find_unclean	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11177	vm_jewllery_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11184	vm_museum_map	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11178	vm_pottery_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11186	vm_reward_arrav	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	11189	vm_reward_digsite	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	28820	vm_reward_dov	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	11188	vm_reward_ghosts	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	11187	vm_reward_history	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	11185	vm_reward_merlin	areas/varrock	configs/varrock.obj	medium	vm stem; areas/varrock script
+obj	11179	vm_saranthium_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11180	vm_senntisten_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11063	vm_specimen_brush	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11181	vm_symbol_ancient_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11182	vm_symbol_old_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	11183	vm_vase_inv	areas/varrock	configs/varrock.obj	high	vm stem; areas/varrock script
+obj	28976	vmq2_amulet	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	28973	vmq2_crest	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	28974	vmq2_incriminating_letter	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	28977	vmq2_knight_5_follower_obj	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	28975	vmq2_quetzal_feed	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	28972	vmq2_start_message	quests/quest_twilightspromise	configs/twilightspromise.obj	high	vmq2 stem; ruling
+obj	29868	vmq3_cultist_hood	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29872	vmq3_cultist_robe_bottom	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29870	vmq3_cultist_robe_top	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29874	vmq3_cultist_sandals	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29867	vmq3_itzla_follower_obj	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29887	vmq3_ruins_air_statue_repair	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29886	vmq3_ruins_earth_statue_repair	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29885	vmq3_ruins_fire_statue_repair	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29888	vmq3_ruins_water_statue_repair	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29876	vmq3_tablet	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29884	vmq3_tower_bandages	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29878	vmq3_tower_trial_1_book	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29877	vmq3_tower_trial_1_key	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29880	vmq3_tower_trial_1_phrase_1	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29881	vmq3_tower_trial_1_phrase_2	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29882	vmq3_tower_trial_1_phrase_3	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29883	vmq3_tower_trial_1_phrase_complete	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+obj	29879	vmq3_tower_trial_1_poem	quests/quest_heartofdarkness	configs/heartofdarkness.obj	high	vmq3 stem; ruling
+loc	8649	tomato_3_watered	skill_farming	configs/farming.loc	high	farming patch states
+obj	29851	br_eclipse_atlatl	skill_combat	configs/combat.obj	low	single skill_combat script
+obj	30946	vmq4_basement_key	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30949	vmq4_cult_manifest	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30951	vmq4_drawer_key	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30962	vmq4_essence	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30940	vmq4_janus_dog_tag	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30941	vmq4_janus_purse	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30942	vmq4_janus_purse_empty	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30943	vmq4_janus_purse_sand	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30945	vmq4_janus_reed	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30944	vmq4_janus_slap	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30965	vmq4_knife	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30952	vmq4_moki_tablet	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30953	vmq4_moki_tablet_credits	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30961	vmq4_monolith_fragment	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30950	vmq4_painting_sigil	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30960	vmq4_reward_lamp	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30964	vmq4_root_kindling	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	30963	vmq4_roots	quests/quest_finaldawn	configs/finaldawn.obj	high	vmq4 stem; ruling
+obj	24514	volatile_orb	stay	-	medium	only enum and cert refs
+obj	21907	vorkath_head	minigames/minigame_vorkath	configs/vorkath.obj	medium	vorkath stem
+obj	21909	vorkath_head_stuffed	minigames/minigame_vorkath	configs/vorkath.obj	medium	vorkath stem
+obj	21992	vorkathpet	minigames/minigame_vorkath	configs/vorkath.obj	medium	vorkath stem
+obj	9636	vyre_legs	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	9638	vyre_shoes	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	9634	vyre_torso	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24678	vyrelord_legs	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24796	vyrelord_legs_1	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24800	vyrelord_legs_2	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24804	vyrelord_legs_3	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24808	vyrelord_legs_4	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24812	vyrelord_legs_5	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24816	vyrelord_legs_6	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24820	vyrelord_legs_7	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24824	vyrelord_legs_8	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24828	vyrelord_legs_9	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24832	vyrelord_legs_10	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24836	vyrelord_legs_11	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24840	vyrelord_legs_12	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24674	vyrelord_legs_unf	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24680	vyrelord_shoes	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24675	vyrelord_shoes_unf	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24676	vyrelord_torso	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24794	vyrelord_torso_1	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24798	vyrelord_torso_2	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24802	vyrelord_torso_3	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24806	vyrelord_torso_4	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24810	vyrelord_torso_5	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24814	vyrelord_torso_6	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24818	vyrelord_torso_7	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24822	vyrelord_torso_8	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24826	vyrelord_torso_9	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24830	vyrelord_torso_10	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24834	vyrelord_torso_11	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24838	vyrelord_torso_12	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script
+obj	24673	vyrelord_torso_unf	quests/quest_sinsofthefather	configs/sinsofthefather.obj	high	vyre stem; quest script

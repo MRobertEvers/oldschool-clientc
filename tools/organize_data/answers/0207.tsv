@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	23780	fai_varrock_castle_wall_topped	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23783	fai_varrock_castle_wall_topped_edge	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23784	fai_varrock_castle_wall_topped_low_mem	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23785	fai_varrock_castle_wall_topped_low_mem_center	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23792	fai_varrock_castle_wall_topped_low_mem_corner	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23793	fai_varrock_castle_wall_topped_low_mem_corner_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23788	fai_varrock_castle_wall_topped_low_mem_end	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23789	fai_varrock_castle_wall_topped_low_mem_end2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23790	fai_varrock_castle_wall_topped_low_mem_end3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23787	fai_varrock_castle_wall_topped_low_mem_quarter	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23786	fai_varrock_castle_wall_topped_low_mem_special	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23791	fai_varrock_castle_wall_topped_low_mem_wall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23782	fai_varrock_castle_wall_topped_special	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23815	fai_varrock_castle_walls_battle_int_filler_l	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23814	fai_varrock_castle_walls_battle_int_filler_r	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23880	fai_varrock_castle_walls_battlement_term	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23881	fai_varrock_castle_walls_battlement_term_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23809	fai_varrock_castle_walls_pillar	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23808	fai_varrock_castle_walls_window	general	configs/castle_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	2719	fai_varrock_castle_wooden_railing_filler	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23797	fai_varrock_castlewall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23800	fai_varrock_castlewall_hillskew	general	configs/castle_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23798	fai_varrock_castlewall_term_left	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23799	fai_varrock_castlewall_term_right	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2727	fai_varrock_cat_basket	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7149	fai_varrock_central_square_floor01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7150	fai_varrock_central_square_floor02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7151	fai_varrock_central_square_floor03	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7152	fai_varrock_central_square_floor04	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7153	fai_varrock_central_square_floor05	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7144	fai_varrock_central_square_statue01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7145	fai_varrock_central_square_statue_foot01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7148	fai_varrock_central_square_statue_foot_mirror01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7146	fai_varrock_central_square_statue_railing01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7147	fai_varrock_central_square_statue_railing_mirror01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7182	fai_varrock_chair1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7187	fai_varrock_chair	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	7404	fai_varrock_chair_blue	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47417	fai_varrock_chair_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	60741	fai_varrock_chemisty_shelves1_with_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	60740	fai_varrock_chemisty_shelves1_without_egg	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	40425	fai_varrock_chemisty_shelves2_noop	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2716	fai_varrock_chemisty_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2728	fai_varrock_childs_bunkbed	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14883	fai_varrock_church_candles	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14861	fai_varrock_church_pew	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2512	fai_varrock_clothes1	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	2513	fai_varrock_clothes2	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	2514	fai_varrock_clothes3	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	2550	fai_varrock_clothes4	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	2551	fai_varrock_clothes5	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	2496	fai_varrock_clothes_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2553	fai_varrock_clothesmodel_man1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2552	fai_varrock_clothesmodel_woman1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2139	fai_varrock_coal_barrel	general	configs/barrels.loc	medium	fai_varrock stem; placed in several areas
+loc	57650	fai_varrock_coal_barrel_alt01	general	configs/barrels.loc	medium	fai_varrock stem; placed in several areas
+loc	2500	fai_varrock_coats_on_hooks	general	configs/clothes.loc	medium	fai_varrock stem; placed in several areas
+loc	5093	fai_varrock_combat_scroll1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5095	fai_varrock_combat_scroll2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5094	fai_varrock_combat_scroll1_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2298	fai_varrock_combat_shop_sign	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	7192	fai_varrock_container	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2644	fai_varrock_cooking_crockery_1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2645	fai_varrock_cooking_crockery_2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2648	fai_varrock_cooking_dinner	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2647	fai_varrock_cooking_fruit	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2302	fai_varrock_cooking_guild_sign	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2646	fai_varrock_cooking_icecream	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2611	fai_varrock_cooking_pie_seller_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2642	fai_varrock_cooking_shelves_1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2643	fai_varrock_cooking_shelves_2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4505	fai_varrock_cooking_shelves	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2649	fai_varrock_counter_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14884	fai_varrock_courtyard_tree_base	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14885	fai_varrock_courtyard_tree_top	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23835	fai_varrock_crumbly_wall2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23837	fai_varrock_crumbly_wall3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23839	fai_varrock_crumbly_wall4	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23841	fai_varrock_crumbly_wall5	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23846	fai_varrock_crumbly_wall7	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23836	fai_varrock_crumbly_wall2_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23838	fai_varrock_crumbly_wall3_inside	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23842	fai_varrock_crumbly_wall5_inside	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23844	fai_varrock_crumbly_wall5_mirror	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23834	fai_varrock_crumbly_wall_joint	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2287	fai_varrock_dancingdonkey_sign	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2718	fai_varrock_dead_bat	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7133	fai_varrock_dead_rat	areas/varrock	configs/varrock.loc	low	fai_varrock stem; scattered placement
+loc	2998	fai_varrock_dirty_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	46561	fai_varrock_door_inactive	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	7188	fai_varrock_double_bed	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7189	fai_varrock_double_bed_orange	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7113	fai_varrock_dugupsoil_01	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7114	fai_varrock_dugupsoil_02	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+obj	31611	1dose2fisherspotion	skill_herblore	configs/herblore.obj	medium	potion product (super fishing potion)
+loc	7115	fai_varrock_dugupsoil_03	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7116	fai_varrock_dugupsoil_04	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7117	fai_varrock_dugupsoil_05	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7118	fai_varrock_dugupsoil_06	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7119	fai_varrock_dugupsoil_07	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7120	fai_varrock_dugupsoil_01_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7121	fai_varrock_dugupsoil_02_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7122	fai_varrock_dugupsoil_03_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7123	fai_varrock_dugupsoil_04_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7124	fai_varrock_dugupsoil_05_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7125	fai_varrock_dugupsoil_06_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	2023	achey_tree	skill_woodcutting	configs/woodcutting.loc	high	lostcity woodcutting; dbrow woodcutting
+loc	7126	fai_varrock_dugupsoil_07_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	7128	fai_varrock_dugupsoil_08_dark	general	configs/dugupsoil.loc	medium	fai_varrock stem; placed in several areas
+loc	2502	fai_varrock_fabric01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2503	fai_varrock_fabric02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2507	fai_varrock_fabric_rack	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47402	fai_varrock_fabric_rack_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2504	fai_varrock_fabric_wall	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2296	fai_varrock_fancy_sign	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7129	fai_varrock_farming_border_straight	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3210	fai_varrock_feather_barrel	general	configs/barrels.loc	medium	fai_varrock stem; placed in several areas
+loc	23849	fai_varrock_fence	general	configs/fences.loc	medium	fai_varrock stem; placed in several areas
+loc	23851	fai_varrock_fence_broken	general	configs/fences.loc	medium	fai_varrock stem; placed in several areas
+loc	23850	fai_varrock_fence_join	general	configs/fences.loc	medium	fai_varrock stem; placed in several areas
+loc	7185	fai_varrock_fireplace	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2499	fai_varrock_floor_cloth	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+npc	8359	tob_bloat	minigames/minigame_tob	configs/tob.npc	high	scripts minigames/minigame_tob; tob_ stem
+loc	47403	fai_varrock_floor_cloth_hairdresser01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	521	fai_varrock_floorboard	general	configs/floorboards.loc	medium	fai_varrock stem; placed in several areas
+loc	522	fai_varrock_floorboard2	general	configs/floorboards.loc	medium	fai_varrock stem; placed in several areas
+loc	523	fai_varrock_floorboard_end	general	configs/floorboards.loc	medium	fai_varrock stem; placed in several areas
+loc	57691	fai_varrock_floorboard_footprint_sand	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	524	fai_varrock_floorboard_overhang	general	configs/floorboards.loc	medium	fai_varrock stem; placed in several areas
+loc	13371	fai_varrock_floordepth_fix	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2979	fai_varrock_floorstanding_weaponcase	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2997	fai_varrock_floorstanding_weaponcase2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2730	fai_varrock_flowerbed_blue	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2731	fai_varrock_flowerbed_corner_blue	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2732	fai_varrock_flowerbed_falloff_blue	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2781	fai_varrock_flowerbed_falloff_double_blue	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2300	fai_varrock_fortune_shop_sign	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3641	fai_varrock_fountain_splash	general	configs/fountains.loc	medium	fai_varrock stem; placed in several areas
+loc	7165	fai_varrock_full_bench	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	5098	fai_varrock_furnace_chimney	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	3022	fai_varrock_general_shelf	general	configs/shelves.loc	medium	fai_varrock stem; placed in several areas
+loc	3023	fai_varrock_general_shelf2	general	configs/shelves.loc	medium	fai_varrock stem; placed in several areas
+loc	3029	fai_varrock_general_store_counter	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3030	fai_varrock_general_store_hangsack1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3031	fai_varrock_general_store_hangsack2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3032	fai_varrock_general_store_noticeboard	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	57732	fai_varrock_general_store_noticeboard_offset1	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	3034	fai_varrock_general_store_shelf3	general	configs/shelves.loc	medium	fai_varrock stem; placed in several areas
+loc	3035	fai_varrock_general_store_shelf4	general	configs/shelves.loc	medium	fai_varrock stem; placed in several areas
+loc	2293	fai_varrock_general_store_sign	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2124	fai_varrock_goldstatue_king	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7444	fai_varrock_grand_pianoa	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5114	fai_varrock_green_barrel	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5115	fai_varrock_green_crate	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14856	fai_varrock_guard_bunkbed	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14858	fai_varrock_guard_lockers	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14857	fai_varrock_guard_trunk	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2458	fai_varrock_gypsy_candel	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2491	fai_varrock_gypsy_lamp	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2492	fai_varrock_gypsy_lantern	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2455	fai_varrock_gypsy_rug1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2456	fai_varrock_gypsy_rug2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2457	fai_varrock_gypsy_rug3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47404	fai_varrock_hairclippings01	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47405	fai_varrock_hairclippings02	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47412	fai_varrock_hairdresser_sign	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	47413	fai_varrock_hairdresser_welcome_mat	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2494	fai_varrock_hangers	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2498	fai_varrock_hanging_coat	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2720	fai_varrock_hanging_herb	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	2195	fai_varrock_hanging_horseshoes	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4493	fai_varrock_hanging_plant1	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	4494	fai_varrock_hanging_plant2	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	4495	fai_varrock_hanging_plant3	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	2189	fai_varrock_hanging_tools_01	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	2192	fai_varrock_hanging_tools_02	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	2193	fai_varrock_hanging_tools_03	general	configs/hanging_decor.loc	medium	fai_varrock stem; placed in several areas
+loc	7166	fai_varrock_hat_stand	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23740	fai_varrock_interior_bankwall_corner	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23741	fai_varrock_interior_bankwall_corner_end	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23743	fai_varrock_interior_window	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23745	fai_varrock_interior_window_shutters	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23746	fai_varrock_interior_window_tall	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23747	fai_varrock_interior_window_tall_term	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23744	fai_varrock_interior_window_type1	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23735	fai_varrock_interiorwall	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23736	fai_varrock_interiorwall_black	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23737	fai_varrock_interiorwall_black_top	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23739	fai_varrock_interiorwall_double	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23742	fai_varrock_interiorwall_double_term	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	23738	fai_varrock_interiorwall_term	general	configs/interior_walls.loc	medium	fai_varrock stem; placed in several areas
+loc	2140	fai_varrock_iron_pile	general	configs/ore_piles.loc	medium	fai_varrock stem; placed in several areas
+loc	5087	fai_varrock_ivy_large	general	configs/ivy.loc	medium	fai_varrock stem; placed in several areas
+loc	5088	fai_varrock_ivy_medium	general	configs/ivy.loc	medium	fai_varrock stem; placed in several areas
+loc	5089	fai_varrock_ivy_small	general	configs/ivy.loc	medium	fai_varrock stem; placed in several areas
+loc	2288	fai_varrock_jollyboarsign	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23624	fai_varrock_juliet_chair	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23621	fai_varrock_juliet_rugcorner	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23623	fai_varrock_juliet_rugmiddle	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23622	fai_varrock_juliet_rugside	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7400	fai_varrock_king_bed	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	7186	fai_varrock_kitchen_shelves_large	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	41738	fai_varrock_large_crate_inactive	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	41739	fai_varrock_large_crates_inactive	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7108	fai_varrock_library_pages1	general	configs/paper_pages.loc	medium	fai_varrock stem; placed in several areas
+loc	7109	fai_varrock_library_pages2	general	configs/paper_pages.loc	medium	fai_varrock stem; placed in several areas
+loc	23895	fai_varrock_lumber_yard_rail	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23897	fai_varrock_lumber_yard_rail_b	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23898	fai_varrock_lumber_yard_rail_b_mirrored	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23899	fai_varrock_lumber_yard_rail_c	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23896	fai_varrock_lumber_yard_rail_mirrored	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	2286	fai_varrock_lumber_yard_sign	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23900	fai_varrock_lumber_yard_walls	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	533	fai_varrock_lumber_yard_walls_noblockrange	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	23902	fai_varrock_lumber_yard_walls_window	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	483	fai_varrock_lvl2_poor_battlement_filler	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	484	fai_varrock_lvl2_poor_battlement_filler_mirror	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	3630	fai_varrock_member_gate_post	areas/varrock	configs/varrock.loc	medium	fai_varrock stem; Varrock family
+loc	7902	rosemary_3	skill_farming	configs/farming.loc	high	used by farming flower patches
+loc	23763	fai_varrock_millroofleft	general	configs/mill_roofs.loc	medium	fai_varrock stem; placed in several areas
+loc	23764	fai_varrock_millroofright	general	configs/mill_roofs.loc	medium	fai_varrock stem; placed in several areas
+loc	11784	fai_varrock_museum_door_inactive_l	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	11785	fai_varrock_museum_door_inactive_r	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23813	fai_varrock_museum_pillars	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23884	fai_varrock_museum_skewsteps_north	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	23885	fai_varrock_museum_skewsteps_south	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4501	fai_varrock_oillamp	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	6815	fai_varrock_pages1	general	configs/paper_pages.loc	medium	fai_varrock stem; placed in several areas
+loc	12263	mm2_lab_stairs01	quests/quest_monkeymadnessii	configs/monkeymadnessii.loc	medium	mm2_ content code; stairs
+loc	6816	fai_varrock_pages2	general	configs/paper_pages.loc	medium	fai_varrock stem; placed in several areas
+loc	6808	fai_varrock_palace_wallhanging	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7057	fai_varrock_paths_dugupsoil_1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7103	fai_varrock_paths_dugupsoil_2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7104	fai_varrock_paths_dugupsoil_3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7105	fai_varrock_paths_mud_dugupsoil_1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7106	fai_varrock_paths_mud_dugupsoil_2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	7107	fai_varrock_paths_mud_dugupsoil_3	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	2717	fai_varrock_periodic_table	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14862	fai_varrock_pew_left	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14863	fai_varrock_pew_right	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14864	fai_varrock_pew_middle	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	4488	fai_varrock_pigeon	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	1536	poordooropen	doors	configs/doors.loc	high	door in many areas; owner doors
+loc	4489	fai_varrock_pigeon_raised	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	5090	fai_varrock_planks1	general	configs/planks.loc	medium	fai_varrock stem; placed in several areas
+loc	5091	fai_varrock_planks2	general	configs/planks.loc	medium	fai_varrock stem; placed in several areas
+loc	5092	fai_varrock_planks3	general	configs/planks.loc	medium	fai_varrock stem; placed in several areas
+loc	3017	fai_varrock_plate_pile_large	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3016	fai_varrock_plate_pile_medium	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	3015	fai_varrock_plate_pile_small	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	489	fai_varrock_poor_castle_join	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14849	fai_varrock_poor_chair1	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14850	fai_varrock_poor_chair2	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	14853	fai_varrock_poor_chair3	general	configs/chairs.loc	medium	fai_varrock stem; placed in several areas
+loc	14854	fai_varrock_poor_chest	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock
+loc	11781	fai_varrock_poor_door_boarded	areas/varrock	configs/varrock.loc	high	fai_varrock stem; placed Varrock

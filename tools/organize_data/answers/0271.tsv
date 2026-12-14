@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	36562	prif_sawdust	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36567	prif_sawmill	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36611	prif_scroll_desk	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+varp	1509	varp_total_supreme_kills	interface_collection	configs/collection_kc.varp	medium	kill count varp; collection scripts
+loc	36601	prif_skewsteps_stone	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36602	prif_skewsteps_stone_edge	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36603	prif_skewsteps_stone_edge_m	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36692	prif_slayer_dungeon_shortcut_1a	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36693	prif_slayer_dungeon_shortcut_1b	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36694	prif_slayer_dungeon_shortcut_2a	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36695	prif_slayer_dungeon_shortcut_2b	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36566	prif_sworddummy	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36564	prif_table_small_coffee	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36565	prif_tall_support	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	37345	prif_target	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	37975	prif_tree_normal_2_nochop	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36676	prif_tree_normal_2_with_cat	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36535	prif_wall_diagonal_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36536	prif_wall_diagonal_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36537	prif_wall_diagonal_03	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36538	prif_wall_diagonal_04	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36539	prif_wall_diagonal_05	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36540	prif_wall_diagonal_06	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36541	prif_wall_diagonal_07	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36542	prif_wall_diagonal_01_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36543	prif_wall_diagonal_02_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36544	prif_wall_diagonal_03_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36545	prif_wall_diagonal_04_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36546	prif_wall_diagonal_05_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36547	prif_wall_diagonal_06_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36548	prif_wall_diagonal_07_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36533	prif_wall_diagonal_medium_inside	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36532	prif_wall_diagonal_medium_mid	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36534	prif_wall_diagonal_medium_out	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36549	prif_wall_falloff_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36550	prif_wall_falloff_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36551	prif_wall_falloff_03	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36524	prif_wall_gate_side_left	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36525	prif_wall_gate_side_right	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36528	prif_wall_medium_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36530	prif_wall_medium_02	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36531	prif_wall_medium_02_mirror	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	36526	prif_wall_tall_01	areas/area_prifddinas	configs/prifddinas.loc	high	stem prif; placed area_prifddinas
+loc	34937	prison_bucket_noop	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	47354	prison_bucket_noop_alt	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	9567	prison_bucket_spilt	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	9561	prison_poorbed_no_blockwalk	areas/area_trollweiss	configs/trollweiss.loc	low	single placement area_trollweiss
+loc	9552	prison_wallspikes1	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9553	prison_wallspikes2	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9554	prison_wallspikes3	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9555	prison_wallspikes_broken	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9556	prison_wallspikes_corner	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9557	prison_wallspikes_incorner	areas/port_sarim	configs/port_sarim.loc	medium	placed 47_49 Port Sarim jail
+loc	9544	prisonbars	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	9546	prisonbarsendleft	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	9545	prisonbarsendright	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	34931	prisondoor_noop	stay	-	medium	unplaced noop door; lostcity ambiguous
+loc	41601	prisongate_noop	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	20840	prisonpete_door_1	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20841	prisonpete_door_2	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20842	prisonpete_door_3	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20839	prisonpete_energybarrier	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20838	prisonpete_fakedoor_l	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20837	prisonpete_fakedoor_r	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	20836	prisonpete_lever	macro_prison_pete	configs/macro_prison_pete.loc	high	prisonpete stem; existing folder
+loc	1841	prisonwindow	general	configs/prison.loc	medium	prison scenery placed in many areas
+loc	6454	protect_rock	areas/area_trollheim	configs/trollheim.loc	medium	placed area_trollheim
+loc	56982	proudspire_climbing_rocks_dark01	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	56984	proudspire_climbing_rocks_dark02	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	56977	proudspire_climbing_rocks_grey01	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	56979	proudspire_climbing_rocks_grey02	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	56981	proudspire_climbing_rocks_grey03	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	33550	lovaquest_spiral_stairs_m	quests/quest_forsakentower	configs/forsakentower.loc	high	forsakentower scripts and maplinks
+loc	55301	proudspire_obelisk01_hand01	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	55302	proudspire_obelisk01_hand02	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	55303	proudspire_obelisk01_hand03	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	55304	proudspire_skeleton01	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	55305	proudspire_skeleton02	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	55306	proudspire_skeleton03	areas/area_varlamore	configs/varlamore.loc	high	stem proudspire; placed varlamore
+loc	745	puddle	general	configs/puddle.loc	medium	scenery placed in many areas
+loc	746	puddle2	general	configs/puddle.loc	medium	scenery placed in many areas
+loc	5543	purple_heather	general	configs/heather.loc	medium	heather in several areas
+loc	5544	purple_heather1	general	configs/heather.loc	medium	heather in several areas
+loc	5545	purple_heather2	general	configs/heather.loc	medium	heather in several areas
+loc	5546	purple_heather3	general	configs/heather.loc	medium	heather in several areas
+loc	5547	purple_heather4	general	configs/heather.loc	medium	heather in several areas
+loc	5548	purple_heather5	general	configs/heather.loc	medium	heather in several areas
+loc	5549	purple_heather6	general	configs/heather.loc	medium	heather in several areas
+loc	44932	pvpa_battlearea_spectatorportal	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44931	pvpa_battlearea_trapdoor	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44911	pvpa_fake_anvil	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44929	pvpa_lobby_supplies_chest	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44918	pvpa_recruitment_board	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44919	pvpa_recruitment_board02	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44926	pvpa_stagingarea_exit	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44927	pvpa_stagingarea_exit02	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44928	pvpa_stagingarea_supplies_chest	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	44912	pvpa_whetstone	minigames/game_pvparena	configs/pvparena.loc	high	stem pvpa; existing folder
+loc	62532	pvptut_boss_exit	minigames/minigame_pvptutorial	configs/pvptutorial.loc	high	stem pvptut; declared folder
+loc	62533	pvptut_reward_crate	minigames/minigame_pvptutorial	configs/pvptutorial.loc	high	stem pvptut; declared folder
+loc	10817	pvpw_armourstand	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10778	pvpw_armourstand_bush	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10781	pvpw_armourstand_chair	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10779	pvpw_armourstand_faladorstool	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	34812	pvpw_armourstand_general	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10780	pvpw_armourstand_plainstool	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10777	pvpw_bankchest	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10586	pvpw_bankchest_bush	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10587	pvpw_bankchest_faladorstool	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10642	pvpw_bankchest_plainstool	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	10818	pvpw_bankicon	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	34811	pvpw_standingstone	general	configs/pvpw.loc	low	pvp world town copies in many areas
+loc	14865	qip_cook_barrel	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14867	qip_cook_barrel_stacked	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14866	qip_cook_barrel_tap	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14870	qip_cook_cookingshelf	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14871	qip_cook_cookingshelf_utensils	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14869	qip_cook_cookingshelves	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	12961	qip_cook_crate	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	25637	qip_cook_door	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14873	qip_cook_hangingmeat1	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14874	qip_cook_hangingmeat2	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14875	qip_cook_kitchen_tiles_01	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+obj	7354	rune_heraldic_kiteshield4	skill_combat	configs/heraldic_kiteshield.obj	medium	name_family skill_combat 8
+loc	14876	qip_cook_kitchen_tiles_02	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14877	qip_cook_kitchen_tiles_03	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14878	qip_cook_kitchen_tiles_04	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	12962	qip_cook_large_table	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	14872	qip_cook_stool	quests/quest_cook	configs/quest_cook.loc	high	stem qip_cook; Cooks Assistant
+loc	17296	qip_digsite_barrel	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17297	qip_digsite_barrel_open	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17308	qip_digsite_barrel_empty	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17307	qip_digsite_barrel_basic	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17312	qip_digsite_bench	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17323	qip_digsite_candles	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17327	qip_digsite_cavewall_lava	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17328	qip_digsite_cavewall_lava_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17326	qip_digsite_cavewall_lvl1	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17329	qip_digsite_cavewall_lvl2	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17330	qip_digsite_cavewall_lvl1_top	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17331	qip_digsite_cavewall_lvl1_top5	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17332	qip_digsite_cavewall_lvl2_top	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17333	qip_digsite_cavewall_lvl2_top5	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+obj	1339	steel_warhammer	general	configs/warhammer.obj	medium	generic weapon used by many features
+loc	17311	qip_digsite_chair	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17298	qip_digsite_cookingshelfempty	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17304	qip_digsite_crate	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17305	qip_digsite_crate_stacked	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17325	qip_digsite_fireplace	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17310	qip_digsite_garden_fence	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17346	qip_digsite_hearth1	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17347	qip_digsite_hearth2	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17334	qip_digsite_lava_edge_1	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17335	qip_digsite_lava_edge_2	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17336	qip_digsite_lava_edge_3	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17337	qip_digsite_lava_edge_4	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17338	qip_digsite_lava_edge_5	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17339	qip_digsite_lava_edge_6	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17340	qip_digsite_lava_edge_7	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17341	qip_digsite_lava_edge_8	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17342	qip_digsite_lava_edge_9	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17343	qip_digsite_lava_edge_10	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17344	qip_digsite_lava_edge_11	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17379	qip_digsite_lava_edge_10_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17380	qip_digsite_lava_edge_11_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17370	qip_digsite_lava_edge_1_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17371	qip_digsite_lava_edge_2_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17372	qip_digsite_lava_edge_3_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17373	qip_digsite_lava_edge_4_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17374	qip_digsite_lava_edge_5_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17375	qip_digsite_lava_edge_6_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17376	qip_digsite_lava_edge_7_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17377	qip_digsite_lava_edge_8_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17378	qip_digsite_lava_edge_9_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17345	qip_digsite_lava_edge_bottom	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17381	qip_digsite_lava_edge_bottom_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17318	qip_digsite_poshdoor_inactive	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17364	qip_digsite_rock_pool	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17366	qip_digsite_rock_pool_bits	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17365	qip_digsite_rock_pool_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17350	qip_digsite_rocks_1x1_01	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17351	qip_digsite_rocks_1x1_02	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17352	qip_digsite_rocks_1x1_03	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17353	qip_digsite_rocks_1x3_01	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17354	qip_digsite_rocks_1x3_02	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17355	qip_digsite_rocks_2x1_01	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17356	qip_digsite_rocks_2x1_02	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17357	qip_digsite_rocks_2x2_01	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17358	qip_digsite_rocks_2x2_02	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17306	qip_digsite_stool	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+varp	5388	varp_music_playlist_3_50	interface_music	configs/music.varp	high	name_family interface_music
+loc	17324	qip_digsite_swing_lantern	general	configs/digsite_decor.loc	low	digsite stem; placed many areas
+loc	50886	qip_digsite_swing_lantern_noglow	general	configs/digsite_decor.loc	low	digsite stem; placed many areas
+loc	17299	qip_digsite_table	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17348	qip_digsite_table_small	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17361	qip_digsite_tent_door	general	configs/digsite_decor.loc	low	digsite stem; placed many areas
+loc	17360	qip_digsite_tent_roof	general	configs/digsite_decor.loc	low	digsite stem; placed many areas
+loc	17349	qip_digsite_timberwall	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17362	qip_digsite_urn	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17363	qip_digsite_wall_vase	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17368	qip_digsite_zaros_stone_tablet_02	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17369	qip_digsite_zaros_stone_tablet_multiloc	quests/quest_digsite	configs/quest_digsite.loc	high	stem qip_digsite; Digsite quest
+loc	17451	qip_ds_chesstable	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17453	qip_ds_coatofarms1	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17450	qip_ds_dragonhead1_blue	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17452	qip_ds_painting1	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17425	qip_ds_silverlight_case_full	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17427	qip_ds_silverlight_case_empty	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17446	qip_ds_stone_floor1	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17447	qip_ds_stone_floor2	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17448	qip_ds_stone_floor_edge1	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17449	qip_ds_stone_floor_edge2	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17454	qip_ds_stone_table	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17435	qip_ds_stone_table_intact	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17439	qip_ds_stone_wall_large	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17440	qip_ds_stone_wall_large_top	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+npc	6731	fairy2_fakefish	quests/quest_fairytale2	configs/fairytale2.npc	medium	stem fairy2; real npc
+loc	17442	qip_ds_stone_wall_large_top_dome2	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17443	qip_ds_stone_wall_small	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17444	qip_ds_stone_wall_small_top	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17445	qip_ds_stone_wall_small_top_dome	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17441	qip_ds_stone_wall_top_dome	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	17433	qip_ds_wizards_key_wardrobe	quests/quest_demon	configs/quest_demon.loc	high	stem qip_ds; Demon Slayer
+loc	23615	qip_gertrude_cart	stay	-	medium	stem gertrude; only two records, no folder
+loc	23614	qip_gertrude_log_stack	stay	-	medium	stem gertrude; only two records, no folder
+loc	16171	qip_imp_catcher_magic_table	quests/quest_imp	configs/quest_imp.loc	high	stem qip_imp_catcher
+loc	16170	qip_imp_catcher_magic_table_after	quests/quest_imp	configs/quest_imp.loc	high	stem qip_imp_catcher
+loc	16169	qip_imp_catcher_magic_table_before	quests/quest_imp	configs/quest_imp.loc	high	stem qip_imp_catcher
+loc	25588	qip_obs_arch	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25402	qip_obs_bookcase1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25403	qip_obs_bookcase2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25404	qip_obs_bookcase3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25405	qip_obs_bookcase4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25406	qip_obs_bookcase5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25407	qip_obs_bookshelf_old_tall	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25408	qip_obs_bookshelf_old_tall2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25568	qip_obs_bridge_edge1	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25569	qip_obs_bridge_edge2	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25570	qip_obs_bridge_edge3	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25571	qip_obs_bridge_edge4	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25572	qip_obs_bridge_edge5	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25573	qip_obs_bridge_edge6	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25574	qip_obs_bridge_edge7	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25575	qip_obs_bridge_edge8	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25576	qip_obs_bridge_edge9	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25577	qip_obs_bridge_floor	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25560	qip_obs_bridge_pillar_1a	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25561	qip_obs_bridge_pillar_1b	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25562	qip_obs_bridge_pillar_1c	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25563	qip_obs_bridge_pillar_1d	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25564	qip_obs_bridge_pillar_2a	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25565	qip_obs_bridge_pillar_2b	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25566	qip_obs_bridge_pillar_2c	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25567	qip_obs_bridge_pillar_2d	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest
+loc	25557	qip_obs_bridge_rubble	quests/quest_observatory	configs/quest_observatory.loc	high	stem qip_obs; Observatory quest

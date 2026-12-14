@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	9722	elemental_workshop_2_key	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elemental_workshop; quest II scripts
+obj	9721	elemental_workshop_2_note	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elemental_workshop; quest II scripts
+obj	9718	elemental_workshop_claw_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elemental_workshop; quest II scripts
+obj	9717	elemental_workshop_helm_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elemental_workshop; quest II scripts
+obj	9719	elemental_workshop_lever_book	quests/quest_elementalworkshopii	configs/elementalworkshopii.obj	high	stem elemental_workshop; quest II scripts
+obj	9715	elemental_workshop_shield_book_slashed	quests/quest_elemental_workshop	configs/elemental_workshop.obj	medium	book of the elemental shield; workshop I
+obj	6103	elf_crystal_tiny	quests/quest_mourningsendparti	configs/mourningsendparti.obj	medium	crystal seed; mourning end script
+obj	6793	elid_ballad	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6794	elid_choc_ice	stay	-	medium	food sold in Nardah shop and npcs
+obj	6796	elid_genilamp	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6792	elid_key	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6787	elid_robebottoms	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6789	elid_robebottoms_torn	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6786	elid_robetop	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6788	elid_robetop_torn	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6790	elid_shoes	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6791	elid_sole	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	6785	elid_statuette	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.obj	high	stem and quest scripts
+obj	25983	elidinis_broken_ward	minigames/minigame_toa	configs/toa.obj	medium	Elidinis ward from Tombs of Amascut
+obj	27255	elidinis_ward_ornament_kit	minigames/minigame_toa	configs/toa.obj	medium	Elidinis ward from Tombs of Amascut
+obj	20471	elite_void_knight_robes_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	24180	elite_void_knight_robes_trouver	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	33488	elite_void_knight_robes_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	33490	elite_void_knight_robes_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	20467	elite_void_knight_top_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	24178	elite_void_knight_top_trouver	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	33480	elite_void_knight_top_trouver_broken	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	33482	elite_void_knight_top_trouver_mangled	minigames/minigame_pestcontrol	configs/pestcontrol.obj	medium	Void Knight armour variants
+obj	31662	elkhornvial	stay	-	medium	unfinished potion; enums only
+obj	23943	elven_signet	skill_hunter	configs/hunter.obj	high	script skill_hunter
+obj	12819	elysian_sigil	stay	-	medium	drop item; enum and struct only
+obj	3377	empty_dye_bottle	general	configs/sample_bottle.obj	medium	quests and shops share it
+obj	6675	empty_fishfood_box	stay	-	medium	no refs
+obj	26216	empty_object	stay	-	medium	no refs
+obj	6997	enakh_arm_left	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6998	enakh_arm_right	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	7003	enakh_camel_mask	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	7001	enakh_camel_mould_positive	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	7004	enakh_chisel	stay	-	medium	chisel seq prop used by many seqs
+obj	6983	enakh_granite_medium	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6981	enakh_granite_small	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6979	enakh_granite_tiny	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6999	enakh_leg_left	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	7000	enakh_leg_right	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6988	enakh_sandstone_crafted_base+legs	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6987	enakh_sandstone_crafted_body	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6986	enakh_sandstone_huge_base+legs	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6985	enakh_sandstone_huge_body	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6977	enakh_sandstone_large	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6975	enakh_sandstone_medium	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6973	enakh_sandstone_small	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6971	enakh_sandstone_tiny	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6994	enakh_sigil_m	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6996	enakh_sigil_k	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6995	enakh_sigil_r	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6993	enakh_sigil_z	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6992	enakh_statue_head_camel	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6991	enakh_statue_head_icthlarin	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6989	enakh_statue_head_lazim	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	6990	enakh_statue_head_zamorak	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	7002	enakh_stone_head_akthanakos	quests/quest_enakhraslament	configs/enakhraslament.obj	high	stem enakh_; quest scripts
+obj	28965	enchanted_earth_talisman	stay	-	medium	inert talismans; no refs
+obj	6585	enchanted_onyx_amulet	skill_magic	configs/enchant.obj	medium	enchant spell products
+obj	6583	enchanted_onyx_ring	skill_magic	configs/enchant.obj	medium	enchant spell products
+obj	28964	enchanted_water_talisman	stay	-	medium	inert talismans; no refs
+obj	31032	ent_branch	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31018	ent_seed	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31020	ent_seed02	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31021	ent_seed03	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31022	ent_seed04	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31023	ent_seed05	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31059	ent_totems_animal_icon_a	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31064	ent_totems_animal_icon_a_disabled	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31060	ent_totems_animal_icon_b	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31065	ent_totems_animal_icon_b_disabled	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31061	ent_totems_animal_icon_c	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31066	ent_totems_animal_icon_c_disabled	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31062	ent_totems_animal_icon_d	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31067	ent_totems_animal_icon_d_disabled	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31063	ent_totems_animal_icon_e	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31068	ent_totems_animal_icon_e_disabled	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31016	ent_totems_intro_book	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31054	ent_totems_loot	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31056	ent_totems_loot02	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31057	ent_totems_loot03	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31058	ent_totems_loot04	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	31069	ent_totems_trail01_buff01	minigames/minigame_ent_totems	configs/ent_totems.obj	high	stem ent_; accepted ent totems folder
+obj	13681	eoc_book	seasonal	configs/aprilfools.obj	medium	April Fools cabbage items
+obj	13682	eoc_cabbage_overhead	seasonal	configs/aprilfools.obj	medium	April Fools cabbage items
+obj	13680	eoc_rune	seasonal	configs/aprilfools.obj	medium	April Fools cabbage items
+obj	10179	ep_transport_book01	quests/quest_eaglepeak	configs/eaglepeak.obj	high	stem ep_; quest scripts
+obj	34750	ernest_chicken_lamp	quests/quest_haunted	configs/haunted.obj	medium	Ernest lamp; quest_haunted script
+loc	15653	woodenstairs	ladders_stairs	configs/stairs.loc	high	stairs in several areas; LostCity stairs
+obj	33534	etched_araxyte_fang	bosses/boss_araxxor	configs/araxxor.obj	medium	araxyte fang echo item
+loc	46812	elid_ladder_top	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	medium	stem elid_; belongs to quest cave
+obj	33636	etched_elder_venator_fang	stay	-	medium	no refs beyond enums
+loc	7726	whiteberry_bush_claim_xp	skill_farming	configs/farming.loc	high	bush patch loc; farming
+obj	13227	eternal_crystal	stay	-	medium	no refs beyond enums
+loc	2262	zqwoodengateclosed_r	quests/quest_zombiequeen	configs/zombiequeen.loc	high	LostCity quest_zombiequeen; script
+obj	31177	event_barrows_chest_dummy	stay	-	medium	event dummy; dbrow refs only
+obj	12924	toxic_blowpipe	skill_combat	configs/combat.obj	medium	ranged weapon; combat scripts
+obj	31172	event_battlehat	stay	-	medium	event dummy; dbrow refs only
+loc	31612	ds2_guild_ladder_mid	areas/area_myths_guild	configs/myths_guild.loc	medium	DS2 guild ladder at 38_44
+obj	31174	event_corrupted_shark	stay	-	medium	event dummy; dbrow refs only
+obj	31179	event_fossil_range_dummy	stay	-	medium	event dummy; dbrow refs only
+obj	31211	event_genilamp	stay	-	medium	event dummy; dbrow refs only
+obj	31180	event_moonlight_moth_dummy	stay	-	medium	event dummy; dbrow refs only
+obj	31176	event_mushtree_dummy	stay	-	medium	event dummy; dbrow refs only
+obj	31178	event_quetzal_landing_site_dummy	stay	-	medium	event dummy; dbrow refs only
+obj	30997	event_tool	stay	-	medium	event dummy; dbrow refs only
+obj	6208	evil_bob_amulet_of_manspeak	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	6202	evil_bob_cooked_fish_correct	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	6206	evil_bob_cooked_fish_incorrect	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	6209	evil_bob_net	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	6200	evil_bob_uncooked_fish_correct	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	6204	evil_bob_uncooked_fish_incorrect	macro_evil_bob_island	configs/macro_evil_bob_island.obj	high	stem evil_bob_; script folder
+obj	20433	evil_chicken_feet	stay	-	medium	costume; no home evidence
+obj	20439	evil_chicken_head	stay	-	medium	costume; no home evidence
+obj	20442	evil_chicken_legs	stay	-	medium	costume; no home evidence
+obj	20436	evil_chicken_wings	stay	-	medium	costume; no home evidence
+obj	21177	expeditious_bracelet	skill_slayer	configs/slayer.obj	medium	slayer bracelet
+obj	12514	explorer_backpack	trail	configs/trail.obj	medium	clue reward dbrow
+obj	30396	explosive_echoing_orb	stay	-	medium	leagues echo dbrow only
+obj	27285	eye_of_the_corruptor	minigames/minigame_toa	configs/toa.obj	high	script minigame_toa
+obj	1025	eye_patch	general	configs/eye_patch.obj	medium	used by many features
+obj	19724	eye_patch_02	general	configs/eye_patch.obj	medium	used by many features
+obj	9613	eyeglo_blue_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9616	eyeglo_blue_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9615	eyeglo_blue_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9614	eyeglo_blue_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9627	eyeglo_crystal_book	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9625	eyeglo_crystal_saw	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9609	eyeglo_green_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9612	eyeglo_green_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9611	eyeglo_green_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9610	eyeglo_green_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9594	eyeglo_ground_mud_runes	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9595	eyeglo_hazelmeres_book	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9617	eyeglo_indigo_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9620	eyeglo_indigo_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9619	eyeglo_indigo_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9618	eyeglo_indigo_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9592	eyeglo_magic_glue	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9593	eyeglo_magic_glue_incorrect	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9596	eyeglo_null	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9601	eyeglo_orange_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9604	eyeglo_orange_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9603	eyeglo_orange_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9602	eyeglo_orange_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9597	eyeglo_red_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9600	eyeglo_red_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9599	eyeglo_red_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9598	eyeglo_red_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9621	eyeglo_violet_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9624	eyeglo_violet_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9623	eyeglo_violet_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9622	eyeglo_violet_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9605	eyeglo_yellow_circle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9608	eyeglo_yellow_pentagon	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9607	eyeglo_yellow_square	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	9606	eyeglo_yellow_triangle	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.obj	high	stem and quest scripts
+obj	34653	ezekielpet	stay	-	medium	no refs
+obj	12955	f2p_pack	stay	-	medium	no refs
+obj	7586	fade_to_white_inv	stay	-	medium	no refs
+obj	7410	fairy_queen_secateurs	quests/quest_fairytale1	configs/fairytale1.obj	high	stem and quest scripts
+obj	9020	fairy_queen_secateurs2	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	7408	fairy_skull	quests/quest_fairytale1	configs/fairytale1.obj	high	stem and quest scripts
+obj	7411	fairy_symptoms_list	quests/quest_fairytale1	configs/fairytale1.obj	high	stem and quest scripts
+obj	9017	fairytale2_flower_herbs	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	9016	fairytale2_gorak_claws	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	9018	fairytale2_ground_gorak_claws	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	9025	fairytale2_nuffs_certificate	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	9019	fairytale2_starflowervial	quests/quest_fairytale2	configs/fairytale2.obj	high	stem and quest scripts
+obj	20388	fake_adamant_arrow	stay	-	medium	fake item; no home evidence
+obj	11688	fake_airrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	35059	fake_amethyst_arrow	stay	-	medium	fake item; no home evidence
+obj	11699	fake_astralrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11697	fake_bloodrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11691	fake_bodyrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11700	fake_bronze_arrow	stay	-	medium	fake item; no home evidence
+obj	11694	fake_chaosrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11696	fake_cosmicrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11692	fake_deathrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	20389	fake_dragon_arrow	stay	-	medium	fake item; no home evidence
+obj	11689	fake_earthrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11686	fake_firerune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11701	fake_iron_arrow	stay	-	medium	fake item; no home evidence
+obj	11695	fake_lawrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11690	fake_mindrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11703	fake_mithril_arrow	stay	-	medium	fake item; no home evidence
+obj	11693	fake_naturerune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	20600	fake_rune_arrow	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11698	fake_soulrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	11702	fake_steel_arrow	stay	-	medium	fake item; no home evidence
+obj	11687	fake_waterrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	23489	fake_wine_of_zamorak	stay	-	medium	fake item; no home evidence
+obj	22208	fake_wrathrune	minigames/minigame_pvptutorial	configs/pvptutorial.obj	medium	fake runes; pvptut dbrows
+obj	10023	falcon_gloves	skill_hunter	configs/hunter.obj	high	script skill_hunter
+obj	10024	falcon_on_gloves	skill_hunter	configs/hunter.obj	high	script skill_hunter
+obj	22041	fall_imcandoria	stay	-	medium	no home evidence
+obj	20008	fancy_tiara	trail	configs/trail.obj	medium	clue reward dbrow
+obj	33249	fang_of_the_hound	minigames/minigame_cerberus	configs/cerberus.obj	medium	Cerberus echo dbrow
+obj	1411	farmers_fork	stay	-	medium	no home evidence
+obj	23006	farming_guild_door_dummy	stay	-	medium	no home evidence
+obj	23005	farming_guild_gate_dummy	stay	-	medium	no home evidence
+obj	4436	favour_airtight_pot	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4428	favour_animate_rock	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4442	favour_breathing_salts	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4443	favour_chicken_cage	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4466	favour_cup_guam	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4474	favour_cup_guam_guam	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4482	favour_cup_guam_guam_harralander	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4480	favour_cup_guam_guam_marrentill	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4476	favour_cup_guam_marrentill	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4464	favour_cup_harralander	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4472	favour_cup_harralander_guam	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4470	favour_cup_harralander_marrentill	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4478	favour_cup_harralander_marrentill_guam	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4468	favour_cup_marrentill	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4429	favour_directionals_broken	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4430	favour_directionals_fixed	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4416	favour_herbal_tincture	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4462	favour_herbtea_ruined	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4427	favour_iron_oxide	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4415	favour_jungleforesteraxe_blunt	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4444	favour_jungleforesteraxe_sharp	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4446	favour_key_ring	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4445	favour_mahogany_log	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4426	favour_matress_comfy	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4425	favour_matress_stodgy	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4431	favour_ornament_broken	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4432	favour_ornament_fixed	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4433	favour_pillar_broken	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4434	favour_pillar_fixed	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4435	favour_weather_report	quests/quest_onesmallfavour	configs/onesmallfavour.obj	medium	stem favour_; One Small Favour
+obj	4670	fd_blood_diamond	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4668	fd_crushed_garlic	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4673	fd_dark_diamond	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4672	fd_diamond_fire	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4656	fd_firekey	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4671	fd_icediamond	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4657	fd_ring_visibility	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4658	fd_silver_pot	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4659	fd_silver_pot_blessed	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4660	fd_silver_pot_blood	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4661	fd_silver_pot_blood_blessed	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4662	fd_silver_pot_blood_garlic	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4663	fd_silver_pot_blood_garlic_blessed	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4664	fd_silver_pot_blood_garlic_spiced	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4665	fd_silver_pot_blood_garlic_spiced_blessed	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4666	fd_silver_pot_blood_spiced	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4667	fd_silver_pot_blood_spiced_blessed	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	4674	fd_sword_cross	quests/quest_deserttreasure	configs/deserttreasure.obj	high	stem and quest scripts
+obj	11990	fedora	stay	-	medium	no home evidence
+obj	4195	fenk_arms	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
+obj	4199	fenk_brain	quests/quest_fenkenstrain	configs/fenkenstrain.obj	high	stem and quest scripts
