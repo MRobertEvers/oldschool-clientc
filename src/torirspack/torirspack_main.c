@@ -938,8 +938,10 @@ write_server_record(
     if( s->gen_partial && s->previous_server && carry_inputs(s->previous_server, record) )
     {
         /* A script moved: the scripts manifest (what the debugger checks a
-         * source against) is sscompile's new one; the input manifest stays. */
-        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] )
+         * source against) is sscompile's new one; the input manifest stays.
+         * The service's generation keeps it in an index of its own instead
+         * (devstore.h, DEVSTORE_SCRIPTS_MANIFEST_INDEX): the group is carried. */
+        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] && !g_res.resident )
         {
             size_t size = 0;
             char* text = read_scripts_manifest(s, &size);
@@ -2587,6 +2589,13 @@ torirspack_command(
                                              &gen_delta, why, sizeof(why));
                 if( !ok )
                     fprintf(stderr, "torirspack: the generation's server half: %s\n", why);
+            }
+            /* The service's scripts manifest: the units its compiler moved. */
+            if( ok && resident )
+            {
+                ok = TorirsPack_SubmitScriptsPublish(gen_writer, &gen_delta, why, sizeof(why));
+                if( !ok )
+                    fprintf(stderr, "torirspack: %s\n", why);
             }
             /* An added server record's name, from the layout this build
              * loaded: a live world takes it into its symbol table. */

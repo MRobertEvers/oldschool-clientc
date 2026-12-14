@@ -66,4 +66,14 @@ void TorirsPack_SubmitCompilerClose(int save);
  *  may have (an open that compiled, or the child sscompile). Borrowed. */
 int TorirsPack_SubmitScriptsMoved(const int32_t** out_ids, int* out_count);
 
+struct DevStore_Writer;
+struct DevStore_Delta;
+
+/** The compiler's moved manifest groups (every one the first time, or after
+ *  an open) into the generation's index DEVSTORE_SCRIPTS_MANIFEST_INDEX,
+ *  each name keeping its parent's id; appended to `delta`'s server groups. 1
+ *  (also when there is no compiler), or 0 with why. */
+int TorirsPack_SubmitScriptsPublish(struct DevStore_Writer* writer, struct DevStore_Delta* delta, char* why,
+                                    size_t why_size);
+
 #endif

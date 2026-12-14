@@ -1168,9 +1168,12 @@ DevStore_Materialize(
         if( ok )
             ok = dw_put_from(&o, disk, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID, t, why, why_size);
     }
-    /* Every index the generation has must be in its order. */
+    /* Every index the generation has must be in its order, but the scripts
+     * manifest's, which only a generation has (devstore.h). */
     for( int t = 0; ok && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
     {
+        if( t == DEVSTORE_SCRIPTS_MANIFEST_INDEX )
+            continue;
         if( RSCache_Dat2DiskReferenceTable(disk, t) && !o.idx[t].open )
         {
             dw_why(why, why_size, "idx%d has a reference table and is not in the order", t);

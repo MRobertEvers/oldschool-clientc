@@ -13,7 +13,13 @@
 
 #include "../devstore/devstore.h"
 
+#include "../devstore/devstore_scripts.h"
+#include "../devstore/devstore_write.h"
 #include "../serverscript/ssc_service.h"
+
+#include "archive.h"
+#include "checksum.h"
+#include "reference_table.h"
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
@@ -1634,10 +1640,118 @@ static struct
     int32_t* moved;
     int moved_count;
     int moved_known;
-    /* The open compiled something no pack build has packed yet: every
-     * script may have moved for the next one. */
+    /* The compiler moved something no pack build has packed yet (its open,
+     * or a Submit whose build failed after the compile): for the next one
+     * every script may have moved, and every manifest group is handed over. */
     int open_unpacked;
+    /* Every unit's manifest rows and the head group (the generation's
+     * scripts manifest index, devstore_scripts.h), kept as the compiler's
+     * answers move them; the last build's answer (borrowed: valid until the
+     * next compile), which a publish hands over; and whether the next
+     * publish hands over every group (the first, or after an open). */
+    int unit_count;
+    int unit_capacity;
+    struct DevStore_ScriptsUnit* units;
+    char* head;
+    size_t head_length;
+    const struct SSC_ServiceResult* last;
+    int publish_all;
 } g_ssc;
+
+static int
+submit_unit_compare(
+    const void* a,
+    const void* b)
+{
+    return strcmp(((const struct DevStore_ScriptsUnit*)a)->path, ((const struct DevStore_ScriptsUnit*)b)->path);
+}
+
+static void
+submit_units_free(void)
+{
+    for( int i = 0; i < g_ssc.unit_count; i++ )
+    {
+        free((char*)g_ssc.units[i].path);
+        free((char*)g_ssc.units[i].text);
+    }
+    free(g_ssc.units);
+    free(g_ssc.head);
+    g_ssc.units = NULL;
+    g_ssc.unit_count = 0;
+    g_ssc.unit_capacity = 0;
+    g_ssc.head = NULL;
+    g_ssc.head_length = 0;
+}
+
+static char*
+submit_dup_bytes(
+    const char* text,
+    size_t length)
+{
+    char* copy = malloc(length + 1);
+
+    assert(copy);
+    memcpy(copy, text, length);
+    copy[length] = '\0';
+    return copy;
+}
+
+/* The compiler's answer into the kept rows: a complete one (an open's) is
+ * every unit; a build's is what moved. */
+static void
+submit_units_apply(const struct SSC_ServiceResult* result)
+{
+    if( result->complete )
+        submit_units_free();
+    if( result->complete || result->head_changed )
+    {
+        free(g_ssc.head);
+        g_ssc.head = submit_dup_bytes(result->head_text, result->head_length);
+        g_ssc.head_length = result->head_length;
+    }
+    for( int i = 0; i < result->unit_count; i++ )
+    {
+        const struct SSC_ServiceUnitRows* rows = &result->units[i];
+        struct DevStore_ScriptsUnit key;
+        struct DevStore_ScriptsUnit* at;
+
+        key.path = rows->path;
+        at = g_ssc.unit_count ? bsearch(&key, g_ssc.units, (size_t)g_ssc.unit_count, sizeof(key),
+                                        submit_unit_compare)
+                              : NULL;
+        if( at && !rows->text )
+        {
+            size_t k = (size_t)(at - g_ssc.units);
+
+            free((char*)at->path);
+            free((char*)at->text);
+            memmove(at, at + 1, ((size_t)g_ssc.unit_count - k - 1) * sizeof(*at));
+            g_ssc.unit_count--;
+            continue;
+        }
+        if( !rows->text )
+            continue;
+        if( at )
+        {
+            free((char*)at->text);
+            at->text = submit_dup_bytes(rows->text, rows->length);
+            at->length = rows->length;
+            continue;
+        }
+        if( g_ssc.unit_count == g_ssc.unit_capacity )
+        {
+            g_ssc.unit_capacity = g_ssc.unit_capacity ? g_ssc.unit_capacity * 2 : 4096;
+            g_ssc.units = realloc(g_ssc.units, (size_t)g_ssc.unit_capacity * sizeof(*g_ssc.units));
+            assert(g_ssc.units);
+        }
+        g_ssc.units[g_ssc.unit_count].path = submit_dup_bytes(rows->path, strlen(rows->path));
+        g_ssc.units[g_ssc.unit_count].text = submit_dup_bytes(rows->text, rows->length);
+        g_ssc.units[g_ssc.unit_count].length = rows->length;
+        g_ssc.unit_count++;
+        /* Kept in path order: an added unit sorts in (a rare event). */
+        qsort(g_ssc.units, (size_t)g_ssc.unit_count, sizeof(*g_ssc.units), submit_unit_compare);
+    }
+}
 
 static int
 submit_write_bytes(
@@ -1757,6 +1871,7 @@ TorirsPack_SubmitCompilerClose(int save)
         printf("maped-world-pair: the compiler's state was not saved: %s\n", why);
     SSC_ServiceClose(g_ssc.handle);
     free(g_ssc.moved);
+    submit_units_free();
     memset(&g_ssc, 0, sizeof(g_ssc));
 }
 
@@ -1793,6 +1908,294 @@ TorirsPack_SubmitCompilerOpen(
         return 0;
     return submit_compile_resident(content, sources, scripts, layout.rev, &layout, sscompile, self, NULL, 0, 0,
                &moved) == 0;
+}
+
+/* ---- the scripts manifest into a generation (index 35) ---------------------------- */
+
+struct submit_publish
+{
+    struct DevStore_Writer* writer;
+    struct DevStore_Delta* delta;
+    /* The index's entries: id -> name hash, crc, version (a group's crc
+     * over its container, the 2-byte trailer aside), present. */
+    int capacity;
+    int32_t* names;
+    int32_t* crcs;
+    uint8_t* present;
+    uint8_t* touched;
+    int moved;
+};
+
+static int
+submit_publish_id(
+    struct submit_publish* p,
+    int32_t name_hash,
+    int make)
+{
+    for( int id = 0; id < p->capacity; id++ )
+    {
+        if( p->present[id] && p->names[id] == name_hash )
+            return id;
+    }
+    if( !make )
+        return -1;
+    for( int id = 0;; id++ )
+    {
+        if( id == p->capacity )
+        {
+            p->capacity = p->capacity ? p->capacity * 2 : 4096;
+            p->names = realloc(p->names, (size_t)p->capacity * sizeof(*p->names));
+            p->crcs = realloc(p->crcs, (size_t)p->capacity * sizeof(*p->crcs));
+            p->present = realloc(p->present, (size_t)p->capacity);
+            p->touched = realloc(p->touched, (size_t)p->capacity);
+            assert(p->names);
+            assert(p->crcs);
+            assert(p->present);
+            assert(p->touched);
+            memset(p->present + id, 0, (size_t)(p->capacity - id));
+            memset(p->touched + id, 0, (size_t)(p->capacity - id));
+        }
+        if( !p->present[id] )
+        {
+            p->present[id] = 1;
+            p->names[id] = name_hash;
+            return id;
+        }
+    }
+}
+
+static void
+submit_publish_delta(
+    struct submit_publish* p,
+    int id,
+    char change)
+{
+    struct DevStore_Delta* d = p->delta;
+
+    d->server_groups = realloc(d->server_groups, (size_t)(d->server_group_count + 1) * sizeof(*d->server_groups));
+    assert(d->server_groups);
+    d->server_groups[d->server_group_count].index = DEVSTORE_SCRIPTS_MANIFEST_INDEX;
+    d->server_groups[d->server_group_count].group = id;
+    d->server_groups[d->server_group_count].change = change;
+    d->server_group_count++;
+    p->moved++;
+}
+
+static int
+submit_publish_put(
+    void* context,
+    int32_t name_hash,
+    const uint8_t* bytes,
+    size_t size)
+{
+    struct submit_publish* p = context;
+    int id = submit_publish_id(p, name_hash, 1);
+    char change = 0;
+
+    if( !DevStore_WriterPut(p->writer, DEVSTORE_HALF_SERVER, DEVSTORE_SCRIPTS_MANIFEST_INDEX, (uint32_t)id, bytes,
+                            (uint32_t)size, &change) )
+        return 0;
+    p->crcs[id] = (int32_t)RSCache_Crc32Buffer(bytes, (int)size - 2);
+    p->touched[id] = 1;
+    if( change )
+        submit_publish_delta(p, id, change);
+    return 1;
+}
+
+static int
+submit_publish_remove(
+    void* context,
+    int32_t name_hash)
+{
+    struct submit_publish* p = context;
+    int id = submit_publish_id(p, name_hash, 0);
+    char change = 0;
+
+    if( id < 0 )
+        return 1;
+    if( !DevStore_WriterRemove(p->writer, DEVSTORE_HALF_SERVER, DEVSTORE_SCRIPTS_MANIFEST_INDEX, (uint32_t)id,
+                               &change) )
+        return 0;
+    p->present[id] = 0;
+    if( change )
+        submit_publish_delta(p, id, change);
+    return 1;
+}
+
+static int
+submit_delta_group_order(
+    const void* a,
+    const void* b)
+{
+    const struct DevStore_DeltaGroup* x = a;
+    const struct DevStore_DeltaGroup* y = b;
+
+    if( x->index != y->index )
+        return x->index < y->index ? -1 : 1;
+    return x->group < y->group ? -1 : x->group > y->group;
+}
+
+int
+TorirsPack_SubmitScriptsPublish(
+    struct DevStore_Writer* writer,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size)
+{
+    struct submit_publish p;
+    uint8_t* raw = NULL;
+    uint32_t raw_size = 0;
+    struct RSCache_ReferenceTable* before = NULL;
+    int all = g_ssc.publish_all;
+    int first_new = delta->server_group_count;
+    int ok;
+
+    assert(writer);
+    assert(delta);
+    if( !g_ssc.handle || (!all && !g_ssc.last) )
+        return 1;
+    memset(&p, 0, sizeof(p));
+    p.writer = writer;
+    p.delta = delta;
+    /* The parent's index: each name keeps its id. */
+    if( DevStore_WriterGet(writer, DEVSTORE_HALF_SERVER, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
+                           DEVSTORE_SCRIPTS_MANIFEST_INDEX, &raw, &raw_size) == 1 )
+    {
+        uint32_t payload_size = 0;
+        uint8_t* payload = cp_exact_container_payload(raw, raw_size, &payload_size);
+
+        before = payload ? RSCache_ReferenceTableNewDecode((char*)payload, (int)payload_size) : NULL;
+        free(payload);
+    }
+    free(raw);
+    if( !before )
+        all = 1;
+    for( int k = 0; before && k < before->id_count; k++ )
+    {
+        int id = before->ids[k];
+
+        while( id >= p.capacity )
+        {
+            int old = p.capacity;
+
+            p.capacity = p.capacity ? p.capacity * 2 : 4096;
+            p.names = realloc(p.names, (size_t)p.capacity * sizeof(*p.names));
+            p.crcs = realloc(p.crcs, (size_t)p.capacity * sizeof(*p.crcs));
+            p.present = realloc(p.present, (size_t)p.capacity);
+            p.touched = realloc(p.touched, (size_t)p.capacity);
+            assert(p.names);
+            assert(p.crcs);
+            assert(p.present);
+            assert(p.touched);
+            memset(p.present + old, 0, (size_t)(p.capacity - old));
+            memset(p.touched + old, 0, (size_t)(p.capacity - old));
+        }
+        p.present[id] = 1;
+        p.names[id] = RSCache_ReferenceTableIdentifier(before, id);
+        p.crcs[id] = RSCache_ReferenceTableCrc(before, id);
+    }
+    RSCache_ReferenceTableFree(before);
+    if( all )
+        ok = DevStore_ScriptsManifestPublish(g_ssc.head, g_ssc.head_length, g_ssc.units, g_ssc.unit_count, 1,
+                                             submit_publish_put, submit_publish_remove, &p);
+    else
+    {
+        const struct SSC_ServiceResult* r = g_ssc.last;
+
+        ok = DevStore_ScriptsManifestPublish(r->head_changed ? r->head_text : NULL, r->head_length,
+                                             (const struct DevStore_ScriptsUnit*)r->units, r->unit_count, 1,
+                                             submit_publish_put, submit_publish_remove, &p);
+    }
+    /* Every group: the units that are no more go. */
+    for( int id = 0; ok && all && id < p.capacity; id++ )
+    {
+        if( p.present[id] && !p.touched[id] )
+            ok = submit_publish_remove(&p, p.names[id]);
+    }
+    if( ok && p.moved )
+    {
+        /* The index's reference table, as PackBuild states one: named, one
+         * file a group, the groups' versions 1. */
+        struct RSCache_ReferenceTable* table = calloc(1, sizeof(*table));
+        int count = 0;
+        int highest = -1;
+
+        assert(table);
+        for( int id = 0; id < p.capacity; id++ )
+        {
+            if( p.present[id] )
+            {
+                count++;
+                highest = id;
+            }
+        }
+        table->format = 7;
+        table->version = 1;
+        table->flags = RSCACHE_REFTABLE_FLAG_IDENTIFIERS;
+        table->ids = malloc(((size_t)count + 1) * sizeof(*table->ids));
+        table->archive_count = highest + 1;
+        table->archives = calloc((size_t)table->archive_count + 1, sizeof(*table->archives));
+        assert(table->ids);
+        assert(table->archives);
+        for( int id = 0; id <= highest; id++ )
+        {
+            struct RSCache_ReferenceTableArchive* a = &table->archives[id];
+
+            if( !p.present[id] )
+                continue;
+            RSCache_ReferenceTableSetHasArchive(table, id, true);
+            a->crc = p.crcs[id];
+            a->version = 1;
+            a->children.count = 1;
+            a->children.files = calloc(1, sizeof(*a->children.files));
+            a->children.name_hashes = calloc(1, sizeof(int));
+            assert(a->children.files);
+            assert(a->children.name_hashes);
+            RSCache_ReferenceTableSetIdentifier(table, id, p.names[id]);
+            table->ids[table->id_count++] = id;
+        }
+        {
+            uint32_t bound = RSCache_ReferenceTableEncodeBound(table);
+            uint8_t* encoded = malloc((size_t)bound + 1);
+            uint32_t encoded_size;
+            uint32_t cbound;
+            uint8_t* container;
+            uint32_t container_size;
+            char change = 0;
+
+            assert(encoded);
+            encoded_size = RSCache_ReferenceTableEncode(table, encoded, bound);
+            assert(encoded_size > 0);
+            cbound = RSCache_ArchiveEncodeBound(encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE);
+            container = malloc((size_t)cbound + 1);
+            assert(container);
+            container_size =
+                RSCache_ArchiveEncode(container, cbound, encoded, encoded_size, RSCACHE_ARCHIVE_COMPRESSION_NONE, NULL);
+            assert(container_size > 0);
+            ok = DevStore_WriterPut(writer, DEVSTORE_HALF_SERVER, RSCACHE_DAT2_DISK_REFERENCE_TABLE_ID,
+                                    DEVSTORE_SCRIPTS_MANIFEST_INDEX, container, container_size, &change);
+            free(container);
+            free(encoded);
+        }
+        RSCache_ReferenceTableFree(table);
+    }
+    if( ok && delta->server_group_count > first_new )
+        qsort(delta->server_groups, (size_t)delta->server_group_count, sizeof(*delta->server_groups),
+              submit_delta_group_order);
+    free(p.names);
+    free(p.crcs);
+    free(p.present);
+    free(p.touched);
+    if( !ok )
+        snprintf(why, why_size, "the scripts manifest did not go into the generation");
+    else
+    {
+        g_ssc.publish_all = 0;
+        if( p.moved )
+            printf("maped-world-pair: the scripts manifest: %d group(s) of index %d%s\n", p.moved,
+                DEVSTORE_SCRIPTS_MANIFEST_INDEX, all ? " (every unit)" : "");
+    }
+    return ok;
 }
 
 int
@@ -1882,6 +2285,8 @@ submit_compile_resident(
         }
         snprintf(g_ssc.key, sizeof(g_ssc.key), "%s", key);
         submit_compiler_say(result);
+        submit_units_apply(result);
+        g_ssc.publish_all = 1;
         /* The open compiled what moved since its state: the folder's outputs
          * are written whole once, and this build packs every script. */
         if( result->compiled_count > 0 || !g_ssc.outputs_current )
@@ -1901,8 +2306,14 @@ submit_compile_resident(
             submit_now() - started, result->compiled_count);
         started = submit_now();
     }
+    g_ssc.last = NULL;
     result = SSC_ServiceBuild(g_ssc.handle, listed, listed_count, NULL, 0, catch_up ? SSC_SERVICE_CATCH_UP : 0);
     submit_compiler_say(result);
+    if( result->status == SSC_SERVICE_OK )
+    {
+        submit_units_apply(result);
+        g_ssc.last = result;
+    }
     if( result->status != SSC_SERVICE_OK )
     {
         printf("maped-world-pair: the scripts did not compile\n");
@@ -1916,6 +2327,8 @@ submit_compile_resident(
     }
     *out_moved = result->changed_count || result->removed_count || result->unit_count || result->head_changed ||
                  result->info_changed || result->dbg_changed || g_ssc.open_unpacked;
+    if( g_ssc.open_unpacked )
+        g_ssc.publish_all = 1;
     /* The ids the pack build packs again (the rest are the previous
      * generation's); unknown after an open that compiled (packed whole). */
     if( !result->complete && !g_ssc.open_unpacked )
@@ -1931,6 +2344,9 @@ submit_compile_resident(
     printf("maped-world-pair: scripts compiled in this process in %.3f s: %d unit(s), %d script(s) changed, "
            "%d removed\n",
         submit_now() - started, result->compiled_count, result->changed_count, result->removed_count);
+    /* Until a build packs it. */
+    if( *out_moved )
+        g_ssc.open_unpacked = 1;
     return 0;
 }
 

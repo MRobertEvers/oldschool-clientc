@@ -10885,7 +10885,8 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 	torirspack/torirspack_clientids.c \
 	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c \
-	torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c
+	torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c \
+	devstore/devstore_scripts.c
 # What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
 # every fopen, stat and opendir of the packer goes through
 # torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
