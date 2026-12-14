@@ -911,6 +911,22 @@ reload_delta_standin(
     memset(delta, 0, sizeof(*delta));
     snap_take(cache->disk, &plan->snap);
     delta_groups_diff(&job->running_snap, &plan->snap, &delta->server_groups, &delta->server_group_count);
+    /* The groups of the scripts index are the scripts, by id. */
+    {
+        int scripts = cache->has_scripts ? scripts_index(cache) : -1;
+
+        for( int i = 0; i < delta->server_group_count && scripts >= 0; i++ )
+        {
+            if( delta->server_groups[i].index != scripts )
+                continue;
+            delta->scripts = realloc(delta->scripts, (size_t)(delta->script_count + 1) * sizeof(*delta->scripts));
+            assert(delta->scripts);
+            delta->scripts[delta->script_count].id = delta->server_groups[i].group;
+            delta->scripts[delta->script_count].change = delta->server_groups[i].change;
+            delta->scripts[delta->script_count].name = NULL;
+            delta->script_count++;
+        }
+    }
     if( client_changed || client_moved )
     {
         struct DiskSnap rebuilt_client;
@@ -1276,7 +1292,29 @@ reload_plan(
     if( plan->scripts_differ && job->scripts_ok )
     {
         double t = reload_now_ms();
-        int ok = ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed, why,
+        int ok;
+
+        /* A delta that lists its scripts: only those are read; the stand-in
+         * lists groups only, and the whole table is read. */
+        if( delta->script_count > 0 )
+        {
+            int32_t* ids = malloc((size_t)delta->script_count * sizeof(*ids));
+            char* removed = malloc((size_t)delta->script_count);
+
+            assert(ids);
+            assert(removed);
+            for( int i = 0; i < delta->script_count; i++ )
+            {
+                ids[i] = delta->scripts[i].id;
+                removed[i] = delta->scripts[i].change == DEVSTORE_REMOVED;
+            }
+            ok = ToriRSServer_ScriptsReloadPrepareDelta(job->srv, cache, ids, removed, delta->script_count,
+                                                        &plan->shadow, &plan->scripts_changed, why, sizeof(why));
+            free(ids);
+            free(removed);
+        }
+        else
+            ok = ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed, why,
                                                    sizeof(why));
 
         job->phase_ms[5] = reload_now_ms() - t;
@@ -1307,6 +1345,7 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     struct ToriRSServerCache* cache;
     char session[TORIRSSERVER_RELOAD_PATH_MAX];
     char running[TORIRSSERVER_RELOAD_PATH_MAX];
+    int following;
     double t = reload_now_ms();
 
     cache = calloc(1, sizeof(*cache));
@@ -1319,6 +1358,15 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     }
     job->phase_ms[0] = reload_now_ms() - t;
     t = reload_now_ms();
+    /* A later generation of the store the running one came from: the store
+     * built it from the content the running one was built from, plus the
+     * changes its deltas list, and its verifier checks that; what a packed
+     * pair has to prove about itself here (its layout against the pack
+     * revconfig as it is now, its inputs against the tree) it does not. */
+    following = cache->generation && job->running_generation && cache->generation > job->running_generation
+                && ToriRSServer_StoreSessionOf(dir, session, sizeof(session))
+                && ToriRSServer_StoreSessionOf(job->running_dir, running, sizeof(running))
+                && strcmp(session, running) == 0;
     if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
     {
         refuse(result,
@@ -1347,7 +1395,7 @@ reload_prepare(struct ToriRSServerReloadJob* job)
             return 0;
         }
     }
-    if( !ToriRSServer_RevconfigLayoutCheckNow(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
+    if( !following && !ToriRSServer_RevconfigLayoutCheckNow(cache->stamp.layout_hash, dir, "RELOAD REFUSED") )
     {
         refuse(result,
                "the rebuilt server cache %s was not built from the pack revconfig the server "
@@ -1368,10 +1416,7 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     t = reload_now_ms();
     /* A generation of the store the running one came from, after it: its
      * deltas say what changed, and its number is its freshness stamp. */
-    if( cache->generation && job->running_generation && cache->generation > job->running_generation &&
-        ToriRSServer_StoreSessionOf(dir, session, sizeof(session)) &&
-        ToriRSServer_StoreSessionOf(job->running_dir, running, sizeof(running)) &&
-        strcmp(session, running) == 0 )
+    if( following )
     {
         char why[TORIRSSERVER_RELOAD_LINE_MAX];
 

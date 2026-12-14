@@ -527,6 +527,8 @@ ToriRSMapEd_BuildWhatName(uint32_t what)
         return "quest scaffold";
     if( what == TORIRSMAPED_BUILD_QUEST_GATE )
         return "quest gate";
+    if( what == TORIRSMAPED_BUILD_PUBLISH )
+        return "publish";
     return "?";
 }
 
@@ -771,6 +773,32 @@ ToriRSMapEd_BuildCommand(
         if( Editor_AllocPackRevconfig()[0] )
             build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
+        return 1;
+    }
+    if( job->what == TORIRSMAPED_BUILD_PUBLISH )
+    {
+        /* The generation the world runs, materialized beside the store; only
+         * a store session has one (the runner names it in pair_generation). */
+        char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char number[16];
+#ifdef _WIN32
+        const char* const exe = ".exe";
+#else
+        const char* const exe = "";
+#endif
+        if( !job->store || job->pair_generation == 0 )
+            return 0;
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
+            lane->obj_base[0] ? lane->obj_base : "build", exe);
+        snprintf(number, sizeof(number), "%u", (unsigned)job->pair_generation);
+        build_arg(out, "%s%s", tool, "");
+        build_arg(out, "materialize%s%s", "", "");
+        build_arg(out, "--session%s%s", "", "");
+        build_arg(out, "%s%s", lane->live_dir, "");
+        build_arg(out, "--generation%s%s", "", "");
+        build_arg(out, "%s%s", number, "");
+        build_arg(out, "--out%s%s", "", "");
+        build_arg(out, "%s/publish/%s", lane->live_dir, number);
         return 1;
     }
     /* Any other number has no command: one this server never knew, and the
@@ -1894,7 +1922,7 @@ build_native_start(
     assert(job);
     assert(!native->running);
 
-    if( job->store && job->pair_generation > 0 )
+    if( job->store && job->pair_generation > 0 && job->what != TORIRSMAPED_BUILD_PUBLISH )
         return build_native_service_start(native, job);
     {
         struct ToriRSMapEdBuildJob direct = *job;
@@ -3268,6 +3296,12 @@ jobs_build_start(
     {
         job.squares = jobs->pending_squares;
         job.square_count = jobs->pending_square_count;
+    }
+    if( what == TORIRSMAPED_BUILD_PUBLISH )
+    {
+        jobs_pair_load(jobs);
+        job.store = jobs->store;
+        job.pair_generation = jobs->pair_running ? jobs->pair_running : jobs->pair_built;
     }
     if( !jobs->have_runner )
         status = EDITOR_HOST_UNSUPPORTED;

@@ -380,6 +380,21 @@ ToriRSServer_ScriptsReloadPrepare(
     char* why,
     size_t why_cap);
 
+/** The same from a delta's script list (`ids` ascending, `removed[i]` 1 for
+ *  a deleted script): only those are read from `cache`; the rest of the
+ *  shadow is the running table's (ToriRSServer_ServCacheScriptsLoadDelta). */
+int
+ToriRSServer_ScriptsReloadPrepareDelta(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap);
+
 /** Swap a prepared shadow in, at this tick boundary, the old table retired
  *  as ToriRSServer_ScriptsReload retires it. */
 void

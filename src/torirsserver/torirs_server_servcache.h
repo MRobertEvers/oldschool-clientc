@@ -327,6 +327,21 @@ ToriRSServer_ServCacheScriptsLoadFrom(
     struct SSVM_Error* err);
 
 
+/** A reload's shadow script table from a delta: the scripts `ids` lists
+ *  (ascending; `removed[i]` 1 for a deleted one) from the rebuilt cache, every
+ *  other one the `running` table's own body encoded again in memory -- the
+ *  rebuilt cache's scripts index is not read for them. Returns 1, or 0
+ *  through `err`. */
+int
+ToriRSServer_ServCacheScriptsLoadDelta(
+    const struct ToriRSServerCache* cache,
+    const struct SSVM_Provider* running,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    struct SSVM_Provider* provider,
+    struct SSVM_Error* err);
+
 /* ---- Generations ---------------------------------------------------------
  *
  * A map-editor session's server runs a development store's GENERATIONS

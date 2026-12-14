@@ -140,8 +140,15 @@ enum ToriRSMapEdBuildWhat
      *  --no-build, then gate.py <id>, whose verdict lands in
      *  build/maped_quest_board/<id>.gate (the board reads it). */
     TORIRSMAPED_BUILD_QUEST_GATE = 17,
+    /** Publish (a session with a development store): `torirspack materialize
+     *  --session <live> --generation <the world's> --out
+     *  <live>/publish/<generation>`, the ordinary packed pair of the
+     *  generation the world runs -- byte for byte what a from-nothing build
+     *  of the same content writes (src/devstore/devstore.h). The one way a
+     *  full pair is made from a session. Takes no argument. */
+    TORIRSMAPED_BUILD_PUBLISH = 18,
     /** The last `what`; the test runner keeps a script per value. */
-    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_QUEST_GATE,
+    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_PUBLISH,
 };
 
 /* ---- Submit -------------------------------------------------------------------

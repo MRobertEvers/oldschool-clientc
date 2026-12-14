@@ -83,6 +83,8 @@ struct LivePanel
      *  ends: handed back, cancelled before it began). */
     int shown_submit_done_serial;
     int button_packs;
+    /** Publish: the generation the world runs as an ordinary packed pair. */
+    int button_publish;
     int button_client;
     int input_player;
     int input_varps;
@@ -285,6 +287,7 @@ live_refresh(
         ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_scripts, 0);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_submit_cancel, !m->submit_running_id && !m->submit_waiting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_packs, running || m->building);
+        ToriRSChrome_SetDisabled(ui->chrome, self->button_publish, running || m->building || !m->store_generation);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_client, running || m->building);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_cheat, !attached);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_tele, !attached);
@@ -783,6 +786,12 @@ live_activate(
         live_send(ui, self, type, &payload);
         return 1;
     }
+    if( widget == self->button_publish )
+    {
+        type = Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PUBLISH);
+        live_send(ui, self, type, &payload);
+        return 1;
+    }
     if( widget == self->button_packs || widget == self->button_client )
     {
         type = Editor_LiveEncodeBuild(&payload,
@@ -971,6 +980,9 @@ Editor_Live_RegisterWith(
     ToriRSChrome_SetDisabled(ui->chrome, self->button_apply_now, 1);
     self->button_packs = ToriRSChrome_Button(ui->chrome, self->panel, "Build packs");
     self->button_client = ToriRSChrome_Button(ui->chrome, self->panel, "Build client cache");
+    self->button_publish = ToriRSChrome_Button(ui->chrome, self->panel, "Publish");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_publish,
+        "Write the running generation as an ordinary packed pair (session/publish/<n>)");
     ToriRSChrome_Separator(ui->chrome, self->panel);
     self->label_play = ToriRSChrome_Label(ui->chrome, self->panel, "play: not started");
     self->button_play = ToriRSChrome_Button(ui->chrome, self->panel, "Play");

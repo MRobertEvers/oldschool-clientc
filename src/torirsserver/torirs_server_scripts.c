@@ -1091,6 +1091,58 @@ ToriRSServer_ScriptsReloadPrepare(
     return 1;
 }
 
+int
+ToriRSServer_ScriptsReloadPrepareDelta(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap)
+{
+    struct SSVM_Provider* shadow;
+    struct SSVM_Error err;
+    int changed = 0;
+
+    assert(srv);
+    assert(cache);
+    assert(out_shadow);
+    assert(out_changed);
+    assert(why);
+    *out_shadow = NULL;
+    *out_changed = 0;
+    why[0] = '\0';
+    if( !srv->scripts_ok )
+        return 1;
+    shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
+                                                   sizeof(struct SSVM_Provider));
+    assert(shadow);
+    SSVM_ErrorClear(&err);
+    if( !ToriRSServer_ServCacheScriptsLoadDelta(cache, srv->scripts, ids, removed, count, shadow, &err) )
+    {
+        snprintf(why, why_cap, "the scripts the delta lists do not load from the server cache %s: %s",
+                 cache->dir, err.message);
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    if( !scripts_shadow_check(srv, shadow, cache->dir, &changed, why, why_cap) )
+    {
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    if( changed == 0 )
+    {
+        scripts_provider_destroy(shadow);
+        return 1;
+    }
+    *out_shadow = shadow;
+    *out_changed = changed;
+    return 1;
+}
+
 void
 ToriRSServer_ScriptsReloadCommit(
     struct ToriRSServer* srv,
