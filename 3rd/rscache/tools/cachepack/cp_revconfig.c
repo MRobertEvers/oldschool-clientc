@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #define RV_MAX_ROOTS 16
 
@@ -2358,6 +2359,37 @@ rv_gen_skip(
     return 1;
 }
 
+/* TORIRSPACK_TIMES: each index's share of the client build (from its format
+ * to the next index's), where a following build's seconds go. */
+static void
+rv_index_time(int next)
+{
+    static int on = -1;
+    static double last;
+    static int index = -1;
+    double t;
+
+    if( on < 0 )
+        on = getenv("TORIRSPACK_TIMES") != NULL;
+    if( !on )
+        return;
+#if defined(_WIN32)
+    /* msvcrt's clock() is the wall time since the process began. */
+    t = (double)clock() / CLOCKS_PER_SEC;
+#else
+    {
+        struct timespec now;
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        t = (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+    }
+#endif
+    if( index >= 0 && next != index )
+        printf("torirspack: time:   index %d %.3f s\n", index, t - last);
+    index = next;
+    last = t;
+}
+
 static void
 rv_index_format(
     void* opaque,
@@ -2374,6 +2406,7 @@ rv_index_format(
 
     assert(config == b->config);
     assert(output == b->output);
+    rv_index_time(b->table_id);
     rv_index_release(b);
     if( !b->ok )
         return;
@@ -2743,6 +2776,7 @@ cp_rev_build(
     if( ctx->client_keys_on )
         memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
     ok = RSCache_PackBuild(config, output, &source, out_dir, &options, out_master_crc, err);
+    rv_index_time(-1);
     rv_index_release(&b);
     /* An entry no server section states any more is stale: the list only
      * shrinks, and an entry nothing needs is one the owner would rule on for

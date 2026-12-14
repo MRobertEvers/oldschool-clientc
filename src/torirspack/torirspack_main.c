@@ -2598,6 +2598,7 @@ torirspack_command(
         }
         if( ok && state_path )
             ok = write_state(S, state_path);
+        build_phase("state: the ids");
         if( tracking )
         {
             printf("torirspack: %ld asset group(s) taken from the previous build, %ld built\n",
@@ -2613,12 +2614,14 @@ torirspack_command(
                     ok = 0;
                 }
             }
+            build_phase("state: the record index");
             if( !cp_prevbuild_end_units(&prevbuild, ok && (!resident || snapshot) ? units_path : NULL,
                                         resident ? &g_res.units : NULL, !ok) )
             {
                 fprintf(stderr, "torirspack: cannot write %s\n", units_path);
                 ok = 0;
             }
+            build_phase("state: the units");
             /* The gathering goes in with the units it was checked against. */
             {
                 char fresh[1300];
