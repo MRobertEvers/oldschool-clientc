@@ -9379,7 +9379,8 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # clients do not (ToriRS_FeatureTable::ground_decor_blocks_inactive; the
 # client's half is test-world-builder). Same link line as test-collision-doors.
 # GROUND_DECOR_CACHE: the client cache (cache.osrs243, or a world pair's
-# client with TORIRSSERVER_PACK_DIR naming its server half).
+# client); GROUND_DECOR_SERVER_CACHE: that pair's server half, which then
+# supplies the loc records (else the server pack does).
 GROUND_DECOR_CACHE ?= cache.osrs243
 .PHONY: test-collision-ground-decor
 test-collision-ground-decor: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
@@ -9392,7 +9393,7 @@ test-collision-ground-decor: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bz
 		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
-	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_ground_decor_test $(GROUND_DECOR_CACHE)
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_ground_decor_test $(GROUND_DECOR_CACHE) $(GROUND_DECOR_SERVER_CACHE)
 
 # "Is this tile standable, and what is standable near it?" â the geometry
 # question authoring an agility course asks nine times per course. Same link

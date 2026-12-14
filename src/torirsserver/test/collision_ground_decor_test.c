@@ -18,13 +18,16 @@
  * is what is loaded here.
  *
  *   make -C src test-collision-ground-decor [GROUND_DECOR_CACHE=<client cache>]
- *   (the server pack: TORIRSSERVER_PACK_DIR, or `<cache>.serverpack`, or the
- *   content's server/pack, as ToriRSServer_ServPackDir finds it)
+ *       [GROUND_DECOR_SERVER_CACHE=<the pair's server half>]
+ *   (without a server cache the records come from the server pack, as
+ *   ToriRSServer_ServPackDir finds it: TORIRSSERVER_PACK_DIR, `<cache>.serverpack`
+ *   or the content's server/pack)
  */
 
 #include "torirs_server_scene.h"
 #include "test_server_cache.h"
 #include "torirs_server_servpack.h"
+#include "torirs_server_servcache.h"
 #include <assert.h>
 
 #include "features/features.h"
@@ -78,11 +81,30 @@ floor_flag(
 }
 
 static void
-load_loc_configs(const char* cache_dir)
+load_loc_configs(
+    const char* cache_dir,
+    const char* server_cache_dir)
 {
     struct RSCache_ServerPack pack;
     char pack_dir[1024];
 
+    if( server_cache_dir && server_cache_dir[0] )
+    {
+        /* A world pair's server half, bound the way the server boots on one
+         * (torirs_server_boot.c). */
+        static struct ToriRSServerCache cache;
+
+        if( !ToriRSServer_ServCacheOpen(&cache, server_cache_dir) )
+            exit(1);
+        ToriRSServer_ServPackOpenCache(&pack, &cache);
+        if( ToriRSServer_SceneLocConfigsLoad(&pack) <= 0 )
+        {
+            fprintf(stderr, "collision_ground_decor_test: no loc configs in %s\n", server_cache_dir);
+            exit(1);
+        }
+        ToriRSServer_ServPackCloseCache(&pack);
+        return;
+    }
     ToriRSServer_ServPackDir("OSRS-Content/osrs-content", cache_dir, pack_dir, sizeof(pack_dir));
     if( !ToriRSServer_ServPackOpen(&pack, pack_dir) )
         exit(1);
@@ -106,7 +128,7 @@ main(int argc, char** argv)
         printf("FAIL no cache at %s\n", cache_dir);
         return 1;
     }
-    load_loc_configs(cache_dir);
+    load_loc_configs(cache_dir, argc > 2 ? argv[2] : NULL);
 
     for( size_t i = 0; i < sizeof(k_spots) / sizeof(k_spots[0]); i++ )
     {
