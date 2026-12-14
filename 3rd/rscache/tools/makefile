@@ -186,6 +186,7 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/config/cp_obj.c \
 	$(TOOLS)/cachepack/config/cp_loc.c \
 	$(TOOLS)/cachepack/config/cp_db.c \
+	$(TOOLS)/cachepack/config/cp_late.c \
 	$(TOOLS)/port_lostcity/lc_pack.c
 
 $(BUILD):

@@ -35,6 +35,7 @@
  *
  *   0 obj   1 npc   2 inv   3 varp   4 varbit   6 loc   7 seq   8 spotanim
  *   9 dbrow   10 dbtable   12 sprite   14 interface + component   15 varc
+ *   19 ambientsound
  *
  * Archive 11 names songs *and* jingles in one id space, so neither table alone
  * can verify it and nothing claims it. 5 and 13 are absent.
@@ -116,6 +117,9 @@ static const struct ContentNamespace k_defaults[] = {
      */
     { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  -1 },
     { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,  -1 },
+    /* Config group 15 (ambient sound beds, `ambientsound(int)`), named by
+     * gamevals archive 19: castle_drakan, tfa_vault, the_graveyard, ... */
+    { "ambientsound",          CONTENT_NAMES_CACHE,    0,  19,  -1 },
     /* ---- config types the cache does not name ------------------------ */
     /* Every name here is filler or authored. Declaring any of them `cache` is
      * what licensed cachepack to rewrite the file and drop its comments. */

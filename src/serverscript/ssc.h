@@ -151,6 +151,16 @@ enum SSC_SymbolKind
     /** index-11 archive: `midi_jingle`'s and `midi_length`'s `midi` type,
      *  named from `pack/<rev>/11_musicjingles.pack`. See tools/gen_jingle_names.py. */
     SSC_SYM_JINGLE,
+    /**
+     * A config group-15 ambient sound record (`ambientsound(int)`'s argument),
+     * named by gamevals archive 19.
+     *
+     * Its own kind for the reason SSC_SYM_DBROW is: every one of its 26 names is
+     * also a dbrow (`castle_drakan`, `tfa_vault`, ...) and four are npcs
+     * (`tfa_bork`, `tfa_xarth`, `tfa_moia`, `tfa_ezekiel`). Loaded as UNKNOWN,
+     * kind 0, it would win every unqualified lookup of those names.
+     */
+    SSC_SYM_AMBIENTSOUND,
     SSC_SYM_KIND_COUNT,
 };
 

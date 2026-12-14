@@ -760,6 +760,7 @@ SSC_SymbolKindForNamespace(const char* ns)
         { "jingle",    SSC_SYM_JINGLE    },
         { "stat",      SSC_SYM_STAT      },
         { "fontmetrics", SSC_SYM_FONTMETRICS },
+        { "ambientsound", SSC_SYM_AMBIENTSOUND },
         { "script",    SSC_SYM_SCRIPT    },
     };
     size_t i;

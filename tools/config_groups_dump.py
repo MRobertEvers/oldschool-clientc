@@ -8,6 +8,12 @@ table), where <name> is the group's name in pack/<rev>/2_configs.pack:
 `config_<id>` until someone identifies it. This tool unpacks those and says what
 each one is, decoding the records the way the client does where it reads them.
 
+15, 47, 54 and 72 now have cachepack codecs (cachepack/config/cp_late.c), so
+in osrs243 they are text, `all.ambientsound`, `all.varclan`,
+`all.varclansetting` and `all.worldentity`, and this tool skips them there. Its
+decoders for them stay, for a tree still carrying them raw and as a second
+reading of the same bytes.
+
 What the groups are (rev-239 deob: src_osrs239_rl1_12_33/deob, unless noted):
 
   15  ambient sound  The id AMBIENTSOUND_START (server prot 145) carries:
@@ -36,7 +42,7 @@ What the groups are (rev-239 deob: src_osrs239_rl1_12_33/deob, unless noted):
 
 Usage:
   python3 tools/config_groups_dump.py                 # every raw group, osrs243
-  python3 tools/config_groups_dump.py 15 72           # just these
+  python3 tools/config_groups_dump.py 37 73           # just these
   python3 tools/config_groups_dump.py --configs OSRS-Content/osrs-content/configs/osrs1
 """
 

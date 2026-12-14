@@ -369,6 +369,7 @@ unpack_type(
     }
 
     int written = 0;
+    int refused = 0;
     int n_new = 0;
     int n_merge = 0;
     for( int i = 0; i < group.count; i++ )
@@ -381,7 +382,10 @@ unpack_type(
 
         if( !unpack_record(ctx, type_id, id, record, size, &lines) )
         {
+            /* Not written, so a pack from this text would lose the record: the
+             * run fails below, after the rest are written for diagnosis. */
             fprintf(stderr, "cachepack: %s %d failed to unpack\n", type->name, id);
+            refused++;
             continue;
         }
         const char* name = cp_name_ensure(ctx, type_id, id);
@@ -474,6 +478,15 @@ unpack_type(
         fclose(merge_out);
 
     printf("  %-11s %6d records -> %s\n", type->name, written, path + strlen(ctx->srcdir) + 1);
+    if( refused )
+    {
+        fprintf(stderr, "cachepack: %s: %d record(s) failed to unpack and are missing from "
+                "the text\n", type->name, refused);
+        if( have_compare )
+            cp_group_free(&compare_group);
+        cp_group_free(&group);
+        return 0;
+    }
     if( have_compare )
     {
         if( n_new )

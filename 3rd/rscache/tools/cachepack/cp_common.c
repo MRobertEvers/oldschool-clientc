@@ -155,6 +155,8 @@ cp_group_open_disk(
         return 1;
     }
 
+    if( addr.group < 0 && (t->flags & CP_TYPE_ADDRESSED) )
+        return 0;
     int config_group = addr.group >= 0 ? addr.group : t->config_kind;
     group->archive = RSCache_Dat2DiskArchiveNewLoad(disk_cache->disk, table, config_group);
     if( !group->archive )

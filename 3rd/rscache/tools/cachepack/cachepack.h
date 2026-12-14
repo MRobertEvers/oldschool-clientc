@@ -78,6 +78,10 @@ enum CP_TypeId
     CP_TYPE_MAPELEMENT,
     CP_TYPE_DBROW,
     CP_TYPE_DBTABLE,
+    CP_TYPE_AMBIENTSOUND,
+    CP_TYPE_VARCLAN,
+    CP_TYPE_VARCLANSETTING,
+    CP_TYPE_WORLDENTITY,
     CP_TYPE_COUNT
 };
 
@@ -117,6 +121,11 @@ enum CP_AssetId
 #define CP_TYPE_LOSSY 0x1
 /** rscache has a decoder but no encoder: unpack works, pack refuses. */
 #define CP_TYPE_NO_ENCODER 0x2
+/** The group exists only where RSCache_RecordAddressFor gives the profile one:
+ *  no address means the cache has no such group, not "use config_kind". For a
+ *  group id an older revision (or another game) spends on something else --
+ *  15 is stub records in OSRS rev 1. */
+#define CP_TYPE_ADDRESSED 0x4
 
 struct CP_Ctx;
 
@@ -211,6 +220,9 @@ extern const struct CP_KeySpec cp_hitsplat_keys[];
 extern const struct CP_KeySpec cp_healthbar_keys[];
 extern const struct CP_KeySpec cp_struct_keys[];
 extern const struct CP_KeySpec cp_mapelement_keys[];
+extern const struct CP_KeySpec cp_ambientsound_keys[];
+extern const struct CP_KeySpec cp_vartype_keys[];
+extern const struct CP_KeySpec cp_worldentity_keys[];
 extern const struct CP_KeySpec cp_dbrow_keys[];
 extern const struct CP_KeySpec cp_dbtable_keys[];
 
@@ -1636,6 +1648,9 @@ CP_DECLARE_TYPE(struct)
 CP_DECLARE_TYPE(mapelement)
 CP_DECLARE_TYPE(dbrow)
 CP_DECLARE_TYPE(dbtable)
+CP_DECLARE_TYPE(ambientsound)
+CP_DECLARE_TYPE(vartype)
+CP_DECLARE_TYPE(worldentity)
 
 #undef CP_DECLARE_TYPE
 
