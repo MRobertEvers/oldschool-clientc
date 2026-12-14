@@ -1459,6 +1459,10 @@ TorirsPack_Submit(
     char scripts[SUBMIT_PATH] = "";
     char sscompile[SUBMIT_PATH] = "";
     char python[SUBMIT_PATH] = "python3";
+    /* --trusted: the caller (the development store's build service) knows
+     * what changed and has said so to the build (cp_prevbuild_trust_changed):
+     * no "nothing moved" walk of every step's stamps first. */
+    int trusted = 0;
     char path[SUBMIT_PATH];
     char why[1024];
     struct submit_world layout;
@@ -1495,6 +1499,11 @@ TorirsPack_Submit(
             { "--python", python, sizeof(python) },
         };
         int known = 0;
+        if( strcmp(argv[i], "--trusted") == 0 )
+        {
+            trusted = 1;
+            continue;
+        }
         for( size_t f = 0; f < sizeof(flags) / sizeof(flags[0]); f++ )
         {
             if( strcmp(argv[i], flags[f].flag) == 0 && i + 1 < argc )
@@ -1672,7 +1681,7 @@ TorirsPack_Submit(
      * generation is published, and the editor server reloads nothing (its
      * Submit says "no change"). A debugger launch with nothing edited is
      * this. */
-    if( previous[0] )
+    if( previous[0] && !trusted )
     {
         mark = submit_now();
         if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, &pk_args, scripts,

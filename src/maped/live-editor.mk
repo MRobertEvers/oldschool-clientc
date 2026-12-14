@@ -177,7 +177,22 @@ maped-world-tools:
 		[ $$n = 0 ] && echo "maped-world-tools: another session is building the tools; waiting"; \
 		n=$$((n + 1)); sleep 1; \
 	done; \
-	$(MAKE) --no-print-directory sscompile torirspack; rc=$$?; rmdir "$(MAPED_TOOLS_LOCK)"; exit $$rc
+	$(MAKE) --no-print-directory sscompile torirspack && $(MAKE) --no-print-directory maped-world-tools-stamp; \
+	rc=$$?; rmdir "$(MAPED_TOOLS_LOCK)"; exit $$rc
+
+# The tools' stamp (torirspack tools-check, src/torirspack/torirspack_devstore.c):
+# every source the session's tools are built from, so an open asks the stamp
+# (milliseconds) instead of this make (0.85 s Linux, 7.5-10 s Windows no-op).
+MAPED_TOOLS_SOURCES = $(sort $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(SSC_SRCS) $(SSC_MAIN_SRCS) \
+	$(wildcard serverscript/*.h content/*.h devstore/*.[ch] \
+	$(RSCACHE_DIR)/rscache_unity.c $(RSCACHE_DIR)/src/*.[ch] $(RSCACHE_DIR)/src/*/*.[ch] \
+	$(RSCACHE_DIR)/src/*/*/*.[ch] $(RSCACHE_DIR)/src/*/*.inc $(RSCACHE_DIR)/src/*/*/*.inc \
+	$(RSCACHE_DIR)/tools/cachepack/*.[ch] $(RSCACHE_DIR)/tools/common/*.[ch] \
+	$(RSCACHE_DIR)/tools/port_lostcity/*.[ch] $(RSCACHE_DIR)/tools/makefile makefile maped/*.mk))
+.PHONY: maped-world-tools-stamp
+maped-world-tools-stamp:
+	$(file >$(OBJ_DIR)/torirspack.tools.list,$(abspath $(MAPED_TOOLS_SOURCES)))
+	$(abspath $(TORIRSPACK_BIN)) tools-stamp $(OBJ_DIR)/torirspack.tools.stamp $(OBJ_DIR)/torirspack.tools.list
 
 .PHONY: maped-world-pair
 maped-world-pair: maped-world-tools

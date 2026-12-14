@@ -136,21 +136,24 @@ static int
 ds_next_line(struct ds_lines* c)
 {
     const char* nl;
+    const char* stop;
     size_t n;
 
     if( c->at >= c->end )
         return 0;
     nl = memchr(c->at, '\n', (size_t)(c->end - c->at));
-    n = nl ? (size_t)(nl - c->at) : (size_t)(c->end - c->at);
-    if( n + 1 > c->capacity )
+    stop = nl ? nl : c->end;
+    if( stop > c->at && stop[-1] == '\r' )
+        stop--;
+    n = (size_t)(stop - c->at);
+    if( !c->line || n >= c->capacity )
     {
         c->capacity = n + 64;
         c->line = realloc(c->line, c->capacity);
         assert(c->line);
     }
-    memcpy(c->line, c->at, n);
-    if( n > 0 && c->line[n - 1] == '\r' )
-        n--;
+    for( size_t i = 0; i < n; i++ )
+        c->line[i] = c->at[i];
     c->line[n] = '\0';
     c->at = nl ? nl + 1 : c->end;
     return 1;

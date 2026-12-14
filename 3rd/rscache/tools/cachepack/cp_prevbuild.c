@@ -12,7 +12,11 @@
 #include <time.h>
 
 #ifdef _WIN32
+#include <direct.h>
 #include <windows.h>
+#define getcwd _getcwd
+#else
+#include <unistd.h>
 #endif
 
 /* Force-included cp_track_hook.h reroutes these to the hooks below; this file
@@ -1375,12 +1379,221 @@ cp_track_works(void)
     return g_probe_noted;
 }
 
+/* ---- a trusted list of the files that changed ------------------------------ */
+
+int
+cp_path_canonical(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    char joined[4096];
+    size_t at = 0;
+    size_t n;
+    const char* p;
+    int absolute;
+
+    assert(path);
+    assert(out);
+    absolute = path[0] == '/' || path[0] == '\\' || (path[0] && path[1] == ':');
+    if( absolute )
+        n = (size_t)snprintf(joined, sizeof(joined), "%s", path);
+    else
+    {
+        char cwd[2048];
+
+        if( !getcwd(cwd, sizeof(cwd)) )
+            return 0;
+        n = (size_t)snprintf(joined, sizeof(joined), "%s/%s", cwd, path);
+    }
+    if( n >= sizeof(joined) )
+        return 0;
+    for( size_t i = 0; i < n; i++ )
+        if( joined[i] == '\\' )
+            joined[i] = '/';
+    /* A drive letter is kept as written, and stays the root. */
+    p = joined;
+    if( p[0] && p[1] == ':' )
+    {
+        if( out_size < 3 )
+            return 0;
+        out[at++] = p[0];
+        out[at++] = ':';
+        p += 2;
+    }
+    while( *p )
+    {
+        const char* end;
+        size_t length;
+
+        while( *p == '/' )
+            p++;
+        if( !*p )
+            break;
+        end = strchr(p, '/');
+        length = end ? (size_t)(end - p) : strlen(p);
+        if( length == 1 && p[0] == '.' )
+            ;
+        else if( length == 2 && p[0] == '.' && p[1] == '.' )
+        {
+            while( at > 0 && out[at - 1] != '/' )
+                at--;
+            if( at > 0 && !(at == 3 && out[1] == ':') )
+                at--;
+        }
+        else
+        {
+            if( at + 1 + length + 1 > out_size )
+                return 0;
+            out[at++] = '/';
+            memcpy(out + at, p, length);
+            at += length;
+        }
+        p += length;
+    }
+    if( at == 0 || (at == 2 && out[1] == ':') )
+    {
+        if( at + 2 > out_size )
+            return 0;
+        out[at++] = '/';
+    }
+    out[at] = '\0';
+    return 1;
+}
+
+static struct
+{
+    int on;
+    /* Open addressing over the canonical paths of the files and of their
+     * folders: a slot holds an index into `paths` + 1. */
+    char** paths;
+    int count;
+    uint32_t* file_slots;
+    uint32_t* dir_slots;
+    char** dirs;
+    int dir_count;
+    uint32_t mask;
+} g_trust;
+
+static uint32_t
+trust_hash(const char* s)
+{
+    uint32_t h = 2166136261u;
+
+    while( *s )
+        h = (h ^ (uint8_t)*s++) * 16777619u;
+    return h;
+}
+
+static void
+trust_insert(
+    uint32_t* slots,
+    char** strings,
+    int index)
+{
+    uint32_t at = trust_hash(strings[index]) & g_trust.mask;
+
+    while( slots[at] )
+    {
+        if( strcmp(strings[slots[at] - 1], strings[index]) == 0 )
+            return;
+        at = (at + 1) & g_trust.mask;
+    }
+    slots[at] = (uint32_t)index + 1;
+}
+
+static int
+trust_has(
+    const uint32_t* slots,
+    char* const* strings,
+    const char* s)
+{
+    uint32_t at = trust_hash(s) & g_trust.mask;
+
+    while( slots[at] )
+    {
+        if( strcmp(strings[slots[at] - 1], s) == 0 )
+            return 1;
+        at = (at + 1) & g_trust.mask;
+    }
+    return 0;
+}
+
+void
+cp_prevbuild_trust_changed(
+    const char* const* paths,
+    int count)
+{
+    uint32_t capacity = 16;
+
+    for( int i = 0; i < g_trust.count; i++ )
+        free(g_trust.paths[i]);
+    for( int i = 0; i < g_trust.dir_count; i++ )
+        free(g_trust.dirs[i]);
+    free(g_trust.paths);
+    free(g_trust.dirs);
+    free(g_trust.file_slots);
+    free(g_trust.dir_slots);
+    memset(&g_trust, 0, sizeof(g_trust));
+    if( !paths || count <= 0 )
+        return;
+    while( capacity < (uint32_t)count * 4u )
+        capacity *= 2;
+    g_trust.mask = capacity - 1;
+    g_trust.paths = calloc((size_t)count, sizeof(char*));
+    g_trust.dirs = calloc((size_t)count, sizeof(char*));
+    g_trust.file_slots = calloc(capacity, sizeof(uint32_t));
+    g_trust.dir_slots = calloc(capacity, sizeof(uint32_t));
+    assert(g_trust.paths);
+    assert(g_trust.dirs);
+    assert(g_trust.file_slots);
+    assert(g_trust.dir_slots);
+    for( int i = 0; i < count; i++ )
+    {
+        char canon[4096];
+        char* slash;
+
+        assert(paths[i]);
+        if( !cp_path_canonical(paths[i], canon, sizeof(canon)) )
+            continue;
+        g_trust.paths[g_trust.count] = strdup(canon);
+        assert(g_trust.paths[g_trust.count]);
+        trust_insert(g_trust.file_slots, g_trust.paths, g_trust.count++);
+        slash = strrchr(canon, '/');
+        if( slash && slash != canon )
+            *slash = '\0';
+        else if( slash )
+            slash[1] = '\0';
+        g_trust.dirs[g_trust.dir_count] = strdup(canon);
+        assert(g_trust.dirs[g_trust.dir_count]);
+        trust_insert(g_trust.dir_slots, g_trust.dirs, g_trust.dir_count++);
+    }
+    g_trust.on = 1;
+}
+
+/* 1 when the trusted list says `read` cannot have moved. */
+static int
+trusted_same(const struct CP_Read* read)
+{
+    char canon[4096];
+
+    if( !g_trust.on || read->path[0] == '@' )
+        return 0;
+    if( !cp_path_canonical(read->path, canon, sizeof(canon)) )
+        return 0;
+    if( read->kind == CP_READ_DIR )
+        return !trust_has(g_trust.dir_slots, g_trust.dirs, canon);
+    return !trust_has(g_trust.file_slots, g_trust.paths, canon);
+}
+
 /* NULL when the read is the same now; else what moved, for the explain lines. */
 static const char*
 read_moved(const struct CP_Read* read)
 {
     struct CP_Read now;
 
+    if( trusted_same(read) )
+        return NULL;
     memset(&now, 0, sizeof(now));
     describe(&now, read->kind, read->path, 0);
     if( now.found != read->found )
