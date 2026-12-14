@@ -42,9 +42,10 @@
  *   left of prep_target_us, never less than prep_floor_us (2 ms). While the
  *   presented window has holes -- a build in place, or a window presented
  *   before it was up -- what it lacks is missing from the screen, so it gets
- *   prep_inplace_us (10 ms) a frame. A SENT stage -- all the swap waits for
- *   -- on a frame whose own work is already twice prep_target_us (a slow
- *   device) gets prep_stage_wait_us (25 ms).
+ *   prep_inplace_us (10 ms) a frame, from the step after the present's
+ *   (real time). A SENT stage waiting for its swap has the plain slice: the
+ *   swap has no deadline, so a slow device takes more frames, not longer
+ *   ones.
  *
  *   NO WRITE INTO A BUFFER A FRAME MAY BE DRAWING FROM. A zone's buffer is
  *   written once, before it is first drawn, and never again; a dropped

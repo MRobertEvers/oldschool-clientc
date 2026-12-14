@@ -758,11 +758,14 @@ trspk_bake_frame(
         {
             uint64_t const now_us = bake->backend.now_us(bake->backend.ctx);
             uint64_t const render_us = now_us > render_start_us ? now_us - render_start_us : 0u;
-            uint64_t slice_us = sent ? trspk_prep_stage_wait_slice_us(bake->prep, render_us)
-                                     : trspk_prep_slice_us(bake->prep, render_us);
+            uint64_t slice_us = trspk_prep_slice_us(bake->prep, render_us);
             /* The presented window has holes: what it lacks is missing from
-             * the screen. */
-            if( (!window_whole || bake->replacing) && slice_us < bake->prep->prep_inplace_us )
+             * the screen -- but not on the present's own step, whose frame
+             * carries the commit (a low-memory stage prepared part-baked
+             * baked 12-15 MB there: 17-20 ms commit frames, WebGL2,
+             * 2026-12-14). */
+            if( (!window_whole || bake->replacing) && slice_us < bake->prep->prep_inplace_us &&
+                bake->frame_serial != table->present_frame + 1u )
                 slice_us = bake->prep->prep_inplace_us;
             budget.deadline_us = now_us + slice_us;
             trspk_bake_prof_budget(slice_us);

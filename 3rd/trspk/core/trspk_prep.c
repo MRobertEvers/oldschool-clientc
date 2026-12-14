@@ -21,7 +21,6 @@ trspk_prep_budget_init(
     budget->prep_slice_us = prep_slice_us && prep_slice_us[0] ? strtoull(prep_slice_us, NULL, 0) : default_slice_us;
     budget->prep_floor_us = 2000u;
     budget->prep_inplace_us = 10000u;
-    budget->prep_stage_wait_us = 25000u;
 }
 
 uint64_t
@@ -39,17 +38,4 @@ trspk_prep_slice_us(
     if( slice_us > budget->prep_slice_us )
         slice_us = budget->prep_slice_us;
     return slice_us;
-}
-
-uint64_t
-trspk_prep_stage_wait_slice_us(
-    const struct TRSPK_PrepBudget* budget,
-    uint64_t render_us)
-{
-    uint64_t slice_us;
-    assert(budget);
-    slice_us = trspk_prep_slice_us(budget, render_us);
-    if( budget->frame_elapsed_us + render_us < 2u * budget->prep_target_us )
-        return slice_us;
-    return slice_us > budget->prep_stage_wait_us ? slice_us : budget->prep_stage_wait_us;
 }

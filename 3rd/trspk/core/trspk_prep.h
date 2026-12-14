@@ -13,7 +13,12 @@
  * (TORIRS_PREP_SLICE_US, else the lane's default) and never less than
  * prep_floor_us (2000), so a frame that is already long still moves the bake
  * forward. While the presented window has holes it gets prep_inplace_us
- * (10 ms): what it lacks is missing from the screen. The floor was 500 us: a
+ * (10 ms): what it lacks is missing from the screen -- except on the
+ * present's own frame step, real time, which already carries the commit
+ * (trspk_bake_frame). A SENT stage waiting for its swap has the plain slice
+ * however slow the device: the swap has no deadline (the owner, 2026-12-14),
+ * so a slow device's stage takes more frames, not longer ones; the 25 ms
+ * prep_stage_wait_us that raced the 3 s swap deadline went with it. The floor was 500 us: a
  * rebuild's frames carry the background job's slices, so on a slower machine
  * every one of them was "already long" and the bake crawled at 0.5 ms a
  * frame (2026-12-01). frame_elapsed_us: the host's work before the render,
@@ -27,10 +32,6 @@ struct TRSPK_PrepBudget
     /* The presented window has holes: nothing else can be drawn in their
      * place, so the bake takes this much of the frame. */
     uint64_t prep_inplace_us;
-    /* A SENT stage is all a swap waits for, on a frame whose own work is
-     * already twice prep_target_us (a slow device): the bake takes this much
-     * of the frame (trspk_prep_stage_wait_slice_us). */
-    uint64_t prep_stage_wait_us;
     uint64_t frame_elapsed_us;
 };
 
@@ -68,28 +69,6 @@ trspk_prep_budget_init(
  * slice. */
 uint64_t
 trspk_prep_slice_us(
-    const struct TRSPK_PrepBudget* budget,
-    uint64_t render_us);
-
-/*
- * The slice for a frame on which a SENT stage -- every zone arrived, the
- * job's tasks done -- is all the swap waits for: trspk_prep_slice_us, but on
- * a frame whose own work is already twice prep_target_us, at least
- * prep_stage_wait_us (25 ms).
- *
- * On such a device the plain slice is the 2 ms floor, and the floor cannot
- * bake a region before the job's swap deadline: the Moto X (Krait, GLES2)
- * bakes ~60 records a ms (19,461 in 351 ms, BAKE_PROFILING), so a staged
- * region of 17,800-31,400 records wanted 150-260 frames of 2 ms at ~20 fps,
- * and 14 of 14 staged swaps took the 3 s deadline unprepared and finished
- * on the replace path (2026-12-03, logcat_A5/A6). With 25 ms the same stages
- * were prepared 0.5-0.9 s after their tasks ended. A fast device never has
- * such a frame, so its frames are untouched; on a slow one the frames of
- * the wait grow by the slice, instead of the new region waiting out the
- * deadline and then baking in place.
- */
-uint64_t
-trspk_prep_stage_wait_slice_us(
     const struct TRSPK_PrepBudget* budget,
     uint64_t render_us);
 

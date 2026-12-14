@@ -332,22 +332,15 @@ test_budget_never_collapses(void)
     CHECK(trspk_prep_slice_us(&prep, 20000u) == prep.prep_floor_us, "a heavy frame gets the floor: %llu",
         (unsigned long long)trspk_prep_slice_us(&prep, 20000u));
     CHECK(prep.prep_floor_us >= 2000u, "floor %llu", (unsigned long long)prep.prep_floor_us);
-    /* A sent stage on a frame twice the target (a slow device's, whose floor
-     * never bakes a region by the swap deadline): prep_stage_wait_us. */
-    CHECK(trspk_prep_stage_wait_slice_us(&prep, 20000u) == prep.prep_stage_wait_us, "sent stage on a heavy frame: %llu",
-        (unsigned long long)trspk_prep_stage_wait_slice_us(&prep, 20000u));
-    CHECK(prep.prep_stage_wait_us > prep.prep_inplace_us, "stage wait %llu", (unsigned long long)prep.prep_stage_wait_us);
-    /* A frame under twice the target (a fast device) keeps the plain slice. */
+    /* A light frame's slice is capped. (A sent stage has the plain slice
+     * however heavy the frame: the swap has no deadline to race.) */
     prep.frame_elapsed_us = 1000u;
-    CHECK(trspk_prep_stage_wait_slice_us(&prep, 2000u) == trspk_prep_slice_us(&prep, 2000u), "a light frame");
     CHECK(trspk_prep_slice_us(&prep, 0u) == prep.prep_slice_us, "a light frame's slice is capped");
-    prep.frame_elapsed_us = prep.prep_target_us;
-    CHECK(trspk_prep_stage_wait_slice_us(&prep, prep.prep_target_us - 1u) ==
-              trspk_prep_slice_us(&prep, prep.prep_target_us - 1u),
-        "just under twice the target keeps the plain slice");
     /* A window presented before it is up, on 50 ms frames: each frame bakes
-     * prep_inplace_us of it (1 us a vertex), not the floor. 16 zones of 900
-     * vertices: whole in 2 frames at 10 ms, 8 at the 2 ms floor. */
+     * prep_inplace_us of it (1 us a vertex), not the floor -- from the step
+     * after the present's, which has the plain slice (it carries the
+     * commit). 16 zones of 900 vertices: whole in 3 frames (the floor, then
+     * 10 ms twice), 8 at the 2 ms floor. */
     fake_init(&f, 0u);
     trspk_bake_host_frame_begin(false);
     f.prep.frame_elapsed_us = 50000u;
@@ -357,7 +350,7 @@ test_budget_never_collapses(void)
         (void)frame(&f, 20000u);
         frames++;
     }
-    CHECK(frames <= 2, "a window with holes was whole in %d frames", frames);
+    CHECK(frames <= 3, "a window with holes was whole in %d frames", frames);
     fake_free(&f);
 }
 
