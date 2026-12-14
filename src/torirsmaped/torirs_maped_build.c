@@ -3942,6 +3942,11 @@ jobs_run_times_record(struct ToriRSMapEd* maped)
     }
     if( jobs->build_unit_count )
         jobs->build_last_units = jobs->build_unit_count;
+    /* Where a Submit's time went, step by step (the build service's own
+     * share and the game server's are logged where they answer). */
+    TORIRS_REPORT("torirsmaped: Submit steps: %s %u, %s %u, %s %u, %s %u ms\n", k_run_times_keys[0],
+        jobs->step_run_ms[0], k_run_times_keys[1], jobs->step_run_ms[1], k_run_times_keys[2], jobs->step_run_ms[2],
+        k_run_times_keys[3], jobs->step_run_ms[3]);
     if( !jobs->have_lane )
         return;
     jobs_run_times_path(jobs, path, sizeof(path));

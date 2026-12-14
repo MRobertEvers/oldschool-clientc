@@ -1754,7 +1754,21 @@ reload_apply(
 
     job->apply_ms[2] = reload_now_ms() - t;
     t = reload_now_ms();
-    if( plan->shadow )
+    if( plan->shadow && plan->delta.script_count > 0 )
+    {
+        int32_t* ids = malloc((size_t)plan->delta.script_count * sizeof(*ids));
+
+        assert(ids);
+        for( int i = 0; i < plan->delta.script_count; i++ )
+            ids[i] = plan->delta.scripts[i].id;
+        ToriRSServer_ScriptsReloadCommitDelta(srv, plan->shadow, plan->scripts_changed, plan->cache->dir, ids,
+                                              plan->delta.script_count);
+        free(ids);
+        plan->shadow = NULL;
+        result->scripts_swapped = plan->scripts_changed;
+        ToriRSServer_ReloadLine(result, "scripts: %d changed, swapped in", plan->scripts_changed);
+    }
+    else if( plan->shadow )
     {
         ToriRSServer_ScriptsReloadCommit(srv, plan->shadow, plan->scripts_changed,
                                          plan->cache->dir);

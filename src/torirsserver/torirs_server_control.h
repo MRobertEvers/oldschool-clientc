@@ -414,6 +414,18 @@ ToriRSServer_ScriptsReloadPrepareDelta(
     char* why,
     size_t why_cap);
 
+/** The same as ToriRSServer_ScriptsReloadCommit for a delta's shadow: the
+ *  boot's reports (missing opcodes, script-id arguments) walk only the
+ *  scripts `ids` lists. */
+void
+ToriRSServer_ScriptsReloadCommitDelta(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int changed,
+    const char* from,
+    const int32_t* ids,
+    int count);
+
 /** Swap a prepared shadow in, at this tick boundary, the old table retired
  *  as ToriRSServer_ScriptsReload retires it. */
 void
