@@ -505,6 +505,22 @@ app_world_loc_refresh_ops(
     struct RS_LocChange c;
 
     assert(ops);
+    /* A varp moved this multiloc: a build of the same map now resolves it
+     * otherwise, so the zones about it no longer hold what the next build
+     * would send there -- never kept (the zone reuse rules' varp rule,
+     * engine/world_builder/world_zone_facts.u.c). Its reach is its footprint
+     * and two tiles, at most a zone past its own for any loc the rules keep
+     * zones beside; a larger one already made its zones unsafe. Only view 0
+     * is zoned. Marked whether or not the re-place below goes ahead. */
+    if( view == WORLDVIEW_ROOT )
+    {
+        struct World const* world = WorldviewRegistry_Get(&app->worldviews, view)->world;
+        int const zone_x = (world->_base_tile_x + scene_x) >> 3;
+        int const zone_z = (world->_base_tile_z + scene_z) >> 3;
+        for( int dz = -1; dz <= 1; dz++ )
+            for( int dx = -1; dx <= 1; dx++ )
+                ToriDraw_SceneZoneMarkDirty(app->scene, zone_x + dx, zone_z + dz);
+    }
     /* A change already pending for the tile and layer is newer than what the
      * scene shows, and it resolves its own transform chain when it loads:
      * re-placing the standing loc over it would undo the server's change. */
