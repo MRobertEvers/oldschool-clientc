@@ -16,6 +16,30 @@ minigames/minigame_volcanic_mine	proposed (0007)	The Volcanic Mine minigame: fos
 minigames/minigame_gotr	proposed (0008)	Guardians of the Rift minigame: gotr_* guardians, barriers, abyssal npcs (26 records).
 areas/area_great_conch	proposed (0008)	Great Conch island: the great_conch_hermit_crab and shell npcs (5 records).
 areas/area_mos_leharmless	proposed (0008)	Mos Le Harmless island fauna: the harmless_island_* animals (5 records), placed on the island squares.
+bosses/boss_hueycoatl	proposed (0009)	The Hueycoatl boss: twelve huey_* records (head phases, tail, body part, pet, seers) share one stem.
+areas/area_myths_guild	proposed (0014)	Myths' Guild: the myths_guild_* npcs (dog, Freja, Primula, Lutwidge, Ellen, adventurer) share one stem and the 38_44 square (6 records).
+minigames/minigame_rat_pits	proposed (0015)	Rat Pits minigame: the twelve pitrat_* pit rats (Ardougne, Keldagrim, Port Sarim, Varrock pits) share one stem and no folder.
+areas/area_port_roberts	proposed (0017)	Port Roberts: seven port_roberts_* npcs (bar patron, bartender, jail and market guards) share one stem.
+bosses/boss_royal_titans	proposed (0018)	Royal Titans boss: Branda, Eldric, their inactive forms, elemental summons and pets (8 records, stems rt_, rtbranda_, rteldric_).
+quests/quest_generalsshadow	proposed (0019)	General's Shadow miniquest: the shadow_maj_* npcs (bouncer, ghost, Khazard, scout, Sin Seer; 7 records) with a miniquest dbrow ref.
+areas/area_slepe	proposed (0020)	Slepe: about 50 slepe_* npcs (children, poor and posh villagers, sisters, lector, boatman) share one stem and the 57_51 to 58_52 squares.
+minigames/minigame_soul_wars	proposed (0021)	Soul Wars minigame on the Isle of Souls: soul_wars_* avatars, souls, barricades and tutorial npcs (about 28 records here).
+minigames/minigame_tempoross	proposed (0022)	Tempoross minigame: tempoross_* boss, pool, lobby and island npcs (about 24 records here).
+areas/area_ferox_enclave	proposed (0026)	Ferox Enclave Wilderness hub: the six wildy_hub_* npcs (acolytes, banker, Ferox, Sigismund, Camarst) share one stem and square 48_56.
+quests/quest_birdsandthewasps	proposed (0027)	The baw_* family (Farmer Bea, bee dealer, honey buzzards, wasp swarms; 15 records) belongs to the quest named by dbrow quest_birdsandthewasps.
+areas/area_clan_hall	proposed (0028)	Clan Hall: the 23 clan_hall_* bankers, gardeners and bartender variants share one stem.
+areas/area_deepfin_point	proposed (0028)	Deepfin Point: 15 deepfin_* dwarves, divers, Brikka and Durrik (its shop already exists as shop/deepfin_point).
+quests/quest_crabquest	proposed (0028)	The crab_* cast (main crab, cutscene crabs, flotsam, penguin; 13 records) is one self-contained new quest.
+quests/quest_ruffsituation	proposed (0028)	The dogq_* cast (Chase, stray dogs and puppies, goblins, outlaws) plus the shelter and adoptable dog pets it unlocks; named by its content code.
+quests/quest_graveyard	proposed (0032)	The graveyard_* family (Fremennik echoes, feast, warband, skeleton guards) is one self-contained quest cast of about 33 records.
+minigames/minigame_mastering_mixology	proposed (0033)	The Mastering Mixology minigame: mm_lab_supervisor and mm_lab_tech npcs (8 records) share one stem.
+quests/quest_bloodmoonrises	proposed (0033)	The sixth Myreque quest (myq6_ stem: Aranei, Sugadinti, Sarei, Veliaf, prisoners; dbrow quest_bloodmoonrises) has no folder; 140+ records share it.
+minigames/minigame_pvptutorial	proposed (0035)	The PvP tutorial (Pete Kayer): 75 pvptut_* npcs (tutor, bosses, sparring partners) are one self-contained feature.
+areas/area_red_rock	proposed (0035)	Red Rock (Sailing port): red_rock_* captain, engineer, sailors and workers (10 records) share one stem.
+minigames/minigame_roguesden	proposed (0035)	Rogues' Den minigame: roguesden_* guards, mazemaster and trader (5 records).
+quests/quest_curseoftheemptylord	proposed (0037)	The Curse of the Empty Lord miniquest: the secret_ghost and secret_ghost_* Mysterious ghosts (14 records here), used by dbrow miniquest_curseoftheemptylord.
+quests/quest_writingsonthewall	proposed (0040)	Writing on the Wall quest: the wotw_* cast (Betty, Hudson, soldiers, villagers; 16 records here), used by dbrow quest_writingsonthewall.
+areas/area_wyrmscraig	proposed (0040)	Wyrmscraig settlement: ten wyrmscraig_* villagers, nobles, shopkeepers and wyrmlings share one stem.
 areas/area_abyss	square table	named from the world map label or worldmap map "abyss"
 areas/area_ancient_cavern	square table	named from the world map label or worldmap map "ancient cavern"
 areas/area_ape_atoll	square table	Ape Atoll (world map label; Maniacal monkey npcs for its dungeon)

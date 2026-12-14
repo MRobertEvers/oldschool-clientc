@@ -1,88 +1,135 @@
-ACCURACY on records that already have a home (rule's folder == their folder)
-rule                   type        covered  correct     pct
-follows_owner          loc            1726     1716   99.4%
-follows_owner          npc             113       13   11.5%
-follows_owner          obj             120      120  100.0%
-follows_owner          varp              1        0    0.0%
-lostcity_home          inv             112        1    0.9%
-lostcity_home          loc             663      336   50.7%
-lostcity_home          npc             270      234   86.7%
-lostcity_home          obj             574      530   92.3%
-lostcity_home          param            14       14  100.0%
-name_family            inv              19        7   36.8%
-name_family            loc            1525     1522   99.8%
-name_family            npc             397      397  100.0%
-name_family            obj             541      541  100.0%
-name_family            varp            579      564   97.4%
-placement_area         loc            1393       26    1.9%
-placement_area         npc             478      161   33.7%
-single_script_folder   inv             253      250   98.8%
-single_script_folder   loc            1375      591   43.0%
-single_script_folder   npc            1207     1150   95.3%
-single_script_folder   obj             819      259   31.6%
-single_script_folder   varbit            2        0    0.0%
-single_script_folder   varp            247      222   89.9%
+FINAL NPC HOMES (answers 0000-0040 + 646 overrides): 9980 records; by top folder: quests 3668, areas 2357, minigames 1270, stay 502, skill_construction 485, sailing 321, player 257, bosses 186, transport_charter 164, npc 143, seasonal 121, skill_slayer 90, skill_farming 70, forestry 56, transport_glider 36, skill_hunter 29, skill_runecraft 28, skill_agility 26, skill_fishing 25, skill_mining 23, skill_thieving 20, skill_woodcutting 16, tutorial 14, interface_bank 10, skill_magic 9, macro_prison_pete 8, macro_frog 6, skill_cooking 4, macro_mime 4, macro_freaky_forester 4, macro_mysterious_old_man 3, macro_evil_bob_island 3, macro_certer 3, interface_farming 2, skill_smithing 2, macro_invite 2, macro_pillory 2, canoes 1, shop 1, macro_genie 1, macro_combilock_pirate 1, skill_crafting 1, macro_evil_twin 1, transport_lovakengj_minecart 1, macro_count_check 1, macro_rick_turpentine 1, macro_jekyll 1, skill_firemaking 1
+STEM TABLE: 449 pure prefixes (>= 95% of >= 10 npc records) + 36 rulings; written to stem_table.tsv
 
-lostcity_home          all types     1633     1115   68.3%
-dbrow_table            all types        0        0    0.0%
-follows_owner          all types     1960     1849   94.3%
-single_script_folder   all types     3903     2472   63.3%
-placement_area         all types     1871      187   10.0%
-name_family            all types     3061     3031   99.0%
+HELD-OUT ACCURACY (records with a known home; `non-aspect`: leaving out records whose only home is doors/ladders_stairs/shop)
+rule               type        covered  correct     pct non-aspect      pct
+follows_owner      loc            1726     1716   99.4%        280  100.0%
+follows_owner      npc            1785     1306   73.2%       1785   73.2%
+follows_owner      obj             120      120  100.0%        120  100.0%
+follows_owner      varp              4        0    0.0%          4    0.0%
+hints_agree        dbrow           138      138  100.0%        138  100.0%
+hints_agree        enum             22       22  100.0%         22  100.0%
+hints_agree        inv               8        8  100.0%          7  100.0%
+hints_agree        loc             743      603   81.2%        235   99.1%
+hints_agree        npc            3381     3373   99.8%       3381   99.8%
+hints_agree        obj             181      156   86.2%        181   86.2%
+hints_agree        varp             92       91   98.9%         92   98.9%
+lostcity_name      dbrow           378      375   99.2%        378   99.2%
+lostcity_name      dbtable          19       19  100.0%         19  100.0%
+lostcity_name      enum             69       69  100.0%         69  100.0%
+lostcity_name      inv             112        1    0.9%          4   25.0%
+lostcity_name      loc             428      190   44.4%        200   95.0%
+lostcity_name      npc             741      708   95.5%        741   95.5%
+lostcity_name      obj             574      530   92.3%        574   92.3%
+lostcity_name      param           117      116   99.1%        117   99.1%
+lostcity_name      struct           14       14  100.0%         14  100.0%
+name_family        dbrow          2992     2992  100.0%       2324  100.0%
+name_family        enum             25       25  100.0%         25  100.0%
+name_family        inv              19        7   36.8%          3  100.0%
+name_family        loc            1525     1522   99.8%        683   99.6%
+name_family        npc            3344     3336   99.8%       3344   99.8%
+name_family        obj             541      541  100.0%        541  100.0%
+name_family        param             8        8  100.0%          8  100.0%
+name_family        varp            740      725   98.0%        740   98.0%
+placement_high     loc             385       17    4.4%         68   25.0%
+placement_high     npc             814      468   57.5%        814   57.5%
+ruling             dbrow           904      904  100.0%        904  100.0%
+ruling             dbtable           4        4  100.0%          4  100.0%
+ruling             inv              10        1   10.0%          1  100.0%
+ruling             loc             186        0    0.0%          1    0.0%
+ruling             npc            1897     1891   99.7%       1897   99.7%
+ruling             obj             167        0    0.0%        167    0.0%
+single_script_folder dbrow            13        5   38.5%         13   38.5%
+single_script_folder inv             253      250   98.8%         11  100.0%
+single_script_folder loc            1375      591   43.0%        282   93.3%
+single_script_folder npc            1207     1150   95.3%       1207   95.3%
+single_script_folder obj             819      259   31.6%        819   31.6%
+single_script_folder varbit            2        0    0.0%          2    0.0%
+single_script_folder varp            247      222   89.9%        244   89.8%
+stem_table         dbrow           354      352   99.4%        354   99.4%
+stem_table         dbtable          13       13  100.0%         13  100.0%
+stem_table         enum             88       87   98.9%         88   98.9%
+stem_table         inv              56        6   10.7%          6  100.0%
+stem_table         loc             860       14    1.6%         86   16.3%
+stem_table         npc            5445     5412   99.4%       5445   99.4%
+stem_table         obj             332        8    2.4%        332    2.4%
+stem_table         param             1        0    0.0%          1    0.0%
 
-LostCity home vs ours, top disagreements (LostCity's folder, mapped -> our folder):
-     26  quests/quest_viking -> ours doors
-     22  quests/quest_mm -> ours ladders_stairs
-     21  areas/area_kalphite -> ours ladders_stairs
-     18  quests/quest_itwatchtower -> ours ladders_stairs
-     16  minigames/game_trawler -> ours ladders_stairs
-     14  minigames/game_gamesroom/general -> ours ladders_stairs
-     11  quests/quest_troll -> ours ladders_stairs
-     11  quests/quest_troll -> ours doors
-     10  quests/quest_biohazard -> ours doors
-     10  quests/quest_legends -> ours doors
-      9  quests/quest_upass -> ours ladders_stairs
-      9  general_use -> ours skill_combat
-      8  areas/area_varrock -> ours shop/varrock
-      8  quests/quest_ikov -> ours doors
-      8  areas/area_ardougne_west -> ours doors
-      8  quests/quest_zombiequeen -> ours doors
-      8  quests/quest_regicide -> ours skill_agility
-      8  quests/quest_viking -> ours ladders_stairs
-      8  minigames/game_gamesroom/general -> ours doors
-      7  quests/quest_zombiequeen -> ours ladders_stairs
-      7  quests/quest_dragon -> ours doors
-      7  quests/quest_horror -> ours ladders_stairs
-      7  skill_agility -> ours ladders_stairs
-      7  skill_woodcutting -> ours skill_combat
-      6  areas/area_alkharid -> ours shop/al_kharid
+HINTS AGREE, per pair of kinds (held out):
+  dbrow      lostcity_name+name_family              12     12  100.0%
+  dbrow      name_family+stem_table                126    126  100.0%
+  enum       name_family+stem_table                 18     18  100.0%
+  inv        single_script_folder+stem_table         6      6  100.0%
+  loc        follows_owner+lostcity_name            82     82  100.0%
+  loc        follows_owner+name_family             398    398  100.0%
+  loc        follows_owner+placement_high            8      8  100.0%
+  loc        follows_owner+single_script_folder    190    188   98.9%
+  loc        lostcity_name+name_family              60     60  100.0%
+  loc        lostcity_name+placement_high           12     11   91.7%
+  loc        lostcity_name+single_script_folder    120     61   50.8%
+  loc        lostcity_name+stem_table                9      0    0.0%
+  loc        name_family+single_script_folder      197    197  100.0%
+  loc        placement_high+single_script_folder     22     13   59.1%
+  loc        single_script_folder+stem_table        80      6    7.5%
+  npc        follows_owner+lostcity_name            13     13  100.0%
+  npc        follows_owner+name_family             596    596  100.0%
+  npc        follows_owner+single_script_folder      6      5   83.3%
+  npc        follows_owner+stem_table              771    771  100.0%
+  npc        lostcity_name+name_family             119    119  100.0%
+  npc        lostcity_name+placement_high          166    161   97.0%
+  npc        lostcity_name+single_script_folder    116    115   99.1%
+  npc        lostcity_name+stem_table              115    115  100.0%
+  npc        name_family+placement_high             97     97  100.0%
+  npc        name_family+single_script_folder      228    228  100.0%
+  npc        name_family+stem_table               1602   1602  100.0%
+  npc        placement_high+single_script_folder     49     47   95.9%
+  npc        placement_high+stem_table              77     77  100.0%
+  npc        single_script_folder+stem_table       682    681   99.9%
+  obj        follows_owner+name_family              21     21  100.0%
+  obj        follows_owner+single_script_folder     20     20  100.0%
+  obj        lostcity_name+name_family              26     26  100.0%
+  obj        lostcity_name+single_script_folder    137    127   92.7%
+  obj        name_family+single_script_folder       46     46  100.0%
+  obj        single_script_folder+stem_table        19      6   31.6%
+  varp       name_family+single_script_folder       92     91   98.9%
 
-trusted (rule, type) pairs, most accurate first (>= 90% on >= 20 records; the rest is evidence only):
-  inv        single_script_folder
-  loc        name_family > follows_owner
-  npc        name_family > single_script_folder
-  obj        name_family > follows_owner > lostcity_home
-  varp       name_family
+TRUSTED (>= 90% on >= 20 held-out, non-aspect), in precedence order:
+  dbrow      ruling > lostcity_name > stem_table > name_family > hints_agree
+  enum       lostcity_name > stem_table > name_family > hints_agree
+  loc        lostcity_name > follows_owner > name_family > single_script_folder > hints_agree
+  npc        ruling > lostcity_name > stem_table > name_family > single_script_folder > hints_agree
+  obj        lostcity_name > follows_owner > name_family
+  param      lostcity_name
+  varp       name_family > hints_agree
 
-PLACED by rule (unorganized records)
-  follows_owner          loc           1609
-  follows_owner          obj           3466
-  lostcity_home          obj           1838
-  name_family            loc            194
-  name_family            npc             97
-  name_family            obj            201
-  name_family            varp            54
-  single_script_folder   inv             49
-  single_script_folder   npc           4442
-  total placed 11950
-STAY in _unpack (no text, no evidence, no real data): {'dbrow': 8285, 'dbtable': 11, 'enum': 4197, 'healthbar': 62, 'hitsplat': 31, 'idk': 305, 'inv': 554, 'loc': 5775, 'mapelement': 119, 'npc': 851, 'obj': 1021, 'overlay': 659, 'param': 1892, 'seq': 6627, 'spotanim': 2833, 'struct': 1267, 'underlay': 264, 'varbit': 13703, 'varc': 1595, 'varp': 2493}, total 52544
+FILED BY RULE (unorganized records, npc excluded: the answers file them)
+  follows_owner      loc           1579
+  follows_owner      obj           3376
+  hints_agree        dbrow           18
+  hints_agree        loc            392
+  lostcity_name      loc           1704
+  lostcity_name      npc            472
+  lostcity_name      obj           1919
+  lostcity_name      param            1
+  name_family        loc            184
+  name_family        npc            143
+  name_family        obj             82
+  name_family        varp            54
+  ruling             dbrow          739
+  ruling             npc            799
+  single_script_folder loc           5506
+  single_script_folder npc           1981
+  stem_table         dbrow         3329
+  stem_table         npc           1823
+  total filed 24101, of which into a per-aspect folder (doors/ladders_stairs/shop/shop_universal): 172
+STAY by rule (no name, examine, placement, reference, stem or real data): {'dbrow': 7035, 'dbtable': 8, 'enum': 4197, 'healthbar': 62, 'hitsplat': 31, 'idk': 305, 'inv': 483, 'loc': 3753, 'mapelement': 119, 'npc': 172, 'obj': 920, 'overlay': 659, 'param': 1892, 'seq': 5163, 'spotanim': 2182, 'struct': 1267, 'underlay': 264, 'varbit': 13707, 'varc': 1595, 'varp': 2495}, total 46309
 
 GENERIC records (one definition, many places), unorganized:
   npc: placed in >= 2 areas 302 (with real data 285); a display name shared by >= 5 records and placed in >= 2 squares 349
   loc: placed in >= 2 areas 5062 (with real data 422); a display name shared by >= 5 records and placed in >= 2 squares 2877
   obj: used by records of >= 2 homes 1064 (drop tables, shops, quests sharing it)
 
-BATCHES: kept 0000-0008 (2304 records); rebuilt 0009-0494: 486 files, 119874 records (+6 held-out each while the pool lasts: 1548 used); first type per batch {'npc': 32, 'obj': 102, 'loc': 209, 'dbrow': 36, 'dbtable': 1, 'enum': 8, 'inv': 1, 'mapelement': 5, 'param': 4, 'seq': 35, 'spotanim': 6, 'struct': 12, 'varbit': 25, 'varp': 10}
-  per type: {'npc': 7659, 'obj': 25519, 'loc': 51728, 'dbrow': 8964, 'dbtable': 263, 'enum': 1796, 'healthbar': 28, 'hitsplat': 52, 'idk': 2, 'inv': 159, 'mapelement': 1147, 'param': 878, 'seq': 8660, 'spotanim': 1645, 'struct': 2784, 'varbit': 6220, 'varp': 2370}; with real data: {'npc': 4385, 'obj': 327, 'loc': 2969, 'varp': 151}; carrying family_home: {'npc': 55}
-  name families bigger than a batch (split): 7
-  folder registry answers/_folders.tsv: 84 declared folders
+BATCHES: kept 0000-0040 (10296 records); rebuilt 0041-0471: 431 files, 106158 records (+6 held-out each while the pool lasts: 1519 used); first type per batch {'obj': 103, 'loc': 187, 'dbrow': 25, 'dbtable': 1, 'enum': 8, 'inv': 1, 'mapelement': 5, 'param': 4, 'seq': 41, 'spotanim': 9, 'struct': 12, 'varbit': 25, 'varp': 10}
+  per type: {'obj': 25607, 'loc': 46188, 'dbrow': 6128, 'dbtable': 266, 'enum': 1796, 'healthbar': 28, 'hitsplat': 52, 'idk': 2, 'inv': 279, 'mapelement': 1147, 'param': 877, 'seq': 10124, 'spotanim': 2296, 'struct': 2784, 'varbit': 6216, 'varp': 2368}; with real data: {'obj': 186, 'loc': 2231, 'varp': 151}; carrying family_home: {}
+  name families bigger than a batch (split): 6
+  folder registry answers/_folders.tsv: 108 declared folders

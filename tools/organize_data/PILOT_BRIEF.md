@@ -1,6 +1,6 @@
 # Filing records into home folders: brief for a classifying agent
 
-You are filing game-content records (npcs first) of an Old School RuneScape revision-243 content
+You are filing game-content records (npcs are done; now objs, locs, then the rest) of an Old School RuneScape revision-243 content
 repository into "home" folders, the way the LostCity project organizes its content: a record
 lives where a person would look for it: the AREA it stands in, the QUEST or MINIGAME it belongs
 to, the SKILL it serves. You produce a MAPPING only (one answer line per record). You never edit
@@ -24,10 +24,26 @@ Read first:
 Each batch file `batches/NNNN.jsonl` has about 250 records, one JSON object per line: `t` type,
 `id`, `n` internal name, `text` display name, `desc` examine text, a few keys that say what it is,
 `models`, `placed` (squares with counts), and where present `refs` (scripts or records that name
-it), `hints` (what weak rules suggested, e.g. a LostCity counterpart's home), `family_home`
-(where earlier answers put records of the same name stem: stay consistent with it unless the
-evidence says otherwise), `real` (1 = the record carries real authored data and should get a home
-if at all possible).
+it), `hints` (what the rules suggested: `lostcity_name`, `follows_owner`, `name_family`,
+`single_script_folder`, `stem_table`, `placement_high`, `ruling`), `family_home` (the stem table's
+home for the record's name prefix, `prefix*: folder (N npc, P%)`, given only for types where the
+stem table files right; it WINS unless the record plainly belongs elsewhere), `real` (1 = the
+record carries real authored data and should get a home if at all possible).
+What the rules could already file is filed; what reaches you is where the evidence disagrees or
+is thin. For objs and locs a `stem_table` hint is WEAK (an npc prefix names an obj's or loc's home
+right in under one case in five): weigh it last.
+- An OBJ's evidence: `used_by` (the npcs, shops, drop tables, enums and quests whose records name
+  it, with their homes: `npc hans@areas/area_lumbridge`), `scripts` (folders whose scripts name
+  it), `ops`/`wearpos`/`cost`/`members` (what it is: a tool, a weapon, a quest item), `lostcity`.
+  A quest item goes to the quest; a skill product or tool to the skill; an item one area's shop or
+  npc alone uses to that area; an item many features share (bones, coins, a rune, a common
+  weapon) to `general/configs/<family>.obj`.
+- A LOC's evidence: `placed` (where it stands, with the square table's area), `scripts`,
+  `ops`/`shape`/`width`/`length` (a door, a ladder, a tree, a bank booth, plain scenery), `desc`
+  (examine text), `lostcity`. A loc a quest's scripts operate goes to the quest; a skill resource
+  (tree, rock, fishing spot, altar, range, anvil, patch) to the skill; a door/ladder/stair of an
+  area to the area; scenery that stands in one area to that area; the same scenery standing in
+  two or more areas to `general/configs/<family>.loc`; unnamed, unplaced scenery `stay`s.
 
 How to decide, in this order of weight:
 0. FOLLOW LOSTCITY WHEN ABLE (the owner's rule). If the record has an unambiguous LostCity
