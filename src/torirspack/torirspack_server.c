@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 /* ---- big-endian ------------------------------------------------------------ */
 
@@ -1909,6 +1910,33 @@ src_file(
     return src_fail(err, group, "%s: no file %u", group->name, file_id);
 }
 
+/* TORIRSPACK_TIMES: each server index's share of the build. */
+static void
+ts_time(const char* what)
+{
+    static int on = -1;
+    static double last;
+    double t;
+
+    if( on < 0 )
+        on = getenv("TORIRSPACK_TIMES") != NULL;
+    if( !on )
+        return;
+#if defined(_WIN32)
+    t = (double)clock() / CLOCKS_PER_SEC;
+#else
+    {
+        struct timespec now;
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        t = (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+    }
+#endif
+    if( what && last > 0 )
+        printf("torirspack: time:   server %s %.3f s\n", what, t - last);
+    last = t;
+}
+
 static void
 src_index_format(
     void* ctx,
@@ -1919,6 +1947,12 @@ src_index_format(
 {
     struct TorirsPack_Server* server = ctx;
 
+    {
+        static char what[64];
+
+        ts_time(what[0] ? what : NULL);
+        snprintf(what, sizeof(what), "index %u", index->id);
+    }
     format->protocol = 7;
     format->named = !index_has_records(server, index);
     if( index->id < 64 && (server->skip_indexes & ((uint64_t)1 << index->id)) )
@@ -1981,6 +2015,7 @@ TorirsPack_ServerBuild(
     memset(err, 0, sizeof(*err));
 
     printf("Laying out the %s output\n", server->config->outputs[server->output].name);
+    ts_time(NULL);
     free(server->client_id_groups);
     server->client_id_groups = malloc(((size_t)server->type_count + 1) * sizeof(uint32_t));
     assert(server->client_id_groups);
@@ -2048,6 +2083,7 @@ TorirsPack_ServerBuild(
         return 0;
     }
 
+    ts_time("records laid out");
     length = RSCache_PackStampWrite(stamp, server->stamp_text, sizeof(server->stamp_text));
     assert(length > 0 && (size_t)length < sizeof(server->stamp_text));
     server->stamp_size = (uint32_t)length;
@@ -2066,6 +2102,7 @@ TorirsPack_ServerBuild(
         options.previous_table = src_previous_table;
     ok = RSCache_PackBuild(server->config, server->config->outputs[server->output].name, &source,
                            out_dir, &options, out_master_crc, err);
+    ts_time("last index and the master index");
     if( ok && server->reuse_inputs )
         printf("torirspack: %ld script group(s) taken from %s\n", server->scripts_reused,
                server->reuse_dir);
