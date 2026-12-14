@@ -3812,7 +3812,7 @@ ToriRSMapEd_BindLiveFromEnv(
      * its builds are told what changed, as a session's are. */
     if( maped->jobs->store && maped->writable && !maped->changes )
     {
-        maped->changes = ToriRSMapEdChangeSet_New();
+        maped->changes = ToriRSMapEdChangeSet_New(maped->content_dir);
         if( !maped->watch )
             ToriRSMapEd_WatchStart(maped);
     }

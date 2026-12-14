@@ -92,7 +92,7 @@ ToriRSMapEd_OpenSession(
         /* Edits made in another program show within a second, and are in
          * the next Submit's changed set. */
         if( maped->writable )
-            maped->changes = ToriRSMapEdChangeSet_New();
+            maped->changes = ToriRSMapEdChangeSet_New(maped->content_dir);
         ToriRSMapEd_WatchStart(maped);
         /* Old sessions' saved indexes (~150 MB each) do not pile up:
          * TORIRSMAPED_CATALOG_PRUNE_DAYS (default 30; 0 keeps them). */

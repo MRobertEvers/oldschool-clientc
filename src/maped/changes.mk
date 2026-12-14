@@ -17,7 +17,9 @@ test-maped-changeset:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/maped_changeset_test torirsmaped/torirs_maped_watch_set.c \
 		torirsmaped/test/changeset_test.c $(MAPED_TEST_LDFLAGS)
-	./$(OBJ_DIR)/maped_changeset_test
+	rm -rf $(OBJ_DIR)/tmp/maped_changeset
+	mkdir -p $(OBJ_DIR)/tmp
+	./$(OBJ_DIR)/maped_changeset_test $(abspath $(OBJ_DIR)/tmp/maped_changeset)
 
 # A running world's view of a development store's deltas
 # (torirsserver/torirs_server_servcache_delta.c): the session folder of a

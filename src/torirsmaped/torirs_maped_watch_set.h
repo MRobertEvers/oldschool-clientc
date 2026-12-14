@@ -27,7 +27,8 @@
  * to the next set.
  *
  * Paths are content-relative with '/' separators. A name starting with '.'
- * (in any folder) is not content and is never kept.
+ * (in any folder) is not content, nor is one ending in ".tmp" (a save's
+ * temporary file, renamed into place): neither is kept.
  *
  * Compiled as its own unit (MAPED_SERVER_SRCS, src/maped/changes.mk) and
  * alone into its test (test-maped-changeset).
@@ -45,8 +46,12 @@ struct ToriRSMapEdChangeList
     int catch_up;
 };
 
-/** A new set: its first build owes the catch-up. */
-struct ToriRSMapEdChangeSet* ToriRSMapEdChangeSet_New(void);
+/** A new set over the content tree at `content_root` (NULL: no echo
+ *  filtering, a test's): its first build owes the catch-up. With a root, a
+ *  path noted again after a build took it, whose size and mtime are still
+ *  what they were when it was taken (the watcher's echo of this server's own
+ *  save, arriving after the Submit's build started), is not noted again. */
+struct ToriRSMapEdChangeSet* ToriRSMapEdChangeSet_New(const char* content_root);
 
 void ToriRSMapEdChangeSet_Free(struct ToriRSMapEdChangeSet* set);
 
