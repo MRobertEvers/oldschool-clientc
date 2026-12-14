@@ -17,6 +17,7 @@
 #include "checksum.h"
 #include "cs2/cs2_names.h"
 #include "dat2disk.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "rscache_packbuild.h"
 #include "rscache_serverpack.h"
@@ -569,6 +570,10 @@ struct rv_group
     /* What open_group hands PackBuild for a whole group. */
     uint32_t* child_ids;
     int32_t* child_hashes;
+    /* The previous generation's group as it is (a partial build's group
+     * taken whole): PackBuild copies its entry, nothing is read or written
+     * (RSCache_PackSource.inherit). */
+    int inherit;
 };
 
 struct rv_build
@@ -597,7 +602,63 @@ struct rv_build
     int scripts_index;
     int groups_whole;
     int groups_files;
+    /* A partial build's previous generation (CP_Ctx.exact_previous), opened
+     * on first use: its tables say which groups can be inherited. */
+    struct RSCache_Dat2Disk* previous;
+    int previous_tried;
+    int groups_inherited;
 };
+
+/* The previous generation's table of the index being prepared, when the
+ * build is partial (only then is a group inherited); NULL otherwise. */
+static const struct RSCache_ReferenceTable*
+rv_previous_table_of(
+    struct rv_build* b,
+    int table_id)
+{
+    if( !b->ctx->gen_partial || !b->ctx->exact_previous[0] )
+        return NULL;
+    if( !b->previous_tried )
+    {
+        b->previous_tried = 1;
+        cp_track_suspend();
+        b->previous = RSCache_Dat2DiskOpenReadOnlyLazy(b->ctx->exact_previous);
+        cp_track_resume();
+    }
+    if( !b->previous )
+        return NULL;
+    return RSCache_Dat2DiskReferenceTable(b->previous, table_id);
+}
+
+/* A group taken whole from the previous build, which the previous
+ * generation lists: inherited instead of read. */
+static int
+rv_inheritable(
+    struct rv_build* b,
+    int group_id)
+{
+    const struct RSCache_ReferenceTable* previous;
+
+    /* The client scripts' compile may read an earlier script back from the
+     * stand-in: those are taken whole, as before. */
+    if( b->scripts_index )
+        return 0;
+    previous = rv_previous_table_of(b, b->table_id);
+    return previous && RSCache_ReferenceTableHasArchive(previous, group_id);
+}
+
+static const struct RSCache_ReferenceTable*
+rv_previous_table(
+    void* opaque,
+    const struct RSCache_PackRevIndex* index)
+{
+    return rv_previous_table_of(opaque, (int)index->id);
+}
+
+static int
+rv_inherit(
+    void* opaque,
+    const struct RSCache_PackBuildRef* ref);
 
 static void
 rv_group_release(struct rv_group* g)
@@ -1290,6 +1351,20 @@ rv_take_type(
         !cp_prevbuild_line_same(u, rv_group_line_hash(group)) ||
         !cp_type_unit_records_same(u, group->type, b->bit) || !cp_read_set_same(&u->reads) )
         return NULL;
+    /* The stand-in holds its records and the previous generation its group:
+     * inherited, nothing read (*out_bytes NULL). */
+    if( ctx->stand_in_configs && rv_inheritable(b, (int)group->id) )
+    {
+        g->file_ids = malloc(((size_t)u->file_count + 1) * sizeof(*g->file_ids));
+        assert(g->file_ids);
+        for( int k = 0; k < u->file_count; k++ )
+            g->file_ids[k] = (uint32_t)u->file_ids[k];
+        g->file_count = u->file_count;
+        cp_type_unit_replay(ctx, u);
+        *out_bytes = NULL;
+        *out_size = 0;
+        return u;
+    }
     bytes = cp_exact_previous_container(ctx, b->table_id, (int)group->id, &size);
     if( !bytes )
         return NULL;
@@ -1482,6 +1557,17 @@ rv_prepare_configs(struct rv_build* b)
 
         if( !taken[i] )
             continue;
+        if( !bytes[i] )
+        {
+            /* Inherited (rv_take_type). */
+            g->inherit = 1;
+            g->ready = 1;
+            b->groups_whole++;
+            b->groups_inherited++;
+            cp_prevbuild_note_line(pb, (int32_t)group->id, rv_group_line_hash(group));
+            cp_prevbuild_group_reused(pb, taken[i]);
+            continue;
+        }
         g->whole = bytes[i];
         g->whole_size = sizes[i];
         bytes[i] = NULL;
@@ -2202,6 +2288,23 @@ rv_prepare_assets(struct rv_build* b)
             if( previous && cp_prevbuild_stand_in_names_moved(ctx->prevbuild) &&
                 !rv_names_same(ctx, previous) )
                 previous = NULL;
+            /* Inherited: the previous generation's entry, its bytes not read. */
+            if( previous && rv_inheritable(b, (int)group->id) )
+            {
+                struct rv_group* g = &b->groups[rv_slot(b, group)];
+
+                if( !rv_encode_flush(b, &pending, &dirty) )
+                {
+                    ok = 0;
+                    break;
+                }
+                g->inherit = 1;
+                g->ready = 1;
+                b->groups_whole++;
+                b->groups_inherited++;
+                cp_prevbuild_group_reused(ctx->prevbuild, previous);
+                continue;
+            }
             uint8_t* bytes = previous ? cp_exact_previous_container(ctx, b->table_id,
                                                                     (int)group->id, &size)
                                       : NULL;
@@ -2670,6 +2773,16 @@ rv_file(
     return 1;
 }
 
+static int
+rv_inherit(
+    void* opaque,
+    const struct RSCache_PackBuildRef* ref)
+{
+    struct rv_build* b = opaque;
+
+    return b->groups && rv_ref_group(b, ref)->inherit;
+}
+
 static void
 rv_close_group(
     void* opaque,
@@ -2781,16 +2894,22 @@ cp_rev_build(
     source.group = rv_whole;
     source.file = rv_file;
     source.close_group = rv_close_group;
+    source.inherit = rv_inherit;
     memset(&options, 0, sizeof(options));
     options.ctx = &b;
     options.index_format = rv_index_format;
     options.trailer = 0;
+    if( ctx->gen_partial )
+        options.previous_table = rv_previous_table;
 
     if( ctx->client_keys_on )
         memset(ctx->client_key_hits, 0, (size_t)ctx->client_key_count);
     ok = RSCache_PackBuild(config, output, &source, out_dir, &options, out_master_crc, err);
     rv_index_time(-1);
     rv_index_release(&b);
+    RSCache_Dat2DiskFree(b.previous);
+    if( b.groups_inherited )
+        printf("  %d group(s) inherited from the previous generation\n", b.groups_inherited);
     /* An entry no server section states any more is stale: the list only
      * shrinks, and an entry nothing needs is one the owner would rule on for
      * nothing. Checked after an output that packed config records. */

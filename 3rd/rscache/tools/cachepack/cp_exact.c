@@ -1941,6 +1941,10 @@ cp_parallel_for(
 struct finish_job
 {
     int id;
+    /* Not in the packed folder: inherited from the previous generation
+     * (a partial build's PackBuild entered its previous entry, or found the
+     * container it made the previous one's); its entry stands as it is. */
+    int inherited;
     uint8_t* bytes;
     uint32_t size;
     const struct cp_exact_group* g;
@@ -2016,6 +2020,8 @@ finish_encode(
     const struct cp_exact_group* g = job->g;
 
     job->uncompressed = -1;
+    if( job->inherited )
+        return;
     if( job->decode && !job->encoded )
     {
         uint32_t bound = RSCache_ContainerExactBound(job->plain_size, g->compression);
@@ -2066,6 +2072,7 @@ cp_exact_finish(
     int have_previous;
     long memo_hits = 0;
     long passed_through = 0;
+    long inherited = 0;
 
     /* The library's write path holds this directory's files open. */
     RSCache_Dat2DiskWriteFlush();
@@ -2244,6 +2251,12 @@ cp_exact_finish(
 
                 job->id = id;
                 job->bytes = raw_read(&in, t, id, &job->size);
+                if( !job->bytes && ctx->gen_partial )
+                {
+                    job->inherited = 1;
+                    job->g = exact_find(&st, id);
+                    continue;
+                }
                 if( !job->bytes )
                 {
                     fprintf(stderr, "cachepack: idx%d group %d is in the packed table and not "
@@ -2322,6 +2335,16 @@ cp_exact_finish(
                 int id = job->id;
                 int uncompressed = job->uncompressed;
 
+                if( job->inherited )
+                {
+                    const struct exact_memo_entry* before =
+                        have_previous ? exact_memo_find(&g_prev.memo, t, id) : NULL;
+
+                    if( g && before && ctx->exact_memo_out[0] )
+                        exact_memo_add(&memo_out, before);
+                    inherited++;
+                    continue;
+                }
                 if( job->through )
                 {
                     if( ctx->exact_memo_out[0] )
@@ -2464,8 +2487,9 @@ cp_exact_finish(
 
     exact_memo_free(&memo_out);
     printf("  %d table(s) stated: %ld group(s) re-stated, %ld kept as packed (new to the tree or "
-           "in an unstated index, %ld such index(es)), %ld stated and not packed\n",
-           tables_stated, restated, kept, extra_tables, missing);
+           "in an unstated index, %ld such index(es)), %ld stated and not packed, %ld inherited from "
+           "the previous generation\n",
+           tables_stated, restated, kept, extra_tables, missing, inherited);
     if( have_previous )
         printf("  %ld of the re-stated group(s) taken from %s (same payload, compression, "
                "trailer and key; %ld of them never decoded)\n",
