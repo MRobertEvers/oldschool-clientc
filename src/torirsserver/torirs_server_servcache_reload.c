@@ -1418,7 +1418,12 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     else
         ToriRSServer_ReloadLine(result, "reload: a packed pair, by diff against the running one (no development "
                                         "store)");
-    if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
+    /* A store publishes a generation's two halves together, from one build:
+     * they are each other's pair by construction, and the stamp check (the
+     * client cache opened, its master index computed) is a packed pair's. */
+    if( following )
+        snprintf(cache->client_dir, sizeof(cache->client_dir), "%s", client_dir);
+    else if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
     {
         refuse(result,
                "the server cache %s is not the client cache %s's pair (stamp; see the server "
