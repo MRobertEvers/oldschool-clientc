@@ -220,7 +220,7 @@ es3_os241_queue_run(
 /*
  * One model's faces queued as runs, in the order given. Face f is vertices
  * absolute_base + 3f of the placement's binding, except a Post-TFA record's
- * projector face, which is in its arena's projector stream
+ * projector face, which is in its zone's projector stream
  * (es3_face_first_vertex): a run ends where the binding changes, and the next
  * one goes on after it, so the order is kept across the two.
  */
@@ -826,20 +826,18 @@ es3_os241_bake_pose(
 }
 
 /*
- * A WORLD RECORD into its build (`vbo` in the common vertex) at
+ * A ZONE'S RECORD into the zone's scratch (`vbo` in the common vertex) at
  * `vertex_base`: three common vertices per face, except a face whose texture
  * lies off its own plane (trspk_toridraw_face_needs_projector), whose triplet
  * there is degenerate (corner A three times: no area, nothing drawn) and whose
  * three projector vertices are appended after the record, in face order, in
- * the same arena (es3_os241tfa_vertex.h). A straight append: no lookup, no
- * dedup. The run starts on an even slot and never crosses a page, so it sits
- * in one arena and reads at a 32 byte stride there.
+ * the same scratch (es3_os241tfa_vertex.h). A straight append: no lookup, no
+ * dedup. The run starts on an even slot and never crosses a page, so it reads
+ * at a 32 byte stride in the zone's buffer.
  *
- * `reuse_slot` is the run this record had (a re-bake into its reservation
- * after a GPU loss, UINT32_MAX for none): taken again when the count is the
- * same. Returns the faces sent to the projector stream; *out_slot is the
- * run's first slot and *out_rank (owned by the caller) each face's rank, NULL
- * with none.
+ * Returns the faces sent to the projector stream; *out_slot is the run's
+ * first slot and *out_rank (owned by the caller) each face's rank, NULL with
+ * none.
  */
 static uint32_t
 es3_os241_bake_record(
@@ -849,8 +847,6 @@ es3_os241_bake_record(
     uint32_t vertex_base,
     struct ToriDraw_ModelHandle model_handle,
     const struct ToriDraw_Position* world_position,
-    uint32_t reuse_slot,
-    uint32_t reuse_faces,
     uint32_t* out_slot,
     uint16_t** out_rank)
 {
@@ -904,19 +900,12 @@ es3_os241_bake_record(
             es3_argb_to_rgba_bytes(v->argb_c), face.atlas.u[2], face.atlas.v[2], face.cell, bias);
     }
     trspk_vbo_mark_dirty_range(vbo, vertex_base, (uint32_t)face_count * 3u);
-    renderer->os241_common_faces += (uint64_t)((uint32_t)face_count - projector_faces);
     if( projector_faces == 0u )
         return 0u;
 
     /* The run: 6 slots a face (three 32 byte vertices), whole in one page
      * (trspk_os241_place_projector_run, shared with the OpenGL renderer). */
-    if( reuse_slot != UINT32_MAX && reuse_faces == projector_faces )
-    {
-        slot = reuse_slot;
-        trspk_vbo_materialize(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
-    }
-    else
-        slot = trspk_os241_place_projector_run(vbo, projector_faces);
+    slot = trspk_os241_place_projector_run(vbo, projector_faces);
     for( uint32_t face_index = 0u; face_index < (uint32_t)face_count; face_index++ )
     {
         struct ES3Os241Face face;
@@ -932,7 +921,6 @@ es3_os241_bake_record(
             es3_os241_face_projector(model_handle, face_index, &placement, &face, projector));
     }
     trspk_vbo_mark_dirty_range(vbo, slot, projector_faces * 3u * TRSPK_ES3_OS241_PROJECTOR_SLOTS);
-    renderer->os241_projector_faces += projector_faces;
     *out_slot = slot;
     *out_rank = rank;
     return projector_faces;
@@ -960,47 +948,10 @@ es3_os241_bake_into_arena(
     return vertex_base;
 }
 
-/* A world-build record: taken, baked in this vertex, classified into the
- * build's material table. What this renderer hands es3_world_prefill. */
-static void
-es3_os241_world_record_bake(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record)
-{
-    struct TRSPK_WorldRecord const* baking;
-    struct TRSPK_Batch32Reservation reservation;
-    assert(renderer);
-    assert(slot);
-    baking = &slot->records[record];
-    trspk_world_record_take(slot, record, &reservation);
-    {
-        /* The run it had, when baked again into its reservation (a GPU loss). */
-        uint32_t reuse_slot = UINT32_MAX;
-        uint32_t reuse_faces = 0u;
-        uint32_t run_slot;
-        uint16_t* rank;
-        uint32_t projector_faces;
-        es3_zbuffer_batch_pose_projector_run(
-            renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, &reuse_slot, &reuse_faces);
-        projector_faces = es3_os241_bake_record(renderer, reservation.vbo, reservation.triangles,
-            reservation.vertex_base, baking->model, &baking->world_position, reuse_slot, reuse_faces, &run_slot,
-            &rank);
-        es3_zbuffer_batch_pose_baked(
-            renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
-        es3_zbuffer_batch_pose_projector(renderer, slot, baking->element_id, baking->anim_index, baking->pose_id,
-            projector_faces,
-            projector_faces ? ES3_WORLD_PROJECTOR_BINDING + trspk_bake_arena_of(&renderer->bake, run_slot) : 0u,
-            projector_faces ? trspk_bake_arena_offset(&renderer->bake, run_slot) / TRSPK_ES3_OS241_PROJECTOR_SLOTS
-                            : 0u,
-            rank);
-    }
-}
-
 /*
  * A zone's record (core/trspk_zone.h): baked in this vertex at its zone-local
  * position into the zone's scratch, its projector run (if any) appended after
- * it there, classified into the build table. The run is the zone's: read
+ * it there, classified into the zone table. The run is the zone's: read
  * through the zone's projector binding, at its slot / 2 (a projector vertex
  * is two common slots, from the buffer's start). A zone is baked whole and
  * once, so no run is taken again (a GPU loss bakes the zone afresh).
@@ -1021,7 +972,7 @@ es3_os241_zone_record_bake(
     assert(renderer);
     baking = trspk_zone_record(renderer->bake.zones, record);
     projector_faces = es3_os241_bake_record(renderer, vbo, triangles, vertex_base, baking->model, &baking->position,
-        UINT32_MAX, 0u, &run_slot, &rank);
+        &run_slot, &rank);
     es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
     es3_zbuffer_zone_pose_projector(renderer, baking->element_id, baking->anim_index, baking->pose_id,
         projector_faces,
@@ -1099,18 +1050,13 @@ es3_os241_place_model(
     int const pose_id = placement->pose_id;
     uint32_t binding = group;
     uint32_t vertex_base = UINT32_MAX;
-    int world;
 
     if( !placement->dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return false;
     if( placement->dynamic )
         vertex_base = es3_os241_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
-    else if( (world = es3_zbuffer_place_static_world(renderer, command, placement, &vertex_base)) != 0 )
-    {
-        if( world < 0 )
-            return false;
+    else if( es3_zbuffer_place_zone(renderer, command, placement, &vertex_base) )
         binding = placement->binding;
-    }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
@@ -1267,10 +1213,7 @@ TRSPK_Renderer_ES3_Os241TfaRenderFrame(
         return;
     ToriRS_FrameBegin(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
-    {
-        es3_prefetch_ahead(renderer, frame);
         es3_os241_dispatch(renderer, &command);
-    }
     ToriRS_FrameEnd(frame);
     if( renderer->in3d )
         es3_os241_end_3d(renderer);
@@ -1280,7 +1223,7 @@ TRSPK_Renderer_ES3_Os241TfaRenderFrame(
         es3_scale_target_present(renderer);
     es3_frame_census_end(renderer);
     es3_frame_readback(renderer);
-    es3_world_prefill(renderer, render_start_us, es3_os241_world_record_bake);
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 /*
@@ -1311,7 +1254,7 @@ TRSPK_Renderer_ES3_Os241TfaInit(
     es3_os241_create(renderer);
     es3_set_world_shaders(renderer, &es3_world_shaders_os241tfa);
     es3_zone_set_bake(renderer, es3_os241_zone_record_bake, es3_zbuffer_zone_dropped);
-    if( !es3_init_gl(renderer, window, scene, 24, "Post-TFA OSRS", ES3_WORLD_COPY_RELEASED) )
+    if( !es3_init_gl(renderer, window, scene, 24, "Post-TFA OSRS") )
     {
         es3_os241tfa_destroy(renderer);
         es3_zbuffer_destroy(renderer);

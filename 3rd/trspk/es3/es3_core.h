@@ -115,15 +115,14 @@
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
 
+#include "core/trspk_anim_track.h"
 #include "core/trspk_atlas.h"
-#include "core/trspk_batch32.h"
 #include "core/trspk_ibo.h"
 #include "core/trspk_modelarena.h"
-#include "core/trspk_element_mask.h"
 #include "core/trspk_pose.h"
+#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
-#include "core/trspk_world_build.h"
 #include "core/trspk_world_watch.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_polygon.h"
@@ -204,8 +203,8 @@ struct TRSPK_PoseKey;
 #define ES3_WIDGET_CONFIG_NONE (-2)
 #define ES3_WIDGET_CONFIG_SKIP (-3)
 
-/* Vertex stream bindings: the two arena groups, the world build's buffer, and
- * the per-frame ordered stream the actors are baked into.
+/* Vertex stream bindings: the model groups, the static group's pages, the
+ * per-frame ordered stream the actors are baked into, and the zones.
  *
  * There is no resident-window binding here. The GLES2 renderer has one
  * because its painter path cannot index the retained world -- a U16 index
@@ -214,51 +213,32 @@ struct TRSPK_PoseKey;
  * into a ring it CAN index. With 32-bit indices the retained buffers are
  * directly indexable and the ring has nothing to do. */
 /*
- * Round 2b: the retained static group and the world build live in buffers of
- * the bake module's GPU pool (core/trspk_bake.h), one binding each, so a
- * draw breaks where its buffer changes as it always did between bindings:
+ * The retained static group lives in page buffers of the bake module's pool,
+ * and each zone of the static world in a buffer of its own
+ * (core/trspk_bake.h, core/trspk_zone.h), one binding each, so a draw breaks
+ * where its buffer changes as it always did between bindings:
  *
  *   [0, TRSPK_VBO_GROUP_COUNT)   the groups (the static one is no longer
  *                                drawn through its own binding)
  *   ES3_STATIC_PAGE_BINDING + p  page p of the static group (TRSPK_PAGE_VERTICES
  *                                vertices; a slot never crosses a page)
- *   ES3_WORLD_BINDING + k        arena k of the drawn world build
- *                                (ES3_ARENA_PAGES pages; a record never
- *                                crosses one)
- *   ES3_WORLD_PROJECTOR_BINDING + k  the same arena's buffer read as
- *                                Post-TFA PROJECTOR vertices (32 bytes,
- *                                from offset 0): the faces whose texture
- *                                is off their own plane, appended there
- *                                (es3/es3_os241tfa_vertex.h); index i is
- *                                the arena's slots 2i and 2i + 1
  *   ES3_FRAME_STREAM_BINDING     the painter's actors
+ *   ES3_ZONE_BINDING + z         zone slot z's buffer, read in the world
+ *                                vertex
+ *   ES3_ZONE_PROJECTOR_BINDING + z  the same buffer read as Post-TFA
+ *                                PROJECTOR vertices (32 bytes, from offset
+ *                                0): the faces whose texture is off their own
+ *                                plane, appended there
+ *                                (es3/es3_os241tfa_vertex.h); index i is the
+ *                                zone's slots 2i and 2i + 1
  *
- * An index is relative to its binding's buffer. Every `binding <
- * ES3_WORLD_BINDING` test still means "a model arena pose", and `>=` "the
- * world build or the frame stream".
+ * An index is relative to its binding's buffer, and a zone's draw adds the
+ * zone's origin to every vertex (ES3_ATTRIB_ZONE_ORIGIN). Every `binding <
+ * ES3_FRAME_STREAM_BINDING` test means "a model group pose" (a group's or a
+ * static page's).
  */
-/* The pool's arena on this lane (caps.arena_pages): 4 pages -- 4 MiB at the
- * 16-byte world vertex (Post-TFA common, and the painter's and depth
- * renderer's), 8 MiB at os235's 32 B (7 MiB at the old 28 B, 13 MiB at
- * 52 B: 3.6 ms to make on an Iris Xe, ANGLE Vulkan; 8 pages measured 6.3 ms). Kept at 4 pages: the pool's step budget
- * is in bytes (TRSPK_BAKE_POOL_STEP_BYTES), so smaller arenas cost no more
- * frames; the part-filled last arena of a build wastes at most 4 MiB, not 8;
- * and the floor and its shrink move in finer steps. */
-#define ES3_ARENA_PAGES 4u
-#define ES3_WORLD_ARENA_MAX (TRSPK_BAKE_BUILD_PAGE_MAX / ES3_ARENA_PAGES)
 #define ES3_STATIC_PAGE_BINDING TRSPK_VBO_GROUP_COUNT
-#define ES3_WORLD_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
-#define ES3_WORLD_PROJECTOR_BINDING (ES3_WORLD_BINDING + ES3_WORLD_ARENA_MAX)
-#define ES3_FRAME_STREAM_BINDING (ES3_WORLD_PROJECTOR_BINDING + ES3_WORLD_ARENA_MAX)
-/*
- * THE ZONED WORLD (core/trspk_zone.h; the WebGL2 lane): zone slot z's buffer
- * is binding ES3_ZONE_BINDING + z, read in the world vertex, and -- Post-TFA
- * OSRS -- ES3_ZONE_PROJECTOR_BINDING + z, the same buffer read as projector
- * vertices. An index is relative to the zone's buffer, and the draw adds the
- * zone's origin to every vertex (ES3_ATTRIB_ZONE_ORIGIN). They count as
- * world bindings (es3_binding_is_world / _world_projector): everything
- * downstream of the placement treats a zone as it treated an arena.
- */
+#define ES3_FRAME_STREAM_BINDING (ES3_STATIC_PAGE_BINDING + TRSPK_BAKE_POSE_PAGE_MAX)
 #define ES3_ZONE_BINDING (ES3_FRAME_STREAM_BINDING + 1u)
 #define ES3_ZONE_PROJECTOR_BINDING (ES3_ZONE_BINDING + TRSPK_ZONE_CAP)
 #define ES3_BINDING_COUNT (ES3_ZONE_PROJECTOR_BINDING + TRSPK_ZONE_CAP)
@@ -276,22 +256,9 @@ es3_binding_is_zone_projector(uint32_t binding)
 }
 
 static inline bool
-es3_binding_is_world(uint32_t binding)
-{
-    return (binding >= ES3_WORLD_BINDING && binding < ES3_WORLD_PROJECTOR_BINDING) || es3_binding_is_zone(binding);
-}
-
-static inline bool
-es3_binding_is_world_projector(uint32_t binding)
-{
-    return (binding >= ES3_WORLD_PROJECTOR_BINDING && binding < ES3_FRAME_STREAM_BINDING) ||
-           es3_binding_is_zone_projector(binding);
-}
-
-static inline bool
 es3_binding_is_static_page(uint32_t binding)
 {
-    return binding >= ES3_STATIC_PAGE_BINDING && binding < ES3_WORLD_BINDING;
+    return binding >= ES3_STATIC_PAGE_BINDING && binding < ES3_FRAME_STREAM_BINDING;
 }
 /* The painter path's frame stream: a ~40k-vertex world at 16 bytes (the
  * Sailing lane's 32 B vertex grows it on first use). */
@@ -315,12 +282,10 @@ es3_binding_is_static_page(uint32_t binding)
 #define ES3_ATTRIB_PROJECTOR_A 5u
 #define ES3_ATTRIB_PROJECTOR_B 6u
 #define ES3_ATTRIB_PROJECTOR_C 7u
-/* The ZONED WORLD's placement (core/trspk_zone.h): a zone's origin less the
- * presented window's base, added to every vertex of the world programs. Never
- * enabled: a constant attribute (context state, not a VAO's), set when a
- * zone's binding is bound (es3_bind_stream_*) and zero for every other
- * binding -- and on a lane that never sets it (GLES3), the GL default's
- * x, y, z are zero too. */
+/* A zone's placement (core/trspk_zone.h): its origin less the presented
+ * window's base, added to every vertex of the world programs. Never enabled:
+ * a constant attribute (context state, not a VAO's), set when a zone's
+ * binding is bound (es3_bind_stream_*) and zero for every other binding. */
 #define ES3_ATTRIB_ZONE_ORIGIN 8u
 
 /*
@@ -587,16 +552,6 @@ struct ES3UIBatch
     struct ES3Rect scissor;
 };
 
-
-/* One world build's GPU side: the drawn build's or the stage's. Its buffers
- * are the bake module's arenas (trspk_bake_arena_*), exchanged with the
- * slots at the swap. upload_pending: the CPU copy must be sent whole (the
- * context came back on a lane that keeps one). */
-struct ES3WorldGpu
-{
-    bool upload_pending;
-};
-
 struct ES3ModelGroup
 {
     struct TRSPK_VBO* vbo_cpu;
@@ -682,9 +637,9 @@ struct ES3ModelStageSource
  */
 struct ES3FrameCensus
 {
-    uint32_t world;       /* draws of the drawn world build (its arenas) */
+    uint32_t world;       /* draws of the static world (its zones' buffers) */
     uint32_t actor;       /* the frame stream: actors */
-    uint32_t arena;       /* the retained groups' buffers (static pages, the arenas) */
+    uint32_t arena;       /* the retained groups' buffers (static pages, the model arenas) */
     uint32_t bind_fail;   /* draw items dropped: their buffer was not there */
     uint32_t ui;          /* interface records and batches */
     uint32_t ui_skipped;  /* interface records dropped: the sprite sheet did not upload */
@@ -737,9 +692,8 @@ struct TRSPK_Renderer_ES3
 
     /* The retained world vertex, fixed when the handle is made
      * (TRSPK_Renderer_ES3_New: TRSPK_VERTEX_FORMAT_GLES2_V16; _NewOs235Sailing:
-     * ES3_OS235SAILING; _NewOs241Tfa: ES3_OS241TFA). Every arena,
-     * build and stream of the handle is in it, and `vertex_size` is its
-     * stride. */
+     * ES3_OS235SAILING; _NewOs241Tfa: ES3_OS241TFA). Every zone and
+     * stream of the handle is in it, and `vertex_size` is its stride. */
     enum TRSPK_VertexFormat vertex_format;
     uint32_t vertex_size;
     /* The model groups' vertex (and the static group's page buffers): the
@@ -747,12 +701,6 @@ struct TRSPK_Renderer_ES3
      * vertex for every face (es3/es3_os241tfa_vertex.h). */
     enum TRSPK_VertexFormat group_vertex_format;
     uint32_t group_vertex_size;
-    /* Post-TFA OSRS: world-record faces baked into the common and the
-     * projector stream, for the report (es3_os241tfa_vertex.h). */
-    uint64_t os241_common_faces;
-    uint64_t os241_projector_faces;
-    uint64_t os241_reported_common;
-    uint64_t os241_reported_projector;
     /* The world block's y (es3_world_block_upload): 1 while the pass keys
      * depth the OSRS way, 0 otherwise. Only the OSRS world vertex shader
      * reads it, and only the OSRS renderer sets it. */
@@ -902,9 +850,10 @@ struct TRSPK_Renderer_ES3
      *  item or raised a GL error. Off by default; one line per bad frame. */
     bool draw_audit;
     /** Which route each static model took this frame, for the painter
-     *  readout: the batch page (baked once, one VBO), the pose table (baked
-     *  once into the arena), or a fresh arena bake. A non-trivial third
-     *  number means static geometry is being re-baked per frame. */
+     *  readout: a zone's record (baked once, its zone's buffer), the pose
+     *  table (baked once into the arena), or a fresh arena bake. A
+     *  non-trivial third number means static geometry is being re-baked per
+     *  frame. */
     double stat_static_page;
     double stat_static_pose_table;
     double stat_static_rebake;
@@ -949,7 +898,7 @@ struct TRSPK_Renderer_ES3
      * block (u_tile_anim). A textured vertex stores ES3_ANIM_FROM_TILE and the
      * shader looks its tile up, so a texture that lands after its faces were
      * baked changes one entry and no vertex: nothing reads baked vertices
-     * back, and a build keeps no CPU copy (core/trspk_bake.h). */
+     * back, and a zone keeps no CPU copy (core/trspk_zone.h). */
     uint16_t tile_anim[ES3_ATLAS_SLOTS];
     /* Scratch for an upload whose SOURCE is not a straight sub-rectangle of
      * one buffer (an ARGB->RGBA swizzle, a glyph expansion). A plain
@@ -1026,32 +975,21 @@ struct TRSPK_Renderer_ES3
     struct TRSPK_PoseTable poses;
 
     /*
-     * The world build (TORIRSRC_BATCH3D_*), the GL3 design
-     * (platform_sdl2_renderer_gl3.c) on the shared core
-     * (core/trspk_world_build.h): an ADD is a record, baked by the first
-     * after-frame bake, the records the frame's draws asked for first; a
-     * draw of a pose not baked and uploaded yet draws nothing; while the
-     * drawn build has records left it is not drawn at all (the replace path)
-     * -- all of it the bake scheduler's (core/trspk_bake.h, renderer->bake). Left alone until
-     * the next build or clear -- never unloaded from, never compacted. A
-     * pose is located by its vertex base alone: its arena and its offset in
-     * it follow from the base (trspk_bake_arena_of / _offset), a record never
-     * crosses a page, and there is no bump allocator. A script's
-     * loc is not in it (world_builder spawns runtime locs off the batch
-     * path); it is a retained model in groups[TRSPK_VBO_GROUP_STATIC].
+     * The static world is ZONES (core/trspk_zone.h, renderer->bake.zones):
+     * ZONE_BEGIN .. adds .. ZONE_END a zone's records, baked once by the
+     * after-frame bake (the zones the frame's draws asked for first) into a
+     * buffer of their own; a draw of a record whose zone is not up yet draws
+     * nothing; a window presented before it is whole is not drawn at all (the
+     * replace path). A script's loc is not in it (world_builder spawns
+     * runtime locs off the zones); it is a retained model in
+     * groups[TRSPK_VBO_GROUP_STATIC].
      *
-     * build.world is drawn from world_gpu. build.stage, the next scene's
-     * build during a background rebuild (TORIRSRC_BATCH3D_STAGE_BEGIN ..
-     * _SWAP), is baked and uploaded into stage_gpu by the prefill, and the
-     * swap exchanges the two. build.world.detached: elements the drawn
-     * build no longer describes (see trspk_element_mask.h).
+     * prep: the after-frame bake's budget (core/trspk_prep.h). bake: when the
+     * zones are baked and sent, and when a record of one may be drawn: the
+     * policy every retained renderer shares (core/trspk_bake.h); this lane
+     * supplies the mechanism (es3_bake_*).
      */
-    struct TRSPK_WorldBuild build;
-    struct ES3WorldGpu world_gpu;
-    struct ES3WorldGpu stage_gpu;
-    /* When the builds are baked and sent, and when a pose of the drawn one
-     * may be drawn: the policy every retained renderer shares
-     * (core/trspk_bake.h); this lane supplies the mechanism (es3_bake_*). */
+    struct TRSPK_PrepBudget prep;
     struct TRSPK_Bake bake;
 #if TORIRS_BAKE_PROFILING
     /* BAKE_PROFILING only: es3_bake_gpu_lag's fences, this context's; deleted
@@ -1061,16 +999,11 @@ struct TRSPK_Renderer_ES3
     GLsync bake_prof_fences[8];
     uint32_t bake_prof_fence_head;
 #endif
-    /* The record bake of the renderer drawing this frame (es3_world_prefill
-     * says which), for the scheduler's backend.bake. */
-    void (*world_record_bake)(struct TRSPK_Renderer_ES3* renderer, struct TRSPK_WorldSlot* slot, int record);
-    /* The GPU refused the pool's last buffer (es3_bake_buffer_create). */
-    bool pool_create_failed;
-    /* THE ZONED WORLD (core/trspk_zone.h; the WebGL2 lane alone): the world
-     * pass's record bake into a zone's scratch, and its forgetting of what it
-     * keyed by a zone's records (the depth path's materials; NULL for none),
-     * set by the composing renderer (es3_zone_set_bake). zone_origin_*: the
-     * constant ES3_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set: known). */
+    /* The zones (core/trspk_zone.h): the world pass's record bake into a
+     * zone's scratch, and its forgetting of what it keyed by a zone's records
+     * (the depth path's materials; NULL for none), set by the composing
+     * renderer (es3_zone_set_bake). zone_origin_*: the constant
+     * ES3_ATTRIB_ZONE_ORIGIN holds now (zone_origin_set: known). */
     void (*zone_record_bake)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone, int record,
         struct TRSPK_VBO* vbo, struct TRSPK_Triangles* triangles, uint32_t vertex_base);
     void (*zone_dropped)(struct TRSPK_Renderer_ES3* renderer, uint32_t zone);
@@ -1081,18 +1014,12 @@ struct TRSPK_Renderer_ES3
      * first draw that asks for it (es3_bake_track_pose), not every frame of
      * every track at the announce. */
     struct TRSPK_AnimTracks anim_tracks;
-    /* TORIRS_REBUILD_TIMING: one es3_world line per build event (END,
-     * STAGE_BEGIN, the stage prepared, SWAP). stage_prepared_said: the
-     * prepared line was printed for the open stage. */
+    /* TORIRS_REBUILD_TIMING: the es3_zone and es3_pool lines (a window
+     * presented, whole, a stage prepared, the pool's buffers). */
     bool rebuild_log;
-    /* TORIRS_LOW_MEMORY: one build's storage resident, never two -- no stage
-     * prebake, and the retired build's GPU buffer is deleted at the swap. */
+    /* TORIRS_LOW_MEMORY: no stage prebake (a pending window is baked after
+     * its present), and the smaller GPU world cap. */
     bool low_memory;
-    bool stage_prepared_said;
-    uint32_t stage_prefill_frames;
-    /* The static-primary table was built while the drawn build still had
-     * poses to bake: built again once it has none (es3_world_prefill). */
-    bool static_primary_partial;
 
     /* Reused scratch makes each model one U16-chain append. */
     uint32_t* model_indices;
@@ -1180,11 +1107,6 @@ struct TRSPK_Renderer_ES3
     int pick_mouse_y;
     struct ToriRS_PickHits pick_hits;
 
-    /* Resolved primary world poses, rebuilt with each build. Draw-owned. */
-    struct ES3StaticPrimary* static_primary;
-    uint32_t static_primary_capacity;
-    uint32_t* static_primary_bits;
-    uint32_t static_resource_epoch;
     bool poses_prepared;
     bool actor_world_cache_enabled;
     float* actor_world_xyz;
@@ -1199,20 +1121,19 @@ struct TRSPK_Renderer_ES3
  * vertex IN THAT BINDING'S BUFFER -- what an array draw wants, and, because
  * every index here is 32-bit, also what an index is written against.
  * ::chunk_base is where the model's CPU source begins. Every CPU copy here --
- * an arena's, the world build's, the frame stream's -- is the whole buffer,
- * so it equals ::absolute_base except for a per-frame group whose GPU copy
- * starts at its stream set's base.
+ * an arena's, the frame stream's -- is the whole buffer, so it equals
+ * ::absolute_base except for a per-frame group whose GPU copy starts at its
+ * stream set's base (and a zone's record, which has no CPU copy: the same
+ * number, its first vertex in the zone's buffer).
  */
 struct ES3ModelPlacement
 {
     uint32_t binding;
-    /** The world-build entry behind a world placement (UINT32_MAX when the
-     *  model is not a batch entry): what the painter keys residency on. */
-    uint32_t entry_index;
-    /** The entry's own baked vertex count -- the model's whole bake, which
-     *  is NOT ::face_count * 3 on the painter path (there face_count is the
-     *  post-cull sorted count). Zero when the model is not a batch entry. */
-    uint32_t entry_vertex_count;
+    /** A zone's record: its own baked vertex count -- the model's whole bake,
+     *  which is NOT ::face_count * 3 on the painter path (there face_count is
+     *  the post-cull sorted count). Zero when the model is not a zone's
+     *  record. */
+    uint32_t record_vertex_count;
     uint32_t chunk_base;
     uint32_t absolute_base;
     int face_count;
@@ -1266,7 +1187,7 @@ struct ES3MaterialPose
     uint32_t blended_count;
     /** Every face is opaque or cutout: the pose is one array range. */
     bool uniform;
-    /** Post-TFA OSRS world records only: how many faces went to an arena's
+    /** Post-TFA OSRS zone records only: how many faces went to a zone's
      *  PROJECTOR stream (es3/es3_os241tfa_vertex.h), its binding and the
      *  index there of the first one's first vertex, and per face its rank
      *  among them (face rank r is vertices projector_first + 3r), or
@@ -1316,12 +1237,13 @@ es3_face_first_vertex(
  *       es3p_render_frame_commands(renderer, frame);
  *       ToriRS_FrameEnd(frame);
  *       es3p_render_frame_end(renderer);
- *       es3p_render_frame_prefill(renderer, render_start_us);
+ *       es3p_render_frame_bake(renderer, render_start_us);
  *   }
  *
  * is exactly TRSPK_Renderer_ES3_PainterRenderFrame, and the es3z_ spelling is
- * exactly TRSPK_Renderer_ES3_ZBufferRenderFrame. (es3p_render_frame_prefill is
- * the Android painter's: the dual-core lane is its only other caller.)
+ * exactly TRSPK_Renderer_ES3_ZBufferRenderFrame. (es3p_render_frame_bake, the
+ * after-frame trspk_bake_frame, is the Android painter's: the dual-core lane
+ * is its only other caller.)
  */
 bool
 es3p_render_frame_begin(struct TRSPK_Renderer_ES3* renderer);
@@ -1330,7 +1252,7 @@ es3p_render_frame_commands(struct TRSPK_Renderer_ES3* renderer, struct ToriRS_Fr
 void
 es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer);
 void
-es3p_render_frame_prefill(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us);
+es3p_render_frame_bake(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us);
 bool
 es3z_render_frame_begin(struct TRSPK_Renderer_ES3* renderer);
 void
@@ -1369,7 +1291,7 @@ es3_zbuffer_emit_model(
  *   (the renderer's bakes)          trspk_bake_hold (a pose not baked and
  *                                   uploaded yet draws nothing); its dynamic bake
  *                                   (es3_zbuffer_dynamic_reuse/_keep around
- *                                   its arena bake); es3_zbuffer_place_static_world;
+ *                                   its arena bake); es3_zbuffer_place_zone;
  *                                   the pose table, its track-pose and arena
  *                                   bakes, es3_zbuffer_pose_baked
  *   es3_zbuffer_place_end           the binding and bases; false when the bake
@@ -1380,9 +1302,10 @@ es3_zbuffer_place_begin(
     struct TRSPK_Renderer_ES3* renderer,
     const struct ToriRS_RenderCommand_Model* command,
     struct ES3ModelPlacement* out);
-/** 1 placed in the drawn world build, 0 not in it, -1 skip the draw. */
-int
-es3_zbuffer_place_static_world(
+/** True placed from a presented zone's record (es3_zone_place), false when no
+ *  zone holds it (the retained paths). */
+bool
+es3_zbuffer_place_zone(
     struct TRSPK_Renderer_ES3* renderer,
     const struct ToriRS_RenderCommand_Model* command,
     struct ES3ModelPlacement* placement,
@@ -1444,19 +1367,11 @@ es3_zbuffer_queue_opaque(
 
 /** Every command that is not BEGIN_3D, END_3D, DRAW_MODEL or MODEL_LOAD, as
  *  the depth renderer handles it: the retained store (and its material
- *  tables), the world builds, and the 2D commands. Asserts on those four. */
+ *  tables), the zones, and the 2D commands. Asserts on those four. */
 void
 es3_zbuffer_dispatch_retained(
     struct TRSPK_Renderer_ES3* renderer,
     const struct ToriRS_RenderCommand* command);
-
-/** The depth world's world-build record bake: bake, then classify into the
- *  build's material table. What es3_world_prefill takes on the depth path. */
-void
-es3_zbuffer_world_record_bake(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record);
 
 /* The OSRS renderers' state (platform_web_renderer_webgl2_os235sailing.c,
  * _os241tfa.c). Deallocators, reached from TRSPK_Renderer_ES3_Free for the
@@ -1465,21 +1380,6 @@ void
 es3_os235sailing_destroy(struct TRSPK_Renderer_ES3* renderer);
 void
 es3_os241tfa_destroy(struct TRSPK_Renderer_ES3* renderer);
-
-/*
- * The dispatch loop's per-command prefetch, for a lane that runs its own
- * loop: the element ids of the next three DRAW_MODEL commands (or -1),
- * nearest first. es3_render_frame_commands feeds it the frame's own
- * lookahead; the dual-core lane feeds it the commands sitting in its ring.
- * One line class per distance: the pose table's element row at +3, its
- * track's vertex-base array at +2, the static batch's entry at +1.
- */
-void
-es3_prefetch_ahead_ids(
-    struct TRSPK_Renderer_ES3* renderer,
-    int id_plus1,
-    int id_plus2,
-    int id_plus3);
 
 /* The depth state itself. es3_zbuffer_create is called by
  * TRSPK_Renderer_ES3_ZBufferInit alone; es3_zbuffer_destroy is a deallocator and
@@ -1533,46 +1433,13 @@ es3_zbuffer_track_dropped(
     struct TRSPK_Renderer_ES3* renderer,
     int element_id,
     int anim_index);
-/* The projector run a pose of `slot`'s build has now (its first slot in the
- * build and its face count), or UINT32_MAX and 0: what a bake into the same
- * reservation may take again. */
-void
-es3_zbuffer_batch_pose_projector_run(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    uint32_t* out_slot,
-    uint32_t* out_faces);
-/* A Post-TFA world record's projector faces (es3_os241tfa_vertex.h), noted
- * on the pose es3_zbuffer_batch_pose_baked just classified: `count` faces from
- * vertex `first` of `binding`, `rank` (face_count entries) taken over. With
- * count 0 the pose has none and `rank` is NULL. */
-void
-es3_zbuffer_batch_pose_projector(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    uint32_t count,
-    uint32_t binding,
-    uint32_t first,
-    uint16_t* rank);
-void
-es3_zbuffer_batch_pose_baked(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    struct ToriDraw_ModelHandle handle);
-/* The zoned world's (core/trspk_zone.h; the WebGL2 depth world): a zone's
- * record classified as it is baked into the build table, its Post-TFA
- * projector faces noted (`binding` a zone projector binding, `first` the run's
- * index there), the classes of a zone's records forgotten when it goes, and
- * the depth path's whole zone bake (os1, then classified). */
+/* The zones' (core/trspk_zone.h): a zone's record classified as it is baked
+ * into the zones' material table, its Post-TFA projector faces
+ * (es3_os241tfa_vertex.h) noted on the pose just classified (`count` faces
+ * from vertex `first` of `binding`, a zone projector binding; `rank`,
+ * face_count entries, taken over; with count 0 the pose has none and `rank`
+ * is NULL), the classes of a zone's records forgotten when it goes, and the
+ * depth path's whole zone bake (os1, then classified). */
 void
 es3_zbuffer_zone_pose_baked(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1602,16 +1469,6 @@ es3_zbuffer_zone_record_bake(
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
     uint32_t vertex_base);
-/** A world build (the drawn one or the stage) is about to be dropped or
- *  rewritten: forget the depth materials of every pose it holds. */
-void
-es3_zbuffer_batch_dropped(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct TRSPK_WorldSlot* slot);
-/** The stage and the drawn build changed places: so do their materials. */
-void
-es3_zbuffer_batch_swapped(struct TRSPK_Renderer_ES3* renderer);
-
 
 /* ---- the toolkit the two renderers compose from ------------------------- */
 
@@ -1623,20 +1480,6 @@ es3_zbuffer_batch_swapped(struct TRSPK_Renderer_ES3* renderer);
  */
 #define es3_report_line(fmt, ...) TORIRS_REPORT(fmt "\n", __VA_ARGS__)
 
-#if defined(TORIRS_PLACEMENT_CAPTURE)
-int
-es3_static_resolve_recorded(
-    const struct TRSPK_Renderer_ES3* renderer,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    struct ES3StaticPrimary* out);
-void
-es3_placement_capture_end(void);
-#else
-#define es3_static_resolve_recorded es3_static_resolve
-#endif
-
 #if defined(TORIRS_MODEL_CHAIN_CAPTURE)
 extern uint32_t g_chain_pass;
 void
@@ -1646,25 +1489,9 @@ es3_chain_capture(
 #endif
 
 /*
- * What a world pass does with a build's baked vertices once they are on the
- * GPU (es3_init_gl): RELEASED, nothing reads them back, so a build's pages are
- * given back as they go up and a GPU loss re-bakes from the records
- * (TRSPK_BakeCaps::free_after_upload); KEPT, the pass reads its CPU copy, so
- * the copy stays and a loss re-sends it. Every ES3 pass releases: the painter
- * too, which indexes a build where it was baked and reads only its vertex
- * count (logs/taskq/world_cpu_copy/NOTES.md).
- */
-enum ES3WorldCopy
-{
-    ES3_WORLD_COPY_RELEASED,
-    ES3_WORLD_COPY_KEPT,
-};
-
-/*
  * The GL context, the programs, the atlas, the UI unit and the attribute
- * state. `depth_bits`, `world_pass` and `world_copy` are data, not a test:
- * the painter asks for 0 and "painter", the depth renderer for 16 and
- * "depth-buffered"; both release their copy.
+ * state. `depth_bits` and `world_pass` are data, not a test: the painter
+ * asks for 0 and "painter", the depth renderer for 16 and "depth-buffered".
  */
 bool
 es3_init_gl(
@@ -1672,8 +1499,7 @@ es3_init_gl(
     ToriPlatform_GLWindow* window,
     struct ToriDraw_Scene* scene,
     int depth_bits,
-    char const* world_pass,
-    enum ES3WorldCopy world_copy);
+    char const* world_pass);
 
 /*
  * A renderer's world programs: one vertex stage over four fragment stages
@@ -1735,14 +1561,14 @@ es3_frame_readback(struct TRSPK_Renderer_ES3* renderer);
 void
 es3_frame_census_end(struct TRSPK_Renderer_ES3* renderer);
 /* One draw of a sequence item into this frame's census, by what it drew
- * from: the drawn world build's arenas, the frame stream (actors), or a
- * retained group's buffer. */
+ * from: a zone's buffer, the frame stream (actors), or a retained group's
+ * buffer. */
 static inline void
 es3_census_draw(
     struct TRSPK_Renderer_ES3* renderer,
     uint32_t binding)
 {
-    if( es3_binding_is_world(binding) )
+    if( es3_binding_is_zone(binding) )
         renderer->census.world++;
     else if( binding == ES3_FRAME_STREAM_BINDING )
         renderer->census.actor++;
@@ -1760,10 +1586,6 @@ es3_draw_boot_caption(
     struct TRSPK_Renderer_ES3* renderer,
     int caption_font_id,
     char const* caption);
-
-/* The per-command lookahead es3{p,z}_render_frame_commands feeds. */
-void
-es3_prefetch_ahead(struct TRSPK_Renderer_ES3* renderer, const struct ToriRS_Frame* frame);
 
 /** Column-major 4x4 multiply: out = a * b. The world pass's only matrix
  *  arithmetic, and the same in both renderers. */
@@ -1919,75 +1741,25 @@ es3_apply_animation(
     const struct ToriRS_RenderCommand_Model* command);
 
 /*
- * The world build. es3_world_begin drops whatever was there and starts a new
- * one; es3_world_add records one pose of it (or of the stage, by batch id);
- * es3_batch_end makes it drawable and sizes its buffers; es3_world_clear
- * drops the builds the scene says to. es3_world_stage_begin and
- * es3_world_swap are the background rebuild's (see TRSPK_WorldBuild). The
- * depth path wraps them with its material hooks.
- *
- * A record is baked by es3_world_record_bake_os1. The paths bake through a
- * function of this type -- the painter passes es3_world_record_bake_os1 itself,
- * the depth path its own that also classifies the pose -- so nothing here
- * asks which path is running.
+ * WORLD_CLEAR: view 0's static pool was cleared. Its retained per-element
+ * models go (the pose table, the announced tracks, the static group); with
+ * `scene_reset` every zone too (trspk_zone_drop_all). The depth path's zone
+ * materials go with their zones (es3_zbuffer_zone_dropped).
  */
-typedef void (*ES3WorldRecordBake)(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record);
-
-void
-es3_world_begin(struct TRSPK_Renderer_ES3* renderer, int batch_id);
-void
-es3_world_add(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command,
-    bool animated);
 void
 es3_world_clear(
     struct TRSPK_Renderer_ES3* renderer,
-    int batch_id,
-    bool clear_all,
     bool scene_reset);
-void
-es3_batch_end(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command);
-void
-es3_world_stage_begin(struct TRSPK_Renderer_ES3* renderer, int batch_id);
-void
-es3_world_swap(struct TRSPK_Renderer_ES3* renderer, int batch_id);
-
-/** Bake record `record` of `slot` into its build, os1: what BATCH3D_*_ADD
- *  baked on arrival before the bake was deferred. Another vertex's renderer
- *  takes the record with trspk_world_record_take and bakes it itself. */
-void
-es3_world_record_bake_os1(
-    struct TRSPK_Renderer_ES3* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record);
-
-/** After the frame is drawn: what is left of the builds' bake takes the
- *  frame's budget (trspk_world_build_slice_us), the drawn build's first --
- *  the records this frame's draws asked for, then the rest in arrival order
- *  -- then the stage's, whose baked span goes to stage_gpu in the same
- *  slice; a stage baked and uploaded whole is reported prepared.
- *  `render_start_us`: PlatformWindow_TicksUs at the render's start. */
-void
-es3_world_prefill(
-    struct TRSPK_Renderer_ES3* renderer,
-    uint64_t render_start_us,
-    ES3WorldRecordBake bake);
 
 /*
- * THE ZONED WORLD (core/trspk_zone.h), the WebGL2 core's (the GLES3 lane
- * still takes the world build above). The composing renderer names its
- * record bake -- its vertex, at the record's zone-local position, into the
- * scratch it is handed -- and what it forgets when a zone goes, once, at its
- * Init; dispatches ZONE_BEGIN / _END / _DROP / WORLD_PRESENT to
- * es3_zone_command and a zoned add to es3_zone_add; and places a static draw
- * with es3_zone_place before its other paths. The bake, the upload into the
- * zone's buffer, the hold and the present are the shared module's.
+ * THE STATIC WORLD, AS ZONES (core/trspk_zone.h). The composing renderer
+ * names its record bake -- its vertex, at the record's zone-local position,
+ * into the scratch it is handed -- and what it forgets when a zone goes,
+ * once, at its Init; dispatches ZONE_BEGIN / _END / _DROP / WORLD_PRESENT to
+ * es3_zone_command and BATCH3D_MODEL_ADD to es3_zone_add; places a static
+ * draw with es3_zone_place before its other paths; and calls trspk_bake_frame
+ * once the frame is drawn. The bake, the upload into the zone's buffer, the
+ * hold and the present are the shared module's.
  */
 typedef void (*ES3ZoneRecordBake)(
     struct TRSPK_Renderer_ES3* renderer,
@@ -2010,8 +1782,7 @@ es3_zone_command(
 void
 es3_zone_add(
     struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command,
-    bool animated);
+    const struct ToriRS_RenderCommand_Batch* command);
 /** A static draw of (element, track, pose) from a presented zone: true with
  *  the zone's binding, the record's first vertex in the zone's buffer and its
  *  vertex count; false when no zone holds it (the other paths). Asked after
@@ -2166,7 +1937,7 @@ es3_sequence_draw(struct TRSPK_Renderer_ES3* renderer);
 uint32_t
 es3_frame_stream_reserve(struct TRSPK_Renderer_ES3* renderer, uint32_t vertex_count);
 
-/** Push every dirty vertex buffer (groups and batch pages) to the GPU.
+/** Push every dirty vertex buffer (groups and static pages) to the GPU.
  *  False means the frame cannot draw the world. */
 bool
 es3_upload_geometry(struct TRSPK_Renderer_ES3* renderer);

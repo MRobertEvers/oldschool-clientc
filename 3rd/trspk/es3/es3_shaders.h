@@ -97,12 +97,11 @@
     "}\n"
 
 /*
- * Where a ZONE's vertices are placed (core/trspk_zone.h, the WebGL2 lane): its
- * origin less the presented window's base, a constant attribute
- * (ES3_ATTRIB_ZONE_ORIGIN, never enabled) the renderer sets as it binds a
- * zone's buffer and zeroes for every other binding. A lane that never sets it
- * reads the GL default's x, y, z: zero. The position stays an exact integer:
- * the origin is a multiple of 1,024.
+ * Where a ZONE's vertices are placed (core/trspk_zone.h): its origin less the
+ * presented window's base, a constant attribute (ES3_ATTRIB_ZONE_ORIGIN,
+ * never enabled) the renderer sets as it binds a zone's buffer and zeroes for
+ * every other binding. The position stays an exact integer: the origin is a
+ * multiple of 1,024.
  */
 #define ES3_WORLD_ZONE_ORIGIN "layout(location = 8) in vec3 a_zone_origin;\n"
 

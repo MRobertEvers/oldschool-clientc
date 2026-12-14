@@ -71,7 +71,7 @@ es3dc_painter_frame_end(void* renderer)
 static void
 es3dc_painter_frame_prefill(void* renderer, uint64_t render_start_us)
 {
-    es3p_render_frame_prefill(renderer, render_start_us);
+    es3p_render_frame_bake(renderer, render_start_us);
 }
 
 static void
@@ -80,10 +80,16 @@ es3dc_painter_execute(void* renderer, struct ToriRS_RenderCommand const* command
     TRSPK_Renderer_ES3_PainterExecute(renderer, command);
 }
 
+/* The lane asks every adapter for its prefetch. The ES3 core keeps no
+ * per-element descriptor to warm ahead: a zone's record is found by
+ * trspk_zone_find as its draw arrives. */
 static void
 es3dc_prefetch_ahead_ids(void* renderer, int id_plus1, int id_plus2, int id_plus3)
 {
-    es3_prefetch_ahead_ids(renderer, id_plus1, id_plus2, id_plus3);
+    (void)renderer;
+    (void)id_plus1;
+    (void)id_plus2;
+    (void)id_plus3;
 }
 
 static void
