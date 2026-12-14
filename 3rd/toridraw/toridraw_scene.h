@@ -640,16 +640,17 @@ ToriDraw_SceneStageStep(
  * has consumed: every zone of it baked and uploaded (`whole`), or -- a lane
  * that does not prebake a stage -- every zone arrived, nothing baked (its
  * present then goes on the replace path, and the frame that presents is
- * blanked: the scene knows, ToriDraw_SceneWorldPending). It drains the
- * scene's events every frame before saying so, so once every zone has been
- * sent the word covers all of them; said before that, it is ignored. A stale
- * or unknown id is ignored.
+ * blanked: the scene knows, ToriDraw_SceneWorldPending). `zones_received`:
+ * the zones of the window to come it holds; the word is ignored while that
+ * is fewer than the zones sent for the stage (said before it read the last of
+ * them, it covers less than the stage). A stale or unknown id is ignored.
  */
 void
 ToriDraw_SceneStageMarkPrepared(
     struct ToriDraw_Scene* scene,
     int stage_id,
-    bool whole);
+    bool whole,
+    int zones_received);
 
 /**
  * The renderer's word withdrawn: what it had uploaded of stage `stage_id` is
@@ -762,6 +763,11 @@ ToriDraw_SceneSetZoneReuse(
  *  clock). */
 uint64_t
 ToriDraw_SceneZoneKeyUs(const struct ToriDraw_Scene* scene);
+
+/** Of the window presented last, the zones a stage's step found kept whose
+ *  drawn zone went before the adoption, so sent after all. */
+int
+ToriDraw_SceneZoneKeepFallbacks(const struct ToriDraw_Scene* scene);
 
 /**
  * A ZONE_KEEP event's records (render/torirs_render.h), as of now: an entry

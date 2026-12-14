@@ -298,7 +298,7 @@ frame_note_world_command(
         TORI_TELEM_EVENT(WEB_EVENTS,
             "world_emit",
             "{\"what\":\"present\",\"base_x\":%d,\"base_z\":%d,\"size\":%d,\"zones\":%d,\"adds\":%d,"
-            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"key_us\":%llu}",
+            "\"drops\":%d,\"kept\":%d,\"rebinds\":%d,\"key_us\":%llu,\"keep_fallbacks\":%d}",
             cmd->u.zone.zone_x,
             cmd->u.zone.zone_z,
             cmd->u.zone.size_zones,
@@ -307,7 +307,8 @@ frame_note_world_command(
             s_world_emit.drops,
             s_world_emit.kept,
             s_world_emit.rebinds,
-            (unsigned long long)(scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u));
+            (unsigned long long)(scene ? ToriDraw_SceneZoneKeyUs(scene) : 0u),
+            scene ? ToriDraw_SceneZoneKeepFallbacks(scene) : 0);
         s_world_emit.zones = 0;
         s_world_emit.drops = 0;
         s_world_emit.adds = 0;

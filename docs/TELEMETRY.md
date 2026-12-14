@@ -290,7 +290,8 @@ key is kept, not sent again. Two sides say one line each a window presented:
   `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
   zones' records re-bound to the new scene's elements) and `key_us` (the
   scene's time keying the window's zones, on whichever thread keyed them;
-  0 with no clock). A present's own drops (the zones the window did not keep)
+  0 with no clock), `keep_fallbacks` (a stage's keeps whose drawn zone went
+  before the adoption, sent after all). A present's own drops (the zones the window did not keep)
   follow it and are counted into the next line. `what: clear | reset` on a
   WORLD_CLEAR.
 - **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1, the GLES3 lane's

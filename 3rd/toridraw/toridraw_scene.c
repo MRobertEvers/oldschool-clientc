@@ -895,6 +895,7 @@ td_zone_plan_keep_all(
         {
             (void)td_zone_plan_key(scene, plan, k, TD_ZONE_MEMBER_KEPT);
             td_zone_plan_emit(scene, plan, k, TD_ZONE_MEMBER_KEPT);
+            scene->zone_keep_fallbacks++;
         }
     }
 }
@@ -912,6 +913,8 @@ td_zones_present(
     int kept = 0;
     scene->zone_key_us_presented = scene->zone_key_us;
     scene->zone_key_us = 0u;
+    scene->zone_keep_fallbacks_presented = scene->zone_keep_fallbacks;
+    scene->zone_keep_fallbacks = 0;
     td_scene_emit_zone(scene,
         TORIDRAW_EVENT_WORLD_PRESENT,
         window->base_tile_x / TORIDRAW_ZONE_TILES,
@@ -2514,6 +2517,13 @@ ToriDraw_SceneZoneKeyUs(const struct ToriDraw_Scene* scene)
     return scene->zone_key_us_presented;
 }
 
+int
+ToriDraw_SceneZoneKeepFallbacks(const struct ToriDraw_Scene* scene)
+{
+    assert(scene);
+    return scene->zone_keep_fallbacks_presented;
+}
+
 struct ToriDraw_ZoneKeepEntry*
 ToriDraw_SceneZoneKeepEntries(
     struct ToriDraw_Scene* scene,
@@ -2636,14 +2646,23 @@ void
 ToriDraw_SceneStageMarkPrepared(
     struct ToriDraw_Scene* scene,
     int stage_id,
-    bool whole)
+    bool whole,
+    int zones_received)
 {
+    int zones_sent = 0;
     assert(scene);
-    if( scene->stage_id_plus1 == stage_id + 1 && scene->staged_sent )
-    {
-        scene->staged_prepared = true;
-        scene->staged_whole = whole;
-    }
+    assert(zones_received >= 0);
+    if( scene->stage_id_plus1 != stage_id + 1 || !scene->staged_sent )
+        return;
+    /* The word covers what the renderer has received: every zone sent for
+     * the stage, or it is not yet the stage's whole (a frame step that drew
+     * nothing read none of the last step's events). */
+    for( int i = 0; i < scene->zones_sent_count; i++ )
+        zones_sent += scene->zones_sent[i].staged ? 1 : 0;
+    if( zones_received < zones_sent )
+        return;
+    scene->staged_prepared = true;
+    scene->staged_whole = whole;
 }
 
 void

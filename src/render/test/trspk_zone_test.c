@@ -1591,6 +1591,44 @@ test_scene_keys(void)
     fake_free(&f);
 }
 
+/* A stage sent whole in one step whose events the renderer has not read yet
+ * (frame steps that drew nothing): not prepared until it holds every zone the
+ * scene sent for it -- or the swap presents zones that are not up. */
+static void
+test_scene_prepared_waits_for_the_events(void)
+{
+    struct Fake f;
+    struct Feed fed;
+    static int ids[4000];
+    printf("TEST: scene, prepared is said only once the renderer holds every zone sent for the stage\n");
+    fake_init(&f, true);
+    trspk_bake_host_frame_begin(true);
+    (void)world_build_in_place(&f, 3200, 3200, 0, ids, 4000);
+    feed(&f, &fed);
+    until_whole(&f);
+    ToriDraw_SceneSetDeferredPool(f.scene, FAKE_STAGE_POOL);
+    (void)world_build(&f, FAKE_STAGE_POOL, 3208, 3200, 0, ids, NULL, 4000);
+    ToriDraw_SceneSetZoneWindow(f.scene, FAKE_STAGE_POOL, 3208, 3200, 104);
+    ToriDraw_SceneStageBegin(f.scene, FAKE_STAGE_POOL);
+    while( !ToriDraw_SceneStageStep(f.scene, 100000) )
+    {
+    }
+    for( int i = 0; i < 4; i++ )
+        (void)frame(&f, 0u);
+    CHECK(!ToriDraw_SceneStagePrepared(f.scene), "sent, none of it read: not prepared");
+    CHECK(f.prepared == 0, "not said");
+    feed(&f, &fed);
+    for( int i = 0; i < 10 && !ToriDraw_SceneStagePrepared(f.scene); i++ )
+        (void)frame(&f, 0u);
+    CHECK(ToriDraw_SceneStagePrepared(f.scene), "read and up: prepared");
+    CHECK(f.prepared == 1, "said once (%d)", f.prepared);
+    ToriDraw_SceneClearPool(f.scene, FAKE_STAGE_POOL);
+    ToriDraw_SceneSetDeferredPool(f.scene, -1);
+    feed(&f, &fed);
+    trspk_bake_host_frame_begin(false);
+    fake_free(&f);
+}
+
 /* A staged rebuild over an overlapping window, as the world job runs it: the
  * steps send only the new or changed zones, the swap keeps the rest; a door
  * the old scene opened is closed in the new one; a cancelled stage leaves the
@@ -1879,6 +1917,7 @@ main(void)
     test_scene_world_events_past_the_cap();
     test_scene_keys();
     test_scene_reuse_staged();
+    test_scene_prepared_waits_for_the_events();
     test_largest_window();
     test_buffers_bounded();
     if( g_failures )

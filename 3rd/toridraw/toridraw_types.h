@@ -1473,6 +1473,10 @@ struct ToriDraw_Scene
     uint64_t (*clock_us)(void);
     uint64_t zone_key_us;
     uint64_t zone_key_us_presented;
+    /** A stage's keeps whose drawn zone went before the adoption (sent after
+     *  all, td_zone_plan_keep_all), since the last present, and at it. */
+    int zone_keep_fallbacks;
+    int zone_keep_fallbacks_presented;
     /** No zone is kept: every window is sent whole (ToriDraw_SceneSetZoneReuse;
      *  a comparison against a build that had no reuse). */
     bool zone_reuse_off;

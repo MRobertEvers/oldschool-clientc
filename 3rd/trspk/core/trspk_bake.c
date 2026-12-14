@@ -634,7 +634,12 @@ trspk_bake_stage_report(
         bool const whole = bake->caps.stage_prebake && trspk_zone_pending_uploaded(bake->zones);
         if( whole || !bake->caps.stage_prebake )
         {
-            ToriDraw_SceneStageMarkPrepared(scene, stage_id, whole);
+            int received = 0;
+            for( uint32_t z = 0u; z < bake->zones->high; z++ )
+                received += bake->zones->zones[z].pending ? 1 : 0;
+            ToriDraw_SceneStageMarkPrepared(scene, stage_id, whole, received);
+            if( !ToriDraw_SceneStagePrepared(scene) )
+                return;
             if( !bake->stage_prepared_said )
             {
                 bake->stage_prepared_said = true;
