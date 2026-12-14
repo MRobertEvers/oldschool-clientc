@@ -443,6 +443,10 @@ acct_registry_load(
             "; accounts that were offline when they were asked (flushed at their login).\n";
         ToriRSMapEd_AcctSaveParse(&state->registry, header, sizeof(header) - 1);
     }
+    /* Until sessions replaced lanes (2026-12-13) the play account's section
+     * was [lane]: a file from then is read as [session], and the next write
+     * keeps only [session]. */
+    (void)ToriRSMapEd_AcctSaveRenameSection(&state->registry, "lane", "session");
     state->registry_loaded = 1;
 }
 
@@ -3572,8 +3576,8 @@ acct_handle_delete(
     {
         maped->jobs->setup.play_user[0] = '\0';
         maped->jobs->setup.play_pass[0] = '\0';
-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_user");
-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_pass");
+        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_user");
+        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_pass");
         jobs_live_broadcast_play(maped);
     }
     acct_registry_write(state);
@@ -3630,8 +3634,8 @@ acct_handle_use(
     }
     snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", file);
     snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_user", file);
-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_pass", pass);
+    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_user", file);
+    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_pass", pass);
     acct_registry_write(state);
     acct_status(maped, session, request, EDITOR_HOST_OK, file, "RUN and Play log in as %s from now on (a running play client keeps its login)", file);
     jobs_live_broadcast_play(maped);
@@ -3799,8 +3803,8 @@ ToriRSMapEd_AccountsService(struct ToriRSMapEd* maped)
     {
         char user[64];
         char pass[64];
-        if( ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_user", user, sizeof(user)) && user[0]
-            && ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_pass", pass, sizeof(pass)) && pass[0]
+        if( ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_user", user, sizeof(user)) && user[0]
+            && ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_pass", pass, sizeof(pass)) && pass[0]
             && strlen(user) < sizeof(jobs->setup.play_user) && strlen(pass) < sizeof(jobs->setup.play_pass)
             && (strcmp(jobs->setup.play_user, user) != 0 || strcmp(jobs->setup.play_pass, pass) != 0) )
         {

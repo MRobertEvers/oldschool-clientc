@@ -264,6 +264,28 @@ test_codec(void)
             "after every regular section, wherever it is in the file)");
         ToriRSMapEd_AcctSaveFree(&save);
     }
+    /* accounts.ini named the play account's section [lane] before sessions:
+     * renamed in place, or dropped when [session] is already there. */
+    {
+        static const char old[] = "; registry\n[passwords]\nbob = Secret123x\n\n[lane]\nplay_user = bob\nplay_pass = Secret123x\n";
+        static const char both[] = "[session]\nplay_user = amy\n\n[lane]\nplay_user = bob\n\n[passwords]\namy = x\n";
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, old, sizeof(old) - 1);
+        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1
+                  && !ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session"),
+            "codec: an old [lane] section is renamed once");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "; registry\n[passwords]\nbob = Secret123x\n\n[session]\nplay_user = bob\nplay_pass = Secret123x\n") == 0,
+            "codec: [lane] reads as [session], its keys kept");
+        ToriRSMapEd_AcctSaveFree(&save);
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, both, sizeof(both) - 1);
+        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1, "codec: [lane] beside [session] goes");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "[session]\nplay_user = amy\n\n[passwords]\namy = x\n") == 0,
+            "codec: [session] wins and [lane] is dropped whole");
+        ToriRSMapEd_AcctSaveFree(&save);
+    }
     /* An empty text. */
     ToriRSMapEd_AcctSaveInit(&save);
     ToriRSMapEd_AcctSaveParse(&save, "", 0);
@@ -1021,6 +1043,10 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     write_text(fixture, "; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\nlevel = 0\n\n[varps]\n; the tutorial\n281 = 1000\n\n[inv]\n0 = 1277 1\n");
     setenv("TORIRSMAPED_LIVE_DIR", "", 1);
     memset(&payload, 0, sizeof(payload));
+    /* A registry written before sessions: its play account under [lane] (the
+     * default account, so the flow below is unchanged) is read as [session]. */
+    snprintf(path, sizeof(path), "%s/accounts.ini", live);
+    write_text(path, "[lane]\nplay_user = maped43620\nplay_pass = lane43620run\n");
 
     maped = calloc(1, sizeof(*maped));
     assert(maped);
@@ -1326,7 +1352,8 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &payload);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK,
         "use: tester_one becomes the play account");
-    check(file_has(path, "[lane]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
+    check(file_has(path, "[session]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
+    check(!file_has(path, "[lane]"), "use: an old registry's [lane] section is gone once it is written");
     check(wait_fact(&a, TORIRSMAPED_FACT_LIVE_PLAY, 2000) >= 0, "use: FACT_LIVE_PLAY says so");
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
     if( at >= 0 )

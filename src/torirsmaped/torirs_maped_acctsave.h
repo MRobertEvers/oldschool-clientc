@@ -156,6 +156,15 @@ ToriRSMapEd_AcctSaveRemove(
     const char* section,
     const char* key);
 
+/** Rename every block of `[from]` to `[to]`, keys and comments kept; when
+ *  `[to]` is already stated, the `[from]` blocks are removed whole instead.
+ *  Returns 1 when anything changed. */
+int
+ToriRSMapEd_AcctSaveRenameSection(
+    struct ToriRSMapEdAcctSave* save,
+    const char* from,
+    const char* to);
+
 /** The `index`th key line of `[section]` (0 first): 1 with key and value,
  *  0 past the end. Comment and blank lines do not count. */
 int

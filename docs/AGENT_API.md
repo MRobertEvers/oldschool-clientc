@@ -64,8 +64,10 @@ through that file with no flags.
 content is made. `manifests/manifest_osrs243_mapeditor.ini` opens the labelled
 revision osrs243 instead: it reads the same way, and refuses every edit that
 would change its client (its client half is Jagex's cache). To drive either,
-copy the manifest to `build/manifests/` with its own `[editor:boot] lane=`
-first (CLAUDE.md), so saves land in `build/lanes/<lane>`.
+give it a content tree of your own first (`torirs_agent.py content <dir>`, then
+`start <manifest> --content <dir>`, or `--read-only` to only look; CLAUDE.md):
+saves go into that tree, and the session's build output, logs and ports into
+`build/sessions/<world>@<hash>/` (docs/MAPED_SESSIONS.md).
 
 Add client arguments after `--`:
 
@@ -1385,7 +1387,7 @@ too:
 
     <play client> ... --agent-port 0 --agent-port-file <the editor's port file>.play
 
-(an editor listening without a port file: `<lane>/live/play/agent.port`), and
+(an editor listening without a port file: `<session folder>/play/agent.port`), and
 the editor's `editor` reply carries it while that client runs:
 
     "play": {"state": "logged in", "pid": 23120, "account": "maped43620", "port": 53190,
@@ -1441,11 +1443,11 @@ On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
 `.revision` marks: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
 world's pair the way the packaged server is built -- `torirspack build
 pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
-`<lane>/live/cache`, server cache into `<lane>/live/pair/server`, then
+the session folder's `pair/<n>/` (client and server caches), then
 `torirspack stamp-check` -- and the session's server boots that server cache.
 Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
 The live log (`log source=live`) carries the build; the server's log
-(`<lane>/live/logs/server.log`) says `booting from the server cache
+(`<session folder>/logs/server.log`) says `booting from the server cache
 .../pair/server` and that the client cache is its own. What each manifest
 makes, and where it saves it, is docs/PACK_REVCONFIG.md, "What the map editor
 makes, per manifest".
