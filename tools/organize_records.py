@@ -564,6 +564,222 @@ def apply_rules(ev, t, n, holdout=False):
     return out
 
 
+# ---------------------------------------------------- round 2: known homes ---
+
+STEM_PURITY = 0.95
+STEM_MIN = 10
+RULES2 = ["ruling", "lostcity_name", "stem_table", "follows_owner", "name_family", "single_script_folder",
+          "hints_agree", "placement_high"]
+KINDS = ["lostcity_name", "stem_table", "follows_owner", "name_family", "single_script_folder", "placement_high"]
+
+
+def read_final_npc(out, keep, reconcile):
+    """(npc, name) -> (folder, file, source): the answers of batches
+    0000..keep-1 with the reconciliation's overrides applied."""
+    final = {}
+    for i in range(keep):
+        path = os.path.join(out, "answers", "%04d.tsv" % i)
+        assert os.path.isfile(path), path
+        with open(path, encoding="utf-8") as f:
+            for j, line in enumerate(f):
+                p = line.rstrip("\n").split("\t")
+                if j == 0 or len(p) < 5 or p[0] != "npc":
+                    continue
+                final[("npc", p[2])] = (home(p[3]), p[4], "answer")
+    if reconcile:
+        with open(os.path.join(reconcile, "overrides.tsv"), encoding="utf-8") as f:
+            next(f)
+            for line in f:
+                p = line.rstrip("\n").split("\t")
+                if len(p) >= 6 and (p[0], p[2]) in final:
+                    final[(p[0], p[2])] = (home(p[4]), p[5], "override")
+    return final
+
+
+def read_rulings(reconcile):
+    """[(compiled pattern, folder, certainty)] of the reconciliation's stem
+    rulings (the lines whose pattern is a regular expression)."""
+    out = []
+    if not reconcile:
+        return out
+    with open(os.path.join(reconcile, "stem_rulings.tsv"), encoding="utf-8") as f:
+        next(f)
+        for line in f:
+            p = line.rstrip("\n").split("\t")
+            if len(p) < 6 or not p[0].startswith("^") or "|" in p[1] or " " in p[1]:
+                continue
+            out.append((re.compile(p[0]), home(p[1]), p[5]))
+    return out
+
+
+class Known:
+    """Every record's known home: organized in the tree, or an npc the answers
+    filed (not `stay`)."""
+
+    def __init__(self, tree, final):
+        self.tree = tree
+        self.final = {k: v for k, v in final.items() if k[1] not in tree.homes["npc"]}
+
+    def homes(self, t, n):
+        h = {home(f) for f, _ in self.tree.homes[t].get(n, ())}
+        v = self.final.get((t, n))
+        if v and v[0] != "stay":
+            h.add(v[0])
+        return h
+
+    def population(self):
+        for t in sorted(self.tree.homes):
+            for n in sorted(self.tree.homes[t]):
+                yield t, n
+        for (t, n), v in sorted(self.final.items()):
+            if v[0] != "stay":
+                yield t, n
+
+
+def name_prefixes(name):
+    tokens = name.split("_")
+    return ["_".join(tokens[:k]) for k in range(len(tokens) - 1, 0, -1)]
+
+
+class StemTable:
+    """Name prefix -> home of the npc records that carry it, where one home
+    holds >= STEM_PURITY of >= STEM_MIN of them; and the rulings."""
+
+    def __init__(self, known, rulings):
+        self.rulings = rulings
+        self.counts = collections.defaultdict(collections.Counter)
+        for t, n in known.population():
+            if t != "npc":
+                continue
+            h = known.homes(t, n)
+            if len(h) != 1:
+                continue
+            f = next(iter(h))
+            for p in name_prefixes(n):
+                self.counts[p][f] += 1
+        self.pure_count = sum(1 for p in self.counts if self._pure(p, None))
+
+    def _pure(self, p, exclude):
+        c = self.counts.get(p)
+        if not c:
+            return None
+        if exclude:
+            c = c.copy()
+            c[exclude] -= 1
+            c = +c
+        total = sum(c.values())
+        if total < STEM_MIN:
+            return None
+        f, top = c.most_common(1)[0]
+        if top < STEM_PURITY * total:
+            return None
+        return f, p, "%d npc, %d%%" % (total, 100 * top // total)
+
+    def ruling(self, name):
+        for rx, f, cert in self.rulings:
+            if rx.search(name):
+                return f, rx.pattern, "ruling (%s)" % cert
+        return None
+
+    def lookup(self, name, exclude=None):
+        r = self.ruling(name)
+        if r:
+            return r
+        for p in name_prefixes(name):
+            r = self._pure(p, exclude)
+            if r:
+                return r
+        return None
+
+    def write(self, path):
+        with open(path, "w") as f:
+            f.write("prefix\thome_folder\tnpc_records\tpurity\n")
+            for p in sorted(self.counts):
+                r = self._pure(p, None)
+                if r:
+                    c = self.counts[p]
+                    f.write("%s\t%s\t%d\t%.3f\n" % (p, r[0], sum(c.values()), c[r[0]] / sum(c.values())))
+            for rx, fo, cert in self.rulings:
+                f.write("%s\t%s\truling\t%s\n" % (rx.pattern, fo, cert))
+
+
+class Rules2:
+    def __init__(self, tree, ev, known, stems):
+        self.tree, self.ev, self.known, self.stems = tree, ev, known, stems
+        self.family = collections.defaultdict(collections.Counter)
+        for t, n in known.population():
+            h = known.homes(t, n)
+            if len(h) == 1:
+                self.family[(t, stem_of(n))][next(iter(h))] += 1
+
+    def _own(self, t, n, holdout):
+        h = self.known.homes(t, n) if holdout else set()
+        return next(iter(h)) if len(h) == 1 else None
+
+    def lostcity_name(self, t, n):
+        lcd = self.ev.lcd
+        if not lcd:
+            return None
+        homes = [h for h in lcd["homes"][LOSTCITY_TYPES.get(t, t)].get(n, ())
+                 if h[0].split("/")[0] not in LC_ASPECT]
+        if not homes or len({h[0] for h in homes}) != 1 or len({h[1] for h in homes}) != 1:
+            return None
+        lf, lfile = homes[0]
+        return home(self.ev.fmap.get(lf, (lf, "", ""))[0]), lfile, "LostCity %s/%s" % (lf, lfile)
+
+    def apply(self, t, n, holdout=False):
+        own = self._own(t, n, holdout)
+        out = dict.fromkeys(RULES2)
+        r = self.stems.ruling(n)
+        if r:
+            out["ruling"] = (r[0], None, r[2])
+        out["lostcity_name"] = self.lostcity_name(t, n)
+        st = self.stems.lookup(n, own if t == "npc" else None)
+        if st and not st[2].startswith("ruling"):
+            out["stem_table"] = (st[0], None, "stem %s*: %s" % (st[1], st[2]))
+        users = self.ev.rref.get((t, n))
+        if users:
+            homes = set()
+            ok = True
+            for ut, un in users:
+                h = self.known.homes(ut, un)
+                if not h:
+                    ok = False
+                    break
+                homes |= h
+            if ok and len(homes) == 1:
+                out["follows_owner"] = (homes.pop(), None, "used only by records of that home")
+        fam = self.family.get((t, stem_of(n)))
+        if fam:
+            if own:
+                fam = fam.copy()
+                fam[own] -= 1
+                fam = +fam
+            if len(fam) == 1:
+                out["name_family"] = (next(iter(fam)), None, "name family lives there")
+        sr = self.ev.sref.get(n)
+        if sr and len(sr) == 1:
+            out["single_script_folder"] = (home(next(iter(sr))), None, "named only by scripts there")
+        sq = self.ev.place.get(t, {}).get(n)
+        if sq:
+            areas = {self.ev.area_of(s)[0] for s in sq if self.ev.area_of(s) and self.ev.area_of(s)[1] == "high"}
+            if len(areas) == 1:
+                out["placement_high"] = (areas.pop(), None, "placed in one high-confidence area")
+        votes = {k: home(out[k][0]) for k in KINDS if out[k]}
+        folders = set(votes.values())
+        if len(folders) == 1 and len(votes) >= 2:
+            out["hints_agree"] = (folders.pop(), None, "agree: " + "+".join(sorted(votes)))
+        return out
+
+    def agree_pairs(self, t, n, holdout=False):
+        res = self.apply(t, n, holdout)
+        if not res["hints_agree"]:
+            return []
+        kinds = sorted(k for k in KINDS if res[k])
+        f = res["hints_agree"][0]
+        return [("%s+%s" % (a, b), f) for i, a in enumerate(kinds) for b in kinds[i + 1:]]
+
+
 def real_data(tree, t, n):
     """Whether the record carries authored server data (generated keys off
     their common value, or examine text)."""
@@ -592,11 +808,6 @@ def build(args):
     out = args.out
     os.makedirs(os.path.join(out, "batches"), exist_ok=True)
     ev = Evidence(tree, lcd, args.squares)
-    answers_dir = os.path.join(out, "answers")
-    answered = read_answers(answers_dir)
-    for (t, n), (folder, _) in answered.items():
-        if folder != "stay":
-            ev.answered_family.setdefault((t, stem_of(n)), collections.Counter())[folder] += 1
 
     # LostCity's square facts.
     if lcd:
@@ -611,52 +822,68 @@ def build(args):
             for lf, (of, how, conflict) in sorted(ev.fmap.items()):
                 f.write("%s\t%s\t%s\t%s\n" % (lf, of, how, conflict))
 
-    # Accuracy on the records that already have a home.
+    # ---- round 2: the npc homes are known; rules for every other type ----
     report = []
-    acc = collections.defaultdict(lambda: [0, 0])
-    lc_disagree = collections.Counter()
-    for t in sorted(tree.export):
-        for n in tree.organized_export(t):
-            actual = {canonical(f) for f, _ in tree.homes[t][n]}
-            res = apply_rules(ev, t, n, holdout=True)
-            for rule, r in res.items():
-                if r:
-                    a = acc[(rule, t)]
-                    a[0] += 1
-                    if canonical(r[0]) in actual:
-                        a[1] += 1
-                    elif rule == "lostcity_home":
-                        lc_disagree["%s -> ours %s" % (r[0], " ".join(sorted(actual)))] += 1
-    report.append("ACCURACY on records that already have a home (rule's folder == their folder)")
-    report.append("%-22s %-10s %8s %8s %7s" % ("rule", "type", "covered", "correct", "pct"))
-    rule_pct = {}
-    for (rule, t), (cov, ok) in sorted(acc.items()):
-        report.append("%-22s %-10s %8d %8d %6.1f%%" % (rule, t, cov, ok, 100.0 * ok / cov if cov else 0))
-    tot = collections.defaultdict(lambda: [0, 0])
-    for (rule, t), (cov, ok) in acc.items():
-        tot[rule][0] += cov
-        tot[rule][1] += ok
-    report.append("")
-    for rule in RULES:
-        cov, ok = tot.get(rule, [0, 0])
-        rule_pct[rule] = ok / cov if cov else 0
-        report.append("%-22s all types %8d %8d %6.1f%%" % (rule, cov, ok, 100.0 * rule_pct[rule]))
-    report.append("")
-    report.append("LostCity home vs ours, top disagreements (LostCity's folder, mapped -> our folder):")
-    for k, v in lc_disagree.most_common(25):
-        report.append("  %5d  %s" % (v, k))
+    final = read_final_npc(out, args.keep_batches, args.reconcile)
+    with open(os.path.join(out, "final_npc.tsv"), "w") as f:
+        f.write("type\tid\tname\thome_folder\thome_file\tsource\n")
+        for (t, n), (folder, file, src) in sorted(final.items()):
+            f.write("%s\t%s\t%s\t%s\t%s\t%s\n" % (t, tree.ids.get(t, {}).get(n, ""), n, folder, file, src))
+    tops = collections.Counter(f.split("/")[0] if f != "stay" else "stay" for f, _, _ in final.values())
+    report.append("FINAL NPC HOMES (answers 0000-%04d + %d overrides): %d records; by top folder: %s"
+                  % (args.keep_batches - 1, sum(1 for v in final.values() if v[2] == "override"),
+                     len(final), ", ".join("%s %d" % kv for kv in tops.most_common())))
+    known = Known(tree, final)
+    rulings = read_rulings(args.reconcile)
+    stems = StemTable(known, rulings)
+    report.append("STEM TABLE: %d pure prefixes (>= %d%% of >= %d npc records) + %d rulings; written to stem_table.tsv"
+                  % (stems.pure_count, STEM_PURITY * 100, STEM_MIN, len(rulings)))
+    stems.write(os.path.join(out, "stem_table.tsv"))
+    r2 = Rules2(tree, ev, known, stems)
 
-    # A rule places records of a type on its own only where it gave the home
-    # records of that type really have at least AUTO_PCT of the time (on at
-    # least AUTO_MIN of them); elsewhere it is evidence in the descriptor.
-    trusted = {}
-    for (rule, t), (cov, ok) in acc.items():
-        if cov >= AUTO_MIN and ok >= AUTO_PCT * cov:
-            trusted.setdefault(t, []).append((ok / cov, rule))
-    order_by_type = {t: [r for _, r in sorted(v, reverse=True)] for t, v in trusted.items()}
+    # Held-out accuracy: every record with a known home (organized in the tree,
+    # or an npc the answers filed), its own contribution taken out.
+    acc = collections.defaultdict(lambda: [0, 0, 0, 0])   # covered, correct, covered non-aspect, correct
+    pairs = collections.defaultdict(lambda: [0, 0])
+    for t, n in known.population():
+        actual = known.homes(t, n)
+        res = r2.apply(t, n, holdout=True)
+        aspect_only = all(is_aspect(f) for f in actual)
+        for rule, r in res.items():
+            if r is None:
+                continue
+            a = acc[(rule, t)]
+            ok = home(r[0]) in actual
+            a[0] += 1
+            a[1] += ok
+            if not aspect_only:
+                a[2] += 1
+                a[3] += ok
+        for pair, folder in r2.agree_pairs(t, n, holdout=True):
+            pairs[(t, pair)][0] += 1
+            pairs[(t, pair)][1] += folder in actual
     report.append("")
-    report.append("trusted (rule, type) pairs, most accurate first (>= %d%% on >= %d records; the rest is "
-                  "evidence only):" % (AUTO_PCT * 100, AUTO_MIN))
+    report.append("HELD-OUT ACCURACY (records with a known home; `non-aspect`: leaving out records whose only "
+                  "home is doors/ladders_stairs/shop)")
+    report.append("%-18s %-10s %8s %8s %7s %10s %8s" % ("rule", "type", "covered", "correct", "pct",
+                                                      "non-aspect", "pct"))
+    trusted = collections.defaultdict(list)
+    for (rule, t), (cov, ok, cov2, ok2) in sorted(acc.items()):
+        pct2 = ok2 / cov2 if cov2 else 0
+        report.append("%-18s %-10s %8d %8d %6.1f%% %10d %6.1f%%"
+                      % (rule, t, cov, ok, 100.0 * ok / cov if cov else 0, cov2, 100.0 * pct2))
+        if cov2 >= AUTO_MIN and pct2 >= AUTO_PCT:
+            trusted[t].append(rule)
+    report.append("")
+    report.append("HINTS AGREE, per pair of kinds (held out):")
+    for (t, pair), (cov, ok) in sorted(pairs.items()):
+        if cov >= 5:
+            report.append("  %-10s %-34s %6d %6d %6.1f%%" % (t, pair, cov, ok, 100.0 * ok / cov))
+    order_by_type = {t: [r for r in RULES2 if r in rs] for t, rs in trusted.items()}
+    stem_ok = {t: True for (rule, t), (cov, ok, cov2, ok2) in acc.items()
+               if rule in ("stem_table", "ruling") and cov2 >= AUTO_MIN and ok2 >= AUTO_PCT * cov2}
+    report.append("")
+    report.append("TRUSTED (>= %d%% on >= %d held-out, non-aspect), in precedence order:" % (AUTO_PCT * 100, AUTO_MIN))
     for t in sorted(order_by_type):
         report.append("  %-10s %s" % (t, " > ".join(order_by_type[t])))
 
@@ -667,8 +894,16 @@ def build(args):
     stays = collections.Counter()
     for t in sorted(tree.export):
         for n in tree.unorganized(t):
-            res = apply_rules(ev, t, n)
-            d = descriptor(tree, ev, t, n, res)
+            if (t, n) in final:
+                continue
+            res = r2.apply(t, n)
+            d = descriptor(tree, ev, t, n, {k: v for k, v in res.items() if v})
+            # The stem table's home goes to the agents as `family_home` only
+            # for a type it files right (held out, >= AUTO_PCT): for objs and
+            # locs an npc stem names the wrong home most of the time.
+            st = stems.lookup(n)
+            if st and stem_ok.get(t):
+                d["family_home"] = "%s*: %s (%s)" % (st[1], st[0], st[2])
             descs.write(json.dumps(d, separators=(",", ":")) + "\n")
             chosen = None
             for rule in order_by_type.get(t, []):
@@ -677,16 +912,13 @@ def build(args):
                     break
             if chosen:
                 rule, (folder, file, note) = chosen
+                folder = home(folder)
                 rows.append((t, tree.ids.get(t, {}).get(n, ""), n, rule, folder,
                              file or default_file(tree, folder, t)))
                 placed[(rule, t)] += 1
                 continue
-            has_text = bool(d.get("text"))
-            evidence = d.get("placed") or d.get("scripts") or d.get("used_by") or d.get("lostcity")
-            if not has_text and not evidence and NAMELESS.match(n):
-                stays[t] += 1
-                continue
-            if not has_text and not evidence and not d.get("real"):
+            if not (d.get("text") or d.get("desc") or d.get("placed") or d.get("scripts") or d.get("used_by")
+                    or st or d.get("real")):
                 stays[t] += 1
                 continue
             leftover[t].append(d)
@@ -696,11 +928,12 @@ def build(args):
         for r in rows:
             f.write("\t".join(str(x) for x in r) + "\n")
     report.append("")
-    report.append("PLACED by rule (unorganized records)")
+    report.append("FILED BY RULE (unorganized records, npc excluded: the answers file them)")
     for (rule, t), c in sorted(placed.items()):
-        report.append("  %-22s %-10s %7d" % (rule, t, c))
-    report.append("  total placed %d" % sum(placed.values()))
-    report.append("STAY in _unpack (no text, no evidence, no real data): %s, total %d"
+        report.append("  %-18s %-10s %7d" % (rule, t, c))
+    report.append("  total filed %d, of which into a per-aspect folder (%s): %d"
+                  % (sum(placed.values()), "/".join(ASPECT), sum(1 for r in rows if is_aspect(r[4]))))
+    report.append("STAY by rule (no name, examine, placement, reference, stem or real data): %s, total %d"
                   % (dict(stays), sum(stays.values())))
 
     # Generic creatures, people and things: one definition standing in many
@@ -723,16 +956,20 @@ def build(args):
             os.remove(path)
     groups = collections.OrderedDict()
     order = []
-    for t in ("npc", "obj", "loc"):
-        recs = [d for d in leftover.pop(t, []) if (d["t"], d["n"]) not in kept]
-        order += sorted([d for d in recs if d.get("real")], key=batch_key)
-        order += sorted([d for d in recs if not d.get("real")], key=batch_key)
+    obj = [d for d in leftover.pop("obj", []) if (d["t"], d["n"]) not in kept]
+    loc = [d for d in leftover.pop("loc", []) if (d["t"], d["n"]) not in kept]
+    leftover.pop("npc", None)
+    order += sorted([d for d in obj if d.get("real")], key=batch_key)
+    order += sorted([d for d in loc if d.get("real") or d.get("desc")], key=batch_key)
+    order += sorted([d for d in obj if not d.get("real")], key=batch_key)
+    order += sorted([d for d in loc if not (d.get("real") or d.get("desc"))], key=batch_key)
     for t in sorted(leftover):
         order += sorted([d for d in leftover[t] if (d["t"], d["n"]) not in kept], key=batch_key)
     # Whole name families per batch where they fit: a family is split only
     # when it is bigger than a batch.
     for d in order:
-        key = (d["t"], bool(d.get("real")) if d["t"] in ("npc", "obj", "loc") else False, stem_of(d["n"]))
+        key = (d["t"], bool(d.get("real") or (d["t"] == "loc" and d.get("desc"))) if d["t"] in ("obj", "loc")
+               else False, stem_of(d["n"]))
         groups.setdefault(key, []).append(d)
     batches = []
     cur = []
@@ -904,7 +1141,27 @@ def read_answers(answers_dir):
 MERGE = {
     "minigames/minigame_barbassault": "minigames/minigame_barbarianassault",
     "minigames/game_gnomeball": "minigames/game_gnomeball",
+    # The reconciliation of the npc answers (tools/organize_data/reconcile).
+    "quests/quest_dogq": "quests/quest_ruffsituation",
+    "quests/quest_crab": "quests/quest_crabquest",
+    "quests/quest_impetuousimpulses": "minigames/minigame_puropuro",
+    "bosses/boss_skotizo": "minigames/minigame_skotizo",
+    # Where our name and LostCity's differ for one thing, LostCity's wins
+    # (the owner, 2026-12-14).
+    "trail": "minigames/game_trail",
 }
+
+
+def home(folder):
+    """The folder a filing names: the convention's spelling, merges applied."""
+    if folder in ("stay", ""):
+        return folder
+    f = canonical(folder)
+    return MERGE.get(f, f)
+
+
+# LostCity's per-aspect folders: never a home taken from LostCity.
+LC_ASPECT = ("doors", "ladders+stairs", "shop", "drop tables")
 
 
 def write_registry(tree, ev, out, squares_tsv):
@@ -1179,6 +1436,7 @@ def main(argv):
     p.add_argument("--lostcity")
     p.add_argument("--squares")
     p.add_argument("--key", required=True, help="the held-out key's path, OUTSIDE the agents' folder")
+    p.add_argument("--reconcile", help="the npc reconciliation (overrides.tsv, stem_rulings.tsv)")
     p.add_argument("--keep-batches", type=int, default=0,
                    help="keep batches 0000..N-1 exactly as they are; rebuild the rest")
     p = sub.add_parser("validate")
