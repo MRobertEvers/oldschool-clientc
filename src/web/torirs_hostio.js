@@ -193,6 +193,30 @@
     const wholeTables = new Map();
 
     /*
+     * THE BOOT'S READS, LEARNED AND ASKED AHEAD (bootReadsTake / prefetchBoot).
+     * A boot reads a few hundred groups one after another -- the boot's config
+     * groups, the sprites and sounds they name, the plugins' files, the first
+     * scene's maps and models -- each waiting for the one before, because
+     * each loader learns what it needs from what it read last. On a remote
+     * link that is a round trip apiece: ~50 of them, 18 s at 200 ms each way
+     * (2026-12-13, WP wb). Which groups a boot of a manifest reads is the
+     * same every time, so the page records the reads its producers had to
+     * answer (what the database did not hold) until the first scene is in,
+     * the session service keeps that list per manifest (/boot-reads), and the
+     * next boot that has not got them -- any browser -- asks for all of them
+     * at once while the module starts. Every read then finds its group in
+     * flight or stored. A list that has gone stale only costs bytes: a group
+     * no longer read is fetched once and kept; one read now and not listed is
+     * read as before.
+     */
+    const bootReads = { open: true, cache: new Map(), files: new Set() };
+    /* Groups asked ahead and not yet stored, by record key: a read of one
+     * waits for that answer instead of asking again. */
+    const prefetching = new Map();
+    /* Files in flight, by path: two readers of one file share one fetch. */
+    const filesInFlight = new Map();
+
+    /*
      * Live reloads in progress, by dat2 table: the JS5 client's re-prime of
      * that index (invalidateArchive below). Until it settles the stored
      * copies of the index may be the old bytes, so every read of the index
@@ -322,6 +346,14 @@
        * only with no copy does the outage reach the executor.
        */
       async readFile(path) {
+        const pending = filesInFlight.get(path);
+        if (pending) { return await pending; }
+        const reading = this.readFileOnce(path);
+        filesInFlight.set(path, reading);
+        try { return await reading; } finally { filesInFlight.delete(path); }
+      },
+
+      async readFileOnce(path) {
         if (denied.has(path)) { return null; }
         const held = fileKnownAbsent(path) ? null : await idb.fileEntry(path);
         if (held && settled.has(path)) { return held.bytes; }
@@ -346,6 +378,7 @@
         }
 
         settled.add(path);
+        if (bootReads.open) { bootReads.files.add(path); }
         if (fetched === 'unchanged') { return held.bytes; }
         if (fetched) {
           await idb.filePut(path, fetched.bytes, fetched.etag);
@@ -522,9 +555,55 @@
         return { idb: idb.databaseName(), cacheKey: cacheKey() };
       },
 
+      /* The reads this boot's producers answered, once (recording stops):
+       * {cache: [[table, archive, flags]...], files: [path...]}. */
+      bootReadsTake() {
+        bootReads.open = false;
+        return { cache: [...bootReads.cache.values()], files: [...bootReads.files] };
+      },
+
+      /* Ask for a boot's reads ahead (the shape bootReadsTake gives), all at
+       * once: groups the database does not hold go to their producer
+       * together, files through readFile (one conditional request each, all
+       * in flight together). Nothing waits on this; a read of a group asked
+       * here waits for its answer (readArchive). */
+      prefetchBoot(list) {
+        if (!list) { return 0; }
+        const key = cacheKey();
+        let asked = 0;
+        for (const entry of Array.isArray(list.cache) ? list.cache : []) {
+          const [table, archive, flags] = entry;
+          if (!Number.isInteger(table) || !Number.isInteger(archive) || isDat1(flags | 0)) { continue; }
+          const k = `${key}|${table}|${flags | 0}|${archive}`;
+          if (stored.has(k) || prefetching.has(k)) { continue; }
+          const producer = js5();
+          if (!producer) { break; }
+          const ahead = (async () => {
+            const scan = await scanTable(key, table, flags | 0);
+            if (scan.has(archive) || stored.has(k)) { return null; }
+            const bytes = await producer.group(table, archive);
+            if (!bytes) { return null; }
+            await idb.groupPut(key, table, archive, flags | 0, bytes);
+            noteStored(k);
+            return bytes;
+          })().catch(() => null).finally(() => { prefetching.delete(k); });
+          prefetching.set(k, ahead);
+          asked++;
+        }
+        for (const path of Array.isArray(list.files) ? list.files : []) {
+          if (typeof path === 'string' && path) { this.readFile(path).catch(() => null); asked++; }
+        }
+        return asked;
+      },
+
       async readArchive(table, archive, flags) {
         await awaitReprime(table, archive, flags);
         const key = cacheKey();
+        const ahead = prefetching.get(`${key}|${table}|${flags | 0}|${archive}`);
+        if (ahead) {
+          const bytes = await ahead;
+          if (bytes) { return bytes; }
+        }
         /*
          * A miss decided in memory, when the table has been scanned.
          *
@@ -554,6 +633,7 @@
 
         const producer = isDat1(flags) ? onDemand() : js5();
         if (!producer) { return null; }
+        if (bootReads.open && !isDat1(flags)) { bootReads.cache.set(`${table}|${archive}|${flags | 0}`, [table, archive, flags | 0]); }
 
         /* The dat1 producer is handed the FLAGS as well as the address. A
          * map read names a square rather than an archive, and only the server

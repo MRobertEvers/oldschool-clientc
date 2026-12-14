@@ -82,7 +82,13 @@ routes, ports and staleness behaviour are in
 default, `native`, resolves to `macos`, `linux`, or modern Windows `win64`.
 The XP-compatible `win32` lane is always explicit. Each
 `(PLATFORM, OPT)` pair owns its own object directory (`build`, `build_opt`,
-`build_web`, `build_web_opt`, `build_win32`, …), so flavors never share a `.o`.
+`build_web`, `build_web_opt`, `build_win32`, …), so flavors never share a `.o`. A web
+build given another stem takes `<stem>_web` (`PLATFORM_OBJ_BASE=bx` builds the
+module in `bx_web_opt/` and `make web`'s native servers in `bx_opt/`), and every
+object folder carries a `.built_for` stamp naming its platform: a build for
+another platform in that folder stops with one sentence instead of a linker
+error about a file format. The servers a web target builds first are always
+built for this machine (`servers` runs its sub-makes with `PLATFORM=native`).
 
 The web lane's invariants — both GPU renderers present and each getting the
 WebGL version it was written for, and **no `-sASYNCIFY`** (the IO path below
