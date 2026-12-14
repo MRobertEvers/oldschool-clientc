@@ -183,7 +183,7 @@ maped-world-tools:
 # The tools' stamp (torirspack tools-check, src/torirspack/torirspack_devstore.c):
 # every source the session's tools are built from, so an open asks the stamp
 # (milliseconds) instead of this make (0.85 s Linux, 7.5-10 s Windows no-op).
-MAPED_TOOLS_SOURCES = $(sort $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(SSC_SRCS) $(SSC_MAIN_SRCS) \
+MAPED_TOOLS_SOURCES = $(sort $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(SSC_SRCS) $(SSC_MAIN_SRCS) $(SSC_SERVICE_SRCS) \
 	$(wildcard serverscript/*.h content/*.h devstore/*.[ch] \
 	$(RSCACHE_DIR)/rscache_unity.c $(RSCACHE_DIR)/src/*.[ch] $(RSCACHE_DIR)/src/*/*.[ch] \
 	$(RSCACHE_DIR)/src/*/*/*.[ch] $(RSCACHE_DIR)/src/*/*.inc $(RSCACHE_DIR)/src/*/*/*.inc \

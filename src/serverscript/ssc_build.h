@@ -33,9 +33,14 @@
 
 #include <stdint.h>
 
+/** Where a build's printed lines go: `to_stderr` 0 for what sscompile prints
+ *  on stdout, 1 for stderr. `text` holds whole lines. */
+typedef void (*SSC_Say)(void* say_context, int to_stderr, const char* text);
+
 /** Loads the build's symbol table into `symbols`. Returns 0 on failure, having
- *  printed why. Called at most once, and only when something needs compiling. */
-typedef int (*SSC_SymbolLoader)(void* context, struct SSC_Symbols* symbols);
+ *  said why. Called at most once, and only when something needs compiling
+ *  (and again by a resident build when a symbol input moved). */
+typedef int (*SSC_SymbolLoader)(void* context, struct SSC_Symbols* symbols, SSC_Say say, void* say_context);
 
 struct SSC_BuildOptions
 {
@@ -175,5 +180,72 @@ SSC_BuildPack(const struct SSC_BuildOptions* options);
  *  compiler is a different compiler. 0 when the executable cannot be read. */
 uint64_t
 SSC_BuildExecutableHash(const char* argv0);
+
+/** The content hash of a file (ssc_hash_bytes), or 0 with `*ok` cleared. */
+uint64_t
+SSC_BuildFileHash(
+    const char* path,
+    int* ok);
+
+/*
+ * The configuration (ssc_service.c): what the command line and the resident
+ * service are told, parsed once into SSC_BuildOptions (the script list read,
+ * the default packs found, the symbol loader, the configuration key). Owns
+ * every string the options point at.
+ */
+struct SSC_ServiceConfig;
+struct SSC_ServiceResult;
+struct SSC_Service;
+struct SSC_BuildConfig;
+
+/** NULL with `why` (one sentence, no "sscompile: " prefix). */
+struct SSC_BuildConfig*
+SSC_BuildConfigParse(
+    const struct SSC_ServiceConfig* config,
+    char* why,
+    size_t why_size);
+
+/** The options; the caller may set the flags (full, verbose, ...). */
+struct SSC_BuildOptions*
+SSC_BuildConfigOptions(struct SSC_BuildConfig* config);
+
+/** What it was parsed from (to parse again when the script list moves). */
+const struct SSC_ServiceConfig*
+SSC_BuildConfigGiven(const struct SSC_BuildConfig* config);
+
+/** The `.constant` files a script list's world folders hold (their stamps are
+ *  part of the configuration key). */
+const char* const*
+SSC_BuildConfigConstantFiles(
+    const struct SSC_BuildConfig* config,
+    int* out_count);
+
+void
+SSC_BuildConfigFree(struct SSC_BuildConfig* config);
+
+/** The functions above, as the resident build calls them (so ssc_build.c
+ *  links without ssc_service.c where nothing opens a service). */
+struct SSC_BuildConfigCalls
+{
+    struct SSC_BuildConfig* (*parse)(const struct SSC_ServiceConfig* config, char* why, size_t why_size);
+    struct SSC_BuildOptions* (*options)(struct SSC_BuildConfig* config);
+    const struct SSC_ServiceConfig* (*given)(const struct SSC_BuildConfig* config);
+    void (*free)(struct SSC_BuildConfig* config);
+};
+
+/** The resident build's open (ssc_build.c): takes `config`. */
+struct SSC_Service*
+SSC_ResidentOpen(
+    struct SSC_BuildConfig* config,
+    const struct SSC_BuildConfigCalls* calls,
+    uint32_t flags,
+    const struct SSC_ServiceResult** out_result);
+
+/** A result saying only that the configuration did not parse (for an open
+ *  that returns NULL); SSC_ServiceResultRelease frees it. */
+const struct SSC_ServiceResult*
+SSC_ResidentFailure(
+    int status,
+    const char* why);
 
 #endif

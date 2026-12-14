@@ -71,6 +71,12 @@ struct CP_ReadSet
     /* 1: the paths point into their CP_Units' arena (a units file read
      * back): not freed one by one, and the set is never added to. */
     int borrowed_paths;
+    /* Each read's last path component (a file's name, a folder's own name),
+     * hashed: the build service's check of a set under a trusted list
+     * (cp_prevbuild_fast_same) asks only the reads that bear a listed name.
+     * Made on first use; an add drops it. */
+    uint32_t* names;
+    uint32_t names_mask;
 };
 
 /** Called by the wrappers for each fopen (read modes), stat and opendir. */
@@ -328,6 +334,13 @@ cp_prevbuild_start(
     struct CP_PrevBuild* pb,
     const char* previous_path);
 
+/** cp_prevbuild_start on units held in memory (the build service's previous
+ *  build, cp_prevbuild_end_units): `previous` is moved in and left empty. */
+void
+cp_prevbuild_start_units(
+    struct CP_PrevBuild* pb,
+    struct CP_Units* previous);
+
 /** Forget the session's reads under `dir` so far (cp_track_ignore stops the
  *  ones to come): a directory only an output no unit reuses reads. */
 void
@@ -386,6 +399,17 @@ cp_prevbuild_note_bytes(
     const char* name,
     const void* data,
     size_t size);
+
+/**
+ * The build service keeps the layout and the names loaded between builds, so
+ * a build reads none of the session's files again: when none of the previous
+ * build's session reads (and its statements' and name tables') moved, they
+ * are this build's as well, put into its session as if read (but the ids'
+ * `@state`, which the caller notes). 1 done; 0 with nothing put: something
+ * moved and the caller loads the layout again.
+ */
+int
+cp_prevbuild_session_replay(struct CP_PrevBuild* pb);
 
 /** The session's reads are done (before the first index). */
 void
@@ -598,12 +622,32 @@ cp_prevbuild_stand_in_lookups(struct CP_PrevBuild* pb);
 int
 cp_prevbuild_stand_in_names_moved(const struct CP_PrevBuild* pb);
 
+/**
+ * The build service's build whose layout, names and walk are the previous
+ * build's (nothing they were made from moved): under the trusted list a read
+ * set is the same unless a read in it bears a listed file's name (or its
+ * folder's), and only those are asked; the pseudo-reads (what the build asked
+ * of the names, the walk) answer as they did. Off: every read is asked.
+ */
+void
+cp_prevbuild_fast_same(int on);
+
 /** Write this build's units to `path` (NULL: not kept). 1, or 0 on an I/O
  *  failure. Frees everything either way. */
 int
 cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path);
+
+/** cp_prevbuild_end, and with `keep` this build's units (with
+ *  `keep_previous`, the previous build's: this one failed) are moved into it,
+ *  what was there freed, for the next build's cp_prevbuild_start_units. */
+int
+cp_prevbuild_end_units(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    struct CP_Units* keep,
+    int keep_previous);
 
 /* The compile-time hooks (cp_track_hook.h), defined whether or not a build
  * force-includes it. */

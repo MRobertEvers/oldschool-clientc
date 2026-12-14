@@ -63,6 +63,20 @@ cp_records_start(const char* previous_path);
 int
 cp_records_end(const char* path);
 
+/** cp_records_end, and with `keep` 1 this build's index stays in memory as
+ *  the previous index of the next cp_records_start_held (the build service
+ *  keeps it between builds instead of writing and reading it back); with
+ *  `keep` 2 (this build failed) the previous build's stays. */
+int
+cp_records_end_keep(
+    const char* path,
+    int keep);
+
+/** Start on the index the last cp_records_end_keep kept; none kept: as
+ *  cp_records_start(NULL). */
+void
+cp_records_start_held(void);
+
 /** The caller found `previous` (this half's unit in the previous build) the
  *  same but for the type's own files, names and walk: the half that packs
  *  `type` next may pack the plan's records alone. NULL: it may not. */

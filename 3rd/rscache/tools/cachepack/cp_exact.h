@@ -74,6 +74,15 @@ cp_exact_previous_container(
     int id,
     uint32_t* out_size);
 
+/** The build service's memo kept in memory between builds (`on`): a finish's
+ *  memo is held instead of written to CP_Ctx.exact_memo_out (written as well
+ *  when `files`), and the next build's previous memo is the held one, whatever
+ *  CP_Ctx.exact_memo_in names. Off frees it. */
+void
+cp_exact_memo_hold(
+    int on,
+    int files);
+
 /** A container's payload, decompressed (no key); malloc'd, or NULL when it is
  *  not a container. */
 uint8_t*

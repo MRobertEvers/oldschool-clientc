@@ -1142,6 +1142,9 @@ cp_read_set_add(
     assert(!set->borrowed_paths);
     if( set_has(set, read->kind, read->path) )
         return;
+    free(set->names);
+    set->names = NULL;
+    set->names_mask = 0;
     if( set->count == set->capacity )
     {
         set->capacity = set->capacity ? set->capacity * 2 : 16;
@@ -1172,6 +1175,7 @@ cp_read_set_free(struct CP_ReadSet* set)
         free(set->reads[i].path);
     free(set->reads);
     free(set->slots);
+    free(set->names);
     memset(set, 0, sizeof(*set));
 }
 
@@ -1728,6 +1732,131 @@ read_moved_any(const struct CP_Read* read)
     return read->path[0] == '@' ? NULL : read_moved(read);
 }
 
+/* ---- the service's check: only the reads that bear a listed name ---------- */
+
+static int g_fast_same;
+
+void
+cp_prevbuild_fast_same(int on)
+{
+    g_fast_same = on;
+}
+
+/* The last component of `path` (trailing separators aside): its start, and
+ * its length in `*out_n` (0: none worth a name, `.` or `..`). */
+static const char*
+last_component(
+    const char* path,
+    size_t* out_n)
+{
+    const char* last = path + strlen(path);
+    const char* start;
+
+    while( last > path && (last[-1] == '/' || last[-1] == '\\') )
+        last--;
+    start = last;
+    while( start > path && start[-1] != '/' && start[-1] != '\\' )
+        start--;
+    *out_n = (size_t)(last - start);
+    if( (*out_n == 1 && start[0] == '.') || (*out_n == 2 && start[0] == '.' && start[1] == '.') )
+        *out_n = 0;
+    return start;
+}
+
+static uint32_t
+name_hash(
+    const char* s,
+    size_t n)
+{
+    uint32_t h = 2166136261u;
+
+    for( size_t i = 0; i < n; i++ )
+        h = (h ^ (uint8_t)s[i]) * 16777619u;
+    return h | 1u; /* 0 marks an empty slot */
+}
+
+static void
+set_names_make(struct CP_ReadSet* set)
+{
+    uint32_t capacity = 16;
+
+    while( capacity < (uint32_t)set->count * 2u + 2u )
+        capacity *= 2;
+    set->names = calloc(capacity, sizeof(*set->names));
+    assert(set->names);
+    set->names_mask = capacity - 1;
+    for( int i = 0; i < set->count; i++ )
+    {
+        size_t n;
+        const char* name = last_component(set->reads[i].path, &n);
+        uint32_t h;
+        uint32_t at;
+
+        if( set->reads[i].path[0] == '@' || n == 0 )
+            continue;
+        h = name_hash(name, n);
+        at = h & set->names_mask;
+        while( set->names[at] && set->names[at] != h )
+            at = (at + 1) & set->names_mask;
+        set->names[at] = h;
+    }
+}
+
+static int
+set_names_has(
+    const struct CP_ReadSet* set,
+    uint32_t h)
+{
+    uint32_t at = h & set->names_mask;
+
+    while( set->names[at] )
+    {
+        if( set->names[at] == h )
+            return 1;
+        at = (at + 1) & set->names_mask;
+    }
+    return 0;
+}
+
+/* The fast form of the check: NULL when no read bearing a listed name moved;
+ * else the read that did (in `*out_read`) and what. */
+static const char*
+set_fast_moved(
+    const struct CP_ReadSet* set_const,
+    const struct CP_Read** out_read)
+{
+    struct CP_ReadSet* set = (struct CP_ReadSet*)set_const;
+
+    if( set->count == 0 )
+        return NULL;
+    if( !set->names )
+        set_names_make(set);
+    for( int k = 0; k < g_trust.name_count; k++ )
+    {
+        const char* listed = g_trust.names[k];
+        size_t length = strlen(listed);
+
+        if( !set_names_has(set, name_hash(listed, length)) )
+            continue;
+        for( int i = 0; i < set->count; i++ )
+        {
+            size_t n;
+            const char* name = last_component(set->reads[i].path, &n);
+            const char* moved;
+
+            if( set->reads[i].path[0] == '@' || n != length || memcmp(name, listed, n) != 0 )
+                continue;
+            moved = read_moved(&set->reads[i]);
+            if( moved )
+            {
+                *out_read = &set->reads[i];
+                return moved;
+            }
+        }
+    }
+    return NULL;
+}
+
 /*
  * Why a unit is not reused, one line each on stdout: the session, an index, the
  * gathering and the client folder always (a handful per build: what a Submit
@@ -1743,6 +1872,17 @@ read_set_same_explained(
 
     if( why < 0 )
         why = getenv("TORIRSPACK_REUSE_WHY") != NULL;
+    if( g_fast_same && g_trust.on )
+    {
+        const struct CP_Read* read = NULL;
+        const char* moved = set_fast_moved(set, &read);
+
+        if( moved && what )
+            printf("torirspack: %s not reused: %s: %s\n", what, read->path, moved);
+        else if( moved && why )
+            printf("torirspack: a group not reused: %s: %s\n", read->path, moved);
+        return moved == NULL;
+    }
     for( int i = 0; i < set->count; i++ )
     {
         const char* moved = read_moved_any(&set->reads[i]);
@@ -2244,6 +2384,25 @@ cp_prevbuild_start(
     cp_track_open(&pb->session);
 }
 
+void
+cp_prevbuild_start_units(
+    struct CP_PrevBuild* pb,
+    struct CP_Units* previous)
+{
+    assert(pb);
+    assert(previous);
+    memset(pb, 0, sizeof(*pb));
+    pb->tracking = cp_track_works();
+    if( !pb->tracking )
+    {
+        cp_units_free(previous);
+        return;
+    }
+    pb->previous = *previous;
+    memset(previous, 0, sizeof(*previous));
+    cp_track_open(&pb->session);
+}
+
 /* `path` with `.`, `..` and doubled separators folded, `\\` as `/`. */
 static void
 path_fold(
@@ -2605,6 +2764,44 @@ unit_same(
     return 1;
 }
 
+int
+cp_prevbuild_session_replay(struct CP_PrevBuild* pb)
+{
+    const struct CP_Unit* units[3];
+
+    assert(pb);
+    if( !pb->tracking )
+        return 0;
+    units[0] = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
+    units[1] = cp_units_find(&pb->previous, CP_UNIT_INDEX, -3, 0);
+    units[2] = cp_units_find(&pb->previous, CP_UNIT_INDEX, -4, 0);
+    if( !units[0] || !units[1] || !units[2] )
+        return 0;
+    for( int k = 0; k < 3; k++ )
+    {
+        for( int i = 0; i < units[k]->reads.count; i++ )
+        {
+            const struct CP_Read* read = &units[k]->reads.reads[i];
+            const char* moved = read->path[0] == '@' ? NULL : read_moved(read);
+
+            if( moved )
+            {
+                printf("torirspack: the layout is loaded again: %s: %s\n", read->path, moved);
+                return 0;
+            }
+        }
+    }
+    for( int k = 0; k < 3; k++ )
+    {
+        for( int i = 0; i < units[k]->reads.count; i++ )
+        {
+            if( strcmp(units[k]->reads.reads[i].path, "@state") != 0 )
+                cp_read_set_add(&pb->session, &units[k]->reads.reads[i]);
+        }
+    }
+    return 1;
+}
+
 void
 cp_prevbuild_session_end(struct CP_PrevBuild* pb)
 {
@@ -2948,14 +3145,14 @@ cp_prevbuild_unit_same(
                                                                      ? "the server's gathering"
                                                                      : "a server unit") )
         return 0;
-    /* And each of its types' own (the gathering kept type by type). */
-    for( int i = 0; i < pb->previous.count; i++ )
+    /* And each of its types' own (the gathering kept type by type: a
+     * group per config type id, CP_TYPE_COUNT of them at most). */
+    for( int32_t g = 0; g < 256; g++ )
     {
-        const struct CP_Unit* u = &pb->previous.units[i];
+        const struct CP_Unit* u = cp_units_find(&pb->previous, CP_UNIT_GROUP, table, g);
 
-        if( u->kind == CP_UNIT_GROUP && u->table == table &&
-            !read_set_same_explained(&u->reads, table == -2 ? "the server's gathering"
-                                                             : "a server unit") )
+        if( u && !read_set_same_explained(&u->reads, table == -2 ? "the server's gathering"
+                                                                   : "a server unit") )
             return 0;
     }
     return 1;
@@ -2987,12 +3184,24 @@ cp_prevbuild_unit_carry(
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     assert(previous);
     unit_take_reads(cp_units_get(&pb->current, CP_UNIT_INDEX, table, 0), &previous->reads);
-    for( int i = 0; i < pb->previous.count; i++ )
+    for( int32_t g = 0; g < 256; g++ )
     {
-        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* u = (struct CP_Unit*)cp_units_find(&pb->previous, CP_UNIT_GROUP, table, g);
+        struct CP_Unit* unit;
 
-        if( u->kind == CP_UNIT_GROUP && u->table == table )
-            unit_take_reads(cp_units_get(&pb->current, CP_UNIT_GROUP, table, u->group), &u->reads);
+        if( !u )
+            continue;
+        unit = cp_units_get(&pb->current, CP_UNIT_GROUP, table, g);
+        /* Asked of nothing more in this build: moved when its paths are its
+         * own (cp_prevbuild_carry_table's rule). */
+        if( !u->reads.borrowed_paths && unit->reads.count == 0 )
+        {
+            cp_read_set_free(&unit->reads);
+            unit->reads = u->reads;
+            memset(&u->reads, 0, sizeof(u->reads));
+            continue;
+        }
+        unit_take_reads(unit, &u->reads);
     }
 }
 
@@ -3261,6 +3470,20 @@ table_touched_make(struct CP_PrevBuild* pb)
 
         if( u->kind == CP_UNIT_SESSION || u->table < 0 || u->table >= 64 || g_table_touched[u->table] )
             continue;
+        if( g_fast_same )
+        {
+            const struct CP_Read* read = NULL;
+            const char* moved = set_fast_moved(&u->reads, &read);
+            size_t n = moved ? strlen(read->path) : 0;
+
+            /* A server script: no client index compiles or packs one. */
+            if( moved && !(n > 4 && strcmp(read->path + n - 4, ".rs2") == 0) )
+            {
+                g_table_touched[u->table] = 1;
+                printf("torirspack: index %d is written: %s moved\n", (int)u->table, read->path);
+            }
+            continue;
+        }
         for( int r = 0; r < u->reads.count; r++ )
         {
             const struct CP_Read* read = &u->reads.reads[r];
@@ -3362,12 +3585,29 @@ cp_prevbuild_carry_table(
     assert(pb);
     for( int i = 0; i < pb->previous.count; i++ )
     {
-        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* u = &pb->previous.units[i];
         struct CP_Unit* unit;
 
         if( u->kind == CP_UNIT_SESSION || u->table != table )
             continue;
         unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
+        /* A group's unit is asked of nothing more in this build once its
+         * index is carried: moved, not copied (an index of 63,000 models is
+         * that many units a build), when its paths are its own (not a units
+         * file's block). The index's own unit is still asked (whether it
+         * read the stand-in): copied. */
+        if( u->kind == CP_UNIT_GROUP && !u->reads.borrowed_paths && unit->reads.count == 0 &&
+            !unit->file_ids )
+        {
+            cp_read_set_free(&unit->reads);
+            unit->reads = u->reads;
+            memset(&u->reads, 0, sizeof(u->reads));
+            unit->file_ids = u->file_ids;
+            unit->file_count = u->file_count;
+            u->file_ids = NULL;
+            pb->reused++;
+            continue;
+        }
         unit_take_reads(unit, &u->reads);
         if( u->file_count && u->file_ids && !unit->file_ids )
         {
@@ -3525,11 +3765,32 @@ cp_prevbuild_end(
     struct CP_PrevBuild* pb,
     const char* path)
 {
+    return cp_prevbuild_end_units(pb, path, NULL, 0);
+}
+
+int
+cp_prevbuild_end_units(
+    struct CP_PrevBuild* pb,
+    const char* path,
+    struct CP_Units* keep,
+    int keep_previous)
+{
     int ok = 1;
 
     assert(pb);
     if( pb->tracking && path )
         ok = cp_units_write(&pb->current, path);
+    if( keep )
+    {
+        struct CP_Units* kept = keep_previous ? &pb->previous : &pb->current;
+
+        cp_units_free(keep);
+        if( pb->tracking )
+        {
+            *keep = *kept;
+            memset(kept, 0, sizeof(*kept));
+        }
+    }
 #ifndef _WIN32
     /* Its answers name the previous units' paths. */
     stat_snapshot_drop();

@@ -205,6 +205,10 @@ test-websession-browser slow ports
 test-devstore-codec fast
 test-devstore-store fast
 
+# ---- the script compiler kept resident (src/serverscript/ssc_service.h,
+# ---- src/devstore/devstore_scripts.c; append-only) ----
+test-ssc-service fast
+
 # ---- the development store's consumers: editor server, game server, clients (package d2, append-only) ----
 test-maped-changeset fast
 test-servcache-delta fast

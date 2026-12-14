@@ -63,7 +63,7 @@ TorirsPack_DevStoreIsCommand(const char* command)
 {
     return strcmp(command, "gen-import") == 0 || strcmp(command, "materialize") == 0 ||
            strcmp(command, "materialize-half") == 0 || strcmp(command, "tools-stamp") == 0 ||
-           strcmp(command, "tools-check") == 0;
+           strcmp(command, "tools-check") == 0 || strcmp(command, "scripts-manifest") == 0;
 }
 
 /* ---- the tools' freshness ---------------------------------------------------
@@ -397,6 +397,28 @@ TorirsPack_DevStoreCommand(
             return 2;
         }
         return ds_materialize_half(half, out) ? 0 : 1;
+    }
+    /* `scripts-manifest <server half>`: the generation's scripts manifest
+     * (devstore.h, its index of its own) as one text on stdout, byte for
+     * byte sscompile's pack.manifest. */
+    if( strcmp(argv[1], "scripts-manifest") == 0 )
+    {
+        char* text = NULL;
+        size_t size = 0;
+
+        if( argc != 3 )
+        {
+            fprintf(stderr, "usage: torirspack scripts-manifest <generation server half>\n");
+            return 2;
+        }
+        if( !DevStore_ScriptsManifestText(argv[2], &text, &size) )
+        {
+            fprintf(stderr, "torirspack: %s holds no scripts manifest\n", argv[2]);
+            return 1;
+        }
+        fwrite(text, 1, size, stdout);
+        free(text);
+        return 0;
     }
     fprintf(stderr, "torirspack: %s is not a store command\n", argv[1]);
     return 2;

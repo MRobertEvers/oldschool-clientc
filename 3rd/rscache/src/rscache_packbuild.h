@@ -134,6 +134,16 @@ struct RSCache_PackSource
     void (*close_group)(
         void* ctx,
         const struct RSCache_PackBuildRef* ref);
+    /** Optional, with RSCache_PackBuildOptions.previous_table: 1 when the
+     *  group is exactly the previous build's (the source knows nothing it is
+     *  made from moved). Its entry is copied from the previous table as it
+     *  stands (CRC, version, files, name hashes, sizes, whirlpool) and nothing
+     *  is asked of the source or written: group-level inheritance, the cost
+     *  of a group that did not move is none. Asked only for a group the
+     *  previous table lists. */
+    int (*inherit)(
+        void* ctx,
+        const struct RSCache_PackBuildRef* ref);
 };
 
 struct RSCache_PackBuildOptions

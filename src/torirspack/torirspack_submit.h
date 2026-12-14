@@ -45,4 +45,36 @@ int TorirsPack_SubmitTool(int argc, char** argv);
  *  recorded, none racy. Exposed for the test. */
 int TorirsPack_StampUnchanged(const char* stamp_path, int argc, const char* const* argv);
 
+/* The build service's resident script compiler (torirspack_submit.c). */
+
+/** Open it on the service's start (the world's scripts as Submit compiles
+ *  them, its state in `scripts`): 1, or 0 when it does not open (the first
+ *  Submit then says why). */
+int TorirsPack_SubmitCompilerOpen(const char* content, const char* world, const char* scripts,
+                                  const char* sscompile, const char* self);
+
+/** Save its state (the service's snapshots). */
+void TorirsPack_SubmitCompilerSave(void);
+
+/** Close it, its state saved first when `save`. */
+void TorirsPack_SubmitCompilerClose(int save);
+
+#include <stddef.h>
+#include <stdint.h>
+
+/** After a resident Submit's compile: 1 with the script ids that moved
+ *  (ascending changed, then removed) when it knows them; 0 when every script
+ *  may have (an open that compiled, or the child sscompile). Borrowed. */
+int TorirsPack_SubmitScriptsMoved(const int32_t** out_ids, int* out_count);
+
+struct DevStore_Writer;
+struct DevStore_Delta;
+
+/** The compiler's moved manifest groups (every one the first time, or after
+ *  an open) into the generation's index DEVSTORE_SCRIPTS_MANIFEST_INDEX,
+ *  each name keeping its parent's id; appended to `delta`'s server groups. 1
+ *  (also when there is no compiler), or 0 with why. */
+int TorirsPack_SubmitScriptsPublish(struct DevStore_Writer* writer, struct DevStore_Delta* delta, char* why,
+                                    size_t why_size);
+
 #endif
