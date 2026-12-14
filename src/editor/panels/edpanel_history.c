@@ -137,6 +137,9 @@ history_rebuild(
 }
 
 static void
+history_jump_tick(struct EditorUi* ui);
+
+static void
 history_tick(
     struct EditorUi* ui,
     void* opaque)
@@ -146,6 +149,7 @@ history_tick(
     int first;
     int shown;
 
+    history_jump_tick(ui);
     if( self->chord_serial != ui->hotkeys.serial )
         history_chords(ui, self);
     if( !ui->editor )
@@ -171,6 +175,76 @@ history_tick(
         ToriRSChrome_VListSetRow(ui->chrome, self->list, row, self->row_text[row]);
 }
 
+/** A jump in progress: one Undo or Redo at a time, each sent once the one
+ *  before it is answered (the jump counts commands, so it reads each step's
+ *  result before the next) -- by the panel's tick, never by waiting. */
+static struct
+{
+    struct EditorUi* ui;
+    int target;
+    int steps;
+    int active;
+    /** Applied commands before the step on its way: unchanged once it is
+     *  answered means the server could not move, and the jump stops. */
+    int before;
+} g_history_jump;
+
+/** Step toward the target while the answers come inside the call (a server
+ *  in this process); leave the jump active when one comes later. */
+static void
+history_jump_run(struct EditorUi* ui)
+{
+    const struct Editor_History* history = Editor_GetHistory(ui->editor);
+
+    g_history_jump.active = 0;
+    for( int guard = 0; guard < 2 * EDITOR_HISTORY_GROUPS_MAX; guard++ )
+    {
+        int const now = Editor_HistoryAppliedCommands(history);
+        int moved;
+
+        if( now == g_history_jump.target )
+            break;
+        moved = now > g_history_jump.target ? Editor_Undo(ui->editor) : Editor_Redo(ui->editor);
+        if( moved < 0 )
+        {
+            g_history_jump.active = 1;
+            g_history_jump.before = now;
+            return;
+        }
+        if( moved == 0 || Editor_HistoryAppliedCommands(history) == now )
+            break;
+        g_history_jump.steps++;
+    }
+    Editor_UiLog(ui, "editor: history: %d step%s, %d of %d applied", g_history_jump.steps,
+        g_history_jump.steps == 1 ? "" : "s", history->applied, history->count);
+}
+
+int
+Editor_History_JumpActive(const struct EditorUi* ui)
+{
+    return g_history_jump.active && g_history_jump.ui == ui;
+}
+
+/** Once a frame: the jump's next step, once the last one is answered. */
+static void
+history_jump_tick(struct EditorUi* ui)
+{
+    if( !g_history_jump.active || g_history_jump.ui != ui || !ui->editor )
+        return;
+    if( Editor_EditsPending(ui->editor, NULL) > 0 )
+        return;
+    if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) == g_history_jump.before )
+    {
+        /* The step did not move the History: stop rather than ask again. */
+        g_history_jump.active = 0;
+        Editor_UiLog(ui, "editor: history: %d step%s; the server did not take the next", g_history_jump.steps,
+            g_history_jump.steps == 1 ? "" : "s");
+        return;
+    }
+    g_history_jump.steps++;
+    history_jump_run(ui);
+}
+
 int
 Editor_History_Jump(
     struct EditorUi* ui,
@@ -194,27 +268,11 @@ Editor_History_Jump(
     /* Commands, not rows: the authority's groups may be cut where this
      * mirror's are not, and a count lands on its nearest step either way. */
     target = Editor_HistoryCommandsThrough(history, target_groups);
-    for( int guard = 0; guard < 2 * EDITOR_HISTORY_GROUPS_MAX; guard++ )
-    {
-        int const now = Editor_HistoryAppliedCommands(history);
-        int moved;
-
-        if( now == target )
-            break;
-        moved = now > target ? Editor_Undo(ui->editor) : Editor_Redo(ui->editor);
-        if( moved < 0 )
-        {
-            /* A server in its own process answers later; the jump counts
-             * commands, so it reads each step's result before the next. */
-            Editor_Settle(ui->editor);
-            moved = 1;
-        }
-        if( moved == 0 || Editor_HistoryAppliedCommands(history) == now )
-            break;
-        steps++;
-    }
-    Editor_UiLog(ui, "editor: history: %d step%s, %d of %d applied", steps, steps == 1 ? "" : "s",
-        history->applied, history->count);
+    g_history_jump.ui = ui;
+    g_history_jump.target = target;
+    g_history_jump.steps = 0;
+    history_jump_run(ui);
+    steps = g_history_jump.steps;
     return steps;
 }
 

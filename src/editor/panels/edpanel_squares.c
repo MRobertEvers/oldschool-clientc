@@ -2256,7 +2256,8 @@ squares_close_guarded(
         return;
     }
     square = Editor_DocFindSquare(&ui->editor->doc, guard->map_x, guard->map_z);
-    owes = square && square->loaded && (square->dirty_map || square->dirty_loc);
+    /* An edit on its way may be this square's (its echo marks it). */
+    owes = (square && square->loaded && (square->dirty_map || square->dirty_loc)) || Editor_EditsInFlight(ui->editor);
     Editor_SquareKey(key, guard->map_x, guard->map_z);
     if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_SPAWN, key, &handle) && handle.spawn->dirty )
         owes = 1;

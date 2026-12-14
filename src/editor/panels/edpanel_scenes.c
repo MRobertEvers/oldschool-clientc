@@ -246,8 +246,13 @@ scenes_submit(
     int applied_before;
     int applied = 0;
 
-    /* The history is read once the edits still pending have landed. */
-    Editor_Settle(ui->editor);
+    /* The history is read once the edits still pending have landed: until
+     * then the verb runs again when they have (nothing waits). */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", label);
+        return 0;
+    }
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
 
     assert(commands);
@@ -268,9 +273,8 @@ scenes_submit(
         /* Half a rename (the new row without the old one gone) is not a
          * scene edit: the step goes back whole, as the instance helper's
          * does. Inside someone else's stroke the edits stay in that step. */
-        Editor_Settle(ui->editor);
-        if( own_stroke && Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        if( own_stroke )
+            Editor_AbandonStroke(ui->editor, applied_before);
         Editor_UiStatus(ui, "%s refused: the authority refused edit %d of %d%s", label, applied + 1, count,
             own_stroke ? "; nothing was applied" : "");
         return 0;

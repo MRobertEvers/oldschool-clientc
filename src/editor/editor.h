@@ -190,6 +190,12 @@ struct Editor
     struct Editor_After afters[EDITOR_AFTERS_MAX];
     int after_count;
     int afters_running;
+    /** Editor_AbandonStroke: the abandoned stroke's last request (0 none),
+     *  the History's applied count before it, and `abandon_ready` once that
+     *  request is answered (Editor_PumpFacts then takes it back). */
+    uint32_t abandon_ticket;
+    int abandon_applied_before;
+    int abandon_ready;
 
     /** The edit queue (editor.c): a ring of EDITOR_INTENTS_MAX, oldest at
      *  `intent_first`; `intent_open` 1 while the head's history bracket is
@@ -321,6 +327,22 @@ Editor_OpenDocAsync(
 /** DOC_OPENs begun by Editor_OpenDocAsync and not yet answered. */
 int
 Editor_OpensPending(const struct Editor* editor);
+
+/** 1 while an edit, Undo, Redo, create or copy this window sent is not yet
+ *  answered. The mirror marks a document unsaved only when the edit's echo
+ *  comes back, so "nothing unsaved" is true only with none of these on its
+ *  way: a guard that asked the dirty flags alone ran Close or Quit over an
+ *  edit still in flight. */
+int
+Editor_EditsInFlight(const struct Editor* editor);
+
+/** The squares whose documents are on their way, as (map_x, map_z) pairs in
+ *  `out_xz` (at most `max` pairs); returns how many were written. */
+int
+Editor_SquaresPendingList(
+    const struct Editor* editor,
+    int* out_xz,
+    int max);
 
 /** 1 while square (map_x, map_z)'s document is on its way (any storage). */
 int
@@ -474,6 +496,21 @@ Editor_EditsPending(
  */
 void
 Editor_Settle(struct Editor* editor);
+
+/**
+ * A builder's stroke that refused part way (a splice plan another window
+ * changed under it): what of it the server applied is taken back once its
+ * answers are in -- an Undo when the History then reads more than
+ * `applied_before` applied commands -- so half an edit is never left. Never
+ * waits: with an in-process server it is done here; else in a later
+ * Editor_PumpFacts. An edit sent after the stroke and before its answers
+ * leaves it to the user (said in the log): an Undo then would take back
+ * that edit, not the stroke.
+ */
+void
+Editor_AbandonStroke(
+    struct Editor* editor,
+    int applied_before);
 
 /** Where the answers that arrive after their call returned are told (a
  *  refused edit, an Undo's count). NULL stops. */

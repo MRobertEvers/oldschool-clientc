@@ -102,6 +102,12 @@ struct Builder_Services
     /** Save one document on the authority: 1 written, 0 nothing to save,
      *  -1 refused. May be NULL (Save then says it is unavailable). */
     int (*save)(void* user_data, enum Editor_DocKind kind, const char* key);
+    /** Ask for document (kind, key) without waiting: 1 in the mirror, 0 on
+     *  its way (the action that asked runs again when it is in), -1 it
+     *  cannot be opened (a file not there yet reads as empty). Open asks
+     *  this for what it reads before `submit.current`, which would wait.
+     *  May be NULL (`current` then opens what it reads). */
+    int (*ensure)(void* user_data, enum Editor_DocKind kind, const char* key);
     /** The record `name` (or, with name "", `id`) of a loc / npc. Returns
      *  1 and fills `out` when found. May be NULL. */
     int (*record)(

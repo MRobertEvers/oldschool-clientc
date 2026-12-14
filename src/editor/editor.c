@@ -877,6 +877,26 @@ mirror_on_state(
         editor->on_state(editor->on_state_user_data, key, values, count);
 }
 
+/** Editor_AbandonStroke's stroke is answered: take back what of it applied
+ *  (outside the drain: the Undo is a request of its own). */
+static void
+abandon_take(struct Editor* editor)
+{
+    int const applied_before = editor->abandon_applied_before;
+
+    editor->abandon_ready = 0;
+    editor->abandon_ticket = 0;
+    if( Editor_HistoryAppliedCommands(&editor->history) <= applied_before )
+        return;
+    if( editor->intents_waiting > 0 )
+    {
+        TORIRS_LOG("editor: part of a refused step was applied and another edit came after it: Undo takes back that "
+                   "edit first, then the step\n");
+        return;
+    }
+    (void)Editor_Undo(editor);
+}
+
 int
 Editor_PumpFacts(struct Editor* editor)
 {
@@ -894,6 +914,8 @@ Editor_PumpFacts(struct Editor* editor)
         int const drained = Editor_HostMapEdDrainFacts(&editor->host, &sink);
         if( editor->after_count > 0 )
             afters_settle(editor);
+        if( editor->abandon_ready )
+            abandon_take(editor);
         return drained;
     }
     if( editor->after_count > 0 )
@@ -1103,6 +1125,8 @@ intent_on_answer(
     assert(head->ticket == ticket);
     assert(editor->intent_open);
     kind = (enum Editor_IntentKind)head->kind;
+    if( ticket == editor->abandon_ticket )
+        editor->abandon_ready = 1;
     (void)Editor_HostMapEdStatusTake(&editor->host, ticket, &status, &extra);
     if( kind == EDITOR_INTENT_CMD || (kind == EDITOR_INTENT_CREATE && head->in_stroke) )
         Editor_HistoryOwnEdit(&editor->history, 0);
@@ -1343,6 +1367,34 @@ Editor_SquarePending(
 }
 
 int
+Editor_SquaresPendingList(
+    const struct Editor* editor,
+    int* out_xz,
+    int max)
+{
+    int n = 0;
+
+    assert(editor);
+    assert(out_xz || max == 0);
+    for( int i = 0; i < editor->open_count && n < max; i++ )
+    {
+        /* A key may carry its storage ("maps/torirs/m50_50"): its last part. */
+        const char* key = editor->opens[i].key;
+        const char* slash = strrchr(key, '/');
+        int map_x;
+        int map_z;
+        if( editor->opens[i].ticket == 0 || editor->opens[i].kind != EDITOR_DOC_SQUARE )
+            continue;
+        if( sscanf(slash ? slash + 1 : key, "m%d_%d", &map_x, &map_z) != 2 )
+            continue;
+        out_xz[n * 2] = map_x;
+        out_xz[n * 2 + 1] = map_z;
+        n++;
+    }
+    return n;
+}
+
+int
 Editor_OpensPending(const struct Editor* editor)
 {
     int pending = 0;
@@ -1350,6 +1402,20 @@ Editor_OpensPending(const struct Editor* editor)
     for( int i = 0; i < editor->open_count; i++ )
         pending += editor->opens[i].ticket != 0;
     return pending;
+}
+
+int
+Editor_EditsInFlight(const struct Editor* editor)
+{
+    assert(editor);
+    for( int i = 0; i < editor->intent_count; i++ )
+    {
+        const struct Editor_Intent* intent = &editor->intents[(editor->intent_first + i) % EDITOR_INTENTS_MAX];
+        if( intent->kind == EDITOR_INTENT_CMD || intent->kind == EDITOR_INTENT_UNDO
+            || intent->kind == EDITOR_INTENT_REDO || intent->kind == EDITOR_INTENT_CREATE )
+            return 1;
+    }
+    return 0;
 }
 
 int
@@ -1378,6 +1444,24 @@ Editor_Settle(struct Editor* editor)
      * wait keeps the facts and answers it reads for the drain below. */
     (void)Editor_HostMapEdWait(&editor->host, newest);
     Editor_PumpFacts(editor);
+}
+
+void
+Editor_AbandonStroke(
+    struct Editor* editor,
+    int applied_before)
+{
+    uint32_t newest = 0;
+
+    assert(editor);
+    for( int i = editor->intent_count - 1; i >= 0 && newest == 0; i-- )
+        newest = intent_at(editor, i)->ticket;
+    editor->abandon_applied_before = applied_before;
+    editor->abandon_ticket = newest;
+    editor->abandon_ready = newest == 0;
+    /* Everything is answered already (a server in this process). */
+    if( editor->abandon_ready )
+        abandon_take(editor);
 }
 
 void

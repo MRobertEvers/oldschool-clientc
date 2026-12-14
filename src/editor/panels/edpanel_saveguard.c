@@ -68,8 +68,10 @@ saveguard_tick(
         char line[TORIRS_CHROME_LABEL_MAX];
         int const unsaved = saveguard_unsaved_count(ui);
 
-        snprintf(line, sizeof(line), "%d document%s with unsaved edits", unsaved,
-            unsaved == 1 ? "" : "s");
+        if( unsaved == 0 && ui->editor && Editor_EditsInFlight(ui->editor) )
+            snprintf(line, sizeof(line), "an edit is still on its way to the editor server");
+        else
+            snprintf(line, sizeof(line), "%d document%s with unsaved edits", unsaved, unsaved == 1 ? "" : "s");
         ToriRSChrome_SetText(ui->chrome, self->row_message, line);
         if( ui->guard.action == EDITOR_UI_GUARD_OPEN_SQUARE )
             snprintf(line, sizeof(line), "before opening m%d_%d", ui->guard.map_x, ui->guard.map_z);
