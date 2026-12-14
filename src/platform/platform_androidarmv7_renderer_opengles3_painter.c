@@ -627,8 +627,18 @@ es3p_draw_model(
      * drawn this frame (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
-    if( (static_state = es3_static_resolve_recorded(
-             renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
+    /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, the
+     * zone's origin added by the binding (es3_bind_stream_os1). */
+    if( es3_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base,
+            &placement.entry_vertex_count) )
+    {
+        renderer->stat_static_page += 1.0;
+        placement.entry_index = 0u; /* a world entry: its extent is known */
+        chunk_base = vertex_base;
+        absolute_base = vertex_base;
+    }
+    else if( (static_state = es3_static_resolve_recorded(
+                  renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
     {
         if( static_state < 0 )
             return;
@@ -943,7 +953,11 @@ es3p_batch_add(
     const struct ToriRS_RenderCommand_Batch* command,
     bool animated)
 {
-    es3_world_add(renderer, command, animated);
+    /* Zoned (core/trspk_zone.h): every add is a zone's. */
+    if( renderer->bake.zones )
+        es3_zone_add(renderer, command, animated);
+    else
+        es3_world_add(renderer, command, animated);
 }
 
 
@@ -1025,8 +1039,7 @@ es3p_dispatch(
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
     case TORIRSRC_WORLD_PRESENT:
-        /* Sent only to a lane that takes zones (ToriDraw_SceneSetZoneCommands). */
-        assert(0 && "zone command to a lane that does not take zones");
+        es3_zone_command(renderer, command);
         break;
     case TORIRSRC_BATCH3D_CLEAR:
         es3p_batch_clear(renderer, &command->u.batch);
@@ -1265,6 +1278,8 @@ TRSPK_Renderer_ES3_PainterInit(
     assert(window);
     assert(scene);
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
+    /* Its zones' records in the os1 vertex; nothing keyed by them. */
+    es3_zone_set_bake(renderer, es3_zone_record_bake_os1, NULL);
     /* The painter draws a build where it was baked (32-bit indices, no
      * copy) and reads nothing of its CPU pages but their count: they go
      * once uploaded, as the depth pass's do. */

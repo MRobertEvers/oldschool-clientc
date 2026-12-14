@@ -618,20 +618,22 @@ es3_compare_opaque_bucket(const void* lhs, const void* rhs)
  * The array ranges' draw order: plain program before cutout, then binding,
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
  * as an order (core/trspk_order_sort.h) and never by moving the ranges: this
- * key in 36 bits above the range's index in 28 -- the program in one, the
- * binding in 8, the first vertex in 27 (no buffer holds 2^27 vertices: an
- * arena holds 2^18, a page 2^16, a stream under INT32_MAX bytes).
+ * key in 37 bits above the range's index in 27 -- the program in one, the
+ * binding in 11 (the zones' bindings took it past 8: ES3_ZONE_BINDING), the
+ * first vertex in 25 (no buffer holds 2^25 vertices: a zone at most a few
+ * hundred thousand, an arena 2^18, a page 2^16, a frame's stream far under).
  */
-#define ES3_ARRAY_ORDER_INDEX_BITS 28u
-#define ES3_ARRAY_ORDER_KEY_BITS 36u
+#define ES3_ARRAY_ORDER_INDEX_BITS 27u
+#define ES3_ARRAY_ORDER_KEY_BITS 37u
+_Static_assert(ES3_BINDING_COUNT <= (1u << 11), "a binding fits the order key's 11 bits");
 
 static uint64_t
 es3_array_order_key(const struct ES3ArrayRange* range)
 {
     assert(range);
     assert(range->binding < ES3_BINDING_COUNT);
-    assert(range->first < (1u << 27));
-    return ((uint64_t)(range->cutout ? 1u : 0u) << 35) | ((uint64_t)range->binding << 27) |
+    assert(range->first < (1u << 25));
+    return ((uint64_t)(range->cutout ? 1u : 0u) << 36) | ((uint64_t)range->binding << 25) |
         (uint64_t)range->first;
 }
 
@@ -1403,6 +1405,94 @@ es3_zbuffer_world_record_bake(
         renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
 }
 
+/* ---- the zoned world (core/trspk_zone.h) --------------------------------------
+ *
+ * A zone's records are classified as they are baked, into the build table
+ * (batch_materials: a zone's binding is a world binding, es3_zbuffer_material),
+ * keyed by element as a build's are: two live elements never share an index,
+ * the scene allocating the next scene's elements beside the drawn one's. A
+ * zone that goes takes its records' classes with it, but for an index another
+ * zone holds too (a removed element's hidden record, its index reused). */
+
+void
+es3_zbuffer_zone_pose_baked(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    struct ToriDraw_ModelHandle handle)
+{
+    struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
+    assert(world);
+    (void)es3_material_table_set(&world->batch_materials, renderer, element_id, anim_index, pose_id, handle);
+}
+
+void
+es3_zbuffer_zone_pose_projector(
+    struct TRSPK_Renderer_ES3* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    uint32_t count,
+    uint32_t binding,
+    uint32_t first,
+    uint16_t* rank)
+{
+    struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
+    struct ES3MaterialPose* pose;
+    assert(world);
+    if( count == 0u )
+    {
+        assert(!rank);
+        return;
+    }
+    assert(rank);
+    assert(es3_binding_is_zone_projector(binding));
+    pose = (struct ES3MaterialPose*)es3_material_table_get(&world->batch_materials, element_id, anim_index, pose_id);
+    /* Just classified (es3_zbuffer_zone_pose_baked). */
+    assert(pose);
+    assert(!pose->projector_rank);
+    pose->projector_faces = count;
+    pose->projector_binding = binding;
+    pose->projector_first = first;
+    pose->projector_rank = rank;
+}
+
+void
+es3_zbuffer_zone_dropped(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone)
+{
+    struct ES3ZBufferWorld* world = es3_zbuffer_state(renderer);
+    struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
+    assert(world);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+    {
+        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
+        /* A record left hidden by a removed element: its index may be a
+         * later scene's element now, whose class is its own zone's. */
+        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
+            es3_material_table_remove_element(&world->batch_materials, element);
+    }
+    /* WebGL2 marks its per-pass queues for a trim here (trim_pending); this
+     * lane's queues have no trim (a swap marks none either). */
+}
+
+/* The depth path's zone record bake: os1, then classified. */
+void
+es3_zbuffer_zone_record_bake(
+    struct TRSPK_Renderer_ES3* renderer,
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
+{
+    struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
+    es3_zone_record_bake_os1(renderer, zone, record, vbo, triangles, vertex_base);
+    es3_zbuffer_zone_pose_baked(renderer, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+}
+
 void
 es3z_sequence_issue(
     struct TRSPK_Renderer_ES3* renderer,
@@ -1858,6 +1948,25 @@ es3_zbuffer_place_static_world(
 
     assert(placement);
     assert(out_vertex_base);
+    /* A zone's record (core/trspk_zone.h): its zone's binding, indices from
+     * the zone's buffer, the zone's origin added as it is bound. */
+    {
+        uint32_t binding;
+        uint32_t vertex_base;
+        uint32_t vertex_count;
+        if( es3_zone_place(renderer, command->element_id, placement->anim_index, placement->pose_id, &binding,
+                &vertex_base, &vertex_count) )
+        {
+            renderer->stat_static_page += 1.0;
+            placement->binding = binding;
+            placement->entry_index = 0u;
+            placement->entry_vertex_count = vertex_count;
+            placement->chunk_base = vertex_base;
+            placement->absolute_base = vertex_base;
+            *out_vertex_base = vertex_base;
+            return 1;
+        }
+    }
     static_state = es3_static_resolve_recorded(
         renderer, command->element_id, placement->anim_index, placement->pose_id, &static_placement);
     if( static_state <= 0 )
@@ -2125,8 +2234,12 @@ es3z_batch_add(
     const struct ToriRS_RenderCommand_Batch* command,
     bool animated)
 {
-    /* Classified when it is baked (es3_zbuffer_world_record_bake). */
-    es3_world_add(renderer, command, animated);
+    /* Classified when it is baked (es3_zbuffer_world_record_bake, or a
+     * zone's: es3_zbuffer_zone_record_bake). Zoned, every add is a zone's. */
+    if( renderer->bake.zones )
+        es3_zone_add(renderer, command, animated);
+    else
+        es3_world_add(renderer, command, animated);
 }
 
 
@@ -2243,8 +2356,7 @@ es3_zbuffer_dispatch_retained(
     case TORIRSRC_ZONE_END:
     case TORIRSRC_ZONE_DROP:
     case TORIRSRC_WORLD_PRESENT:
-        /* Sent only to a lane that takes zones (ToriDraw_SceneSetZoneCommands). */
-        assert(0 && "zone command to a lane that does not take zones");
+        es3_zone_command(renderer, command);
         break;
     case TORIRSRC_BATCH3D_CLEAR:
         es3z_batch_clear(renderer, &command->u.batch);
@@ -2498,6 +2610,7 @@ TRSPK_Renderer_ES3_ZBufferInit(
     if( !es3_zbuffer_create(renderer) )
         return false;
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
+    es3_zone_set_bake(renderer, es3_zbuffer_zone_record_bake, es3_zbuffer_zone_dropped);
     if( !es3_init_gl(renderer, window, scene, 16, "depth-buffered", ES3_WORLD_COPY_RELEASED) )
     {
         es3_zbuffer_destroy(renderer);
