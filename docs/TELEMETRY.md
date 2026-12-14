@@ -71,7 +71,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 9 RETIRED_9 | -- | | | | | | Was `perf` (TORIRS_PERF), deleted 2026-12-03. |
 | 10 EDITOR_FRAMES | `editor_frames` | scope | N A W | -- | stderr | TORIRS_EDITOR_FRAME_STATS | The editor's frame phase clocks (row 11); `_FROM` / `_SLOW` its parameters. |
 | 11 RETIRED_11 | -- | | | | | | Was `perf_audit` (TORIRS_PERF_AUDIT, `TORIRS_PERF_AUDIT_BUILD=1` builds), deleted 2026-12-03. |
-| 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines. |
+| 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines and their zone windows' `es2_zone:` / `es3_zone:` / `gl3_zone:` / `d3d9_zone:` lines ([below](#the-static-worlds-windows)). |
 | 13 GL_CENSUS | `gl_census` | counter | N A W | -- | stderr | TORIRS_REBUILD_TIMING | The renderers' 600-frame `es2_frame:` / `es3_frame:` census (row 14). |
 | 14 WORLD_WATCH | `world_watch` | watchdog | N A W | N A W | stderr, web | -- | The black-world / black-frame watches' REPORT (row 15): the `BLACK` lines and `gpu_frame_black`. |
 | 15 WORLD_STUCK | `world_stuck` | watchdog | N A W | N A W | stderr, web | -- | The stuck-world watchdog's REPORT (row 16): `world_stuck:` lines and the `world_stuck` event. |
@@ -92,7 +92,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 30 EXIT_DUMP | `exit_dump` | sampler | N A W | when any `TORIRS_DUMP_*` / `TORIRS_EXIT_BMP` is set | stderr | the family | The exit-time dumps (row 28): each still chooses its dump, read through `ToriTelemetry_DumpEnv` -- no getenv while the family is off. |
 | 31 DEBUG_TRACE | `debug_trace` | event | N A W | when any `TORIRS_*_DEBUG` / `TORIRS_*_TRACE` / `TORIRS_TRACE_*` (not an alias above) is set | stderr | the family | The debug-trace env family (row 29, ~150 sites and 19 knobs): each variable still chooses its trace, read through `ToriTelemetry_DebugEnv` / `TORIRS_ENV_DEBUG_KNOB` -- a branch, not a getenv per click or resize, while the family is off. |
 | 32 BLACKBOX | `blackbox` | event | W | W | web | -- | The page's black box, `src/web/torirs_telemetry.js` (row 30). Its own master is `?telemetry=0`; it follows the client's master at run time (no recording, no heartbeat work while off). |
-| 33 WEB_EVENTS | `web_events` | event | W | W | web | -- | The native emitters of the black box's events (row 31): world jobs, GPU builds, clicks, touches, preloads, reference tables, audio underruns, world emit. |
+| 33 WEB_EVENTS | `web_events` | event | W | W | web | -- | The native emitters of the black box's events (row 31): world jobs, GPU builds, clicks, touches, preloads, reference tables, audio underruns, world emit, the zone windows (`world_emit`, `gpu_zone_window`: [below](#the-static-worlds-windows)). |
 | 34 STDERR_TAP | `stderr_tap` | event | W | W | web | -- | The page's stderr tap into the black box (row 32): the page side; absent under `?telemetry=0`, and records nothing while the client's master is off. |
 | 35 IO_BUDGET | `io_budget` | event | N A W | -- | stderr | TORIRS_REBUILD_TIMING, TORIRS_IO_BUDGET_TRACE (value: ms) | `io_budget:` per-frame lines during a timed rebuild and the slow-read trace (row 13). |
 | 36 FRAME_HISTORY | `frame_history` | sampler | N A W | N A W | status | -- | The frame-history ring (row 2): a UI feature, written every frame whatever telemetry says (below); its two clock reads are the frame loop's begin and work end, shared through the module. |
@@ -278,6 +278,34 @@ is the default for each one a tool reads unasked): `uitree:` / `scan_meter:`
 `queue_contract:`, the boot report. The black box's event names, fields,
 triggers, batching, caps and rate limits, and io_server's `/telemetry` route,
 are unchanged; the page now also tells the client's self-meter what it posted.
+
+## The static world's windows
+
+A rebuild's static world reaches a GPU renderer as zones (render/torirs_render.h,
+3rd/trspk/core/trspk_zone.h); a zone the renderer holds under the same content
+key is kept, not sent again. Two sides say one line each a window presented:
+
+- **The scene's** (`world_emit`, web_events; src/render/torirs_frame.c), what
+  the frame handed the renderer since the previous present: `zones` begun,
+  `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
+  zones' records re-bound to the new scene's elements) and `key_us` (the
+  scene's time keying the window's zones, on whichever thread keyed them;
+  0 with no clock). A present's own drops (the zones the window did not keep)
+  follow it and are counted into the next line. `what: clear | reset` on a
+  WORLD_CLEAR.
+- **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1, the GLES3 lane's
+  pool note; `es3_zone:` / `es2_zone:` / `gl3_zone:` / `d3d9_zone:` lines under
+  rebuild_timing), `what: present` then `what: whole`: `zones` in the window,
+  `uploaded` (on the GPU at the present), `fresh` (sent for it), `kept` and
+  `kept_bytes` (kept, and the bytes their buffers hold: nothing baked or
+  uploaded for them; `kept_kb` in the lines), `key_us` (as above), `uploads`
+  and `bytes` (the zones uploaded for it before the present, or after it for
+  "whole"), `frames` (from the first ZONE_BEGIN after the previous present
+  to the present, or from the present to whole). A stage's
+  `gpu_stage_prepared` counts its pending zones (sent, not kept).
+
+`TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
+sent whole, as before the keys -- the comparison arm.
 
 ## Not ported
 
