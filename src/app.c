@@ -942,6 +942,8 @@ app_editor_restore_plays(struct App* app)
         return;
     Editor_UiLog(panel->ui, "editor: the play client the revconfig before had (%.31s) starts again here",
         g_app_editor_restore.plays[0]);
+    TORIRS_REPORT("app: the play client the revconfig before had (%s) starts again here\n",
+        g_app_editor_restore.plays[0]);
     (void)Editor_Live_Play(panel->ui);
 }
 

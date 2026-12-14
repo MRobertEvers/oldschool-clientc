@@ -293,20 +293,41 @@ RSCache_ServerPackStampRead(
 
 /* ---- reading the directory ------------------------------------------------ */
 
+/*
+ * A boot reads every config archive of the pack, ~150k of them, by id. Read
+ * one at a time through stdio, each was a seek and a read of its idx record
+ * and a seek and a read per sector of the dat2 -- and on Windows' stdio every
+ * seek discards the buffer, so every one of those was a 4 KB ReadFile: ~90 s
+ * of a game server's boot there (2026-12-13). So an idx file is read whole
+ * into memory when its group is first asked for (6 bytes an archive), and
+ * the dat2 is read through a window: archives written one after another lie
+ * one after another, and a window holds hundreds of them.
+ */
 struct RSCache_ServerPackIdx
 {
     int group;
-    FILE* file;
+    /** The idx file's bytes (NULL: the group has none). */
+    uint8_t* bytes;
     int entries;
+};
+
+enum
+{
+    RSCACHE_SERVERPACK_WINDOW = 1 << 20,
 };
 
 struct RSCache_ServerPack
 {
     char dir[1024];
     FILE* dat2;
-    /** idx files, opened on first use per group. */
+    /** idx files, read on first use per group. */
     struct RSCache_ServerPackIdx idx[64];
     int idx_count;
+    /** The dat2 bytes [window_at, window_at + window_size), allocated on the
+     *  first read. */
+    uint8_t* window;
+    uint64_t window_at;
+    int window_size;
 };
 
 /** Open the pack at `dir` (the `server/pack` directory itself). Returns 1, or 0

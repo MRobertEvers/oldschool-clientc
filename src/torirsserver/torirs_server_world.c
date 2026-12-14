@@ -19005,7 +19005,6 @@ ToriRSServer_WorldDetachPlayer(
     assert(srv);
     assert(player);
     assert(player->world == srv);
-    (void)srv;
     assert(player->active);
     assert(player->session);
     /* Nothing sent from here reaches anyone; a re-attach continues the file. */
@@ -19022,6 +19021,15 @@ ToriRSServer_WorldDetachPlayer(
     {
         player->resume_burst = 0;
         player->login_scene_pending = 0;
+    }
+    if( srv->logout_on_disconnect )
+    {
+        /* A development world: the logout phase takes it this tick, unless
+         * a hold defers it (srv->logout_on_disconnect). */
+        player->request_idle_logout = 1;
+        fprintf(stderr, "torirsserver: %s lost its connection (pid %d); a development world logs it out\n",
+                player->display_name, player->pid);
+        return;
     }
     fprintf(stderr,
             "torirsserver: %s lost its connection (pid %d); stays in the world until it "

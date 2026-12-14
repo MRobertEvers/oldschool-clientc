@@ -65,11 +65,20 @@ rm -rf "$dir"
 mkdir -p "$dir/lane"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
 cp -R "$content_src/server/pack" "$dir/lane/servpack"
-cp -R "$content_src/server/scripts/build" "$dir/lane/scripts"
+# The lane's compiled scripts, compiled here from the mirror: the tree no
+# longer keeps a server/scripts/build/ to copy (a session compiles into its
+# own folder), and without them the lane reads as never built.
+# (Made first: sscompile takes its lock in --out before it makes the folder.)
+mkdir -p "$dir/lane/scripts"
+"$repo/src/$sobj/sscompile" --src "$dir/content/server/scripts/$content_rev" --out "$dir/lane/scripts" \
+    --content-root "$dir/content" > "$dir/sscompile.log" 2>&1 \
+    || { say "sscompile failed (its log: $dir/sscompile.log)"; tail -5 "$dir/sscompile.log"; exit 2; }
 cp -R "$repo/cache.$content_rev/" "$dir/lane/cache"
 say "lane ready: $(du -sh "$dir/lane" | cut -f1)"
 
-env TORIRSMAPED_LIVE_SERVER_BIN="$repo/src/$sobj/torirsserver" \
+# The game server runs as a session's does (`--dev`, torirs_maped_session.h):
+# no password checks, and a play client that stops is logged out at once.
+env TORIRSSERVER_DEV=1 TORIRSMAPED_LIVE_SERVER_BIN="$repo/src/$sobj/torirsserver" \
 TORIRSMAPED_LIVE_JS5_BIN="$repo/src/$sobj/js5_server" \
 TORIRSMAPED_LIVE_PLAY_BIN="$play_bin" \
 TORIRSMAPED_LIVE_GAME_PORT="$game_port" TORIRSMAPED_LIVE_JS5_PORT="$js5_port" \

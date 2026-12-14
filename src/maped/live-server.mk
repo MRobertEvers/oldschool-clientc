@@ -20,14 +20,11 @@ LIVE_SERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 .PHONY: test-live-reload
 test-live-reload:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(SSC_BIN) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
-	$(MAKE) $(TORIRSSERVER_CORE_TEST_OBJS)
+	$(MAKE) $(SSC_BIN) $(SERVER_TEST_CORE)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/live_reload_test \
 		torirsserver/test/live_reload_test.c editor/builder/builder_ssc.c \
-		platform/launch_sessions.c \
-		$(TORIRSSERVER_CORE_TEST_OBJS) \
-		net/net_out.c \
-		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm $(MAPED_TEST_LDFLAGS)
+		platform/launch_sessions.c net/net_out.c \
+		$(SERVER_TEST_CORE_LINK) -lm $(MAPED_TEST_LDFLAGS)
 	mkdir -p $(OBJ_DIR)/tmp/live_reload
 	./$(OBJ_DIR)/live_reload_test $(EDITOR_CONTENT_DIR) $(LIVE_SERVER_CACHE_DIR) \
 		$(abspath $(SSC_BIN)) $(abspath $(OBJ_DIR)/tmp/live_reload)

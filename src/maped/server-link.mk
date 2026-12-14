@@ -4,6 +4,18 @@
 # (editor/editor_server_child.h), in every client build.
 MAPED_CLIENT_SRCS += editor/editor_server_child.c
 
+# Which torirsmaped a client starts (EditorServerChild_FindBinaryBeside): a
+# dev build's own object folder first, never a directory (./src/torirs beside
+# the source folder src/torirsmaped/), over a scratch layout.
+.PHONY: test-editor-server-child
+test-editor-server-child:
+	mkdir -p $(OBJ_DIR)/tmp
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_server_child_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		platform/launch_sessions.c editor/editor_server_child.c editor/test/editor_server_child_test.c $(LDFLAGS)
+	rm -rf $(OBJ_DIR)/tmp/server_child
+	./$(OBJ_DIR)/editor_server_child_test$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/tmp/server_child
+test-editor: test-editor-server-child
+
 # The editor's request queue to its server (editor_host_remote.c, editor_host.h
 # "requests that do not wait"): answers late, split, out of polling order,
 # after a timeout, or never, against a fake server the test plays over a

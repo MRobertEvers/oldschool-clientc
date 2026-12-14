@@ -57,12 +57,23 @@ struct EditorServerChild
     int joined;
 };
 
-/** The torirsmaped to start: $TORIRS_MAPED_BINARY, else `torirsmaped` (or
- *  `torirsmaped.exe`) beside the running binary, else in the object folder
- *  of a dev build (`torirs_<stem>` finds `<stem>_opt/`, then build_opt/).
- *  0 when there is none. */
+/** The torirsmaped to start: $TORIRS_MAPED_BINARY, else
+ *  EditorServerChild_FindBinaryBeside the running binary. 0 when there is
+ *  none. */
 int
 EditorServerChild_FindBinary(
+    char* out,
+    size_t out_size);
+
+/** The torirsmaped for the client at `own_path`: a dev build's own object
+ *  folder first (`torirs_<stem>` finds `<stem>_opt/`), then beside the
+ *  binary (a package), then `<stem>/`, `build_<stem>_opt/` and the default
+ *  object folders (build_win64_opt/ on Windows, build_opt/). Only a regular,
+ *  executable file counts: never a directory (`src/torirsmaped` beside
+ *  `src/torirs` is the source folder). 1 found, 0 none. */
+int
+EditorServerChild_FindBinaryBeside(
+    const char* own_path,
     char* out,
     size_t out_size);
 

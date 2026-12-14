@@ -57,5 +57,7 @@ check-maped-build:
 
 # The full tier also reads the tree's server pack (test-torirsserver-revconfig
 # boots from it): made once when the tree has none, never rewritten here.
+# And the server core's tests' prelinked object (SERVER_TEST_CORE), once.
 check-maped-build-full: check-maped-build
 	@test -d $(TORIRSSERVER_CONTENT_DIR)/server/pack || $(MAKE) --no-print-directory torirsserver-servpack
+	$(MAKE) $(SERVER_TEST_CORE)

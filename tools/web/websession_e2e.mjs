@@ -349,7 +349,10 @@ try {
       }
       /* An unbuilt server says so over the socket and answers nothing: an
        * empty diagnostics list is then no proof it runs. */
-      const notBuilt = [...logs.editor, ...logs.script].some((l) => /is not built on this host/.test(l));
+      /* The service says it in the session's state too: the page's socket
+       * notice is not always in its console. */
+      const lspMissing = ((await api(front, `/api/sessions/${WORLD}`)).body || {}).language_server || '';
+      const notBuilt = !!lspMissing || [...logs.editor, ...logs.script].some((l) => /is not built on this host/.test(l));
       check(Array.isArray(diags) && !notBuilt, 'the language server runs for the panel (diagnostics answered)',
         notBuilt ? 'runescript-lsp is not built (make -C tools/runescript-lsp)' : diags && `${diags.length} diagnostic(s)`);
       await f2.evaluate(() => window.torirsScriptPanel.attach());

@@ -9,6 +9,7 @@
 #include <assert.h>
 #include <dirent.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
@@ -849,10 +850,8 @@ RSCache_ServerPackClose(struct RSCache_ServerPack* pack)
     if( pack->dat2 )
         fclose(pack->dat2);
     for( int i = 0; i < pack->idx_count; i++ )
-    {
-        if( pack->idx[i].file )
-            fclose(pack->idx[i].file);
-    }
+        RSCACHE_FREE(pack->idx[i].bytes);
+    RSCACHE_FREE(pack->window);
     memset(pack, 0, sizeof(*pack));
 }
 
@@ -863,6 +862,7 @@ idx_for_group(
 {
     char path[1100];
     struct RSCache_ServerPackIdx* idx;
+    FILE* file;
     long size;
 
     for( int i = 0; i < pack->idx_count; i++ )
@@ -872,17 +872,25 @@ idx_for_group(
     }
     assert(pack->idx_count < (int)(sizeof(pack->idx) / sizeof(pack->idx[0])));
 
-    /* A group with no idx file is recorded too (file NULL, 0 entries), so a scan
-     * over an absent group asks the filesystem once, not per id. */
+    /* A group with no idx file is recorded too (bytes NULL, 0 entries), so a
+     * scan over an absent group asks the filesystem once, not per id. The
+     * file is read whole (the struct's note says why). */
     idx = &pack->idx[pack->idx_count++];
     idx->group = group;
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", pack->dir, group);
-    idx->file = fopen(path, "rb");
-    if( !idx->file )
+    file = fopen(path, "rb");
+    if( !file )
         return idx;
-    fseek(idx->file, 0, SEEK_END);
-    size = ftell(idx->file);
-    idx->entries = size > 0 ? (int)(size / SERVERPACK_IDX_ENTRY) : 0;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if( size >= SERVERPACK_IDX_ENTRY )
+    {
+        idx->bytes = RSCACHE_MALLOC((size_t)size);
+        assert(idx->bytes);
+        idx->entries = (int)(fread(idx->bytes, 1, (size_t)size, file) / SERVERPACK_IDX_ENTRY);
+    }
+    fclose(file);
     return idx;
 }
 
@@ -893,6 +901,53 @@ RSCache_ServerPackEntryCount(
 {
     assert(pack);
     return idx_for_group(pack, group)->entries;
+}
+
+/** RSCache_Dat2DiskSectorRead from the pack's window of its dat2: refilled
+ *  (one seek, one read of up to RSCACHE_SERVERPACK_WINDOW bytes) when the
+ *  bytes asked for are not all in it. */
+static int
+serverpack_window_read(
+    void* user,
+    uint64_t offset,
+    uint8_t* out,
+    int size)
+{
+    struct RSCache_ServerPack* pack = user;
+    uint64_t const end = offset + (uint64_t)size;
+
+    assert(size >= 0);
+    assert(size <= RSCACHE_SERVERPACK_WINDOW);
+    if( !pack->window )
+    {
+        pack->window = RSCACHE_MALLOC(RSCACHE_SERVERPACK_WINDOW);
+        assert(pack->window);
+        pack->window_size = 0;
+    }
+    if( offset < pack->window_at || end > pack->window_at + (uint64_t)pack->window_size )
+    {
+        size_t got;
+#ifdef _WIN32
+        if( offset > (uint64_t)INT64_MAX || _fseeki64(pack->dat2, (__int64)offset, SEEK_SET) != 0 )
+            return -1;
+#else
+        if( offset > (uint64_t)LONG_MAX || fseek(pack->dat2, (long)offset, SEEK_SET) != 0 )
+            return -1;
+#endif
+        got = fread(pack->window, 1, RSCACHE_SERVERPACK_WINDOW, pack->dat2);
+        pack->window_at = offset;
+        pack->window_size = (int)got;
+    }
+    {
+        uint64_t const from = offset - pack->window_at;
+        int n = pack->window_size - (int)from;
+        if( n > size )
+            n = size;
+        if( n <= 0 )
+            return 0;
+        memcpy(out, pack->window + from, (size_t)n);
+        return n;
+    }
 }
 
 int
@@ -916,17 +971,20 @@ RSCache_ServerPackRead(
     assert(out_size);
     *out_owned = NULL;
     idx = idx_for_group(pack, group);
-    if( !idx->file || archive_id < 0 || archive_id >= idx->entries )
+    if( !idx->bytes || archive_id < 0 || archive_id >= idx->entries )
         return RSCACHE_SERVERPACK_ABSENT;
-    /* Nonzero is "no such archive", not corruption: the idx zero-fills the gaps
+    /* Zero is "no such archive", not corruption: the idx zero-fills the gaps
      * between the ids that exist. A damaged archive shows only once there are
      * bytes to hold to the header, below. */
-    if( RSCache_Dat2DiskIndexFileReadRecord(idx->file, archive_id, &record) != 0 )
-        return RSCACHE_SERVERPACK_ABSENT;
+    {
+        const uint8_t* at = idx->bytes + (size_t)archive_id * SERVERPACK_IDX_ENTRY;
+        record.length = (at[0] << 16) | (at[1] << 8) | at[2];
+        record.sector = (at[3] << 16) | (at[4] << 8) | at[5];
+    }
     if( record.sector <= 0 || record.length <= 0 )
         return RSCACHE_SERVERPACK_ABSENT;
-    if( RSCache_Dat2DiskDat2FileReadArchive(pack->dat2, group, archive_id, record.sector,
-                                            record.length, &archive) != 0 )
+    if( RSCache_Dat2DiskDat2ReadArchiveVia(serverpack_window_read, pack, group, archive_id, record.sector,
+                                           record.length, &archive) != 0 )
         return RSCACHE_SERVERPACK_INVALID;
     if( !RSCache_ArchiveDecryptDecompress(&archive, NULL) ||
         !RSCache_ServerPackUnframe((const uint8_t*)archive.data, (uint32_t)archive.data_size,

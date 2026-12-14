@@ -347,24 +347,22 @@ EDITOR_TREE_TESTS += test-cp-incremental
 # hidden at registration, Attach, Follow (subscribe + STATE_LIVE_FOCUS),
 # teleport to the selection, the cheat line, RUN, Build packs, a focus from
 # another window, Detach. Links the client's objects minus main.o, as
-# test-editor-panels does. Writes only under $(OBJ_DIR)/tmp/live_panel.
+# test-editor-panels does (the prelinked MAPED_TEST_CLIENT). Writes only under
+# $(OBJ_DIR)/tmp/live_panel. Runs on Windows too (platform/test/test_posix.h):
+# TORIRSMAPED_LIVE_DIR is set empty here, which Windows' C runtime cannot do
+# from inside the program.
 .PHONY: test-live-panel
-ifeq ($(OS),Windows_NT)
-test-live-panel:
-	@echo "test-live-panel: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
 test-live-panel:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/live_panel_test editor/live/test/live_panel_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_panel
 	mkdir -p $(OBJ_DIR)/tmp/live_panel/content/maps
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_panel/content/maps/
 	cp editor/live/test/mock_control_peer.py $(OBJ_DIR)/tmp/live_panel/
-	./$(OBJ_DIR)/live_panel_test $(abspath $(OBJ_DIR)/tmp/live_panel) \
+	TORIRSMAPED_LIVE_DIR= ./$(OBJ_DIR)/live_panel_test $(abspath $(OBJ_DIR)/tmp/live_panel) \
 		$(abspath $(OBJ_DIR)/tmp/live_panel/mock_control_peer.py) $(REPO_ROOT)
-endif
 
 EDITOR_TREE_TESTS += test-live-panel
