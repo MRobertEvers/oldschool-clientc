@@ -147,6 +147,24 @@ ToriRSMapEdChangeSet_Free(struct ToriRSMapEdChangeSet* set)
     free(set);
 }
 
+/** Whether `rel` is a folder of the tree: NTFS reports a folder "modified"
+ *  when a file in it is written; its files are named by their own events. */
+static int
+set_is_folder(
+    const struct ToriRSMapEdChangeSet* set,
+    const char* rel)
+{
+    char full[2200];
+    int64_t size;
+    int64_t mtime;
+    int is_dir = 0;
+
+    if( !set->root[0] )
+        return 0;
+    snprintf(full, sizeof(full), "%s/%s", set->root, rel);
+    return TRDir_Stat(full, &size, &mtime, &is_dir) && is_dir;
+}
+
 /* Add `rel` (sorted, once), whatever the echo table says. */
 static void
 set_add(
@@ -176,7 +194,7 @@ ToriRSMapEdChangeSet_Note(
 {
     assert(set);
     assert(rel);
-    if( !set_path_kept(rel) || set_is_echo(set, rel) )
+    if( !set_path_kept(rel) || set_is_echo(set, rel) || set_is_folder(set, rel) )
         return;
     set_add(set, rel);
 }
