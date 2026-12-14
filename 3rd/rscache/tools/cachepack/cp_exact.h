@@ -83,6 +83,18 @@ cp_exact_memo_hold(
     int on,
     int files);
 
+/** 1 when the statements state group `id` of `table` (the finish re-states
+ *  it whatever container it was packed in). Loaded once per table and kept
+ *  until cp_exact_stated_drop. */
+int
+cp_exact_group_stated(
+    struct CP_Ctx* ctx,
+    int table,
+    int id);
+
+void
+cp_exact_stated_drop(void);
+
 /** A container's payload, decompressed (no key); malloc'd, or NULL when it is
  *  not a container. */
 uint8_t*

@@ -1828,6 +1828,50 @@ cp_exact_previous_container(
     return bytes;
 }
 
+/* ---- what the statements state, asked before the finish ------------------------ */
+
+/* Each table's statements, loaded on first ask and kept (the build service
+ * asks them every build); cp_exact_stated_drop forgets them. */
+static struct
+{
+    int loaded[CP_EXACT_TABLES];
+    struct cp_exact_table tables[CP_EXACT_TABLES];
+} g_stated;
+
+void
+cp_exact_stated_drop(void)
+{
+    for( int t = 0; t < CP_EXACT_TABLES; t++ )
+    {
+        if( g_stated.loaded[t] )
+            exact_table_free(&g_stated.tables[t]);
+    }
+    memset(&g_stated, 0, sizeof(g_stated));
+}
+
+int
+cp_exact_group_stated(
+    struct CP_Ctx* ctx,
+    int table,
+    int id)
+{
+    assert(ctx);
+    if( table < 0 || table >= CP_EXACT_TABLES || !ctx->cache.disk )
+        return 0;
+    if( !g_stated.loaded[table] )
+    {
+        char path[1400];
+
+        exact_path(ctx, ctx->cache.disk, table, path, sizeof(path));
+        cp_track_suspend();
+        if( exact_table_load(path, &g_stated.tables[table]) < 0 )
+            memset(&g_stated.tables[table], 0, sizeof(g_stated.tables[table]));
+        cp_track_resume();
+        g_stated.loaded[table] = 1;
+    }
+    return exact_find(&g_stated.tables[table], id) != NULL;
+}
+
 /* ---- side by side ------------------------------------------------------------- */
 
 /* Workers: TORIRSPACK_THREADS, else the processors (at most 32). */
