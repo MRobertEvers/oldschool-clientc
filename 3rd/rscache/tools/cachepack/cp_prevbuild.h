@@ -394,6 +394,17 @@ cp_prevbuild_note_bytes(
     const void* data,
     size_t size);
 
+/**
+ * The build service keeps the layout and the names loaded between builds, so
+ * a build reads none of the session's files again: when none of the previous
+ * build's session reads (and its statements' and name tables') moved, they
+ * are this build's as well, put into its session as if read (but the ids'
+ * `@state`, which the caller notes). 1 done; 0 with nothing put: something
+ * moved and the caller loads the layout again.
+ */
+int
+cp_prevbuild_session_replay(struct CP_PrevBuild* pb);
+
 /** The session's reads are done (before the first index). */
 void
 cp_prevbuild_session_end(struct CP_PrevBuild* pb);

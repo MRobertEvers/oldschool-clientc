@@ -2381,7 +2381,15 @@ rv_index_format(
     b->table_id = (int)index->id;
     b->groups = calloc((size_t)index->group_count + 1, sizeof(*b->groups));
     assert(b->groups);
-    /* No base: the table starts empty, and the statements restate it. */
+    /* No base: the table starts empty, and the statements restate it. A
+     * stand-in kept open from an earlier build (the service's) holds that
+     * build's table: dropped, so its groups (and a removed one's absence)
+     * are this build's alone. */
+    if( ctx->rev_empty_base[0] && ctx->resident && ctx->cache.disk->tables[b->table_id] )
+    {
+        RSCache_ReferenceTableFree(ctx->cache.disk->tables[b->table_id]);
+        ctx->cache.disk->tables[b->table_id] = NULL;
+    }
     if( ctx->rev_empty_base[0] )
         b->table = cp_reference_ensure(ctx, b->table_id);
     else

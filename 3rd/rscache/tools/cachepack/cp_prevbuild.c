@@ -2624,6 +2624,44 @@ unit_same(
     return 1;
 }
 
+int
+cp_prevbuild_session_replay(struct CP_PrevBuild* pb)
+{
+    const struct CP_Unit* units[3];
+
+    assert(pb);
+    if( !pb->tracking )
+        return 0;
+    units[0] = cp_units_find(&pb->previous, CP_UNIT_SESSION, 0, 0);
+    units[1] = cp_units_find(&pb->previous, CP_UNIT_INDEX, -3, 0);
+    units[2] = cp_units_find(&pb->previous, CP_UNIT_INDEX, -4, 0);
+    if( !units[0] || !units[1] || !units[2] )
+        return 0;
+    for( int k = 0; k < 3; k++ )
+    {
+        for( int i = 0; i < units[k]->reads.count; i++ )
+        {
+            const struct CP_Read* read = &units[k]->reads.reads[i];
+            const char* moved = read->path[0] == '@' ? NULL : read_moved(read);
+
+            if( moved )
+            {
+                printf("torirspack: the layout is loaded again: %s: %s\n", read->path, moved);
+                return 0;
+            }
+        }
+    }
+    for( int k = 0; k < 3; k++ )
+    {
+        for( int i = 0; i < units[k]->reads.count; i++ )
+        {
+            if( strcmp(units[k]->reads.reads[i].path, "@state") != 0 )
+                cp_read_set_add(&pb->session, &units[k]->reads.reads[i]);
+        }
+    }
+    return 1;
+}
+
 void
 cp_prevbuild_session_end(struct CP_PrevBuild* pb)
 {
