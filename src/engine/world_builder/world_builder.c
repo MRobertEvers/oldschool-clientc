@@ -101,15 +101,15 @@ WorldBuilder_TimingOn(void)
 static _Thread_local struct WorldBuilder const* g_wb_build_inflight;
 
 /*
- * The stepped build holding the SCENE BATCH open across steps, NULL when none
- * is. Every view builds into one shared ToriDraw_Scene, and while a batch is
- * open every element model assigned anywhere -- another view's deck, a loc
- * change -- is routed into the root's static batch arena instead of loading on
- * its own. So while this is set no other build may run and no loc change may
- * land, and the blocking entry points and WorldBuilder_ApplyLocChange assert
- * it.
+ * The stepped build holding the scene's BUILD IN PLACE open across steps
+ * (ToriDraw_SceneWorldBegin .. End), NULL when none is. Every view builds
+ * into one shared ToriDraw_Scene, and while a build is open every element
+ * model assigned anywhere -- another view's deck, a loc change -- waits for
+ * the End instead of loading on its own. So while this is set no other build
+ * may run and no loc change may land, and the blocking entry points and
+ * WorldBuilder_ApplyLocChange assert it.
  *
- * Only a build into view 0's static pool opens the batch
+ * Only a build into view 0's static pool opens the build
  * (world_builder_batch_begin). A build into any other pool -- a deck, or the
  * background rebuild's staging scene -- never does, and leaves every other
  * builder free to work while it steps: the live scene's loc lane, its varp
@@ -848,13 +848,11 @@ WorldBuilder_SetSceneView(
 }
 
 /*
- * Batching is a retained-arena upload for view 0's static geometry, and only
- * view 0's clear drops that arena (ToriDraw_SceneClearPool). A boat deck lives
- * in its own pool and is unloaded element by element, so batching it would
- * leave its geometry in the arena after the elements are gone — stale hulls
- * that only a mainland rebuild could clear. Off the batch path, a deck's
- * elements emit MODEL_LOAD and draw through the per-element route entities
- * already use, which is what a few hundred tiles wants anyway.
+ * The zones are view 0's static geometry, by WORLD zone coordinate, and only
+ * view 0's clear drops them (ToriDraw_SceneClearPool). A boat deck lives in
+ * its own pool, with its own scene base, and is unloaded element by element:
+ * a deck's elements emit MODEL_LOAD and draw through the per-element route
+ * entities already use, which is what a few hundred tiles wants anyway.
  */
 static int
 world_builder_batch_begin(struct WorldBuilder* builder)
@@ -862,15 +860,14 @@ world_builder_batch_begin(struct WorldBuilder* builder)
     assert(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return 0;
-    /* The window a renderer that takes zones is sent this scene's static
-     * world in (ToriDraw_SceneSetZoneCommands): zones are named by world
-     * coordinate, from the scene's base. */
+    /* The window a retained renderer is sent this scene's static world in:
+     * zones are named by world coordinate, from the scene's base. */
     ToriDraw_SceneSetZoneWindow(builder->scene,
         builder->static_pool,
         builder->world->_base_tile_x,
         builder->world->_base_tile_z,
         builder->world->_scene_size);
-    ToriDraw_SceneBatchBegin(builder->scene);
+    ToriDraw_SceneWorldBegin(builder->scene);
     return 1;
 }
 
@@ -880,7 +877,7 @@ world_builder_batch_end(struct WorldBuilder* builder)
     assert(builder);
     if( builder->static_pool != TORIDRAW_SCENE_POOL_STATIC )
         return;
-    ToriDraw_SceneBatchEnd(builder->scene);
+    ToriDraw_SceneWorldEnd(builder->scene);
 }
 
 /*
@@ -2639,17 +2636,15 @@ WorldBuilder_HotSwap(
 
     /*
      * The elements. The old scene's static set goes first -- for view 0 that
-     * clear is also the retained renderers' BATCH_CLEAR, the event a rebuild
-     * in place opens with -- then the new scene's elements join the live pool
+     * clear is also the retained renderers' ZONE_DROPs of the drawn window
+     * and its WORLD_CLEAR -- then the new scene's elements join the live pool
      * under the ids they were built with, which the swapped scenery and
      * terrain records and the swapped painter already name. Their renderer
      * loads were withheld while they were built (ToriDraw_SceneSetDeferredPool)
-     * and go out now, for view 0 as one batch: the stream a retained renderer
-     * sees is BATCH_CLEAR, BATCH_BEGIN, a BATCH_MODEL_ADD per element (each
-     * animated loc's ANIM_LOAD after its add), BATCH_END -- a blocking
-     * rebuild's, in one frame as that is. A renderer that staged the batch
-     * already (ToriDraw_SceneStageBatchBegin) sees BATCH_CLEAR, the adds it
-     * lacks, the ANIM_LOADs and BATCH_SWAP instead.
+     * and go out now, for view 0 as its window's zones: a stage's that were
+     * not sent yet and its WORLD_PRESENT (ToriDraw_SceneStageBegin), or -- no
+     * stage -- every zone of it and the present, as a build in place's (each
+     * animated loc's ANIM_LOAD after the zones).
      */
     /* The old scene's ~18k models are freed over the next frames
      * (ToriDraw_SceneGraveyardDrain, app_run_background_floor): both scenes
@@ -2658,7 +2653,7 @@ WorldBuilder_HotSwap(
     ToriDraw_SceneClearPoolDeferFree(live->scene, live->static_pool);
     t_clear = wb_timing_on() ? wb_now_ms() : 0.0;
     /* The live pool's zone window is the new scene's from here (the world's
-     * base swapped above): the adoption presents it to a zoned renderer. */
+     * base swapped above): the adoption presents it. */
     ToriDraw_SceneSetZoneWindow(live->scene,
         live->static_pool,
         live->world->_base_tile_x,
@@ -2851,13 +2846,13 @@ world_builder_apply_loc_change(
                 .chunk_pos_z = scene_z,
                 .chunk_pos_level = level,
             };
-            /* No scene batch: a runtime loc is not world build. Its elements
-             * emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD, which
-             * every renderer retains and frees per element. As a batch of its
-             * own, each spawn's geometry joined the static world build and
-             * nothing ever cleared it -- the scene clears batches only on a
-             * map rebuild -- so a fight that re-adds locs every round (Ocellus
-             * phase 2, 2026-10-22) grew the world build without bound. */
+            /* No build in place: a runtime loc is not the static world. Its
+             * elements emit MODEL_LOAD/ANIM_LOAD and leave with MODEL_UNLOAD,
+             * which every renderer retains and frees per element. As a build
+             * of its own, each spawn's geometry joined the static world and
+             * nothing ever cleared it -- only a map rebuild clears it -- so a
+             * fight that re-adds locs every round (Ocellus phase 2,
+             * 2026-10-22) grew the static world without bound. */
             builder->scenery_runtime_spawn = 1;
             /* Reuse the build path for correct per-shape model/orientation/size,
              * but suppress its single-slot painter registration (it would assert

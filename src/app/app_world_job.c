@@ -358,26 +358,6 @@ app_background_runner_free(struct App* app)
     app->background_runner.io = NULL;
 }
 
-/*
- * TORIRS_REBUILD_EARLY_ARENAS=0: the renderer's GPU pool as it was before the
- * floor -- no second scene's arenas kept at rest, none made for a stage the
- * job expects, one made a frame step while a stage is open. Read once; the
- * A/B switch for the measurements (logs/taskq/arena_pool).
- */
-static int
-app_world_early_arenas(void)
-{
-    static int on = -1;
-    if( on < 0 )
-    {
-        char const* value = getenv("TORIRS_REBUILD_EARLY_ARENAS");
-        on = !(value && value[0] == '0');
-    }
-    return on;
-}
-
-static uint64_t
-app_world_stage_device_cap(void);
 
 void
 App_WorldRebuildModeInit(struct App* app)
@@ -426,13 +406,6 @@ App_WorldRebuildModeInit(struct App* app)
     WorldRebuildJob_Configure(&app->world_job, background, (uint64_t)deadline_ms * 1000u);
     if( WorldRebuildJob_Background(&app->world_job) )
         TORIRS_LOG("world rebuild: background (job deadline %ld ms)\n", deadline_ms);
-    /* The renderer's GPU pool keeps a second scene's arenas and makes a
-     * stage's ahead of it only where rebuilds are staged (core/trspk_bake.h,
-     * THE FLOOR); held to the device's cap as the stage decision is. */
-    if( app->scene )
-        ToriDraw_SceneSetStagePoolPolicy(app->scene,
-            app_world_stage_device_cap(),
-            WorldRebuildJob_Background(&app->world_job) && app_world_early_arenas());
 }
 
 int
@@ -597,10 +570,10 @@ app_world_heap_in_use(void)
 
 /*
  * Whether a staging build of about `estimate` records fits. Against a CAP on
- * the two scenes' world bytes -- the renderer's GPU cap when it keeps no CPU
- * copy (trspk_bake_gpu_cap_bytes), the device's on Android
+ * the two scenes' world bytes -- the renderer's GPU cap where it says one
+ * (trspk_bake_gpu_cap_bytes), the device's on Android
  * (app_world_stage_device_cap), the smaller when both say -- its world bytes
- * in use (the drawn build's buffers, the renderer's word:
+ * in use (what the drawn window's zones filled, the renderer's word:
  * ToriDraw_SceneStageGpu) plus estimate x bytes a record. Otherwise the heap,
  * in use + that <= reservation - 64 MB (trspk_bake_stage_fits). Asked before
  * anything of the stage is allocated; refused, the commit builds in place
@@ -651,27 +624,6 @@ app_world_stage_heap_fits(
     return trspk_bake_stage_fits(*out_in_use, reservation, *out_need);
 }
 
-/* Whether a stage of about `estimate` records would be allowed now -- the
- * element bound and the memory cap of app_world_rebuild_stage_fits, asked
- * quietly: the job's word to the renderer's pool that one is coming
- * (ToriDraw_SceneSetStageExpected) is given only then, so nothing is made for
- * a stage the cap would refuse. The decision itself is still the BUILT one. */
-static int
-app_world_stage_expect_fits(
-    struct App* app,
-    int estimate)
-{
-    uint64_t in_use;
-    uint64_t need;
-    uint64_t cap;
-    assert(app);
-    if( !ToriDraw_SceneBatchStagingSupported(app->scene) || estimate <= 0 )
-        return 0;
-    if( ToriDraw_SceneElementLiveCount(app->scene) + estimate + app_world_stage_headroom(app) >
-        app_world_stage_element_limit() )
-        return 0;
-    return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
-}
 
 /*
  * The scenes this session has built, by zone: how many records each was
@@ -747,24 +699,11 @@ app_world_stage_would_fit(struct App* app)
     return app_world_stage_heap_fits(app, estimate, &in_use, &need, &cap);
 }
 
-/* The job's word to the renderer's pool: a stage of about `estimate` records
- * is coming, if it would be allowed (else none). */
-static void
-app_world_stage_expect(
-    struct App* app,
-    int estimate)
-{
-    int const records = app_world_early_arenas() && app_world_stage_expect_fits(app, estimate) ? estimate : 0;
-    ToriDraw_SceneSetStageExpected(app->scene, records);
-}
-
-/* The commit will build in place: the job's word to the pool is withdrawn
- * with it, so nothing more is made for a stage that will not come. */
+/* The commit will build in place. */
 static void
 app_world_job_mark_crowded(struct App* app)
 {
     WorldRebuildJob_MarkCrowded(&app->world_job);
-    ToriDraw_SceneSetStageExpected(app->scene, 0);
 }
 
 static int
@@ -884,7 +823,7 @@ app_world_job_varp_poke(struct App* app)
  * persisted store, builds the scene in a World and a scene of its own, and
  * hands it back in serialized parts, which this task reads into the staging
  * World and the staging pool of the live scene -- the state a staging build
- * left there before -- and then sends the renderer its staged batch. Nothing
+ * left there before -- and then sends the renderer its staged zones. Nothing
  * else crosses: every exchange is one of the pair's TaskWorker_WorldRebuild_*
  * client functions and an await, on a worker thread or (inline) on this one.
  *
@@ -896,8 +835,9 @@ app_world_job_varp_poke(struct App* app)
  * worker is asked again.
  */
 
-/* The scene's staged-batch step: adds sent per unit, between slice checks. A
- * unit measured ~0.05 ms (each add is an event; its bake is the renderer's). */
+/* The scene's stage step: adds sent per unit (whole zones), between slice
+ * checks. A unit measured ~0.05 ms (each add is an event; its bake is the
+ * renderer's). */
 #define APP_WORLD_STAGE_ADDS_PER_UNIT 512
 
 /* GATHERs in a row that found nothing new after a load, a few frames apart,
@@ -1850,8 +1790,6 @@ TaskWorker_Threaded_WorldRebuild_Run(
                 app->provider->assets, AssetKey_Make(ASSET_KIND_CONFIG, loc_ids[i], ASSET_CONFIG_LOC), &self->pending);
     }
     self->t_built_us = app_wr_now_us();
-    /* The real count: the pool tops its arenas up to it. */
-    app_world_stage_expect(app, self->built.element_count);
     app_world_rebuild_kill_requested(self);
     TASK_AWAIT_ASSETS(&self->task, &self->pt, self->pending);
     app_wr_mark(self, "locs", self->built.loc_count);
@@ -1996,27 +1934,26 @@ TaskWorker_Threaded_WorldRebuild_Run(
     self->mem_allocs = app_wr_mem_allocs() - self->mem_allocs_at;
 
     /*
-     * The renderer's half of the staging: a renderer that can hold a second
-     * world batch (GL3, WebGL2, GLES3) is sent the new scene's adds now, a few
-     * hundred a slice, and bakes them in its own per-frame slice before the
-     * swap (ToriDraw_SceneStageBatchBegin; the design is in torirs_render.h
-     * at TORIRSRC_BATCH3D_STAGE_BEGIN). Every other renderer is sent the
-     * whole batch at the swap, as before.
+     * The renderer's half of the staging: a retained renderer (every GPU
+     * lane) is sent the new scene's window as its zones now, a few hundred
+     * adds a slice, and bakes and uploads them in its own after-frame slice
+     * before the swap (ToriDraw_SceneStageBegin; render/torirs_render.h has
+     * the contract). Soft3D, which stages nothing, draws the adopted pool.
      */
-    if( !job->stage_crowded && ToriDraw_SceneBatchStagingSupported(app->scene) )
+    if( !job->stage_crowded && ToriDraw_SceneStageSupported(app->scene) )
     {
-        /* A zoned renderer is sent the new scene as its window's zones. */
         ToriDraw_SceneSetZoneWindow(app->scene,
             job->stage_builder->static_pool,
             job->stage_world->_base_tile_x,
             job->stage_world->_base_tile_z,
             job->stage_world->_scene_size);
-        ToriDraw_SceneStageBatchBegin(app->scene, job->stage_builder->static_pool);
+        ToriDraw_SceneStageBegin(app->scene, job->stage_builder->static_pool);
         /* Open: a live renderer switch forgets the stage
-         * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */
+         * (ToriDraw_SceneStageForget) and the adoption sends the window as a
+         * build in place's. */
         app_wr_mark(self, "feed", -1);
-        while( ToriDraw_SceneStageBatchOpen(app->scene) &&
-               !ToriDraw_SceneStageBatchStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
+        while( ToriDraw_SceneStageOpen(app->scene) &&
+               !ToriDraw_SceneStageStep(app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
             PT_TASK_YIELD_IF_SPENT();
         app_wr_mark(self, "fed", -1);
         /* The task ends here. The wait for the renderer to have it baked
@@ -2059,9 +1996,6 @@ TaskWorker_Threaded_WorldRebuild_Free(struct ToriRS_Task* task_base)
         if( !app->world_job.thread_abandoned &&
             (app->world_job.phase == WORLD_REBUILD_JOB_GATHER || !app->world_job.stage_world) )
             WorldRebuildJob_MarkCrowded(&app->world_job);
-        /* Built in place: no stage is coming. */
-        if( app->world_job.stage_crowded )
-            ToriDraw_SceneSetStageExpected(app->scene, 0);
         if( self->t_read_us == 0 )
             app_world_rebuild_report(self, "ended");
         app_wr_mark(self, "exit", -1);
@@ -2203,27 +2137,26 @@ TaskWorker_Inline_WorldRebuild_Run(
     }
 
     /*
-     * The renderer's half of the staging: a renderer that can hold a second
-     * world batch (GL3, WebGL2, GLES3) is sent the new scene's adds now, a few
-     * hundred a slice, and bakes them in its own per-frame slice before the
-     * swap (ToriDraw_SceneStageBatchBegin; the design is in torirs_render.h
-     * at TORIRSRC_BATCH3D_STAGE_BEGIN). Every other renderer is sent the
-     * whole batch at the swap, as before.
+     * The renderer's half of the staging: a retained renderer (every GPU
+     * lane) is sent the new scene's window as its zones now, a few hundred
+     * adds a slice, and bakes and uploads them in its own after-frame slice
+     * before the swap (ToriDraw_SceneStageBegin; render/torirs_render.h has
+     * the contract). Soft3D, which stages nothing, draws the adopted pool.
      */
     if( self->done && !job->stage_crowded &&
-        ToriDraw_SceneBatchStagingSupported(self->app->scene) )
+        ToriDraw_SceneStageSupported(self->app->scene) )
     {
-        /* A zoned renderer is sent the new scene as its window's zones. */
         ToriDraw_SceneSetZoneWindow(self->app->scene,
             job->stage_builder->static_pool,
             job->stage_world->_base_tile_x,
             job->stage_world->_base_tile_z,
             job->stage_world->_scene_size);
-        ToriDraw_SceneStageBatchBegin(self->app->scene, job->stage_builder->static_pool);
+        ToriDraw_SceneStageBegin(self->app->scene, job->stage_builder->static_pool);
         /* Open: a live renderer switch forgets the stage
-         * (ToriDraw_SceneStageBatchForget) and the adoption sends a batch. */
-        while( ToriDraw_SceneStageBatchOpen(self->app->scene) &&
-               !ToriDraw_SceneStageBatchStep(self->app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
+         * (ToriDraw_SceneStageForget) and the adoption sends the window as a
+         * build in place's. */
+        while( ToriDraw_SceneStageOpen(self->app->scene) &&
+               !ToriDraw_SceneStageStep(self->app->scene, APP_WORLD_STAGE_ADDS_PER_UNIT) )
             PT_TASK_YIELD_IF_SPENT();
         /* The task ends here. The wait for the renderer to have it baked
          * and uploaded is the SWAP's, not the job's (app_world_job_swap_now):
@@ -2646,9 +2579,6 @@ app_world_job_end(
      * (the reference's end of mapBuild). */
     if( committed )
         App_WorldBuildCachesCleanup(app);
-    /* No stage is coming any more: what the pool made for it are spares,
-     * kept or shrunk by its own rules. */
-    ToriDraw_SceneSetStageExpected(app->scene, 0);
     /* The window is over: the scene drawn is the one the server addresses
      * (committed), or a REBUILD starting again sets its own and keeps the
      * window open (App_WorldJobSupersede). */
@@ -2761,10 +2691,6 @@ App_WorldJobStart(
             WorldRebuildJob_MustFinishBy(job, app_world_job_deadline_clock_us(app, now)));
         WorldRebuildJob_GatherStarted(job, client);
     }
-    /* The renderer may begin the stage's arenas now, while the job builds
-     * it, from the size of the scene it replaces (topped up at BUILT; the
-     * stage decision asks the same estimate). */
-    app_world_stage_expect(app, ToriDraw_ScenePoolCount(app->scene, TORIDRAW_SCENE_POOL_STATIC));
     app->rebuild_window.job_start_cycle = app->world ? app->world->cycle : 0;
     app->rebuild_window.swap_by_us = app_world_job_deadline_clock_us(app, now) + APP_WORLD_SWAP_DEADLINE_US;
     app->rebuild_window.swap = 0;
@@ -3045,7 +2971,7 @@ app_world_job_commit(struct App* app)
             job->report.textures,
             job->report.seqs,
             job->prep_frames,
-            ToriDraw_SceneBatchStagingSupported(app->scene));
+            ToriDraw_SceneStageSupported(app->scene));
     /*
      * What the world now drawn holds, said once a rebuild: a threaded swap
      * once committed a world with a black minimap (minimap_ground 0) and no
@@ -3093,9 +3019,9 @@ app_world_job_commit(struct App* app)
 
 /*
  * THE SWAP'S WAIT. The job is built (its tasks have ended: the staging scene is
- * whole and every add of it is sent to the renderer); the swap now waits for
+ * whole and every zone of it is sent to the renderer); the swap now waits for
  * the renderer to have all of it baked and on the GPU
- * (ToriDraw_SceneStageBatchPrepared), so the new scene is drawn whole on the
+ * (ToriDraw_SceneStagePrepared), so the new scene is drawn whole on the
  * frame it lands and nothing is written into a buffer a frame draws from
  * (core/trspk_bake.h).
  *
@@ -3116,10 +3042,10 @@ app_world_job_commit(struct App* app)
  * (App_TaskJobFinish); it no longer ends this wait, because since the pump
  * holds nothing a wait costs the player no packet, while a swap before the
  * renderer is ready costs the loading box. A renderer that does not stage
- * (ToriDraw_SceneBatchStagingSupported), a build in place (crowded, or
+ * (Soft3D: ToriDraw_SceneStageSupported), a build in place (crowded, or
  * refused for memory) or a stage the renderer forgot has nothing to wait for.
  * A renderer that stages without prebaking (caps.stage_prebake false) says
- * "prepared" as soon as every add has arrived (trspk_bake_frame).
+ * "prepared" as soon as every zone has arrived (trspk_bake_frame).
  */
 
 static enum WorldRebuildSwap
@@ -3136,13 +3062,13 @@ app_world_job_swap_now(
 
         if( !g_job_done_seen_us )
             g_job_done_seen_us = now;
-        if( !g_job_prepared_seen_us && ToriDraw_SceneStageBatchOpen(app->scene) &&
-            ToriDraw_SceneStageBatchPrepared(app->scene) )
+        if( !g_job_prepared_seen_us && ToriDraw_SceneStageOpen(app->scene) &&
+            ToriDraw_SceneStagePrepared(app->scene) )
             g_job_prepared_seen_us = now;
     }
     return WorldRebuildJob_SwapWhen(
-        !job->stage_crowded && ToriDraw_SceneStageBatchOpen(app->scene),
-        ToriDraw_SceneStageBatchPrepared(app->scene),
+        !job->stage_crowded && ToriDraw_SceneStageOpen(app->scene),
+        ToriDraw_SceneStagePrepared(app->scene),
         forced,
         App_WorldWindowFull(app),
         app_world_job_deadline_clock_us(app, TaskRunner_Now(&app->background_runner)),
@@ -3541,7 +3467,7 @@ app_world_job_contract_frame(
     app_world_job_window_frame(app);
     /* A frame of the swap's wait for the renderer (app_world_job_swap_now). */
     if( WorldRebuildJob_TasksDone(&app->world_job) && WorldRebuildJob_Phase(&app->world_job) == WORLD_REBUILD_JOB_STAGE &&
-        ToriDraw_SceneStageBatchOpen(app->scene) && !app->world_job.stage_crowded )
+        ToriDraw_SceneStageOpen(app->scene) && !app->world_job.stage_crowded )
         WorldRebuildJob_NotePrepFrame(&app->world_job);
     g_job_tally.frames++;
     if( committed )

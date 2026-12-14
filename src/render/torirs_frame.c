@@ -172,58 +172,28 @@ frame_translate_scene_event(
         out->kind = TORIRSRC_TEX_UNLOAD;
         out->u.tex_load.texture_id = ev->texture_id;
         return true;
-    case TORIDRAW_EVENT_BATCH_BEGIN:
-        out->kind = TORIRSRC_BATCH3D_BEGIN;
-        out->u.batch.batch_id = ev->batch_id;
-        return true;
-    case TORIDRAW_EVENT_BATCH_MODEL_ADD:
-        /* SceneBatchAddElement emits a NONE placeholder before the real model
-         * is assigned.  Do not resolve that sentinel to the element's later
-         * live handle and bake the same geometry twice. */
-        if( ev->model.kind == TORIDRAWMK_NONE )
-            return false;
+    case TORIDRAW_EVENT_ZONE_MODEL_ADD:
         assert(scene);
+        /* Removed, or made dynamic, since the zone was sent: the zone keeps no
+         * record of it. */
         if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
             return false;
         element = ToriDraw_SceneElementGet(scene, ev->element_id);
         if( !element || element->dynamic || element->model.kind == TORIDRAWMK_NONE )
             return false;
         out->kind = TORIRSRC_BATCH3D_MODEL_ADD;
-        out->u.batch.batch_id = ev->batch_id;
         out->u.batch.element_id = ev->element_id;
-        out->u.batch.pose_id = ev->pose_id;
         out->u.batch.model = element->model;
+        /* Placed relative to its zone's origin. */
         out->u.batch.world_position = element->world_position;
-        /* A zone's add: placed relative to its zone's origin. */
-        if( ev->zone.zoned )
-        {
-            out->u.batch.zoned = true;
-            out->u.batch.zone_x = ev->zone.x;
-            out->u.batch.zone_z = ev->zone.z;
-            out->u.batch.world_position.x -= ev->zone.origin_x;
-            out->u.batch.world_position.z -= ev->zone.origin_z;
-        }
+        out->u.batch.world_position.x -= ev->zone.origin_x;
+        out->u.batch.world_position.z -= ev->zone.origin_z;
+        out->u.batch.zone_x = ev->zone.x;
+        out->u.batch.zone_z = ev->zone.z;
         return true;
-    case TORIDRAW_EVENT_BATCH_ANIM_ADD:
-        assert(scene);
-        if( !ToriDraw_SceneElementIsLive(scene, ev->element_id) )
-            return false;
-        out->kind = TORIRSRC_BATCH3D_ANIM_ADD;
-        out->u.batch.batch_id = ev->batch_id;
-        out->u.batch.element_id = ev->element_id;
-        out->u.batch.pose_id = ev->pose_id;
-        out->u.batch.anim_index = ev->anim_index;
-        out->u.batch.model = ev->model;
-        out->u.batch.world_position = ev->world_position;
-        return true;
-    case TORIDRAW_EVENT_BATCH_END:
-        out->kind = TORIRSRC_BATCH3D_END;
-        out->u.batch.batch_id = ev->batch_id;
-        return true;
-    case TORIDRAW_EVENT_BATCH_CLEAR:
-        out->kind = TORIRSRC_BATCH3D_CLEAR;
-        out->u.batch.batch_id = ev->batch_id;
-        out->u.batch.clear_all = ev->batch_id == TORIDRAW_SCENE_INVALID_BATCH_ID;
+    case TORIDRAW_EVENT_WORLD_CLEAR:
+        out->kind = TORIRSRC_WORLD_CLEAR;
+        out->u.world_clear.scene_reset = false;
         return true;
     /*
      * Sprite unload.
@@ -251,18 +221,8 @@ frame_translate_scene_event(
         out->u.sprite_load.element_id = ev->element_id;
         return true;
     case TORIDRAW_EVENT_SCENE_RESET:
-        out->kind = TORIRSRC_BATCH3D_CLEAR;
-        out->u.batch.batch_id = TORIDRAW_SCENE_INVALID_BATCH_ID;
-        out->u.batch.clear_all = true;
-        out->u.batch.scene_reset = true;
-        return true;
-    case TORIDRAW_EVENT_BATCH_STAGE_BEGIN:
-        out->kind = TORIRSRC_BATCH3D_STAGE_BEGIN;
-        out->u.batch.batch_id = ev->batch_id;
-        return true;
-    case TORIDRAW_EVENT_BATCH_SWAP:
-        out->kind = TORIRSRC_BATCH3D_SWAP;
-        out->u.batch.batch_id = ev->batch_id;
+        out->kind = TORIRSRC_WORLD_CLEAR;
+        out->u.world_clear.scene_reset = true;
         return true;
     case TORIDRAW_EVENT_ZONE_BEGIN:
     case TORIDRAW_EVENT_ZONE_END:
@@ -283,51 +243,34 @@ frame_translate_scene_event(
 }
 
 /*
- * What the frame handed the renderer of the world builds, for the page's
- * black box (world_emit): each BEGIN, END (with the adds between them),
- * CLEAR, STAGE_BEGIN and SWAP, with its batch id. A rebuild whose world was
- * built but never delivered (a BEGIN or an END that never left here) is told
- * from one that was delivered and never drawn (the renderer's
- * gpu_world_begin / gpu_world_end) -- the black world of sid 0281bc61
+ * What the frame handed the renderer of the static world, for the page's
+ * black box (world_emit): one line a WORLD_PRESENT (the zones begun and
+ * dropped since the last one, and their adds) and one a WORLD_CLEAR. A
+ * rebuild whose window was built but never delivered (no present left here)
+ * is told from one that was delivered and never drawn (the renderer's
+ * gpu_zone_window) -- the black world of sid 0281bc61
  * (logs/taskq/painter_nocopy/WEB_MINIMAP_BLACK.md).
  */
 static struct
 {
-    int batch_id;
-    int adds;
-    /* The zoned world's, since the last WORLD_PRESENT: zones begun and
-     * dropped, and their adds (one world_emit line a present, not a zone). */
     int zones;
     int drops;
-    int zone_adds;
-} s_world_emit = { -1, 0, 0, 0, 0 };
+    int adds;
+} s_world_emit = { 0, 0, 0 };
 
 static void
 frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
 {
-    char const* what = NULL;
-
     switch( cmd->kind )
     {
-    case TORIRSRC_BATCH3D_BEGIN:
-        s_world_emit.batch_id = cmd->u.batch.batch_id;
-        s_world_emit.adds = 0;
-        what = "begin";
-        break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        if( cmd->u.batch.zoned )
-            s_world_emit.zone_adds++;
-        else
-            s_world_emit.adds++;
+        s_world_emit.adds++;
         return;
     case TORIRSRC_ZONE_BEGIN:
         s_world_emit.zones++;
         return;
     case TORIRSRC_ZONE_DROP:
         s_world_emit.drops++;
-        return;
-    case TORIRSRC_ZONE_END:
         return;
     case TORIRSRC_WORLD_PRESENT:
         TORI_TELEM_EVENT(WEB_EVENTS,
@@ -338,37 +281,22 @@ frame_note_world_command(struct ToriRS_RenderCommand const* cmd)
             cmd->u.zone.zone_z,
             cmd->u.zone.size_zones,
             s_world_emit.zones,
-            s_world_emit.zone_adds,
+            s_world_emit.adds,
             s_world_emit.drops);
         s_world_emit.zones = 0;
         s_world_emit.drops = 0;
-        s_world_emit.zone_adds = 0;
-        return;
-    case TORIRSRC_BATCH3D_END:
-        what = "end";
-        break;
-    case TORIRSRC_BATCH3D_CLEAR:
-        what = cmd->u.batch.clear_all ? "clear_all" : "clear";
-        break;
-    case TORIRSRC_BATCH3D_STAGE_BEGIN:
-        s_world_emit.batch_id = cmd->u.batch.batch_id;
         s_world_emit.adds = 0;
-        what = "stage_begin";
-        break;
-    case TORIRSRC_BATCH3D_SWAP:
-        what = "swap";
-        break;
+        return;
+    case TORIRSRC_WORLD_CLEAR:
+        TORI_TELEM_EVENT(WEB_EVENTS,
+            "world_emit",
+            "{\"what\":\"%s\"}",
+            cmd->u.world_clear.scene_reset ? "reset" : "clear");
+        return;
     default:
         return;
     }
-    TORI_TELEM_EVENT(WEB_EVENTS, 
-        "world_emit",
-        "{\"what\":\"%s\",\"batch\":%d,\"adds\":%d}",
-        what,
-        cmd->u.batch.batch_id,
-        s_world_emit.adds);
 }
-
 static bool
 frame_take_scene_event(
     struct ToriRS_Frame* frame,

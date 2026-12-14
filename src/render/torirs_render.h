@@ -61,62 +61,24 @@ enum ToriRS_RenderCommandKind
     TORIRSRC_POLYGON_POINT,
     TORIRSRC_POLYGON_END,
 
-    /* --- BATCHING (3D) — reserved for GPU; Soft3D no-ops --- */
-    TORIRSRC_BATCH3D_BEGIN,
-    TORIRSRC_BATCH3D_MODEL_ADD,
-    TORIRSRC_BATCH3D_ANIM_ADD,
-    TORIRSRC_BATCH3D_END,
-    TORIRSRC_BATCH3D_CLEAR,
     /*
-     * A STAGED world batch, for a renderer that can hold two (the GL3,
-     * WebGL2, GLES3, WebGL1, GLES2 and D3D9 lanes, on
-     * core/trspk_world_build.h; each says so with
-     * ToriDraw_SceneSetBatchStaging, and no other lane -- soft3d, which
-     * prepares nothing -- is ever sent these). The background rebuild builds the next scene beside
-     * the one on screen; these let the renderer prepare its batch over the
-     * frames before the swap instead of all in the swap's frame:
-     *
-     *   BATCH3D_STAGE_BEGIN(id)  open batch `id` beside the live batch; the
-     *                            live one keeps drawing.
-     *   BATCH3D_MODEL_ADD(id,..) as ever, routed by batch_id: an add naming
-     *                            the stage goes into the stage. They arrive
-     *                            a few hundred a frame (ToriDraw_SceneStage-
-     *                            BatchStep); the renderer bakes them in its
-     *                            own per-frame slice.
-     *   BATCH3D_SWAP(id)         the stage becomes the live batch (as if its
-     *                            END had come) and the old live batch is
-     *                            dropped. Sent by the adoption, after the
-     *                            BATCH3D_CLEAR(clear_all) of the old static
-     *                            pool, which must therefore leave a stage
-     *                            alone unless scene_reset is set.
-     *   BATCH3D_CLEAR(id)        with the stage's id: the stage is dropped
-     *                            (the rebuild was cancelled).
-     *
-     * A blocking rebuild, or a lane that never asked, sees BEGIN / ADD.. /
-     * END exactly as before.
-     */
-    TORIRSRC_BATCH3D_STAGE_BEGIN,
-    TORIRSRC_BATCH3D_SWAP,
-    /*
-     * THE ZONED STATIC WORLD (2026-12-13), for a lane that says it takes it
-     * (ToriDraw_SceneSetZoneCommands; the WebGL2 lane, on
-     * 3rd/trspk/core/trspk_zone.h, which says how a lane converts). Such a
-     * lane is never sent BATCH3D_BEGIN / END / STAGE_BEGIN / SWAP: its static
-     * world is a set of ZONES, 8 x 8 tiles on every level, each named by its
-     * WORLD zone coordinate (world tile >> 3). A 104-tile scene is a 13 x 13
-     * window of them.
+     * THE STATIC WORLD, AS ZONES -- the only way view 0's static scenery
+     * reaches a GPU renderer (3rd/trspk/core/trspk_zone.h has the renderer's
+     * side and the rules). It is a set of ZONES, 8 x 8 tiles on every level,
+     * each named by its WORLD zone coordinate (world tile >> 3); a 104-tile
+     * scene is a 13 x 13 window of them.
      *
      *   ZONE_BEGIN(zone_x, zone_z, key)   open a zone. `key` is its content
      *                                     key, carried end to end (nothing
      *                                     compares it yet). The
-     *                                     BATCH3D_MODEL_ADD / _ANIM_ADD that
-     *                                     follow, up to its ZONE_END, are its
-     *                                     records: their payloads are as ever,
-     *                                     `zoned` is set, zone_x / zone_z name
-     *                                     it, and world_position is relative to
-     *                                     the ZONE'S ORIGIN (its south-west
-     *                                     corner, level 0 height), not the
-     *                                     scene base.
+     *                                     BATCH3D_MODEL_ADDs that follow, up to
+     *                                     its ZONE_END, are its records: each
+     *                                     names the zone (zone_x / zone_z), and
+     *                                     its world_position is relative to the
+     *                                     ZONE'S ORIGIN (its south-west corner,
+     *                                     level 0 height), not the scene base.
+     *   BATCH3D_MODEL_ADD                 one record of the open zone: an
+     *                                     element's model, baked once.
      *   ZONE_END(zone_x, zone_z)          the zone is complete: the renderer
      *                                     may bake it and upload it. It is
      *                                     never written again.
@@ -133,23 +95,39 @@ enum ToriRS_RenderCommandKind
      *                                     swap. Runtime hides inside zones
      *                                     kept from the previous window are
      *                                     cleared by it.
+     *   WORLD_CLEAR(scene_reset)          view 0's static pool was cleared (a
+     *                                     rebuild, or with scene_reset the
+     *                                     whole scene): every RETAINED
+     *                                     per-element model of it goes -- the
+     *                                     pose table, the announced tracks, the
+     *                                     retained group. Zones go by their own
+     *                                     ZONE_DROP; with scene_reset every zone
+     *                                     goes too, pending or drawn, unnamed.
      *
-     * Zones begun since the last WORLD_PRESENT are the PENDING window: while
-     * they are sent from a background rebuild (ToriDraw_SceneStageBatchBegin
-     * and _Step, a few zones at a time, nearest the scene's centre first) the
-     * renderer reports "every pending zone is uploaded" exactly as a stage
-     * reports prepared (ToriDraw_SceneStageBatchMarkPrepared), and the job's
-     * swap waits on it as before. A window presented before its zones are up
-     * takes the replace path, as an unprepared SWAP does.
+     * Zones begun since the last WORLD_PRESENT are the PENDING window. A
+     * build in place sends its window's zones and presents them at once: it
+     * is drawn when all of it is up (the replace path, the loading box
+     * meanwhile). A background rebuild sends them a few at a time
+     * (ToriDraw_SceneStageBegin / _Step, nearest the scene's centre first)
+     * while the drawn window is drawn; the renderer says "every pending zone
+     * is uploaded" (ToriDraw_SceneStageMarkPrepared), the job's swap waits on
+     * it, and the adoption presents them. A window presented before its zones
+     * are up takes the replace path.
      *
-     * Runtime changes do not go through zones: a changed or removed element
-     * hides its record (MODEL_UNLOAD, ANIM_LOAD, a MODEL_LOAD's bake) and is
-     * drawn on the retained per-element path, as ever.
+     * Only view 0's static pool is zoned. A world-entity view's scenery (a
+     * boat's deck) is loaded and drawn per element (MODEL_LOAD), as every
+     * runtime change is: a changed or removed element hides its zone record
+     * (MODEL_UNLOAD, ANIM_LOAD, a MODEL_LOAD's bake) and is drawn on the
+     * retained per-element path.
+     *
+     * Soft3D reads the scene itself and ignores every command here.
      */
+    TORIRSRC_BATCH3D_MODEL_ADD,
     TORIRSRC_ZONE_BEGIN,
     TORIRSRC_ZONE_END,
     TORIRSRC_ZONE_DROP,
     TORIRSRC_WORLD_PRESENT,
+    TORIRSRC_WORLD_CLEAR,
 
     /* --- BATCHING (2D) --- */
     TORIRSRC_TEX_BEGIN,
@@ -266,22 +244,13 @@ struct ToriRS_RenderCommand_AnimLoad
     struct ToriDraw_Position world_position;
 };
 
+/* BATCH3D_MODEL_ADD: a record of the open zone (zone_x, zone_z), its
+ * element's model placed at world_position, relative to the zone's origin. */
 struct ToriRS_RenderCommand_Batch
 {
-    int batch_id;
-    bool clear_all;
-    /* BATCH3D_CLEAR from a whole-scene reset: a staged batch goes too. A
-     * clear_all without it (view 0's static pool cleared for a rebuild)
-     * leaves the stage to be swapped in. */
-    bool scene_reset;
     int element_id;
-    int pose_id;
-    int anim_index;
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position world_position;
-    /* An add inside a ZONE_BEGIN .. ZONE_END (a zoned lane's only kind):
-     * the zone it belongs to, and world_position is relative to its origin. */
-    bool zoned;
     int zone_x;
     int zone_z;
 };
@@ -295,6 +264,14 @@ struct ToriRS_RenderCommand_Zone
     int zone_z;
     uint64_t key;
     int size_zones;
+};
+
+/* WORLD_CLEAR: scene_reset, every zone goes as well (the whole scene was
+ * reset); without it only the retained per-element models of view 0's
+ * static pool (a rebuild). */
+struct ToriRS_RenderCommand_WorldClear
+{
+    bool scene_reset;
 };
 
 struct ToriRS_RenderCommand_TexLoad
@@ -473,6 +450,7 @@ struct ToriRS_RenderCommand
         struct ToriRS_RenderCommand_AnimLoad anim_load;
         struct ToriRS_RenderCommand_Batch batch;
         struct ToriRS_RenderCommand_Zone zone;
+        struct ToriRS_RenderCommand_WorldClear world_clear;
         struct ToriRS_RenderCommand_TexLoad tex_load;
         struct ToriRS_RenderCommand_SpriteLoad sprite_load;
         struct ToriRS_RenderCommand_FontLoad font_load;

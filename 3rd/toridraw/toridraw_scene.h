@@ -432,8 +432,8 @@ ToriDraw_SceneSoundsReemitLoads(struct ToriDraw_Scene* scene);
 /* Scene elements */
 
 /* Element clear groups. STATIC is the world-builder's terrain/scenery set —
- * torn down and rebuilt wholesale on every map rebuild (batches belong to
- * this pool). DYNAMIC holds app-spawned entity elements (players, npcs,
+ * torn down and rebuilt wholesale on every map rebuild (view 0's is the
+ * renderer's zones). DYNAMIC holds app-spawned entity elements (players, npcs,
  * ground objs, projectiles) whose element ids must stay stable across a
  * rebuild. ToriDraw_SceneClear still frees both. */
 #define TORIDRAW_SCENE_POOL_STATIC 0
@@ -448,8 +448,8 @@ ToriDraw_SceneSoundsReemitLoads(struct ToriDraw_Scene* scene);
  * own entities and the mainland's elements never move.
  *
  * View 0's pair IS the historic {STATIC, DYNAMIC}, so a single-world client is
- * byte-for-byte what it was. Only view 0's STATIC clear touches the retained
- * batch arena, which is why only view 0's geometry may be batched — see
+ * byte-for-byte what it was. Only view 0's STATIC clear touches the
+ * renderer's zones, which is why only view 0's geometry is zoned — see
  * ToriDraw_SceneClearPool.
  */
 #define TORIDRAW_SCENE_POOL_VIEW_STRIDE 2
@@ -465,8 +465,9 @@ ToriDraw_SceneClear(struct ToriDraw_Scene* scene);
 
 /** Free only the elements tagged with `pool`. Freed ids return to the shared
  *  free list; live elements in other pools are untouched. Clearing the
- *  STATIC pool (view 0's static half) also resets batch bookkeeping and drops
- *  the retained batch arena — batches are that pool's alone; every other pool
+ *  STATIC pool (view 0's static half) also drops the drawn window's zones
+ *  and the renderer's retained models of it (WORLD_CLEAR) — zones are that
+ *  pool's alone; every other pool
  *  is unloaded element by element instead. */
 /**
  * ToriDraw_SceneClearPool, but the elements' models are not freed here: they
@@ -540,12 +541,13 @@ ToriDraw_ScenePoolCount(
  *
  * For a scene built beside the one on screen (the background rebuild's
  * staging pool, app_world_job.c): its elements are placed, modelled and
- * animated as any others, but no MODEL_LOAD / ANIM_LOAD goes to a renderer,
- * none is ticked by the animation list, and none is batched, until
- * ToriDraw_SceneAdoptPool moves the pool into the one the frame draws. A
- * retained renderer clears its static arena when view 0's static pool is
- * cleared, so loads it had taken early would be thrown away by the very swap
- * that makes them visible. Never view 0's static pool. One at a time.
+ * animated as any others, but no MODEL_LOAD / ANIM_LOAD goes to a renderer
+ * and none is ticked by the animation list until ToriDraw_SceneAdoptPool
+ * moves the pool into the one the frame draws; only its stage's zones go
+ * ahead (ToriDraw_SceneStageBegin). A retained renderer forgets its retained
+ * models when view 0's static pool is cleared (WORLD_CLEAR), so loads it had
+ * taken early would be thrown away by the very swap that makes them visible.
+ * Never view 0's static pool. One at a time.
  */
 void
 ToriDraw_SceneSetDeferredPool(
@@ -554,10 +556,13 @@ ToriDraw_SceneSetDeferredPool(
 
 /**
  * Retag every element of `from_pool` into `to_pool`, keeping ids, models and
- * positions, and emit the loads withheld from them: as one batch when
- * `to_pool` is view 0's static pool (what a blocking rebuild emits), element
- * by element otherwise. The caller clears `to_pool` first when it is
- * replacing what was there. Must not run while a batch is open.
+ * positions, and emit the loads withheld from them. Into view 0's static pool
+ * the elements are its static world: the stage's zones the steps had not sent
+ * yet go now and the stage's window is presented (a stage), or the window's
+ * zones are sent and presented as a build in place's (no stage). Into any
+ * other pool, element by element (MODEL_LOAD). The caller clears `to_pool`
+ * first when it is replacing what was there. Must not run during a build in
+ * place.
  */
 void
 ToriDraw_SceneAdoptPool(
@@ -566,55 +571,32 @@ ToriDraw_SceneAdoptPool(
     int to_pool);
 
 /**
- * STAGED BATCHES. A retained renderer that can hold a second world batch
- * beside the one it draws says so here (GL3, WebGL2, GLES3, WebGL1, GLES2,
- * D3D9, at init). Every other renderer leaves it off and sees exactly the
- * stream it always has.
+ * THE STAGE: whether the running renderer prepares one -- bakes and uploads
+ * the zones of a window sent beside the drawn one, and says when they are all
+ * up (ToriDraw_SceneStageMarkPrepared). Every retained (GPU) lane says so at
+ * init; Soft3D, which reads the scene itself, never does, and the world job
+ * then builds in place. A renderer switch (ToriDraw_SceneStageForget) turns
+ * it off until the next renderer says.
  */
 void
-ToriDraw_SceneSetBatchStaging(
+ToriDraw_SceneSetStageSupported(
     struct ToriDraw_Scene* scene,
     bool supported);
 
 bool
-ToriDraw_SceneBatchStagingSupported(const struct ToriDraw_Scene* scene);
-
-/**
- * THE ZONED STATIC WORLD (render/torirs_render.h, TORIRSRC_ZONE_BEGIN): a
- * renderer that takes it says so here, beside ToriDraw_SceneSetBatchStaging
- * (the WebGL2 lane; 3rd/trspk/core/trspk_zone.h says how a lane converts).
- * From then on view 0's static world goes to it as ZONES -- the elements
- * grouped by the 8 x 8-tile zone their position is in, ZONE_BEGIN, the adds
- * (zone-local), ZONE_END a zone, nearest the window's centre first -- and
- * WORLD_PRESENT, never BATCH_BEGIN / END / STAGE_BEGIN / SWAP:
- *
- *   a build in place (ToriDraw_SceneBatchBegin .. End, a non-staged
- *   adoption, a renderer switch's replay): the window's zones and the
- *   present, at the END, the drawn zones dropped at the BEGIN;
- *   a staged build (ToriDraw_SceneStageBatchBegin / _Step): the zones, whole
- *   ones a step; the adoption sends what is left, then the present, after
- *   the clear of view 0's static pool dropped the drawn zones;
- *   a cancel (the staged pool cleared): the zones sent for it dropped.
- *
- * An element of a stage changed after its zone was sent is hidden at once
- * (MODEL_UNLOAD) and loaded the per-element way at the adoption. A renderer
- * switch (ToriDraw_SceneStageBatchForget) turns it off until the next says.
- */
-void
-ToriDraw_SceneSetZoneCommands(
-    struct ToriDraw_Scene* scene,
-    bool supported);
-
-bool
-ToriDraw_SceneZoneCommands(const struct ToriDraw_Scene* scene);
+ToriDraw_SceneStageSupported(const struct ToriDraw_Scene* scene);
 
 /**
  * The window of zones `pool`'s static world is sent in: the scene's base tile
- * (a multiple of 8) and its side in tiles. View 0's static pool's
+ * (a multiple of 8) and its side in tiles, at most
+ * TORIDRAW_ZONE_WINDOW_MAX_SIDE zones. View 0's static pool's
  * (TORIDRAW_SCENE_POOL_STATIC) is the drawn scene's, set by whoever builds or
  * swaps one in (world_builder); any other pool's is the staged scene's, set
- * before ToriDraw_SceneStageBatchBegin. Set whether or not zones are on, so a
- * renderer switched to later finds it.
+ * before ToriDraw_SceneStageBegin. Set whether or not a renderer reads the
+ * scene, so a renderer switched to later finds it.
+ *
+ * Only view 0's static pool is zoned: a world-entity view's scenery (a boat's
+ * deck) has its own scene base and goes element by element (MODEL_LOAD).
  */
 void
 ToriDraw_SceneSetZoneWindow(
@@ -625,83 +607,82 @@ ToriDraw_SceneSetZoneWindow(
     int size_tiles);
 
 /**
- * Open a staged batch for the deferred pool `pool`: BATCH_STAGE_BEGIN with a
- * fresh batch id. ToriDraw_SceneStageBatchStep then sends the pool's elements
- * into it a few at a time, so the renderer can prepare the next scene over
- * the frames before the swap; ToriDraw_SceneAdoptPool sends whatever is still
- * missing and BATCH_SWAP instead of a whole batch. Clearing `pool` before
- * the adoption drops the stage (BATCH_CLEAR with its id). Requires
- * ToriDraw_SceneBatchStagingSupported; one stage at a time.
+ * Open a stage for the deferred pool `pool`, whose window is set
+ * (ToriDraw_SceneSetZoneWindow): its zones are planned, nearest the window's
+ * centre first, and ToriDraw_SceneStageStep sends them a few at a time --
+ * ZONE_BEGIN, the adds, ZONE_END each -- so the renderer bakes and uploads the
+ * next scene over the frames before the swap. ToriDraw_SceneAdoptPool sends
+ * what is left and presents the window. Clearing `pool` before the adoption
+ * cancels the stage: every zone sent for it is dropped. Requires
+ * ToriDraw_SceneStageSupported; one stage at a time.
  */
 void
-ToriDraw_SceneStageBatchBegin(
+ToriDraw_SceneStageBegin(
     struct ToriDraw_Scene* scene,
     int pool);
 
 /**
- * Send up to `max_adds` of the staged pool's elements (a BATCH_MODEL_ADD
- * each, looking at no more than 8 x max_adds element slots). 1: every
- * element has been sent; it may be called again, and sends only what has
- * changed since.
+ * Send the stage's next zones, whole ones, until `max_adds` adds have gone
+ * (at least one zone a step, however large). 1: every zone has been sent; it
+ * may be called again, and sends nothing more.
  */
 bool
-ToriDraw_SceneStageBatchStep(
+ToriDraw_SceneStageStep(
     struct ToriDraw_Scene* scene,
     int max_adds);
 
 /**
- * The renderer's word that batch `batch_id` is prepared, as of the events it
- * has consumed: baked and uploaded whole (`whole`), or -- a lane that does not
- * prebake a stage -- every add arrived, nothing baked (its swap then goes on
- * the replace path, and the frame that swaps is blanked: the scene knows,
- * ToriDraw_SceneWorldPending). It drains the scene's events every frame before
- * saying so, so once every add has been sent the word covers all of them;
- * said before that, it is ignored. A stale or unknown id is ignored.
+ * The renderer's word that stage `stage_id` is prepared, as of the events it
+ * has consumed: every zone of it baked and uploaded (`whole`), or -- a lane
+ * that does not prebake a stage -- every zone arrived, nothing baked (its
+ * present then goes on the replace path, and the frame that presents is
+ * blanked: the scene knows, ToriDraw_SceneWorldPending). It drains the
+ * scene's events every frame before saying so, so once every zone has been
+ * sent the word covers all of them; said before that, it is ignored. A stale
+ * or unknown id is ignored.
  */
 void
-ToriDraw_SceneStageBatchMarkPrepared(
+ToriDraw_SceneStageMarkPrepared(
     struct ToriDraw_Scene* scene,
-    int batch_id,
+    int stage_id,
     bool whole);
 
 /**
- * The renderer's word withdrawn: what it had prepared of batch `batch_id` is
- * gone from the GPU (a D3D9 device Reset releases its buffers), and it will
- * say MarkPrepared again once it has re-sent it. The swap waits for that, as
- * it waits for the first word. A stale or unknown id is ignored.
+ * The renderer's word withdrawn: what it had uploaded of stage `stage_id` is
+ * gone from the GPU (a context lost, a D3D9 device Reset), and it will say
+ * MarkPrepared again once it is up again. The swap waits for that, as it
+ * waits for the first word. A stale or unknown id is ignored.
  */
 void
-ToriDraw_SceneStageBatchMarkUnprepared(
+ToriDraw_SceneStageMarkUnprepared(
     struct ToriDraw_Scene* scene,
-    int batch_id);
+    int stage_id);
 
 /** 1: there is a stage, all of it has been sent, and the renderer has it
- *  prepared -- the swap will cost the renderer next to nothing. */
+ *  prepared -- the present will cost the renderer next to nothing. */
 bool
-ToriDraw_SceneStageBatchPrepared(const struct ToriDraw_Scene* scene);
+ToriDraw_SceneStagePrepared(const struct ToriDraw_Scene* scene);
 
-/** 1: there is a stage and every one of its adds has been sent
- *  (ToriDraw_SceneStageBatchStep returned true) -- a renderer can size its
- *  storage for the whole build now. */
+/** 1: there is a stage and every one of its zones has been sent
+ *  (ToriDraw_SceneStageStep returned true). */
 bool
-ToriDraw_SceneStageBatchSent(const struct ToriDraw_Scene* scene);
+ToriDraw_SceneStageSent(const struct ToriDraw_Scene* scene);
 
-/** 1: a stage is open -- begun, and not yet swapped in, cleared or forgotten. */
+/** 1: a stage is open -- begun, and not yet adopted, cleared or forgotten. */
 bool
-ToriDraw_SceneStageBatchOpen(const struct ToriDraw_Scene* scene);
+ToriDraw_SceneStageOpen(const struct ToriDraw_Scene* scene);
 
-/** The open stage's batch id (what ToriDraw_SceneStageBatchMarkPrepared
- *  names), -1 with none open. A zoned renderer, which is never sent the
- *  stage's BATCH3D_STAGE_BEGIN, reads it here. */
+/** The open stage's id (what ToriDraw_SceneStageMarkPrepared names), -1 with
+ *  none open. */
 int
-ToriDraw_SceneStageBatchId(const struct ToriDraw_Scene* scene);
+ToriDraw_SceneStageId(const struct ToriDraw_Scene* scene);
 
 /**
- * What a staged build would cost the renderer's heap, per record: its CPU
- * vertex copy (vertices per record x bytes per vertex) as of its last whole
- * build. The renderer's bake scheduler says it (trspk_bake); the world job
- * reads it before it begins a stage (app_world_job_stage_begin,
- * trspk_bake_stage_fits). 0: not known yet.
+ * What a stage would cost the renderer, per record: the bytes a record of its
+ * last whole window filled on the GPU. The renderer's bake scheduler says it
+ * (trspk_bake); the world job reads it before it begins a stage
+ * (app_world_job_stage_begin: records x this against the cap). 0: not known
+ * yet.
  */
 void
 ToriDraw_SceneSetStageRecordBytes(
@@ -712,10 +693,10 @@ uint32_t
 ToriDraw_SceneStageRecordBytes(const struct ToriDraw_Scene* scene);
 
 /**
- * The renderer's word that its world build is on the replace path -- begun
- * in place, or swapped in before it was prepared -- and is drawn by nothing
- * until it is whole: the app draws no world and shows "Loading - please
- * wait." meanwhile (trspk_bake). False again on the frame it is whole.
+ * The renderer's word that its presented window is on the replace path --
+ * built in place, or presented before it was uploaded -- and is drawn by
+ * nothing until it is whole: the app draws no world and shows "Loading -
+ * please wait." meanwhile (trspk_bake). False again on the frame it is whole.
  */
 void
 ToriDraw_SceneSetWorldPending(
@@ -724,28 +705,27 @@ ToriDraw_SceneSetWorldPending(
 
 /**
  * Whether the frame being built must draw no world: the renderer's word
- * above, OR a world build queued for it that will put it on the replace path
- * when it takes it -- a BATCH_BEGIN (an in-place build, the login's, a
- * renderer's replay) or a BATCH_SWAP of a stage not baked and up whole (a
- * forced swap, a lane that does not prebake, an element re-sent at the
- * adoption). The app decides a frame's blanking before the renderer takes
- * that frame's events; without the second half the first frame of every
- * replace drew the entities on an empty viewport
- * (logs/taskq/rebuild_bake_review3, finding 2).
+ * above, OR a window queued for it that will put it on the replace path when
+ * it takes it -- a build in place's (the login's, a rebuild's, a renderer's
+ * replay) or a stage's not uploaded whole (a forced swap, a lane that does
+ * not prebake, an element loaded again at the adoption). The app decides a
+ * frame's blanking before the renderer takes that frame's events; without the
+ * second half the first frame of every replace drew the entities on an empty
+ * viewport (logs/taskq/rebuild_bake_review3, finding 2).
  */
 bool
 ToriDraw_SceneWorldPending(const struct ToriDraw_Scene* scene);
 
-/** The renderer took the queued BEGIN or SWAP (trspk_bake): its own word
- *  (ToriDraw_SceneSetWorldPending) is the answer from here. */
+/** The renderer took the queued window (trspk_bake, at the present): its own
+ *  word (ToriDraw_SceneSetWorldPending) is the answer from here. */
 void
 ToriDraw_SceneWorldReplaceTaken(struct ToriDraw_Scene* scene);
 
 /**
- * The retained renderer's GPU world bytes in use (its builds' buffers) and
- * the most two builds may take on this device; `cap` 0 when it keeps a CPU
- * copy of its vertices, and the job's stage decision is then the heap's
- * (trspk_bake). Said every frame step.
+ * The retained renderer's GPU world bytes in use (what its zones filled) and
+ * the most two windows may take on this device; `cap` 0 when it has no GPU
+ * cap, and the job's stage decision is then the heap's (trspk_bake). Said
+ * every frame step.
  */
 void
 ToriDraw_SceneSetStageGpu(
@@ -760,52 +740,15 @@ ToriDraw_SceneStageGpu(
     uint64_t* out_cap);
 
 /**
- * The world job's word that a staged build of about `records` records is
- * coming (0: none, or no longer): said at the REBUILD, once the job has asked
- * the memory cap and the stage is allowed, again with the real count when the
- * build is known, and 0 when the job ends, is cancelled or superseded. A
- * retained renderer with a GPU pool makes the stage's arenas from it ahead of
- * the stage (trspk_bake's pool), so the bake finds them ready. Only a hint:
- * nothing is staged by it.
- */
-void
-ToriDraw_SceneSetStageExpected(
-    struct ToriDraw_Scene* scene,
-    int records);
-
-int
-ToriDraw_SceneStageExpected(const struct ToriDraw_Scene* scene);
-
-/**
- * The app's rules for the renderer's GPU pool, said at init. `cap`: a cap on
- * the two scenes' world bytes the app holds the stage decision to besides
- * the renderer's own (a phone's device cap; 0 none) -- the pool keeps no more
- * than it allows. `keep`: the pool keeps a second scene's arenas at rest and
- * makes a stage's ahead of it (TORIRS_REBUILD_EARLY_ARENAS=0 turns it off:
- * the pool then makes them one a step while the stage is open, as before).
- */
-void
-ToriDraw_SceneSetStagePoolPolicy(
-    struct ToriDraw_Scene* scene,
-    uint64_t cap,
-    bool keep);
-
-void
-ToriDraw_SceneStagePoolPolicy(
-    const struct ToriDraw_Scene* scene,
-    uint64_t* out_cap,
-    bool* out_keep);
-
-/**
  * The renderer is being replaced (a live renderer switch): the stage it held
- * goes with it. The stage is forgotten -- its pool's adoption sends an
- * ordinary BATCH_BEGIN .. END instead of a SWAP the next renderer could not
- * honour -- and staging is off until the next renderer says it can
- * (ToriDraw_SceneSetBatchStaging), so a lane that cannot hold a stage is
+ * goes with it, and so do the zones it held. The stage is forgotten -- its
+ * pool's adoption sends its window as a build in place's -- and the stage is
+ * unsupported until the next renderer says otherwise
+ * (ToriDraw_SceneSetStageSupported), so a lane that cannot prepare one is
  * never sent one.
  */
 void
-ToriDraw_SceneStageBatchForget(struct ToriDraw_Scene* scene);
+ToriDraw_SceneStageForget(struct ToriDraw_Scene* scene);
 
 int
 ToriDraw_SceneElementRemove(
@@ -1156,29 +1099,24 @@ ToriDraw_SceneElementSetPositionPitchYaw(
     int pitch,
     int yaw);
 
-/* Batch building */
+/*
+ * A BUILD IN PLACE of view 0's static world (a blocking rebuild, the first
+ * build, an editor load): the drawn window's zones are dropped at the Begin;
+ * every element of view 0's static pool given a model before the End is sent
+ * with its zone at the End -- the window's zones (ToriDraw_SceneSetZoneWindow),
+ * nearest its centre first, each element's tracks after them -- and the
+ * window is presented. The renderer draws it once all of it is up (the
+ * replace path; ToriDraw_SceneWorldPending meanwhile).
+ */
+void
+ToriDraw_SceneWorldBegin(struct ToriDraw_Scene* scene);
 
 void
-ToriDraw_SceneBatchBegin(struct ToriDraw_Scene* scene);
+ToriDraw_SceneWorldEnd(struct ToriDraw_Scene* scene);
 
-struct ToriDraw_SceneBatchElementHandle
-ToriDraw_SceneBatchAddElement(struct ToriDraw_Scene* scene);
-
-void
-ToriDraw_SceneBatchEnd(struct ToriDraw_Scene* scene);
-
-void
-ToriDraw_SceneBatchClear(
-    struct ToriDraw_Scene* scene,
-    int batch_id);
-
-void
-ToriDraw_SceneBatchElementAddPose(
-    struct ToriDraw_Scene* scene,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    struct ToriDraw_ModelHandle baked);
+/** True between ToriDraw_SceneWorldBegin and ToriDraw_SceneWorldEnd. */
+bool
+ToriDraw_SceneWorldBuilding(struct ToriDraw_Scene const* scene);
 
 /* Events and frame lifecycle */
 
@@ -1188,31 +1126,26 @@ ToriDraw_SceneSpritesReemitLoads(struct ToriDraw_Scene* scene);
 void
 ToriDraw_SceneFontsReemitLoads(struct ToriDraw_Scene* scene);
 
-/** True between ToriDraw_SceneBatchBegin and ToriDraw_SceneBatchEnd. */
-bool
-ToriDraw_SceneBatchBuilding(struct ToriDraw_Scene const* scene);
-
 /**
  * Queue the load events a retained renderer needs to draw the scene as it
- * stands: every texture, and every non-dynamic element's model and animation
- * tracks. View 0's static pool goes out as one batch (BATCH_BEGIN, an ADD per
- * element, BATCH_END), which a retained renderer takes as a world build --
- * recorded, sized once, baked a slice at a time -- and everything else as a
- * MODEL_LOAD.
+ * stands: every texture, view 0's static pool as the zones of its window and
+ * the present (a build in place's), and every other non-dynamic element's
+ * model and animation tracks as a MODEL_LOAD. A scene whose world was never
+ * built (no window set: the login screen) sends no zones.
  *
  * For a renderer started after those loads were first emitted -- a live
  * renderer switch. The queue should be empty first (ToriDraw_SceneFrameEnd),
- * or a load still queued from before is baked twice. Must not be called while
- * a batch is being built.
+ * or a load still queued from before is baked twice. Must not be called
+ * during a build in place.
  */
 void
 ToriDraw_SceneReemitRendererLoads(struct ToriDraw_Scene* scene);
 
 /**
  * Say whether a renderer that reads resource loads is running. Off: the
- * model, animation, texture and world-batch events are not queued (sprites,
- * fonts, sounds and the scene reset still are). Set it ON before
- * ToriDraw_SceneReemitRendererLoads when a retained renderer comes up.
+ * model, animation, texture and zone events are not queued and no zone is
+ * planned (sprites, fonts, sounds and the scene reset still are). Set it ON
+ * before ToriDraw_SceneReemitRendererLoads when a retained renderer comes up.
  */
 void
 ToriDraw_SceneSetRendererResources(

@@ -9,12 +9,12 @@
 #define TRSPK_BAKE_PROF_MAX_ROWS 4096u
 /* Summaries kept, oldest overwritten. */
 #define TRSPK_BAKE_PROF_MAX_CAPTURES 16u
-/* Frames recorded after the drawn build is whole. */
+/* Frames recorded after the presented window is whole. */
 #define TRSPK_BAKE_PROF_TAIL_FRAMES 30u
 /* Frames remembered while no capture is open, and how far back a capture
  * reaches into them: its "rebuild" figures run from 1 s before it opens --
- * before the REBUILD packet, which comes ~0.1 s ahead of STAGE_BEGIN (the
- * job's gather) -- to the world whole. */
+ * before the REBUILD packet, which comes ~0.1 s ahead of the stage's first
+ * zone (the job's gather) -- to the window whole. */
 #define TRSPK_BAKE_PROF_PREROLL 256u
 #define TRSPK_BAKE_PROF_PREROLL_US 1000000u
 
@@ -27,19 +27,19 @@ struct TRSPK_BakeProfRow
     uint32_t phase_n[TRSPK_BAKE_PROF_PHASE_COUNT];
     uint32_t phase_bytes[TRSPK_BAKE_PROF_PHASE_COUNT];
     uint32_t budget_us;
-    uint32_t unbaked_world;
-    uint32_t unbaked_stage;
+    uint32_t queued_zones; /* zones waiting for the bake */
+    uint32_t queued_kvertices;
     uint32_t gpu_lag;
-    uint32_t world_buf_mb; /* the drawn build's GPU buffer */
+    uint32_t zone_buf_mb; /* the zones' buffers and the free list's */
 };
 
 struct TRSPK_BakeProfSummary
 {
     char opened_by[16];
-    uint32_t records;
-    uint32_t unbaked_at_open;
+    uint32_t records; /* the presented window's zones */
+    uint32_t unbaked_at_open; /* of them, not up at the present */
     uint32_t frames;
-    uint32_t swap_frame; /* the frame of the swap or END, UINT32_MAX none */
+    uint32_t swap_frame; /* the frame of the present, UINT32_MAX none */
     uint32_t baked_frame; /* UINT32_MAX: never whole inside the capture */
     uint64_t swap_us;
     uint64_t baked_us;
@@ -50,23 +50,17 @@ struct TRSPK_BakeProfSummary
     uint32_t interval_max_us;
     uint32_t render_max_us;
     uint32_t gpu_lag_max;
-    /* frames whose interval was over 16.7 ms between swap/END and baked */
+    /* frames whose interval was over 16.7 ms between the present and whole */
     uint32_t slow_frames;
     /* the whole rebuild: from TRSPK_BAKE_PROF_PREROLL_US before the capture
      * opened to baked, the longest interval and those over 16.7 ms */
     uint32_t rebuild_max_us;
     uint32_t rebuild_slow;
-    /* Frames that wrote the DRAWN build's buffer, and the sum of that
-     * buffer's size over them: ANGLE's D3D11 backend copies the whole buffer
-     * from its staging copy at the next draw after any glBufferSubData
-     * (Buffer11::getBufferStorage -> updateBufferStorage(0, mSize)), so this
-     * is what such a driver copies, whatever the upload's own size. */
-    uint32_t up_world_frames;
-    uint64_t up_world_buffer_mb;
-    /* The frames right after one that wrote the drawn buffer, and the others,
-     * from the swap/END to baked: where a back end that re-syncs a written
-     * buffer at its next draw (ANGLE's D3D11: the whole buffer copied, and a
-     * half x3 attribute converted on the CPU) pays it. */
+    /* Frames that uploaded a zone. */
+    uint32_t up_zone_frames;
+    /* The frames right after one that uploaded a zone, and the others, from
+     * the present to whole: where a back end that re-syncs a written buffer
+     * at its next draw pays it. */
     uint32_t after_write_frames;
     uint64_t after_write_interval_us;
     uint64_t after_write_draw_us;
@@ -92,7 +86,7 @@ static struct
     struct TRSPK_BakeProfSummary captures[TRSPK_BAKE_PROF_MAX_CAPTURES];
     uint32_t capture_count; /* ever opened */
     struct TRSPK_Bake* bake; /* the active renderer's: its clock */
-    bool wrote_world; /* the last frame wrote the drawn buffer */
+    bool wrote_zone; /* the last frame uploaded a zone */
     uint64_t pre_start_us[TRSPK_BAKE_PROF_PREROLL];
     uint32_t pre_interval_us[TRSPK_BAKE_PROF_PREROLL];
     uint32_t pre_count;
@@ -232,6 +226,7 @@ static void
 trspk_bake_prof_close(struct TRSPK_Bake* bake)
 {
     struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
+    struct TRSPK_ZoneTable const* table = bake->zones;
     double const to_baked_ms =
         s->baked_frame != UINT32_MAX && s->baked_us >= s->swap_us ? (double)(s->baked_us - s->swap_us) / 1000.0 : -1.0;
     char json[1280];
@@ -242,14 +237,13 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
     snprintf(
         json,
         sizeof(json),
-        "{\"by\":\"%s\",\"records\":%u,\"unbaked\":%u,\"frames\":%u,\"to_baked_ms\":%.1f,\"slow\":%u,"
-        "\"bake\":[%.1f,%llu,%.1f],\"up_world\":[%.1f,%llu,%.1f,%.1f],\"up_stage\":[%.1f,%llu,%.1f],"
+        "{\"by\":\"%s\",\"zones\":%u,\"not_up\":%u,\"frames\":%u,\"to_whole_ms\":%.1f,\"slow\":%u,"
+        "\"bake\":[%.1f,%llu,%.1f],\"up_zone\":[%.1f,%llu,%.1f,%.1f],"
         "\"draw\":[%.1f,%.1f],\"held\":%llu,\"interval_max\":%.1f,\"render_max\":%.1f,\"gpu_lag_max\":%u,"
-        "\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
+        "\"up_zone_frames\":%u,\"after_write\":[%u,%.2f,%.3f],\"other\":[%u,%.2f,%.3f],"
         "\"vertex_bytes\":%u,\"layout\":\"%s\",\"device\":\"%s\","
-        "\"drawn_writes\":[%llu,%llu,%llu],\"drawn_write_mb\":[%.1f,%.1f,%.1f],"
-        "\"cpu_pages\":[%u,%u],\"pages_released\":%llu,\"rebuild_max\":%.1f,\"rebuild_slow\":%u,"
-        "\"pool\":[%u,%u,%u,%u,%u,%u]}",
+        "\"pose_writes\":%llu,\"pose_write_mb\":%.1f,\"rebuild_max\":%.1f,\"rebuild_slow\":%u,"
+        "\"pages\":[%u,%u],\"zone_buffers\":[%u,%u,%u,%u],\"zone_mb\":[%.1f,%.1f]}",
         s->opened_by,
         s->records,
         s->unbaked_at_open,
@@ -259,21 +253,17 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         (double)s->phase_us[TRSPK_BAKE_PROF_BAKE] / 1000.0,
         (unsigned long long)s->phase_n[TRSPK_BAKE_PROF_BAKE],
         (double)s->phase_max_us[TRSPK_BAKE_PROF_BAKE] / 1000.0,
-        (double)s->phase_us[TRSPK_BAKE_PROF_UP_WORLD] / 1000.0,
-        (unsigned long long)s->phase_n[TRSPK_BAKE_PROF_UP_WORLD],
-        (double)s->phase_max_us[TRSPK_BAKE_PROF_UP_WORLD] / 1000.0,
-        (double)s->phase_bytes[TRSPK_BAKE_PROF_UP_WORLD] / 1048576.0,
-        (double)s->phase_us[TRSPK_BAKE_PROF_UP_STAGE] / 1000.0,
-        (unsigned long long)s->phase_n[TRSPK_BAKE_PROF_UP_STAGE],
-        (double)s->phase_bytes[TRSPK_BAKE_PROF_UP_STAGE] / 1048576.0,
+        (double)s->phase_us[TRSPK_BAKE_PROF_UP_ZONE] / 1000.0,
+        (unsigned long long)s->phase_n[TRSPK_BAKE_PROF_UP_ZONE],
+        (double)s->phase_max_us[TRSPK_BAKE_PROF_UP_ZONE] / 1000.0,
+        (double)s->phase_bytes[TRSPK_BAKE_PROF_UP_ZONE] / 1048576.0,
         (double)s->phase_us[TRSPK_BAKE_PROF_DRAW] / 1000.0,
         (double)s->phase_max_us[TRSPK_BAKE_PROF_DRAW] / 1000.0,
         (unsigned long long)s->phase_n[TRSPK_BAKE_PROF_HELD],
         (double)s->interval_max_us / 1000.0,
         (double)s->render_max_us / 1000.0,
         s->gpu_lag_max,
-        s->up_world_frames,
-        (unsigned long long)s->up_world_buffer_mb,
+        s->up_zone_frames,
         s->after_write_frames,
         s->after_write_frames ? (double)s->after_write_interval_us / 1000.0 / s->after_write_frames : 0.0,
         s->after_write_frames ? (double)s->after_write_draw_us / 1000.0 / s->after_write_frames : 0.0,
@@ -283,26 +273,20 @@ trspk_bake_prof_close(struct TRSPK_Bake* bake)
         bake->caps.vertex_bytes,
         bake->caps.layout ? bake->caps.layout : "",
         trspk_bake_prof_device(bake, device, sizeof(device)),
-        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_WORLD],
-        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_SCROLL],
-        (unsigned long long)bake->drawn_writes[TRSPK_BAKE_WRITE_POSE],
-        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_WORLD] / 1048576.0,
-        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_SCROLL] / 1048576.0,
-        (double)bake->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0,
-        bake->build->world.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->world.batch)) : 0u,
-        bake->build->stage.batch ? trspk_vbo_resident_pages(trspk_batch32_vbo(bake->build->stage.batch)) : 0u,
-        (unsigned long long)bake->pages_released,
+        (unsigned long long)bake->pose_writes,
+        (double)bake->pose_write_bytes / 1048576.0,
         (double)s->rebuild_max_us / 1000.0,
         s->rebuild_slow,
-        bake->pool.arena_count[0],
-        bake->pool.arena_count[1],
-        bake->pool.spare_arena_count,
         bake->pool.page_count,
         bake->pool.spare_page_count,
-        bake->pool.arenas_high);
+        table->buffers_made,
+        table->buffers_reused,
+        table->buffers_deleted,
+        table->free_count,
+        (double)(table->buffer_vertices * bake->caps.vertex_bytes) / 1048576.0,
+        (double)(table->buffer_vertices_high * bake->caps.vertex_bytes) / 1048576.0);
     bake->backend.report(bake->backend.ctx, "bake_profile", json);
 }
-
 void
 trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
 {
@@ -314,18 +298,16 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
     if( g_trspk_bake_prof.open )
     {
         struct TRSPK_BakeProfSummary* s = trspk_bake_prof_summary();
-        struct TRSPK_WorldBuild const* build = bake->build;
-        row->unbaked_world = build->world.unbaked;
-        row->unbaked_stage = trspk_world_build_stage_open(build) ? build->stage.unbaked : 0u;
+        struct TRSPK_ZoneTable const* table = bake->zones;
+        uint64_t queued_vertices = 0u;
+        for( uint32_t i = 0u; i < table->queue_count; i++ )
+            queued_vertices += table->zones[table->queue[i]].record_vertices;
+        row->queued_zones = table->queue_count;
+        row->queued_kvertices = (uint32_t)(queued_vertices >> 10);
         row->gpu_lag = bake->backend.gpu_lag ? bake->backend.gpu_lag(bake->backend.ctx) : 0u;
-        /* The drawn build's size on the GPU (its records' vertices; the
-         * buffer holds an eighth more). */
-        row->world_buf_mb = (uint32_t)((build->world.record_vertices * bake->caps.vertex_bytes) >> 20);
-        if( row->phase_n[TRSPK_BAKE_PROF_UP_WORLD] > 0u && row->phase_bytes[TRSPK_BAKE_PROF_UP_WORLD] > 0u )
-        {
-            s->up_world_frames++;
-            s->up_world_buffer_mb += row->world_buf_mb;
-        }
+        row->zone_buf_mb = (uint32_t)((table->buffer_vertices * bake->caps.vertex_bytes) >> 20);
+        if( row->phase_n[TRSPK_BAKE_PROF_UP_ZONE] > 0u )
+            s->up_zone_frames++;
         for( uint32_t p = 0u; p < TRSPK_BAKE_PROF_PHASE_COUNT; p++ )
         {
             s->phase_us[p] += row->phase_us[p];
@@ -350,7 +332,7 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
         }
         if( s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX )
         {
-            if( g_trspk_bake_prof.wrote_world )
+            if( g_trspk_bake_prof.wrote_zone )
             {
                 s->after_write_frames++;
                 s->after_write_interval_us += row->interval_us;
@@ -363,7 +345,7 @@ trspk_bake_prof_frame_end(struct TRSPK_Bake* bake)
                 s->other_draw_us += row->phase_us[TRSPK_BAKE_PROF_DRAW];
             }
         }
-        g_trspk_bake_prof.wrote_world = row->phase_bytes[TRSPK_BAKE_PROF_UP_WORLD] > 0u;
+        g_trspk_bake_prof.wrote_zone = row->phase_bytes[TRSPK_BAKE_PROF_UP_ZONE] > 0u;
         if( g_trspk_bake_prof.row_count < TRSPK_BAKE_PROF_MAX_ROWS )
             g_trspk_bake_prof.rows[g_trspk_bake_prof.row_count++] = *row;
         s->frames++;
@@ -396,7 +378,7 @@ trspk_bake_prof_event(
         return;
     g_trspk_bake_prof.hooks++;
     now = trspk_bake_prof_clock();
-    opens = strcmp(kind, "stage_begin") == 0 || strcmp(kind, "swap") == 0 || strcmp(kind, "end") == 0;
+    opens = strcmp(kind, "begin") == 0 || strcmp(kind, "present") == 0;
     if( !g_trspk_bake_prof.open && opens )
     {
         g_trspk_bake_prof.open = true;
@@ -422,14 +404,14 @@ trspk_bake_prof_event(
     if( !g_trspk_bake_prof.open )
         return;
     s = trspk_bake_prof_summary();
-    if( (strcmp(kind, "swap") == 0 || strcmp(kind, "end") == 0) && s->swap_frame == UINT32_MAX )
+    if( strcmp(kind, "present") == 0 && s->swap_frame == UINT32_MAX )
     {
         s->swap_frame = s->frames;
         s->swap_us = now;
         s->records = records;
         s->unbaked_at_open = unbaked;
     }
-    if( strcmp(kind, "baked") == 0 && s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX )
+    if( strcmp(kind, "whole") == 0 && s->swap_frame != UINT32_MAX && s->baked_frame == UINT32_MAX )
     {
         s->baked_frame = s->frames;
         s->baked_us = now;
@@ -444,7 +426,7 @@ char*
 trspk_bake_prof_json(int with_rows)
 {
     static char const* const phase_names[TRSPK_BAKE_PROF_PHASE_COUNT] = {
-        "bake", "up_world", "up_stage", "draw", "held"
+        "bake", "up_zone", "draw", "held"
     };
     size_t const cap = 4096u + (size_t)TRSPK_BAKE_PROF_MAX_CAPTURES * 1024u + (size_t)(with_rows ? g_trspk_bake_prof.row_count : 0u) * 300u;
     char* out = malloc(cap);
@@ -457,24 +439,19 @@ trspk_bake_prof_json(int with_rows)
         char device[192];
         struct TRSPK_Bake const* b = g_trspk_bake_prof.bake;
         TBP_PUT(
-            "{\"open\":%d,\"device\":\"%s\",\"drawn_writes\":[%llu,%llu,%llu],"
-            "\"drawn_write_mb\":[%.1f,%.1f,%.1f],\"captures\":[",
+            "{\"open\":%d,\"device\":\"%s\",\"pose_writes\":%llu,\"pose_write_mb\":%.1f,\"captures\":[",
             g_trspk_bake_prof.open ? 1 : 0,
             trspk_bake_prof_device(b, device, sizeof(device)),
-            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_WORLD] : 0u),
-            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_SCROLL] : 0u),
-            (unsigned long long)(b ? b->drawn_writes[TRSPK_BAKE_WRITE_POSE] : 0u),
-            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_WORLD] / 1048576.0 : 0.0,
-            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_SCROLL] / 1048576.0 : 0.0,
-            b ? (double)b->drawn_write_bytes[TRSPK_BAKE_WRITE_POSE] / 1048576.0 : 0.0);
+            (unsigned long long)(b ? b->pose_writes : 0u),
+            b ? (double)b->pose_write_bytes / 1048576.0 : 0.0);
     }
     for( uint32_t c = first; c < g_trspk_bake_prof.capture_count; c++ )
     {
         struct TRSPK_BakeProfSummary const* s = &g_trspk_bake_prof.captures[c % TRSPK_BAKE_PROF_MAX_CAPTURES];
         TBP_PUT(
-            "%s{\"n\":%u,\"by\":\"%s\",\"records\":%u,\"unbaked\":%u,\"frames\":%u,\"swap_frame\":%d,"
-            "\"baked_frame\":%d,\"to_baked_ms\":%.2f,\"slow\":%u,\"interval_max_ms\":%.2f,\"render_max_ms\":%.2f,"
-            "\"gpu_lag_max\":%u,\"up_world_frames\":%u,\"d3d11_copy_mb\":%llu,\"rebuild_max_ms\":%.2f,"
+            "%s{\"n\":%u,\"by\":\"%s\",\"zones\":%u,\"not_up\":%u,\"frames\":%u,\"present_frame\":%d,"
+            "\"whole_frame\":%d,\"to_whole_ms\":%.2f,\"slow\":%u,\"interval_max_ms\":%.2f,\"render_max_ms\":%.2f,"
+            "\"gpu_lag_max\":%u,\"up_zone_frames\":%u,\"rebuild_max_ms\":%.2f,"
             "\"rebuild_slow\":%u",
             c == first ? "" : ",",
             c + 1u,
@@ -489,8 +466,7 @@ trspk_bake_prof_json(int with_rows)
             (double)s->interval_max_us / 1000.0,
             (double)s->render_max_us / 1000.0,
             s->gpu_lag_max,
-            s->up_world_frames,
-            (unsigned long long)s->up_world_buffer_mb,
+            s->up_zone_frames,
             (double)s->rebuild_max_us / 1000.0,
             s->rebuild_slow);
         for( uint32_t p = 0u; p < TRSPK_BAKE_PROF_PHASE_COUNT; p++ )
@@ -504,8 +480,8 @@ trspk_bake_prof_json(int with_rows)
         TBP_PUT("}");
     }
     TBP_PUT(
-        "],\"cols\":[\"t_us\",\"interval_us\",\"render_us\",\"budget_us\",\"unbaked_world\",\"unbaked_stage\","
-        "\"gpu_lag\",\"world_buf_mb\"");
+        "],\"cols\":[\"t_us\",\"interval_us\",\"render_us\",\"budget_us\",\"queued_zones\",\"queued_kvertices\","
+        "\"gpu_lag\",\"zone_buf_mb\"");
     for( uint32_t p = 0u; p < TRSPK_BAKE_PROF_PHASE_COUNT; p++ )
         TBP_PUT(",\"%s_us\",\"%s_n\",\"%s_bytes\"", phase_names[p], phase_names[p], phase_names[p]);
     TBP_PUT("],\"rows\":[");
@@ -519,10 +495,10 @@ trspk_bake_prof_json(int with_rows)
             row->interval_us,
             row->render_us,
             row->budget_us,
-            row->unbaked_world,
-            row->unbaked_stage,
+            row->queued_zones,
+            row->queued_kvertices,
             row->gpu_lag,
-            row->world_buf_mb);
+            row->zone_buf_mb);
         for( uint32_t p = 0u; p < TRSPK_BAKE_PROF_PHASE_COUNT; p++ )
             TBP_PUT(",%u,%u,%u", row->phase_us[p], row->phase_n[p], row->phase_bytes[p]);
         TBP_PUT("]");
@@ -537,29 +513,30 @@ void
 trspk_bake_prof_pool(struct TRSPK_Bake* bake)
 {
     struct TRSPK_BakePool const* pool;
+    struct TRSPK_ZoneTable const* table;
     char json[384];
     assert(bake);
-    if( !g_trspk_bake_prof.on || !bake->backend.report )
+    if( !g_trspk_bake_prof.on || !bake->backend.report || !bake->zones )
         return;
     g_trspk_bake_prof.hooks++;
     pool = &bake->pool;
+    table = bake->zones;
     snprintf(
         json,
         sizeof(json),
-        "{\"frame\":%u,\"arenas\":[%u,%u,%u],\"pages\":[%u,%u],\"made\":[%u,%u],\"deleted\":[%u,%u],"
-        "\"arenas_high\":%u,\"renames\":%llu,\"mb\":%.1f}",
+        "{\"frame\":%u,\"pages\":[%u,%u],\"pages_made\":%u,\"pages_deleted\":%u,\"renames\":%llu,"
+        "\"zone_buffers\":[%u,%u,%u],\"free\":%u,\"mb\":%.1f,\"zone_mb_high\":%.1f}",
         bake->frame_serial,
-        pool->arena_count[0],
-        pool->arena_count[1],
-        pool->spare_arena_count,
         pool->page_count,
         pool->spare_page_count,
-        pool->arenas_made,
         pool->pages_made,
-        pool->arenas_deleted,
         pool->pages_deleted,
-        pool->arenas_high,
         (unsigned long long)pool->page_renames,
-        (double)trspk_bake_pool_bytes(bake) / 1048576.0);
+        table->buffers_made,
+        table->buffers_reused,
+        table->buffers_deleted,
+        table->free_count,
+        (double)trspk_bake_pool_bytes(bake) / 1048576.0,
+        (double)(table->buffer_vertices_high * bake->caps.vertex_bytes) / 1048576.0);
     bake->backend.report(bake->backend.ctx, "bake_pool", json);
 }

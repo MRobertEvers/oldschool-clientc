@@ -164,7 +164,7 @@ MainRenderer_IsSoftware(enum ToriRS_RendererKind kind)
  * A frame a replay seek holds (App_RenderSkipHold) on a retained renderer.
  *
  * A retained renderer learns the scene from the load events a drawn frame
- * hands it ahead of its passes (models, poses and textures baked, batches,
+ * hands it ahead of its passes (models, poses and textures baked, zones,
  * sprites dropped), and a frame that drains them without drawing loses them
  * for good: the next one draws a scene the renderer never saw. So a held
  * frame used to be drawn -- and presented -- on a GPU lane, and the browser
@@ -174,9 +174,10 @@ MainRenderer_IsSoftware(enum ToriRS_RendererKind kind)
  * stays up, and the frame the seek lands on draws a scene the renderer is
  * level with. The caller spends the queue (ToriDraw_SceneFrameEnd) after.
  *
- * WebGL2 only (main_renderer_webgl2.c), the replay page's renderer, which is
- * where this was proved (painter and depth run one ES3 core); false on any
- * other back end, which keeps drawing its held frames as before.
+ * Every GPU lane learns a held frame (main_renderer_webgl2.c was the first,
+ * the replay page's renderer); Soft3D, which reads the scene itself, has no
+ * hook and keeps drawing its held frames. A retained lane without it would
+ * be told to drop zones it never had once a seek spent their begin unread.
  */
 bool
 MainRenderer_CanLearnHeldFrame(struct MainHost* host)
@@ -432,10 +433,10 @@ renderer_switch(struct MainHost* host, enum ToriRS_RendererKind kind)
 
     assert(kind != host->renderer.active);
     MainRenderer_Stop(host);
-    /* A stage the old renderer was preparing went with it, and the new one
-     * opts back in to staging (ToriDraw_SceneSetBatchStaging) only if it can
-     * hold one. */
-    ToriDraw_SceneStageBatchForget(host->app.scene);
+    /* A stage the old renderer was preparing went with it, and so did its
+     * zones; the new one says it prepares a stage
+     * (ToriDraw_SceneSetStageSupported) only if it can. */
+    ToriDraw_SceneStageForget(host->app.scene);
     started = renderer_bring_up(host, kind);
     if( started )
         host->renderer.active = kind;
@@ -490,7 +491,7 @@ MainRenderer_Rebake(struct MainHost* host, int frames_without)
 
     assert(!MainRenderer_IsSoftware(kind));
     MainRenderer_Stop(host);
-    ToriDraw_SceneStageBatchForget(host->app.scene);
+    ToriDraw_SceneStageForget(host->app.scene);
     if( !renderer_bring_up(host, kind) )
     {
         bool const software = renderer_bring_up(host, TORIRS_RENDERER_KIND_SOFTWARE);
@@ -564,8 +565,8 @@ MainRenderer_FollowRequest(struct MainHost* host)
             TORIRS_REPORT("renderer: %d is not available here\n", (int)wanted);
             renderer_refuse(host, request);
         }
-        /* A world load mid-batch has members still to be announced; the
-         * replay would bake them before the batch does. Next frame. */
+        /* A world build in place has members still to be sent with their
+         * zones; the replay would send them twice. Next frame. */
         /* Only a new window presents that way (Android): the pick is in the
          * store, so the restart boots into it (MainRenderer_SavedPick). */
         else if( !PlatformWindow_PresentAvailable(host->platform, MainRenderer_WindowPresent(wanted)) )
@@ -590,7 +591,7 @@ MainRenderer_FollowRequest(struct MainHost* host)
                     renderer_refuse(host, request);
             }
         }
-        else if( !ToriDraw_SceneBatchBuilding(host->app.scene) )
+        else if( !ToriDraw_SceneWorldBuilding(host->app.scene) )
         {
             if( !renderer_switch(host, wanted) )
                 renderer_refuse(host, request);
