@@ -200,6 +200,11 @@ struct maped_remote
     void* answer_ctx;
     /** The link failed once: every later request fails at once. */
     int link_dead;
+    /** When the server last answered a request of this link (0 never). The
+     *  server answers a connection's requests in order, so a request behind
+     *  others is not late while the ones ahead are being answered: its clock
+     *  runs from this, not from when it was sent (pending_check_deadlines). */
+    double last_answer_ms;
     /** Editor_HostOpenMapEdTcpBegin's HELLO, until it is answered (0 none). */
     uint32_t hello_ticket;
     /** 1 while Editor_HostMapEdDrainFacts hands a fact to its sink. The fact
@@ -1003,6 +1008,12 @@ pending_check_deadlines(struct maped_remote* remote)
             now = remote_now_ms();
         if( now < record->deadline_ms )
             continue;
+        /* The server is still working through what was sent before it (a
+         * Make copy's 38 splices at 1.5 s each took longer than one request's
+         * minute; the run "timed out" with its last splice still to come,
+         * and that splice's echo landed outside the edit's History row). */
+        if( remote->last_answer_ms > 0.0 && now < remote->last_answer_ms + (record->deadline_ms - record->issued_ms) )
+            continue;
         TORIRS_LOG("editor: maped did not answer %s within %d ms\n", Editor_HostMapEdRequestName(record->request),
             (int)(record->deadline_ms - record->issued_ms));
         /* Still awaiting: its late answer must be consumed, not handed on. */
@@ -1032,6 +1043,7 @@ pending_complete(
     *out_notify = 0;
     if( !record || record->want != type )
         return 0;
+    remote->last_answer_ms = remote_now_ms();
     if( record->run_left > 0 )
     {
         /* One answer of a run of CMDs: tally it; the run completes with its
