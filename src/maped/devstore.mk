@@ -22,3 +22,20 @@ test-devstore-codec:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/devstore_codec_test $(DEVSTORE_CODEC_SRCS) \
 		devstore/test/devstore_codec_test.c
 	./$(OBJ_DIR)/devstore_codec_test $(OBJ_DIR)/tmp/devstore_codec
+
+# The store over a small synthetic cache (no tree, no real cache): a
+# generation read through the ordinary dat2 reader against its base,
+# materialize byte-identical to the same cache written from nothing, a
+# published generation never modified, two sessions on one base, a crash
+# mid-write leaving the previous generation current.
+DEVSTORE_RSCACHE_OBJS = rscache_unity.o bzip.o bzip_encode.o miniz.o xteas.o
+.PHONY: test-devstore-store
+test-devstore-store:
+	mkdir -p $(OBJ_DIR)
+	$(MAKE) $(addprefix $(OBJ_DIR)/,$(DEVSTORE_RSCACHE_OBJS))
+	rm -rf $(OBJ_DIR)/tmp/devstore_store
+	mkdir -p $(OBJ_DIR)/tmp
+	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/devstore_store_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		$(DEVSTORE_READ_SRCS) devstore/devstore_write.c devstore/test/devstore_store_test.c \
+		$(addprefix $(OBJ_DIR)/,$(DEVSTORE_RSCACHE_OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	./$(OBJ_DIR)/devstore_store_test$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/tmp/devstore_store
