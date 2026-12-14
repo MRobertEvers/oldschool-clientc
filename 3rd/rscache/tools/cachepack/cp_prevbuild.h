@@ -68,6 +68,9 @@ struct CP_ReadSet
     /* (kind, path) -> index + 1, so a file read twice is noted once. */
     int32_t* slots;
     uint32_t slot_mask;
+    /* 1: the paths point into their CP_Units' arena (a units file read
+     * back): not freed one by one, and the set is never added to. */
+    int borrowed_paths;
 };
 
 /** Called by the wrappers for each fopen (read modes), stat and opendir. */
@@ -141,6 +144,25 @@ cp_read_describe_file(
     const char* path,
     struct CP_Read* out);
 
+/** Windows: the folders of `paths` (files) listed side by side, each once, for
+ *  cp_file_now to answer from. Elsewhere nothing (a stat is cheap there). */
+void
+cp_files_prefetch(
+    const char* const* paths,
+    int count);
+
+/** What the file system says of file `path` now: `found` 0 absent, 1 a file,
+ *  2 a folder; its size and full-resolution mtime in ns since the epoch (as
+ *  TorirsPackInputs_FileMtime states it). From a listing cp_files_prefetch or
+ *  a check filled (Windows), else a stat. Safe from several threads at once
+ *  while no check or build runs on another. */
+void
+cp_file_now(
+    const char* path,
+    int* found,
+    int64_t* size,
+    int64_t* mtime_ns);
+
 /** Every read of `set` the same (an empty set is). */
 int
 cp_read_set_same(const struct CP_ReadSet* set);
@@ -179,6 +201,8 @@ struct CP_Units
     int capacity;
     int32_t* slots; /* (kind, table, group) -> index + 1 */
     uint32_t slot_mask;
+    /* A units file read back: every read's path, in one block. */
+    char* arena;
 };
 
 /** The unit, made empty when it is not there yet. */
@@ -207,6 +231,14 @@ int
 cp_units_write(
     const struct CP_Units* units,
     const char* path);
+
+/** `torirspack dump-reads <file>`: a units file (`<state>.reads`) as text on
+ *  `out`, one unit a line and one read a line under it. 1, or 0 when it does
+ *  not read. */
+int
+cp_units_dump(
+    const char* path,
+    FILE* out);
 
 void
 cp_units_free(struct CP_Units* units);

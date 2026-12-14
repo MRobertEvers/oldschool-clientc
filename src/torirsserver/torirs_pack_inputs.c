@@ -1492,6 +1492,22 @@ TorirsPackInputsStat_Holds(
     return (long long)info.st_size == entry->size && TorirsPackInputs_FileMtime(path, &info) == entry->mtime;
 }
 
+void
+TorirsPackInputsStat_Stated(
+    const struct TorirsPackInputsStat* stat,
+    int index,
+    long long* size,
+    long long* mtime)
+{
+    assert(stat);
+    assert(index >= 0);
+    assert(index < stat->count);
+    assert(size);
+    assert(mtime);
+    *size = stat->entries[index].size;
+    *mtime = stat->entries[index].mtime;
+}
+
 const char*
 TorirsPackInputsStat_Path(
     const struct TorirsPackInputsStat* hints,

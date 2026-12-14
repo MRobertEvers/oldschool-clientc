@@ -59,6 +59,10 @@
  *       Exit 0 when the two belong to one build: the stamps match and the
  *       client cache's own master index is the one stamped. 1 otherwise.
  *
+ *   torirspack dump-reads <state>.reads
+ *       What a build noted it read (cachepack/cp_prevbuild.h), as text: one
+ *       unit a line, one read a line under it. The file is binary.
+ *
  *   torirspack compare-server <today's server pack dir> <server cache dir>
  *                             --content DIR
  *       The phase 5 gate: every record, `[default]`, client-id set and name
@@ -187,6 +191,7 @@ usage(void)
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack dump-reads <state>.reads\n"
             "       torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
             "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
             "                         [--sscompile EXE] [--python EXE]   (torirspack_submit.h)\n"
@@ -1465,6 +1470,18 @@ torirspack_command(
             return 2;
         }
         return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    if( strcmp(command, "dump-reads") == 0 )
+    {
+        if( argc != 3 )
+        {
+            usage();
+            return 2;
+        }
+        if( cp_units_dump(argv[2], stdout) )
+            return 0;
+        fprintf(stderr, "torirspack: %s is not a units file this build reads\n", argv[2]);
+        return 1;
     }
     if( strcmp(command, "client-ids") == 0 )
     {
