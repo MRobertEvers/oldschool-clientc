@@ -83,6 +83,25 @@
 #define D3D9_WIDGET_CONFIG_SKIP (-3)
 
 #define D3D9_STATIC_PAGE_BINDING_BASE TRSPK_VBO_GROUP_COUNT
+/*
+ * THE ZONED WORLD (core/trspk_zone.h): zone slot z's buffer is binding
+ * D3D9_ZONE_BINDING_BASE + z. A placement in it names the 64K page of the
+ * zone's buffer its record sits in (page_base, the DrawIndexedPrimitive base
+ * vertex) and its record's base in that page (a record never crosses a page
+ * of the zone's scratch), and the draw adds the zone's origin to every vertex
+ * (d3d9_draw_range: the world transform, and on a vertex-shader lane its
+ * view-projection constant). A binding is a full uint32_t everywhere on this
+ * lane: nothing packs it into fewer bits.
+ */
+#define D3D9_ZONE_BINDING_BASE (D3D9_STATIC_PAGE_BINDING_BASE + 1u)
+#define D3D9_BINDING_COUNT (D3D9_ZONE_BINDING_BASE + TRSPK_ZONE_CAP)
+
+static inline bool
+d3d9_binding_is_zone(uint32_t binding)
+{
+    return binding >= D3D9_ZONE_BINDING_BASE && binding < D3D9_BINDING_COUNT;
+}
+
 #define D3D9_BATCH_POSE_FLAG 0x80000000u
 #define D3D9_BATCH_POSE_PAGE_MASK 0x7fffu
 #define D3D9_BATCH_POSE_BASE_MASK 0xffffu
@@ -286,6 +305,33 @@ enum D3D9WorldFacePass
 /* The vertex shader register d3d9_bind_world_config writes the bound
  * texture's scroll to (xy), for the win64 OSRS renderers' vertex shader. */
 #define D3D9_VS_TEXTURE_SCROLL_REGISTER 5u
+/* The win64 OSRS renderers' view-projection (c0..c3) and Post-TFA projector
+ * rows (c6..c9), which d3d9_draw_range sends again translated by a zone's
+ * origin (::vs_view_proj, ::vs_projector). */
+#define D3D9_VS_VIEW_PROJ_REGISTER 0u
+#define D3D9_VS_PROJECTOR_REGISTER 6u
+
+/*
+ * One GPU buffer of the ZONED WORLD (core/trspk_zone.h), named to the bake
+ * module by its index + 1 (backend.buffer_create). DEFAULT pool, as every
+ * world buffer here: released before a Reset (d3d9_release_default_pool),
+ * and the module, told TRSPK_BAKE_EV_GPU_RESET once the Reset succeeds,
+ * forgets every name and bakes every zone again from its records.
+ *
+ *   triangles  each uploaded triangle's draw config (atlas or an animated
+ *              texture), copied from the zone's scratch at its upload: the
+ *              draw ranges pick a texture per triangle from the CPU side
+ *              (d3d9_build_draw_ranges16), and a zone keeps no vertices.
+ *   used       the vertices of the last upload
+ */
+struct D3D9ZoneBuffer
+{
+    IDirect3DVertexBuffer9* vbo;
+    uint32_t vertices;
+    uint32_t used;
+    struct TRSPK_Triangles triangles;
+    bool live;
+};
 
 struct ToriPlatformWin32_Renderer_D3D9
 {
@@ -500,6 +546,23 @@ struct ToriPlatformWin32_Renderer_D3D9
     /* Dynamic bakes kept by pose (render/trspk_pose_pool.h). Both world
      * paths bake a dynamic model in its own face order, so both use it. */
     struct TRSPK_PosePool pose_pool;
+
+    /* THE ZONED WORLD's buffers (struct D3D9ZoneBuffer), by name - 1. */
+    struct D3D9ZoneBuffer* zone_buffers;
+    uint32_t zone_buffer_count;
+    uint32_t zone_buffer_capacity;
+    /* The zone origin the world transform (and the vertex-shader constants)
+     * hold now: 0, 0 outside a zone's ranges (d3d9_draw_range). */
+    int zone_origin_x;
+    int zone_origin_z;
+    /* A vertex-shader lane's constants as its pass set them for the origin
+     * (the win64 OSRS renderers): the view-projection for the whole pass, the
+     * projector rows while a projected run draws. d3d9_draw_range sends them
+     * translated for a zone's binding and back. Cleared by every BEGIN_3D. */
+    bool vs_zone_constants;
+    D3DMATRIX vs_view_proj;
+    bool vs_projector_bound;
+    D3DMATRIX vs_projector;
 };
 
 /**
@@ -663,6 +726,21 @@ d3d9_zbuffer_batch_dropped(
     const struct TRSPK_WorldSlot* slot);
 void
 d3d9_zbuffer_batch_swapped(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+/* The zoned world's materials (core/trspk_zone.h): a zone's record classified
+ * as it is baked, into the drawn build's table (a zoned lane's world build is
+ * empty; a zone binding reads it, d3d9_zbuffer_model_material), and the
+ * classes of a zone's records forgotten when it goes. No-ops for the painter. */
+void
+d3d9_zbuffer_zone_pose_baked(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    struct ToriDraw_ModelHandle handle);
+void
+d3d9_zbuffer_zone_dropped(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    uint32_t zone);
 
 /*
  * Core services both implementations draw on.  These stay owned by

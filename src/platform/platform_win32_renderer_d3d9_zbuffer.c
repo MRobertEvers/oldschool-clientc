@@ -147,6 +147,10 @@ struct D3D9ZBufferWorld
     struct D3D9OpaqueBucket* opaque_buckets;
     uint32_t opaque_bucket_count;
     uint32_t opaque_bucket_capacity;
+    /* The bucket the last model went to: the next is usually in the same
+     * one (a zone's models arrive together), and the zoned world has a
+     * bucket a zone page -- a couple of hundred to search otherwise. */
+    uint32_t opaque_bucket_last;
     /* Flush-time staging for one segment's cluster-rebased indices. */
     uint16_t* cluster_scratch;
     uint32_t cluster_scratch_capacity;
@@ -486,13 +490,14 @@ d3d9_queue_opaque_indices(
     assert(indices);
     if( index_count == 0u )
         return;
-    for( i = 0u; i < world->opaque_bucket_count; i++ )
+    if( world->opaque_bucket_last < world->opaque_bucket_count &&
+        world->opaque_buckets[world->opaque_bucket_last].binding == binding &&
+        world->opaque_buckets[world->opaque_bucket_last].page_base == page_base )
+        bucket = &world->opaque_buckets[world->opaque_bucket_last];
+    for( i = 0u; !bucket && i < world->opaque_bucket_count; i++ )
         if( world->opaque_buckets[i].binding == binding &&
             world->opaque_buckets[i].page_base == page_base )
-        {
             bucket = &world->opaque_buckets[i];
-            break;
-        }
     if( !bucket )
     {
         if( world->opaque_bucket_count >= world->opaque_bucket_capacity )
@@ -516,6 +521,7 @@ d3d9_queue_opaque_indices(
         bucket->page_base = page_base;
         bucket->index_count = 0u;
     }
+    world->opaque_bucket_last = (uint32_t)(bucket - world->opaque_buckets);
     if( bucket->index_count + index_count > bucket->index_capacity )
     {
         uint32_t capacity = bucket->index_capacity ? bucket->index_capacity
@@ -1216,6 +1222,49 @@ d3d9_zbuffer_batch_dropped(
     for( entry_index = 0u; entry_index < entry_count; entry_index++ )
         d3d9_material_table_remove_element(
             table, trspk_batch16_get_entry(slot->pages, entry_index)->element_id);
+}
+
+/* ---- the zoned world (core/trspk_zone.h) --------------------------------------
+ *
+ * A zone's records are classified as they are baked, into the drawn build's
+ * table (a zoned lane's build is empty, and a zone binding is past
+ * D3D9_STATIC_PAGE_BINDING_BASE: d3d9_zbuffer_model_material reads this
+ * table), keyed by element as a build's are: two live zones never hold one
+ * element, the scene allocating the next scene's elements beside the drawn
+ * one's. A zone that goes takes its records' classes with it. */
+
+void
+d3d9_zbuffer_zone_pose_baked(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int element_id,
+    int anim_index,
+    int pose_id,
+    struct ToriDraw_ModelHandle handle)
+{
+    struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
+    if( !world )
+        return;
+    (void)d3d9_material_table_set(&world->batch_materials, renderer, element_id, anim_index, pose_id, handle);
+}
+
+void
+d3d9_zbuffer_zone_dropped(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    uint32_t zone)
+{
+    struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
+    struct TRSPK_Zone const* z;
+    if( !world )
+        return;
+    z = trspk_zone_get(renderer->bake.zones, zone);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+    {
+        int const element = trspk_zone_record(renderer->bake.zones, z->records[i])->element_id;
+        /* A record left hidden by a removed element: its index may be a
+         * later scene's element now, whose class is its own zone's. */
+        if( !trspk_zone_element_elsewhere(renderer->bake.zones, element, zone) )
+            d3d9_material_table_remove_element(&world->batch_materials, element);
+    }
 }
 
 void
