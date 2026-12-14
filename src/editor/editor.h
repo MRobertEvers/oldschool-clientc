@@ -182,6 +182,14 @@ struct Editor
     int history_intent;
     /** Between StrokeBegin and StrokeEnd: the facts join one group. */
     int history_stroke;
+    /** What Save all must write, as the window listed it unsaved when the
+     *  save was sent, and what FACT_SAVED said it wrote while it ran: the
+     *  check after it (save_check) names any file outside the list. Owned. */
+    struct Editor_DocRef* save_expect;
+    int save_expect_count;
+    struct Editor_DocRef* save_seen;
+    int save_seen_count;
+    int save_seen_capacity;
     /** Editor_SaveAllBegin's request while it is in flight (0 none). */
     uint32_t save_ticket;
     /** Creates and copies on their way (Editor_CreateSquareBegin,

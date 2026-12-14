@@ -1499,6 +1499,12 @@ handle_doc_close(
             : EDITOR_HOST_ABSENT);
 }
 
+static enum EditorHost_Status
+world_record_pin_append(
+    struct ToriRSMapEd* maped,
+    const char* key,
+    struct Editor_TextDoc** out_table);
+
 static void
 handle_cmd(
     struct ToriRSMapEdSession* session,
@@ -1543,13 +1549,30 @@ handle_cmd(
         send_status(session, TORIRSMAPED_REQ_CMD, EDITOR_HOST_ABSENT);
         return;
     }
-    if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
     {
-        send_status(
-            session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
-        return;
+        /* A cache record's first edit on a world: its pin in the world's name
+         * table is part of the edit (one undo step with it), not a write
+         * Save all makes behind the windows' unsaved lists. */
+        int const pin = command.doc_kind == EDITOR_DOC_CFG && handle.text && !handle.text->dirty
+                        && Editor_AllocActiveWorld() && !strchr(command.doc_key, '@') && strchr(command.doc_key, ':')
+                        && maped->writable;
+        int const was_in_stroke = maped->undo.in_stroke;
+        struct Editor_TextDoc* table = NULL;
+
+        if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
+        {
+            send_status(
+                session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
+            return;
+        }
+        if( pin && !was_in_stroke )
+            Editor_UndoStrokeBegin(&maped->undo);
+        Editor_UndoPush(&maped->undo, &command);
+        if( pin )
+            (void)world_record_pin_append(maped, command.doc_key, &table);
+        if( pin && !was_in_stroke )
+            Editor_UndoStrokeEnd(&maped->undo);
     }
-    Editor_UndoPush(&maped->undo, &command);
 
     /* Broadcast before the ack: the requester's mirror must have the echo in
      * hand by the time its intent call returns. */
@@ -1626,9 +1649,41 @@ save_doc(
  * the line. The table is saved here. OK with nothing to do.
  */
 static enum EditorHost_Status
+world_record_pin_append(
+    struct ToriRSMapEd* maped,
+    const char* key,
+    struct Editor_TextDoc** out_table);
+
+static enum EditorHost_Status
 world_record_pin(
     struct ToriRSMapEd* maped,
     const char* key)
+{
+    struct Editor_TextDoc* table = NULL;
+    enum EditorHost_Status status = world_record_pin_append(maped, key, &table);
+
+    if( status != EDITOR_HOST_OK || !table || !table->dirty )
+        return status;
+    {
+        struct Editor_DocHandle handle = { EDITOR_DOC_TEXT, NULL, NULL, table };
+        struct Editor_DocRef ref;
+
+        status = save_doc(maped, &handle, &ref);
+        if( status == EDITOR_HOST_OK )
+            broadcast_saved(maped, &ref, 1);
+        return status;
+    }
+}
+
+/** The pin's line, appended to the world's table document (not saved): at a
+ *  record's first edit (handle_cmd), so the table is unsaved -- and counted
+ *  in every window -- from then on, and Save all writes exactly what the
+ *  windows listed. `*out_table` is the table, NULL when nothing pins. */
+static enum EditorHost_Status
+world_record_pin_append(
+    struct ToriRSMapEd* maped,
+    const char* key,
+    struct Editor_TextDoc** out_table)
 {
     const char* world = Editor_AllocActiveWorld();
     const char* colon = strchr(key, ':');
@@ -1647,6 +1702,7 @@ world_record_pin(
 
     assert(world);
     assert(colon);
+    *out_table = NULL;
     {
         /* The cache's member index, in the tree's records (configs/<rev>/). */
         char rev[64];
@@ -1679,6 +1735,7 @@ world_record_pin(
     table = authority_text_doc(maped, EDITOR_DOC_TEXT, table_key);
     if( !table )
         return EDITOR_HOST_IO_ERROR;
+    *out_table = table;
     n = snprintf(line, sizeof(line), "%ld=%s", id, name);
     for( size_t at = 0; table->text && at < table->length; )
     {
@@ -1703,15 +1760,7 @@ world_record_pin(
         for( int i = 0; i < count; i++ )
             server_command(maped, &commands[i]);
     }
-    {
-        struct Editor_DocHandle handle = { EDITOR_DOC_TEXT, NULL, NULL, table };
-        struct Editor_DocRef ref;
-        enum EditorHost_Status const status = save_doc(maped, &handle, &ref);
-
-        if( status == EDITOR_HOST_OK )
-            broadcast_saved(maped, &ref, 1);
-        return status;
-    }
+    return EDITOR_HOST_OK;
 }
 
 /**
