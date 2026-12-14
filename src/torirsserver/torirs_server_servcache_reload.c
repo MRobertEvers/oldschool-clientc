@@ -784,6 +784,10 @@ struct ToriRSServerReloadJob
     long client_lock;
     double lock_ms;
     double prepare_ms;
+    /** Where the preparation went: opening the rebuilt pair, its checks,
+     *  the freshness of its inputs, taking the delta, the plan without the
+     *  scripts, the scripts' shadow table. */
+    double phase_ms[6];
 
     /* The tick's. */
     double begin_ms;
@@ -1280,12 +1284,18 @@ reload_plan(
      * first ToriRSServer_ScriptsLoad reads the running cache, which this
      * reload makes the rebuilt one), unless a login loads one meanwhile --
      * then the tick prepares the shadow (reload_apply). */
-    if( plan->scripts_differ && job->scripts_ok &&
-        !ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed,
-                                           why, sizeof(why)) )
+    if( plan->scripts_differ && job->scripts_ok )
     {
-        refuse(result, "scripts: %s", why);
-        return 0;
+        double t = reload_now_ms();
+        int ok = ToriRSServer_ScriptsReloadPrepare(job->srv, cache, &plan->shadow, &plan->scripts_changed, why,
+                                                   sizeof(why));
+
+        job->phase_ms[5] = reload_now_ms() - t;
+        if( !ok )
+        {
+            refuse(result, "scripts: %s", why);
+            return 0;
+        }
     }
 
     plan->spawns_differ = delta->spawn_square_count > 0 ||
@@ -1307,6 +1317,8 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     const char* client_dir = job->client_dir;
     struct ToriRSServerCache* cache;
 
+    double t = reload_now_ms();
+
     cache = calloc(1, sizeof(*cache));
     assert(cache);
     plan->cache = cache;
@@ -1315,6 +1327,8 @@ reload_prepare(struct ToriRSServerReloadJob* job)
         refuse(result, "the server cache %s does not open (see the server log)", dir);
         return 0;
     }
+    job->phase_ms[0] = reload_now_ms() - t;
+    t = reload_now_ms();
     if( !ToriRSServer_ServCacheStampCheck(cache, client_dir, "RELOAD REFUSED") )
     {
         refuse(result,
@@ -1360,6 +1374,8 @@ reload_prepare(struct ToriRSServerReloadJob* job)
                job->running_names.rev[0] ? job->running_names.rev : "(the tree's)");
         return 0;
     }
+    job->phase_ms[1] = reload_now_ms() - t;
+    t = reload_now_ms();
     {
         int stale = ToriRSServer_ServCacheInputsCheck(cache, job->content_dir);
 
@@ -1386,12 +1402,20 @@ reload_prepare(struct ToriRSServerReloadJob* job)
     }
     /* What changed: the generation's delta. Nothing below reads a cache to
      * find out. */
+    job->phase_ms[2] = reload_now_ms() - t;
+    t = reload_now_ms();
     if( !reload_delta_standin(job, cache, &plan->delta) )
     {
         refuse(result, "the client cache %s of the rebuilt pair does not open", cache->client_dir);
         return 0;
     }
-    return reload_plan(job, cache);
+    job->phase_ms[3] = reload_now_ms() - t;
+    t = reload_now_ms();
+    {
+        int ok = reload_plan(job, cache);
+        job->phase_ms[4] = reload_now_ms() - t - job->phase_ms[5];
+        return ok;
+    }
 }
 
 /* Step 1 and the rest, on the worker (or the caller's thread when there is
@@ -1809,6 +1833,12 @@ ToriRSServer_ServCacheReloadFinish(
                                 job->threaded ? "off the tick" : "on the caller's thread",
                                 job->lock_ms, apply_ms, job->snapshot_ms,
                                 ToriRSServer_ReloadTickLockWaits(), job->longest_tick_ms);
+    if( job->dir[0] )
+        ToriRSServer_ReloadLine(own,
+                                "reload: prepare split: open %.0f, checks %.0f, freshness %.0f, delta %.0f, "
+                                "plan %.0f, scripts %.0f ms",
+                                job->phase_ms[0], job->phase_ms[1], job->phase_ms[2], job->phase_ms[3],
+                                job->phase_ms[4], job->phase_ms[5]);
     memcpy(result, own, sizeof(*result));
     reload_job_free(job);
 }
