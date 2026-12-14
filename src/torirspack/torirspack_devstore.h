@@ -14,10 +14,19 @@
  *       build of the same content writes.
  *   torirspack materialize-half --half <generation half dir> --out <dir>
  *       one half.
+ *   torirspack tools-stamp <stamp> <list file>
+ *   torirspack tools-check [<stamp>]
+ *       the session tools' freshness without make (torirspack_devstore.c).
  */
+
+#include <stddef.h>
 
 /** 1 when argv[1] is one of the commands above. */
 int TorirsPack_DevStoreIsCommand(const char* command);
+
+/** 0 when the tools stamp `stamp` holds (every source as built), 1 stale,
+ *  2 no stamp; the reason (or the count) in `why`. */
+int TorirsPack_ToolsFresh(const char* stamp, char* why, size_t why_size);
 
 /** Runs it; returns the exit status. */
 int TorirsPack_DevStoreCommand(int argc, char** argv);
