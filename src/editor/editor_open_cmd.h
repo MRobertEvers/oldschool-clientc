@@ -274,7 +274,7 @@ Editor_OpenPresetIndex(const char* id)
  *
  * An editor that runs under WSL and starts a Windows program (notepad++.exe,
  * /mnt/c/.../Code.exe) must hand it C:\... or \\wsl$\... -- the program
- * cannot read /home/... . The path is resolved through symlinks first (a lane
+ * cannot read /home/... . The path is resolved through symlinks first (a session
  * is links into the tree; the Windows side sees the link's target only by
  * its own name), then converted by `wslpath -w`. VS Code's `code` under WSL
  * is its WSL-aware launcher script and takes the Linux path as it is.

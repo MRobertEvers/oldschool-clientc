@@ -140,7 +140,7 @@ Editor_PickerOpenSetMove(
     int from,
     int to);
 
-/** The chip's text for a key: "m50_50", "<lane>/m16_101" for a lane's, or
+/** The chip's text for a key: "m50_50", "<session>/m16_101" for a session's, or
  *  "scratch <n>" (the slot, from 1) for a scratch square, whose parking
  *  coordinate means nothing to a map maker. */
 void

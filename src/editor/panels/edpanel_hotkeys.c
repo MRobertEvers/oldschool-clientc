@@ -129,8 +129,8 @@ hk_run_file(
         (void)Editor_Triggers_NewQuest(ui, NULL);
     else if( action == EDITOR_HK_FILE_RUN )
         (void)Editor_Live_Run(ui);
-    else if( action == EDITOR_HK_FILE_RESTART_LANE )
-        (void)Editor_Live_RestartLane(ui);
+    else if( action == EDITOR_HK_FILE_RESTART_WORLD )
+        (void)Editor_Live_RestartWorld(ui);
     else if( action == EDITOR_HK_FILE_SAVE_SCENE )
         (void)Editor_Scenes_Save(ui, NULL);
     else if( action == EDITOR_HK_FILE_OPEN_REVCONFIG )

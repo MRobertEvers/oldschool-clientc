@@ -1,5 +1,7 @@
 # Making a quest with the map editor: The Thistlewick Howl
 
+> Note: this tutorial predates editor sessions (2026-12-13): where it makes, names or promotes a lane, an editor today opens a revconfig as a session on your own content tree (docs/MAPED_SESSIONS.md), so `[editor:boot] lane=` becomes `start <manifest> --content <tree>`, saves land in that tree instead of `build/lanes/<name>/content`, RUN is Submit, Restart lane is Restart world, and promoting a lane is committing the content tree.
+
 This tutorial builds a small, complete custom quest with ToriRSEd, the map
 editor in this repository, from an empty patch of map to a promoted lane:
 

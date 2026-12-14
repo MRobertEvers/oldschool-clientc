@@ -1,15 +1,15 @@
-# Lane records in the editor's client (docs/MAPED_STATUS.md, 2026-11-11): a
+# Session records in the editor's client (docs/MAPED_STATUS.md, 2026-11-11): a
 # loc / npc / obj made by Copy to new is defined from its text
 # (editor/editor_recdef.c, the cachepack packers' key tables over the rscache
 # decode structs and the cache loaders' own adaptors) and handed to the cache
-# provider (editor/editor_lanerecs.c), so the World draws, places and selects
+# provider (editor/editor_sessionrecs.c), so the World draws, places and selects
 # it with no Save, RUN or restart in between.
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS, OBJS and the content paths are defined: rule lines here name
 # no such variable (it would expand empty), recipes use them freely.
 
-MAPED_CLIENT_SRCS += editor/editor_recdef.c editor/editor_lanerecs.c
+MAPED_CLIENT_SRCS += editor/editor_recdef.c editor/editor_sessionrecs.c
 
 # The decoder, content-free (editor/test/editor_recdef_test.c): a loc, an npc
 # and an obj block as configs/osrs243/all.<type> writes them, decoded and compared

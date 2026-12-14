@@ -352,11 +352,11 @@ jobs_submit_scripts_may_run(
 
     *out_outcome = ask ? TORIRSMAPED_SUBMIT_HANDED_BACK : TORIRSMAPED_SUBMIT_FAILED;
     jobs_pair_load(jobs);
-    if( !jobs->have_lane || !jobs_pair_world() )
+    if( !jobs->have_setup || !jobs_pair_world() )
     {
         snprintf(job->message, sizeof(job->message),
             "Submit #%u (scripts only) did not run: a scripts-only Submit builds on a world's running pair, and "
-            "this lane is not a world; Submit everything",
+            "this session is not a world; Submit everything",
             (unsigned)job->id);
         return 0;
     }
@@ -364,7 +364,7 @@ jobs_submit_scripts_may_run(
     {
         snprintf(job->message, sizeof(job->message),
             "Submit #%u (scripts only) did not run: no game server runs a generation of this world to build on; "
-            "Submit everything (it launches the lane)",
+            "Submit everything (it launches the session)",
             (unsigned)job->id);
         return 0;
     }
@@ -637,7 +637,7 @@ jobs_submit_run_ended(
             jobs_submit_finish(maped, TORIRSMAPED_SUBMIT_DONE, TORIRSMAPED_SUBMIT_NO_CHANGE);
             return;
         }
-        /* A lane the job launched answers its HELLO later: it boots the
+        /* A session the job launched answers its HELLO later: it boots the
          * newest built generation, which is this job's. */
         if( jobs_pair_world() )
             snprintf(job->message, sizeof(job->message), "Submit #%u (%s) applied live in %s: %s; the server runs "
@@ -754,8 +754,8 @@ jobs_restart_note(
 /**
  * Begin the controlled restart: the players on the server are remembered,
  * the server is told (CTL_RESTART: it says so to every player, saves them by
- * logging them out, and exits), then jobs_restart_service relaunches the lane
- * on the newest built generation and brings the lane's play client back.
+ * logging them out, and exits), then jobs_restart_service relaunches the session
+ * on the newest built generation and brings the session's play client back.
  * `job_id`: the Submit it finishes (0 for Restart world). 0 with `why` when
  * it cannot.
  */
@@ -776,9 +776,9 @@ jobs_restart_begin(
         snprintf(why, why_size, "a restart is already in flight");
         return 0;
     }
-    if( !jobs_lane_launchable(jobs) || !jobs->launched || jobs->live_state != TORIRSMAPED_LIVE_ATTACHED )
+    if( !jobs_setup_launchable(jobs) || !jobs->launched || jobs->live_state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        snprintf(why, why_size, "only a lane this editor server launched, and is attached to, can be restarted "
+        snprintf(why, why_size, "only a session this editor server launched, and is attached to, can be restarted "
                                 "from here");
         return 0;
     }

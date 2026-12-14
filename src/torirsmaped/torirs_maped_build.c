@@ -208,8 +208,8 @@ struct ToriRSMapEdJobs
 {
     int have_runner;
     struct ToriRSMapEdBuildRunner runner;
-    int have_lane;
-    struct ToriRSMapEdLane lane;
+    int have_setup;
+    struct ToriRSMapEdSessionSetup setup;
     int have_link;
     struct ToriRSMapEdLiveLink link;
     int have_play;
@@ -234,17 +234,17 @@ struct ToriRSMapEdJobs
      *  summaries, and the tail had lost it by the end (2026-12-13). */
     char build_first_error[JOBS_BUILD_TAIL_LINE];
     /** The packs or client-cache build whose last run failed (0 none): the
-     *  lane is not launched on what it left until that build passes. */
+     *  session is not launched on what it left until that build passes. */
     uint32_t build_failed_what;
 
     /* ---- a world's pair generations (torirs_maped_live.h, jobs_pair_*) ---- */
-    /** <live>/pair/generations.ini read (once per lane, on first use). */
+    /** <live>/pair/generations.ini read (once per session, on first use). */
     int pair_loaded;
     /** The last generation number given out: the next build's is one more. */
     uint32_t pair_last;
     /** The newest generation that built: what a launch boots (0 none). */
     uint32_t pair_built;
-    /** The generation the lane's game server runs (0 none runs). */
+    /** The generation the session's game server runs (0 none runs). */
     uint32_t pair_running;
     /** The generation the build in flight writes (0 none). */
     uint32_t pair_building;
@@ -330,7 +330,7 @@ struct ToriRSMapEdJobs
     /** The players on the server when it began, to be seen back. */
     struct ToriRSMapEdJobsPlayer restart_players[JOBS_PLAYER_ROWS];
     int restart_player_count;
-    /** The lane's play client was running: it is started again. */
+    /** The session's play client was running: it is started again. */
     int restart_play;
     char restart_message[512];
 
@@ -352,7 +352,7 @@ struct ToriRSMapEdJobs
     uint32_t pending_archives[2 * JOBS_ARCHIVES_MAX];
     int pending_archive_count;
     /** A world's RUN ended RUN_STEP_RESTART: the first restart_owed_* entries
-     *  of each pending list are in the lane's build, which the game server
+     *  of each pending list are in the session's build, which the game server
      *  could not reload and runs once it boots on it. 0 again when one of
      *  them is saved anew (the build no longer has it) or pending is cleared. */
     int restart_owed;
@@ -360,7 +360,7 @@ struct ToriRSMapEdJobs
     int restart_owed_spawns;
     int restart_owed_archives;
     int restart_owed_others;
-    /** The lane was launched while restart_owed: its HELLO is that boot. */
+    /** The session was launched while restart_owed: its HELLO is that boot. */
     int restart_launch;
 
     /* ---- the live link ---- */
@@ -408,11 +408,11 @@ struct ToriRSMapEdJobs
     int play_exit;
     int play_starts;
     time_t play_started;
-    /** Started while the lane's ports were not up yet: spawn once they are
+    /** Started while the session's ports were not up yet: spawn once they are
      *  (the client's boot needs JS5 at once), or give up at the deadline. */
-    int play_wait_lane;
+    int play_wait_setup;
     time_t play_wait_deadline;
-    /** When the lane's ports were last probed for it (live_now_ms): the
+    /** When the session's ports were last probed for it (live_now_ms): the
      *  probe is a connect() per port, a few a second, not one per pump --
      *  an embed pumps every frame. */
     int64_t play_probe_ms;
@@ -437,7 +437,7 @@ struct ToriRSMapEdJobs
     int64_t step_started_ms;
     /** This RUN's measured steps so far, by jobs_run_step_index. */
     uint32_t step_run_ms[4];
-    /** The last RUN that finished on this lane: per step, and the units its
+    /** The last RUN that finished on this session: per step, and the units its
      *  build reported (<live>/run_times.ini); 0 = unknown. */
     uint32_t step_last_ms[4];
     uint32_t build_last_units;
@@ -550,11 +550,11 @@ ToriRSMapEd_BuildWhatName(uint32_t what)
 
 
 /* ------------------------------------------------------------------ */
-/* The lane                                                            */
+/* The session                                                            */
 /* ------------------------------------------------------------------ */
 
 #ifdef _WIN32
-/** The PATH directories a Windows build needs (struct ToriRSMapEdLane
+/** The PATH directories a Windows build needs (struct ToriRSMapEdSessionSetup
  *  build_path): the toolchain's bin (`repo_root` names the toolchain's root
  *  here), and the directory of sh.exe --
  *  found on PATH, else where Git for Windows installs it, the places
@@ -591,23 +591,23 @@ build_windows_path(
 #endif
 
 void
-ToriRSMapEd_LaneDefaults(
-    struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupDefaults(
+    struct ToriRSMapEdSessionSetup* setup,
     const char* repo_root,
     const char* content_dir,
     const char* live_dir)
 {
-    assert(lane);
+    assert(setup);
     assert(repo_root);
     assert(content_dir);
     assert(live_dir);
 
-    memset(lane, 0, sizeof(*lane));
-    snprintf(lane->repo_root, sizeof(lane->repo_root), "%s", repo_root);
-    snprintf(lane->content_dir, sizeof(lane->content_dir), "%s", content_dir);
-    snprintf(lane->live_dir, sizeof(lane->live_dir), "%s", live_dir);
-    snprintf(lane->rev, sizeof(lane->rev), "osrs243");
-    snprintf(lane->base_cache, sizeof(lane->base_cache), "%s/cache.%s", repo_root, lane->rev);
+    memset(setup, 0, sizeof(*setup));
+    snprintf(setup->repo_root, sizeof(setup->repo_root), "%s", repo_root);
+    snprintf(setup->content_dir, sizeof(setup->content_dir), "%s", content_dir);
+    snprintf(setup->live_dir, sizeof(setup->live_dir), "%s", live_dir);
+    snprintf(setup->rev, sizeof(setup->rev), "osrs243");
+    snprintf(setup->base_cache, sizeof(setup->base_cache), "%s/cache.%s", repo_root, setup->rev);
 #ifdef _WIN32
     /* The Windows lane's names (build_windows.ps1, src/platform/platform.mk:
      * PLATFORM=win64, objects under build_win64*, .exe), and the toolchain
@@ -616,39 +616,39 @@ ToriRSMapEd_LaneDefaults(
      * (make.ps1's) names another copy. */
     {
         const char* toolchain = getenv("TORIRS_TOOLCHAIN");
-        char root[TORIRSMAPED_LANE_PATH_MAX];
+        char root[TORIRSMAPED_SETUP_PATH_MAX];
         if( toolchain && toolchain[0] )
             snprintf(root, sizeof(root), "%s", toolchain);
         else
             snprintf(root, sizeof(root), "%s/toolchains/mingw64", repo_root);
-        snprintf(lane->make, sizeof(lane->make), "%s/bin/mingw32-make.exe", root);
-        if( GetFileAttributesA(lane->make) == INVALID_FILE_ATTRIBUTES )
-            snprintf(lane->make, sizeof(lane->make), "mingw32-make");
-        build_windows_path(root, lane->build_path, sizeof(lane->build_path));
+        snprintf(setup->make, sizeof(setup->make), "%s/bin/mingw32-make.exe", root);
+        if( GetFileAttributesA(setup->make) == INVALID_FILE_ATTRIBUTES )
+            snprintf(setup->make, sizeof(setup->make), "mingw32-make");
+        build_windows_path(root, setup->build_path, sizeof(setup->build_path));
     }
-    snprintf(lane->server_bin, sizeof(lane->server_bin), "%s/src/build_win64_opt/torirsserver.exe", repo_root);
-    snprintf(lane->js5_bin, sizeof(lane->js5_bin), "%s/src/build_win64_opt/js5_server.exe", repo_root);
-    snprintf(lane->io_bin, sizeof(lane->io_bin), "%s/src/build_win64/io_server.exe", repo_root);
+    snprintf(setup->server_bin, sizeof(setup->server_bin), "%s/src/build_win64_opt/torirsserver.exe", repo_root);
+    snprintf(setup->js5_bin, sizeof(setup->js5_bin), "%s/src/build_win64_opt/js5_server.exe", repo_root);
+    snprintf(setup->io_bin, sizeof(setup->io_bin), "%s/src/build_win64/io_server.exe", repo_root);
 #else
-    snprintf(lane->make, sizeof(lane->make), "make");
-    snprintf(lane->server_bin, sizeof(lane->server_bin), "%s/src/build_opt/torirsserver", repo_root);
-    snprintf(lane->js5_bin, sizeof(lane->js5_bin), "%s/src/build_opt/js5_server", repo_root);
-    snprintf(lane->io_bin, sizeof(lane->io_bin), "%s/src/build/io_server", repo_root);
+    snprintf(setup->make, sizeof(setup->make), "make");
+    snprintf(setup->server_bin, sizeof(setup->server_bin), "%s/src/build_opt/torirsserver", repo_root);
+    snprintf(setup->js5_bin, sizeof(setup->js5_bin), "%s/src/build_opt/js5_server", repo_root);
+    snprintf(setup->io_bin, sizeof(setup->io_bin), "%s/src/build/io_server", repo_root);
 #endif
-    snprintf(lane->io_root, sizeof(lane->io_root), "%s/build-web", repo_root);
-    lane->game_port = 43620;
-    lane->js5_port = 43621;
-    lane->io_port = 43622;
+    snprintf(setup->io_root, sizeof(setup->io_root), "%s/build-web", repo_root);
+    setup->game_port = 43620;
+    setup->js5_port = 43621;
+    setup->io_port = 43622;
 #ifdef _WIN32
     /* The editor is the game client: the play client is this binary. */
-    if( !GetModuleFileNameA(NULL, lane->play_bin, sizeof(lane->play_bin)) )
-        snprintf(lane->play_bin, sizeof(lane->play_bin), "%s/dist/win64/torirs.exe", repo_root);
+    if( !GetModuleFileNameA(NULL, setup->play_bin, sizeof(setup->play_bin)) )
+        snprintf(setup->play_bin, sizeof(setup->play_bin), "%s/dist/win64/torirs.exe", repo_root);
 #else
-    snprintf(lane->play_bin, sizeof(lane->play_bin), "%s/src/torirs", repo_root);
+    snprintf(setup->play_bin, sizeof(setup->play_bin), "%s/src/torirs", repo_root);
 #endif
-    snprintf(lane->play_manifest, sizeof(lane->play_manifest), "%s/manifests/manifest_%s.ini", repo_root,
-        lane->rev);
-    snprintf(lane->play_fixture, sizeof(lane->play_fixture), "%s/test/quests/fixtures/fresh_lumbridge.ini",
+    snprintf(setup->play_manifest, sizeof(setup->play_manifest), "%s/manifests/manifest_%s.ini", repo_root,
+        setup->rev);
+    snprintf(setup->play_fixture, sizeof(setup->play_fixture), "%s/test/quests/fixtures/fresh_lumbridge.ini",
         repo_root);
 }
 
@@ -685,26 +685,26 @@ build_resolve(
 }
 
 int
-ToriRSMapEd_LaneValid(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupValid(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* why,
     size_t why_size)
 {
-    char live[TORIRSMAPED_LANE_PATH_MAX + 256];
-    char content[TORIRSMAPED_LANE_PATH_MAX + 256];
+    char live[TORIRSMAPED_SETUP_PATH_MAX + 256];
+    char content[TORIRSMAPED_SETUP_PATH_MAX + 256];
     size_t content_length;
 
-    assert(lane);
+    assert(setup);
     assert(why);
 
     why[0] = '\0';
-    if( !lane->repo_root[0] || !lane->content_dir[0] || !lane->live_dir[0] )
+    if( !setup->repo_root[0] || !setup->content_dir[0] || !setup->live_dir[0] )
     {
-        snprintf(why, why_size, "the lane needs a repo root, a content dir and a live dir");
+        snprintf(why, why_size, "the session needs a repo root, a content dir and a live dir");
         return 0;
     }
-    build_resolve(lane->live_dir, live, sizeof(live));
-    build_resolve(lane->content_dir, content, sizeof(content));
+    build_resolve(setup->live_dir, live, sizeof(live));
+    build_resolve(setup->content_dir, content, sizeof(content));
     content_length = strlen(content);
     while( content_length > 1 && content[content_length - 1] == '/' )
         content[--content_length] = '\0';
@@ -737,11 +737,11 @@ build_arg(
 
 int
 ToriRSMapEd_BuildCommand(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const struct ToriRSMapEdBuildJob* job,
     struct ToriRSMapEdBuildCommand* out)
 {
-    assert(lane);
+    assert(setup);
     assert(job);
     assert(out);
 
@@ -755,17 +755,17 @@ ToriRSMapEd_BuildCommand(
          * gate's own tools from the repository root. The quest lands on
          * make's command line, so only a valid one gets this far. */
         assert(ToriRSMapEd_BuildQuestValid(job->quest));
-        build_arg(out, "%s%s", lane->make[0] ? lane->make : "make", "");
+        build_arg(out, "%s%s", setup->make[0] ? setup->make : "make", "");
         build_arg(out, "-C%s%s", "", "");
-        build_arg(out, "%s/src%s", lane->repo_root, "");
+        build_arg(out, "%s/src%s", setup->repo_root, "");
         build_arg(out, "--no-print-directory%s%s", "", "");
         build_arg(out, "%s%s",
             job->what == TORIRSMAPED_BUILD_QUEST_SCAFFOLD ? "maped-quest-scaffold" : "maped-quest-gate", "");
         build_arg(out, "MAPED_QUEST=%s%s", job->quest, "");
-        build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+        build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", setup->content_dir, "");
         /* The session's own object folder: its tools, not the makefile's default. */
-        if( lane->obj_base[0] )
-            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
+        if( setup->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
         build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
         return 1;
     }
@@ -773,17 +773,17 @@ ToriRSMapEd_BuildCommand(
     {
         /* src/maped/records.mk (workbench 6.6): the Triggers panel's and the
          * builders' Check runs here so the window never waits on a compiler.
-         * Everything it writes is under the lane's live directory. */
-        build_arg(out, "%s%s", lane->make[0] ? lane->make : "make", "");
+         * Everything it writes is under the session's live directory. */
+        build_arg(out, "%s%s", setup->make[0] ? setup->make : "make", "");
         build_arg(out, "-C%s%s", "", "");
-        build_arg(out, "%s/src%s", lane->repo_root, "");
+        build_arg(out, "%s/src%s", setup->repo_root, "");
         build_arg(out, "--no-print-directory%s%s", "", "");
         build_arg(out, "maped-script-check%s%s", "", "");
-        build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+        build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", setup->content_dir, "");
         /* The session's own object folder: its tools, not the makefile's default. */
-        if( lane->obj_base[0] )
-            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
-        build_arg(out, "MAPED_CHECK_DIR=%s/check%s", lane->live_dir, "");
+        if( setup->obj_base[0] )
+            build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
+        build_arg(out, "MAPED_CHECK_DIR=%s/check%s", setup->live_dir, "");
         /* On a world, Check compiles what the world compiles (its
          * scripts.sources), as RUN's build does. */
         if( Editor_AllocPackRevconfig()[0] )
@@ -795,7 +795,7 @@ ToriRSMapEd_BuildCommand(
     {
         /* The generation the world runs, materialized beside the store; only
          * a store session has one (the runner names it in pair_generation). */
-        char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
         char number[16];
 #ifdef _WIN32
         const char* const exe = ".exe";
@@ -804,17 +804,17 @@ ToriRSMapEd_BuildCommand(
 #endif
         if( !job->store || job->pair_generation == 0 )
             return 0;
-        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root,
-            lane->obj_base[0] ? lane->obj_base : "build", exe);
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", setup->repo_root,
+            setup->obj_base[0] ? setup->obj_base : "build", exe);
         snprintf(number, sizeof(number), "%u", (unsigned)job->pair_generation);
         build_arg(out, "%s%s", tool, "");
         build_arg(out, "materialize%s%s", "", "");
         build_arg(out, "--session%s%s", "", "");
-        build_arg(out, "%s%s", lane->live_dir, "");
+        build_arg(out, "%s%s", setup->live_dir, "");
         build_arg(out, "--generation%s%s", "", "");
         build_arg(out, "%s%s", number, "");
         build_arg(out, "--out%s%s", "", "");
-        build_arg(out, "%s/publish/%s", lane->live_dir, number);
+        build_arg(out, "%s/publish/%s", setup->live_dir, number);
         return 1;
     }
     /* Any other number has no command: one this server never knew, and the
@@ -827,67 +827,67 @@ ToriRSMapEd_BuildCommand(
      * from the session's object folder (src/maped/live-editor.mk). Its
      * failures read as the recipe's did ("maped-world-pair: ...", the
      * tools' own lines). */
-    if( job->tools_built && lane->obj_base[0] && Editor_AllocActiveWorld() && job->pair_generation > 0 )
+    if( job->tools_built && setup->obj_base[0] && Editor_AllocActiveWorld() && job->pair_generation > 0 )
     {
-        char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
         char generation[16];
 #ifdef _WIN32
         const char* const exe = ".exe";
 #else
         const char* const exe = "";
 #endif
-        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", lane->repo_root, lane->obj_base, exe);
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", setup->repo_root, setup->obj_base, exe);
         build_arg(out, "%s%s", tool, "");
         build_arg(out, "submit%s%s", "", "");
         build_arg(out, "--content%s%s", "", "");
-        build_arg(out, "%s%s", lane->content_dir, "");
+        build_arg(out, "%s%s", setup->content_dir, "");
         build_arg(out, "--world%s%s", "", "");
         build_arg(out, "%s%s", Editor_AllocPackRevconfigLabel(), "");
         snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
         build_arg(out, "--pair-out%s%s", "", "");
-        build_arg(out, "%s/pair/%s", lane->live_dir, generation);
+        build_arg(out, "%s/pair/%s", setup->live_dir, generation);
         if( job->pair_previous > 0 )
         {
             snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
             build_arg(out, "--pair-previous%s%s", "", "");
-            build_arg(out, "%s/pair/%s", lane->live_dir, generation);
+            build_arg(out, "%s/pair/%s", setup->live_dir, generation);
         }
         build_arg(out, "--repo%s%s", "", "");
-        build_arg(out, "%s%s", lane->repo_root, "");
+        build_arg(out, "%s%s", setup->repo_root, "");
         /* make's TORIRSSERVER_CACHE_BASE for a world: the revision's cache
          * in the repository. */
         build_arg(out, "--cache-base%s%s", "", "");
-        build_arg(out, "%s/cache.%s", lane->repo_root, lane->rev);
-        snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", lane->repo_root, lane->obj_base, exe);
+        build_arg(out, "%s/cache.%s", setup->repo_root, setup->rev);
+        snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", setup->repo_root, setup->obj_base, exe);
         build_arg(out, "--sscompile%s%s", "", "");
         build_arg(out, "%s%s", tool, "");
         return 1;
     }
 
-    build_arg(out, "%s%s", lane->make[0] ? lane->make : "make", "");
+    build_arg(out, "%s%s", setup->make[0] ? setup->make : "make", "");
     build_arg(out, "-C%s%s", "", "");
-    build_arg(out, "%s/src%s", lane->repo_root, "");
+    build_arg(out, "%s/src%s", setup->repo_root, "");
     build_arg(out, "--no-print-directory%s%s", "", "");
     /* maped-run-build's two halves run side by side in this one make: a
      * second make under it parsed src/makefile again (0.45 s a RUN). */
     if( job->what == TORIRSMAPED_BUILD_RUN )
         build_arg(out, "-j2%s%s", "", "");
-    /* src/maped/live-editor.mk: maped-lane-packs seeds a brand-new lane from
+    /* src/maped/live-editor.mk: maped-live-packs seeds a brand-new session from
      * the tree's own pack outputs, then tools/build_packs.py under the
      * project's own target (the script pack and the server pack,
      * incremental); maped-client-cache is cachepack pack
      * --incremental into the live cache, then the named map squares;
      * maped-run-build is both at once under -j2. */
     if( job->what == TORIRSMAPED_BUILD_PACKS )
-        build_arg(out, "maped-lane-packs%s%s", "", "");
+        build_arg(out, "maped-live-packs%s%s", "", "");
     else if( job->what == TORIRSMAPED_BUILD_CLIENT_CACHE )
         build_arg(out, "maped-client-cache%s%s", "", "");
     else
         build_arg(out, "maped-run-build%s%s", "", "");
-    build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", lane->content_dir, "");
+    build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", setup->content_dir, "");
     /* The session's own object folder: its tools, not the makefile's default. */
-    if( lane->obj_base[0] )
-        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", lane->obj_base, "");
+    if( setup->obj_base[0] )
+        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
     /* The manifest's pack revconfig, regenerated first (maped-pack-revconfig). */
     if( Editor_AllocPackRevconfig()[0] )
         build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
@@ -900,25 +900,25 @@ ToriRSMapEd_BuildCommand(
         char generation[16];
         assert(job->pair_generation > 0);
         snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
-        build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", lane->live_dir, generation);
+        build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", setup->live_dir, generation);
         if( job->pair_previous > 0 )
         {
             snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
-            build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", lane->live_dir, generation);
+            build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", setup->live_dir, generation);
         }
     }
     if( packs )
     {
-        build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", lane->live_dir, "");
-        build_arg(out, "SERVPACK_OUT=%s/servpack%s", lane->live_dir, "");
+        build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", setup->live_dir, "");
+        build_arg(out, "SERVPACK_OUT=%s/servpack%s", setup->live_dir, "");
     }
     if( client && !Editor_AllocActiveWorld() )
     {
-        build_arg(out, "MAPED_LIVE_CACHE=%s/cache%s", lane->live_dir, "");
-        build_arg(out, "TORIRSSERVER_CACHE_BASE=%s%s", lane->base_cache, "");
-        build_arg(out, "MAPED_CACHE_REV=%s%s", lane->rev, "");
+        build_arg(out, "MAPED_LIVE_CACHE=%s/cache%s", setup->live_dir, "");
+        build_arg(out, "TORIRSSERVER_CACHE_BASE=%s%s", setup->base_cache, "");
+        build_arg(out, "MAPED_CACHE_REV=%s%s", setup->rev, "");
         if( job->square_count > 0 )
-            build_arg(out, "MAPED_MAP_ARCHIVES=%s/map_archives.txt%s", lane->live_dir, "");
+            build_arg(out, "MAPED_MAP_ARCHIVES=%s/map_archives.txt%s", setup->live_dir, "");
         else
             build_arg(out, "MAPED_MAP_ARCHIVES=%s%s", "", "");
     }
@@ -983,19 +983,19 @@ ToriRSMapEd_BuildCommandFormat(
 
 int
 ToriRSMapEd_BuildWriteMapList(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const struct ToriRSMapEdBuildJob* job)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
-    char temporary[TORIRSMAPED_LANE_PATH_MAX + 40];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
+    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 40];
     FILE* file;
     int ok = 1;
 
-    assert(lane);
+    assert(setup);
     assert(job);
     assert(job->squares || job->square_count == 0);
 
-    snprintf(path, sizeof(path), "%s/map_archives.txt", lane->live_dir);
+    snprintf(path, sizeof(path), "%s/map_archives.txt", setup->live_dir);
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     file = fopen(temporary, "wb");
     if( !file )
@@ -1379,7 +1379,7 @@ static int
 build_line_is_tool(const char* line)
 {
     static const char* const tools[] = { "torirspack", "sscompile", "cachepack", "torirsserver",
-        "maped-world-pair", "maped-pack-revconfig", "maped-client-cache", "maped-lane-seed", NULL };
+        "maped-world-pair", "maped-pack-revconfig", "maped-client-cache", "maped-live-seed", NULL };
     char program[64];
 
     build_line_program(line, program, sizeof(program));
@@ -1601,15 +1601,15 @@ jobs_env_build(
     return env;
 }
 
-/** "PATH=<lane build_path><sep><this process's PATH>", owned (free it), or
- *  NULL when the lane names no build_path. What a build's tools need to
- *  start is what the binaries it links need to start: on Windows the lane's
+/** "PATH=<session build_path><sep><this process's PATH>", owned (free it), or
+ *  NULL when the session names no build_path. What a build's tools need to
+ *  start is what the binaries it links need to start: on Windows the session's
  *  servers and tools are linked without -static, so each imports the
  *  toolchain's libwinpthread-1.dll, and an editor started from anything but
  *  a shell with MinGW on its PATH launched a game server the loader ended
  *  before main (status -1073741515, STATUS_DLL_NOT_FOUND, an empty log). */
 static char*
-jobs_lane_path_env(const struct ToriRSMapEdLane* lane)
+jobs_setup_path_env(const struct ToriRSMapEdSessionSetup* setup)
 {
 #ifdef _WIN32
     char const separator = ';';
@@ -1620,14 +1620,14 @@ jobs_lane_path_env(const struct ToriRSMapEdLane* lane)
     size_t size;
     char* out;
 
-    assert(lane);
-    if( !lane->build_path[0] )
+    assert(setup);
+    if( !setup->build_path[0] )
         return NULL;
     path = getenv("PATH");
-    size = strlen(lane->build_path) + (path ? strlen(path) : 0) + 8;
+    size = strlen(setup->build_path) + (path ? strlen(path) : 0) + 8;
     out = malloc(size);
     assert(out);
-    snprintf(out, size, "PATH=%s%c%s", lane->build_path, separator, path ? path : "");
+    snprintf(out, size, "PATH=%s%c%s", setup->build_path, separator, path ? path : "");
     return out;
 }
 
@@ -1751,20 +1751,20 @@ jobs_process_stop(
 
 struct build_native
 {
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildJob job;
     int32_t squares[2 * TORIRSMAPED_BUILD_SQUARES_MAX];
     /** The job's make, while it runs. */
     struct jobs_process process;
     /** Its output, <live>/logs/build.log: the child writes it, each poll reads
      *  on from where the last stopped (no pipe: one path on every platform). */
-    char log_path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char log_path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     FILE* log;
     int running;
     int exited;
     int exit_ok;
-    /** "PATH=<lane build_path><sep><this process's PATH>" for the build, when
-     *  the lane names a build_path. */
+    /** "PATH=<session build_path><sep><this process's PATH>" for the build, when
+     *  the session names a build_path. */
     char* path_env;
     char partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t partial_length;
@@ -1799,15 +1799,15 @@ struct build_native
 static int
 build_native_tools_start(struct build_native* native)
 {
-    char src[TORIRSMAPED_LANE_PATH_MAX + 8];
+    char src[TORIRSMAPED_SETUP_PATH_MAX + 8];
     char obj[96];
     char* argv[8];
     const char* extra_env[2] = { NULL, NULL };
     int argc = 0;
 
-    snprintf(src, sizeof(src), "%s/src", native->lane.repo_root);
-    snprintf(obj, sizeof(obj), "PLATFORM_OBJ_BASE=%s", native->lane.obj_base[0] ? native->lane.obj_base : "build");
-    argv[argc++] = native->lane.make[0] ? native->lane.make : "make";
+    snprintf(src, sizeof(src), "%s/src", native->setup.repo_root);
+    snprintf(obj, sizeof(obj), "PLATFORM_OBJ_BASE=%s", native->setup.obj_base[0] ? native->setup.obj_base : "build");
+    argv[argc++] = native->setup.make[0] ? native->setup.make : "make";
     argv[argc++] = "-C";
     argv[argc++] = src;
     argv[argc++] = "--no-print-directory";
@@ -1816,12 +1816,12 @@ build_native_tools_start(struct build_native* native)
     argv[argc++] = "OBJVERIFY_SKIP=1";
     argv[argc] = NULL;
     free(native->path_env);
-    native->path_env = jobs_lane_path_env(&native->lane);
+    native->path_env = jobs_setup_path_env(&native->setup);
     extra_env[0] = native->path_env;
-    snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->lane.live_dir);
-    jobs_mkdir(native->lane.live_dir);
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs", native->setup.live_dir);
+    jobs_mkdir(native->setup.live_dir);
     jobs_mkdir(native->log_path);
-    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->setup.live_dir);
     if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
         return 0;
     native->tools_phase = 1;
@@ -1837,7 +1837,7 @@ build_native_service_send(struct build_native* native)
     char why[512];
     char* copy;
 
-    if( !build_service_ensure(native->service, &native->lane, native->job.pair_previous, why, sizeof(why)) )
+    if( !build_service_ensure(native->service, &native->setup, native->job.pair_previous, why, sizeof(why)) )
     {
         TORIRS_ERR("torirsmaped: %s\n", why);
         return EDITOR_HOST_IO_ERROR;
@@ -1863,8 +1863,8 @@ build_native_service_start(
 {
     struct DevStore_Request request;
     const char** changed = NULL;
-    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
-    uint32_t const current = DevStore_Current(native->lane.live_dir);
+    char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    uint32_t const current = DevStore_Current(native->setup.live_dir);
     enum EditorHost_Status status;
 
     if( !native->service )
@@ -1895,8 +1895,8 @@ build_native_service_start(
     native->job = *job;
     native->tools_phase = 0;
     native->tools_made = 0;
-    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->lane.repo_root,
-        native->lane.obj_base[0] ? native->lane.obj_base : "build",
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->setup.repo_root,
+        native->setup.obj_base[0] ? native->setup.obj_base : "build",
 #ifdef _WIN32
         ".exe"
 #else
@@ -2056,7 +2056,7 @@ build_native_service_warm(
         native->service = calloc(1, sizeof(*native->service));
         assert(native->service);
     }
-    if( !build_service_ensure(native->service, &native->lane, floor, why, sizeof(why)) )
+    if( !build_service_ensure(native->service, &native->setup, floor, why, sizeof(why)) )
         TORIRS_ERR("torirsmaped: %s\n", why);
 }
 
@@ -2068,7 +2068,7 @@ build_native_start(
     struct build_native* native = ctx;
     struct ToriRSMapEdBuildCommand command;
     char* argv[TORIRSMAPED_BUILD_ARGV_MAX + 1];
-    char logs[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char logs[TORIRSMAPED_SETUP_PATH_MAX + 32];
     const char* extra_env[2] = { NULL, NULL };
 
     assert(native);
@@ -2080,7 +2080,7 @@ build_native_start(
     {
         struct ToriRSMapEdBuildJob direct = *job;
         direct.tools_built = native->tools_built;
-        if( !ToriRSMapEd_BuildCommand(&native->lane, &direct, &command) )
+        if( !ToriRSMapEd_BuildCommand(&native->setup, &direct, &command) )
             return EDITOR_HOST_UNSUPPORTED;
     }
     native->job = *job;
@@ -2090,30 +2090,30 @@ build_native_start(
         memcpy(native->squares, job->squares, (size_t)native->job.square_count * 2 * sizeof(int32_t));
     native->job.squares = native->squares;
 
-    jobs_mkdir(native->lane.live_dir);
-    snprintf(logs, sizeof(logs), "%s/logs", native->lane.live_dir);
+    jobs_mkdir(native->setup.live_dir);
+    snprintf(logs, sizeof(logs), "%s/logs", native->setup.live_dir);
     jobs_mkdir(logs);
-    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->setup.live_dir);
     free(native->servpack_before);
     native->servpack_before = NULL;
     native->servpack_before_length = 0;
     if( job->what == TORIRSMAPED_BUILD_PACKS || job->what == TORIRSMAPED_BUILD_RUN )
     {
-        char path[TORIRSMAPED_LANE_PATH_MAX + 32];
-        snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->lane.live_dir);
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
+        snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->setup.live_dir);
         native->servpack_before = build_read_whole(path, &native->servpack_before_length);
     }
     if( (job->what == TORIRSMAPED_BUILD_CLIENT_CACHE || job->what == TORIRSMAPED_BUILD_RUN)
-        && native->job.square_count > 0 && !ToriRSMapEd_BuildWriteMapList(&native->lane, &native->job) )
+        && native->job.square_count > 0 && !ToriRSMapEd_BuildWriteMapList(&native->setup, &native->job) )
     {
-        TORIRS_ERR("torirsmaped: cannot write %s/map_archives.txt\n", native->lane.live_dir);
+        TORIRS_ERR("torirsmaped: cannot write %s/map_archives.txt\n", native->setup.live_dir);
         return EDITOR_HOST_IO_ERROR;
     }
     for( int i = 0; i < command.argc; i++ )
         argv[i] = command.argv[i];
     argv[command.argc] = NULL;
     free(native->path_env);
-    native->path_env = jobs_lane_path_env(&native->lane);
+    native->path_env = jobs_setup_path_env(&native->setup);
     extra_env[0] = native->path_env;
     if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
     {
@@ -2152,14 +2152,14 @@ build_native_servpack_diff(
     struct build_native* native,
     const struct ToriRSMapEdBuildSink* sink)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char line[256];
     char* after;
     size_t after_length;
     int groups = 0;
     int changed;
 
-    snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->setup.live_dir);
     after = build_read_whole(path, &after_length);
     if( !native->servpack_before || !after )
     {
@@ -2260,13 +2260,13 @@ build_native_poll(
         build_native_servpack_diff(native, sink);
     if( native->job.what == TORIRSMAPED_BUILD_CLIENT_CACHE || native->job.what == TORIRSMAPED_BUILD_RUN )
     {
-        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
         FILE* file;
         if( native->job.pair_generation > 0 )
-            snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->lane.live_dir,
+            snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->setup.live_dir,
                 (unsigned)native->job.pair_generation);
         else
-            snprintf(path, sizeof(path), "%s/cache/client.changed", native->lane.live_dir);
+            snprintf(path, sizeof(path), "%s/cache/client.changed", native->setup.live_dir);
         file = fopen(path, "rb");
         if( file )
         {
@@ -2341,10 +2341,10 @@ build_native_free(void* ctx)
 int
 ToriRSMapEd_BuildRunnerNative(
     struct ToriRSMapEdBuildRunner* out,
-    const struct ToriRSMapEdLane* lane)
+    const struct ToriRSMapEdSessionSetup* setup)
 {
     assert(out);
-    assert(lane);
+    assert(setup);
 
     memset(out, 0, sizeof(*out));
 #if TORIRSMAPED_JOBS_NATIVE
@@ -2354,7 +2354,7 @@ ToriRSMapEd_BuildRunnerNative(
     {
         struct build_native* native = calloc(1, sizeof(*native));
         assert(native);
-        native->lane = *lane;
+        native->setup = *setup;
         out->ctx = native;
         out->start = build_native_start;
         out->poll = build_native_poll;
@@ -2363,7 +2363,7 @@ ToriRSMapEd_BuildRunnerNative(
         return 1;
     }
 #else
-    (void)lane;
+    (void)setup;
     return 0;
 #endif
 }
@@ -2383,7 +2383,7 @@ build_mock_start(
     assert(job);
     assert(!mock->running);
 
-    if( !ToriRSMapEd_BuildCommand(&mock->lane, job, &command) )
+    if( !ToriRSMapEd_BuildCommand(&mock->setup, job, &command) )
         return EDITOR_HOST_UNSUPPORTED;
     slot = mock->command_count < TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX
                ? mock->command_count
@@ -2499,7 +2499,7 @@ jobs_free(struct ToriRSMapEd* maped)
     }
     if( jobs->have_play )
     {
-        /* The play client is the lane's, like its servers: it goes too. */
+        /* The play client is the session's, like its servers: it goes too. */
         jobs->play.stop(jobs->play.ctx);
         if( jobs->play.free_ )
             jobs->play.free_(jobs->play.ctx);
@@ -2567,7 +2567,7 @@ ToriRSMapEd_SetBuildRunner(
  * square the last build had -- a loc placed and saved was never in the game
  * (2026-11-11). So the squares no client build has had yet are kept in
  * <live_dir>/maps_unbuilt.txt too (`maps=<(x << 8) | z>`, as map_archives.txt
- * spells them), read back when the lane is set: owed to the next session's
+ * spells them), read back when the session is set: owed to the next session's
  * first RUN. A good client build takes off the ones it was given.
  */
 #define JOBS_UNBUILT_FILE "maps_unbuilt.txt"
@@ -2595,16 +2595,16 @@ jobs_unbuilt_add(
 static void
 jobs_unbuilt_write(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
-    char temporary[TORIRSMAPED_LANE_PATH_MAX + 40];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
+    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 40];
     FILE* file;
     int ok = 1;
 
-    /* A server with no lane (a harness) builds nothing and owes nothing. */
-    if( !jobs->have_lane )
+    /* A server with no session (a harness) builds nothing and owes nothing. */
+    if( !jobs->have_setup )
         return;
-    jobs_mkdir(jobs->lane.live_dir);
-    snprintf(path, sizeof(path), "%s/" JOBS_UNBUILT_FILE, jobs->lane.live_dir);
+    jobs_mkdir(jobs->setup.live_dir);
+    snprintf(path, sizeof(path), "%s/" JOBS_UNBUILT_FILE, jobs->setup.live_dir);
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     file = fopen(temporary, "wb");
     if( !file )
@@ -2627,15 +2627,15 @@ jobs_unbuilt_write(struct ToriRSMapEdJobs* jobs)
         TORIRS_ERR("torirsmaped: cannot write %s\n", path);
 }
 
-/** The lane's unbuilt squares, owed to the next reload as if saved now. */
+/** The session's unbuilt squares, owed to the next reload as if saved now. */
 static void
 jobs_unbuilt_read(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char line[128];
     FILE* file;
 
-    snprintf(path, sizeof(path), "%s/" JOBS_UNBUILT_FILE, jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/" JOBS_UNBUILT_FILE, jobs->setup.live_dir);
     file = fopen(path, "rb");
     /* No file: nothing saved since the last client build. */
     if( !file )
@@ -2666,43 +2666,43 @@ jobs_unbuilt_read(struct ToriRSMapEdJobs* jobs)
 }
 
 int
-ToriRSMapEd_SetLane(
+ToriRSMapEd_BindSetup(
     struct ToriRSMapEd* maped,
-    const struct ToriRSMapEdLane* lane)
+    const struct ToriRSMapEdSessionSetup* setup)
 {
-    char why[2 * TORIRSMAPED_LANE_PATH_MAX + 256];
+    char why[2 * TORIRSMAPED_SETUP_PATH_MAX + 256];
 
     assert(maped);
     assert(maped->jobs);
-    assert(lane);
+    assert(setup);
 
-    if( !ToriRSMapEd_LaneValid(lane, why, sizeof(why)) )
+    if( !ToriRSMapEd_SetupValid(setup, why, sizeof(why)) )
     {
-        TORIRS_ERR("torirsmaped: lane refused: %s\n", why);
+        TORIRS_ERR("torirsmaped: session refused: %s\n", why);
         return 0;
     }
-    maped->jobs->lane = *lane;
-    maped->jobs->have_lane = 1;
+    maped->jobs->setup = *setup;
+    maped->jobs->have_setup = 1;
     /* The development store: every session's world keeps one
-     * (ToriRSMapEd_SessionAttach). A lane outside a session (the live e2e
+     * (ToriRSMapEd_SessionAttach). A live dir outside a session (the live e2e
      * harness, test-live-editor's mocks) asks for it with
      * TORIRSMAPED_DEVSTORE=1 until those move onto it too. */
     {
         const char* store = getenv("TORIRSMAPED_DEVSTORE");
         maped->jobs->store = store && store[0] == '1';
     }
-    /* A restart owed is the last lane's build's: a launch of this one does
+    /* A restart owed is the last session's build's: a launch of this one does
      * not boot it. */
     maped->jobs->restart_owed = 0;
     maped->jobs->restart_launch = 0;
-    /* This lane's generations are read from its own live dir, on first use
-     * (jobs_pair_load): nothing of the last lane's runs on this one. */
+    /* This session's generations are read from its own live dir, on first use
+     * (jobs_pair_load): nothing of the last session's runs on this one. */
     maped->jobs->pair_loaded = 0;
     maped->jobs->pair_last = maped->jobs->pair_built = 0;
     maped->jobs->pair_running = maped->jobs->pair_building = 0;
     maped->jobs->pair_launching = maped->jobs->pair_reloading = 0;
     maped->jobs->pair_garbage = 0;
-    /* The last lane's unbuilt squares are in its own file already. */
+    /* The last session's unbuilt squares are in its own file already. */
     maped->jobs->unbuilt_square_count = 0;
     jobs_unbuilt_read(maped->jobs);
     return 1;
@@ -2980,7 +2980,7 @@ jobs_build_sink_archive(
  *
  * It compiles what the AUTHORITY holds, not only what is on disk: a
  * builder's generated script and a trigger just added are documents with
- * unsaved edits. The server writes those texts under the lane's live
+ * unsaved edits. The server writes those texts under the session's live
  * directory just before the job starts -- a few small files, in-process --
  * and the job (src/maped/records.mk) reads them there. */
 
@@ -2989,7 +2989,7 @@ static int
 jobs_make_parents(const char* path)
 {
 #if TORIRSMAPED_JOBS_NATIVE
-    char buffer[TORIRSMAPED_LANE_PATH_MAX + 512];
+    char buffer[TORIRSMAPED_SETUP_PATH_MAX + 512];
 
     if( strlen(path) >= sizeof(buffer) )
         return 0;
@@ -3043,7 +3043,7 @@ jobs_empty_dir(const char* dir)
         return;
     while( (entry = readdir(handle)) != NULL )
     {
-        char path[TORIRSMAPED_LANE_PATH_MAX + 1024];
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 1024];
         if( strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
@@ -3073,14 +3073,14 @@ jobs_build_prepare(
     const struct ToriRSMapEdBuildJob* job)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
-    char path[TORIRSMAPED_LANE_PATH_MAX + 512];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 512];
 
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
         return EDITOR_HOST_OK;
     if( job->what == TORIRSMAPED_BUILD_CHECK )
     {
 #if TORIRSMAPED_JOBS_NATIVE
-        snprintf(path, sizeof(path), "%s/check/puts", jobs->lane.live_dir);
+        snprintf(path, sizeof(path), "%s/check/puts", jobs->setup.live_dir);
         jobs_empty_dir(path);
 #endif
         for( int i = 0; i < maped->doc.text_count; i++ )
@@ -3088,7 +3088,7 @@ jobs_build_prepare(
             const struct Editor_TextDoc* doc = maped->doc.texts[i];
             if( !doc->dirty || !doc->loaded || strncmp(doc->key, "rs2:", 4) != 0 )
                 continue;
-            snprintf(path, sizeof(path), "%s/check/puts/%s", jobs->lane.live_dir, doc->key + 4);
+            snprintf(path, sizeof(path), "%s/check/puts/%s", jobs->setup.live_dir, doc->key + 4);
             if( !jobs_write_file(path, doc->text ? doc->text : "", doc->length) )
                 return EDITOR_HOST_IO_ERROR;
         }
@@ -3124,7 +3124,7 @@ jobs_build_prepare(
 
 static int64_t jobs_now_ms(void);
 
-/** 1 when the lane builds a world's pair (its builds take a generation). */
+/** 1 when the session builds a world's pair (its builds take a generation). */
 static int
 jobs_pair_world(void)
 {
@@ -3145,16 +3145,16 @@ jobs_pair_path(
     {
         /* <live>/devstore/gen/<n>[/client|/server]: the store's names. */
         if( half )
-            DevStore_HalfDir(jobs->lane.live_dir, generation,
+            DevStore_HalfDir(jobs->setup.live_dir, generation,
                 strcmp(half, "server") == 0 ? DEVSTORE_HALF_SERVER : DEVSTORE_HALF_CLIENT, out, out_size);
         else
-            DevStore_GenDir(jobs->lane.live_dir, generation, out, out_size);
+            DevStore_GenDir(jobs->setup.live_dir, generation, out, out_size);
         return;
     }
     if( half )
-        snprintf(out, out_size, "%s/pair/%u/%s", jobs->lane.live_dir, (unsigned)generation, half);
+        snprintf(out, out_size, "%s/pair/%u/%s", jobs->setup.live_dir, (unsigned)generation, half);
     else
-        snprintf(out, out_size, "%s/pair/%u", jobs->lane.live_dir, (unsigned)generation);
+        snprintf(out, out_size, "%s/pair/%u", jobs->setup.live_dir, (unsigned)generation);
 }
 
 /** The generation a folder name is (digits only), or 0 when it is none. */
@@ -3176,8 +3176,8 @@ jobs_pair_number(const char* text)
 static void
 jobs_pair_save(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
-    char temporary[TORIRSMAPED_LANE_PATH_MAX + 72];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 72];
     FILE* file;
     int ok = 1;
 
@@ -3185,11 +3185,11 @@ jobs_pair_save(struct ToriRSMapEdJobs* jobs)
     if( jobs->store )
         return;
 
-    snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
     if( !jobs_make_parents(path) )
         return;
     jobs_mkdir(path);
-    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->setup.live_dir);
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     file = fopen(temporary, "wb");
     if( !file )
@@ -3197,7 +3197,7 @@ jobs_pair_save(struct ToriRSMapEdJobs* jobs)
         TORIRS_ERR("torirsmaped: cannot write %s\n", temporary);
         return;
     }
-    if( fprintf(file, "; The world's pair generations of this lane (torirsmaped/torirs_maped_build.c):\n"
+    if( fprintf(file, "; The world's pair generations of this session (torirsmaped/torirs_maped_build.c):\n"
                       "; each build writes pair/<n>/; the next is last + 1; a launch boots built.\n"
                       "last = %u\nbuilt = %u\n",
             (unsigned)jobs->pair_last, (unsigned)jobs->pair_built)
@@ -3209,29 +3209,29 @@ jobs_pair_save(struct ToriRSMapEdJobs* jobs)
         TORIRS_ERR("torirsmaped: cannot write %s\n", path);
 }
 
-/** The lane's generations, once: the file's numbers, the numbering carried
+/** The session's generations, once: the file's numbers, the numbering carried
  *  on past any folder a build left (a crash before the file was written),
  *  and `built` only while its folder holds both halves. */
 static void
 jobs_pair_load(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
     char line[256];
     FILE* file;
 
-    if( jobs->pair_loaded || !jobs->have_lane )
+    if( jobs->pair_loaded || !jobs->have_setup )
         return;
     jobs->pair_loaded = 1;
     if( jobs->store )
     {
         /* The store's newest published generation is what a launch boots. */
-        jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->lane.live_dir);
+        jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->setup.live_dir);
         if( jobs->pair_built > 0 )
-            TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->lane.live_dir, DEVSTORE_DIR,
+            TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->setup.live_dir, DEVSTORE_DIR,
                 (unsigned)jobs->pair_built);
         return;
     }
-    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->setup.live_dir);
     file = fopen(path, "rb");
     if( file )
     {
@@ -3249,7 +3249,7 @@ jobs_pair_load(struct ToriRSMapEdJobs* jobs)
     {
         DIR* dir;
         struct dirent* entry;
-        snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+        snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
         dir = opendir(path);
         while( dir && (entry = readdir(dir)) != NULL )
         {
@@ -3262,7 +3262,7 @@ jobs_pair_load(struct ToriRSMapEdJobs* jobs)
     }
     if( jobs->pair_built > 0 )
     {
-        char half[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char half[TORIRSMAPED_SETUP_PATH_MAX + 64];
         int whole = 1;
         jobs_pair_path(jobs, jobs->pair_built, "server", half, sizeof(half));
         whole &= access(half, F_OK) == 0;
@@ -3270,7 +3270,7 @@ jobs_pair_load(struct ToriRSMapEdJobs* jobs)
         whole &= access(half, F_OK) == 0;
         if( !whole )
         {
-            TORIRS_LOG("torirsmaped: the lane's last built generation %u is gone; the lane is built again by "
+            TORIRS_LOG("torirsmaped: the session's last built generation %u is gone; the session is built again by "
                        "the next RUN\n",
                 (unsigned)jobs->pair_built);
             jobs->pair_built = 0;
@@ -3278,12 +3278,12 @@ jobs_pair_load(struct ToriRSMapEdJobs* jobs)
     }
 #endif
     if( jobs->pair_last > 0 )
-        TORIRS_LOG("torirsmaped: world pair generations in %s/pair: last %u, built %u\n", jobs->lane.live_dir,
+        TORIRS_LOG("torirsmaped: world pair generations in %s/pair: last %u, built %u\n", jobs->setup.live_dir,
             (unsigned)jobs->pair_last, (unsigned)jobs->pair_built);
 }
 
 #if TORIRSMAPED_JOBS_NATIVE
-/** Delete `path`, a folder of the lane's own, and everything under it (a
+/** Delete `path`, a folder of the session's own, and everything under it (a
  *  link is removed, never followed). 1 when it is gone. */
 static int
 jobs_remove_tree(const char* path)
@@ -3305,14 +3305,14 @@ static void
 jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
 {
 #if TORIRSMAPED_JOBS_NATIVE
-    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
     DIR* dir;
     struct dirent* entry;
     uint32_t doomed[64];
     int doomed_count = 0;
     int old_layout = 0;
 
-    if( !jobs->have_lane || !jobs_pair_world() )
+    if( !jobs->have_setup || !jobs_pair_world() )
         return;
     /* The store keeps its generations and prunes them itself, when its
      * service opens, never below the floor this server gives it. */
@@ -3321,7 +3321,7 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
     jobs_pair_load(jobs);
     jobs->pair_swept_ms = jobs_now_ms();
     jobs->pair_garbage = 0;
-    snprintf(path, sizeof(path), "%s/pair", jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
     dir = opendir(path);
     if( !dir )
         return;
@@ -3352,31 +3352,31 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
         }
     }
     /* Before generations a world's server cache was <live>/pair/server (and
-     * its client cache <live>/cache, which a tree lane's live dir uses as
+     * its client cache <live>/cache, which a tree session's live dir uses as
      * its own and so is left). Nothing boots it any more. */
     if( old_layout )
     {
-        snprintf(path, sizeof(path), "%s/pair/server", jobs->lane.live_dir);
+        snprintf(path, sizeof(path), "%s/pair/server", jobs->setup.live_dir);
         if( jobs_remove_tree(path) )
             TORIRS_LOG("torirsmaped: deleted %s, a world pair of the layout before generations\n", path);
         else
             jobs->pair_garbage++;
     }
     /* The state every generation shared before each kept its own. */
-    snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->lane.live_dir);
+    snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->setup.live_dir);
     (void)unlink(path);
 #else
     (void)jobs;
 #endif
 }
 
-/** Once per service pass: the first sweep of a world's lane (leftovers of an
+/** Once per service pass: the first sweep of a world's session (leftovers of an
  *  earlier editor server), then again every few seconds while something
  *  would not delete. */
 static void
 jobs_pair_service(struct ToriRSMapEdJobs* jobs)
 {
-    if( !jobs->have_lane || !jobs_pair_world() )
+    if( !jobs->have_setup || !jobs_pair_world() )
         return;
     if( !jobs->pair_loaded )
     {
@@ -3395,13 +3395,13 @@ jobs_pair_service(struct ToriRSMapEdJobs* jobs)
 static uint32_t
 jobs_pair_begin(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
 
     jobs_pair_load(jobs);
     if( jobs->store )
     {
         /* The service publishes the next one (its answer says which). */
-        jobs->pair_last = DevStore_Current(jobs->lane.live_dir);
+        jobs->pair_last = DevStore_Current(jobs->setup.live_dir);
         jobs->pair_building = jobs->pair_last + 1;
         return jobs->pair_building;
     }
@@ -3440,10 +3440,10 @@ jobs_pair_end(
     else if( !jobs->store )
     {
 #if TORIRSMAPED_JOBS_NATIVE
-        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
         jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
         if( jobs_remove_tree(path) )
-            TORIRS_LOG("torirsmaped: the failed build's generation %u is deleted; the lane keeps generation %u\n",
+            TORIRS_LOG("torirsmaped: the failed build's generation %u is deleted; the session keeps generation %u\n",
                 (unsigned)generation, (unsigned)jobs->pair_built);
 #endif
     }
@@ -3484,7 +3484,7 @@ jobs_build_start(
     {
         status = jobs_build_prepare(maped, &job);
         /* On a world every pair build writes a generation of its own. */
-        if( status == EDITOR_HOST_OK && jobs->have_lane && jobs_pair_world()
+        if( status == EDITOR_HOST_OK && jobs->have_setup && jobs_pair_world()
             && (what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE
                 || what == TORIRSMAPED_BUILD_RUN) )
         {
@@ -3680,7 +3680,7 @@ jobs_build_finished(
     {
         char line[160];
 #if TORIRSMAPED_JOBS_NATIVE
-        char path[TORIRSMAPED_LANE_PATH_MAX + 64];
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
         jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
         (void)jobs_remove_tree(path);
 #endif
@@ -3700,12 +3700,12 @@ jobs_build_finished(
         return;
     }
     jobs->build_no_change = 0;
-    /* A world's generation: built, or its folder gone (the lane keeps the
+    /* A world's generation: built, or its folder gone (the session keeps the
      * one it had). */
     jobs_pair_end(jobs, status == EDITOR_HOST_OK);
     jobs_build_changes_end(maped, status == EDITOR_HOST_OK);
     jobs_run_scratch_remove(maped);
-    /* The squares a good client build had are in the lane's cache now. */
+    /* The squares a good client build had are in the session's cache now. */
     if( status == EDITOR_HOST_OK && jobs->unbuilt_build_mark > 0 )
     {
         int const mark = jobs->unbuilt_build_mark;
@@ -3803,7 +3803,7 @@ jobs_build_finished(
         /* RUN stops here: nothing is launched or reloaded on a failed build. */
         if( generation > 0 && jobs->pair_built > 0 )
             snprintf(message, sizeof(message),
-                "the world's pair build (generation %u) failed%s%s; nothing was reloaded: the lane keeps "
+                "the world's pair build (generation %u) failed%s%s; nothing was reloaded: the session keeps "
                 "generation %u, its last good build",
                 (unsigned)generation, why[0] ? ": " : "", why, (unsigned)jobs->pair_built);
         else if( generation > 0 )
@@ -3904,8 +3904,8 @@ handle_build(
  *
  * A RUN is four steps -- save, build, reload, play client -- and the bar's
  * only honest source of "how far" is how long each took the last time it ran
- * on this lane: a build's tools print a line per unit, not a count, and a
- * reload answers when the server has swapped. So the lane remembers the last
+ * on this session: a build's tools print a line per unit, not a count, and a
+ * reload answers when the server has swapped. So the session remembers the last
  * finished RUN's step durations and its build's unit count
  * (<live>/run_times.ini), the whole-RUN percent weighs the steps by them, and
  * within the build the units reported so far are set against that count.
@@ -3914,7 +3914,7 @@ handle_build(
 
 static const uint32_t k_run_steps[4] = { TORIRSMAPED_RUN_STEP_SAVE, TORIRSMAPED_RUN_STEP_BUILD,
     TORIRSMAPED_RUN_STEP_RELOAD, TORIRSMAPED_RUN_STEP_PLAY };
-/** The weights without a history, i.e. a lane's FIRST RUN, which is the
+/** The weights without a history, i.e. a session's FIRST RUN, which is the
  *  cold one: its build is a 20 s client pack on this Mac (2026-11-02). */
 static const uint32_t k_run_default_ms[4] = { 300, 20000, 800, 3000 };
 static const char* const k_run_times_keys[4] = { "save_ms", "build_ms", "reload_ms", "play_ms" };
@@ -3944,17 +3944,17 @@ jobs_run_times_path(
     char* out,
     size_t out_size)
 {
-    snprintf(out, out_size, "%s/run_times.ini", jobs->lane.live_dir);
+    snprintf(out, out_size, "%s/run_times.ini", jobs->setup.live_dir);
 }
 
 static void
 jobs_run_times_load(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     char line[256];
     FILE* file;
 
-    if( jobs->run_times_loaded || !jobs->have_lane )
+    if( jobs->run_times_loaded || !jobs->have_setup )
         return;
     jobs->run_times_loaded = 1;
     jobs_run_times_path(jobs, path, sizeof(path));
@@ -3984,7 +3984,7 @@ static void
 jobs_run_times_record(struct ToriRSMapEd* maped)
 {
     struct ToriRSMapEdJobs* jobs = maped->jobs;
-    char path[TORIRSMAPED_LANE_PATH_MAX + 32];
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
     int const last = jobs_run_step_index(jobs->run_step);
     FILE* file;
 
@@ -4005,13 +4005,13 @@ jobs_run_times_record(struct ToriRSMapEd* maped)
     TORIRS_REPORT("torirsmaped: Submit steps: %s %u, %s %u, %s %u, %s %u ms\n", k_run_times_keys[0],
         jobs->step_run_ms[0], k_run_times_keys[1], jobs->step_run_ms[1], k_run_times_keys[2], jobs->step_run_ms[2],
         k_run_times_keys[3], jobs->step_run_ms[3]);
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
         return;
     jobs_run_times_path(jobs, path, sizeof(path));
     file = fopen(path, "wb");
     if( !file )
         return;
-    fprintf(file, "; The last RUN that finished on this lane, step by step: what the RUN\n"
+    fprintf(file, "; The last RUN that finished on this session, step by step: what the RUN\n"
                   "; progress bar's estimate weighs by (torirsmaped/torirs_maped_build.h).\n");
     for( int i = 0; i < 4; i++ )
         fprintf(file, "%s = %u\n", k_run_times_keys[i], jobs->step_last_ms[i]);

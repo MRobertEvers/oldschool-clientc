@@ -523,14 +523,14 @@ test_shop(void)
         }
         frame();
         /* The ::goto goes through the Live panel, which sends a cheat only to
-         * an attached lane; this harness has no live server, so the panel
+         * an attached session; this harness has no live server, so the panel
          * says where to go instead (the sentence with the Trade hint needs a
-         * real lane: section 16's in-game check). */
+         * real session: section 16's in-game check). */
         CHECK(strcmp(status(),
-                  "Test: RUN done, but the live lane is not attached (Live: Attach); teleport maped43620 by hand "
+                  "Test: RUN done, but the live session is not attached (Live: Attach); teleport maped43620 by hand "
                   "to 3222,3218")
                   == 0,
-            "shop: a landed RUN on a lane that is not attached says where to go (%s)", status());
+            "shop: a landed RUN on a session that is not attached says where to go (%s)", status());
         /* Let the real RUN finish before the quest board's job. */
         g_mock->scripts[TORIRSMAPED_BUILD_RUN].idle_polls = 0;
         for( int i = 0; i < 400 && live && (live->building || live->run_step != TORIRSMAPED_RUN_STEP_IDLE); i++ )
@@ -822,7 +822,7 @@ test_build_wire(void)
         memset(&job, 0, sizeof(job));
         job.what = TORIRSMAPED_BUILD_QUEST_SCAFFOLD;
         snprintf(job.quest, sizeof(job.quest), "%s", "cooks_assistant");
-        CHECK(ToriRSMapEd_BuildCommand(&g_mock->lane, &job, &command), "wire: the scaffold has a command");
+        CHECK(ToriRSMapEd_BuildCommand(&g_mock->setup, &job, &command), "wire: the scaffold has a command");
         ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
         CHECK(strstr(line, "--no-print-directory maped-quest-scaffold MAPED_QUEST=cooks_assistant TORIRSSERVER_CONTENT_DIR=")
                   && strstr(line, " OBJVERIFY_SKIP=1"),
@@ -851,7 +851,7 @@ main(
 {
     struct EditorHost host;
     struct ToriRSMapEd* maped;
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildRunner runner;
     char live[1100];
 
@@ -881,11 +881,11 @@ main(
     /* The test runner: BUILD and RUN record their command and answer ok. */
     maped = Editor_HostMapEdEmbedServer(&host);
     assert(maped);
-    ToriRSMapEd_LaneDefaults(&lane, g_repo, g_content, live);
-    CHECK(ToriRSMapEd_SetLane(maped, &lane), "the lane binds");
+    ToriRSMapEd_SetupDefaults(&setup, g_repo, g_content, live);
+    CHECK(ToriRSMapEd_BindSetup(maped, &setup), "the session binds");
     g_mock = calloc(1, sizeof(*g_mock));
     assert(g_mock);
-    g_mock->lane = lane;
+    g_mock->setup = setup;
     ToriRSMapEd_BuildRunnerMock(&runner, g_mock);
     ToriRSMapEd_SetBuildRunner(maped, &runner);
 

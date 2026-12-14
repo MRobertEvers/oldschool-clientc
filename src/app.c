@@ -21,7 +21,7 @@
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "editor/editor_alloc.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "editor/editor_server_child.h"
 #include "editor/editor_view.h"
 #include "editor/editor_ui.h"
@@ -582,9 +582,9 @@ app_editor_boot_finish(
     Editor_OpenHost(
         app->map_editor->session, editor_host, editor_label, CacheProvider_Profile(app->provider));
     /* A loc / npc / obj the revconfig made is not in this cache: the loaders
-     * ask the session for it (editor/editor_lanerecs.h), from the first
+     * ask the session for it (editor/editor_sessionrecs.h), from the first
      * world load on. */
-    Editor_LaneRecords_Attach(app->map_editor->session, app->provider);
+    Editor_SessionRecords_Attach(app->map_editor->session, app->provider);
     /* The Client id is printed because it is the handle another PROCESS
      * needs to join this session: `torirsmapedctl --client <id>`. */
     TORIRS_LOG(
@@ -863,7 +863,7 @@ app_editor_restore_read_once(void)
     }
     fclose(file);
     remove(path);
-    /* The session's play account is its editor server's (lane play_user):
+    /* The session's play account is its editor server's (session play_user):
      * the server this process is about to start logs the play client in as
      * the one the session before had, not as a name made from its new game
      * port. One play client per session today: the first account. */

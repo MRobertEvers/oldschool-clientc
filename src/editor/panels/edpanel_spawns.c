@@ -741,7 +741,7 @@ spawns_pick_absent(
     int pick_kind,
     int pick_id)
 {
-    Editor_UiStatus(ui, "Use pick refused: %s %d has no record in this lane (a Copy to new that was undone?)",
+    Editor_UiStatus(ui, "Use pick refused: %s %d has no record in this session (a Copy to new that was undone?)",
         pick_kind == 1 ? "npc" : "obj", pick_id);
 }
 

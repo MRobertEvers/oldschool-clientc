@@ -7937,7 +7937,7 @@ test_active_level(void)
         op.brush.radius = 0;
         op.brush.step = 1;
         count = Editor_BrushCommands(&g_editor.doc, &op, g_cmds, EDITOR_RECT_TILES_MAX);
-        /* A read-only window (another editor holds the lane) refuses the
+        /* A read-only window (another editor holds the session) refuses the
          * edit and says why; it does not apply what it can never save. */
         {
             int const was = g_editor.writable;
@@ -9650,7 +9650,7 @@ test_statusbar(void)
 /** The Live log's serial counts ROWS: a line too long for a row continues
  *  on the next ones, and the readers of the serial (Editor_BuildJobPoll,
  *  the Problems stream) read that many of the newest rows. Counted once a
- *  line, a failed Check on a lane -- whose server prints the lane's long
+ *  line, a failed Check on a session -- whose server prints the session's long
  *  paths after the DONE row -- hid its DONE row, and Check said "still
  *  running" from then on (2026-11-11). */
 static void

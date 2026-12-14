@@ -34,8 +34,8 @@ MAPED_CLIENT_SRCS += $(TOOLS_PANELS_SRCS)
 
 # The panels, headless, against the real chrome model and an embedded
 # ToriRSMapEd over a small content tree copied under $(OBJ_DIR)/tmp/editor_panels
-# (two maps/ squares and their neighbours, a dungeon square, an instance one, a lane holding one of them, an empty
-# lane, the world-map areas, the floor configs, one generated spawn file):
+# (two maps/ squares and their neighbours, a dungeon square, an instance one, a session holding one of them, an empty
+# session, the world-map areas, the floor configs, one generated spawn file):
 #
 #   ops        brushes (raise/lower/flatten/smooth/paint, falloff, the seam),
 #              the rectangle (copy/paste/fill/clear), loc multi-select ops
@@ -44,11 +44,11 @@ MAPED_CLIENT_SRCS += $(TOOLS_PANELS_SRCS)
 #   picker     the atlas cut into area tabs, search (m50_50 / 50 50 / tile /
 #              area), the cell grid's hit test, zoom about the pointer, pan,
 #              the GRAPH picture and its keys
-#   New        form checks: taken in that storage (owner named), lanes, new
-#              lane names, the copy modes, the flat fill
+#   New        form checks: taken in that storage (owner named), sessions, new
+#              session names, the copy modes, the flat fill
 #   chrome     the registered modules driven by GRAPH events and activations:
 #              click opens, shift-click adds, right-click menu, Copy to, the
-#              New modal's DOC_CREATE into a lane, the refusal, the save guard,
+#              New modal's DOC_CREATE into a session, the refusal, the save guard,
 #              the tool rail, the console
 #   shapes     the overlay thumbnails sampled from world_decode_tile
 #

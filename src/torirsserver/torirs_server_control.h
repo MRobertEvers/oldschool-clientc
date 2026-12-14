@@ -75,7 +75,7 @@ enum ToriRSServerCtlFrame
      *  and a Submit whose outcome is restart needed). The message goes to every
      *  player as a game message, then the server stops as a SIGTERM stops it:
      *  every player is logged out, which saves them, and the process exits.
-     *  CTL_FACT_LINE "restart: ..." first. The editor then boots the lane on
+     *  CTL_FACT_LINE "restart: ..." first. The editor then boots the session on
      *  the new build and its play client logs back in at its saved tile. */
     TORIRSSERVER_CTL_RESTART = 10,
     /** Version 3. `u32 action, i32 a, i32 b, i32 c`: what the game's Debug-

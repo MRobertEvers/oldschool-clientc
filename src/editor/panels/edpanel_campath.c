@@ -30,7 +30,7 @@
  *              prescribes); Show the path in the World
  *   Script     the proc as Copy script will put it on the clipboard, in a
  *              read-only view; Send to play client: the path played on the
- *              lane's play account now, a ::cam cheat per keyframe and
+ *              session's play account now, a ::cam cheat per keyframe and
  *              ::camreset after, through the Live panel's cheat channel -- a
  *              framing judged in the real client without a RUN
  *
@@ -38,7 +38,7 @@
  * scroll: on one page the panel was 1,100 px in an 856 px column.
  *
  * Every edit is ONE undo step on the TEXT document (TEXT_SPLICE commands
- * planned from the old text to the new), saved by Save all, lane-owned.
+ * planned from the old text to the new), saved by Save all, session-owned.
  * Every refusal says why through Editor_UiStatus. The selected path is drawn
  * in the World (app_editor_campath.c asks Editor_CamPath_Marks).
  */
@@ -900,11 +900,11 @@ campath_send_start(
         Editor_UiStatus(ui, "Send to play client refused: the path has no keyframe yet");
         return;
     }
-    /* A play account outlives the link (a lane stopped, a server gone): ask
+    /* A play account outlives the link (a session stopped, a server gone): ask
      * whether the cheat could go now, not whether it ever went. */
     if( !live || !live->play_account[0] || live->state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        Editor_UiStatus(ui, "Send to play client refused: no lane is live (%s); press RUN (Ctrl+Enter) first, then send again",
+        Editor_UiStatus(ui, "Send to play client refused: no session is live (%s); press RUN (Ctrl+Enter) first, then send again",
             live ? ToriRSMapEd_LiveStateName(live->state) : "no Live panel");
         return;
     }
@@ -943,7 +943,7 @@ campath_send_tick(
     if( Editor_Live_Cheat(ui, self->send_account, line) <= 0 )
     {
         self->sending = 0;
-        Editor_UiStatus(ui, "Send to play client stopped at keyframe %d: the live lane did not take the cheat (see the console)",
+        Editor_UiStatus(ui, "Send to play client stopped at keyframe %d: the live session did not take the cheat (see the console)",
             self->send_key + 1);
         return;
     }

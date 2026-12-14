@@ -281,7 +281,7 @@ Editor_OpenHost(
  * whole client-server loop in one process, one call.
  *
  * @param content_dir  the revision content root holding `maps/`.
- * @param repo_root    the repository the server builds and runs a lane from
+ * @param repo_root    the repository the server builds and runs a session from
  *                     (RUN, CHECK); NULL when it has none.
  *
  * Returns 0 when the embedded server could not start.

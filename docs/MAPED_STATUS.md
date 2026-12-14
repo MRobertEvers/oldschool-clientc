@@ -132,7 +132,7 @@ The nine owner packages the same work started, each implemented, used in the edi
   The Squares pane never hides its actions; it scrolls. On the Square map, a pick opens centred on the work and is redrawn when the well resizes (no empty frame). The top line always names the cell under the pointer. Save during the index build waits, then places.
   Verified by driving on lane wpa1111; RUN + ::tele walked from m72_48 into m72_49. Not done: index N% in the message.
 
-- 2026-11-11 — Cloned records are first-class (wpb, reviewed). A loc, npc or obj made with Catalog > Copy to new is listed and selected at once. It is drawn and placed (Place, Swap, Spawns > Use catalog pick) from its own [name] block before any Save, RUN or restart (editor_recdef.c, editor_lanerecs.c). Record-panel edits show at once, and .jl2/.spawn rows carry the copy's id. The copy also takes the source's server fields into server/scripts/edited/<name>/configs/<name>.<type> in the same undo step. While the index is still building it is refused rather than made without them. The status line gives the script name ([oploc1,<name>]). Record panel: a Find that leaves one field picks it, so 'examine'/'display' + Value + Set field is the whole rename. Placing an npc/obj makes it the only selection (Delete used to remove the previously placed loc), Delete works with the Spawns tab hidden, and both say so in the status bar. Placing an undone copy says it is gone (Ctrl+Y), not 'still loading'. RUN keeps squares saved before a restart in <live>/maps_unbuilt.txt.
+- 2026-11-11 — Cloned records are first-class (wpb, reviewed). A loc, npc or obj made with Catalog > Copy to new is listed and selected at once. It is drawn and placed (Place, Swap, Spawns > Use catalog pick) from its own [name] block before any Save, RUN or restart (editor_recdef.c, editor_sessionrecs.c). Record-panel edits show at once, and .jl2/.spawn rows carry the copy's id. The copy also takes the source's server fields into server/scripts/edited/<name>/configs/<name>.<type> in the same undo step. While the index is still building it is refused rather than made without them. The status line gives the script name ([oploc1,<name>]). Record panel: a Find that leaves one field picks it, so 'examine'/'display' + Value + Set field is the whole rename. Placing an npc/obj makes it the only selection (Delete used to remove the previously placed loc), Delete works with the Spawns tab hidden, and both say so in the status bar. Placing an undone copy says it is gone (Ctrl+Y), not 'still loading'. RUN keeps squares saved before a restart in <live>/maps_unbuilt.txt.
 
 - 2026-11-11 -- Scripts in a lane, written in VS Code (wpc; reviewed). The Triggers, Problems, Record > Triggers, Quest and Shop panels now use the active lane's script files. Open in editor and Copy path first make the file the lane's own. Show in Explorer, and a new quest's VS Code folder, do the same for every file in the folder shown, up to 200 (ToriRSMapEdLanes_HandOutFolder). A neighbour opened from Explorer then stays in the lane. New quest (file.new_quest) makes quests/quest_<name>/ and opens it in VS Code. A var written with no id gets one on RUN in a lane. Restart lane (file.restart_lane) restarts the lane and its play client. Fixed in review: a failed Check on a lane stuck at "still running" (the Live log's serial now counts rows). Problems no longer keeps a Check's error after a RUN compiles the fix. A second New quest press no longer hides the sentence saying where the quest was made. The boss and patrol snippets now say which npcs they work for.
 
@@ -656,7 +656,7 @@ the tree holding `manifests/manifest_<rev>.ini` (the play manifest, `dir=../cach
 the lane's game port), `cache` (a link to the lane's cache: io_server opens only a
 cache inside its boot root) and `revconfig` (a link to the repository's), and
 FACT_LIVE_PLAY carries the play URL
-(`ToriRSMapEd_LaneWebPlayUrl`: `http://127.0.0.1:<io>/?args=--manifest,manifests/manifest_<rev>.ini,--connect,127.0.0.1:<game>,--user,maped<game>,--pass,lane<game>run&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=maped<game>`;
+(`ToriRSMapEd_SetupWebPlayUrl`: `http://127.0.0.1:<io>/?args=--manifest,manifests/manifest_<rev>.ini,--connect,127.0.0.1:<game>,--user,maped<game>,--pass,lane<game>run&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=maped<game>`;
 `torirsmapedctl play` prints it as `web play:`). **Checked (2026-11-02):** that
 URL, opened in headless Chromium against a launched lane, logged in as the
 lane's account (server log `maped43633 logged in`, the link attached) and drew
@@ -683,11 +683,11 @@ a 29-byte master index, and a play client that logged in and crashed).
 Everything a build writes lands under the live dir:
 `scripts/` (base script pack), `scripts_lanes/`, `servpack/`, `cache/` (the
 client cache the lane's js5_server serves), `map_archives.txt`. The lane's
-launch settings default from `ToriRSMapEd_LaneDefaults`
+launch settings default from `ToriRSMapEd_SetupDefaults`
 (src/torirsmaped/torirs_maped_build.c) and can be overridden with
 `TORIRSMAPED_LIVE_SERVER_BIN`, `_JS5_BIN`, `_IO_BIN`, `_IO_MANIFEST`,
 `_IO_ROOT`, `_BASE_CACHE`, `_GAME_PORT`, `_JS5_PORT`, `_IO_PORT`
-(src/torirsmaped/torirs_maped_live.c `live_lane_from_env`). The Live panel
+(src/torirsmaped/torirs_maped_live.c `live_setup_from_env`). The Live panel
 (View menu) attaches or launches, runs BUILD and RUN, follows a player's
 varps, sends cheats and teleports to the selection. The pack build allocates
 ids into the content tree's `pack/<ns>.alloc` (that is what allocation is), so
@@ -1157,7 +1157,7 @@ Fixes (src/maped/live-editor.mk, torirsmaped/torirs_maped_build.{h,c}):
    manual Build packs / Build client cache buttons keep their own jobs and
    steps. Cold: 41 s -> 21 s. A failed half is named from make's error
    lines ("the client cache build failed: ...").
-2. **A new lane is seeded**, not repacked: `maped-lane-seed` copies the
+2. **A new lane is seeded**, not repacked: `maped-live-seed` copies the
    tree's own `server/pack`, `server/scripts/build` and
    `server/scripts/build_summoning_curses` (incremental state included) into
    a lane that has no `pack.manifest` yet, and the build brings them up to
@@ -7328,7 +7328,7 @@ Still slow, with where to start:
     live holder (it is named, so a person can tell); no start-time check.
     Windows never calls a lock stale.
   - The osrs239 profiles' lanes still build and launch osrs241
-    (`ToriRSMapEd_LaneDefaults` rev): src/torirsmaped/torirs_maped_build.c.
+    (`ToriRSMapEd_SetupDefaults` rev): src/torirsmaped/torirs_maped_build.c.
   - The Live panel's label rows are 64 characters: a RUN stop or a lock
     holder is cut there; the whole text is in the panel's log (wrapped) and
     the Console.

@@ -90,7 +90,7 @@
 #include "edpanels.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_favourites.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "editor/editor_palette.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
@@ -1985,7 +1985,7 @@ Editor_Catalog_RecordName(
     }
     if( name[0] )
         return 1;
-    return Editor_LaneRecords_Name((int)kind, id, name, name_size);
+    return Editor_SessionRecords_Name((int)kind, id, name, name_size);
 }
 
 /** A Copy to new on its way (Editor_CopyRecordBegin's bytes): what its
@@ -2038,7 +2038,7 @@ catalog_copy_done(
         return;
     }
     /* The copy is a record of no cache yet: this window's client is given it
-     * from its text now (editor/editor_lanerecs.h), so the pick below draws
+     * from its text now (editor/editor_sessionrecs.h), so the pick below draws
      * its ghost and places like the record it was copied from. A window with
      * no world (a harness) has nothing attached and nothing to give it to. */
     {
@@ -2054,7 +2054,7 @@ catalog_copy_done(
             && edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, name, &source) == EDITOR_HOST_OK )
             source_id = source.id;
         Editor_HostCatalogRecordFree(&source);
-        if( Editor_LaneRecords_Define((int)kind, id, new_name, source_id, &report) )
+        if( Editor_SessionRecords_Define((int)kind, id, new_name, source_id, &report) )
         {
             if( report.bad > 0 )
                 Editor_UiLog(ui, "editor: %s:%s is drawn with %d field(s) this window could not read, first %s",

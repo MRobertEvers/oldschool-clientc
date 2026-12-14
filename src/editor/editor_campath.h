@@ -11,8 +11,8 @@
  *
  * WHERE IT LIVES: `<content_dir>/editor/campaths.txt` (TEXT document key
  * "editor:campaths.txt"), beside the scenes, the areas and the encounter
- * sets and for their reasons: versioned with the content it frames, a lane
- * file like any other (it publishes with the lane or dies with it), and
+ * sets and for their reasons: versioned with the content it frames, a session
+ * file like any other (it publishes with the session or dies with it), and
  * outside every pack input -- nothing that builds the game reads `editor/`.
  * The game only ever sees the proc Copy script renders, pasted into a script
  * file by the person who owns that file.

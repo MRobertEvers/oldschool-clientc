@@ -6,7 +6,7 @@
  * torirs_maped_build.h and torirs_maped_live.h define the frames).
  *
  * A window keeps one Editor_LiveModel: what the editor server last said about
- * the live lane (FACT_LIVE_STATUS), the followed player's vars
+ * the live session (FACT_LIVE_STATUS), the followed player's vars
  * (FACT_LIVE_VARS), the last RUN's outcome (FACT_RUN_DONE), and a log of
  * every build and live line. Every connection hears every one of those facts,
  * so every window's Live panel shows the same run whoever pressed RUN.
@@ -110,7 +110,7 @@ struct Editor_LiveModel
     /** Bumps on every FACT_RUN_PROGRESS. */
     int progress_serial;
 
-    /* ---- FACT_LIVE_PLAY: the lane's play client and the server's players ---- */
+    /* ---- FACT_LIVE_PLAY: the session's play client and the server's players ---- */
     /** enum ToriRSMapEdPlayState. */
     uint32_t play_state;
     int play_browser;
@@ -123,7 +123,7 @@ struct Editor_LiveModel
     int32_t play_z;
     int32_t play_level;
     uint32_t play_starts;
-    /** Where a browser plays the lane ("" when it serves no web page). */
+    /** Where a browser plays the session ("" when it serves no web page). */
     char play_web_url[1024];
     /** The server reports its players (CTL_PLAYERS). */
     int players_known;
@@ -315,7 +315,7 @@ Editor_LiveSubmitLine(
     char* out,
     size_t out_size);
 
-/** `launch` 1 starts the lane's servers (address ignored); 0 dials
+/** `launch` 1 starts the session's servers (address ignored); 0 dials
  *  "host:port". `ticket` is the game server's gate ticket, "" for none. */
 uint32_t
 Editor_LiveEncodeAttach(
@@ -359,7 +359,7 @@ enum Editor_LiveRunOutcome
     EDITOR_LIVE_RUN_DONE,
     /** Every step succeeded, but the reload listed what it cannot swap into
      *  a running server (FACT_RUN_DONE's restart rows): the new content does
-     *  not run until the lane's server starts again. */
+     *  not run until the session's server starts again. */
     EDITOR_LIVE_RUN_RESTART,
     /** A step failed; the steps after it did not run. */
     EDITOR_LIVE_RUN_STOPPED,
@@ -380,12 +380,12 @@ enum Editor_LiveRunOutcome
  *
  *   "RUN done in 31 s: 3 scripts, 2 config groups, 1 square reloaded; started
  *    the play client (it logs in as maped1)"
- *   "RUN done, but the lane's server must restart for: config varp records.
- *    Press Restart lane (Live panel, or File menu)." (a lane this editor
+ *   "RUN done, but the session's server must restart for: config varp records.
+ *    Press Restart world (Live panel, or File menu)." (a session this editor
  *    launched; for a server it only dialled: "... the game server must
  *    restart for: ... Restart it where it runs, then Attach again.")
- *   "RUN applied nothing: the lane's server must restart on the new build for:
- *    the `stat` name table changed (+1 more). Press Restart lane." (a world's
+ *   "RUN applied nothing: the session's server must restart on the new build for:
+ *    the `stat` name table changed (+1 more). Press Restart world." (a world's
  *    RUN_STEP_RESTART; every reason is a "restart needed:" log row; for a
  *    server it only dialled: "... the game server must restart on the new
  *    build for: ... Restart it, then Attach again.")
@@ -409,13 +409,13 @@ Editor_LiveRunOutcomeLine(
     size_t out_size);
 
 /**
- * Restart lane's outcome, once the editor server has answered it: 1 with the
- * sentence for the status bar in `out` ("Restart lane: the lane is up again:
- * attached to 127.0.0.1:43620, running generation 4", "Restart lane: not
+ * Restart world's outcome, once the editor server has answered it: 1 with the
+ * sentence for the status bar in `out` ("Restart world: the session is up again:
+ * attached to 127.0.0.1:43620, running generation 4", "Restart world: not
  * launched: ..."), 0 while it is still under way. `seen_down`: a status since
- * the press said the lane was down (its Detach), so an ATTACHED still left
+ * the press said the session was down (its Detach), so an ATTACHED still left
  * from before the press is not read as the restart's. The status bar said
- * "Restarting the lane's servers ..." for good when the launch was refused
+ * "Restarting the session's servers ..." for good when the launch was refused
  * (2026-12-13).
  */
 int

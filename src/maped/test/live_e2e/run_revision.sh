@@ -1,7 +1,7 @@
 #!/bin/sh
 # An editor on a LABELLED REVISION (osrs243, the tree's own: Jagex's cache)
 # saves only what is server-side, and saves it in the revision's folder
-# (make -C src maped-live-e2e-revision). No lane is launched: this is about
+# (make -C src maped-live-e2e-revision). No session is launched: this is about
 # where saves go.
 #
 #   1. torirsmaped serves a writable mirror (mirror.py) with
@@ -42,11 +42,11 @@ done
 [ -n "$rev" ] || { say "$content_src/meta.ini names no [cache] rev_name"; exit 2; }
 
 rm -rf "$dir"
-mkdir -p "$dir/lane"
+mkdir -p "$dir/live"
 python3 "$here/mirror.py" "$content_src" "$dir/content" > "$dir/mirror.log" || { cat "$dir/mirror.log"; exit 2; }
 env MAKEFLAGS="PLATFORM_OBJ_BASE=$objbase" \
     "$repo/src/$obj/torirsmaped" "$maped_port" --content-dir "$dir/content" --repo-root "$repo" \
-    --live-dir "$dir/lane" --pack-revconfig "pack_revconfig_$rev.ini" > "$dir/maped.log" 2>&1 &
+    --live-dir "$dir/live" --pack-revconfig "pack_revconfig_$rev.ini" > "$dir/maped.log" 2>&1 &
 maped_pid=$!
 trap 'kill $maped_pid 2>/dev/null' EXIT INT TERM
 n=0

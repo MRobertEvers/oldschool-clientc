@@ -24,7 +24,7 @@
  *   combat    the caster refused without dark_wizard.rs2; the row naming the
  *             builder's file
  *   test      RUN and Place wearing their chords; Place's refusal without a
- *             lane; the fight log filter over a live model's lines
+ *             session; the fight log filter over a live model's lines
  *   ctl       encounters / encounter-set / encounter-remove over a second
  *             connection to the same embedded server: the panel's mirror
  *             follows, a refusal says why, undo, save writes the file

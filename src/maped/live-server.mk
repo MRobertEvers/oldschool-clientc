@@ -12,7 +12,7 @@
 #   - a player parked in p_pausebutton across a script reload finishes the old
 #     dialogue and gets the new one on the next click;
 #   - a square reload sends exactly one REBUILD to the covering player;
-#   - the edited lane's spawns stand up and go; the generated lane is refused;
+#   - the edited session's spawns stand up and go; the generated session is refused;
 #   - the control link through the game port's first-byte select (0xED),
 #     HELLO / STATUS / RELOAD / CHEAT / SUBSCRIBE / BYE, and the gate's ticket.
 # Links the server core the way test-torirsserver-embed does.

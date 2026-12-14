@@ -56,18 +56,18 @@ Editor_Live_DebugBreak(
     struct EditorUi* ui,
     const char* scope);
 
-/** Restart lane (the Live panel's button, File > Restart lane): the lane
+/** Restart world (the Live panel's button, File > Restart world): the session
  *  this editor launched is stopped and started again on its last build --
  *  what a RUN that added a var asks for -- and a play client that was
- *  running starts again with it. 1 sent, 0 refused (no launched lane, a RUN
+ *  running starts again with it. 1 sent, 0 refused (no launched session, a RUN
  *  or build in flight, or the connection is gone; the status says which),
  *  -1 when this window has no Live panel. */
 int
-Editor_Live_RestartLane(struct EditorUi* ui);
+Editor_Live_RestartWorld(struct EditorUi* ui);
 
 /** ::tele `player` to ABSOLUTE tile (x, z) on `level` through the live link,
  *  as the panel's "Teleport to selection" does (a scene's Enter). 1 sent, 0
- *  refused (the live lane is not attached, or the connection is gone; the
+ *  refused (the live session is not attached, or the connection is gone; the
  *  console says which), -1 when this window has no Live panel. */
 int
 Editor_Live_Teleport(
@@ -80,7 +80,7 @@ Editor_Live_Teleport(
 /** The cheat `line` ("goto 3222 3218 0", no "::") for `player` through the
  *  live link (LIVE_CHEAT), logged in the console as the panel's own cheats
  *  are: the shop builder's and the encounter builder's Test go this way.
- *  1 sent, 0 refused (the live lane is not attached, or the connection is
+ *  1 sent, 0 refused (the live session is not attached, or the connection is
  *  gone; the console says which), -1 when this window has no Live panel. */
 int
 Editor_Live_Cheat(

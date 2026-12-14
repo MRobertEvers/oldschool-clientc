@@ -21,7 +21,7 @@
 
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
-/* The page opens the lane's web play URL in a tab of its own (a browser
+/* The page opens the session's web play URL in a tab of its own (a browser
  * cannot start a native client). 1 when the browser gave a window. */
 EM_JS(int, live_web_open, (const char* url), {
     var opened = window.open(UTF8ToString(url), '_blank');
@@ -72,7 +72,7 @@ struct LivePanel
     int button_attach;
     int button_launch;
     int button_detach;
-    /** Detach then Launch: a lane this editor launched, started again. */
+    /** Detach then Launch: a session this editor launched, started again. */
     int button_restart;
     int button_run;
     int shown_submit_serial_seen;
@@ -137,7 +137,7 @@ struct LivePanel
     /** Who this window follows ("" nobody), and the varps it asked for. */
     char following[64];
 
-    /** Restart lane was pressed and its outcome not yet said (the status
+    /** Restart world was pressed and its outcome not yet said (the status
      *  bar's "Restarting ..." is replaced by it, live_restart_outcome):
      *  model.status_serial at the press, a down status seen since, and when
      *  (the chrome's clock) it gives up waiting. */
@@ -275,9 +275,9 @@ live_refresh(
         ToriRSChrome_SetDisabled(ui->chrome, self->button_attach, running || connecting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_launch, running || connecting);
         ToriRSChrome_SetDisabled(ui->chrome, self->button_detach, !(attached || connecting));
-        /* Only a lane this editor launched: a server it merely dialled is
+        /* Only a session this editor launched: a server it merely dialled is
          * somebody else's to stop, and launching beside it would fight it
-         * for the lane's ports. */
+         * for the session's ports. */
         ToriRSChrome_SetDisabled(ui->chrome, self->button_restart,
             !((attached || connecting) && m->launched) || running || m->building || m->submit_running_id);
         /* Submit queues behind whatever is in flight -- a Submit, the
@@ -524,7 +524,7 @@ live_run_outcome(
     self->idle_build_serial = m->build_serial;
 }
 
-/** Restart lane's outcome, said once in the status bar and the console when
+/** Restart world's outcome, said once in the status bar and the console when
  *  the editor server's statuses settle it (Editor_LiveRestartOutcomeLine),
  *  or that nothing answered in 90 s: the "Restarting ..." the press said is
  *  never the last word. */
@@ -584,7 +584,7 @@ live_tick(
     live_run_outcome(ui, self);
     live_restart_outcome(ui, self);
 #if defined(__EMSCRIPTEN__)
-    /* A browser window plays the lane in a tab: tell the editor server once,
+    /* A browser window plays the session in a tab: tell the editor server once,
      * so its RUN never starts a native client for us. */
     if( !self->browser_sent )
     {
@@ -594,7 +594,7 @@ live_tick(
         type = Editor_LiveEncodePlay(&payload, TORIRSMAPED_PLAY_BROWSER);
         self->browser_sent = Editor_LiveSend(&self->transport, type, &payload);
     }
-    /* After a RUN, a lane whose account is not on the server gets its play
+    /* After a RUN, a session whose account is not on the server gets its play
      * tab (the RUN_DONE message said "open the play tab"). */
     if( self->model.run_serial != self->web_run_handled && self->model.run_step == TORIRSMAPED_RUN_STEP_IDLE )
     {
@@ -684,7 +684,7 @@ live_selection_tile(
 
 /**
  * Who a cheat or a teleport from the panel is for: the Player field when it
- * names someone, else the lane's play account while its client is on the
+ * names someone, else the session's play account while its client is on the
  * server -- the one a tester means nine times in ten, and the field used to
  * be required (an empty one sent the cheat to nobody, and nothing said so).
  * NULL with the refusal said, `what` naming the control.
@@ -740,7 +740,7 @@ live_activate(
     }
     if( widget == self->button_restart )
     {
-        (void)Editor_Live_RestartLane(ui);
+        (void)Editor_Live_RestartWorld(ui);
         return 1;
     }
     if( widget == self->button_run )
@@ -775,7 +775,7 @@ live_activate(
             if( self->model.play_state == TORIRSMAPED_PLAY_ONLINE )
                 Editor_UiLog(ui, "play: already logged in (its tab is open)");
             else if( !self->model.play_web_url[0] )
-                Editor_UiLog(ui, "play: the lane serves no web page (it launches no io_server)");
+                Editor_UiLog(ui, "play: the session serves no web page (it launches no io_server)");
             else if( !live_web_open(self->model.play_web_url) )
                 Editor_UiLog(ui, "play: the page could not open a tab (allow popups for this site)");
             return 1;
@@ -959,10 +959,10 @@ Editor_Live_RegisterWith(
     self->button_restart = ToriRSChrome_Button(ui->chrome, self->panel, "Restart world");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_attach, "Connect to a running game server at the address");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_launch,
-        "Start the lane's game server, JS5 and io servers and connect");
+        "Start the session's game server, JS5 and io servers and connect");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_restart,
         "Save the players, restart on the newest build, log them back in");
-    /* Enabled by the first status that says this editor launched the lane. */
+    /* Enabled by the first status that says this editor launched the session. */
     ToriRSChrome_SetDisabled(ui->chrome, self->button_restart, 1);
     ToriRSChrome_Separator(ui->chrome, self->panel);
     self->button_run = ToriRSChrome_Button(ui->chrome, self->panel, "Submit");
@@ -988,7 +988,7 @@ Editor_Live_RegisterWith(
     self->button_play = ToriRSChrome_Button(ui->chrome, self->panel, "Play");
     self->button_play_stop = ToriRSChrome_Button(ui->chrome, self->panel, "Stop");
     ToriRSChrome_SetTooltip(ui->chrome, self->button_play, "Start (or restart) the play client, logged into the server");
-    ToriRSChrome_SetTooltip(ui->chrome, self->button_play_stop, "Stop the lane's play client");
+    ToriRSChrome_SetTooltip(ui->chrome, self->button_play_stop, "Stop the session's play client");
     ToriRSChrome_Separator(ui->chrome, self->panel);
     self->input_player = ToriRSChrome_TextInput(ui->chrome, self->panel, "Player", "");
     self->input_varps = ToriRSChrome_TextInput(ui->chrome, self->panel, "Varps", "");
@@ -1086,7 +1086,7 @@ Editor_Live_Cheat(
         return -1;
     if( self->model.state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        Editor_UiLog(ui, "live: ::%s for %s refused: the live lane is not attached", line, player);
+        Editor_UiLog(ui, "live: ::%s for %s refused: the live session is not attached", line, player);
         return 0;
     }
     memset(&payload, 0, sizeof(payload));
@@ -1194,7 +1194,7 @@ Editor_Live_DebugBreak(
     }
     if( self->model.state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        Editor_UiStatus(ui, "Debug this: no game server is attached (Submit launches the lane)");
+        Editor_UiStatus(ui, "Debug this: no game server is attached (Submit launches the session)");
         return 0;
     }
     if( !self->model.dbg_known )
@@ -1210,7 +1210,7 @@ Editor_Live_DebugBreak(
 }
 
 int
-Editor_Live_RestartLane(struct EditorUi* ui)
+Editor_Live_RestartWorld(struct EditorUi* ui)
 {
     struct LivePanel* self;
     struct ToriRSMapEdBuf payload;
@@ -1224,12 +1224,12 @@ Editor_Live_RestartLane(struct EditorUi* ui)
         Editor_UiStatus(ui, "Restart world: this window has no Live panel (no editor server)");
         return -1;
     }
-    /* The button's own rule (live_tick): only a lane this editor launched,
+    /* The button's own rule (live_tick): only a session this editor launched,
      * and nothing in flight. */
     if( !self->model.launched
         || (self->model.state != TORIRSMAPED_LIVE_ATTACHED && self->model.state != TORIRSMAPED_LIVE_CONNECTING) )
     {
-        Editor_UiStatus(ui, "Restart world refused: this editor did not launch the lane's servers (Submit launches them)");
+        Editor_UiStatus(ui, "Restart world refused: this editor did not launch the session's servers (Submit launches them)");
         return 0;
     }
     if( self->model.run_step != TORIRSMAPED_RUN_STEP_IDLE || self->model.building )
@@ -1239,7 +1239,7 @@ Editor_Live_RestartLane(struct EditorUi* ui)
         return 0;
     }
     /* One request: the editor server runs the controlled restart -- the
-     * server tells its players, saves them and stops; the lane boots on the
+     * server tells its players, saves them and stops; the session boots on the
      * newest build; the play client logs back in at its saved tile
      * (torirs_maped_submit.c). It was Detach, Launch, Play from here, and the
      * players were not told and their play client was not watched back. */

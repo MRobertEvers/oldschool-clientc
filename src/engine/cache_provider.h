@@ -1797,9 +1797,9 @@ CacheProvider_VisitLoaded(
     void* user);
 
 /**
- * A source for records the cache does NOT hold: the map editor's lane, whose
+ * A source for records the cache does NOT hold: the map editor's session, whose
  * "Copy to new" makes a loc / npc / obj that exists as text in the content
- * tree long before any cache is built with it (editor/editor_lanerecs.h).
+ * tree long before any cache is built with it (editor/editor_sessionrecs.h).
  *
  * The record loaders call CacheProvider_AbsentRecord when the cache's group
  * was read and does not list the id. The source answers 1 after ADDING the

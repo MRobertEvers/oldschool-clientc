@@ -489,11 +489,11 @@ test_header_and_script(void)
         "the proc the panel shows:\n%s", script);
     activate(g_w.button_copy);
     CHECK(said("Copied [proc,intro_camera]") || said("the system clipboard did not take it"), "Copy script says what it did");
-    /* No lane attached: refused before the first cheat, with the reason. */
+    /* No session attached: refused before the first cheat, with the reason. */
     activate(g_w.button_send);
-    CHECK(said("Send to play client refused: no lane is live"), "Send to play client with no live lane says why, up front");
+    CHECK(said("Send to play client refused: no session is live"), "Send to play client with no live session says why, up front");
     Editor_CamPath_Hotkey(&g_ui, EDITOR_HK_CAMPATH_SEND);
-    CHECK(said("Send to play client refused: no lane is live"), "and so does campath.send_to_play");
+    CHECK(said("Send to play client refused: no session is live"), "and so does campath.send_to_play");
 
     ToriRSChrome_SetChecked(&g_chrome, g_w.check_frame, 1);
     activate(g_w.check_frame);

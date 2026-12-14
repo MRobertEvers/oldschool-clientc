@@ -2054,7 +2054,7 @@ enc_place_player(
     if( Editor_Accounts_PlacePlayer(ui, x, z, level) )
         Editor_UiStatus(ui, "Placing the play account at set %s's centre, %d,%d level %d", set->name, x, z, level);
     else
-        Editor_UiStatus(ui, "Place player refused: no Accounts panel, no lane, or the play account is not known yet");
+        Editor_UiStatus(ui, "Place player refused: no Accounts panel, no session, or the play account is not known yet");
 }
 
 int
@@ -2496,7 +2496,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
     /* Test */
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ENC_TAB_TEST);
     self->button_run = ToriRSChrome_Button(chrome, self->panel, "RUN");
-    enc_tip(ui, self->button_run, "save all, build, reload the lane");
+    enc_tip(ui, self->button_run, "save all, build, reload the session");
     edp_button_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
     self->button_place = ToriRSChrome_Button(chrome, self->panel, "Place player at set");
     enc_tip(ui, self->button_place, "the play account to the set's centre");

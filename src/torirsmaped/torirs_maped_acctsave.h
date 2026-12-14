@@ -33,7 +33,7 @@ enum
      *  whose inv states no size (configs/osrs243/all.inv). */
     TORIRSMAPED_ACCT_CONTAINERS_MAX = 32,
     TORIRSMAPED_ACCT_CONTAINER_SLOTS = 2048,
-    /** Loadouts a lane keeps, and a loadout name's length. */
+    /** Loadouts a session keeps, and a loadout name's length. */
     TORIRSMAPED_ACCT_LOADOUTS_MAX = 64,
     TORIRSMAPED_ACCT_LOADOUT_NAME_MAX = 32,
 };
@@ -155,6 +155,15 @@ ToriRSMapEd_AcctSaveRemove(
     struct ToriRSMapEdAcctSave* save,
     const char* section,
     const char* key);
+
+/** Rename every block of `[from]` to `[to]`, keys and comments kept; when
+ *  `[to]` is already stated, the `[from]` blocks are removed whole instead.
+ *  Returns 1 when anything changed. */
+int
+ToriRSMapEd_AcctSaveRenameSection(
+    struct ToriRSMapEdAcctSave* save,
+    const char* from,
+    const char* to);
 
 /** The `index`th key line of `[section]` (0 first): 1 with key and value,
  *  0 past the end. Comment and blank lines do not count. */

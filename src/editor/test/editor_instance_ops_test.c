@@ -20,7 +20,7 @@
  *             back; Save writes the files; the catalog's atlas reader takes
  *             the .wma (the squares claimed by the new area)
  *   trim      level 0 only and no locs, through the authority
- *   runtime   a lane that takes map instances: the runtime entry is the
+ *   runtime   a session that takes map instances: the runtime entry is the
  *             default, and Create writes ~map_instance_from_square_block,
  *             the npc added on entering and the one loc that leaves from
  *             inside the copy; the status bar says where the template is
@@ -457,7 +457,7 @@ test_open_and_refusals(const char* root)
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_CREATE))
               && !g_chrome.widgets[W(EDITOR_INSTANCE_W_NOTE)].hidden
               && strstr(ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)), "no loc named no_such_rope") != NULL,
-        "an exit loc the lane does not have is a note (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)));
+        "an exit loc the session does not have is a note (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)));
     /* So is a loc with no first option: nobody could click it. */
     set_text(EDITOR_INSTANCE_W_EXIT, "dead_rock");
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_CREATE))
@@ -562,7 +562,7 @@ test_open_and_refusals(const char* root)
         form.npc_state = EDITOR_INSTANCE_NAME_ABSENT;
         CHECK(Editor_InstanceValidate(picker, &form, &check) && check.npc_x == 5 * 64 + 10
                   && strstr(check.note, "no npc named goblin") != NULL,
-            "a typed npc tile, and an npc the lane lacks is a note (%s)", check.note);
+            "a typed npc tile, and an npc the session lacks is a note (%s)", check.note);
         form.npc_state = EDITOR_INSTANCE_NAME_KNOWN;
         form.loc_state = EDITOR_INSTANCE_NAME_NO_OPTION;
         CHECK(Editor_InstanceValidate(picker, &form, &check)
@@ -821,8 +821,8 @@ test_trim(void)
     CHECK(groups() == g0 && square_empty(2, 100), "Undo empties it");
 }
 
-/* A lane whose server takes map instances (TORIRSMAPED_CAP_MAP_INSTANCE,
- * stated here as torirs_maped_live.c states it for a real lane): the
+/* A session whose server takes map instances (TORIRSMAPED_CAP_MAP_INSTANCE,
+ * stated here as torirs_maped_live.c states it for a real session): the
  * runtime entry is the default, and Create writes the tree's own idiom with
  * the exit and the npc that were asked for. */
 static void
@@ -840,7 +840,7 @@ test_runtime(void)
     frame();
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_ENTRY_RUNTIME))
               && ToriRSChrome_Checked(&g_chrome, W(EDITOR_INSTANCE_W_ENTRY_RUNTIME)),
-        "a capable lane: the runtime entry is enabled and the default");
+        "a capable session: the runtime entry is enabled and the default");
     CHECK(strstr(ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_WHERE_STAMP)),
               "each player who enters gets a private copy stamped from the template")
               != NULL,

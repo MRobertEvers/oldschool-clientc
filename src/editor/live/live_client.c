@@ -73,7 +73,7 @@ live_log(
         /* One a ROW: its readers take the difference as how many of the
          * newest rows are new (Editor_BuildJobPoll, the Problems stream).
          * Counted once a call, a wrapped line hid the oldest new row from
-         * them -- on a lane, whose paths wrap, the DONE row of a failed
+         * them -- on a session, whose paths wrap, the DONE row of a failed
          * Check, which then stayed "running" for good (2026-11-11). */
         model->log_serial++;
     } while( *at );
@@ -797,7 +797,7 @@ Editor_LiveRunOutcomeLine(
         const char* what = model->restart_count > 0 ? model->restart[0] : "the server gave no reason";
         const char* colon = strstr(what, ": ");
         const char* head = model->launched
-                               ? "Submit applied nothing: the lane's server must restart on the new build for: "
+                               ? "Submit applied nothing: the session's server must restart on the new build for: "
                                : "Submit applied nothing: the game server must restart on the new build for: ";
         const char* tail = model->launched ? ". Press Restart world." : ". Restart it, then Attach again.";
         char more[24] = "";
@@ -835,15 +835,15 @@ Editor_LiveRunOutcomeLine(
     {
         /* The reason is cut so the sentence keeps what to do about it: at
          * its first ": " (the server's row is "config varp records: read at
-         * boot with ..."), and to 60 bytes. A lane this editor launched is
-         * its to restart, in one press (Editor_Live_RestartLane: the play
+         * boot with ..."), and to 60 bytes. A session this editor launched is
+         * its to restart, in one press (Editor_Live_RestartWorld: the play
          * client comes back with it); a server it only dialled is not. */
         const char* what = model->restart[0];
         const char* colon = strstr(what, ": ");
         int const length = colon ? (int)(colon - what) : (int)strlen(what);
         if( model->launched )
             snprintf(out, out_size,
-                "Submit applied, but the lane's server must restart for: %.*s. Press Restart world (Live panel, or File "
+                "Submit applied, but the session's server must restart for: %.*s. Press Restart world (Live panel, or File "
                 "menu).",
                 length < 60 ? length : 60, what);
         else
@@ -876,7 +876,7 @@ Editor_LiveRunOutcomeLine(
             outcome_add(out, out_size, "%s", note);
     }
     else if( model->run_message[0] )
-        /* Nothing was swapped in: a lane launched on the new build, a RUN
+        /* Nothing was swapped in: a session launched on the new build, a RUN
          * with nothing changed. The server's own words say which. */
         outcome_add(out, out_size, "%s", model->run_message);
     else

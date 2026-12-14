@@ -431,7 +431,7 @@ test_new_quest(void)
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, text, sizeof(text));
     CHECK(length == strlen(text) && strstr(text, "\n[varp_torirs_thistle_quest]\nscope=perm\nclientcode=default\ntransmit=no\nprotect=no\n"
                                                  "wholewrite=deny\nwholeread=deny\n"),
-        "new quest: the variable is the block the lane's build takes, with no id");
+        "new quest: the variable is the block the session's build takes, with no id");
     (void)render_titled(EDITOR_SNIPPET_ANY, "New quest variable (.varp)", "thistle", "thistle", snippet);
     CHECK(strstr(snippet, strstr(text, "\n[varp_torirs_thistle_quest]\n")) != NULL, "new quest: ...the very block the variable snippet writes");
     length = Editor_QuestFileText("thistle", NULL, EDITOR_SNIPPET_FILE_CONSTANT, text, sizeof(text));

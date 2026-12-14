@@ -132,7 +132,7 @@ Editor_SnippetRender(
  *
  *   configs/quest_<name>.varp      the quest's variable, under the name the
  *                                  panel listed ([varp_torirs_<name>_quest],
- *                                  a bare line of the lane's pack/varp.names
+ *                                  a bare line of the session's pack/varp.names
  *                                  the build numbers), so the script builds
  *                                  before any RUN; or [<name>_quest] when it
  *                                  could not list it

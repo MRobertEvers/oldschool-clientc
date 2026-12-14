@@ -377,7 +377,7 @@ Editor_ProblemsParseLine(
 
 /* ---- the line stream ---------------------------------------------------------------- */
 
-/** 1 when a build of `what` compiles the lane's scripts: Check, and the
+/** 1 when a build of `what` compiles the session's scripts: Check, and the
  *  packs a RUN (or a packs build) makes. */
 static int
 problems_compiles_scripts(uint32_t what)
@@ -925,7 +925,7 @@ Editor_BuildJobSend(
         return 0;
     }
     /* No capability test here: the bits are the HELLO's, and a runner bound
-     * after it (an embedded server's lane) is still a runner. A server that
+     * after it (an embedded server's session) is still a runner. A server that
      * has none, or is older than the kind, answers the BUILD UNSUPPORTED or
      * REFUSED, and the job ends with that status (Editor_BuildJobWhy). */
     live = Editor_LivePanelModel(ui);
@@ -975,7 +975,7 @@ Editor_BuildJobWhy(uint32_t status)
     if( status == EDITOR_HOST_OK )
         return "ok";
     if( status == EDITOR_HOST_UNSUPPORTED )
-        return "the editor server runs no such job (no lane bound, or an older server)";
+        return "the editor server runs no such job (no session bound, or an older server)";
     if( status == EDITOR_HOST_REFUSED )
         return "the editor server refused it (a build or a RUN in flight, or a bad argument)";
     if( status == EDITOR_HOST_ABSENT )
