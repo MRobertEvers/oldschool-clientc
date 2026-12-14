@@ -447,7 +447,8 @@ test_ground_decor_blocks_per_era(void)
     provider = unit_test_provider(bc);
     for( int i = 0; i < 3; i++ )
     {
-        struct ToriRS_Location* loc = calloc(1, sizeof(*loc));
+        /* The provider owns it and frees it as the loader's own. */
+        struct ToriRS_Location* loc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*loc));
 
         assert(loc);
         loc->id = ids[i];
