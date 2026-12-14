@@ -54,6 +54,10 @@ check-maped-build:
 	$(MAKE) torirsmaped
 	$(MAKE) torirsmapedctl
 	$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
+	@# torirspack and its library (torirspack_tools/libcachepack.a): a test
+	@# recipe that names the library (test-pack-inputs) rebuilt the archive
+	@# while another test linked it ("Permission denied" on Windows).
+	$(MAKE) torirspack
 
 # The full tier also reads the tree's server pack (test-torirsserver-revconfig
 # boots from it): made once when the tree has none, never rewritten here.

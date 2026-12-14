@@ -152,6 +152,120 @@ gen_row(
 static volatile int g_cancel;
 static int g_cancel_seen;
 
+/* ---- what the current generation was built from, by content --------------------
+ *
+ * state/listed.tsv: `<fnv64 of the bytes> <path>` for every file a request
+ * listed, as the build that made (or confirmed) the current generation read
+ * it. A request whose every listed file holds those bytes again changes
+ * nothing: answered at once, no build. */
+
+static int
+gen_content_hash(
+    const char* path,
+    uint64_t* out)
+{
+    FILE* f = fopen(path, "rb");
+    uint8_t buffer[1 << 16];
+    uint64_t h = 1469598103934665603ull;
+    size_t n;
+
+    if( !f )
+        return 0;
+    while( (n = fread(buffer, 1, sizeof(buffer), f)) > 0 )
+        for( size_t i = 0; i < n; i++ )
+            h = (h ^ buffer[i]) * 1099511628211ull;
+    fclose(f);
+    *out = h;
+    return 1;
+}
+
+static int
+gen_listed_recorded(
+    const char* index,
+    const char* path,
+    uint64_t* out)
+{
+    FILE* f = fopen(index, "rb");
+    char line[GEN_PATH * 2 + 32];
+    int found = 0;
+
+    if( !f )
+        return 0;
+    while( !found && fgets(line, sizeof(line), f) )
+    {
+        unsigned long long h;
+        int consumed = 0;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if( sscanf(line, "%llx %n", &h, &consumed) == 1 && consumed > 0 && strcmp(line + consumed, path) == 0 )
+        {
+            *out = (uint64_t)h;
+            found = 1;
+        }
+    }
+    fclose(f);
+    return found;
+}
+
+/* 1 when every listed file holds the bytes the current generation read. */
+static int
+gen_listed_same(
+    const char* index,
+    char** paths,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t before;
+        uint64_t now;
+
+        if( !gen_listed_recorded(index, paths[i], &before) || !gen_content_hash(paths[i], &now) || now != before )
+            return 0;
+    }
+    return count > 0;
+}
+
+static void
+gen_listed_record(
+    const char* index,
+    char** paths,
+    int count)
+{
+    char fresh[GEN_PATH + 160];
+    char line[GEN_PATH * 2 + 32];
+    FILE* in;
+    FILE* out;
+
+    snprintf(fresh, sizeof(fresh), "%s.new", index);
+    out = fopen(fresh, "wb");
+    if( !out )
+        return;
+    in = fopen(index, "rb");
+    while( in && fgets(line, sizeof(line), in) )
+    {
+        char* space = strchr(line, ' ');
+        int listed = 0;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        for( int i = 0; space && i < count && !listed; i++ )
+            listed = strcmp(space + 1, paths[i]) == 0;
+        if( !listed )
+            fprintf(out, "%s\n", line);
+    }
+    if( in )
+        fclose(in);
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t h;
+
+        if( gen_content_hash(paths[i], &h) )
+            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
+    }
+    fclose(out);
+    remove(index);
+    rename(fresh, index);
+}
+
 static void
 gen_build(
     const struct gen_session* g,
@@ -168,6 +282,7 @@ gen_build(
     char cur[GEN_PATH + 64];
     char scripts[GEN_PATH + 64];
     char probe[GEN_PATH + 128];
+    char listed[GEN_PATH + 64];
     char** trusted = NULL;
     int trusted_count = 0;
     int from_base;
@@ -224,6 +339,18 @@ gen_build(
         trusted_count++;
     }
     trust = !from_base && (req->flags & DEVSTORE_REQUEST_CATCH_UP) == 0;
+    snprintf(listed, sizeof(listed), "%s/listed.tsv", state);
+    if( trust && gen_listed_same(listed, trusted, trusted_count) )
+    {
+        a->outcome = DEVSTORE_NO_CHANGE;
+        snprintf(a->message, sizeof(a->message),
+                 "the listed files hold the bytes generation %u was built from: nothing to build", (unsigned)current);
+        for( int i = 0; i < trusted_count; i++ )
+            free(trusted[i]);
+        free(trusted);
+        a->total_ms = (uint32_t)(gen_now_ms() - t0);
+        return;
+    }
     if( trust && trusted_count == 0 )
     {
         a->outcome = DEVSTORE_NO_CHANGE;
@@ -284,6 +411,10 @@ gen_build(
     }
     fflush(stdout);
     cp_prevbuild_trust_changed(NULL, 0);
+    /* What the generation now current was built from (a build that changed
+     * nothing confirmed it). */
+    if( rc == 0 )
+        gen_listed_record(listed, trusted, trusted_count);
     for( int i = 0; i < trusted_count; i++ )
         free(trusted[i]);
     free(trusted);
@@ -670,4 +801,324 @@ TorirsPack_Serve(
     }
     pthread_join(reader, NULL);
     return 0;
+}
+
+/* ---- the verifier ------------------------------------------------------------ *
+ *
+ * The generation against the same content built from nothing: a full exact
+ * build into a scratch folder (no previous build, no trusted list), the
+ * generation materialized beside it, every cache file compared byte for byte,
+ * and where a half differs, its groups one by one for the rows. The verdict
+ * goes to gen/<n>/verify (devstore.h). It assumes the content tree holds no
+ * change the generation was not built from: the editor server starts it when
+ * its changed set is empty, and drops a verdict a later Submit overtook.
+ */
+
+#include "dat2disk.h"
+#include "dat2overlay.h"
+#include "reference_table.h"
+
+static int
+verify_same_file(
+    const char* a,
+    const char* b)
+{
+    FILE* fa = fopen(a, "rb");
+    FILE* fb = fopen(b, "rb");
+    int same = fa && fb;
+    char ba[1 << 16];
+    char bb[1 << 16];
+
+    while( same )
+    {
+        size_t na = fread(ba, 1, sizeof(ba), fa);
+        size_t nb = fread(bb, 1, sizeof(bb), fb);
+
+        if( na != nb || memcmp(ba, bb, na) != 0 )
+            same = 0;
+        if( na == 0 )
+            break;
+    }
+    if( fa )
+        fclose(fa);
+    if( fb )
+        fclose(fb);
+    return same;
+}
+
+/* Rows for the groups of `half` that differ between two packed caches. */
+static int
+verify_group_rows(
+    const char* half,
+    const char* expected_dir,
+    const char* actual_dir,
+    FILE* out,
+    int rows)
+{
+    struct RSCache_Dat2Disk* e = RSCache_Dat2DiskOpenPlainReadOnly(expected_dir);
+    struct RSCache_Dat2Disk* a = RSCache_Dat2DiskOpenPlainReadOnly(actual_dir);
+    int more = 0;
+
+    for( int t = 0; e && a && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+    {
+        struct RSCache_ReferenceTable* et = RSCache_Dat2DiskReferenceTable(e, t);
+        struct RSCache_ReferenceTable* at = RSCache_Dat2DiskReferenceTable(a, t);
+        int n = et ? et->id_count : 0;
+
+        if( !et && !at )
+            continue;
+        if( !et || !at )
+        {
+            if( rows < 64 )
+                fprintf(out, "row %s idx%d is %s\n", half, t, et ? "missing from the generation" : "extra in the generation");
+            else
+                more++;
+            rows++;
+            continue;
+        }
+        for( int k = 0; k < n; k++ )
+        {
+            int id = et->ids[k];
+            uint8_t* x = NULL;
+            uint8_t* y = NULL;
+            int xs = 0;
+            int ys = 0;
+            int differs;
+
+            e->store.get(e->store.user, t, id, &x, &xs);
+            if( a->store.get(a->store.user, t, id, &y, &ys) != 1 )
+                differs = 1;
+            else
+                differs = xs != ys || memcmp(x, y, (size_t)xs) != 0;
+            free(x);
+            free(y);
+            if( !differs )
+                continue;
+            if( rows < 64 )
+                fprintf(out, "row %s idx%d group %d differs\n", half, t, id);
+            else
+                more++;
+            rows++;
+        }
+    }
+    RSCache_Dat2DiskFree(e);
+    RSCache_Dat2DiskFree(a);
+    (void)more;
+    return rows;
+}
+
+int
+TorirsPack_Verify(
+    int argc,
+    char** argv,
+    TorirsPack_CommandFn command)
+{
+    struct gen_session g;
+    struct DevStore_Request req;
+    const char* changed[1];
+    char verify[GEN_PATH + 64];
+    char pair[GEN_PATH + 96];
+    char mat[GEN_PATH + 96];
+    char vstate[GEN_PATH + 96];
+    char vscripts[GEN_PATH + 96];
+    char gen_dir[GEN_PATH + 64];
+    char tmp[GEN_PATH + 128];
+    char final_path[GEN_PATH + 128];
+    char why[512] = "";
+    double t0 = gen_now_ms();
+    uint32_t generation;
+    const char* verdict = "ok";
+    int rows = 0;
+    int rc;
+    FILE* out;
+    char* rows_text = NULL;
+    size_t rows_size = 0;
+    FILE* rows_out;
+
+    memset(&req, 0, sizeof(req));
+    req.changed = changed;
+    {
+        /* --generation <n> is the verifier's own option; the rest the
+         * service's. */
+        int n = 0;
+        char** rest = calloc((size_t)argc + 1, sizeof(char*));
+
+        assert(rest);
+        generation = DEVSTORE_GEN_NONE;
+        for( int i = 0; i < argc; i++ )
+        {
+            if( i >= 2 && strcmp(argv[i], "--generation") == 0 && i + 1 < argc )
+            {
+                generation = (uint32_t)strtoul(argv[++i], NULL, 10);
+                continue;
+            }
+            rest[n++] = argv[i];
+        }
+        rc = gen_options(n, rest, &g, NULL, NULL);
+        free(rest);
+        if( !rc )
+            return 2;
+    }
+    if( generation == DEVSTORE_GEN_NONE )
+        generation = DevStore_Current(g.session);
+    if( generation == DEVSTORE_GEN_NONE )
+    {
+        fprintf(stderr, "torirspack verify: %s has no generation\n", g.session);
+        return 2;
+    }
+    snprintf(verify, sizeof(verify), "%s/%s/verify", g.session, DEVSTORE_DIR);
+    gen_remove_tree(verify);
+    gen_mkdir(verify);
+    snprintf(pair, sizeof(pair), "%s/pair", verify);
+    snprintf(mat, sizeof(mat), "%s/mat", verify);
+    snprintf(vstate, sizeof(vstate), "%s/state", verify);
+    snprintf(vscripts, sizeof(vscripts), "%s/scripts", verify);
+    gen_mkdir(vstate);
+    gen_mkdir(mat);
+    {
+        char rows_path[GEN_PATH + 96];
+
+        snprintf(rows_path, sizeof(rows_path), "%s/rows.txt", verify);
+        rows_out = fopen(rows_path, "w+b");
+        assert(rows_out);
+    }
+
+    /* 1. The content from nothing. */
+    {
+        char* sub[24];
+        int n = 0;
+
+        sub[n++] = g.self;
+        sub[n++] = "submit";
+        sub[n++] = "--content";
+        sub[n++] = g.content;
+        sub[n++] = "--world";
+        sub[n++] = g.world;
+        sub[n++] = "--pair-out";
+        sub[n++] = pair;
+        sub[n++] = "--repo";
+        sub[n++] = g.repo;
+        sub[n++] = "--cache-base";
+        sub[n++] = g.cache_base;
+        sub[n++] = "--session";
+        sub[n++] = vstate;
+        sub[n++] = "--scripts";
+        sub[n++] = vscripts;
+        if( g.sscompile[0] )
+        {
+            sub[n++] = "--sscompile";
+            sub[n++] = g.sscompile;
+        }
+        if( g.python[0] )
+        {
+            sub[n++] = "--python";
+            sub[n++] = g.python;
+        }
+        sub[n] = NULL;
+        rc = TorirsPack_Submit(n, sub, command);
+    }
+    fflush(stdout);
+    if( rc != 0 )
+    {
+        verdict = "failed";
+        fprintf(rows_out, "row the from-nothing build failed (see the verifier's log)\n");
+        rows = 1;
+    }
+
+    /* 2. The generation, materialized; 3. compared. */
+    for( int k = 0; rc == 0 && k < 2; k++ )
+    {
+        const char* half = k == 0 ? "client" : "server";
+        char half_dir[GEN_PATH + 64];
+        char expected[GEN_PATH + 128];
+        char actual[GEN_PATH + 128];
+        static const char* const files[] = { "main_file_cache.dat2", "main_file_cache.idx255", NULL };
+        int half_differs = 0;
+
+        DevStore_HalfDir(g.session, generation, (enum DevStore_Half)k, half_dir, sizeof(half_dir));
+        snprintf(expected, sizeof(expected), "%s/%s", pair, half);
+        snprintf(actual, sizeof(actual), "%s/%s", mat, half);
+        if( !DevStore_Materialize(half_dir, actual, why, sizeof(why)) )
+        {
+            verdict = "failed";
+            fprintf(rows_out, "row the generation's %s half does not materialize: %s\n", half, why);
+            rows++;
+            break;
+        }
+        for( int f = 0; files[f]; f++ )
+        {
+            char x[GEN_PATH + 200];
+            char y[GEN_PATH + 200];
+
+            snprintf(x, sizeof(x), "%s/%s", expected, files[f]);
+            snprintf(y, sizeof(y), "%s/%s", actual, files[f]);
+            if( !verify_same_file(x, y) )
+                half_differs = 1;
+        }
+        for( int t = 0; !half_differs && t < RSCACHE_DAT2_DISK_TABLE_CAPACITY; t++ )
+        {
+            char x[GEN_PATH + 200];
+            char y[GEN_PATH + 200];
+            FILE* probe;
+
+            snprintf(x, sizeof(x), "%s/main_file_cache.idx%d", expected, t);
+            snprintf(y, sizeof(y), "%s/main_file_cache.idx%d", actual, t);
+            probe = fopen(x, "rb");
+            if( probe )
+            {
+                fclose(probe);
+                if( !verify_same_file(x, y) )
+                    half_differs = 1;
+            }
+            else if( (probe = fopen(y, "rb")) != NULL )
+            {
+                fclose(probe);
+                half_differs = 1;
+            }
+        }
+        if( half_differs )
+        {
+            verdict = "mismatch";
+            rows = verify_group_rows(half, expected, actual, rows_out, rows);
+            if( rows == 0 )
+            {
+                fprintf(rows_out, "row %s: the files differ in their layout, every group the same\n", half);
+                rows++;
+            }
+        }
+    }
+    if( rows > 64 )
+        fprintf(rows_out, "row ... and %d more\n", rows - 64);
+    fflush(rows_out);
+    {
+        long size = ftell(rows_out);
+
+        rows_text = calloc((size_t)(size > 0 ? size : 0) + 1, 1);
+        assert(rows_text);
+        if( size > 0 && fseek(rows_out, 0, SEEK_SET) == 0 )
+            rows_size = fread(rows_text, 1, (size_t)size, rows_out);
+        rows_text[rows_size] = '\0';
+    }
+    fclose(rows_out);
+
+    /* The verdict, beside the generation (never inside its halves). */
+    DevStore_GenDir(g.session, generation, gen_dir, sizeof(gen_dir));
+    snprintf(tmp, sizeof(tmp), "%s/%s.tmp", gen_dir, DEVSTORE_VERIFY_FILE);
+    snprintf(final_path, sizeof(final_path), "%s/%s", gen_dir, DEVSTORE_VERIFY_FILE);
+    out = fopen(tmp, "wb");
+    if( out )
+    {
+        fprintf(out, "%s\ngeneration %u\nverdict %s\nms %u\n%send\n", DEVSTORE_VERIFY_HEADER, (unsigned)generation,
+                verdict, (unsigned)(gen_now_ms() - t0), rows_text ? rows_text : "");
+        fclose(out);
+        remove(final_path);
+        rename(tmp, final_path);
+    }
+    printf("torirspack verify: generation %u: %s (%d row(s), %.0f ms)\n", (unsigned)generation, verdict, rows,
+           gen_now_ms() - t0);
+    if( rows_text )
+        fputs(rows_text, stdout);
+    free(rows_text);
+    gen_remove_tree(verify);
+    return strcmp(verdict, "ok") == 0 ? 0 : 1;
 }

@@ -558,6 +558,11 @@ RSCache_PackBuild(
     RSCache_Dat2DiskWriteFlush();
     if( !ok )
         return 0;
+    /* Every index skipped (RSCache_PackIndexFormat.skip): nothing was
+     * written, and there is no master index of this folder to state. */
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", out_dir);
+    if( stat(path, &info) != 0 )
+        return 1;
 
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(out_dir);
     if( !disk )

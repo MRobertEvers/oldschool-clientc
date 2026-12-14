@@ -1998,6 +1998,32 @@ cp_exact_finish(
     memset(&memo_out, 0, sizeof(memo_out));
     have_previous = exact_previous_open(ctx);
 
+    /* A partial build that left every index to the previous generation
+     * wrote no cache: nothing to re-state, and the memo carries over whole. */
+    if( ctx->gen_partial )
+    {
+        char packed[1200];
+        FILE* probe;
+
+        snprintf(packed, sizeof(packed), "%s/main_file_cache.dat2", out_dir);
+        probe = fopen(packed, "rb");
+        if( probe )
+            fclose(probe);
+        else
+        {
+            if( have_previous && ctx->exact_memo_out[0] )
+            {
+                for( int i = 0; i < g_prev.memo.count; i++ )
+                    exact_memo_add(&memo_out, &g_prev.memo.entries[i]);
+                if( !exact_memo_write(&memo_out, ctx->exact_memo_out, EXACT_MEMO_GENERATION | ctx->gen_number) )
+                    return 0;
+            }
+            exact_memo_free(&memo_out);
+            exact_previous_close();
+            printf("  every index left to the previous generation: nothing re-stated\n");
+            return 1;
+        }
+    }
     snprintf(tmp, sizeof(tmp), "%s/exact.tmp", out_dir);
     if( !mkdir_one(tmp) )
     {

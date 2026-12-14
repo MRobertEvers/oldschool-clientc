@@ -1609,6 +1609,14 @@ cp_prevbuild_trust_changed(
     g_trust.on = 1;
 }
 
+const char* const*
+cp_prevbuild_trusted_paths(int* out_count)
+{
+    assert(out_count);
+    *out_count = g_trust.on ? g_trust.count : 0;
+    return g_trust.on ? (const char* const*)g_trust.paths : NULL;
+}
+
 /* 1 when the trusted list says `read` cannot have moved. */
 static int
 trusted_same(const struct CP_Read* read)
@@ -3259,12 +3267,21 @@ table_touched_make(struct CP_PrevBuild* pb)
 
             if( read->path[0] == '@' )
                 continue;
+            /* A server script: no client index compiles or packs one (the
+             * record walk stats it in passing, under a configs root). */
+            {
+                size_t n = strlen(read->path);
+
+                if( n > 4 && strcmp(read->path + n - 4, ".rs2") == 0 )
+                    continue;
+            }
             /* The trusted list first; a listed path (or its folder) is then
              * asked of the file system: a folder listing an edited file names
              * the same files as before. */
             if( read_moved(read) )
             {
                 g_table_touched[u->table] = 1;
+                printf("torirspack: index %d is written: %s moved\n", (int)u->table, read->path);
                 break;
             }
         }
@@ -3285,7 +3302,11 @@ cp_prevbuild_table_untouched(
     if( !pb->session_same || !pb->statements_same )
         return 0;
     if( !cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0) )
+    {
+        printf("torirspack: index %d is written: the previous build kept no record of what it read\n",
+               (int)table);
         return 0;
+    }
     if( !g_table_touched_made )
         table_touched_make(pb);
     return !g_table_touched[table];
@@ -3301,6 +3322,36 @@ cp_prevbuild_table_reads_stand_in(
     assert(pb);
     previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
     return previous && set_has(&previous->reads, CP_READ_FILE, "@stand-in");
+}
+
+int
+cp_prevbuild_stand_in_stamps(
+    const struct CP_PrevBuild* pb,
+    int32_t table,
+    uint64_t* out_env,
+    uint64_t* out_names)
+{
+    const struct CP_Unit* previous;
+    int have = 0;
+
+    assert(pb);
+    assert(out_env);
+    assert(out_names);
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    for( int i = 0; previous && i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@stand-env") == 0 )
+        {
+            *out_env = previous->reads.reads[i].stamp;
+            have |= 1;
+        }
+        if( strcmp(previous->reads.reads[i].path, "@stand-names") == 0 )
+        {
+            *out_names = previous->reads.reads[i].stamp;
+            have |= 2;
+        }
+    }
+    return have == 3;
 }
 
 void

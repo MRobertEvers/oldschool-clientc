@@ -25,6 +25,11 @@ int TorirsPack_Gen(int argc, char** argv, TorirsPack_CommandFn command);
 
 int TorirsPack_Serve(int argc, char** argv, TorirsPack_CommandFn command);
 
+/** `torirspack verify <the serve options> [--generation <n>]`: the generation
+ *  (default the current one) against the same content built from nothing;
+ *  the verdict into gen/<n>/verify (devstore.h). Exit 0 ok, 1 otherwise. */
+int TorirsPack_Verify(int argc, char** argv, TorirsPack_CommandFn command);
+
 /** 1 when the service's request in flight was cancelled: the build asks it
  *  last before it publishes a generation, and publishes nothing then. */
 int TorirsPack_GenCancelled(void);

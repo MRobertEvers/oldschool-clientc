@@ -11241,11 +11241,11 @@ test-pack-lock: | $(OBJ_DIR)
 # input edited, removed and added in turn. No cache, no content tree.
 .PHONY: test-pack-inputs
 test-pack-inputs: torirspack-lib
-	@mkdir -p $(OBJ_DIR)
+	@mkdir -p $(OBJ_DIR)/tmp
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test \
 		torirsserver/test/pack_inputs_test.c torirsserver/torirs_pack_inputs.c \
 		torirsserver/torirs_spawn_text.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
-	./$(OBJ_DIR)/pack_inputs_test
+	TMPDIR=$(abspath $(OBJ_DIR)/tmp) ./$(OBJ_DIR)/pack_inputs_test
 
 # The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
 # parser and the index's byte format, both under torirsserver/ and linked

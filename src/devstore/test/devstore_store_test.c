@@ -105,9 +105,13 @@ table_of(
         RSCache_ReferenceTableSetHasArchive(table, groups[i].id, true);
         table->archives[groups[i].id].crc = (int)RSCache_Crc32Buffer(c, size);
         table->archives[groups[i].id].version = 3;
-        table->archives[groups[i].id].children.count = 1;
+        /* A maps index group is a square's region group: terrain and locs,
+         * files 0 and 1 (RSCache_MapDat2ArchiveId). */
+        table->archives[groups[i].id].children.count = index == 5 ? 2 : 1;
         table->archives[groups[i].id].children.files =
-            calloc(1, sizeof(*table->archives[groups[i].id].children.files));
+            calloc(2, sizeof(*table->archives[groups[i].id].children.files));
+        if( index == 5 )
+            table->archives[groups[i].id].children.files[1].id = 1;
         table->ids[n++] = groups[i].id;
         free(c);
     }
@@ -488,6 +492,54 @@ main(
     CHECK(DevStore_Current(session) == 2, "an aborted writer publishes nothing");
     w = DevStore_WriterBegin(session, 1, "", base, why, sizeof(why));
     CHECK(w == NULL, "a writer on a generation that is not current is refused");
+
+    /* A square's group in client_groups always has its square line. */
+    {
+        char sq_base[1300];
+        char sq_pair[1300];
+        char sq_client[1400];
+        char sq_session[1300];
+        static const struct grp sq_before[] = { { 5, 12850, "m50_50 and l50_50" }, { 5, 12851, "m50_51" } };
+        static const struct grp sq_after[] = { { 5, 12850, "m50_50 and l50_50, a loc placed" },
+                                               { 5, 12851, "m50_51" }, { 5, 13107, "a new square 51 51" } };
+        static const int sq_order[] = { 5 };
+        struct DevStore_Writer* sw;
+        struct DevStore_Delta sd;
+        int has_50 = 0;
+        int has_51 = 0;
+
+        snprintf(sq_base, sizeof(sq_base), "%s/sq_base", argv[1]);
+        snprintf(sq_pair, sizeof(sq_pair), "%s/sq_pair", argv[1]);
+        snprintf(sq_client, sizeof(sq_client), "%s/client", sq_pair);
+        snprintf(sq_session, sizeof(sq_session), "%s/sq_session", argv[1]);
+        write_cache(sq_base, sq_before, 2, sq_order, 1);
+        MKDIR(sq_pair);
+        write_cache(sq_client, sq_after, 3, sq_order, 1);
+        sw = DevStore_WriterBegin(sq_session, DEVSTORE_GEN_NONE, sq_base, "", why, sizeof(why));
+        memset(&sd, 0, sizeof(sd));
+        CHECK(sw && DevStore_WriterTakeHalf(sw, DEVSTORE_HALF_CLIENT, sq_client, 0, &sd, why, sizeof(why)),
+              "a maps index half is taken");
+        for( int i = 0; i < sd.square_count; i++ )
+        {
+            has_50 |= sd.squares[i].x == 50 && sd.squares[i].z == 50;
+            has_51 |= sd.squares[i].x == 51 && sd.squares[i].z == 51;
+        }
+        CHECK(sd.client_group_count == 2, "two maps groups moved (one changed, one added)");
+        CHECK(has_50, "the changed square's group has its square line");
+        CHECK(has_51, "the added square's group has its square line");
+        CHECK(sd.square_count == 2, "and no other square");
+        for( int i = 0; i < sd.client_group_count; i++ )
+        {
+            int found = 0;
+
+            for( int k = 0; k < sd.square_count; k++ )
+                found |= sd.client_groups[i].index == 5 && sd.squares[k].x == (sd.client_groups[i].group >> 8) &&
+                         sd.squares[k].z == (sd.client_groups[i].group & 0xFF);
+            CHECK(found, "every maps group in client_groups has its square line");
+        }
+        DevStore_DeltaFree(&sd);
+        DevStore_WriterAbort(sw);
+    }
 
     printf("devstore store: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

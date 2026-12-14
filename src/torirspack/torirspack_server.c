@@ -186,6 +186,8 @@ struct ts_type
 
 struct TorirsPack_Server
 {
+    /* Indexes not written (TorirsPack_ServerSkipIndexes), one bit each. */
+    uint64_t skip_indexes;
     const struct RSCache_PackRevConfig* config;
     int output;
     uint32_t bit;
@@ -1799,6 +1801,17 @@ src_index_format(
 
     format->protocol = 7;
     format->named = !index_has_records(server, index);
+    if( index->id < 64 && (server->skip_indexes & ((uint64_t)1 << index->id)) )
+        format->skip = 1;
+}
+
+void
+TorirsPack_ServerSkipIndexes(
+    struct TorirsPack_Server* server,
+    uint64_t mask)
+{
+    assert(server);
+    server->skip_indexes = mask;
 }
 
 int

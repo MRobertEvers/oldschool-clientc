@@ -1515,13 +1515,22 @@ dw_meaning(
     {
         if( index == 2 )
             dw_file_diff(old_disk, new_disk, index, group, dw_client_record, l);
-        else if( index == 5 && named )
+        else if( index == 5 )
         {
-            int x;
-            int z;
+            int x = -1;
+            int z = -1;
 
-            if( dw_square_of(hash, &x, &z) )
+            /* A named maps index names its squares' m/l groups; an unnamed
+             * one (the 243 cache) keeps each square in one region group
+             * whose id is the square's (RSCache_MapSquareId: x << 8 | z). */
+            if( named ? dw_square_of(hash, &x, &z)
+                      : (rt && group >= 0 && group <= 0xFFFF && RSCache_ReferenceTableChildCount(rt, group) >= 2) )
             {
+                if( !named )
+                {
+                    x = group >> 8;
+                    z = group & 0xFF;
+                }
                 struct DevStore_Delta* d = l->d;
 
                 DW_PUSH(d->squares, d->square_count, l->cap_sq);
@@ -1615,12 +1624,15 @@ dw_take_half(
     size_t why_size)
 {
     struct dw_half* h = &w->half[half];
-    struct RSCache_Dat2Disk* pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
+    struct RSCache_Dat2Disk* pair;
     struct RSCache_Dat2Disk* old_disk = NULL;
     uint8_t order[256];
     int order_count = 0;
     int ok = 1;
 
+    if( partial && !DevStore_IsCacheDir(cache_dir) )
+        return 1;
+    pair = RSCache_Dat2DiskOpenPlainReadOnly(cache_dir);
     if( !pair )
     {
         dw_why(why, why_size, "%s does not open as a cache", cache_dir);
@@ -1635,6 +1647,13 @@ dw_take_half(
     }
     else if( h->ov.base_path[0] )
         old_disk = RSCache_Dat2DiskOpenReadOnlyLazy(h->ov.base_path);
+    if( partial && !DevStore_IsCacheDir(cache_dir) )
+    {
+        /* A partial build that wrote no index: the half is the parent's. */
+        RSCache_Dat2DiskFree(pair);
+        RSCache_Dat2DiskFree(old_disk);
+        return 1;
+    }
     if( !dw_order_from_layout(cache_dir, order, &order_count) )
     {
         dw_why(why, why_size, "%s has no idx255", cache_dir);
