@@ -1317,6 +1317,11 @@ static struct
     char layout[1200];
     struct Session session;
     struct CP_Ctx ctx;
+    /* The server output's builder, its gathered lists and laid-out files
+     * kept (TorirsPack_ServerReset); NULL until a build makes one. */
+    struct TorirsPack_Server* server;
+    /* Its lists across a load of the layout (TorirsPack_ServerRelease). */
+    struct TorirsPack_Held* held;
     int layout_count;
     char** layout_paths;
     int64_t* layout_sizes;
@@ -1429,6 +1434,12 @@ resident_close(void)
 {
     if( !g_res.open )
         return;
+    if( g_res.server )
+    {
+        TorirsPack_HeldFree(g_res.held);
+        g_res.held = TorirsPack_ServerRelease(g_res.server);
+        g_res.server = NULL;
+    }
     cp_rev_close(&g_res.ctx);
     exact_empty_remove(g_res.ctx.rev_empty_base);
     session_free(&g_res.session);
@@ -1479,6 +1490,7 @@ write_server(
     struct ToriRSMapSpawnsEncoded spawns;
     struct BuildRecord record;
     uint32_t crc = 0;
+    int collected = 0;
     int ok;
 
     memset(&record, 0, sizeof(record));
@@ -1490,7 +1502,26 @@ write_server(
     if( !make_dir(out_dir) )
         return 0;
     memset(&spawns, 0, sizeof(spawns));
-    server = TorirsPack_ServerNew(&s->config, output);
+    if( g_res.resident && g_res.server )
+    {
+        server = g_res.server;
+        TorirsPack_ServerReset(server);
+    }
+    else
+    {
+        server = TorirsPack_ServerNew(&s->config, output);
+        if( g_res.resident && g_res.held )
+        {
+            TorirsPack_ServerTake(server, g_res.held);
+            g_res.held = NULL;
+        }
+        /* The service with its units and no lists: the gathering on disk is
+         * an older build's, not the one the units describe. Gathered afresh. */
+        else if( g_res.resident && g_res.have )
+            s->gathered_in[0] = '\0';
+    }
+    if( g_res.resident )
+        g_res.server = server;
     ok = write_server_record(s, server, output, &record);
     build_phase("server: the input manifest");
     ok = ok && (!s->carried.sources.scripts[0] ||
@@ -1512,9 +1543,6 @@ write_server(
         struct CP_ReadSet reads;
 
         memset(&reads, 0, sizeof(reads));
-        /* Held by the service: those bytes are the previous gathering. */
-        if( g_res.resident && g_res.have && g_res.gathered && s->gathered_in[0] )
-            TorirsPack_ServerGatheredFromBytes(server, g_res.gathered, g_res.gathered_size);
         if( s->prevbuild && s->gathered_in[0] && cp_prevbuild_unit_same(s->prevbuild, -2) )
             TorirsPack_ServerGathered(server, s->gathered_in);
         else if( s->prevbuild )
@@ -1532,6 +1560,7 @@ write_server(
         if( s->prevbuild )
             cp_track_open(&reads);
         ok = TorirsPack_ServerCollect(server, ctx);
+        collected = ok;
         if( s->prevbuild )
         {
             cp_track_close(&reads);
@@ -1551,8 +1580,6 @@ write_server(
         }
         cp_read_set_free(&reads);
     }
-    if( ok && s->gathered_out[0] && g_res.resident )
-        TorirsPack_ServerGatheredBytes(server, &g_res.next_gathered, &g_res.next_gathered_size);
     if( ok && s->gathered_out[0] && (!g_res.resident || g_res.snapshot) )
     {
         char path[1300];
@@ -1664,7 +1691,16 @@ write_server(
         else
             print_error(&err);
     }
-    TorirsPack_ServerFree(server);
+    /* The service keeps it. A build that failed after the gathering leaves
+     * lists newer than the units it gives back: not trusted again. */
+    if( g_res.resident && (ok || !collected) )
+        TorirsPack_ServerReset(server);
+    else
+    {
+        TorirsPack_ServerFree(server);
+        if( g_res.resident )
+            g_res.server = NULL;
+    }
     ToriRSMapSpawns_EncodedFree(&spawns);
     build_record_free(&record);
     return ok;

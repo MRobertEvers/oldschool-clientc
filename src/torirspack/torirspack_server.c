@@ -183,6 +183,12 @@ struct ts_type
     /* client_ids' file for this type. */
     uint8_t* client_ids;
     uint32_t client_ids_size;
+    /* The build service's server (TorirsPack_ServerReset): the lists are the
+     * previous build's, not gathered again (`clean`), and its files were laid
+     * out from them (`built`): neither is done again, and its group is the
+     * previous generation's (inherited). */
+    int clean;
+    int built;
 };
 
 struct TorirsPack_Server
@@ -229,6 +235,10 @@ struct TorirsPack_Server
     /* Named groups whose files a caller supplies (TorirsPack_ServerGroup):
      * `names`, `inputs`, `engine_ids` and the mapspawns index's two.
      * Borrowed. */
+    /* The types' lists hold the previous build's gathering (a server kept
+     * between builds, TorirsPack_ServerReset): it is neither read back nor,
+     * for a type taken whole, copied. */
+    int lists_held;
     /* TorirsPack_ServerGathered: what a previous build gathered, read back
      * instead of gathering (NULL: gather). */
     const char* gathered_from;
@@ -407,6 +417,158 @@ TorirsPack_ServerFree(struct TorirsPack_Server* server)
     if( server->reuse_disk )
         RSCache_Dat2DiskFree(server->reuse_disk);
     free(server);
+}
+
+void
+TorirsPack_ServerReset(struct TorirsPack_Server* server)
+{
+    assert(server);
+    RSCache_Dat2DiskFree(server->previous_disk);
+    server->previous_disk = NULL;
+    server->skip_indexes = 0;
+    free(server->client_id_groups);
+    server->client_id_groups = NULL;
+    server->client_id_group_count = 0;
+    free(server->register_groups);
+    server->register_groups = NULL;
+    server->register_group_count = 0;
+    free(server->scripts_dir);
+    server->scripts_dir = NULL;
+    free(server->scripts_dbg);
+    server->scripts_dbg = NULL;
+    server->scripts_dbg_size = 0;
+    server->scripts_index = NULL;
+    server->scripts_file_count = 0;
+    server->scripts_written = 0;
+    free(server->blob);
+    server->blob = NULL;
+    server->extra_count = 0;
+    server->gathered_from = NULL;
+    server->gathered_reused = 0;
+    server->gathered_bytes = NULL;
+    server->gathered_bytes_size = 0;
+    server->gathered_types_from = NULL;
+    server->gathered_common = 0;
+    server->gathered_common_reads = NULL;
+    server->gathered_taken = 0;
+    server->gathered_delta = 0;
+    server->reuse_inputs = NULL;
+    server->reuse_dir[0] = '\0';
+    if( server->reuse_disk )
+        RSCache_Dat2DiskFree(server->reuse_disk);
+    server->reuse_disk = NULL;
+    server->reuse_tried = 0;
+    server->scripts_reused = 0;
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+
+        /* The registers are read again with the records' check. */
+        free(type->register_text);
+        type->register_text = NULL;
+        type->register_size = 0;
+        free(type->reg);
+        type->reg = NULL;
+        type->clean = 0;
+    }
+    server->lists_held = 1;
+}
+
+/* A server's gathered lists without the server (whose types point into a
+ * layout about to be freed): by type name. */
+struct TorirsPack_Held
+{
+    int count;
+    struct
+    {
+        char* name;
+        struct ts_list bodies;
+        struct ts_list bands;
+        int has_default;
+        uint8_t* default_section;
+        uint32_t default_size;
+    } * types;
+};
+
+struct TorirsPack_Held*
+TorirsPack_ServerRelease(struct TorirsPack_Server* server)
+{
+    struct TorirsPack_Held* held;
+
+    if( !server )
+        return NULL;
+    held = calloc(1, sizeof(*held));
+    assert(held);
+    held->types = calloc((size_t)server->type_count + 1, sizeof(*held->types));
+    assert(held->types);
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+
+        if( !server->lists_held || !type->records )
+            continue;
+        held->types[held->count].name = strdup(type->layout->name);
+        assert(held->types[held->count].name);
+        held->types[held->count].bodies = type->bodies;
+        held->types[held->count].bands = type->bands;
+        held->types[held->count].has_default = type->has_default;
+        held->types[held->count].default_section = type->default_section;
+        held->types[held->count].default_size = type->default_size;
+        memset(&type->bodies, 0, sizeof(type->bodies));
+        memset(&type->bands, 0, sizeof(type->bands));
+        type->default_section = NULL;
+        type->default_size = 0;
+        type->has_default = 0;
+        held->count++;
+    }
+    TorirsPack_ServerFree(server);
+    return held;
+}
+
+void
+TorirsPack_HeldFree(struct TorirsPack_Held* held)
+{
+    if( !held )
+        return;
+    for( int i = 0; i < held->count; i++ )
+    {
+        free(held->types[i].name);
+        ts_list_free(&held->types[i].bodies);
+        ts_list_free(&held->types[i].bands);
+        free(held->types[i].default_section);
+    }
+    free(held->types);
+    free(held);
+}
+
+void
+TorirsPack_ServerTake(
+    struct TorirsPack_Server* server,
+    struct TorirsPack_Held* held)
+{
+    assert(server);
+    assert(held);
+    for( int t = 0; t < server->type_count; t++ )
+    {
+        struct ts_type* type = &server->types[t];
+
+        for( int k = 0; k < held->count; k++ )
+        {
+            if( !held->types[k].name || strcmp(held->types[k].name, type->layout->name) != 0 )
+                continue;
+            type->bodies = held->types[k].bodies;
+            type->bands = held->types[k].bands;
+            type->has_default = held->types[k].has_default;
+            type->default_section = held->types[k].default_section;
+            type->default_size = held->types[k].default_size;
+            memset(&held->types[k].bodies, 0, sizeof(held->types[k].bodies));
+            memset(&held->types[k].bands, 0, sizeof(held->types[k].bands));
+            held->types[k].default_section = NULL;
+            break;
+        }
+    }
+    server->lists_held = 1;
+    TorirsPack_HeldFree(held);
 }
 
 static struct ts_type*
@@ -1095,7 +1257,8 @@ static void
 ts_list_take_unplanned(
     struct ts_list* to,
     struct ts_list* from,
-    int cp)
+    int cp,
+    int copy)
 {
     for( int i = 0; i < from->count; i++ )
     {
@@ -1109,9 +1272,21 @@ ts_list_take_unplanned(
             to->items = realloc(to->items, (size_t)to->capacity * sizeof(*to->items));
             assert(to->items);
         }
-        to->items[to->count++] = *e;
-        e->name = NULL;
-        e->data = NULL;
+        to->items[to->count] = *e;
+        if( copy )
+        {
+            to->items[to->count].name = strdup(e->name);
+            assert(to->items[to->count].name);
+            to->items[to->count].data = malloc(e->size ? e->size : 1);
+            assert(to->items[to->count].data);
+            memcpy(to->items[to->count].data, e->data, e->size);
+        }
+        else
+        {
+            e->name = NULL;
+            e->data = NULL;
+        }
+        to->count++;
     }
 }
 
@@ -1200,6 +1375,15 @@ TorirsPack_ServerCollect(
 
     /* The previous build's gathering, when its inputs did not move: the
      * bodies, bands and defaults it handed the sink, byte for byte. */
+    if( server->gathered_from && server->lists_held )
+    {
+        /* Held from the previous build, and nothing it read moved. */
+        for( int t = 0; t < server->type_count; t++ )
+            server->types[t].clean = 1;
+        server->gathered_reused = 1;
+        printf("Gathered records: the previous build's, held\n");
+        return 1;
+    }
     if( server->gathered_from )
     {
         if( gathered_read(server, server->gathered_from) )
@@ -1209,6 +1393,20 @@ TorirsPack_ServerCollect(
             return 1;
         }
         printf("torirspack: %s does not read back: gathering\n", server->gathered_from);
+    }
+    /* Held lists the gathering does not take whole: each type's are the
+     * previous gathering of it (type by type below), or nothing. */
+    if( server->lists_held && !(server->gathered_common_reads && ctx->prevbuild) )
+    {
+        for( int t = 0; t < server->type_count; t++ )
+        {
+            ts_list_free(&server->types[t].bodies);
+            ts_list_free(&server->types[t].bands);
+            free(server->types[t].default_section);
+            server->types[t].default_section = NULL;
+            server->types[t].default_size = 0;
+            server->types[t].has_default = 0;
+        }
     }
     memset(&sink, 0, sizeof(sink));
     sink.user = server;
@@ -1225,8 +1423,29 @@ TorirsPack_ServerCollect(
         present = calloc((size_t)server->type_count + 1, 1);
         assert(saved);
         assert(present);
-        if( !server->gathered_common || !server->gathered_types_from ||
-            !gathered_read_types(server, server->gathered_types_from, saved, present) )
+        if( server->lists_held )
+        {
+            /* The held lists are the previous gathering: moved aside, taken
+             * back for a type that did not move, given back on a failure. */
+            for( int t = 0; t < server->type_count; t++ )
+            {
+                struct ts_type* type = &server->types[t];
+
+                saved[t].bodies = type->bodies;
+                saved[t].bands = type->bands;
+                saved[t].has_default = type->has_default;
+                saved[t].default_section = type->default_section;
+                saved[t].default_size = type->default_size;
+                memset(&type->bodies, 0, sizeof(type->bodies));
+                memset(&type->bands, 0, sizeof(type->bands));
+                type->has_default = 0;
+                type->default_section = NULL;
+                type->default_size = 0;
+                present[t] = (uint8_t)(server->gathered_common && type->records);
+            }
+        }
+        else if( !server->gathered_common || !server->gathered_types_from ||
+                 !gathered_read_types(server, server->gathered_types_from, saved, present) )
             memset(present, 0, (size_t)server->type_count);
     }
     printf("Gathering the server records from %s\n", ctx->srcdir);
@@ -1254,6 +1473,7 @@ TorirsPack_ServerCollect(
                 type->default_section = saved[t].default_section;
                 type->default_size = saved[t].default_size;
                 memset(&saved[t], 0, sizeof(saved[t]));
+                type->clean = 1;
                 membership_errors += cp_type_unit_replay(ctx, u);
                 cp_prevbuild_unit_put(ctx->prevbuild, CP_UNIT_GROUP, -2, cp, &u->reads);
                 server->gathered_taken++;
@@ -1292,8 +1512,8 @@ TorirsPack_ServerCollect(
             if( delta )
             {
                 /* `[default]` was gathered again with the planned records. */
-                ts_list_take_unplanned(&type->bodies, &saved[t].bodies, cp);
-                ts_list_take_unplanned(&type->bands, &saved[t].bands, cp);
+                ts_list_take_unplanned(&type->bodies, &saved[t].bodies, cp, server->lists_held);
+                ts_list_take_unplanned(&type->bands, &saved[t].bands, cp, server->lists_held);
                 server->gathered_delta++;
             }
             cp_type_record_end(&record, membership_errors - before, &own, &other);
@@ -1321,6 +1541,26 @@ TorirsPack_ServerCollect(
     cp_server_sink_set(NULL);
     if( saved )
     {
+        /* A failure with held lists gives each type back what it held. */
+        if( !ok && server->lists_held )
+        {
+            for( int t = 0; t < server->type_count; t++ )
+            {
+                struct ts_type* type = &server->types[t];
+
+                if( !saved[t].bodies.items && !saved[t].bands.items && !saved[t].default_section )
+                    continue;
+                ts_list_free(&type->bodies);
+                ts_list_free(&type->bands);
+                free(type->default_section);
+                type->bodies = saved[t].bodies;
+                type->bands = saved[t].bands;
+                type->has_default = saved[t].has_default;
+                type->default_section = saved[t].default_section;
+                type->default_size = saved[t].default_size;
+                memset(&saved[t], 0, sizeof(saved[t]));
+            }
+        }
         for( int t = 0; t < server->type_count; t++ )
         {
             ts_list_free(&saved[t].bodies);
@@ -1937,6 +2177,19 @@ ts_time(const char* what)
     last = t;
 }
 
+/* A records group of a type neither gathered nor laid out again: the previous
+ * generation's (RSCache_PackSource.inherit). */
+static int
+src_inherit(
+    void* ctx,
+    const struct RSCache_PackBuildRef* ref)
+{
+    struct TorirsPack_Server* server = ((struct ts_source*)ctx)->server;
+    struct ts_type* t = ts_type_of_group(server, ref->group);
+
+    return t && t->records && t->clean && t->built && server->previous_disk;
+}
+
 static void
 src_index_format(
     void* ctx,
@@ -2026,8 +2279,13 @@ TorirsPack_ServerBuild(
 
         if( !type->records )
             continue;
-        ts_type_files_free(type);
-        ts_type_build(server, type, &errors);
+        /* A clean type's files are the ones laid out from these lists. */
+        if( !(type->clean && type->built) )
+        {
+            ts_type_files_free(type);
+            ts_type_build(server, type, &errors);
+            type->built = 1;
+        }
         server->client_id_groups[server->client_id_group_count++] = type->group->id;
     }
     qsort(server->client_id_groups, (size_t)server->client_id_group_count, sizeof(uint32_t),
@@ -2095,6 +2353,8 @@ TorirsPack_ServerBuild(
     source.open_group = src_open_group;
     source.group = src_whole;
     source.file = src_file;
+    if( server->lists_held )
+        source.inherit = src_inherit;
     memset(&options, 0, sizeof(options));
     options.ctx = server;
     options.index_format = src_index_format;

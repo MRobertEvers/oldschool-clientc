@@ -197,6 +197,32 @@ void
 TorirsPack_ServerFree(struct TorirsPack_Server* server);
 
 /**
+ * The build service keeps its server between builds: Reset drops what one
+ * build gave it (its groups, scripts, registers, the previous generation) and
+ * keeps the types' gathered lists and the files laid out from them. The next
+ * TorirsPack_ServerCollect takes those lists as the previous gathering (a type
+ * whose unit is the same keeps its lists and is laid out no more, and its
+ * records group is the previous generation's); a type it gathers again packs
+ * only the records that moved, and a failure leaves the lists as they were.
+ */
+void
+TorirsPack_ServerReset(struct TorirsPack_Server* server);
+
+/** The layout is loaded again: the server is freed and its gathered lists
+ *  kept by type name (NULL for a NULL server), for the next server to take
+ *  (TorirsPack_ServerTake) as its held previous gathering. */
+struct TorirsPack_Held*
+TorirsPack_ServerRelease(struct TorirsPack_Server* server);
+
+void
+TorirsPack_ServerTake(
+    struct TorirsPack_Server* server,
+    struct TorirsPack_Held* held);
+
+void
+TorirsPack_HeldFree(struct TorirsPack_Held* held);
+
+/**
  * Say that `type`'s group holds two-section records (a config type): its
  * files are the gathered records. Every other type of the output is a name
  * table, which may not share an index with a records type. 1, or 0 when the
