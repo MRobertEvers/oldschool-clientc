@@ -607,25 +607,40 @@ es2_compare_opaque_bucket(const void* lhs, const void* rhs)
 /*
  * The array ranges' draw order: plain program before cutout, then binding,
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
- * as an order (core/trspk_order_sort.h) and never by moving the ranges: this
- * key in 36 bits above the range's index in 28 -- the program in one, the
- * binding in 10 (the zones' bindings took it past 2: ES2_ZONE_BINDING), the
- * first vertex in 25 (no buffer holds 2^25 vertices: a world build at most
- * TRSPK_BAKE_BUILD_PAGE_MAX pages, 2^23.6; a zone a few hundred thousand; the
- * static group's cache 32 pages; a frame's stream far under).
+ * as an order (core/trspk_order_sort.h) and never by moving the ranges: one
+ * 64-bit word a range, this key in its top 39 bits above the range's index in
+ * the low 25 -- the program in one, the binding in 13 (ES2_BINDING_COUNT: a
+ * binding a zone slot, TRSPK_ZONE_CAP of them), the first vertex in 25 (no
+ * buffer holds 2^25 vertices: a zone a few hundred thousand; the static
+ * group's cache 32 pages; a frame's stream far under).
+ *
+ * The binding's three extra bits come off the index, not the first vertex:
+ * 2^25 ranges is 33.5M in one frame, whose ranges (16 bytes) and order words
+ * (16) alone would be a gigabyte -- a frame draws tens of thousands. The key
+ * is five radix digits at 39 bits as it was at 36.
  */
-#define ES2_ARRAY_ORDER_INDEX_BITS 28u
-#define ES2_ARRAY_ORDER_KEY_BITS 36u
-_Static_assert(ES2_BINDING_COUNT <= (1u << 10), "a binding fits the order key's 10 bits");
+#define ES2_ARRAY_ORDER_INDEX_BITS 25u
+#define ES2_ARRAY_ORDER_KEY_BITS 39u
+#define ES2_ARRAY_ORDER_BINDING_BITS 13u
+#define ES2_ARRAY_ORDER_FIRST_BITS 25u
+_Static_assert(
+    1u + ES2_ARRAY_ORDER_BINDING_BITS + ES2_ARRAY_ORDER_FIRST_BITS == ES2_ARRAY_ORDER_KEY_BITS,
+    "the key is the program, the binding and the first vertex");
+_Static_assert(
+    ES2_ARRAY_ORDER_KEY_BITS + ES2_ARRAY_ORDER_INDEX_BITS == 64u,
+    "the key and the range's index fill one order word");
+_Static_assert(
+    ES2_BINDING_COUNT <= (1u << ES2_ARRAY_ORDER_BINDING_BITS),
+    "a binding fits the order key's binding bits");
 
 static uint64_t
 es2_array_order_key(const struct ES2ArrayRange* range)
 {
     assert(range);
     assert(range->binding < ES2_BINDING_COUNT);
-    assert(range->first < (1u << 25));
-    return ((uint64_t)(range->cutout ? 1u : 0u) << 35) | ((uint64_t)range->binding << 25) |
-        (uint64_t)range->first;
+    assert(range->first < (1u << ES2_ARRAY_ORDER_FIRST_BITS));
+    return ((uint64_t)(range->cutout ? 1u : 0u) << (ES2_ARRAY_ORDER_KEY_BITS - 1u)) |
+        ((uint64_t)range->binding << ES2_ARRAY_ORDER_FIRST_BITS) | (uint64_t)range->first;
 }
 
 static int
