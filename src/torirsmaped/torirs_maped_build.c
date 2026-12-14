@@ -3496,6 +3496,9 @@ jobs_build_start(
                     snprintf(line, sizeof(line), "changed set: %d file(s) since the current generation%s",
                         jobs->build_changes.count, jobs->build_changes.catch_up ? ", and the catch-up" : "");
                     live_line(maped, line, (uint32_t)strlen(line));
+                    TORIRS_REPORT("torirsmaped: %s%s\n", line, jobs->run_scripts_only ? " (scripts only)" : "");
+                    for( int i = 0; i < jobs->build_changes.count && i < 64; i++ )
+                        TORIRS_REPORT("torirsmaped:   changed %s\n", jobs->build_changes.paths[i]);
                 }
             }
         }
