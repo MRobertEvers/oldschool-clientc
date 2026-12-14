@@ -723,6 +723,9 @@ class Session:
             "session_dir": self.info.get("session_dir"),
             "content_root": norm_path(self.service.content_root),
             "progress": self.progress(),
+            # "" when the Script panel's language server can run here; else
+            # why not (a page's completion would otherwise just never answer).
+            "language_server": self.service.lsp_missing(),
         }
 
     async def open(self):
@@ -1812,19 +1815,24 @@ class Service:
 
         await asyncio.gather(up(), down(), return_exceptions=True)
 
+    def lsp_missing(self):
+        """"" when the language server binary is there; else the sentence."""
+        if os.path.isfile(self.lsp):
+            return ""
+        return ("language server: %s is not built on this host: run `make -C tools/runescript-lsp` there (a C "
+                "program; no Node or tree-sitter CLI needed), or start the service with --lsp <path>" % self.lsp)
+
     async def lsp_relay(self, req, reader, writer, s):
         """The session's runescript-lsp (`--content-root <tree> --world <w>`,
         SharedLsp: one per session, every page's socket relayed to it), LSP
         messages one per WebSocket message."""
-        if not os.path.isfile(self.lsp):
+        if self.lsp_missing():
             # Said over the socket, where the page reads it: a refused
             # handshake reaches a page as a bare "connection failed".
             await self.accept_ws(req, writer)
             ws = WebSocket(reader, writer)
             await ws.send_text(json.dumps({"jsonrpc": "2.0", "method": "window/showMessage", "params": {
-                "type": 1, "message": "language server: %s is not built on this host: run `make -C "
-                "tools/runescript-lsp` there (a C program; no Node or tree-sitter CLI needed), or start the "
-                "service with --lsp <path>" % self.lsp}}))
+                "type": 1, "message": self.lsp_missing()}}))
             await ws.close()
             return
         if s.lsp is None:
@@ -1923,6 +1931,10 @@ async def amain(args):
     print("websession: serving %s for %s on http://%s:%d/?token=%s (bin %s)" % (
         norm_path(svc.content_root), norm_path(svc.repo_root), "127.0.0.1" if loopback(args.host) else args.host,
         svc.port, svc.token, svc.bin_dir), flush=True)
+    if svc.lsp_missing():
+        # Once, where whoever started the service looks: every page's
+        # completion and diagnostics are off until it is built.
+        print("websession: %s" % svc.lsp_missing(), file=sys.stderr, flush=True)
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
