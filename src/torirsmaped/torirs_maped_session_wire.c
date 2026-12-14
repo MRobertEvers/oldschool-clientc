@@ -124,6 +124,13 @@ ToriRSMapEd_SessionAttach(
     maped->session_info = malloc(sizeof(*maped->session_info));
     assert(maped->session_info);
     *maped->session_info = *info;
+    /* A session's world is built into its development store
+     * (src/devstore/devstore.h): generations, never pair folders. */
+    if( maped->jobs )
+    {
+        maped->jobs->store = 1;
+        maped->jobs->pair_loaded = 0;
+    }
     maped->capabilities |= TORIRSMAPED_CAP_REVCONFIGS;
     if( info->read_only )
     {

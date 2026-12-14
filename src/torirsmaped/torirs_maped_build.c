@@ -2651,8 +2651,10 @@ ToriRSMapEd_SetLane(
     }
     maped->jobs->lane = *lane;
     maped->jobs->have_lane = 1;
-    /* The development store: while it is being proven, a session asks for
-     * it (TORIRSMAPED_DEVSTORE=1); the pair folders are the default. */
+    /* The development store: every session's world keeps one
+     * (ToriRSMapEd_SessionAttach). A lane outside a session (the live e2e
+     * harness, test-live-editor's mocks) asks for it with
+     * TORIRSMAPED_DEVSTORE=1 until those move onto it too. */
     {
         const char* store = getenv("TORIRSMAPED_DEVSTORE");
         maped->jobs->store = store && store[0] == '1';
