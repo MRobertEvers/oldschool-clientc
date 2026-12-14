@@ -12,7 +12,11 @@
 #include <time.h>
 
 #ifdef _WIN32
+#include <direct.h>
 #include <windows.h>
+#define getcwd _getcwd
+#else
+#include <unistd.h>
 #endif
 
 /* Force-included cp_track_hook.h reroutes these to the hooks below; this file
@@ -1375,12 +1379,291 @@ cp_track_works(void)
     return g_probe_noted;
 }
 
+/* ---- a trusted list of the files that changed ------------------------------ */
+
+int
+cp_path_canonical(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+    char joined[4096];
+    size_t at = 0;
+    size_t n;
+    const char* p;
+    int absolute;
+
+    assert(path);
+    assert(out);
+    absolute = path[0] == '/' || path[0] == '\\' || (path[0] && path[1] == ':');
+    if( absolute )
+        n = (size_t)snprintf(joined, sizeof(joined), "%s", path);
+    else
+    {
+        char cwd[2048];
+
+        if( !getcwd(cwd, sizeof(cwd)) )
+            return 0;
+        n = (size_t)snprintf(joined, sizeof(joined), "%s/%s", cwd, path);
+    }
+    if( n >= sizeof(joined) )
+        return 0;
+    for( size_t i = 0; i < n; i++ )
+        if( joined[i] == '\\' )
+            joined[i] = '/';
+    /* A drive letter is kept as written, and stays the root. */
+    p = joined;
+    if( p[0] && p[1] == ':' )
+    {
+        if( out_size < 3 )
+            return 0;
+        out[at++] = p[0];
+        out[at++] = ':';
+        p += 2;
+    }
+    while( *p )
+    {
+        const char* end;
+        size_t length;
+
+        while( *p == '/' )
+            p++;
+        if( !*p )
+            break;
+        end = strchr(p, '/');
+        length = end ? (size_t)(end - p) : strlen(p);
+        if( length == 1 && p[0] == '.' )
+            ;
+        else if( length == 2 && p[0] == '.' && p[1] == '.' )
+        {
+            while( at > 0 && out[at - 1] != '/' )
+                at--;
+            if( at > 0 && !(at == 3 && out[1] == ':') )
+                at--;
+        }
+        else
+        {
+            if( at + 1 + length + 1 > out_size )
+                return 0;
+            out[at++] = '/';
+            memcpy(out + at, p, length);
+            at += length;
+        }
+        p += length;
+    }
+    if( at == 0 || (at == 2 && out[1] == ':') )
+    {
+        if( at + 2 > out_size )
+            return 0;
+        out[at++] = '/';
+    }
+    out[at] = '\0';
+    return 1;
+}
+
+static struct
+{
+    int on;
+    /* Open addressing over the canonical paths of the files and of their
+     * folders: a slot holds an index into `paths` + 1. */
+    char** paths;
+    int count;
+    uint32_t* file_slots;
+    uint32_t* dir_slots;
+    char** dirs;
+    int dir_count;
+    /* The last component of every listed path and folder: a read whose last
+     * component is none of them cannot be listed, and is answered without
+     * making its path canonical (300,000 reads a build). */
+    char** names;
+    int name_count;
+    uint32_t* name_slots;
+    uint32_t mask;
+} g_trust;
+
+/* Per index: 1 when a trusted-changed path is among the previous build's
+ * reads of it (its index unit and its group units). Made once per build. */
+static int8_t g_table_touched[64];
+static int g_table_touched_made;
+
+static uint32_t
+trust_hash(const char* s)
+{
+    uint32_t h = 2166136261u;
+
+    while( *s )
+        h = (h ^ (uint8_t)*s++) * 16777619u;
+    return h;
+}
+
+static void
+trust_insert(
+    uint32_t* slots,
+    char** strings,
+    int index)
+{
+    uint32_t at = trust_hash(strings[index]) & g_trust.mask;
+
+    while( slots[at] )
+    {
+        if( strcmp(strings[slots[at] - 1], strings[index]) == 0 )
+            return;
+        at = (at + 1) & g_trust.mask;
+    }
+    slots[at] = (uint32_t)index + 1;
+}
+
+static int
+trust_has(
+    const uint32_t* slots,
+    char* const* strings,
+    const char* s)
+{
+    uint32_t at = trust_hash(s) & g_trust.mask;
+
+    while( slots[at] )
+    {
+        if( strcmp(strings[slots[at] - 1], s) == 0 )
+            return 1;
+        at = (at + 1) & g_trust.mask;
+    }
+    return 0;
+}
+
+void
+cp_prevbuild_trust_changed(
+    const char* const* paths,
+    int count)
+{
+    uint32_t capacity = 16;
+
+    for( int i = 0; i < g_trust.count; i++ )
+        free(g_trust.paths[i]);
+    for( int i = 0; i < g_trust.dir_count; i++ )
+        free(g_trust.dirs[i]);
+    for( int i = 0; i < g_trust.name_count; i++ )
+        free(g_trust.names[i]);
+    free(g_trust.names);
+    free(g_trust.name_slots);
+    free(g_trust.paths);
+    free(g_trust.dirs);
+    free(g_trust.file_slots);
+    free(g_trust.dir_slots);
+    memset(&g_trust, 0, sizeof(g_trust));
+    g_table_touched_made = 0;
+    if( !paths || count <= 0 )
+        return;
+    while( capacity < (uint32_t)count * 4u )
+        capacity *= 2;
+    g_trust.mask = capacity - 1;
+    g_trust.paths = calloc((size_t)count, sizeof(char*));
+    g_trust.dirs = calloc((size_t)count, sizeof(char*));
+    g_trust.file_slots = calloc(capacity, sizeof(uint32_t));
+    g_trust.dir_slots = calloc(capacity, sizeof(uint32_t));
+    g_trust.names = calloc((size_t)count * 2 + 1, sizeof(char*));
+    g_trust.name_slots = calloc(capacity, sizeof(uint32_t));
+    assert(g_trust.names);
+    assert(g_trust.name_slots);
+    assert(g_trust.paths);
+    assert(g_trust.dirs);
+    assert(g_trust.file_slots);
+    assert(g_trust.dir_slots);
+    for( int i = 0; i < count; i++ )
+    {
+        char canon[4096];
+        char* slash;
+
+        assert(paths[i]);
+        if( !cp_path_canonical(paths[i], canon, sizeof(canon)) )
+            continue;
+        g_trust.paths[g_trust.count] = strdup(canon);
+        assert(g_trust.paths[g_trust.count]);
+        trust_insert(g_trust.file_slots, g_trust.paths, g_trust.count++);
+        slash = strrchr(canon, '/');
+        if( slash )
+        {
+            g_trust.names[g_trust.name_count] = strdup(slash + 1);
+            assert(g_trust.names[g_trust.name_count]);
+            trust_insert(g_trust.name_slots, g_trust.names, g_trust.name_count++);
+            /* And the folder's own name, for a listing of it. */
+            if( slash != canon )
+            {
+                const char* up;
+
+                *slash = '\0';
+                up = strrchr(canon, '/');
+                g_trust.names[g_trust.name_count] = strdup(up ? up + 1 : canon);
+                assert(g_trust.names[g_trust.name_count]);
+                trust_insert(g_trust.name_slots, g_trust.names, g_trust.name_count++);
+                *slash = '/';
+            }
+        }
+        if( slash && slash != canon )
+            *slash = '\0';
+        else if( slash )
+            slash[1] = '\0';
+        g_trust.dirs[g_trust.dir_count] = strdup(canon);
+        assert(g_trust.dirs[g_trust.dir_count]);
+        trust_insert(g_trust.dir_slots, g_trust.dirs, g_trust.dir_count++);
+    }
+    g_trust.on = 1;
+}
+
+const char* const*
+cp_prevbuild_trusted_paths(int* out_count)
+{
+    assert(out_count);
+    *out_count = g_trust.on ? g_trust.count : 0;
+    return g_trust.on ? (const char* const*)g_trust.paths : NULL;
+}
+
+/* 1 when the trusted list says `read` cannot have moved. */
+static int
+trusted_same(const struct CP_Read* read)
+{
+    char canon[4096];
+
+    if( !g_trust.on || read->path[0] == '@' )
+        return 0;
+    {
+        const char* last = read->path + strlen(read->path);
+        char name[512];
+        size_t n;
+
+        /* Trailing separators belong to no name. */
+        while( last > read->path && (last[-1] == '/' || last[-1] == '\\') )
+            last--;
+        n = (size_t)(last - read->path);
+        {
+            const char* start = last;
+
+            while( start > read->path && start[-1] != '/' && start[-1] != '\\' )
+                start--;
+            n = (size_t)(last - start);
+            if( n == 0 || n >= sizeof(name) || (n == 1 && start[0] == '.') || (n == 2 && start[0] == '.' && start[1] == '.') )
+                goto canonical;
+            memcpy(name, start, n);
+            name[n] = '\0';
+        }
+        if( !trust_has(g_trust.name_slots, g_trust.names, name) )
+            return 1;
+    }
+canonical:
+    if( !cp_path_canonical(read->path, canon, sizeof(canon)) )
+        return 0;
+    if( read->kind == CP_READ_DIR )
+        return !trust_has(g_trust.dir_slots, g_trust.dirs, canon);
+    return !trust_has(g_trust.file_slots, g_trust.paths, canon);
+}
+
 /* NULL when the read is the same now; else what moved, for the explain lines. */
 static const char*
 read_moved(const struct CP_Read* read)
 {
     struct CP_Read now;
 
+    if( trusted_same(read) )
+        return NULL;
     memset(&now, 0, sizeof(now));
     describe(&now, read->kind, read->path, 0);
     if( now.found != read->found )
@@ -2954,6 +3237,136 @@ cp_prevbuild_carry_all(struct CP_PrevBuild* pb)
 
         if( u->kind == CP_UNIT_SESSION || u->table < 0 )
             continue; /* this build's own, kept as it goes */
+        unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
+        unit_take_reads(unit, &u->reads);
+        if( u->file_count && u->file_ids && !unit->file_ids )
+        {
+            unit->file_ids = malloc((size_t)u->file_count * sizeof(*unit->file_ids));
+            assert(unit->file_ids);
+            memcpy(unit->file_ids, u->file_ids, (size_t)u->file_count * sizeof(*unit->file_ids));
+        }
+        unit->file_count = u->file_count;
+        if( u->kind == CP_UNIT_GROUP )
+            pb->reused++;
+    }
+}
+
+static void
+table_touched_make(struct CP_PrevBuild* pb)
+{
+    memset(g_table_touched, 0, sizeof(g_table_touched));
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 || u->table >= 64 || g_table_touched[u->table] )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+
+            if( read->path[0] == '@' )
+                continue;
+            /* A server script: no client index compiles or packs one (the
+             * record walk stats it in passing, under a configs root). */
+            {
+                size_t n = strlen(read->path);
+
+                if( n > 4 && strcmp(read->path + n - 4, ".rs2") == 0 )
+                    continue;
+            }
+            /* The trusted list first; a listed path (or its folder) is then
+             * asked of the file system: a folder listing an edited file names
+             * the same files as before. */
+            if( read_moved(read) )
+            {
+                g_table_touched[u->table] = 1;
+                printf("torirspack: index %d is written: %s moved\n", (int)u->table, read->path);
+                break;
+            }
+        }
+    }
+    g_table_touched_made = 1;
+}
+
+int
+cp_prevbuild_table_untouched(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    assert(pb);
+    if( !g_trust.on || !pb->tracking || table < 0 || table >= 64 )
+        return 0;
+    /* What every index hangs on: the session, the layout's statements and
+     * the name tables, which a listed file may be. */
+    if( !pb->session_same || !pb->statements_same )
+        return 0;
+    if( !cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0) )
+    {
+        printf("torirspack: index %d is written: the previous build kept no record of what it read\n",
+               (int)table);
+        return 0;
+    }
+    if( !g_table_touched_made )
+        table_touched_make(pb);
+    return !g_table_touched[table];
+}
+
+int
+cp_prevbuild_table_reads_stand_in(
+    const struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    const struct CP_Unit* previous;
+
+    assert(pb);
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    return previous && set_has(&previous->reads, CP_READ_FILE, "@stand-in");
+}
+
+int
+cp_prevbuild_stand_in_stamps(
+    const struct CP_PrevBuild* pb,
+    int32_t table,
+    uint64_t* out_env,
+    uint64_t* out_names)
+{
+    const struct CP_Unit* previous;
+    int have = 0;
+
+    assert(pb);
+    assert(out_env);
+    assert(out_names);
+    previous = cp_units_find(&pb->previous, CP_UNIT_INDEX, table, 0);
+    for( int i = 0; previous && i < previous->reads.count; i++ )
+    {
+        if( strcmp(previous->reads.reads[i].path, "@stand-env") == 0 )
+        {
+            *out_env = previous->reads.reads[i].stamp;
+            have |= 1;
+        }
+        if( strcmp(previous->reads.reads[i].path, "@stand-names") == 0 )
+        {
+            *out_names = previous->reads.reads[i].stamp;
+            have |= 2;
+        }
+    }
+    return have == 3;
+}
+
+void
+cp_prevbuild_carry_table(
+    struct CP_PrevBuild* pb,
+    int32_t table)
+{
+    assert(pb);
+    for( int i = 0; i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+        struct CP_Unit* unit;
+
+        if( u->kind == CP_UNIT_SESSION || u->table != table )
+            continue;
         unit = cp_units_get(&pb->current, u->kind, u->table, u->group);
         unit_take_reads(unit, &u->reads);
         if( u->file_count && u->file_ids && !unit->file_ids )

@@ -12,6 +12,7 @@
 #include "compression.h"
 #include "container_exact.h"
 #include "dat2disk.h"
+#include "dat2overlay.h"
 #include "reference_table.h"
 #include "xtea_config.h"
 #include "../../../xteas/xteas.h"
@@ -39,6 +40,10 @@
 #define CP_EXACT_TABLES 255
 #define CP_EXACT_MASTER 255
 #define SECTOR 520
+
+/* What a memo of a generation (the development store's partial build) holds in
+ * place of the dat2's size: the generation's number with the top bit set. */
+#define EXACT_MEMO_GENERATION ((uint64_t)1 << 63)
 
 /* ------------------------------------------------------------------------ */
 /* 64-bit seeks: a dat2 grows past 2 GB, and `long` is 32 bits on Windows.   */
@@ -89,6 +94,10 @@ struct cp_raw
 #endif
     uint8_t* idx[256];
     uint64_t idx_size[256];
+    /* A generation of the development store (dat2overlay.h) has no dat2 to
+     * map: its groups are read through the dat2 reader instead, and `map`
+     * and `idx` stay empty. */
+    struct RSCache_Dat2Disk* disk;
 };
 
 static void
@@ -107,6 +116,7 @@ raw_close(struct cp_raw* r)
 #endif
     for( int t = 0; t < 256; t++ )
         free(r->idx[t]);
+    RSCache_Dat2DiskFree(r->disk);
     memset(r, 0, sizeof(*r));
 }
 
@@ -164,6 +174,17 @@ raw_open(
 
     memset(r, 0, sizeof(*r));
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
+    {
+        FILE* probe = fopen(path, "rb");
+
+        if( probe )
+            fclose(probe);
+        else if( RSCache_Dat2OverlayPresent(dir) )
+        {
+            r->disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(dir);
+            return r->disk != NULL;
+        }
+    }
     if( !raw_map(r, path) )
     {
         raw_close(r);
@@ -206,6 +227,16 @@ raw_read(
 
     assert(out_size);
     *out_size = 0;
+    if( r->disk )
+    {
+        uint8_t* data = NULL;
+        int size = 0;
+
+        if( r->disk->store.get(r->disk->store.user, table, group, &data, &size) != 1 )
+            return NULL;
+        *out_size = (uint32_t)size;
+        return data;
+    }
     if( !r->idx[table] || (uint64_t)(group + 1) * 6u > r->idx_size[table] )
         return NULL;
     memcpy(entry, r->idx[table] + (uint64_t)group * 6u, 6);
@@ -1546,7 +1577,16 @@ exact_memo_read(
     }
     fclose(f);
     snprintf(dat2, sizeof(dat2), "%s/main_file_cache.dat2", cache_dir);
-    if( ok && file_size64(dat2) != m->dat2_size )
+    /* A generation of the development store has no dat2: the memo names it
+     * by its number instead (cp_exact_memo_identity). */
+    if( ok && RSCache_Dat2OverlayPresent(cache_dir) )
+    {
+        struct RSCache_Dat2Overlay* overlay = RSCache_Dat2OverlayLoad(cache_dir, NULL, 0);
+
+        ok = overlay && m->dat2_size == (EXACT_MEMO_GENERATION | overlay->generation);
+        RSCache_Dat2OverlayFree(overlay);
+    }
+    else if( ok && file_size64(dat2) != m->dat2_size )
         ok = 0;
     if( !ok )
     {
@@ -1958,6 +1998,32 @@ cp_exact_finish(
     memset(&memo_out, 0, sizeof(memo_out));
     have_previous = exact_previous_open(ctx);
 
+    /* A partial build that left every index to the previous generation
+     * wrote no cache: nothing to re-state, and the memo carries over whole. */
+    if( ctx->gen_partial )
+    {
+        char packed[1200];
+        FILE* probe;
+
+        snprintf(packed, sizeof(packed), "%s/main_file_cache.dat2", out_dir);
+        probe = fopen(packed, "rb");
+        if( probe )
+            fclose(probe);
+        else
+        {
+            if( have_previous && ctx->exact_memo_out[0] )
+            {
+                for( int i = 0; i < g_prev.memo.count; i++ )
+                    exact_memo_add(&memo_out, &g_prev.memo.entries[i]);
+                if( !exact_memo_write(&memo_out, ctx->exact_memo_out, EXACT_MEMO_GENERATION | ctx->gen_number) )
+                    return 0;
+            }
+            exact_memo_free(&memo_out);
+            exact_previous_close();
+            printf("  every index left to the previous generation: nothing re-stated\n");
+            return 1;
+        }
+    }
     snprintf(tmp, sizeof(tmp), "%s/exact.tmp", out_dir);
     if( !mkdir_one(tmp) )
     {
@@ -1998,7 +2064,22 @@ cp_exact_finish(
         }
 
         uint32_t table_size = 0;
-        uint8_t* table_raw = raw_read(&in, CP_EXACT_MASTER, t, &table_size);
+        uint8_t* table_raw;
+
+        /* Left to the previous generation (cachepack.h, gen_partial): its
+         * memo entries carry over, so a later build still takes its groups. */
+        if( ctx->gen_partial && t < 64 && (ctx->gen_skipped & ((uint64_t)1 << t)) )
+        {
+            if( have_previous && ctx->exact_memo_out[0] )
+            {
+                for( int i = 0; i < g_prev.memo.count; i++ )
+                    if( g_prev.memo.entries[i].table == t )
+                        exact_memo_add(&memo_out, &g_prev.memo.entries[i]);
+            }
+            exact_table_free(&st);
+            continue;
+        }
+        table_raw = raw_read(&in, CP_EXACT_MASTER, t, &table_size);
         if( !table_raw )
         {
             if( loaded > 0 && st.group_count > 0 )
@@ -2285,8 +2366,9 @@ cp_exact_finish(
             ok = 0;
         if( ok )
             rmdir_one(tmp);
-        if( ok && ctx->exact_memo_out[0] && !exact_memo_write(&memo_out, ctx->exact_memo_out,
-                                                              file_size64(to)) )
+        if( ok && ctx->exact_memo_out[0] &&
+            !exact_memo_write(&memo_out, ctx->exact_memo_out,
+                              ctx->gen_number ? (EXACT_MEMO_GENERATION | ctx->gen_number) : file_size64(to)) )
         {
             fprintf(stderr, "cachepack: cannot write %s\n", ctx->exact_memo_out);
             ok = 0;

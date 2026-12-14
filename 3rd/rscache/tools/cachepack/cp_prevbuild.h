@@ -137,6 +137,34 @@ cp_track_works(void);
 int
 cp_read_same(const struct CP_Read* read);
 
+/**
+ * Trust a list of the files that changed (the development store's build,
+ * src/devstore/devstore.h): while it is installed, a file read whose path is
+ * not in `paths`, and a folder read that holds none of them directly, is the
+ * same without asking the file system; the listed paths and their folders are
+ * asked as before. This is what makes a following build cost what the change
+ * costs: a world's 300,000 reads are not stat'ed. Paths are compared in
+ * cp_path_canonical's form. `count` 0 (or `paths` NULL) removes the list.
+ */
+void
+cp_prevbuild_trust_changed(
+    const char* const* paths,
+    int count);
+
+/** The trusted list as installed (canonical paths), `*out_count` of them;
+ *  NULL with 0 when none is. */
+const char* const*
+cp_prevbuild_trusted_paths(int* out_count);
+
+/** `path` made absolute against the working folder, `\\` turned to `/`, and
+ *  `.`, `..` and repeated separators collapsed, into `out`. 1, or 0 when it
+ *  does not fit. */
+int
+cp_path_canonical(
+    const char* path,
+    char* out,
+    size_t out_size);
+
 /** What the file system says of file `path` now, as a read would note it
  *  (`out->path` is left NULL: the caller names it). */
 void
@@ -375,6 +403,43 @@ cp_prevbuild_index_end(struct CP_PrevBuild* pb);
  *  (cp_prevbuild_index_begin's verdict). */
 int
 cp_prevbuild_index_reusable(const struct CP_PrevBuild* pb);
+
+/**
+ * Under a trusted changed list (below) only: 1 when none of the listed files
+ * is among what the previous build read for index `table` (its index unit and
+ * every group unit of it), the session and the layout's statements are the
+ * same, and the previous build has the index. The development store's build
+ * then leaves the whole index to the previous generation (it is not written).
+ * Call after cp_prevbuild_session_end.
+ */
+int
+cp_prevbuild_table_untouched(
+    struct CP_PrevBuild* pb,
+    int32_t table);
+
+/** 1 when the previous build's index `table` read the stand-in cache (the
+ *  client scripts' compile reads the configs put there). */
+int
+cp_prevbuild_table_reads_stand_in(
+    const struct CP_PrevBuild* pb,
+    int32_t table);
+
+/** What the previous build's index `table` stated of the stand-in it compiled
+ *  against (`@stand-env`, `@stand-names`): 1 with both, 0 when it stated
+ *  none. */
+int
+cp_prevbuild_stand_in_stamps(
+    const struct CP_PrevBuild* pb,
+    int32_t table,
+    uint64_t* out_env,
+    uint64_t* out_names);
+
+/** Index `table`'s units carry over whole from the previous build (an index
+ *  left to the previous generation). */
+void
+cp_prevbuild_carry_table(
+    struct CP_PrevBuild* pb,
+    int32_t table);
 
 /** The previous build's unit of (current index, `group`), when there is one,
  *  without asking whether its reads are the same (an index reused whole). */

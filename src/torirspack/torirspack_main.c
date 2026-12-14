@@ -84,11 +84,14 @@
  */
 #include "torirspack_clientids.h"
 #include "torirspack_compare.h"
+#include "torirspack_devstore.h"
+#include "torirspack_gen.h"
 #include "torirspack_mapspawns.h"
 #include "torirspack_policy.h"
 #include "torirspack_server.h"
 #include "torirspack_submit.h"
 
+#include "../devstore/devstore_write.h"
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "../torirsserver/torirs_pack_lock.h"
 
@@ -260,6 +263,14 @@ struct Session
     struct CP_PrevBuild* prevbuild;
     char gathered_in[1200];
     char gathered_out[1200];
+    /* The development store's partial build (--generation with a previous
+     * generation): what the trusted changed list says did not move. The
+     * scripts (no rs2 file listed, no name block moved: --scripts-unchanged)
+     * carry the previous server's input manifest and scripts index; the
+     * spawns (no .spawn listed) their index. */
+    int gen_partial;
+    int gen_scripts_unchanged;
+    int gen_spawns_unchanged;
 };
 
 /* One load, with this server's policy; then the carried lines and the pin
@@ -850,6 +861,50 @@ build_phase(const char* what)
     last = t;
 }
 
+/* The previous server's `inputs` group files into `record` (its manifest and
+ * its scripts manifest, as stored). 1, or 0 when it has none. */
+static int
+carry_inputs(
+    const char* previous_server,
+    struct BuildRecord* record)
+{
+    struct RSCache_Dat2Disk* disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(previous_server);
+    struct TorirsPack_GroupFiles files;
+    int index = 0;
+    int group = 0;
+    int ok = 0;
+
+    if( !disk )
+        return 0;
+    if( TorirsPack_FindNamedGroup(disk, TORIRSPACK_GROUP_INPUTS, &index, &group) &&
+        TorirsPack_GroupFilesLoad(disk, index, group, &files) )
+    {
+        int manifest = TorirsPack_GroupFilesFind(&files, TORIRSPACK_INPUTS_FILE_MANIFEST);
+        int scripts = TorirsPack_GroupFilesFind(&files, TORIRSPACK_INPUTS_FILE_SCRIPTS);
+
+        if( manifest >= 0 )
+        {
+            free(record->scripts_manifest);
+            record->scripts_manifest = NULL;
+            record->manifest = malloc(files.sizes[manifest] + 1);
+            assert(record->manifest);
+            memcpy(record->manifest, files.data[manifest], files.sizes[manifest]);
+            record->manifest_size = files.sizes[manifest];
+            if( scripts >= 0 )
+            {
+                record->scripts_manifest = malloc(files.sizes[scripts] + 1);
+                assert(record->scripts_manifest);
+                memcpy(record->scripts_manifest, files.data[scripts], files.sizes[scripts]);
+                record->scripts_manifest_size = files.sizes[scripts];
+            }
+            ok = 1;
+        }
+        TorirsPack_GroupFilesFree(&files);
+    }
+    RSCache_Dat2DiskFree(disk);
+    return ok;
+}
+
 static int
 write_server_record(
     struct Session* s,
@@ -877,6 +932,29 @@ write_server_record(
         if( !record->scripts_manifest )
             return 0;
     }
+    /* Nothing the scripts read moved and the store's build trusts that: the
+     * previous generation's input manifest stands (a generation is checked
+     * by the verifier, not by its inputs; devstore.h), and is not walked. */
+    if( s->gen_partial && s->previous_server && carry_inputs(s->previous_server, record) )
+    {
+        /* A script moved: the scripts manifest (what the debugger checks a
+         * source against) is sscompile's new one; the input manifest stays. */
+        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] )
+        {
+            size_t size = 0;
+            char* text = read_scripts_manifest(s, &size);
+            size_t stored_size = 0;
+            char* stored = text ? TorirsPackInputs_ScriptManifestStored(text, size, &stored_size) : NULL;
+
+            free(text);
+            if( !stored )
+                return 0;
+            free(record->scripts_manifest);
+            record->scripts_manifest = stored;
+            record->scripts_manifest_size = stored_size;
+        }
+        goto names;
+    }
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
                                     &record->stat_text, &record->stat_size, &record->inputs);
@@ -901,6 +979,7 @@ write_server_record(
         record->scripts_manifest = stored;
         record->scripts_manifest_size = stored_size;
     }
+names:
     memset(&names, 0, sizeof(names));
     if( s->carried.sources.names_revision )
         snprintf(names.rev, sizeof(names.rev), "%s", s->carried.sources.rev);
@@ -1315,8 +1394,41 @@ write_server(
         if( s->gathered_out[0] )
             RSCache_PackBuildEncodeHook(server_memo_encode, &memo_out);
         build_phase("server: scripts reused, memo read");
+        /* The store's partial build writes the indexes that moved alone. */
+        if( s->gen_partial )
+        {
+            uint64_t skip = 0;
+
+            if( s->gen_scripts_unchanged )
+                skip |= (uint64_t)1 << 33;
+            if( s->gen_spawns_unchanged )
+                skip |= (uint64_t)1 << 34;
+            if( TorirsPack_ServerGatheredReused(server) )
+                skip |= (uint64_t)1 << 2;
+            TorirsPack_ServerSkipIndexes(server, skip);
+            if( s->previous_server )
+                TorirsPack_ServerPrevious(server, s->previous_server);
+        }
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
         RSCache_PackBuildEncodeHook(NULL, NULL);
+        /* An index the partial build did not write keeps its containers for
+         * the next build that does: the previous memo's entries carry over. */
+        if( ok && s->gen_partial && memo_in.previous && s->gathered_out[0] )
+        {
+            int encoded = memo_out.count;
+
+            if( !memo_out.slots )
+                server_memo_index(&memo_out);
+            for( int e = 0; e < memo_in.count; e++ )
+            {
+                const struct server_memo_entry* in = &memo_in.entries[e];
+
+                if( !server_memo_find(&memo_out, in->hash, in->size, in->crc, in->compression) )
+                    server_memo_add(&memo_out, in);
+            }
+            printf("torirspack: %d server container(s) kept for the indexes not written\n",
+                   memo_out.count - encoded);
+        }
         build_phase("server: the cache built");
         if( ok && s->gathered_out[0] && !server_memo_write(s->gathered_out, &memo_out) )
             fprintf(stderr, "torirspack: cannot keep the server's containers (the next build "
@@ -1329,7 +1441,7 @@ write_server(
         if( ok )
             printf("torirspack: wrote the server output into %s: master index CRC %08x\n",
                    out_dir, crc);
-        if( ok )
+        if( ok && record.stat_text )
         {
             char path[1200];
             FILE* out;
@@ -1490,6 +1602,16 @@ torirspack_command(
     const char* previous_client = NULL;
     const char* previous_state = NULL;
     const char* previous_server = NULL;
+    /* `--generation <session>`: the development store's build (devstore.h):
+     * the outputs are scratch, and what moved becomes the session's next
+     * generation, over `--client-base` (the revision's cache). With
+     * --previous-* (the current generation's halves) the build is partial:
+     * an index nothing changed is not written at all. */
+    const char* gen_session = NULL;
+    const char* gen_client_base = "";
+    int gen_scripts_unchanged = 0;
+    struct DevStore_Writer* gen_writer = NULL;
+    struct DevStore_Delta gen_delta;
     struct Session session;
     int ok;
     int is_client;
@@ -1591,6 +1713,12 @@ torirspack_command(
             verify_content = 1;
         else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
             g_scripts_dir = argv[++i];
+        else if( strcmp(argv[i], "--generation") == 0 && i + 1 < argc )
+            gen_session = argv[++i];
+        else if( strcmp(argv[i], "--client-base") == 0 && i + 1 < argc )
+            gen_client_base = argv[++i];
+        else if( strcmp(argv[i], "--scripts-unchanged") == 0 )
+            gen_scripts_unchanged = 1;
         else
         {
             usage();
@@ -1662,6 +1790,16 @@ torirspack_command(
         {
             if( ignored[i] )
                 cp_track_ignore(ignored[i]);
+        }
+        /* The development store's own files (its current generation, its
+         * state, the generations) are this build's outputs and inputs of the
+         * store, never of the content. */
+        if( gen_session )
+        {
+            char store[1200];
+
+            snprintf(store, sizeof(store), "%s/%s", gen_session, DEVSTORE_DIR);
+            cp_track_ignore(store);
         }
         /* The previous pair is published: read, linked from, never written. */
         if( previous_client )
@@ -1827,6 +1965,40 @@ torirspack_command(
 
         memset(&ctx, 0, sizeof(ctx));
         ctx.warn_limit = 20;
+        memset(&gen_delta, 0, sizeof(gen_delta));
+        if( gen_session )
+        {
+            char why[512] = "";
+            uint32_t current = DevStore_Current(gen_session);
+
+            gen_writer = DevStore_WriterBegin(gen_session, current, gen_client_base, "", why, sizeof(why));
+            if( !gen_writer )
+            {
+                fprintf(stderr, "torirspack: the generation does not begin: %s\n", why);
+                for( int k = 0; k < stage_count; k++ )
+                    ToriRSServer_PackStageAbort(&stages[k]);
+                session_free(&session);
+                return 1;
+            }
+            ctx.gen_partial = previous_client && current != DEVSTORE_GEN_NONE;
+            ctx.gen_number = DevStore_WriterGeneration(gen_writer);
+            session.gen_partial = ctx.gen_partial && previous_server;
+            session.gen_scripts_unchanged = gen_scripts_unchanged;
+            /* No spawn list in the trusted list: the spawns index stands. */
+            {
+                int count = 0;
+                const char* const* listed = cp_prevbuild_trusted_paths(&count);
+
+                session.gen_spawns_unchanged = listed != NULL;
+                for( int k = 0; k < count; k++ )
+                {
+                    size_t n = strlen(listed[k]);
+
+                    if( n >= 6 && strcmp(listed[k] + n - 6, ".spawn") == 0 )
+                        session.gen_spawns_unchanged = 0;
+                }
+            }
+        }
         if( tracking )
         {
             for( int k = 0; k < stage_count; k++ )
@@ -1892,7 +2064,7 @@ torirspack_command(
             /* Nothing the client output was made from moved: it is the previous
              * one, linked, with its memo; no index is built and no group
              * compressed. The server output is built as always. */
-            if( tracking && previous_client && cp_prevbuild_all_same(&prevbuild) )
+            if( tracking && previous_client && !gen_session && cp_prevbuild_all_same(&prevbuild) )
             {
                 int linked = 0;
 
@@ -1941,7 +2113,9 @@ torirspack_command(
                                     "(see above)\n");
                     ok = 0;
                 }
-                else
+                /* A partial folder's master index is no cache's: the
+                 * generation's is read from the writer below. */
+                else if( !ctx.gen_partial )
                     ok = disk_master_crc(dir, &master_crc);
                 build_phase("exact finish");
             }
@@ -1950,10 +2124,51 @@ torirspack_command(
                        stages[client_stage].target, master_crc, exact ? " (exact)" : "");
             else if( err.message[0] )
                 print_error(&err);
+            /* The generation's client half is what moved, over the current
+             * one: its master index is the generation's, not this folder's. */
+            if( ok && gen_writer )
+            {
+                char why[512] = "";
+                char master_why[256] = "";
+                struct RSCache_Dat2Disk* view;
+                uint8_t* master = NULL;
+                size_t master_size = 0;
+
+                ok = DevStore_WriterTakeHalf(gen_writer, DEVSTORE_HALF_CLIENT, dir, ctx.gen_partial, &gen_delta,
+                                             why, sizeof(why));
+                if( !ok )
+                    fprintf(stderr, "torirspack: the generation's client half: %s\n", why);
+                view = ok ? DevStore_WriterView(gen_writer, DEVSTORE_HALF_CLIENT) : NULL;
+                if( view )
+                    master = RSCache_MasterIndexBuild(view, &master_size, &master_crc, master_why,
+                                                      sizeof(master_why));
+                if( ok && !master )
+                {
+                    fprintf(stderr, "torirspack: the generation's master index: %s\n", master_why);
+                    ok = 0;
+                }
+                RSCache_MasterIndexFree(master);
+                RSCache_Dat2DiskFree(view);
+                build_phase("generation: client half");
+            }
             if( ok && is_build )
             {
                 build_stamp(&session, master_crc, &stamp);
                 ok = TorirsPack_StampWriteClient(dir, &stamp);
+            }
+            if( ok && gen_writer )
+            {
+                char path[1300];
+                size_t size = 0;
+                char* bytes;
+
+                snprintf(path, sizeof(path), "%s/%s", dir, TORIRSPACK_STAMP_FILE);
+                bytes = read_all(path, &size);
+                ok = bytes != NULL;
+                if( ok )
+                    DevStore_WriterSideFile(gen_writer, DEVSTORE_HALF_CLIENT, TORIRSPACK_STAMP_FILE,
+                                            (const uint8_t*)bytes, size);
+                free(bytes);
             }
         }
         if( ok && is_server )
@@ -2011,6 +2226,74 @@ torirspack_command(
             }
         }
         build_phase("close and swap");
+        if( gen_writer )
+        {
+            char why[512] = "";
+
+            if( ok )
+            {
+                ok = DevStore_WriterTakeHalf(gen_writer, DEVSTORE_HALF_SERVER, server_out, session.gen_partial,
+                                             &gen_delta, why, sizeof(why));
+                if( !ok )
+                    fprintf(stderr, "torirspack: the generation's server half: %s\n", why);
+            }
+            /* An added server record's name, from the layout this build
+             * loaded: a live world takes it into its symbol table. */
+            for( int r = 0; ok && r < gen_delta.server_record_count; r++ )
+            {
+                struct DevStore_DeltaRecord* rec = &gen_delta.server_records[r];
+
+                if( rec->change != DEVSTORE_ADDED || rec->name )
+                    continue;
+                for( int i = 0; i < session.config.index_count && !rec->name; i++ )
+                {
+                    const struct RSCache_PackRevIndex* index = &session.config.indexes[i];
+
+                    if( index->id != 2 )
+                        continue;
+                    for( int g = 0; g < index->group_count; g++ )
+                    {
+                        const struct RSCache_PackRevRecord* found;
+
+                        if( !index->groups[g].type || (int)index->groups[g].id != rec->type )
+                            continue;
+                        found = RSCache_PackRevRecordFind(index->groups[g].type, (uint32_t)rec->id);
+                        if( found && found->name )
+                        {
+                            rec->name = strdup(found->name);
+                            assert(rec->name);
+                        }
+                        break;
+                    }
+                }
+            }
+            if( ok && gen_delta.client_group_count == 0 && gen_delta.server_group_count == 0 )
+            {
+                DevStore_WriterAbort(gen_writer);
+                printf("torirspack: no group of either half differs: no generation is published\n");
+            }
+            else if( ok && TorirsPack_GenCancelled() )
+            {
+                DevStore_WriterAbort(gen_writer);
+                printf("torirspack: cancelled: no generation is published\n");
+                ok = 0;
+            }
+            else if( ok )
+            {
+                uint32_t made = DevStore_WriterGeneration(gen_writer);
+
+                ok = DevStore_WriterCommit(gen_writer, &gen_delta, why, sizeof(why));
+                if( ok )
+                    printf("torirspack: generation %u published\n", (unsigned)made);
+                else
+                    fprintf(stderr, "torirspack: the generation did not publish: %s\n", why);
+            }
+            else
+                DevStore_WriterAbort(gen_writer);
+            gen_writer = NULL;
+            DevStore_DeltaFree(&gen_delta);
+            build_phase("generation: server half and publish");
+        }
         if( ok && state_path )
             ok = write_state(&session, state_path);
         if( tracking )
@@ -2080,5 +2363,15 @@ main(
     if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
                       strcmp(argv[1], "world-args") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
+    /* The development store's build and its service (torirspack_gen.h). */
+    if( argc >= 2 && strcmp(argv[1], "gen") == 0 )
+        return TorirsPack_Gen(argc, argv, torirspack_command);
+    if( argc >= 2 && strcmp(argv[1], "verify") == 0 )
+        return TorirsPack_Verify(argc, argv, torirspack_command);
+    if( argc >= 2 && strcmp(argv[1], "serve") == 0 )
+        return TorirsPack_Serve(argc, argv, torirspack_command);
+    /* The development store's commands (torirspack_devstore.h). */
+    if( argc >= 2 && TorirsPack_DevStoreIsCommand(argv[1]) )
+        return TorirsPack_DevStoreCommand(argc, argv);
     return torirspack_command(argc, argv);
 }

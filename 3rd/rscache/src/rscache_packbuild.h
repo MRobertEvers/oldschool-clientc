@@ -48,6 +48,11 @@ struct RSCache_PackIndexFormat
     int whirlpool;
     /** The reference table's own container compression. Default gzip. */
     int compression;
+    /** Set by index_format: the index is not written at all (no group, no
+     *  reference table, no idx file). The development store's build leaves
+     *  an index nothing changed to the previous generation this way. Default
+     *  0. */
+    int skip;
 };
 
 /** How one group is written; the source may change any of it. */
@@ -144,6 +149,14 @@ struct RSCache_PackBuildOptions
     /** 0, 2 or 4: the bytes of the group's version written after each group
      *  container (local caches carry one; the CRC never covers it). */
     int trailer;
+    /** Optional: the previous build's reference table of `index` (NULL: none).
+     *  A group whose container comes out with the CRC and version that table
+     *  states for it is entered in the new table as usual and NOT written:
+     *  the development store's partial build, whose previous generation holds
+     *  those bytes. */
+    const struct RSCache_ReferenceTable* (*previous_table)(
+        void* ctx,
+        const struct RSCache_PackRevIndex* index);
 };
 
 /**

@@ -165,6 +165,7 @@ pb_build_group(
     const char* out_dir,
     int trailer,
     struct RSCache_ReferenceTable* table,
+    const struct RSCache_ReferenceTable* previous,
     struct RSCache_PackRevError* err)
 {
     const struct RSCache_PackRevGroup* group = ref->group;
@@ -315,11 +316,17 @@ pb_build_group(
     }
     if( ok && !whole.data && !container )
         ok = pb_fail(err, NULL, "%s: the container did not encode", what);
-    if( ok && whole.data &&
+    /* The previous build's bytes, by CRC and version: not written again. */
+    if( ok && previous && RSCache_ReferenceTableHasArchive(previous, (int)group->id) &&
+        RSCache_ReferenceTableVersion(previous, (int)group->id) == (int)format.version &&
+        RSCache_ReferenceTableCrc(previous, (int)group->id) ==
+            (int)RSCache_Crc32Buffer(whole.data ? whole.data : container, container_size) )
+        out_dir = NULL;
+    if( ok && out_dir && whole.data &&
         RSCache_Dat2DiskWriteArchive(out_dir, (int)ref->index->id, (int)group->id, whole.data,
                                      (int)whole.size) != 0 )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
-    if( ok && !whole.data &&
+    if( ok && out_dir && !whole.data &&
         !pb_write_container(out_dir, (int)ref->index->id, (int)group->id, container,
                             container_size, format.version, trailer) )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
@@ -440,6 +447,8 @@ pb_build_index(
     pb_index_defaults(&format);
     if( options->index_format )
         options->index_format(options->ctx, config, output, index, &format);
+    if( format.skip )
+        return 1;
     /* 5 is 6 without the table's version (OldSchool's launch caches). */
     if( format.protocol < 5 || format.protocol > 7 )
         return pb_fail(err, NULL, "index %u: reference-table protocol %d (want 5, 6 or 7)",
@@ -478,6 +487,9 @@ pb_build_index(
     assert(table->ids);
     assert(table->archives);
 
+    const struct RSCache_ReferenceTable* previous =
+        options->previous_table ? options->previous_table(options->ctx, index) : NULL;
+
     for( int i = 0; ok && i < index->group_count; i++ )
     {
         const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
@@ -489,7 +501,7 @@ pb_build_index(
         ref.output = output;
         ref.index = index;
         ref.group = group;
-        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, err);
+        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, previous, err);
         if( ok )
             table->ids[table->id_count++] = (int)group->id;
     }
@@ -556,6 +568,11 @@ RSCache_PackBuild(
     RSCache_Dat2DiskWriteFlush();
     if( !ok )
         return 0;
+    /* Every index skipped (RSCache_PackIndexFormat.skip): nothing was
+     * written, and there is no master index of this folder to state. */
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", out_dir);
+    if( stat(path, &info) != 0 )
+        return 1;
 
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(out_dir);
     if( !disk )

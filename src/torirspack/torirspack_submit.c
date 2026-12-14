@@ -11,6 +11,8 @@
  */
 #include "torirspack_submit.h"
 
+#include "../devstore/devstore.h"
+
 #include "../torirsserver/torirs_pack_inputs.h"
 #include "cp_exact.h"
 #include "cp_prevbuild.h"
@@ -1116,6 +1118,172 @@ TorirsPack_SubmitTool(
 
 /* A python generator under its --unchanged-stamp: skipped without starting
  * python when the stamp holds. Returns its status (0 when skipped). */
+/* ---- the record blocks a changed file names ----------------------------------
+ *
+ * pack_revconfig_init.py writes the pack folder from the names of the
+ * records (and the files) the tree holds: an edit inside a record block
+ * names nothing new, and the folder it would write is the one there. Under a
+ * trusted list (the development store's build) the generator is started only
+ * when a listed file is new, gone, or names a different set of `[blocks]` than
+ * when the generator last ran: `<session>/blocks.tsv` keeps, per file, the
+ * hash of the block names it had then (order-free: the names are a set).
+ */
+
+static uint64_t
+submit_block_names_hash(
+    const char* path,
+    int* out_found)
+{
+    FILE* f = fopen(path, "rb");
+    char line[4096];
+    uint64_t sum = 0;
+    uint64_t count = 0;
+
+    *out_found = f != NULL;
+    if( !f )
+        return 0;
+    while( fgets(line, sizeof(line), f) )
+    {
+        char* end;
+        uint64_t h = 1469598103934665603ull;
+
+        if( line[0] != '[' || !(end = strchr(line, ']')) )
+            continue;
+        for( char* p = line + 1; p < end; p++ )
+            h = (h ^ (uint8_t)*p) * 1099511628211ull;
+        sum += h * 0x9E3779B97F4A7C15ull;
+        count++;
+    }
+    fclose(f);
+    return sum ^ (count * 0xC2B2AE3D27D4EB4Full);
+}
+
+/* A file whose blocks do not feed the pack folder: a script, a spawn list, a
+ * square. */
+static int
+submit_blockless(const char* path)
+{
+    static const char* const tails[] = { ".rs2", ".spawn", ".jm2", ".jl2", NULL };
+    size_t n = strlen(path);
+
+    for( int i = 0; tails[i]; i++ )
+    {
+        size_t m = strlen(tails[i]);
+
+        if( n >= m && strcmp(path + n - m, tails[i]) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
+/* blocks.tsv: `<hex hash> <path>` a line. */
+static int
+submit_blocks_recorded(
+    const char* index,
+    const char* path,
+    uint64_t* out_hash)
+{
+    FILE* f = fopen(index, "rb");
+    char line[4200];
+    int found = 0;
+
+    if( !f )
+        return 0;
+    while( !found && fgets(line, sizeof(line), f) )
+    {
+        unsigned long long h;
+        int consumed = 0;
+
+        line[strcspn(line, "\r\n")] = '\0';
+        if( sscanf(line, "%llx %n", &h, &consumed) == 1 && consumed > 0 && strcmp(line + consumed, path) == 0 )
+        {
+            *out_hash = (uint64_t)h;
+            found = 1;
+        }
+    }
+    fclose(f);
+    return found;
+}
+
+/* 1 when no trusted-listed file can move what pack_revconfig_init writes. */
+static int
+submit_blocks_unchanged(const char* session)
+{
+    int count = 0;
+    const char* const* paths = cp_prevbuild_trusted_paths(&count);
+    char index[SUBMIT_PATH];
+
+    if( !paths || count == 0 )
+        return 0;
+    snprintf(index, sizeof(index), "%s/blocks.tsv", session);
+    for( int i = 0; i < count; i++ )
+    {
+        uint64_t before = 0;
+        uint64_t now;
+        int found;
+
+        if( submit_blockless(paths[i]) )
+        {
+            if( submit_kind(paths[i]) != 1 )
+                return 0; /* made or removed */
+            continue;
+        }
+        now = submit_block_names_hash(paths[i], &found);
+        if( !found || !submit_blocks_recorded(index, paths[i], &before) || before != now )
+            return 0;
+    }
+    return 1;
+}
+
+/* After the generator ran: the listed files' block names, as they are now. */
+static void
+submit_blocks_record(const char* session)
+{
+    int count = 0;
+    const char* const* paths = cp_prevbuild_trusted_paths(&count);
+    char index[SUBMIT_PATH];
+    char fresh[SUBMIT_PATH + 8];
+    FILE* in;
+    FILE* out;
+    char line[4200];
+
+    if( !paths || count == 0 )
+        return;
+    snprintf(index, sizeof(index), "%s/blocks.tsv", session);
+    snprintf(fresh, sizeof(fresh), "%s.new", index);
+    out = fopen(fresh, "wb");
+    if( !out )
+        return;
+    in = fopen(index, "rb");
+    while( in && fgets(line, sizeof(line), in) )
+    {
+        int listed = 0;
+        char* space = strchr(line, ' ');
+
+        line[strcspn(line, "\r\n")] = '\0';
+        for( int i = 0; space && i < count && !listed; i++ )
+            listed = strcmp(space + 1, paths[i]) == 0;
+        if( !listed )
+            fprintf(out, "%s\n", line);
+    }
+    if( in )
+        fclose(in);
+    for( int i = 0; i < count; i++ )
+    {
+        int found;
+        uint64_t h;
+
+        if( submit_blockless(paths[i]) )
+            continue;
+        h = submit_block_names_hash(paths[i], &found);
+        if( found )
+            fprintf(out, "%016llx %s\n", (unsigned long long)h, paths[i]);
+    }
+    fclose(out);
+    remove(index);
+    rename(fresh, index);
+}
+
 static int
 submit_generator(
     const char* python,
@@ -1459,6 +1627,17 @@ TorirsPack_Submit(
     char scripts[SUBMIT_PATH] = "";
     char sscompile[SUBMIT_PATH] = "";
     char python[SUBMIT_PATH] = "python3";
+    /* --trusted: the caller (the development store's build service) knows
+     * what changed and has said so to the build (cp_prevbuild_trust_changed):
+     * no "nothing moved" walk of every step's stamps first. */
+    int trusted = 0;
+    int trusted_names_same = 0;
+    int trusted_scripts_same = 0;
+    /* --generation <session>: the development store's build (devstore.h):
+     * --pair-previous holds only the previous build's state (pack.state and
+     * its companions); the previous client and server are the session's
+     * current generation, and the build publishes the next one. */
+    char generation[SUBMIT_PATH] = "";
     char path[SUBMIT_PATH];
     char why[1024];
     struct submit_world layout;
@@ -1493,8 +1672,14 @@ TorirsPack_Submit(
             { "--scripts", scripts, sizeof(scripts) },
             { "--sscompile", sscompile, sizeof(sscompile) },
             { "--python", python, sizeof(python) },
+            { "--generation", generation, sizeof(generation) },
         };
         int known = 0;
+        if( strcmp(argv[i], "--trusted") == 0 )
+        {
+            trusted = 1;
+            continue;
+        }
         for( size_t f = 0; f < sizeof(flags) / sizeof(flags[0]); f++ )
         {
             if( strcmp(argv[i], flags[f].flag) == 0 && i + 1 < argc )
@@ -1578,8 +1763,14 @@ TorirsPack_Submit(
         snprintf(a, sizeof(a), "%s/client/pack.stamp", previous);
         snprintf(b, sizeof(b), "%s/pack.state", previous);
         snprintf(path, sizeof(path), "%s/server", previous);
-        /* Followed only when it holds a complete pair. */
-        if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
+        /* Followed only when it holds a complete pair (a generation build:
+         * its state, and the session's current generation). */
+        if( generation[0] )
+        {
+            if( submit_kind(b) != 1 || DevStore_Current(generation) == DEVSTORE_GEN_NONE )
+                previous[0] = '\0';
+        }
+        else if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
             previous[0] = '\0';
     }
     {
@@ -1672,7 +1863,7 @@ TorirsPack_Submit(
      * generation is published, and the editor server reloads nothing (its
      * Submit says "no change"). A debugger launch with nothing edited is
      * this. */
-    if( previous[0] )
+    if( previous[0] && !trusted )
     {
         mark = submit_now();
         if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, &pk_args, scripts,
@@ -1691,6 +1882,25 @@ TorirsPack_Submit(
         printf("maped-world-pair: building: %s (checked in %.2f s)\n", why, submit_now() - mark);
     }
 
+    /* Under a trusted list: no listed file names other blocks than it did
+     * (pack_revconfig_init would write the folder there), and none is a
+     * script: sscompile reads nothing that moved either. */
+    {
+        int count = 0;
+        const char* const* listed = trusted ? cp_prevbuild_trusted_paths(&count) : NULL;
+
+        trusted_names_same = trusted && submit_blocks_unchanged(session);
+        trusted_scripts_same = trusted_names_same;
+        for( int i = 0; listed && i < count; i++ )
+        {
+            size_t n = strlen(listed[i]);
+
+            if( (n >= 4 && strcmp(listed[i] + n - 4, ".rs2") == 0) ||
+                (n >= 8 && strcmp(listed[i] + n - 8, ".sources") == 0) )
+                trusted_scripts_same = 0;
+        }
+    }
+
     /* 1. The world's scripts (src/makefile torirsserver-scripts-%). */
     mark = submit_now();
     if( !submit_mkdirs(scripts) )
@@ -1698,7 +1908,7 @@ TorirsPack_Submit(
         printf("maped-world-pair: cannot make %s\n", scripts);
         return 1;
     }
-    rc = submit_run(&ssc_args, NULL);
+    rc = trusted_scripts_same ? 0 : submit_run(&ssc_args, NULL);
     av_free(&ssc_args);
     if( rc != 0 )
     {
@@ -1735,8 +1945,27 @@ TorirsPack_Submit(
         char log[SUBMIT_PATH];
         snprintf(stamp, sizeof(stamp), "%s/pack-revconfig.stamp", session);
         snprintf(log, sizeof(log), "%s/pack-revconfig.log", session);
-        rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log, "pack_revconfig_init",
-            &skipped);
+        if( trusted_names_same )
+        {
+            /* The listed files name the blocks they named: the folder is the
+             * one there (its stamp is asked again by a catch-up). */
+            FILE* file = fopen(log, "wb");
+
+            if( file )
+            {
+                fprintf(file, "pack_revconfig_init: the changed files name the records they named: left as it is\n");
+                fclose(file);
+            }
+            skipped = 1;
+            rc = 0;
+        }
+        else
+        {
+            rc = submit_generator(python, repo, "pack_revconfig_init.py", &pk_args, stamp, log,
+                "pack_revconfig_init", &skipped);
+            if( rc == 0 && trusted )
+                submit_blocks_record(session);
+        }
         av_free(&pk_args);
         {
             size_t length = 0;
@@ -1772,7 +2001,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[20];
+        char* build[26];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -1789,7 +2018,21 @@ TorirsPack_Submit(
         build[n++] = server;
         build[n++] = "--state";
         build[n++] = state;
-        if( previous[0] )
+        if( previous[0] && generation[0] )
+        {
+            uint32_t current = DevStore_Current(generation);
+
+            DevStore_HalfDir(generation, current, DEVSTORE_HALF_CLIENT, prev_client, sizeof(prev_client));
+            DevStore_HalfDir(generation, current, DEVSTORE_HALF_SERVER, prev_server, sizeof(prev_server));
+            snprintf(prev_state, sizeof(prev_state), "%s/pack.state", previous);
+            build[n++] = "--previous-client";
+            build[n++] = prev_client;
+            build[n++] = "--previous-server";
+            build[n++] = prev_server;
+            build[n++] = "--previous-state";
+            build[n++] = prev_state;
+        }
+        else if( previous[0] )
         {
             snprintf(prev_client, sizeof(prev_client), "%s/client", previous);
             snprintf(prev_server, sizeof(prev_server), "%s/server", previous);
@@ -1803,6 +2046,15 @@ TorirsPack_Submit(
         }
         build[n++] = "--scripts-dir";
         build[n++] = scripts;
+        if( generation[0] )
+        {
+            build[n++] = "--generation";
+            build[n++] = generation;
+            build[n++] = "--client-base";
+            build[n++] = cache_base;
+            if( trusted_scripts_same )
+                build[n++] = "--scripts-unchanged";
+        }
         build[n] = NULL;
         /* The command line, as make echoed it: what a log reader (and the
          * live end to end) reads to see which generation it followed. */
@@ -1814,7 +2066,24 @@ TorirsPack_Submit(
         rc = command(n, build);
         fflush(stdout);
         fflush(stderr);
-        if( rc == 0 )
+        if( rc == 0 && generation[0] )
+        {
+            /* The generation is the pair: its halves are what the stamps
+             * must agree on (the folders hold only what moved). */
+            char gen_client[SUBMIT_PATH];
+            char gen_server[SUBMIT_PATH];
+            uint32_t current = DevStore_Current(generation);
+
+            if( current != DEVSTORE_GEN_NONE )
+            {
+                char* check[5] = { argv[0], "stamp-check", gen_client, gen_server, NULL };
+
+                DevStore_HalfDir(generation, current, DEVSTORE_HALF_CLIENT, gen_client, sizeof(gen_client));
+                DevStore_HalfDir(generation, current, DEVSTORE_HALF_SERVER, gen_server, sizeof(gen_server));
+                rc = command(4, check);
+            }
+        }
+        else if( rc == 0 )
         {
             char* check[5] = { argv[0], "stamp-check", client, server, NULL };
             rc = command(4, check);

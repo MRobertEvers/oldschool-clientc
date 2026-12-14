@@ -14,6 +14,7 @@
 #include "src/reference_table.c"
 #include "src/xtea_config.c"
 #include "src/dat2disk.c"
+#include "src/dat2overlay.c"
 #include "src/cache_edit.c"
 #include "src/dat1disk.c"
 #include "src/filelist.c"
