@@ -2028,6 +2028,37 @@ ctl_pump(
 }
 
 void
+ToriRSServer_ControlBetweenTicks(struct ToriRSServer* srv)
+{
+    assert(srv);
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
+    for( int i = 0; i < CTL_CONN_MAX && g_ctl_count > 0; i++ )
+    {
+        if( !g_ctl[i] )
+            continue;
+        if( ctl_pump(srv, g_ctl[i]) )
+            continue;
+        fprintf(stderr, "torirsserver: control link closed (slot %d)\n", i);
+        ctl_repack_lost(srv, g_ctl[i]);
+        ctl_conn_free(g_ctl[i]);
+        g_ctl[i] = NULL;
+        g_ctl_count--;
+    }
+    /* A reload a request just began may already be done (a refusal). */
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
+}
+
+int
+ToriRSServer_ControlWaitMs(void)
+{
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        return 5;
+    return g_ctl_count > 0 ? 20 : -1;
+}
+
+void
 ToriRSServer_ControlTick(struct ToriRSServer* srv)
 {
     assert(srv);

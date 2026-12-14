@@ -306,6 +306,25 @@ void
 ToriRSServer_ControlTick(struct ToriRSServer* srv);
 
 /**
+ * Between two ticks (the host's loop pass): what the control links sent is
+ * read and answered now, and a reload prepared since applies now, rather than
+ * at the next tick -- a world's tick is 600 ms, and a Submit waited up to
+ * that twice (for its CTL_RELOAD to be read, then for the prepared reload to
+ * be applied). Between ticks is a tick boundary: nothing runs a phase. What
+ * the apply sends (CACHE_INVALIDATE) goes out with the host's next flush; the
+ * REBUILD it owes, with the next tick, after it. A world with no control link
+ * pays one branch.
+ */
+void
+ToriRSServer_ControlBetweenTicks(struct ToriRSServer* srv);
+
+/** How long the host may wait before its next pass at most, in ms, while
+ *  control links are open (a request is read within it), shorter while a
+ *  reload prepares; -1 when no link is open (wait for the tick). */
+int
+ToriRSServer_ControlWaitMs(void);
+
+/**
  * A loopback listener that takes ONLY the control link, for a process with no
  * game port of its own (torirsserver --scriptrun --control-port). Open
  * returns the listening descriptor, or -1 (the reason printed). Pump accepts

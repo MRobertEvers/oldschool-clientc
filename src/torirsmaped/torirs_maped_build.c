@@ -1973,7 +1973,7 @@ build_native_service_poll(
     }
     native->running = 0;
     native->service_mode = 0;
-    TORIRS_LOG("torirsmaped: build service: request %u answered %lld ms after it was sent (the service's own %u ms)\n",
+    TORIRS_REPORT("torirsmaped: build service: request %u answered %lld ms after it was sent (the service's own %u ms)\n",
         (unsigned)answer.id, (long long)(jobs_now_ms() - native->service->sent_ms), (unsigned)answer.total_ms);
     snprintf(line, sizeof(line), "maped-world-pair: build service: %s in %u ms (catch-up %u, compile %u, client %u, "
                                  "server %u, publish %u)",
