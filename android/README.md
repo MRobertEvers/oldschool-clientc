@@ -161,6 +161,16 @@ adb push /tmp/extra_args.txt /sdcard/Android/data/com.torirs.client/files/
 
 Blank lines and `#` comments are ignored.
 
+### Low memory mode
+
+The app's one setting, a box under the boot menu (dev) and the launcher's
+buttons (prod; touching the launcher holds the start for a **Play** tap). Off
+by default. On, `ClientActivity` starts the native client with
+`TORIRS_LOW_MEMORY=1` (`LowMemorySetting.java`): one world build at a time, as
+the web page's low memory mode. The client reads it once per process, so the
+prod launcher restarts the process when it changed after the client already
+ran. A `TORIRS_LOW_MEMORY=` line in `env.txt` still wins.
+
 Android currently has no external plugin-chrome executor. Plugin management
 uses the retained in-game `BUFFER` fallback, so the APK creates no WebView and
 packages no browser chrome bundle. The web and embedded-browser executors are
