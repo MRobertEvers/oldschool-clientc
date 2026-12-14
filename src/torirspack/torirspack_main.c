@@ -669,6 +669,10 @@ build_inputs_listed(
         }
         for( int i = 0; i < listed.count; i++ )
         {
+            /* A script's source is the compile's input, held by the stored
+             * script manifest (the `inputs` group's file 1), not here. */
+            if( t < 0 && listed.kinds[i] == 0 )
+                continue;
             snprintf(path, sizeof(path), "%s/%s", sources->content, listed.paths[i]);
             if( !TorirsPackInputs_AddFile(inputs, path) )
             {
@@ -683,6 +687,64 @@ build_inputs_listed(
         TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
         snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
         TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
+    }
+    /* What the build reads by name beside the lists: the revision's
+     * statements of each index it restates (`<statements>/<n>_<kind>.groups`,
+     * the sprite encodings, the long script vars, the client keys), and the
+     * undecoded config groups (`configs/<rev>/config_<g>.bin`, `.memberpack`). */
+    {
+        int at = RSCache_PackRevValueNext(&s->config, "sources", "statements", -1);
+        char statedir[1100];
+        static const char* const extras[] = { "8_sprites.encoding", "12_clientscripts.long.vars",
+                                              "server_client_keys.txt" };
+
+        if( at >= 0 && s->config.values[at].value[0] )
+        {
+            const struct RSCache_PackRevValue* value = &s->config.values[at];
+
+            if( value->value[0] == '/' || (value->value[0] && value->value[1] == ':') )
+                snprintf(statedir, sizeof(statedir), "%s", value->value);
+            else
+                snprintf(statedir, sizeof(statedir), "%s/%s", value->dir, value->value);
+        }
+        else
+            snprintf(statedir, sizeof(statedir), "%s", dir);
+        for( int i = 0; i < s->config.index_count; i++ )
+        {
+            const struct RSCache_PackRevIndex* index = &s->config.indexes[i];
+
+            for( int p = 0; p < index->pack_count; p++ )
+            {
+                const char* base = strrchr(index->packs[p].path, '/');
+                const char* dot;
+
+                base = base ? base + 1 : index->packs[p].path;
+                dot = strchr(base, '.');
+                if( !dot )
+                    continue;
+                snprintf(path, sizeof(path), "%s/%.*s.groups", statedir, (int)(dot - base), base);
+                TorirsPackInputs_AddFile(inputs, path); /* only the indexes it states */
+            }
+            if( index->id != 2 )
+                continue;
+            for( int g = 0; g < index->group_count; g++ )
+            {
+                const char* name = index->groups[g].name;
+
+                if( !name || strncmp(name, "config_", 7) != 0 )
+                    continue;
+                snprintf(path, sizeof(path), "%s/configs/%s/%s.bin", sources->content, sources->rev, name);
+                TorirsPackInputs_AddFile(inputs, path);
+                snprintf(path, sizeof(path), "%s/configs/%s/%s.memberpack", sources->content, sources->rev,
+                         name);
+                TorirsPackInputs_AddFile(inputs, path);
+            }
+        }
+        for( size_t e = 0; e < sizeof(extras) / sizeof(extras[0]); e++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", statedir, extras[e]);
+            TorirsPackInputs_AddFile(inputs, path);
+        }
     }
     return ok;
 }
