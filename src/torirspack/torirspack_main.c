@@ -935,9 +935,26 @@ write_server_record(
     /* Nothing the scripts read moved and the store's build trusts that: the
      * previous generation's input manifest stands (a generation is checked
      * by the verifier, not by its inputs; devstore.h), and is not walked. */
-    if( s->gen_partial && s->gen_scripts_unchanged && s->previous_server &&
-        carry_inputs(s->previous_server, record) )
+    if( s->gen_partial && s->previous_server && carry_inputs(s->previous_server, record) )
+    {
+        /* A script moved: the scripts manifest (what the debugger checks a
+         * source against) is sscompile's new one; the input manifest stays. */
+        if( !s->gen_scripts_unchanged && s->carried.sources.scripts[0] )
+        {
+            size_t size = 0;
+            char* text = read_scripts_manifest(s, &size);
+            size_t stored_size = 0;
+            char* stored = text ? TorirsPackInputs_ScriptManifestStored(text, size, &stored_size) : NULL;
+
+            free(text);
+            if( !stored )
+                return 0;
+            free(record->scripts_manifest);
+            record->scripts_manifest = stored;
+            record->scripts_manifest_size = stored_size;
+        }
         goto names;
+    }
     record->manifest = build_inputs(s, &record->manifest_size, record->scripts_manifest,
                                     record->scripts_manifest ? record->scripts_manifest_size : 0,
                                     &record->stat_text, &record->stat_size, &record->inputs);

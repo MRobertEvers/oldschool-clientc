@@ -3267,6 +3267,14 @@ table_touched_make(struct CP_PrevBuild* pb)
 
             if( read->path[0] == '@' )
                 continue;
+            /* A server script: no client index compiles or packs one (the
+             * record walk stats it in passing, under a configs root). */
+            {
+                size_t n = strlen(read->path);
+
+                if( n > 4 && strcmp(read->path + n - 4, ".rs2") == 0 )
+                    continue;
+            }
             /* The trusted list first; a listed path (or its folder) is then
              * asked of the file system: a folder listing an edited file names
              * the same files as before. */
