@@ -147,22 +147,10 @@ gen_row(
     a->row_count++;
 }
 
-/* The request in flight may be cancelled from the reader thread. */
+/* The request in flight may be cancelled from the reader thread; the build
+ * asks before it publishes (TorirsPack_GenCancelled). */
 static volatile int g_cancel;
-
-static int
-gen_cancelled(
-    struct DevStore_Answer* a,
-    uint32_t current)
-{
-    if( !g_cancel )
-        return 0;
-    a->outcome = DEVSTORE_CANCELLED;
-    a->generation = current;
-    snprintf(a->message, sizeof(a->message), "cancelled before anything was published: the session is at %u",
-             (unsigned)current);
-    return 1;
-}
+static int g_cancel_seen;
 
 static void
 gen_build(
@@ -174,11 +162,12 @@ gen_build(
     double t0 = gen_now_ms();
     double mark;
     uint32_t current = DevStore_Current(g->session);
-    char state[GEN_PATH];
-    char out[GEN_PATH + 32];
-    char prev[GEN_PATH + 32];
-    char scripts[GEN_PATH + 32];
-    char probe[GEN_PATH + 96];
+    uint32_t after;
+    char state[GEN_PATH + 32];
+    char next[GEN_PATH + 64];
+    char cur[GEN_PATH + 64];
+    char scripts[GEN_PATH + 64];
+    char probe[GEN_PATH + 128];
     char** trusted = NULL;
     int trusted_count = 0;
     int from_base;
@@ -195,17 +184,18 @@ gen_build(
                  (unsigned)req->since, (unsigned)current);
         return;
     }
-    snprintf(state, sizeof(state), "%s/%s", g->session, DEVSTORE_DIR);
     gen_mkdir(g->session);
+    snprintf(state, sizeof(state), "%s/%s", g->session, DEVSTORE_DIR);
     gen_mkdir(state);
     snprintf(state, sizeof(state), "%s/%s/state", g->session, DEVSTORE_DIR);
     gen_mkdir(state);
-    snprintf(out, sizeof(out), "%s/out", state);
-    snprintf(prev, sizeof(prev), "%s/prev", state);
+    /* state/cur: the previous build's state (pack.state and its companions);
+     * state/next: this build's, and its scratch halves. */
+    snprintf(next, sizeof(next), "%s/next", state);
+    snprintf(cur, sizeof(cur), "%s/cur", state);
     snprintf(scripts, sizeof(scripts), "%s/scripts", state);
-    snprintf(probe, sizeof(probe), "%s/pack.state", prev);
-    from_base = current == DEVSTORE_GEN_NONE || (req->flags & DEVSTORE_REQUEST_FROM_BASE) != 0 ||
-                !gen_is_dir(prev);
+    snprintf(probe, sizeof(probe), "%s/pack.state", cur);
+    from_base = current == DEVSTORE_GEN_NONE || (req->flags & DEVSTORE_REQUEST_FROM_BASE) != 0;
     {
         FILE* f = fopen(probe, "rb");
 
@@ -245,12 +235,13 @@ gen_build(
     }
     if( trust )
         cp_prevbuild_trust_changed((const char* const*)trusted, trusted_count);
+    g_cancel_seen = 0;
 
-    /* The pair, following the previous build's. */
+    /* Scripts, the generators, the build: it publishes the generation. */
     mark = gen_now_ms();
-    gen_remove_tree(out);
+    gen_remove_tree(next);
     {
-        char* argv[32];
+        char* argv[36];
         int n = 0;
 
         argv[n++] = (char*)g->self;
@@ -260,11 +251,11 @@ gen_build(
         argv[n++] = "--world";
         argv[n++] = (char*)g->world;
         argv[n++] = "--pair-out";
-        argv[n++] = out;
+        argv[n++] = next;
         if( !from_base )
         {
             argv[n++] = "--pair-previous";
-            argv[n++] = prev;
+            argv[n++] = cur;
         }
         argv[n++] = "--repo";
         argv[n++] = (char*)g->repo;
@@ -274,6 +265,8 @@ gen_build(
         argv[n++] = state;
         argv[n++] = "--scripts";
         argv[n++] = scripts;
+        argv[n++] = "--generation";
+        argv[n++] = (char*)g->session;
         if( g->sscompile[0] )
         {
             argv[n++] = "--sscompile";
@@ -295,108 +288,81 @@ gen_build(
         free(trusted[i]);
     free(trusted);
     a->step_ms[DEVSTORE_STEP_CLIENT] = (uint32_t)(gen_now_ms() - mark);
-    if( rc != 0 )
+    after = DevStore_Current(g->session);
+    if( rc != 0 && after == current )
     {
-        a->outcome = DEVSTORE_FAILED;
+        a->outcome = g_cancel_seen ? DEVSTORE_CANCELLED : DEVSTORE_FAILED;
         snprintf(a->message, sizeof(a->message),
-                 "the world's build failed (its lines are in the service's log); the session stays at %u",
+                 g_cancel_seen ? "cancelled before anything was published: the session stays at %u"
+                               : "the world's build failed (its lines are in the service's log); the session stays at %u",
                  (unsigned)current);
-        gen_remove_tree(out);
-        a->total_ms = (uint32_t)(gen_now_ms() - t0);
-        return;
-    }
-    snprintf(probe, sizeof(probe), "%s/client", out);
-    if( !gen_is_dir(probe) )
-    {
-        /* The build's own check found nothing moved (a catch-up). */
-        a->outcome = DEVSTORE_NO_CHANGE;
-        snprintf(a->message, sizeof(a->message), "nothing any step reads moved: the session stays at %u",
-                 (unsigned)current);
-        a->total_ms = (uint32_t)(gen_now_ms() - t0);
-        return;
-    }
-    if( gen_cancelled(a, current) )
-    {
-        gen_remove_tree(out);
+        gen_remove_tree(next);
         a->total_ms = (uint32_t)(gen_now_ms() - t0);
         return;
     }
 
-    /* The generation: where the pair moved against the current one. */
+    /* The build's state is the newest whatever it published: the next one
+     * follows it. Its scratch halves are not kept (the generation is). */
     mark = gen_now_ms();
+    snprintf(probe, sizeof(probe), "%s/pack.state", next);
     {
-        char why[400] = "";
-        struct DevStore_Writer* w =
-            DevStore_WriterBegin(g->session, current, g->cache_base, "", why, sizeof(why));
+        FILE* f = fopen(probe, "rb");
+
+        if( f )
+        {
+            char half[GEN_PATH + 96];
+
+            fclose(f);
+            snprintf(half, sizeof(half), "%s/client", next);
+            gen_remove_tree(half);
+            snprintf(half, sizeof(half), "%s/server", next);
+            gen_remove_tree(half);
+            gen_remove_tree(cur);
+            if( rename(next, cur) != 0 )
+                fprintf(stderr, "torirspack: %s did not become %s: the next build starts from the base\n", next,
+                        cur);
+        }
+    }
+    if( after == current )
+    {
+        a->outcome = DEVSTORE_NO_CHANGE;
+        snprintf(a->message, sizeof(a->message), "nothing either half holds moved: the session stays at %u",
+                 (unsigned)current);
+        a->step_ms[DEVSTORE_STEP_PUBLISH] = (uint32_t)(gen_now_ms() - mark);
+        a->total_ms = (uint32_t)(gen_now_ms() - t0);
+        return;
+    }
+    {
         struct DevStore_Delta delta;
-        uint32_t made;
+        char why[400] = "";
 
-        memset(&delta, 0, sizeof(delta));
-        if( !w || !DevStore_WriterTakePair(w, out, &delta, why, sizeof(why)) )
+        a->outcome = DEVSTORE_BUILT;
+        a->generation = after;
+        a->parent = current;
+        if( DevStore_DeltaLoad(g->session, after, &delta, why, sizeof(why)) )
         {
-            DevStore_WriterAbort(w);
-            DevStore_DeltaFree(&delta);
-            a->outcome = DEVSTORE_FAILED;
-            snprintf(a->message, sizeof(a->message), "the generation did not write: %s", why);
-            a->total_ms = (uint32_t)(gen_now_ms() - t0);
-            return;
-        }
-        made = DevStore_WriterGeneration(w);
-        if( delta.client_group_count == 0 && delta.server_group_count == 0 )
-        {
-            DevStore_WriterAbort(w);
-            DevStore_DeltaFree(&delta);
-            /* The build is the newest all the same: the next follows it. */
-            gen_remove_tree(prev);
-            rename(out, prev);
-            a->outcome = DEVSTORE_NO_CHANGE;
-            snprintf(a->message, sizeof(a->message),
-                     "built, and no group of either half differs: the session stays at %u", (unsigned)current);
-            a->step_ms[DEVSTORE_STEP_PUBLISH] = (uint32_t)(gen_now_ms() - mark);
-            a->total_ms = (uint32_t)(gen_now_ms() - t0);
-            return;
-        }
-        if( gen_cancelled(a, current) )
-        {
-            DevStore_WriterAbort(w);
-            DevStore_DeltaFree(&delta);
-            gen_remove_tree(out);
-            a->total_ms = (uint32_t)(gen_now_ms() - t0);
-            return;
-        }
-        {
-            int client_groups = delta.client_group_count;
-            int server_groups = delta.server_group_count;
-            int records = delta.client_record_count + delta.server_record_count;
-            int scripts_changed = delta.script_count;
-            int squares = delta.square_count;
-            int spawns = delta.spawn_square_count;
-            int restart = delta.restart_count;
-
-            if( !DevStore_WriterCommit(w, &delta, why, sizeof(why)) )
-            {
-                DevStore_DeltaFree(&delta);
-                a->outcome = DEVSTORE_FAILED;
-                snprintf(a->message, sizeof(a->message), "the generation did not publish: %s", why);
-                a->total_ms = (uint32_t)(gen_now_ms() - t0);
-                return;
-            }
-            DevStore_DeltaFree(&delta);
-            a->outcome = DEVSTORE_BUILT;
-            a->generation = made;
-            a->parent = current;
             snprintf(a->message, sizeof(a->message),
                      "built generation %u on %u: %d client and %d server group(s), %d record(s), %d script(s), "
                      "%d square(s), %d spawn square(s)%s",
-                     (unsigned)made, (unsigned)current, client_groups, server_groups, records, scripts_changed,
-                     squares, spawns, restart ? "; the world must restart on it" : "");
+                     (unsigned)after, (unsigned)current, delta.client_group_count, delta.server_group_count,
+                     delta.client_record_count + delta.server_record_count, delta.script_count, delta.square_count,
+                     delta.spawn_square_count, delta.restart_count ? "; the world must restart on it" : "");
+            DevStore_DeltaFree(&delta);
         }
+        else
+            snprintf(a->message, sizeof(a->message), "built generation %u on %u (its delta: %s)", (unsigned)after,
+                     (unsigned)current, why);
     }
-    gen_remove_tree(prev);
-    if( rename(out, prev) != 0 )
-        fprintf(stderr, "torirspack: %s did not become %s: the next build starts from the base\n", out, prev);
     a->step_ms[DEVSTORE_STEP_PUBLISH] = (uint32_t)(gen_now_ms() - mark);
     a->total_ms = (uint32_t)(gen_now_ms() - t0);
+}
+
+int
+TorirsPack_GenCancelled(void)
+{
+    if( g_cancel )
+        g_cancel_seen = 1;
+    return g_cancel;
 }
 
 /* The session options; the request's own (gen only) into `req`/`changed`. */

@@ -147,6 +147,33 @@ DevStore_WriterTakePair(
     size_t why_size);
 
 /**
+ * One half of DevStore_WriterTakePair, from the cache folder `cache_dir`,
+ * appending to `delta`'s lists. `partial`: the folder holds only the indexes
+ * a build wrote (cachepack's gen_partial); every index it lacks is the
+ * parent's as it was, and the half's side files are kept, replaced by the
+ * folder's of the same name.
+ */
+int
+DevStore_WriterTakeHalf(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half,
+    const char* cache_dir,
+    int partial,
+    struct DevStore_Delta* delta,
+    char* why,
+    size_t why_size);
+
+struct RSCache_Dat2Disk;
+
+/** The generation being made, half `half`, as a cache to read (its master
+ *  index, its reference tables): valid while the writer is. Free with
+ *  RSCache_Dat2DiskFree. */
+struct RSCache_Dat2Disk*
+DevStore_WriterView(
+    struct DevStore_Writer* writer,
+    enum DevStore_Half half);
+
+/**
  * Make a generation of `session_dir` from a packed pair (`pair_dir`/client,
  * `pair_dir`/server) over the given bases: every group the pair holds that the
  * base does not hold byte for byte becomes an override, every base group the

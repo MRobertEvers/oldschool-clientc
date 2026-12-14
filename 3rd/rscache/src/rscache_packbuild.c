@@ -440,6 +440,8 @@ pb_build_index(
     pb_index_defaults(&format);
     if( options->index_format )
         options->index_format(options->ctx, config, output, index, &format);
+    if( format.skip )
+        return 1;
     /* 5 is 6 without the table's version (OldSchool's launch caches). */
     if( format.protocol < 5 || format.protocol > 7 )
         return pb_fail(err, NULL, "index %u: reference-table protocol %d (want 5, 6 or 7)",

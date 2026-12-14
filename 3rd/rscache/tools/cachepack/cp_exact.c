@@ -1573,7 +1573,16 @@ exact_memo_read(
     }
     fclose(f);
     snprintf(dat2, sizeof(dat2), "%s/main_file_cache.dat2", cache_dir);
-    if( ok && file_size64(dat2) != m->dat2_size )
+    /* A generation of the development store has no dat2: the memo names it
+     * by its number instead (cp_exact_memo_identity). */
+    if( ok && RSCache_Dat2OverlayPresent(cache_dir) )
+    {
+        struct RSCache_Dat2Overlay* overlay = RSCache_Dat2OverlayLoad(cache_dir, NULL, 0);
+
+        ok = overlay && m->dat2_size == (EXACT_MEMO_GENERATION | overlay->generation);
+        RSCache_Dat2OverlayFree(overlay);
+    }
+    else if( ok && file_size64(dat2) != m->dat2_size )
         ok = 0;
     if( !ok )
     {
@@ -1583,6 +1592,10 @@ exact_memo_read(
     exact_memo_index(m);
     return 1;
 }
+
+/* What a memo of a generation (the development store's partial build) holds in
+ * place of the dat2's size: the generation's number with the top bit set. */
+#define EXACT_MEMO_GENERATION ((uint64_t)1 << 63)
 
 /* The previous build's client cache and its memo, opened on first use (the
  * asset stage's reuse, or the finish) and closed by the finish; and the
@@ -2025,7 +2038,22 @@ cp_exact_finish(
         }
 
         uint32_t table_size = 0;
-        uint8_t* table_raw = raw_read(&in, CP_EXACT_MASTER, t, &table_size);
+        uint8_t* table_raw;
+
+        /* Left to the previous generation (cachepack.h, gen_partial): its
+         * memo entries carry over, so a later build still takes its groups. */
+        if( ctx->gen_partial && t < 64 && (ctx->gen_skipped & ((uint64_t)1 << t)) )
+        {
+            if( have_previous && ctx->exact_memo_out[0] )
+            {
+                for( int i = 0; i < g_prev.memo.count; i++ )
+                    if( g_prev.memo.entries[i].table == t )
+                        exact_memo_add(&memo_out, &g_prev.memo.entries[i]);
+            }
+            exact_table_free(&st);
+            continue;
+        }
+        table_raw = raw_read(&in, CP_EXACT_MASTER, t, &table_size);
         if( !table_raw )
         {
             if( loaded > 0 && st.group_count > 0 )
@@ -2312,8 +2340,9 @@ cp_exact_finish(
             ok = 0;
         if( ok )
             rmdir_one(tmp);
-        if( ok && ctx->exact_memo_out[0] && !exact_memo_write(&memo_out, ctx->exact_memo_out,
-                                                              file_size64(to)) )
+        if( ok && ctx->exact_memo_out[0] &&
+            !exact_memo_write(&memo_out, ctx->exact_memo_out,
+                              ctx->gen_partial ? (EXACT_MEMO_GENERATION | ctx->gen_number) : file_size64(to)) )
         {
             fprintf(stderr, "cachepack: cannot write %s\n", ctx->exact_memo_out);
             ok = 0;

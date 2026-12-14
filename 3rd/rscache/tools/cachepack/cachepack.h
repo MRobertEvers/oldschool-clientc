@@ -810,6 +810,15 @@ struct CP_Ctx
      *  (cp_prevbuild.h): asset groups whose reads are the same are taken from
      *  `exact_previous` whole. NULL: none kept, nothing reused. */
     struct CP_PrevBuild* prevbuild;
+    /** The development store's build (src/devstore/devstore.h): an index the
+     *  trusted changed list does not touch is not written at all (it is the
+     *  previous generation's), and the exact finish re-states only the
+     *  indexes written. The output folder then holds part of a cache. */
+    int gen_partial;
+    /** The indexes left out this way, one bit each (0..63). */
+    uint64_t gen_skipped;
+    /** The generation the build makes (its memo is named by it). */
+    uint32_t gen_number;
     /** The rank-0 export states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
      *  record's server fields are then what an overlay states, the register's

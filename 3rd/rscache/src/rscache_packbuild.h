@@ -48,6 +48,11 @@ struct RSCache_PackIndexFormat
     int whirlpool;
     /** The reference table's own container compression. Default gzip. */
     int compression;
+    /** Set by index_format: the index is not written at all (no group, no
+     *  reference table, no idx file). The development store's build leaves
+     *  an index nothing changed to the previous generation this way. Default
+     *  0. */
+    int skip;
 };
 
 /** How one group is written; the source may change any of it. */
