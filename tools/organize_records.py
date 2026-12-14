@@ -826,9 +826,25 @@ def write_taxonomy(tree, path):
              "in the folder's existing file of its type (the most used one listed below).", "",
              "A NEW folder is proposed only when no existing folder fits and at least five records share",
              "the new home: an area by its in-game name (`areas/area_<name>`), a quest `quests/quest_<name>`,",
-             "a minigame `minigames/minigame_<name>`. Write it to the proposals file with one sentence.", "",
-             "| folder | what belongs there | records by type | files (records) |", "|---|---|---|---|"]
+             "a minigame `minigames/minigame_<name>`. Write it to the proposals file with one sentence."]
+    # The same place under two names (ours `areas/lumbridge`, LostCity's and ours
+    # `areas/area_lumbridge`): the `area_` form is the convention (LostCity's,
+    # and most of ours); the other is merged into it when records move.
+    leafs = collections.defaultdict(list)
+    for folder in folders:
+        if folder.startswith("areas/"):
+            leafs[re.sub(r"^area_", "", folder.split("/", 1)[1])].append(folder)
+    dups = {k: sorted(v) for k, v in leafs.items() if len(v) > 1}
+    lines.append("")
+    lines.append("SAME PLACE, TWO FOLDERS (answer with the `areas/area_<name>` one; the other merges into it):")
+    for k in sorted(dups):
+        lines.append("- %s" % " = ".join(dups[k]))
+    lines.append("")
+    lines.append("| folder | what belongs there | records by type | files (records) |")
+    lines.append("|---|---|---|---|")
     for folder in sorted(folders):
+        if not folder:
+            continue
         c = folders[folder]
         lines.append("| %s | %s | %s | %s |" % (folder, what(folder),
                                               ", ".join("%s %d" % kv for kv in c.most_common()),
@@ -865,6 +881,10 @@ def validate(args):
             m = re.match(r"^\| ([^|]+) \| ", line)
             if m and m.group(1) not in ("folder", "---"):
                 folders.add(m.group(1).strip())
+    # An area folder's `area_` form is the convention (taxonomy.md): accepted
+    # for every area folder that exists under its other name.
+    folders |= {"areas/area_" + f.split("/", 1)[1] for f in list(folders)
+                if f.startswith("areas/") and not f.split("/", 1)[1].startswith("area_")}
     key = {}
     with open(os.path.join(out, "holdout_key.tsv")) as f:
         next(f)
