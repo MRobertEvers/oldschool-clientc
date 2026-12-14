@@ -6,6 +6,9 @@
 #include "torirs_server_wire.h"
 
 #include "rscache_packrevconfig.h"
+#include "devstore/devstore.h"
+#include "torirs_server_servcache.h"
+#include "torirspack/torirspack_format.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -427,6 +430,35 @@ ToriRSServer_RevconfigBoot(void)
     memset(&options, 0, sizeof(options));
     memset(&layout, 0, sizeof(layout));
     memset(&perr, 0, sizeof(perr));
+    /* A development store's generation (src/devstore/devstore.h) holds
+     * everything the server reads, its scripts included; the pack revconfig
+     * it was built from is the store's to check (its verifier), and the
+     * layout is the generation's own stamp. The revconfig's scripts line
+     * names build output no generation keeps. */
+    {
+        const char* cache_dir = getenv(TORIRSSERVER_SERVCACHE_ENV);
+        if( cache_dir && cache_dir[0] && DevStore_DirGeneration(cache_dir) != DEVSTORE_GEN_NONE )
+        {
+            struct RSCache_PackStamp stamp;
+            char why[1024];
+
+            if( !TorirsPack_StampLoadServer(cache_dir, &stamp, why, sizeof(why)) )
+            {
+                fprintf(stderr, "torirsserver: REFUSING TO BOOT: the generation %s has no stamp: %s\n", cache_dir,
+                        why);
+                return 0;
+            }
+            rc.layout_hash = stamp.layout_hash;
+            g_revconfig = rc;
+            g_revconfig_loaded = 1;
+            fprintf(stderr,
+                    "torirsserver: server revconfig %s (%s): pack revconfig %s, layout_hash %016llx (generation "
+                    "%u's own)\n",
+                    path, TORIRSSERVER_REVCONFIG_ENV, rc.pack_revconfig, (unsigned long long)rc.layout_hash,
+                    (unsigned)DevStore_DirGeneration(cache_dir));
+            return 1;
+        }
+    }
     /* An editor session's pair was built from scripts compiled into the
      * session folder (torirspack build --scripts-dir): the layout is read
      * the same way, or its hash is not the build's. */

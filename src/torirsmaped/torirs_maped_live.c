@@ -2826,14 +2826,10 @@ live_native_open(
             snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
             /* The pair's compiled scripts are in the live dir's scripts/
              * (maped-world-pair), never in the content tree: the pack
-             * revconfig's scripts line is read from there. A store keeps
-             * them with its build state (the scripts themselves the game
-             * server reads from the generation). */
-            if( strstr(target->server_cache, "/" DEVSTORE_DIR "/" DEVSTORE_GEN_DIR "/") )
-                snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/%s/state/scripts", lane->live_dir,
-                    DEVSTORE_DIR);
-            else
-                snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
+             * revconfig's scripts line is read from there (a store's
+             * generation names none: the server reads all of it from the
+             * generation itself). */
+            snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", lane->live_dir);
         }
         else
         {
