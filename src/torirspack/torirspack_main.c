@@ -2120,6 +2120,7 @@ torirspack_command(
         if( !reused )
         {
             printf("torirspack: the layout is loaded again: %s\n", why);
+            TorirsPack_Progress("the layout is loaded again: %s", why);
             resident_close();
         }
     }

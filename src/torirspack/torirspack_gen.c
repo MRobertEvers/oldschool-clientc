@@ -21,6 +21,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <pthread.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -272,6 +273,50 @@ gen_row(
     a->row_count++;
 }
 
+/* The service's answers' stream, for the progress lines (NULL: no service). */
+static FILE* g_progress;
+
+void
+TorirsPack_Progress(
+    const char* fmt,
+    ...)
+{
+    char text[1200];
+    va_list args;
+
+    if( !g_progress )
+        return;
+    va_start(args, fmt);
+    vsnprintf(text, sizeof(text), fmt, args);
+    va_end(args);
+    for( char* p = text; *p; p++ )
+    {
+        if( *p == '\n' || *p == '\r' )
+            *p = ' ';
+    }
+    fprintf(g_progress, "line %s\n", text);
+    fflush(g_progress);
+}
+
+/* The packer that wrote the state: its executable's size and mtime. A
+ * service started on another (the tools were built again) follows nothing
+ * the old one kept: its first build reads everything. */
+static void
+gen_packer_identity(
+    const char* self,
+    char* out,
+    size_t out_size)
+{
+    struct stat info;
+
+    if( stat(self, &info) != 0 )
+        snprintf(out, out_size, "none");
+    else
+        snprintf(out, out_size, "%lld %lld", (long long)info.st_size, (long long)info.st_mtime);
+}
+
+static int g_packer_changed;
+
 /* The request in flight may be cancelled from the reader thread; the build
  * asks before it publishes (TorirsPack_GenCancelled). */
 static volatile int g_cancel;
@@ -437,6 +482,11 @@ gen_build(
     snprintf(scripts, sizeof(scripts), "%s/scripts", state);
     snprintf(probe, sizeof(probe), "%s/pack.state", cur);
     from_base = current == DEVSTORE_GEN_NONE || (req->flags & DEVSTORE_REQUEST_FROM_BASE) != 0;
+    if( g->resident && g_packer_changed && !from_base )
+    {
+        TorirsPack_Progress("the packer changed since the last build: this build reads everything");
+        from_base = 1;
+    }
     {
         FILE* f = fopen(probe, "rb");
 
@@ -466,6 +516,10 @@ gen_build(
     }
     /* What moved since the snapshot the build follows (a service started
      * after the last one stopped): in the list too. */
+    if( g->resident && !from_base && g_journal.pending_count )
+        TorirsPack_Progress("the service was stopped after the last snapshot: %d file(s) its journal names are "
+                            "built too",
+                            g_journal.pending_count);
     for( int i = 0; g->resident && !from_base && i < g_journal.pending_count; i++ )
     {
         char path[GEN_PATH * 2];
@@ -508,6 +562,11 @@ gen_build(
         cp_prevbuild_trust_changed((const char* const*)trusted, trusted_count);
     g_cancel_seen = 0;
 
+    if( from_base )
+        TorirsPack_Progress("generation %u: a build from the base (every group: a minute or more)",
+                            (unsigned)current + 1);
+    else
+        TorirsPack_Progress("generation %u: building %d listed file(s)", (unsigned)current + 1, trusted_count);
     /* Scripts, the generators, the build: it publishes the generation. */
     mark = gen_now_ms();
     gen_remove_tree(next);
@@ -592,6 +651,8 @@ gen_build(
     snprintf(probe, sizeof(probe), "%s/pack.state", next);
     if( rc == 0 && !from_base )
         gen_pending_clear();
+    if( rc == 0 )
+        g_packer_changed = 0;
     if( g->resident && after != current && !snapshot )
     {
         char kept[GEN_PATH + 96];
@@ -629,7 +690,10 @@ gen_build(
                 f = fopen(path, "wb");
                 if( f )
                 {
-                    fprintf(f, "%u\n", (unsigned)after);
+                    char packer[128];
+
+                    gen_packer_identity(g->self, packer, sizeof(packer));
+                    fprintf(f, "%u\n%s\n", (unsigned)after, packer);
                     fclose(f);
                 }
                 snprintf(path, sizeof(path), "%s/journal", state);
@@ -925,11 +989,35 @@ TorirsPack_Serve(
     gen_dup2(2, 1);
     out = gen_fdopen(proto, "w");
     g.resident = 1;
+    g_progress = out;
     {
         char state[GEN_PATH + 32];
 
         snprintf(state, sizeof(state), "%s/%s/state", g.session, DEVSTORE_DIR);
         gen_journal_recover(state, DevStore_Current(g.session));
+        /* The state on disk was written by another packer: not followed. */
+        {
+            char path[GEN_PATH + 64];
+            char line[256] = "";
+            char packer[128];
+            FILE* f;
+
+            snprintf(path, sizeof(path), "%s/cur/snapshot", state);
+            f = fopen(path, "rb");
+            if( f )
+            {
+                if( !fgets(line, sizeof(line), f) || !fgets(line, sizeof(line), f) )
+                    line[0] = '\0';
+                fclose(f);
+                line[strcspn(line, "\r\n")] = '\0';
+                gen_packer_identity(g.self, packer, sizeof(packer));
+                g_packer_changed =
+                    DevStore_Current(g.session) != DEVSTORE_GEN_NONE && line[0] && strcmp(line, packer) != 0;
+                if( g_packer_changed )
+                    fprintf(stderr, "torirspack serve: the packer changed since the state was written: the first "
+                                    "build reads everything\n");
+            }
+        }
         /* The script compiler, opened now on its saved state (not by the
          * first Submit that edits a script). */
         {

@@ -10,6 +10,7 @@
  * drift apart.
  */
 #include "torirspack_submit.h"
+#include "torirspack_gen.h"
 
 #include "../devstore/devstore.h"
 
@@ -2344,6 +2345,9 @@ submit_compile_resident(
     printf("maped-world-pair: scripts compiled in this process in %.3f s: %d unit(s), %d script(s) changed, "
            "%d removed\n",
         submit_now() - started, result->compiled_count, result->changed_count, result->removed_count);
+    if( result->compiled_count )
+        TorirsPack_Progress("scripts: %d unit(s) compiled, %d script(s) changed, %d removed", result->compiled_count,
+            result->changed_count, result->removed_count);
     /* Until a build packs it. */
     if( *out_moved )
         g_ssc.open_unpacked = 1;
