@@ -51,7 +51,26 @@
  *
  * A generation folder appears whole or not at all: it is written as
  * gen/<n>.tmp/ and renamed, and `current` is renamed into place after it. A
- * crash at any point leaves the previous generation as it was and readable.
+ * crash at any point (a killed service included) leaves the previous
+ * generation as it was and readable.
+ *
+ * The side files of a half's folder are a pair's, same names, same bytes:
+ * client/ holds pack.stamp and xteas.json (when the world has map keys);
+ * server/ holds none (its stamp, names, fields, client_ids and engine_ids are
+ * groups of the cache, read through the reader as before). What a generation
+ * does NOT hold is the per-build input manifest (the server cache's `inputs`
+ * group and inputs.stat): a generation is checked by the verifier, not by
+ * walking its inputs at boot. Materialize writes them, as a from-nothing
+ * build does.
+ *
+ * Keeping generations. Every gen/<k>/ (its delta included) is kept while any
+ * later generation exists, so a consumer still running generation n while
+ * n+1..m were published composes delta(n+1..m) itself: the sorted union of
+ * the deltas, restart when any of them says restart. Pruning old generations
+ * and compacting blobs.pack happen only when the service opens (never on the
+ * Submit path), and never at or above the floor the editor server gives it
+ * (`serve --floor <n>`: the lowest generation any game server or play client
+ * of the session runs).
  *
  * ## Reading a generation: through the dat2 reader you already call
  *
@@ -80,6 +99,7 @@
  *
  *   torirspack serve --repo <root> --content <osrs-content dir> --world <w>
  *                    --session <S> --cache-base <revision cache dir>
+ *                    [--floor <n>]
  *
  * It keeps the compiler's and the packer's state in memory between builds.
  * The editor server writes requests to its stdin and reads its stdout:
@@ -94,11 +114,13 @@
  *   torirspack verify --session <S> --generation <n> [the serve options]
  *
  * The service TRUSTS the changed list: it reads, compiles and packs only what
- * the list (and what depends on it) names. The at-open catch-up is the one
- * exception, asked for by DEVSTORE_REQUEST_CATCH_UP: the service compares the
- * world's inputs with the stamps it kept for the current generation (a walk of
- * the world, so once per open of a world, never per Submit) and adds what
- * moved. The verifier is what keeps the trust honest (DEVSTORE_VERIFY_*).
+ * the list (and what depends on it) names. The catch-up is the one exception,
+ * asked for by DEVSTORE_REQUEST_CATCH_UP: the service compares the world's
+ * inputs with the stamps it kept for the current generation (a walk of the
+ * world) and adds what moved. The editor server asks for it with the first
+ * request after an open, and on any later request when its watcher lost
+ * events; the store's stamps are the only stamps. The verifier is what keeps
+ * the trust honest (DEVSTORE_VERIFY_*).
  *
  * This header is plain C99 with no dependency beyond libc: the editor server,
  * the game server, the web client and the tests include it alike.
@@ -143,6 +165,9 @@ enum DevStore_Half
  *   u32    blobs path length, then the path (relative likewise)
  *   u64    blobs bytes this generation may read (everything it names lies
  *          below; what a later generation appended is not its)
+ *   u32    table count, then that many u8 index ids: the order in which a
+ *          materialize writes the half's indexes (the order its from-nothing
+ *          build writes them, so the dat2 comes out byte-identical)
  *   u32    entry count, then per entry, ascending by (index, group):
  *            u8  index (0..36, or 255 for a reference table)
  *            u8  kind  (1: the group's bytes are in blobs; 2: the group is
@@ -239,6 +264,10 @@ struct DevStore_DeltaRecord
     int type;
     int id;
     char change;
+    /** server_records only: the record's name when it was added or its name
+     *  changed (so a live symbol table needs no second read); NULL
+     *  otherwise, and always NULL in client_records. */
+    char* name;
 };
 
 /** A server script: its id in the scripts index and its name
@@ -318,7 +347,10 @@ struct DevStore_Delta
  *   client-group <index> <group> <a|c|r>
  *   server-group <index> <group> <a|c|r>
  *   client-record <type> <id> <a|c|r>
- *   server-record <type> <id> <a|c|r>
+ *   server-record <type> <id> <a|c|r> [<name>]
+ *                                  (the name, the rest of the line, on an
+ *                                   added record and on one whose name
+ *                                   changed)
  *   script <id> <a|c|r> <name>     (the name is the rest of the line)
  *   square <x> <z>
  *   spawns <x> <z>
@@ -371,14 +403,16 @@ enum DevStore_Scope
     /** Everything the changed list touches. */
     DEVSTORE_SCOPE_EVERYTHING = 0,
     /** Scripts only: the changed list's rs2 files; any other file in the
-     *  list is left for a later build of everything (it is not built and the
-     *  answer lists it in `rows` as unbuilt). */
+     *  list is left for a later build of everything: it is not built and the
+     *  answer has a row `unbuilt <path>` for it, the path exactly as sent,
+     *  which the editor server keeps in its changed set for the next build. */
     DEVSTORE_SCOPE_SCRIPTS = 1,
 };
 
-/** The list may be incomplete (files changed while no editor server ran):
- *  compare the world's inputs with the current generation's stamps first.
- *  Once per open of a world. */
+/** The list may be incomplete (files changed while no editor server ran, or
+ *  the watcher lost events): compare the world's inputs with the current
+ *  generation's stamps first. Any request may carry it; it costs a walk of
+ *  the world, so it is for an open and for a watcher that lost events. */
 #define DEVSTORE_REQUEST_CATCH_UP 1u
 /** Build from the base, ignoring every earlier generation of the session
  *  (the first build of a session folder, or a request to start over). */
@@ -417,6 +451,9 @@ enum DevStore_Outcome
      *  is at `generation` (the current one) as before. `message` is the first
      *  diagnostic in one sentence; `rows` the rest. */
     DEVSTORE_FAILED = 3,
+    /** A cancel arrived before the build published: nothing was published,
+     *  the resident state is as it was before the request. */
+    DEVSTORE_CANCELLED = 4,
 };
 
 /** Named step times of one build, in milliseconds. */
@@ -430,6 +467,11 @@ enum DevStore_Step
     DEVSTORE_STEP_COUNT,
 };
 
+/**
+ * The answer names generations, never folders: a consumer finds a
+ * generation's halves with DevStore_HalfDir and its delta with
+ * DevStore_DeltaLoad.
+ */
 struct DevStore_Answer
 {
     uint32_t id;
@@ -461,10 +503,13 @@ DevStore_AnswerFree(struct DevStore_Answer* answer);
  *             since <u32>
  *             changed <path>          (0 or more; the path is the rest of the line)
  *             end
+ *   cancel:   devstore-cancel 1
+ *             id <u32>                (the request to cancel)
+ *             end
  *   progress: line <text>             (0 or more, before the answer)
  *   answer:   devstore-answer 1
  *             id <u32>
- *             outcome built|no-change|failed
+ *             outcome built|no-change|failed|cancelled
  *             generation <u32>
  *             parent <u32>
  *             ms <total> <catch-up> <compile> <client> <server> <publish>
@@ -475,8 +520,17 @@ DevStore_AnswerFree(struct DevStore_Answer* answer);
  * A request's text is DevStore_RequestEncode's; DevStore_AnswerDecode reads
  * an answer block from `devstore-answer 1` to `end` inclusive. The service
  * handles one request at a time, in order, and exits at end of input.
+ *
+ * A cancel may be written at any time. For the request in flight it stops
+ * the build at its next step boundary, before anything is published, and
+ * that request is answered `cancelled`; once the build has published, the
+ * cancel is too late and the answer is `built`. A cancel for a request not
+ * yet read drops it (answered `cancelled`); for an id the service never saw
+ * it is ignored. Killing the service also leaves the previous generation
+ * whole, but costs the resident state: the next start reloads it.
  */
 #define DEVSTORE_REQUEST_HEADER "devstore-request 1"
+#define DEVSTORE_CANCEL_HEADER "devstore-cancel 1"
 #define DEVSTORE_ANSWER_HEADER "devstore-answer 1"
 
 char*
@@ -494,6 +548,12 @@ DevStore_RequestDecode(
     void** out_storage,
     char* why,
     size_t why_size);
+
+/** A cancel block for request `id`, malloc'd. */
+char*
+DevStore_CancelEncode(
+    uint32_t id,
+    size_t* out_size);
 
 char*
 DevStore_AnswerEncode(
