@@ -284,6 +284,67 @@ submit_read_whole(
 /* The python generators' stamp (tools/unchanged_stamp.py)             */
 /* ------------------------------------------------------------------ */
 
+/* One stamp's body lines, checked side by side (TorirsPack_StampUnchanged). */
+struct stamp_lines
+{
+    char** lines;
+    uint8_t* moved;
+    int count;
+    int capacity;
+    long long began;
+};
+
+/* Does line `i` (F, D or E) still hold? Its `moved` byte says no. */
+static void
+stamp_line_check(
+    void* user,
+    int i)
+{
+    struct stamp_lines* lines = user;
+    char* line = lines->lines[i];
+    char* rest = line + 2;
+    int same = 0;
+
+    if( line[0] == 'F' )
+    {
+        long long size_stated = strtoll(rest, &rest, 10);
+        long long mtime_stated = strtoll(rest, &rest, 10);
+        long long size;
+        long long mtime;
+        int kind = 0;
+
+        if( *rest == ' ' )
+        {
+            rest++;
+            if( !submit_stat(rest, &size, &mtime, &kind) )
+                same = size_stated == -1;
+            else
+                same = size == size_stated && mtime == mtime_stated && mtime_stated + SUBMIT_RACY_NS < lines->began;
+        }
+    }
+    else if( line[0] == 'D' )
+    {
+        char stated[32];
+        char now[32];
+        char* space = strchr(rest, ' ');
+
+        if( space && (size_t)(space - rest) < sizeof(stated) )
+        {
+            snprintf(stated, sizeof(stated), "%.*s", (int)(space - rest), rest);
+            submit_dir_hash(space + 1, now, sizeof(now));
+            same = strcmp(stated, now) == 0;
+        }
+    }
+    else if( line[0] == 'E' )
+    {
+        int const stated = (int)strtol(rest, &rest, 10);
+
+        if( *rest == ' ' )
+            same = submit_kind(rest + 1) == stated;
+    }
+    lines->moved[i] = !same;
+}
+
 int
 TorirsPack_StampUnchanged(
     const char* stamp_path,
@@ -347,68 +408,50 @@ TorirsPack_StampUnchanged(
         free(text);
         return 0;
     }
-    while( same && next && *next )
+    /* The lines, each asked of the file system side by side (a compile's
+     * stamp is ~10,000 of them: a GetFileAttributesEx or a listing each, one
+     * after another, was most of a Windows "no change"; 2026-12-14). The
+     * first that moved, in the file's order, is the one said. */
     {
-        char* rest;
+        struct stamp_lines lines;
 
-        line = next;
-        next = strchr(line, '\n');
-        if( next )
-            *next++ = '\0';
-        if( !line[0] )
-            continue;
-        if( line[1] != ' ' )
+        memset(&lines, 0, sizeof(lines));
+        lines.began = began;
+        while( same && next && *next )
         {
-            same = 0;
-            break;
-        }
-        rest = line + 2;
-        if( line[0] == 'F' )
-        {
-            long long size_stated = strtoll(rest, &rest, 10);
-            long long mtime_stated = strtoll(rest, &rest, 10);
-            long long size;
-            long long mtime;
-            int kind = 0;
-            if( *rest != ' ' )
+            line = next;
+            next = strchr(line, '\n');
+            if( next )
+                *next++ = '\0';
+            if( !line[0] )
+                continue;
+            if( line[1] != ' ' || (line[0] != 'F' && line[0] != 'D' && line[0] != 'E') )
             {
                 same = 0;
                 break;
             }
-            rest++;
-            if( !submit_stat(rest, &size, &mtime, &kind) )
-                same = size_stated == -1;
-            else
-                same = size == size_stated && mtime == mtime_stated && mtime_stated + SUBMIT_RACY_NS < began;
-        }
-        else if( line[0] == 'D' )
-        {
-            char stated[32];
-            char now[32];
-            char* space = strchr(rest, ' ');
-            if( !space || (size_t)(space - rest) >= sizeof(stated) )
+            if( lines.count == lines.capacity )
             {
-                same = 0;
-                break;
+                lines.capacity = lines.capacity ? lines.capacity * 2 : 1024;
+                lines.lines = realloc(lines.lines, (size_t)lines.capacity * sizeof(*lines.lines));
+                lines.moved = realloc(lines.moved, (size_t)lines.capacity);
+                assert(lines.lines);
+                assert(lines.moved);
             }
-            snprintf(stated, sizeof(stated), "%.*s", (int)(space - rest), rest);
-            submit_dir_hash(space + 1, now, sizeof(now));
-            same = strcmp(stated, now) == 0;
+            lines.lines[lines.count] = line;
+            lines.moved[lines.count] = 0;
+            lines.count++;
         }
-        else if( line[0] == 'E' )
+        if( same && lines.count > 0 )
+            cp_parallel_for(lines.count, stamp_line_check, &lines);
+        for( int i = 0; same && i < lines.count; i++ )
         {
-            int const stated = (int)strtol(rest, &rest, 10);
-            if( *rest != ' ' )
-            {
-                same = 0;
-                break;
-            }
-            same = submit_kind(rest + 1) == stated;
+            same = !lines.moved[i];
+            if( !same && getenv("TORIRSPACK_REUSE_WHY") )
+                printf("maped-world-pair: %s: moved: %c %s\n", stamp_path, lines.lines[i][0], lines.lines[i] + 2);
         }
-        else
-            same = 0;
-        if( !same && getenv("TORIRSPACK_REUSE_WHY") )
-            printf("maped-world-pair: %s: moved: %c %s\n", stamp_path, line[0], rest);
+        free(lines.lines);
+        free(lines.moved);
     }
     free(text);
     return same;
@@ -1020,6 +1063,20 @@ TorirsPack_SubmitTool(
      * holds this check to python's). */
     if( strcmp(argv[1], "stamp-unchanged") == 0 && argc >= 3 )
         return TorirsPack_StampUnchanged(argv[2], argc - 3, (const char* const*)(argv + 3)) ? 0 : 1;
+    /* torirspack reads-unchanged <state>.reads: the "no change" check of a
+     * pair build's reads, alone (the same test holds it to the racy rule):
+     * exit 0 when every file read is the same, 1 and the first that moved. */
+    if( strcmp(argv[1], "reads-unchanged") == 0 && argc == 3 )
+    {
+        char why[1024];
+        if( cp_prevbuild_reads_unchanged(argv[2], why, sizeof(why)) )
+        {
+            printf("unchanged\n");
+            return 0;
+        }
+        printf("moved: %s\n", why);
+        return 1;
+    }
     /* torirspack world-args <content> <world> pack|scripts: what
      * `tools/revconfig_new.py make-args` prints (the same test holds them
      * equal for every world of a tree). */
@@ -1052,6 +1109,7 @@ TorirsPack_SubmitTool(
         return 0;
     }
     fprintf(stderr, "usage: torirspack stamp-unchanged <stamp> [args...]\n"
+                    "       torirspack reads-unchanged <state>.reads\n"
                     "       torirspack world-args <content> <world> pack|scripts\n");
     return 2;
 }
@@ -1178,12 +1236,32 @@ submit_inputs_one(
     const char* path = TorirsPackInputsStat_Path(check->stat, i);
     size_t const n = strlen(check->scripts);
 
+    long long stated_size;
+    long long stated_mtime;
+    char whole[SUBMIT_PATH];
+    int found = 0;
+    int64_t size = 0;
+    int64_t mtime = 0;
+
     /* The compile's outputs (its blobs, rewritten by every compile, so
      * always racy here): the compile's own stamp says their sources did not
      * move, and a compile of the same sources writes the same blobs. */
     if( strncmp(path, check->scripts, n) == 0 && (path[n] == '/' || path[n] == '\\') )
         return;
-    check->moved[i] = !TorirsPackInputsStat_Holds(check->stat, check->content, i);
+    /* TorirsPackInputsStat_Holds, answered from the folders' listings
+     * (cp_files_prefetch) on Windows instead of two calls per input. */
+    TorirsPackInputsStat_Stated(check->stat, i, &stated_size, &stated_mtime);
+    if( stated_mtime < 0 || stated_mtime + TORIRS_PACK_INPUTS_RACY_NS >= check->stat->built )
+    {
+        check->moved[i] = 1;
+        return;
+    }
+    if( path[0] == '/' || (path[0] && path[1] == ':') )
+        snprintf(whole, sizeof(whole), "%s", path);
+    else
+        snprintf(whole, sizeof(whole), "%s/%s", check->content, path);
+    cp_file_now(whole, &found, &size, &mtime);
+    check->moved[i] = !(found == 1 && size == stated_size && mtime == stated_mtime);
 }
 
 /*
@@ -1213,6 +1291,8 @@ submit_nothing_moved(
     char path[SUBMIT_PATH];
     const char* const* own;
     int own_count;
+    double mark = submit_now();
+    int const times = getenv("TORIRSPACK_REUSE_WHY") != NULL;
 
     why[0] = '\0';
     submit_own_argv(content, world, repo, cache_base, &own, &own_count);
@@ -1241,9 +1321,15 @@ submit_nothing_moved(
         snprintf(why, why_size, "the pack folder's inputs moved");
         return 0;
     }
+    if( times )
+        printf("maped-world-pair: the stamps checked in %.3f s\n", submit_now() - mark);
+    mark = submit_now();
     snprintf(path, sizeof(path), "%s/pack.state.reads", previous);
     if( !cp_prevbuild_reads_unchanged(path, why, why_size) )
         return 0;
+    if( times )
+        printf("maped-world-pair: the pair build's reads checked in %.3f s\n", submit_now() - mark);
+    mark = submit_now();
     {
         struct TorirsPackInputsStat stat;
         struct submit_inputs_check check;
@@ -1262,6 +1348,26 @@ submit_nothing_moved(
         check.scripts = scripts;
         check.moved = calloc((size_t)stat.count, 1);
         assert(check.moved);
+        {
+            /* Each input's folder listed once, side by side (Windows). */
+            char** paths = malloc((size_t)stat.count * sizeof(*paths));
+            assert(paths);
+            for( int i = 0; i < stat.count; i++ )
+            {
+                const char* p = TorirsPackInputsStat_Path(&stat, i);
+                char whole[SUBMIT_PATH];
+                if( p[0] == '/' || (p[0] && p[1] == ':') )
+                    snprintf(whole, sizeof(whole), "%s", p);
+                else
+                    snprintf(whole, sizeof(whole), "%s/%s", content, p);
+                paths[i] = strdup(whole);
+                assert(paths[i]);
+            }
+            cp_files_prefetch((const char* const*)paths, stat.count);
+            for( int i = 0; i < stat.count; i++ )
+                free(paths[i]);
+            free(paths);
+        }
         cp_parallel_for(stat.count, submit_inputs_one, &check);
         for( int i = 0; i < stat.count && !moved; i++ )
         {
@@ -1275,6 +1381,8 @@ submit_nothing_moved(
         if( moved )
             return 0;
     }
+    if( times )
+        printf("maped-world-pair: the server output's inputs checked in %.3f s\n", submit_now() - mark);
     return 1;
 }
 

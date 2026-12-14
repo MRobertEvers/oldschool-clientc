@@ -8,7 +8,13 @@
    path asked about appeared, the arguments differ, or an input is racy.
 2. `torirspack world-args <tree> <world> pack|scripts` prints what
    `tools/revconfig_new.py make-args` prints, for every world of the tree.
+3. `torirspack reads-unchanged` (a Submit's "no change" over a pair build's
+   `<state>.reads`): the same when nothing moved; moved when a read file's
+   size or mtime moved, a file it found absent appears, or a racy read's
+   bytes moved under the same size and mtime. Units files of version 3 and 2
+   are both read, and `torirspack dump-reads` prints them.
 """
+import struct
 import os
 import shutil
 import subprocess
@@ -32,6 +38,111 @@ def check(ok, what):
 
 def c_holds(exe, stamp, argv):
     return subprocess.run([exe, "stamp-unchanged", stamp] + argv).returncode == 0
+
+
+def fnv64(data):
+    h = 1469598103934665603
+    for b in data:
+        h = ((h ^ b) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+    return h
+
+
+def file_stamp(path):
+    """What cp_prevbuild notes as a file's mtime: FILETIME ticks on Windows,
+    ns since the epoch elsewhere."""
+    ns = os.stat(path).st_mtime_ns
+    return ns // 100 + 116444736000000000 if os.name == "nt" else ns
+
+
+def units_file(path, reads, version=3):
+    """A units file of one session unit holding `reads`: (kind, found, size,
+    stamp, racy, content, path) each."""
+    body = b""
+    last = b""
+    total = 0
+    for kind, found, size, stamp, racy, content, name in reads:
+        name = name.replace("\\", "/").encode()
+        total += len(name) + 1
+        if version == 3:
+            shared = 0
+            while shared < min(len(name), len(last)) and name[shared] == last[shared]:
+                shared += 1
+            body += struct.pack("<BBBBHH", kind, found, racy, 0, shared, len(name) - shared)
+            body += struct.pack("<qQ", size, stamp)
+            if racy:
+                body += struct.pack("<Q", content)
+            body += name[shared:]
+        else:
+            body += struct.pack("<iiii", kind, found, len(name), racy)
+            body += struct.pack("<qQQ", size, stamp, content) + name
+        last = name
+    head = struct.pack("<5i", 0, 0, 0, -1, len(reads))
+    with open(path, "wb") as f:
+        if version == 3:
+            f.write(b"TRPUNIT3" + struct.pack("<IQ", 1, total) + head + body)
+        else:
+            f.write(b"TRPUNIT2" + struct.pack("<I", 1) + head + body)
+
+
+def reads_unchanged(exe, scratch):
+    folder = os.path.join(scratch, "reads")
+    os.makedirs(folder)
+    settled = os.path.join(folder, "settled.txt")
+    racy = os.path.join(folder, "racy.txt")
+    absent = os.path.join(folder, "absent.txt")
+    with open(settled, "wb") as f:
+        f.write(b"settled bytes")
+    old = time.time() - 60
+    os.utime(settled, (old, old))
+    with open(racy, "wb") as f:
+        f.write(b"racy bytes")
+
+    def note(path, is_racy):
+        with open(path, "rb") as f:
+            data = f.read()
+        return (0, 1, len(data), file_stamp(path), 1 if is_racy else 0, fnv64(data) if is_racy else 0, path)
+
+    units = os.path.join(scratch, "pack.state.reads")
+
+    def same():
+        got = subprocess.run([exe, "reads-unchanged", units], capture_output=True, text=True)
+        return got.returncode == 0, got.stdout.strip()
+
+    for version in (3, 2):
+        reads = [note(settled, False), note(racy, True), (0, 0, 0, 0, 0, 0, absent)]
+        units_file(units, reads, version)
+        ok, said = same()
+        check(ok, "reads v%d: the same when nothing moved (%s)" % (version, said))
+        dump = subprocess.run([exe, "dump-reads", units], capture_output=True, text=True)
+        check(dump.returncode == 0 and dump.stdout.count(" found ") == 2 and "absent" in dump.stdout
+              and settled.replace("\\", "/") in dump.stdout, "dump-reads prints a v%d file" % version)
+    # a settled file's mtime, then its size
+    os.utime(settled, (old + 1, old + 1))
+    ok, said = same()
+    check(not ok and "settled.txt" in said, "reads: a file's mtime moved (%s)" % said)
+    os.utime(settled, (old, old))
+    with open(settled, "wb") as f:
+        f.write(b"settled bytes, longer")
+    os.utime(settled, (old, old))
+    ok, said = same()
+    check(not ok and "settled.txt" in said, "reads: a file's size moved (%s)" % said)
+    with open(settled, "wb") as f:
+        f.write(b"settled bytes")
+    os.utime(settled, (old, old))
+    check(same()[0], "reads: put back, the same again")
+    # a file it found absent appears
+    with open(absent, "wb") as f:
+        f.write(b"new")
+    ok, said = same()
+    check(not ok and "absent.txt" in said, "reads: a file read as absent appeared (%s)" % said)
+    os.remove(absent)
+    # racy: other bytes of the same size under the same mtime
+    st = os.stat(racy)
+    with open(racy, "wb") as f:
+        f.write(b"RACY BYTES")
+    os.utime(racy, ns=(st.st_atime_ns, st.st_mtime_ns))
+    ok, said = same()
+    check(not ok and "racy.txt" in said, "reads: a racy read's bytes moved under its size and mtime (%s)" % said)
 
 
 def main(argv):
@@ -107,6 +218,8 @@ def main(argv):
         os.utime(files[0], (old, old))
         check(run() == 0 and unchanged_stamp.unchanged(stamp, args) and c_holds(exe, stamp, args),
               "rerun with the input settled: both hold")
+
+        reads_unchanged(exe, scratch)
 
         for world in revconfig_new.worlds(content):
             if revconfig_new.is_labelled(world):

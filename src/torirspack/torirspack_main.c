@@ -59,6 +59,10 @@
  *       Exit 0 when the two belong to one build: the stamps match and the
  *       client cache's own master index is the one stamped. 1 otherwise.
  *
+ *   torirspack dump-reads <state>.reads
+ *       What a build noted it read (cachepack/cp_prevbuild.h), as text: one
+ *       unit a line, one read a line under it. The file is binary.
+ *
  *   torirspack compare-server <today's server pack dir> <server cache dir>
  *                             --content DIR
  *       The phase 5 gate: every record, `[default]`, client-id set and name
@@ -106,6 +110,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
 #include <dirent.h>
 
@@ -115,6 +120,7 @@
 /* kernel32's, declared alone: windows.h's macros collide with this file. */
 __declspec(dllimport) int __stdcall CreateHardLinkA(const char* link, const char* existing,
                                                     void* security);
+__declspec(dllimport) void __stdcall GetSystemTimeAsFileTime(void* file_time);
 #else
 #include <unistd.h>
 #define torirspack_mkdir(p) mkdir(p, 0755)
@@ -187,6 +193,7 @@ usage(void)
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack dump-reads <state>.reads\n"
             "       torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
             "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
             "                         [--sscompile EXE] [--python EXE]   (torirspack_submit.h)\n"
@@ -809,6 +816,40 @@ read_engine_ids(
 }
 
 /* The `names` and `inputs` groups into `server`. 1, or 0 having said why. */
+/* TORIRSPACK_TIMES=1: how long each step of a build took, one line each (where
+ * a following build's seconds go on a machine with no profiler at hand). */
+static void
+build_phase(const char* what)
+{
+    static int on = -1;
+    static double last;
+    double t;
+
+    if( on < 0 )
+        on = getenv("TORIRSPACK_TIMES") != NULL;
+    if( !on )
+        return;
+#ifdef _WIN32
+    {
+        uint64_t now = 0; /* a FILETIME: 100 ns since 1601 */
+
+        GetSystemTimeAsFileTime(&now);
+        t = (double)now / 1e7;
+    }
+#else
+    {
+        struct timespec now;
+
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        t = (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+    }
+#endif
+    if( what && last > 0 )
+        printf("torirspack: time: %s %.3f s\n", what, t - last);
+    fflush(stdout);
+    last = t;
+}
+
 static int
 write_server_record(
     struct Session* s,
@@ -1190,6 +1231,7 @@ write_server(
     memset(&spawns, 0, sizeof(spawns));
     server = TorirsPack_ServerNew(&s->config, output);
     ok = write_server_record(s, server, output, &record);
+    build_phase("server: the input manifest");
     ok = ok && (!s->carried.sources.scripts[0] ||
                 TorirsPack_ServerScripts(server, s->carried.sources.scripts));
     if( ok && s->carried.sources.spawns[0] )
@@ -1201,6 +1243,7 @@ write_server(
                 TORIRS_MAPSPAWNS_GROUP);
         ok = 0;
     }
+    build_phase("server: scripts and spawns");
     /* The gathering (~15 s of the torirs pair on Linux) is read back from the
      * previous build when nothing it read has moved. */
     if( ok )
@@ -1254,6 +1297,7 @@ write_server(
     }
     if( !ok )
         fprintf(stderr, "torirspack: the server records did not gather (see above)\n");
+    build_phase("server: the gathering");
     if( ok && s->previous_server && record.inputs )
         TorirsPack_ServerReuseScripts(server, record.inputs, s->previous_server);
     if( ok )
@@ -1270,8 +1314,10 @@ write_server(
         memo_out.previous_memo = memo_in.previous ? &memo_in : NULL;
         if( s->gathered_out[0] )
             RSCache_PackBuildEncodeHook(server_memo_encode, &memo_out);
+        build_phase("server: scripts reused, memo read");
         ok = TorirsPack_ServerBuild(server, stamp, out_dir, &crc, &err);
         RSCache_PackBuildEncodeHook(NULL, NULL);
+        build_phase("server: the cache built");
         if( ok && s->gathered_out[0] && !server_memo_write(s->gathered_out, &memo_out) )
             fprintf(stderr, "torirspack: cannot keep the server's containers (the next build "
                             "compresses them)\n");
@@ -1465,6 +1511,18 @@ torirspack_command(
             return 2;
         }
         return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    if( strcmp(command, "dump-reads") == 0 )
+    {
+        if( argc != 3 )
+        {
+            usage();
+            return 2;
+        }
+        if( cp_units_dump(argv[2], stdout) )
+            return 0;
+        fprintf(stderr, "torirspack: %s is not a units file this build reads\n", argv[2]);
+        return 1;
     }
     if( strcmp(command, "client-ids") == 0 )
     {
@@ -1796,9 +1854,11 @@ torirspack_command(
                          previous_state);
             }
         }
+        build_phase(NULL);
         ok = cp_rev_open(&ctx, &session.config, base, rev, &err);
         if( !ok )
             print_error(&err);
+        build_phase("open");
         /* A config type's unit notes what it asked of the names loaded here
          * (cp_incremental.h, CP_TypeRecord); asked again against them. */
         if( ok && tracking )
@@ -1857,9 +1917,11 @@ torirspack_command(
                            linked, previous_client);
                 }
             }
+            build_phase("client folder check");
             if( !client_reused )
                 ok = make_dir(dir) && cp_rev_build(&ctx, &session.config, "client", dir,
                                                    &master_crc, &err);
+            build_phase("client indexes");
             if( ok && session.carried.sources.keys[0] )
                 ok = copy_keys(session.carried.sources.keys, dir);
             /* The exact finish rewrites every container and reference table, so
@@ -1881,6 +1943,7 @@ torirspack_command(
                 }
                 else
                     ok = disk_master_crc(dir, &master_crc);
+                build_phase("exact finish");
             }
             if( ok )
                 printf("torirspack: wrote the client output for %s: master index CRC %08x%s\n",
@@ -1921,6 +1984,7 @@ torirspack_command(
         }
         if( ok && (is_server || is_build) )
             ok = write_server(&session, &ctx, &stamp, stages[server_stage].staged);
+        build_phase("server output");
         cp_rev_close(&ctx);
         if( ctx.rev_empty_base[0] )
             exact_empty_remove(ctx.rev_empty_base);
@@ -1946,6 +2010,7 @@ torirspack_command(
                         stages[k].target);
             }
         }
+        build_phase("close and swap");
         if( ok && state_path )
             ok = write_state(&session, state_path);
         if( tracking )
@@ -1988,6 +2053,7 @@ torirspack_command(
             }
             session.prevbuild = NULL;
             tracking = 0;
+            build_phase("state, records and reads written");
         }
     }
     if( tracking )
@@ -2011,7 +2077,8 @@ main(
      * build, in one program (torirspack_submit.h). */
     if( argc >= 2 && strcmp(argv[1], "submit") == 0 )
         return TorirsPack_Submit(argc, argv, torirspack_command);
-    if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "world-args") == 0) )
+    if( argc >= 2 && (strcmp(argv[1], "stamp-unchanged") == 0 || strcmp(argv[1], "reads-unchanged") == 0 ||
+                      strcmp(argv[1], "world-args") == 0) )
         return TorirsPack_SubmitTool(argc, argv);
     return torirspack_command(argc, argv);
 }

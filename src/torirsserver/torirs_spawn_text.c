@@ -322,9 +322,15 @@ name_order(
     return strcmp(*(const char* const*)a + 1, *(const char* const*)b + 1);
 }
 
-void
-ToriRSSpawnText_Walk(
+/* ToriRSSpawnText_Walk below `dir`; `root`: the folder the caller named. A
+ * revision's own folder (one that holds `.revision`) holds that revision's
+ * spawns, named by its pack: a walk of the tree does not enter it. The marker
+ * is found in the folder's own listing, not by a stat of `<dir>/.revision`
+ * per folder (~10,000 of them on Windows, 2026-12-14). */
+static void
+spawn_walk(
     const char* dir,
+    int root,
     void (*file)(
         void* user,
         const char* path),
@@ -335,15 +341,16 @@ ToriRSSpawnText_Walk(
     char** names = NULL;
     int count = 0;
     int capacity = 0;
+    int revision = 0;
     char path[1024];
 
-    assert(dir);
-    assert(file);
     handle = opendir(dir);
     if( !handle )
         return;
     while( (entry = readdir(handle)) != NULL )
     {
+        if( strcmp(entry->d_name, ".revision") == 0 )
+            revision = 1;
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 16;
@@ -361,35 +368,39 @@ ToriRSSpawnText_Walk(
         count++;
     }
     closedir(handle);
-    if( count > 0 )
+    if( count > 1 )
         qsort(names, (size_t)count, sizeof(*names), name_order);
     for( int i = 0; i < count; i++ )
     {
         const char* name = names[i] + 1;
         int kind = names[i][0] - 1;
 
-        if( name[0] != '.' )
+        if( name[0] != '.' && (root || !revision) )
         {
             snprintf(path, sizeof(path), "%s/%s", dir, name);
-            char marker[sizeof(path) + 16];
-            struct stat st;
-
-            /* A revision's own folder holds that revision's spawns, named by
-             * its pack; a walk of the tree does not enter it. */
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
             if( kind < 0 )
                 kind = path_is_dir(path) ? 1 : 0;
             if( kind == 1 )
-            {
-                if( stat(marker, &st) != 0 )
-                    ToriRSSpawnText_Walk(path, file, user);
-            }
+                spawn_walk(path, 0, file, user);
             else if( has_suffix(name, ".spawn") )
                 file(user, path);
         }
         free(names[i]);
     }
     free(names);
+}
+
+void
+ToriRSSpawnText_Walk(
+    const char* dir,
+    void (*file)(
+        void* user,
+        const char* path),
+    void* user)
+{
+    assert(dir);
+    assert(file);
+    spawn_walk(dir, 1, file, user);
 }
 
 /* ---- suppressions --------------------------------------------------------- */

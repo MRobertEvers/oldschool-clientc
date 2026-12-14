@@ -286,12 +286,33 @@ dir_hash(const char* dir)
     return hash;
 }
 
+/* _stricmp in the "C" locale (ASCII letters folded), without msvcrt's locale
+ * lookups: a folder of 30,000 models is sorted with it (2026-12-14). */
+static int
+ascii_icmp(
+    const char* a,
+    const char* b)
+{
+    for( ;; a++, b++ )
+    {
+        int x = (unsigned char)*a;
+        int y = (unsigned char)*b;
+
+        if( x >= 'A' && x <= 'Z' )
+            x += 'a' - 'A';
+        if( y >= 'A' && y <= 'Z' )
+            y += 'a' - 'A';
+        if( x != y || !x )
+            return x - y;
+    }
+}
+
 static int
 listed_order(
     const void* a,
     const void* b)
 {
-    return _stricmp(((const struct listed*)a)->name, ((const struct listed*)b)->name);
+    return ascii_icmp(((const struct listed*)a)->name, ((const struct listed*)b)->name);
 }
 
 static void
@@ -371,7 +392,7 @@ listing_find(const char* dir)
     {
         struct listing* l = &g_listings[g_listing_slots[slot] - 1];
 
-        if( _stricmp(l->dir, dir) == 0 )
+        if( ascii_icmp(l->dir, dir) == 0 )
             return l;
     }
     return NULL;
@@ -503,88 +524,124 @@ listing_signature(
     return 1;
 }
 
-/* Every folder the previous build's client units read in (a file's folder,
- * a listed folder), listed side by side. */
-static void
-listing_prefetch_reads(const struct CP_Units* units)
+/* The folders a check is about to ask of, gathered once each (prefetch_add),
+ * then listed side by side (prefetch_run). */
+struct prefetch
 {
-    struct listing_job* jobs = NULL;
-    int count = 0;
-    int capacity = 0;
-    int32_t* seen = NULL;
-    uint32_t mask = 0;
+    struct listing_job* jobs;
+    int count;
+    int capacity;
+    int32_t* seen;
+    uint32_t mask;
+    /* The folder of the path before: reads come a folder at a time, so most
+     * need no lookup at all. */
+    char last[2048];
+    size_t last_length;
+};
 
+static void
+prefetch_add(
+    struct prefetch* p,
+    const char* path,
+    int is_dir)
+{
+    char dir[2048];
+    const char* slash = NULL;
+    size_t length;
+    uint32_t slot;
+
+    if( is_dir )
+        length = strlen(path);
+    else
+    {
+        for( const char* c = path; *c; c++ )
+        {
+            if( *c == '/' || *c == '\\' )
+                slash = c;
+        }
+        length = slash ? (size_t)(slash - path) : 0;
+    }
+    if( length >= sizeof(dir) )
+        length = sizeof(dir) - 1;
+    if( length == p->last_length && memcmp(path, p->last, length) == 0 )
+        return;
+    memcpy(dir, path, length);
+    dir[length] = '\0';
+    memcpy(p->last, dir, length + 1);
+    p->last_length = length;
+    if( listing_find(dir) )
+        return;
+    if( (uint32_t)p->count * 2 + 2 > p->mask )
+    {
+        p->mask = p->mask ? p->mask * 2 + 1 : 4095;
+        free(p->seen);
+        p->seen = calloc((size_t)p->mask + 1, sizeof(*p->seen));
+        assert(p->seen);
+        for( int k = 0; k < p->count; k++ )
+        {
+            slot = dir_hash(p->jobs[k].dir) & p->mask;
+            while( p->seen[slot] )
+                slot = (slot + 1) & p->mask;
+            p->seen[slot] = k + 1;
+        }
+    }
+    for( slot = dir_hash(dir) & p->mask; p->seen[slot]; slot = (slot + 1) & p->mask )
+    {
+        if( ascii_icmp(p->jobs[p->seen[slot] - 1].dir, dir) == 0 )
+            return;
+    }
+    if( p->count == p->capacity )
+    {
+        p->capacity = p->capacity ? p->capacity * 2 : 256;
+        p->jobs = realloc(p->jobs, (size_t)p->capacity * sizeof(*p->jobs));
+        assert(p->jobs);
+    }
+    memset(&p->jobs[p->count], 0, sizeof(p->jobs[p->count]));
+    p->jobs[p->count].dir = strdup(dir);
+    assert(p->jobs[p->count].dir);
+    p->seen[slot] = ++p->count;
+}
+
+static void
+prefetch_run(struct prefetch* p)
+{
+    if( p->count > 0 )
+        listings_prefetch(p->jobs, p->count);
+    for( int k = 0; k < p->count; k++ )
+        free((char*)p->jobs[k].dir);
+    free(p->jobs);
+    free(p->seen);
+    memset(p, 0, sizeof(*p));
+}
+
+/* Every folder the previous build's client units read in (a file's folder,
+ * a listed folder), listed side by side; `all`: every unit's, the session's
+ * and the server's too (the "no change" check asks every read). */
+static void
+listing_prefetch_reads(
+    const struct CP_Units* units,
+    int all)
+{
+    struct prefetch p;
+
+    memset(&p, 0, sizeof(p));
+    p.last_length = (size_t)-1;
     for( int i = 0; i < units->count; i++ )
     {
         const struct CP_Unit* u = &units->units[i];
 
-        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+        if( !all && (u->kind == CP_UNIT_SESSION || u->table < 0) )
             continue;
         for( int r = 0; r < u->reads.count; r++ )
         {
             const struct CP_Read* read = &u->reads.reads[r];
-            char dir[2048];
-            const char* slash = NULL;
-            uint32_t slot;
-            int known = 0;
 
             if( read->path[0] == '@' || (read->kind != CP_READ_FILE && read->kind != CP_READ_DIR) )
                 continue;
-            if( read->kind == CP_READ_DIR )
-                snprintf(dir, sizeof(dir), "%s", read->path);
-            else
-            {
-                for( const char* c = read->path; *c; c++ )
-                {
-                    if( *c == '/' || *c == '\\' )
-                        slash = c;
-                }
-                snprintf(dir, sizeof(dir), "%.*s", slash ? (int)(slash - read->path) : 0, read->path);
-            }
-            if( listing_find(dir) )
-                continue;
-            if( (uint32_t)count * 2 + 2 > mask )
-            {
-                mask = mask ? mask * 2 + 1 : 4095;
-                free(seen);
-                seen = calloc((size_t)mask + 1, sizeof(*seen));
-                assert(seen);
-                for( int k = 0; k < count; k++ )
-                {
-                    slot = dir_hash(jobs[k].dir) & mask;
-                    while( seen[slot] )
-                        slot = (slot + 1) & mask;
-                    seen[slot] = k + 1;
-                }
-            }
-            for( slot = dir_hash(dir) & mask; seen[slot]; slot = (slot + 1) & mask )
-            {
-                if( _stricmp(jobs[seen[slot] - 1].dir, dir) == 0 )
-                {
-                    known = 1;
-                    break;
-                }
-            }
-            if( known )
-                continue;
-            if( count == capacity )
-            {
-                capacity = capacity ? capacity * 2 : 256;
-                jobs = realloc(jobs, (size_t)capacity * sizeof(*jobs));
-                assert(jobs);
-            }
-            memset(&jobs[count], 0, sizeof(jobs[count]));
-            jobs[count].dir = strdup(dir);
-            assert(jobs[count].dir);
-            seen[slot] = ++count;
+            prefetch_add(&p, read->path, read->kind == CP_READ_DIR);
         }
     }
-    if( count > 0 )
-        listings_prefetch(jobs, count);
-    for( int k = 0; k < count; k++ )
-        free((char*)jobs[k].dir);
-    free(jobs);
-    free(seen);
+    prefetch_run(&p);
 }
 
 static void
@@ -693,9 +750,12 @@ stat_snapshot_one(
 #endif
 }
 
-/* Every file read of the previous build's client units, asked side by side. */
+/* Every file read of the previous build's client units, asked side by side;
+ * `all`: every unit's (listing_prefetch_reads). */
 static void
-stat_snapshot_take(const struct CP_Units* units)
+stat_snapshot_take(
+    const struct CP_Units* units,
+    int all)
 {
     int capacity = 0;
     uint32_t slots = 1024;
@@ -715,7 +775,7 @@ stat_snapshot_take(const struct CP_Units* units)
     {
         const struct CP_Unit* u = &units->units[i];
 
-        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+        if( !all && (u->kind == CP_UNIT_SESSION || u->table < 0) )
             continue;
         for( int r = 0; r < u->reads.count; r++ )
         {
@@ -782,6 +842,98 @@ file_info(
 #endif
 }
 #endif
+
+/* file_info for a worker thread: nothing shared is changed. On Windows a
+ * folder the listings do not hold yet is listed for this one answer. */
+static void
+file_info_quiet(
+    const char* path,
+    int* found,
+    int64_t* size,
+    uint64_t* stamp)
+{
+#ifdef _WIN32
+    char dir[2048];
+    const char* slash = NULL;
+    const struct listing* l = NULL;
+    struct listing own;
+    struct listed key;
+    const struct listed* hit;
+
+    for( const char* c = path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            slash = c;
+    }
+    if( slash )
+        snprintf(dir, sizeof(dir), "%.*s", (int)(slash - path), path);
+    else
+        dir[0] = '\0';
+    if( g_listing_slots )
+        l = listing_find(dir);
+    if( !l )
+    {
+        listing_fill(&own, dir);
+        l = &own;
+    }
+    key.name = (char*)(slash ? slash + 1 : path);
+    hit = l->found && l->count
+              ? bsearch(&key, l->entries, (size_t)l->count, sizeof(*l->entries), listed_order)
+              : NULL;
+    *found = hit ? (hit->is_dir ? 2 : 1) : 0;
+    *size = hit && !hit->is_dir ? hit->size : 0;
+    *stamp = hit && !hit->is_dir ? hit->mtime : 0;
+    if( l == &own )
+    {
+        for( int k = 0; k < own.count; k++ )
+            free(own.entries[k].name);
+        free(own.entries);
+        free(own.dir);
+    }
+#else
+    file_info(path, found, size, stamp);
+#endif
+}
+
+void
+cp_files_prefetch(
+    const char* const* paths,
+    int count)
+{
+    assert(paths || count == 0);
+#ifdef _WIN32
+    {
+        struct prefetch p;
+
+        memset(&p, 0, sizeof(p));
+        p.last_length = (size_t)-1;
+        for( int i = 0; i < count; i++ )
+            prefetch_add(&p, paths[i], 0);
+        prefetch_run(&p);
+    }
+#endif
+}
+
+void
+cp_file_now(
+    const char* path,
+    int* found,
+    int64_t* size,
+    int64_t* mtime_ns)
+{
+    uint64_t stamp = 0;
+
+    assert(path);
+    assert(found);
+    assert(size);
+    assert(mtime_ns);
+    file_info_quiet(path, found, size, &stamp);
+#ifdef _WIN32
+    *mtime_ns = ((int64_t)stamp - 116444736000000000LL) * 100;
+#else
+    *mtime_ns = (int64_t)stamp;
+#endif
+}
 
 /* ------------------------------------------------------------------------ */
 /* The sets                                                                  */
@@ -929,6 +1081,28 @@ set_index_grow(struct CP_ReadSet* set)
     }
 }
 
+/* The set's index made afresh for its reads as they stand (cp_units_read). */
+static void
+set_index_build(struct CP_ReadSet* set)
+{
+    uint32_t capacity = 64;
+
+    while( capacity < (uint32_t)set->count * 2u + 2u )
+        capacity *= 2u;
+    free(set->slots);
+    set->slots = calloc(capacity, sizeof(*set->slots));
+    assert(set->slots);
+    set->slot_mask = capacity - 1u;
+    for( int i = 0; i < set->count; i++ )
+    {
+        uint32_t slot = read_key(set->reads[i].kind, set->reads[i].path) & set->slot_mask;
+
+        while( set->slots[slot] )
+            slot = (slot + 1) & set->slot_mask;
+        set->slots[slot] = i + 1;
+    }
+}
+
 static int
 set_has(
     const struct CP_ReadSet* set,
@@ -961,6 +1135,7 @@ cp_read_set_add(
     assert(set);
     assert(read);
     assert(read->path);
+    assert(!set->borrowed_paths);
     if( set_has(set, read->kind, read->path) )
         return;
     if( set->count == set->capacity )
@@ -989,7 +1164,7 @@ cp_read_set_free(struct CP_ReadSet* set)
 {
     if( !set )
         return;
-    for( int i = 0; i < set->count; i++ )
+    for( int i = 0; !set->borrowed_paths && i < set->count; i++ )
         free(set->reads[i].path);
     free(set->reads);
     free(set->slots);
@@ -1312,7 +1487,14 @@ cp_read_set_same(const struct CP_ReadSet* set)
 /* The units                                                                 */
 /* ------------------------------------------------------------------------ */
 
-#define UNITS_MAGIC "TRPUNIT2"
+/* Version 3 (2026-12-14): each read's path stored as the length it shares
+ * with the read before it in the file and the rest (one folder's reads share
+ * nearly all of theirs), its numbers packed, and the paths' total length in
+ * the head so a reader puts every path in one block. Version 2 (every path
+ * whole, five fixed fields a read) is still read: a pair a build before this
+ * one wrote is followed, not rebuilt. */
+#define UNITS_MAGIC "TRPUNIT3"
+#define UNITS_MAGIC_2 "TRPUNIT2"
 
 static uint32_t
 unit_key(
@@ -1418,6 +1600,7 @@ cp_units_free(struct CP_Units* units)
     }
     free(units->units);
     free(units->slots);
+    free(units->arena);
     memset(units, 0, sizeof(*units));
 }
 
@@ -1432,14 +1615,25 @@ cp_units_write(
     FILE* f;
     int ok;
     uint32_t count = (uint32_t)units->count;
+    uint64_t path_bytes = 0;
+    const char* last = "";
+    size_t last_length = 0;
 
     assert(units);
     assert(path);
+    for( int i = 0; i < units->count; i++ )
+    {
+        for( int r = 0; r < units->units[i].reads.count; r++ )
+            path_bytes += strlen(units->units[i].reads.reads[r].path) + 1;
+    }
     g_busy++;
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     f = fopen(temporary, "wb");
     ok = f != NULL;
-    ok = ok && fwrite(UNITS_MAGIC, 1, 8, f) == 8 && fwrite(&count, sizeof(count), 1, f) == 1;
+    if( ok )
+        setvbuf(f, NULL, _IOFBF, 1 << 20);
+    ok = ok && fwrite(UNITS_MAGIC, 1, 8, f) == 8 && fwrite(&count, sizeof(count), 1, f) == 1 &&
+         fwrite(&path_bytes, sizeof(path_bytes), 1, f) == 1;
     for( int i = 0; ok && i < units->count; i++ )
     {
         const struct CP_Unit* u = &units->units[i];
@@ -1454,14 +1648,29 @@ cp_units_write(
         for( int r = 0; ok && r < u->reads.count; r++ )
         {
             const struct CP_Read* read = &u->reads.reads[r];
-            int32_t small[4] = { read->kind, read->found, (int32_t)strlen(read->path),
-                                 read->racy };
+            size_t length = strlen(read->path);
+            size_t shared = 0;
+            uint8_t small[8];
 
+            assert(length < 0xffff);
+            while( shared < length && shared < last_length && read->path[shared] == last[shared] &&
+                   shared < 0xffff )
+                shared++;
+            small[0] = (uint8_t)read->kind;
+            small[1] = (uint8_t)read->found;
+            small[2] = (uint8_t)(read->racy != 0);
+            small[3] = 0;
+            small[4] = (uint8_t)shared;
+            small[5] = (uint8_t)(shared >> 8);
+            small[6] = (uint8_t)(length - shared);
+            small[7] = (uint8_t)((length - shared) >> 8);
             ok = fwrite(small, sizeof(small), 1, f) == 1 &&
                  fwrite(&read->size, sizeof(read->size), 1, f) == 1 &&
                  fwrite(&read->stamp, sizeof(read->stamp), 1, f) == 1 &&
-                 fwrite(&read->content, sizeof(read->content), 1, f) == 1 &&
-                 fwrite(read->path, 1, (size_t)small[2], f) == (size_t)small[2];
+                 (!read->racy || fwrite(&read->content, sizeof(read->content), 1, f) == 1) &&
+                 fwrite(read->path + shared, 1, length - shared, f) == length - shared;
+            last = read->path;
+            last_length = length;
         }
     }
     if( f && fclose(f) != 0 )
@@ -1475,70 +1684,251 @@ cp_units_write(
     return ok;
 }
 
+/* The whole file (malloc'd), or NULL. */
+static uint8_t*
+units_file_load(
+    const char* path,
+    uint64_t* out_size)
+{
+    FILE* f = fopen(path, "rb");
+    uint8_t* data = NULL;
+    uint64_t size = 0;
+    int ok = f != NULL;
+
+#ifdef _WIN32
+    ok = ok && _fseeki64(f, 0, SEEK_END) == 0 && (size = (uint64_t)_ftelli64(f)) >= 12 &&
+         _fseeki64(f, 0, SEEK_SET) == 0;
+#else
+    ok = ok && fseeko(f, 0, SEEK_END) == 0 && (size = (uint64_t)ftello(f)) >= 12 &&
+         fseeko(f, 0, SEEK_SET) == 0;
+#endif
+    if( ok )
+    {
+        data = malloc((size_t)size);
+        assert(data);
+        ok = fread(data, 1, (size_t)size, f) == (size_t)size;
+    }
+    if( f )
+        fclose(f);
+    if( !ok )
+    {
+        free(data);
+        return NULL;
+    }
+    *out_size = size;
+    return data;
+}
+
+/*
+ * The whole file in one read, taken apart in memory, every path into one
+ * block: a following build (and torirspack submit's "no change") reads the
+ * previous build's ~400,000 reads; six freads a read through a locked stdio
+ * stream, a lookup and a strdup each were a second of a Windows "no change"
+ * (2026-12-14, package p8).
+ */
 int
 cp_units_read(
     struct CP_Units* units,
     const char* path)
 {
-    char magic[8];
+    uint8_t* data;
+    uint64_t size = 0;
+    uint64_t at;
+    uint64_t path_bytes = 0;
+    uint64_t arena_at = 0;
     uint32_t count = 0;
-    FILE* f;
+    int version;
     int ok;
+    char last[4096];
+    size_t last_length = 0;
 
     assert(units);
     assert(path);
     memset(units, 0, sizeof(*units));
     g_busy++;
-    f = fopen(path, "rb");
-    ok = f && fread(magic, 1, 8, f) == 8 && memcmp(magic, UNITS_MAGIC, 8) == 0 &&
-         fread(&count, sizeof(count), 1, f) == 1 && count < 0x1000000u;
+    data = units_file_load(path, &size);
+    g_busy--;
+    if( !data )
+        return 0;
+    version = memcmp(data, UNITS_MAGIC, 8) == 0 ? 3 : memcmp(data, UNITS_MAGIC_2, 8) == 0 ? 2 : 0;
+    ok = version != 0;
+    if( ok )
+    {
+        memcpy(&count, data + 8, sizeof(count));
+        ok = count < 0x1000000u;
+        at = 12;
+        if( ok && version == 3 )
+        {
+            ok = size >= 20;
+            if( ok )
+            {
+                memcpy(&path_bytes, data + 12, sizeof(path_bytes));
+                at = 20;
+                ok = path_bytes < ((uint64_t)1 << 34);
+            }
+        }
+    }
+    if( ok && version == 2 )
+    {
+        /* No total stated: the file's size bounds it. */
+        path_bytes = size;
+    }
+    if( ok )
+    {
+        units->arena = malloc((size_t)path_bytes + 1);
+        assert(units->arena);
+    }
     for( uint32_t i = 0; ok && i < count; i++ )
     {
         int32_t head[5];
         struct CP_Unit* u;
 
-        ok = fread(head, sizeof(head), 1, f) == 1 && head[3] > -0x1000000 &&
-             head[3] < 0x1000000 && head[4] >= 0 && head[4] < 0x1000000;
+        ok = size - at >= sizeof(head);
+        if( !ok )
+            break;
+        memcpy(head, data + at, sizeof(head));
+        at += sizeof(head);
+        ok = head[3] > -0x1000000 && head[3] < 0x1000000 && head[4] >= 0 && head[4] < 0x1000000;
         if( !ok )
             break;
         u = cp_units_get(units, head[0], head[1], head[2]);
+        /* The file names each unit once. */
+        ok = u->reads.count == 0 && u->file_ids == NULL;
+        if( !ok )
+            break;
         u->file_count = head[3] < 0 ? -head[3] - 1 : head[3];
         if( head[3] > 0 )
         {
-            u->file_ids = malloc((size_t)u->file_count * sizeof(*u->file_ids));
+            size_t bytes = (size_t)u->file_count * sizeof(*u->file_ids);
+
+            ok = size - at >= bytes;
+            if( !ok )
+                break;
+            u->file_ids = malloc(bytes);
             assert(u->file_ids);
-            ok = fread(u->file_ids, sizeof(*u->file_ids), (size_t)u->file_count, f) ==
-                 (size_t)u->file_count;
+            memcpy(u->file_ids, data + at, bytes);
+            at += bytes;
+        }
+        u->reads.borrowed_paths = 1;
+        if( head[4] > 0 )
+        {
+            u->reads.capacity = head[4];
+            u->reads.reads = malloc((size_t)head[4] * sizeof(*u->reads.reads));
+            assert(u->reads.reads);
         }
         for( int32_t r = 0; ok && r < head[4]; r++ )
         {
-            int32_t small[4];
-            struct CP_Read read;
-            char name[4096];
+            struct CP_Read* read = &u->reads.reads[r];
+            size_t shared = 0;
+            size_t rest;
 
-            memset(&read, 0, sizeof(read));
-            ok = fread(small, sizeof(small), 1, f) == 1 && small[2] > 0 &&
-                 small[2] < (int32_t)sizeof(name) &&
-                 fread(&read.size, sizeof(read.size), 1, f) == 1 &&
-                 fread(&read.stamp, sizeof(read.stamp), 1, f) == 1 &&
-                 fread(&read.content, sizeof(read.content), 1, f) == 1 &&
-                 fread(name, 1, (size_t)small[2], f) == (size_t)small[2];
+            memset(read, 0, sizeof(*read));
+            if( version == 3 )
+            {
+                uint8_t small[8];
+
+                ok = size - at >= sizeof(small) + 16;
+                if( !ok )
+                    break;
+                memcpy(small, data + at, sizeof(small));
+                read->kind = small[0];
+                read->found = small[1];
+                read->racy = small[2] != 0;
+                shared = (size_t)small[4] | ((size_t)small[5] << 8);
+                rest = (size_t)small[6] | ((size_t)small[7] << 8);
+                memcpy(&read->size, data + at + 8, sizeof(read->size));
+                memcpy(&read->stamp, data + at + 16, sizeof(read->stamp));
+                at += sizeof(small) + 16;
+                if( read->racy )
+                {
+                    ok = size - at >= 8;
+                    if( !ok )
+                        break;
+                    memcpy(&read->content, data + at, sizeof(read->content));
+                    at += 8;
+                }
+            }
+            else
+            {
+                int32_t small[4];
+
+                ok = size - at >= sizeof(small) + 24;
+                if( !ok )
+                    break;
+                memcpy(small, data + at, sizeof(small));
+                memcpy(&read->size, data + at + 16, sizeof(read->size));
+                memcpy(&read->stamp, data + at + 24, sizeof(read->stamp));
+                memcpy(&read->content, data + at + 32, sizeof(read->content));
+                at += sizeof(small) + 24;
+                read->kind = small[0];
+                read->found = small[1];
+                read->racy = small[3] != 0;
+                ok = small[2] > 0;
+                rest = ok ? (size_t)small[2] : 0;
+            }
+            ok = ok && shared <= last_length && shared + rest > 0 && shared + rest < sizeof(last) &&
+                 size - at >= rest && arena_at + shared + rest + 1 <= path_bytes + 1;
             if( !ok )
                 break;
-            name[small[2]] = '\0';
-            read.kind = small[0];
-            read.found = small[1];
-            read.racy = small[3] != 0;
-            read.path = name;
-            cp_read_set_add(&u->reads, &read);
+            memcpy(last + shared, data + at, rest);
+            last_length = shared + rest;
+            last[last_length] = '\0';
+            at += rest;
+            read->path = units->arena + arena_at;
+            memcpy(read->path, last, last_length + 1);
+            arena_at += last_length + 1;
+            u->reads.count++;
         }
+        if( ok && u->reads.count > 0 )
+            set_index_build(&u->reads);
     }
-    if( f )
-        fclose(f);
-    g_busy--;
+    free(data);
     if( !ok )
         cp_units_free(units);
     return ok;
+}
+
+int
+cp_units_dump(
+    const char* path,
+    FILE* out)
+{
+    struct CP_Units units;
+    static const char* const kinds[] = { "session", "index", "group" };
+
+    assert(path);
+    assert(out);
+    if( !cp_units_read(&units, path) )
+        return 0;
+    fprintf(out, "# %s: %d unit(s)\n", path, units.count);
+    for( int i = 0; i < units.count; i++ )
+    {
+        const struct CP_Unit* u = &units.units[i];
+
+        fprintf(out, "unit %s table %d group %d files %d%s reads %d\n",
+                u->kind >= 0 && u->kind <= 2 ? kinds[u->kind] : "?", u->table, u->group,
+                u->file_count, u->file_ids ? "" : " (no ids)", u->reads.count);
+        if( u->file_ids )
+        {
+            fprintf(out, "  ids");
+            for( int k = 0; k < u->file_count; k++ )
+                fprintf(out, " %d", u->file_ids[k]);
+            fprintf(out, "\n");
+        }
+        for( int r = 0; r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+
+            fprintf(out, "  %s %s size %lld stamp %llu", read->kind == CP_READ_DIR ? "dir " : "file",
+                    read->found == 0 ? "absent" : read->found == 2 ? "folder" : "found",
+                    (long long)read->size, (unsigned long long)read->stamp);
+            if( read->racy )
+                fprintf(out, " racy %016llx", (unsigned long long)read->content);
+            fprintf(out, " %s\n", read->path);
+        }
+    }
+    cp_units_free(&units);
+    return 1;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -2323,6 +2713,49 @@ cp_prevbuild_unit_carry(
     }
 }
 
+/* A file read's check on a worker (cp_prevbuild_reads_unchanged): what moved,
+ * as read_moved says it, or NULL. Shares nothing it changes: the caller holds
+ * g_busy, so the racy rule's re-read is no tracked read. */
+static const char*
+file_read_moved_quiet(const struct CP_Read* read)
+{
+    int found;
+    int64_t size;
+    uint64_t stamp;
+
+    file_info_quiet(read->path, &found, &size, &stamp);
+    if( !found )
+    {
+        size = 0;
+        stamp = 0;
+    }
+    if( found != read->found )
+        return !found ? "gone" : !read->found ? "new" : "a file now, or a directory";
+    if( size != read->size )
+        return "size changed";
+    if( stamp != read->stamp )
+        return "mtime changed";
+    if( read->racy && content_hash(read->path) != read->content )
+        return "bytes changed under the same size and mtime (racy when read)";
+    return NULL;
+}
+
+struct reads_check
+{
+    const struct CP_Read** reads;
+    const char** moved;
+};
+
+static void
+reads_check_one(
+    void* user,
+    int i)
+{
+    struct reads_check* check = user;
+
+    check->moved[i] = file_read_moved_quiet(check->reads[i]);
+}
+
 int
 cp_prevbuild_reads_unchanged(
     const char* units_path,
@@ -2330,7 +2763,12 @@ cp_prevbuild_reads_unchanged(
     size_t why_size)
 {
     struct CP_Units units;
+    struct reads_check check;
+    int total = 0;
+    int files = 0;
     int same = 1;
+    int const times = getenv("TORIRSPACK_REUSE_WHY") != NULL;
+    uint64_t mark = stamp_now();
 
     assert(units_path);
     assert(why);
@@ -2341,12 +2779,30 @@ cp_prevbuild_reads_unchanged(
         snprintf(why, why_size, "%s does not read", units_path);
         return 0;
     }
+    for( int i = 0; i < units.count; i++ )
+        total += units.units[i].reads.count;
+    check.reads = malloc(((size_t)total + 1) * sizeof(*check.reads));
+    check.moved = malloc(((size_t)total + 1) * sizeof(*check.moved));
+    assert(check.reads);
+    assert(check.moved);
+    if( times )
+        printf("torirspack: reads: %d read back in %.3f s\n", total, (double)(stamp_now() - mark) / (RACY_MARGIN / 2));
+    mark = stamp_now();
 #ifndef _WIN32
-    stat_snapshot_take(&units);
+    stat_snapshot_take(&units, 1);
 #else
-    listing_prefetch_reads(&units);
+    listing_prefetch_reads(&units, 1);
     g_listing_dirs = 1;
 #endif
+    if( times )
+        printf("torirspack: reads: asked of the file system side by side in %.3f s\n",
+               (double)(stamp_now() - mark) / (RACY_MARGIN / 2));
+    mark = stamp_now();
+    /* The folders' listings here, one after another (a listing's signature
+     * remembers which folders hold anything, for the life of the process);
+     * the files after, side by side. A pseudo-read is an answer of the
+     * build's memory, made from what the files say: it moves only when one
+     * of them does. */
     for( int i = 0; same && i < units.count; i++ )
     {
         const struct CP_ReadSet* reads = &units.units[i].reads;
@@ -2355,22 +2811,46 @@ cp_prevbuild_reads_unchanged(
         {
             const struct CP_Read* read = &reads->reads[r];
 
-            /* A pseudo-read is an answer of the build's memory, made from
-             * what the files above say: it moves only when one of them does. */
             if( read->path[0] == '@' )
                 continue;
-            if( !cp_read_same(read) )
+            if( read->kind != CP_READ_FILE )
             {
-                snprintf(why, why_size, "%s moved", read->path);
+                if( !cp_read_same(read) )
+                {
+                    snprintf(why, why_size, "%s moved", read->path);
+                    same = 0;
+                }
+                continue;
+            }
+            check.reads[files++] = read;
+        }
+    }
+    if( times )
+        printf("torirspack: reads: folders checked in %.3f s\n", (double)(stamp_now() - mark) / (RACY_MARGIN / 2));
+    mark = stamp_now();
+    if( same && files > 0 )
+    {
+        g_busy++;
+        cp_parallel_for(files, reads_check_one, &check);
+        g_busy--;
+        for( int i = 0; same && i < files; i++ )
+        {
+            if( check.moved[i] )
+            {
+                snprintf(why, why_size, "%s moved", check.reads[i]->path);
                 same = 0;
             }
         }
     }
+    if( times )
+        printf("torirspack: reads: %d file(s) checked in %.3f s\n", files, (double)(stamp_now() - mark) / (RACY_MARGIN / 2));
 #ifndef _WIN32
     stat_snapshot_drop();
 #else
     g_listing_dirs = 0;
 #endif
+    free(check.reads);
+    free(check.moved);
     cp_units_free(&units);
     return same;
 }
@@ -2378,33 +2858,82 @@ cp_prevbuild_reads_unchanged(
 int
 cp_prevbuild_all_same(struct CP_PrevBuild* pb)
 {
+    struct reads_check check;
+    int total = 0;
+    int files = 0;
+    int at = 0;
+    int same = 1;
+
     assert(pb);
     if( !pb->tracking || !pb->session_same || !pb->statements_same )
         return 0;
 #ifndef _WIN32
-    stat_snapshot_take(&pb->previous);
+    stat_snapshot_take(&pb->previous, 0);
 #else
-    listing_prefetch_reads(&pb->previous);
+    listing_prefetch_reads(&pb->previous, 0);
     g_listing_dirs = 1;
 #endif
+    /* The client's units (the server's, table < 0, are not its reads): every
+     * file read asked side by side first (one after another it was most of a
+     * second of a Windows Submit where only a script moved; 2026-12-14), then
+     * the reads in order, so the one said is the first that moved. */
+    for( int i = 0; i < pb->previous.count; i++ )
+        total += pb->previous.units[i].reads.count;
+    check.reads = malloc(((size_t)total + 1) * sizeof(*check.reads));
+    check.moved = malloc(((size_t)total + 1) * sizeof(*check.moved));
+    assert(check.reads);
+    assert(check.moved);
     for( int i = 0; i < pb->previous.count; i++ )
     {
         const struct CP_Unit* u = &pb->previous.units[i];
 
-        /* The client's units: the server's (table < 0) are not its reads. */
-        if( u->kind != CP_UNIT_SESSION && u->table >= 0 &&
-            !read_set_same_explained(&u->reads, "the client folder (linked whole)") )
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; r < u->reads.count; r++ )
         {
-            /* The build asks each group's reads again, one at a time: from
-             * the answers just taken side by side (a loc edit's following
-             * build spent 2 s of 8 asking them again; package p7). They are
-             * the file system as the build began, as a fresh stat would be
-             * a moment later; cp_prevbuild_end drops them. */
-#ifdef _WIN32
-            g_listing_dirs = 0;
-#endif
-            return 0;
+            if( u->reads.reads[r].kind == CP_READ_FILE && u->reads.reads[r].path[0] != '@' )
+                check.reads[files++] = &u->reads.reads[r];
         }
+    }
+    g_busy++;
+    cp_parallel_for(files, reads_check_one, &check);
+    g_busy--;
+    for( int i = 0; same && i < pb->previous.count; i++ )
+    {
+        const struct CP_Unit* u = &pb->previous.units[i];
+
+        if( u->kind == CP_UNIT_SESSION || u->table < 0 )
+            continue;
+        for( int r = 0; same && r < u->reads.count; r++ )
+        {
+            const struct CP_Read* read = &u->reads.reads[r];
+            const char* moved;
+
+            if( read->kind == CP_READ_FILE && read->path[0] != '@' )
+                moved = check.moved[at++];
+            else
+                moved = read_moved_any(read);
+            if( moved )
+            {
+                printf("torirspack: %s not reused: %s: %s\n", "the client folder (linked whole)",
+                       read->path, moved);
+                same = 0;
+            }
+        }
+    }
+    free(check.reads);
+    free(check.moved);
+    if( !same )
+    {
+        /* The build asks each group's reads again, one at a time: from the
+         * answers just taken side by side (a loc edit's following build spent
+         * 2 s of 8 asking them again; package p7). They are the file system
+         * as the build began, as a fresh stat would be a moment later;
+         * cp_prevbuild_end drops them. */
+#ifdef _WIN32
+        g_listing_dirs = 0;
+#endif
+        return 0;
     }
 #ifndef _WIN32
     stat_snapshot_drop();

@@ -25,6 +25,8 @@
 #define WIFEXITED(status) 1
 #define WEXITSTATUS(status) (status)
 #else
+#include <fcntl.h>
+#include <sys/mman.h>
 #include <sys/wait.h>
 #include <unistd.h>
 #endif
@@ -74,20 +76,83 @@ size64(FILE* f)
 
 struct cp_raw
 {
-    FILE* dat;
-    FILE* idx[256];
+    /* The dat2 mapped whole, read-only (`map`, `map_size`); each idx file
+     * read whole into `idx` (malloc'd). A group read was a seek and a 520-byte
+     * fread per sector through stdio, each a system call once the seek dropped
+     * the stream's buffer: a following build reads ~500,000 sectors from the
+     * previous cache and as many from its own packed one (2026-12-14). */
+    const uint8_t* map;
+    uint64_t map_size;
+#ifdef _WIN32
+    HANDLE map_file;
+    HANDLE map_view;
+#endif
+    uint8_t* idx[256];
     uint64_t idx_size[256];
 };
 
 static void
 raw_close(struct cp_raw* r)
 {
-    if( r->dat )
-        fclose(r->dat);
+#ifdef _WIN32
+    if( r->map )
+        UnmapViewOfFile(r->map);
+    if( r->map_view )
+        CloseHandle(r->map_view);
+    if( r->map_file && r->map_file != INVALID_HANDLE_VALUE )
+        CloseHandle(r->map_file);
+#else
+    if( r->map )
+        munmap((void*)r->map, (size_t)r->map_size);
+#endif
     for( int t = 0; t < 256; t++ )
-        if( r->idx[t] )
-            fclose(r->idx[t]);
+        free(r->idx[t]);
     memset(r, 0, sizeof(*r));
+}
+
+/* `path` mapped read-only into r->map. 1 when it is (an empty file maps as
+ * size 0 and no view). Opened through fopen first, so the tracking wrappers
+ * see the read as they saw it before. */
+static int
+raw_map(
+    struct cp_raw* r,
+    const char* path)
+{
+    FILE* probe = fopen(path, "rb");
+    uint64_t size;
+
+    if( !probe )
+        return 0;
+    size = size64(probe);
+    fclose(probe);
+    r->map_size = size;
+    if( size == 0 )
+        return 1;
+#ifdef _WIN32
+    r->map_file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                              NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if( r->map_file == INVALID_HANDLE_VALUE )
+        return 0;
+    r->map_view = CreateFileMappingA(r->map_file, NULL, PAGE_READONLY, 0, 0, NULL);
+    if( !r->map_view )
+        return 0;
+    r->map = MapViewOfFile(r->map_view, FILE_MAP_READ, 0, 0, 0);
+    return r->map != NULL;
+#else
+    {
+        int fd = open(path, O_RDONLY);
+        void* at;
+
+        if( fd < 0 )
+            return 0;
+        at = mmap(NULL, (size_t)size, PROT_READ, MAP_SHARED, fd, 0);
+        close(fd);
+        if( at == MAP_FAILED )
+            return 0;
+        r->map = at;
+        return 1;
+    }
+#endif
 }
 
 static int
@@ -99,15 +164,30 @@ raw_open(
 
     memset(r, 0, sizeof(*r));
     snprintf(path, sizeof(path), "%s/main_file_cache.dat2", dir);
-    r->dat = fopen(path, "rb");
-    if( !r->dat )
+    if( !raw_map(r, path) )
+    {
+        raw_close(r);
         return 0;
+    }
     for( int t = 0; t < 256; t++ )
     {
+        FILE* f;
+
         snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, t);
-        r->idx[t] = fopen(path, "rb");
-        if( r->idx[t] )
-            r->idx_size[t] = size64(r->idx[t]);
+        f = fopen(path, "rb");
+        if( !f )
+            continue;
+        r->idx_size[t] = size64(f);
+        r->idx[t] = malloc(r->idx_size[t] ? (size_t)r->idx_size[t] : 1);
+        assert(r->idx[t]);
+        if( seek64(f, 0) != 0 ||
+            fread(r->idx[t], 1, (size_t)r->idx_size[t], f) != (size_t)r->idx_size[t] )
+        {
+            fclose(f);
+            raw_close(r);
+            return 0;
+        }
+        fclose(f);
     }
     return 1;
 }
@@ -128,9 +208,7 @@ raw_read(
     *out_size = 0;
     if( !r->idx[table] || (uint64_t)(group + 1) * 6u > r->idx_size[table] )
         return NULL;
-    if( seek64(r->idx[table], (uint64_t)group * 6u) != 0 ||
-        fread(entry, 1, 6, r->idx[table]) != 6 )
-        return NULL;
+    memcpy(entry, r->idx[table] + (uint64_t)group * 6u, 6);
     uint32_t size = ((uint32_t)entry[0] << 16) | ((uint32_t)entry[1] << 8) | entry[2];
     uint32_t sector = ((uint32_t)entry[3] << 16) | ((uint32_t)entry[4] << 8) | entry[5];
     if( sector == 0 )
@@ -144,13 +222,16 @@ raw_read(
     int part = 0;
     while( got < size )
     {
-        if( sector == 0 || seek64(r->dat, (uint64_t)sector * SECTOR) != 0 ||
-            fread(sector_bytes, 1, SECTOR, r->dat) < header )
+        uint64_t at = (uint64_t)sector * SECTOR;
+        uint64_t left = at < r->map_size ? r->map_size - at : 0;
+
+        if( sector == 0 || left < header )
         {
             fprintf(stderr, "cachepack: idx%d group %d: sector chain ends early\n", table, group);
             free(out);
             return NULL;
         }
+        memcpy(sector_bytes, r->map + at, left < SECTOR ? (size_t)left : SECTOR);
         const uint8_t* h = sector_bytes;
         int h_group, h_part, h_table;
         uint32_t next;
@@ -178,6 +259,12 @@ raw_read(
         uint32_t n = size - got;
         if( n > SECTOR - header )
             n = SECTOR - header;
+        if( header + n > left )
+        {
+            fprintf(stderr, "cachepack: idx%d group %d: sector chain ends early\n", table, group);
+            free(out);
+            return NULL;
+        }
         memcpy(out + got, sector_bytes + header, n);
         got += n;
         part++;
@@ -215,6 +302,9 @@ rawout_open(
     w->dat = fopen(path, "wb");
     if( !w->dat )
         return 0;
+    /* A sector is 520 bytes: through stdio's 4 KB buffer the whole cache was
+     * ~80,000 writes (2026-12-14). */
+    setvbuf(w->dat, NULL, _IOFBF, 1 << 20);
     /* Sector 0 is "absent" to every index reader. */
     if( fwrite(zero, 1, SECTOR, w->dat) != SECTOR )
         return 0;
@@ -1774,6 +1864,16 @@ finish_decode(
     struct finish_job* job = &batch->jobs[i];
     const struct cp_exact_group* g = job->g;
 
+    if( job->through )
+    {
+        uint32_t body = container_end(job->bytes, job->size);
+
+        if( body && (uint32_t)RSCache_Crc32Buffer(job->bytes, body) == job->through->final_crc )
+            return;
+        /* Not the bytes its memo recorded: decoded like any other. */
+        job->through = NULL;
+        job->decode = 1;
+    }
     if( !job->decode )
         return;
     /* A writer stores a keyed group plain or encrypted (a base copy): try it
@@ -1826,7 +1926,9 @@ finish_encode(
     job->body = container_end(job->final, job->final_size);
     if( !job->body )
         return;
-    job->crc = (uint32_t)RSCache_Crc32Buffer(job->final, job->body);
+    /* A group taken whole was checked against its recorded CRC already. */
+    job->crc = job->through ? job->through->final_crc
+                            : (uint32_t)RSCache_Crc32Buffer(job->final, job->body);
     if( job->uncompressed < 0 )
         job->uncompressed = job->final[0] == 0 ? (int)be32(job->final + 1)
                                                : (int)be32(job->final + 5);
@@ -2010,16 +2112,9 @@ cp_exact_finish(
                      (job->through->keyed &&
                       memcmp(job->through->key, job->key, sizeof(job->through->key)) != 0)) )
                     job->through = NULL;
-                /* And they are what was recorded: a stage that marked a group
-                 * and then packed it afresh leaves other bytes here. */
-                if( job->through )
-                {
-                    uint32_t body = container_end(job->bytes, job->size);
-
-                    if( !body ||
-                        (uint32_t)RSCache_Crc32Buffer(job->bytes, body) != job->through->final_crc )
-                        job->through = NULL;
-                }
+                /* And they are what was recorded (finish_decode checks the
+                 * CRC side by side): a stage that marked a group and then
+                 * packed it afresh leaves other bytes here. */
                 job->decode = job->g && !job->through;
                 job->entry.table = t;
                 job->entry.id = id;
@@ -2236,9 +2331,7 @@ group_ids(
     *out = NULL;
     for( int g = 0; (uint64_t)(g + 1) * 6u <= r->idx_size[t]; g++ )
     {
-        uint8_t e[6];
-        if( seek64(r->idx[t], (uint64_t)g * 6u) != 0 || fread(e, 1, 6, r->idx[t]) != 6 )
-            break;
+        const uint8_t* e = r->idx[t] + (uint64_t)g * 6u;
         if( !e[3] && !e[4] && !e[5] )
             continue;
         if( n == cap )

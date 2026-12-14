@@ -304,6 +304,15 @@ TorirsPackInputsStat_Holds(
     const char* content_dir,
     int index);
 
+/** Entry `index`'s size and mtime as inputs.stat states them (an mtime < 0:
+ *  none; TorirsPackInputsStat_Holds' racy rule is the caller's then). */
+void
+TorirsPackInputsStat_Stated(
+    const struct TorirsPackInputsStat* stat,
+    int index,
+    long long* size,
+    long long* mtime);
+
 /** Entry `index`'s path as inputs.stat spells it (relative to the content
  *  tree, or whole for an input outside it: the compiled scripts). */
 const char*

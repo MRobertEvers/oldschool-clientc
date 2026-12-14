@@ -57,8 +57,10 @@ names=()
 # a list of its pair's files and their checksums -- and the first pair are
 # kept there and taken by the next run of the same cases on the same content.
 # A packer change that moves the bytes a build from nothing writes FAILS
-# against them: bump REF_EPOCH when that is the intent.
-REF_EPOCH=1
+# against them: bump REF_EPOCH when that is the intent. 2 (2026-12-14): the
+# kept first pair is rebuilt in the current formats (<state>.reads version 3,
+# <state>.records), so the cases follow it as they follow a fresh one.
+REF_EPOCH=2
 refdir=""
 if [ -n "${REF_CACHE:-}" ] && [ -n "${REF_KEY:-}" ]; then
 	refdir="$REF_CACHE/$(printf '%s %s %s %s\n' "$REF_KEY" "${CASES:-all}" "$REF_EPOCH" "$(cksum < "$0")" | cksum | cut -d' ' -f1)"
