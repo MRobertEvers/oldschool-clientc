@@ -185,20 +185,23 @@ class Tree(unittest.TestCase):
         self.assertIn("33 = ../../elsewhere/scripts.pack", rc)
 
     def test_spawns(self):
-        # No .spawn under server/scripts/osrs243: no map spawns index, no source line.
+        # A .spawn under server/scripts/osrs243 that no list names: no map
+        # spawns index (nothing is walked), no source line.
         put(self.root, "server/scripts/osrs243/areas/x.rs2", "")
+        put(self.root, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "==== NPC ====\n")
         path, stats = init.generate(self.root, "osrs243", None)
         out = os.path.join(self.root, "pack/osrs243")
         rc = read(out, "pack_revconfig_osrs243.ini")
         self.assertNotIn("spawns =", rc)
         self.assertNotIn("34 =", rc)
         self.assertIsNone(stats["spawns"])
-        # One, however deep: index 34 from its own pack file, server only,
-        # and `[sources] spawns` relative to the content root.
-        put(self.root, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "==== NPC ====\n")
+        # Named by the layout's spawn.packsources: index 34 from its own pack
+        # file, server only, and still no `[sources] spawns`.
+        put(self.root, "pack/osrs243/spawn.packsources",
+            "server/scripts/osrs243/areas/world/configs/m50_50.spawn\n")
         path, stats = init.generate(self.root, "osrs243", None, force=True)
         rc = read(out, "pack_revconfig_osrs243.ini")
-        self.assertIn("\nspawns = server/scripts/osrs243\n", rc)
+        self.assertNotIn("spawns =", rc)
         server = rc.split("[dat2_pack:server]")[1]
         self.assertIn("34 = 34_mapspawns.pack", body(server))
         self.assertNotIn("34 =", rc.split("[dat2_pack:client]")[1].split("[dat2_pack:server]")[0])
@@ -523,8 +526,8 @@ class Revision(unittest.TestCase):
         put(r, "configs/osrs1/config_18.bin", "")
         put(r, p + "world.ini", "[sources]\nregisters = .\nids = engine_ids.ini\n"
                                 "scripts = server/scripts/osrs1/build\n"
-                                "[names]\nstat = server/scripts/osrs1/stat.pack\n"
-                                "[spawns]\nserver/scripts/osrs1/t/configs/t.spawn\n")
+                                "[names]\nstat = server/scripts/osrs1/stat.pack\n")
+        put(r, p + "spawn.packsources", "// spawns\nserver/scripts/osrs1/t/configs/t.spawn\n")
         put(r, p + "engine_ids.ini", "inv = inv_93\n")
         put(r, "server/scripts/osrs1/stat.pack", "0=attack\n")
         put(r, "server/scripts/osrs1/build/scripts.pack", "0 = [login,_]\n")
@@ -550,7 +553,8 @@ class Revision(unittest.TestCase):
         # Its names are pack/osrs1/ and configs/osrs1/, not the tree's.
         self.assertIn("\nnames = revision\n", rc)
         self.assertIn("\nscripts = ../../server/scripts/osrs1/build\n", rc)
-        self.assertIn("\nspawns = server/scripts/osrs1/t/configs/t.spawn\n", rc)
+        # The spawn files are spawn.packsources' lines: no key names them.
+        self.assertNotIn("\nspawns =", rc)
         self.assertIn("\nregisters = ../..\n", rc)
         self.assertIn("\nkeys = 5_maps.xteas.json\n", rc)
         self.assertIn("\nids = engine_ids.ini\n", rc)
@@ -577,15 +581,30 @@ class Revision(unittest.TestCase):
             "5 = scripts", "6 = engine_ids", "7 = stat @ ../../server/scripts/osrs1/stat.pack"])
 
     def test_nothing_unnamed(self):
-        # Without world.ini the world packs no scripts, tables, spawns or ids,
-        # whatever the tree holds.
+        # Without world.ini (and without a spawn list) the world packs no
+        # scripts, tables, spawns or ids, whatever the tree holds.
         os.remove(os.path.join(self.root, "pack/osrs1/world.ini"))
+        os.remove(os.path.join(self.root, "pack/osrs1/spawn.packsources"))
         path, stats = self.gen()
         rc = read(os.path.dirname(path), "pack_revconfig_osrs1.ini")
         for line in ("\nids =", "\nspawns =", "\nscripts =", "34 =", "33 =", "registers"):
             self.assertNotIn(line, rc)
         self.assertEqual(body(read(os.path.dirname(path), "32_server.pack")), [
             "0 = stamp", "1 = client_ids", "2 = fields", "3 = names", "4 = inputs"])
+
+    def test_spawn_folders_refused(self):
+        # The retired forms: a world.ini [spawns] section, a folder line.
+        with open(os.path.join(self.root, "pack/osrs1/world.ini"), "a") as f:
+            f.write("[spawns]\nserver/scripts/osrs1/t/configs\n")
+        with self.assertRaises(init.Gap) as caught:
+            self.gen()
+        self.assertIn("[spawns] names spawn folders", str(caught.exception))
+        put(self.root, "pack/osrs1/world.ini", "[sources]\nregisters = .\n")
+        put(self.root, "pack/osrs1/spawn.packsources", "server/scripts/osrs1/t/configs/\n")
+        with self.assertRaises(init.Gap) as caught:
+            self.gen()
+        self.assertIn('spawn.packsources:1: "server/scripts/osrs1/t/configs/" names a folder',
+                      str(caught.exception).replace(os.sep, "/"))
 
     def test_tree_output_unchanged_by_revision(self):
         path, stats = init.generate(self.root, "osrs243", "/caches/cache.osrs243")
