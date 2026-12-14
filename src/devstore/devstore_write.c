@@ -1515,13 +1515,22 @@ dw_meaning(
     {
         if( index == 2 )
             dw_file_diff(old_disk, new_disk, index, group, dw_client_record, l);
-        else if( index == 5 && named )
+        else if( index == 5 )
         {
-            int x;
-            int z;
+            int x = -1;
+            int z = -1;
 
-            if( dw_square_of(hash, &x, &z) )
+            /* A named maps index names its squares' m/l groups; an unnamed
+             * one (the 243 cache) keeps each square in one region group
+             * whose id is the square's (RSCache_MapSquareId: x << 8 | z). */
+            if( named ? dw_square_of(hash, &x, &z)
+                      : (rt && group >= 0 && group <= 0xFFFF && RSCache_ReferenceTableChildCount(rt, group) >= 2) )
             {
+                if( !named )
+                {
+                    x = group >> 8;
+                    z = group & 0xFF;
+                }
                 struct DevStore_Delta* d = l->d;
 
                 DW_PUSH(d->squares, d->square_count, l->cap_sq);
