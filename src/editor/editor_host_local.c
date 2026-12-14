@@ -350,14 +350,30 @@ Editor_HostListFor(const char* rel)
 {
     size_t length;
 
+    /* A record file of every config type (cachepack's cp_types.c), wherever
+     * it lives: the type's own list. */
+    static const char* const k_types[][2] = {
+        { ".underlay", "underlay.packsources" }, { ".overlay", "overlay.packsources" },
+        { ".idk", "idk.packsources" },           { ".inv", "inv.packsources" },
+        { ".loc", "loc.packsources" },           { ".enum", "enum.packsources" },
+        { ".npc", "npc.packsources" },           { ".obj", "obj.packsources" },
+        { ".param", "param.packsources" },       { ".seq", "seq.packsources" },
+        { ".spotanim", "spotanim.packsources" }, { ".varbit", "varbit.packsources" },
+        { ".varp", "varp.packsources" },         { ".varc", "varc.packsources" },
+        { ".hitsplat", "hitsplat.packsources" }, { ".healthbar", "healthbar.packsources" },
+        { ".struct", "struct.packsources" },     { ".mapelement", "mapelement.packsources" },
+        { ".dbrow", "dbrow.packsources" },       { ".dbtable", "dbtable.packsources" },
+    };
+
     assert(rel);
     length = strlen(rel);
-    /* The record types whose lists exist (dbtable, varp): their files are
-     * named wherever they live. */
-    if( length > 8 && strcmp(rel + length - 8, ".dbtable") == 0 )
-        return "dbtable.packsources";
-    if( length > 5 && strcmp(rel + length - 5, ".varp") == 0 )
-        return "varp.packsources";
+    for( size_t t = 0; t < sizeof(k_types) / sizeof(k_types[0]); t++ )
+    {
+        size_t n = strlen(k_types[t][0]);
+
+        if( length > n && strcmp(rel + length - n, k_types[t][0]) == 0 )
+            return k_types[t][1];
+    }
     if( strncmp(rel, "server/scripts/", 15) != 0 )
         return NULL;
     if( (length > 4 && strcmp(rel + length - 4, ".rs2") == 0) ||

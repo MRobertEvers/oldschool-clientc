@@ -281,8 +281,8 @@ Editor_HostTreeRevision(
 
 /** Which of a world's lists names a file the editor makes, by its path from
  *  the content root: "script.packsources" (a server/scripts .rs2 or
- *  .constant), "spawn.packsources" (a .spawn), "dbtable.packsources" (a
- *  .dbtable), "varp.packsources" (a .varp), or NULL. A local host's save adds
+ *  .constant), "spawn.packsources" (a .spawn), "<type>.packsources" (a
+ *  record file of a config type: `.npc` -> "npc.packsources"), or NULL. A local host's save adds
  *  the file's line to the open revconfig's pack/<world>/<list> when it makes
  *  the file and takes it out when it removes it. */
 const char*

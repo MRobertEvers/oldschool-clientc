@@ -53,14 +53,6 @@ path_is_file(const char* path)
     return stat(path, &info) == 0 && !S_ISDIR(info.st_mode);
 }
 
-static int
-path_is_dir(const char* path)
-{
-    struct stat info;
-
-    return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
-}
-
 static long long
 path_stamp(const char* path)
 {
@@ -423,150 +415,8 @@ world_watch(struct RS_World* world, const char* path)
     world->control_count++;
 }
 
-/** What a folder walk keeps: record blocks (the pack revconfig's record
- *  roots; scripts and spawns are the files the lists name). */
-enum WalkKind
-{
-    WALK_RECORDS
-};
-
-struct Walk
-{
-    struct RS_World* world;
-    enum WalkKind kind;
-    /** The other roots of the same list: each is walked once, as its own. */
-    char** roots;
-    int root_count;
-    const char* this_root;
-};
-
-static int
-is_revision_dir(const char* path)
-{
-    char* marker = path_join(path, ".revision");
-    int marked = path_is_file(marker);
-
-    free(marker);
-    return marked;
-}
-
-static int
-is_other_root(const struct Walk* walk, const char* path)
-{
-    char* key = RS_PathKey(path);
-    int i;
-    int found = 0;
-
-    for( i = 0; i < walk->root_count && !found; i++ )
-    {
-        char* root = RS_PathKey(walk->roots[i]);
-
-        if( walk->roots[i] != walk->this_root && strcmp(root, key) == 0 )
-            found = 1;
-        free(root);
-    }
-    free(key);
-    return found;
-}
-
-static void
-walk_entry(void* context, const char* path, int is_directory)
-{
-    struct Walk* walk = (struct Walk*)context;
-    const char* name = Str_Basename(path);
-    const char* extension;
-
-    if( name[0] == '.' )
-        return;
-    if( is_directory )
-    {
-        /* sscompile's rule (ssc_build.c walk_sources): a folder that holds
-         * `.revision` is another revision's or another world's, compiled
-         * only when a line names it; and a folder another line names is
-         * that line's, walked once. */
-        if( is_revision_dir(path) || is_other_root(walk, path) )
-            return;
-        Plat_ListDirectory(path, walk, walk_entry);
-        return;
-    }
-
-    extension = Str_Extension(path);
-    /* Record blocks only: a name table counts when the pack names it, not
-     * because it sits in a records folder (configs/torirs/npc.names is
-     * torirs's table, which torirs_extras restates in its own). */
-    if( RS_IsConfigExtension(extension) && strcmp(extension, "names") != 0 &&
-        strcmp(extension, "pack") != 0 && strcmp(extension, "compack") != 0 &&
-        strcmp(extension, "constant") != 0 && strcmp(extension, "spawn") != 0 )
-        world_add(walk->world, path, ROLE_RECORD);
-}
-
-static void
-walk_roots(struct RS_World* world, enum WalkKind kind, char** roots, int root_count)
-{
-    struct Walk walk;
-    int i;
-
-    memset(&walk, 0, sizeof(walk));
-    walk.world = world;
-    walk.kind = kind;
-    walk.roots = roots;
-    walk.root_count = root_count;
-    for( i = 0; i < root_count; i++ )
-    {
-        if( !path_is_dir(roots[i]) )
-        {
-            fprintf(stderr, "runescript-lsp: world %s names %s, which is not a folder\n",
-                    world->name, roots[i]);
-            continue;
-        }
-        walk.this_root = roots[i];
-        Plat_ListDirectory(roots[i], &walk, walk_entry);
-    }
-}
-
-static void
-free_list(char** items, int count)
-{
-    int i;
-
-    for( i = 0; i < count; i++ )
-        free(items[i]);
-    free(items);
-}
-
-/** Split a blank-separated value into content-root-relative folders. */
-static int
-split_roots(const char* content_root, const char* value, char*** out)
-{
-    char** roots = NULL;
-    int count = 0;
-    const char* p = value;
-
-    while( p && *p )
-    {
-        const char* end;
-        char* relative;
-
-        while( *p == ' ' || *p == '\t' )
-            p++;
-        end = p;
-        while( *end && *end != ' ' && *end != '\t' )
-            end++;
-        if( end == p )
-            break;
-        relative = Str_DupN(p, (size_t)(end - p));
-        roots = (char**)realloc(roots, (size_t)(count + 1) * sizeof(*roots));
-        assert(roots);
-        roots[count++] = path_join(content_root, relative);
-        free(relative);
-        p = end;
-    }
-    *out = roots;
-    return count;
-}
-
 /**
- * A world's list (pack/<w>/script.packsources, spawn.packsources): one path from the
+ * A world's list (pack/<w>/script.packsources, spawn.packsources, <type>.packsources): one path from the
  * content root per line, naming every file the world builds. A listed copy
  * server/scripts/<w>/replaces/<p> stands in for the revision's
  * server/scripts/<rev>/<p> (the list names it in place of the official file),
@@ -607,7 +457,8 @@ load_list(struct RS_World* world, const char* list, int spawns)
         }
         if( spawns )
         {
-            if( strcmp(Str_Extension(path), "spawn") == 0 )
+            /* 1: spawn.packsources; 2: a record type's list. */
+            if( spawns == 2 || strcmp(Str_Extension(path), "spawn") == 0 )
                 world_add(world, path, ROLE_RECORD);
             free(path);
             continue;
@@ -797,9 +648,6 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
 {
     char pack_dir[2048];
     char path[2304];
-    char* configs;
-    char** roots = NULL;
-    int root_count;
     struct TableDirContext tables;
     static const char* const k_interface_files[] = { "if", "compack", NULL };
     static const char* const k_clientscript_files[] = { "cs2", NULL };
@@ -824,18 +672,23 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
     world_watch(world, path);
     load_list(world, path, 1);
 
-    /* Records, from the pack revconfig's `[sources]`. */
+    /* Records: every config type's list (<type>.packsources). */
+    {
+        static const char* const types[] = { "underlay", "overlay", "idk", "inv", "loc", "enum", "npc",
+                                             "obj", "param", "seq", "spotanim", "varbit", "varp", "varc",
+                                             "hitsplat", "healthbar", "struct", "mapelement", "dbrow",
+                                             "dbtable" };
+
+        for( size_t t = 0; t < sizeof(types) / sizeof(types[0]); t++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s.packsources", pack_dir, types[t]);
+            world_watch(world, path);
+            load_list(world, path, 2);
+        }
+    }
     snprintf(path, sizeof(path), "%s/pack_revconfig_%s.ini", pack_dir, name);
     world_watch(world, path);
     world->pack_rev = ini_value(path, "sources", "rev");
-    configs = ini_value(path, "sources", "configs");
-    if( configs )
-    {
-        root_count = split_roots(content_root, configs, &roots);
-        walk_roots(world, WALK_RECORDS, roots, root_count);
-        free_list(roots, root_count);
-    }
-    free(configs);
 
     /* Name tables: what the config groups name, the world's own tables and
      * indexes, then the revision's that sscompile reads besides. */

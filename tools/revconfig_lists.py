@@ -442,9 +442,8 @@ def overrides(content, world, own_worlds, cache):
 # read_packsources below is the python one. Same rules.
 # --------------------------------------------------------------------------
 
-# The record types whose lists exist so far (step 1: the two the compiler
-# reads; every config type follows).
-RECORD_LISTS = ("dbtable", "varp")
+# Every config type has its list: the record files the packer reads for it.
+RECORD_LISTS = CONFIG_TYPES
 
 LISTS = ("script.packsources", "spawn.packsources") + tuple(
     "%s.packsources" % t for t in RECORD_LISTS)

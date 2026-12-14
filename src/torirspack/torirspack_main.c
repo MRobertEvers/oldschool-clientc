@@ -630,6 +630,63 @@ previous_manifest(
  * hashed before the records are gathered, so an edit made while the build
  * runs reads as stale at the next boot rather than as fresh.
  */
+/* The lists beside the layout (script.packsources, <type>.packsources) and
+ * every file each names, into `inputs`; the registers (fields/<type>.ini) and
+ * the export's stored opcode orders, which the packer opens by name. */
+static int
+build_inputs_listed(
+    struct Session* s,
+    struct TorirsPackInputs* inputs)
+{
+    const struct TorirsPack_Sources* sources = &s->carried.sources;
+    const char* slash = strrchr(s->config.path, '/');
+    const char* back = strrchr(s->config.path, '\\');
+    char dir[1100];
+    char path[1400];
+    int ok = 1;
+
+    if( back && (!slash || back > slash) )
+        slash = back;
+    snprintf(dir, sizeof(dir), "%.*s", slash ? (int)(slash - s->config.path) : 1, slash ? s->config.path : ".");
+    for( int t = -1; t < CP_TYPE_COUNT; t++ )
+    {
+        const char* name = t < 0 ? "script" : cp_type((enum CP_TypeId)t)->name;
+        const char* tails[2];
+        struct RSCache_PackSources listed;
+        char why[1400];
+        char tail[64];
+
+        snprintf(tail, sizeof(tail), ".%s", name);
+        tails[0] = t < 0 ? ".rs2" : tail;
+        tails[1] = ".constant";
+        snprintf(path, sizeof(path), "%s/%s.packsources", dir, name);
+        if( !TorirsPackInputs_AddFile(inputs, path) ||
+            !RSCache_PackSourcesRead(path, tails, t < 0 ? 2 : 1, &listed, why, sizeof(why)) )
+        {
+            fprintf(stderr, "torirspack: %s does not read\n", path);
+            ok = 0;
+            continue;
+        }
+        for( int i = 0; i < listed.count; i++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", sources->content, listed.paths[i]);
+            if( !TorirsPackInputs_AddFile(inputs, path) )
+            {
+                fprintf(stderr, "%s/%s.packsources:%d: %s does not read\n", dir, name, listed.lines[i], path);
+                ok = 0;
+            }
+        }
+        RSCache_PackSourcesFree(&listed);
+        if( t < 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/fields/%s.ini", sources->content, name);
+        TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
+        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
+        TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
+    }
+    return ok;
+}
+
 static char*
 build_inputs(
     const struct Session* s,
@@ -656,18 +713,9 @@ build_inputs(
     if( g_scripts_dir )
         TorirsPackInputs_SetOutside(inputs, g_scripts_dir);
 
-    /* `names = revision`: the revision's own names and records, and the other
-     * record roots (their server section), are what the build read of the
-     * tree; none of the tree's own pack/ or configs/ is. */
-    if( sources->names_revision )
-    {
-        char dir[600];
-
-        snprintf(dir, sizeof(dir), "pack/%s", sources->rev);
-        TorirsPackInputs_SetWalk(inputs, dir);
-        for( int r = 0; r < sources->root_count; r++ )
-            TorirsPackInputs_SetWalk(inputs, sources->roots[r]);
-    }
+    /* Nothing of the tree is walked: the inputs are the files the world's
+     * lists name, the lists, and what the layout reached (below). */
+    TorirsPackInputs_SetListed(inputs);
     if( sources->scripts[0] )
     {
         snprintf(path, sizeof(path), "%s/%s", sources->scripts, TORIRSPACK_SCRIPTS_BLOBS);
@@ -699,6 +747,10 @@ build_inputs(
             TorirsPackInputs_AddFile(inputs, path); /* only those the tree has */
         }
     }
+    /* Every list beside the layout and every file it names: a new file is
+     * built only when a list names it, and the lists are inputs. */
+    if( !build_inputs_listed(s, inputs) )
+        ok = 0;
     /* The spawn list and every file it names: a new spawn file is built only
      * when the list names it, and the list is an input, so nothing is walked. */
     if( sources->spawns[0] )

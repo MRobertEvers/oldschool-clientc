@@ -144,7 +144,11 @@ def pack_ini_path(content, world):
 # A world's lists: one path from the content root per line, naming every file
 # it builds (the owner's ruling "Revconfigs spell out EVERY FILE ALWAYS";
 # tools/revconfig_lists.py checks them). Hand-kept: the generator writes none.
-LISTS = ("script.packsources", "spawn.packsources", "dbtable.packsources", "varp.packsources")
+# The config types (3rd/rscache/tools/cachepack/cp_types.c; revconfig_lists.CONFIG_TYPES).
+RECORD_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param",
+                "seq", "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar",
+                "struct", "mapelement", "dbrow", "dbtable")
+LISTS = ("script.packsources", "spawn.packsources") + tuple("%s.packsources" % t for t in RECORD_TYPES)
 
 
 def list_paths(content, world, name):

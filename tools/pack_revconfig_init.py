@@ -467,9 +467,11 @@ def server_revconfig_text(out_name, wire, client_revconfig):
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def world_records(content, roots):
+def world_records(content, roots, out_dir):
     """{type: set(record name)} of the `[name]` blocks a world's own client roots
-    state (`configs/torirs/<anything>.<type>`), read from the files as they are."""
+    state (`configs/torirs/<anything>.<type>`): the files of the world's
+    <type>.packsources lists directly in a root, read as they are. Nothing is
+    walked."""
     out = {}
     for root in roots:
         top = os.path.join(content, root)
@@ -478,23 +480,29 @@ def world_records(content, roots):
         if not os.path.isfile(os.path.join(top, ".revision")):
             raise Gap("--world-client %s: no .revision marker, so every other layout's walk "
                       "reads it too" % root)
-        for dirpath, _, names in os.walk(top):
-            for f in sorted(names):
-                ty = os.path.splitext(f)[1][1:]
-                if not ty or f.startswith(".") or ty in ("compack", "md", "order", "names",
-                                                         "pack", "tsv", "txt"):
-                    continue
-                # cachepack reads a world's records only from files directly in
-                # its folder (cp_pack.c, the world records): one in a subfolder
-                # would pack as a server overlay, not as the world's record.
-                if dirpath != top:
-                    raise Gap("%s: a world's records sit directly in %s/, not in a "
-                              "subfolder" % (rel(os.path.join(dirpath, f), content),
-                                             root))
-                for raw in read_lines(os.path.join(dirpath, f)):
-                    m = re.match(r"^\[([^\]]+)\]\s*$", raw)
-                    if m:
-                        out.setdefault(ty, set()).add(m.group(1))
+    for ty in revconfig_lists.CONFIG_TYPES:
+        path = os.path.join(out_dir, "%s.packsources" % ty)
+        if not os.path.isfile(path):
+            raise Gap("pack/%s/%s.packsources: missing (run tools/revconfig_lists.py convert)"
+                      % (os.path.basename(out_dir), ty))
+        try:
+            listed = revconfig_lists.read_packsources(path, ("." + ty,))
+        except ValueError as e:
+            raise Gap(str(e))
+        for line in listed:
+            root = next((r for r in roots if line.startswith(r.rstrip("/") + "/")), None)
+            if root is None:
+                continue
+            # cachepack reads a world's records only from files directly in
+            # its folder (cp_pack.c, the world records): one in a subfolder
+            # would pack as a server overlay, not as the world's record.
+            if "/" in line[len(root.rstrip("/")) + 1:]:
+                raise Gap("%s: a world's records sit directly in %s/, not in a subfolder"
+                          % (line, root))
+            for raw in read_lines(os.path.join(content, line)):
+                m = re.match(r"^\[([^\]]+)\]\s*$", raw)
+                if m:
+                    out.setdefault(ty, set()).add(m.group(1))
     return out
 
 
@@ -549,7 +557,7 @@ def generate(content, out_name, base, force=False, scripts=None,
     # the last root's, and each states every name of the earlier roots' too:
     # kept in step by hand, and held to it here.
     world_names = [os.path.basename(os.path.normpath(r)) for r in world_roots]
-    world = world_records(content, world_roots) if world_roots else {}
+    world = world_records(content, world_roots, out_dir) if world_roots else {}
     world_tables = name_tables(content, world_roots[-1:])
     for root in world_roots[:-1]:
         for ty, entries in sorted(name_tables(content, [root]).items()):

@@ -59,8 +59,8 @@ class Fixture(unittest.TestCase):
         put(c, "pack/osrs243/7_models.pack", "0=npc/goblin\n1=npc/hans\n")
         put(c, "pack/osrs243/script.packsources", "// osrs243\nserver/scripts/osrs243/areas/a.rs2\n")
         put(c, "pack/osrs243/spawn.packsources", "// osrs243\nserver/scripts/osrs243/areas/m50_50.spawn\n")
-        put(c, "pack/osrs243/dbtable.packsources", "// osrs243\n")
-        put(c, "pack/osrs243/varp.packsources", "// osrs243\n")
+        for t in rn.RECORD_TYPES:
+            put(c, "pack/osrs243/%s.packsources" % t, "// osrs243\n")
         put(c, "configs/osrs243/all.npc.compack", "0=hans\n1=man\n")
         put(c, "configs/osrs243/all.varp.compack", "0=mcannon\n")
         put(c, "pack/osrs243/stat.pack", "0=attack\n")
@@ -77,8 +77,8 @@ class Fixture(unittest.TestCase):
         put(c, "pack/torirs/script.packsources",
             "// torirs\nserver/scripts/torirs/replaces/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
         put(c, "pack/torirs/spawn.packsources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
-        put(c, "pack/torirs/dbtable.packsources", "// torirs\n")
-        put(c, "pack/torirs/varp.packsources", "// torirs\n")
+        for t in rn.RECORD_TYPES:
+            put(c, "pack/torirs/%s.packsources" % t, "// torirs\n")
         put(c, "pack/torirs/PROVENANCE.md", "notes\n")
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243.ini", CLIENT)
         put(self.repo, "revconfig/osrs243/client_revconfig_osrs243_ui.ini", "[ui]\na = 1\n")
@@ -231,7 +231,7 @@ class NewFrom(Fixture):
         self.assertIn("../../configs/scratch_b/npc.names",
                       read(self.c, "pack/scratch_b/2_configs.client.pack"))
         # The lists: torirs's, every line (its copy of a.rs2 included).
-        for lst in ("script.packsources", "spawn.packsources", "dbtable.packsources", "varp.packsources"):
+        for lst in rn.LISTS:
             self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")
                               if l and not l.startswith("//")],
                              [l for l in read(self.c, "pack/torirs/" + lst).split("\n")

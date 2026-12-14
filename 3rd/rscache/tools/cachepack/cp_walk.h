@@ -27,6 +27,7 @@
  */
 
 #include <stdbool.h>
+#include <stddef.h>
 
 enum
 {
@@ -71,6 +72,25 @@ cp_walk_tree(
     const char* const* roots,
     const int* ranks,
     int root_count);
+
+/**
+ * The record files a world's lists name (docs/PACK_REVCONFIG.md, "A pack's
+ * sources"): `<listdir>/<type>.packsources` for every config type, and the
+ * `.constant` lines of `<listdir>/script.packsources` (the `^constants`
+ * records read). Nothing is walked. A file under `<srcdir>/<rank0_root>/` (the
+ * revision's export, the first `[sources] configs` root) takes rank 0, every
+ * other rank 1: cp_walk_find answers in (rank, path) order, as for a walk of
+ * the roots. Read by rscache_packsources.h's one reader; 1, or 0 with one
+ * sentence in `why` (a list missing, a retired line, a file named twice).
+ */
+int
+cp_walk_listed(
+    struct CP_Walk* walk,
+    const char* srcdir,
+    const char* listdir,
+    const char* rank0_root,
+    char* why,
+    size_t why_size);
 
 /**
  * Paths whose extension equals `ext`, in rank then path order.

@@ -16,9 +16,13 @@
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
  *   root <..[/..]>              optional (TorirsPackInputs_SetRoot): the tree the
  *                               content root sits in, as the way up to it
- *   walk <dir>...               optional (TorirsPackInputs_SetWalk): the
+ *   walk <dir>... | -           optional (TorirsPackInputs_SetWalk): the
  *                               directories walked in place of the tree's
- *                               server-pack inputs, relative to the content root
+ *                               server-pack inputs, relative to the content root;
+ *                               `-` (TorirsPackInputs_SetListed): none, every
+ *                               input is a file a world's lists name (or the
+ *                               layout reached) and the lists are inputs, so a
+ *                               new file is built only through a changed list
  *   input <size> <hash> <path>
  *
  * `input` lines are sorted by path, each path once. <path> is relative to the
@@ -111,6 +115,14 @@ TorirsPackInputs_New(const char* content_dir);
 
 void
 TorirsPackInputs_Free(struct TorirsPackInputs* inputs);
+
+/** The `walk -` line: a listed build walks nothing (see the format above). */
+#define TORIRS_PACK_INPUTS_LISTED "-"
+
+/** Nothing is walked, at the build or at the check: the caller adds every
+ *  input (TorirsPackInputs_AddFile), the lists among them. */
+void
+TorirsPackInputs_SetListed(struct TorirsPackInputs* inputs);
 
 /** `[sources] spawns`, relative to the content root. */
 void

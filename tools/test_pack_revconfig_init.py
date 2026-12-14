@@ -49,6 +49,14 @@ def stated_gameval(root, rev, name, names):
         "".join("%d=record_%d\n" % (i, i) for i in ids))
 
 
+def write_lists(root, world, files):
+    """pack/<world>/<type>.packsources for every config type: the record
+    files of `files` of that type (a world's lists name every file)."""
+    for ty in init.revconfig_lists.CONFIG_TYPES:
+        put(root, "pack/%s/%s.packsources" % (world, ty),
+            "".join(f + "\n" for f in sorted(files) if f.endswith("." + ty)))
+
+
 def body(text):
     """The lines that are not comments or blank."""
     return [l for l in text.split("\n") if l.strip() and not l.lstrip().startswith(";")]
@@ -349,6 +357,7 @@ class Tree(unittest.TestCase):
         put(self.root, "configs/torirs/npc.names", "// ours\n1=man\n5=ours\n")
         put(self.root, "configs/torirs/ours.npc", "[man]\nname=Ours\n\n[ours]\nname=O\n")
         put(self.root, "scripts/torirs/plain.cs2", "[proc,plain]\n")
+        write_lists(self.root, "torirs", ["configs/torirs/ours.npc"])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
         init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
@@ -390,6 +399,7 @@ class Tree(unittest.TestCase):
         put(self.root, "configs/extras/.revision", "extras\n")
         put(self.root, "configs/extras/npc.names", "5=ours\n6=fam\n")
         put(self.root, "configs/extras/fam.npc", "[fam]\nname=F\n")
+        write_lists(self.root, "extras", ["configs/torirs/ours.npc", "configs/extras/fam.npc"])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
         roots = ["configs/torirs", "configs/extras"]
@@ -411,27 +421,11 @@ class Tree(unittest.TestCase):
         os.makedirs(os.path.join(self.root, "configs/extras/sub"))
         os.rename(os.path.join(self.root, "configs/extras/fam.npc"),
                   os.path.join(self.root, "configs/extras/sub/fam.npc"))
+        write_lists(self.root, "extras", ["configs/torirs/ours.npc", "configs/extras/sub/fam.npc"])
         with self.assertRaises(init.Gap) as e:
             init.generate(self.root, "extras", None, pure=True, inventory=inventory,
                           world_roots=roots, force=True)
         self.assertIn("sub/fam.npc", str(e.exception))
-
-    def test_spawns_behind_a_link(self):
-        """An editor lane mirrors the tree with directory links: a .spawn behind one is
-        still the tree's, and its map spawns index is still written."""
-        real = os.path.join(self.root, "elsewhere", "areas")
-        put(self.root, "elsewhere/areas/m50_50.spawn", "==== NPC ====\nman 3200 3200 0\n")
-        os.makedirs(os.path.join(self.root, "server", "scripts", "osrs243"), exist_ok=True)
-        try:
-            os.symlink(real, os.path.join(self.root, "server", "scripts", "osrs243", "areas"))
-        except OSError as e:
-            # Windows grants symlinks only with Developer Mode or the
-            # SeCreateSymbolicLink privilege; without them this case cannot be set up.
-            if getattr(e, "winerror", None) == 1314:
-                self.skipTest("no symlink privilege on this Windows account (WinError 1314): "
-                              "enable Developer Mode to run this case")
-            raise
-        self.assertTrue(init.has_spawns(self.root, "server/scripts/osrs243"))
 
     def test_world_maps(self):
         """A world's own copy of a map square (maps/torirs/m50_50.*, what the
@@ -440,6 +434,7 @@ class Tree(unittest.TestCase):
         put(self.root, "pack/osrs243/5_maps.pack", "12850=m50_50\n12851=m50_51\n")
         put(self.root, "maps/torirs/m50_50.jm2", "==== MAP ====\n")
         put(self.root, "maps/torirs/m50_50.filepack", "0=m50_50.jm2\n")
+        write_lists(self.root, "torirs", [])
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 5: {12850: {0}, 12851: {0}}, 7: {0: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
         init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
@@ -466,6 +461,7 @@ class Tree(unittest.TestCase):
         put(self.root, "configs/torirs/varp.names", "// the world's varps\nvarp_torirs_quest\n")
         inventory = {2: {9: {0, 1}, 16: {0}, 18: {0}}, 7: {0: {0}},
                      12: {0: {0}, 1: {0}, 2: {0}, 3: {0}}, 24: {}}
+        write_lists(self.root, "torirs", [p for p in ("configs/torirs/ours.npc",) if os.path.isfile(os.path.join(self.root, p))])
         init.generate(self.root, "torirs", None, pure=True, inventory=inventory,
                       world_roots=["configs/torirs"])
         out = os.path.join(self.root, "pack/torirs")

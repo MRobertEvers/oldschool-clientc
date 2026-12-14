@@ -253,8 +253,6 @@ cp_rev_open(
     const struct RSCache_PackRevValue* client_keys = rv_value(config, "sources", "client_keys");
     const struct RSCache_PackRevValue* names_at = rv_value(config, "sources", "names");
     const char* rev_name;
-    const char* roots[RV_MAX_ROOTS];
-    int ranks[RV_MAX_ROOTS];
 
     assert(ctx);
     assert(config);
@@ -508,12 +506,23 @@ cp_rev_open(
         return rv_fail(err, keys ? keys->revconfig : config->path, keys ? keys->line : 0,
                        "the map keys do not load");
 
-    for( int r = 0; r < g_rv.root_count; r++ )
+    /* The record files: what the world's lists name (pack/<world>/
+     * <type>.packsources beside the layout, and script.packsources'
+     * constants). Nothing is walked; the first `[sources] configs` root is
+     * only the export's rank. */
     {
-        roots[r] = g_rv.roots[r];
-        ranks[r] = r == 0 ? 0 : 1;
+        const char* slash = strrchr(config->path, '/');
+        const char* back = strrchr(config->path, '\\');
+        char listdir[1100];
+        char why[1400];
+
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(listdir, sizeof(listdir), "%.*s", slash ? (int)(slash - config->path) : 1,
+                 slash ? config->path : ".");
+        if( !cp_walk_listed(&ctx->walk, ctx->srcdir, listdir, g_rv.roots[0], why, sizeof(why)) )
+            return rv_fail(err, config->path, 0, "%s", why);
     }
-    cp_walk_tree(&ctx->walk, cp_entry_kinds(ctx), ctx->srcdir, roots, ranks, g_rv.root_count);
 
     cp_constants_load(ctx);
     printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
