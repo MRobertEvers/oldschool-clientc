@@ -1766,7 +1766,74 @@ struct build_native
     struct build_service* service;
     int service_mode;
     uint32_t service_id;
+    /** The request in flight's text, kept until it is answered: sent again
+     *  to a service started again after its tools were built. */
+    char* request;
+    size_t request_size;
+    /** `make maped-world-tools` runs first (the session's torirspack is
+     *  missing, or the service said its tools are stale), once per build. */
+    int tools_phase;
+    int tools_made;
 };
+
+/** The session's tools, built by their make target (under its own lock;
+ *  src/maped/live-editor.mk): only when torirspack is missing or the service
+ *  found them stale -- a no-op make costs seconds on Windows, so never at
+ *  every open or Submit. */
+static int
+build_native_tools_start(struct build_native* native)
+{
+    char src[TORIRSMAPED_LANE_PATH_MAX + 8];
+    char obj[96];
+    char* argv[8];
+    const char* extra_env[2] = { NULL, NULL };
+    int argc = 0;
+
+    snprintf(src, sizeof(src), "%s/src", native->lane.repo_root);
+    snprintf(obj, sizeof(obj), "PLATFORM_OBJ_BASE=%s", native->lane.obj_base[0] ? native->lane.obj_base : "build");
+    argv[argc++] = native->lane.make[0] ? native->lane.make : "make";
+    argv[argc++] = "-C";
+    argv[argc++] = src;
+    argv[argc++] = "--no-print-directory";
+    argv[argc++] = "maped-world-tools";
+    argv[argc++] = obj;
+    argv[argc++] = "OBJVERIFY_SKIP=1";
+    argv[argc] = NULL;
+    free(native->path_env);
+    native->path_env = jobs_lane_path_env(&native->lane);
+    extra_env[0] = native->path_env;
+    snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->lane.live_dir);
+    if( !jobs_process_start(argv, extra_env, native->log_path, &native->process) )
+        return 0;
+    native->tools_phase = 1;
+    native->tools_made = 1;
+    return 1;
+}
+
+/** Start the service when it does not run and send it the request in
+ *  flight. EDITOR_HOST_OK, or why not through the log. */
+static enum EditorHost_Status
+build_native_service_send(struct build_native* native)
+{
+    char why[512];
+    char* copy;
+
+    if( !build_service_ensure(native->service, &native->lane, native->job.pair_previous, why, sizeof(why)) )
+    {
+        TORIRS_ERR("torirsmaped: %s\n", why);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    copy = malloc(native->request_size);
+    assert(copy);
+    memcpy(copy, native->request, native->request_size);
+    if( !build_service_send(native->service, copy, native->request_size) )
+    {
+        TORIRS_ERR("torirsmaped: the build service's stdin closed; it is started again for the next build\n");
+        build_service_stop(native->service, 0);
+        return EDITOR_HOST_IO_ERROR;
+    }
+    return EDITOR_HOST_OK;
+}
 
 /** A world's build in a store session: one request to the build service
  *  (devstore.h): the changed files, the catch-up when owed, the scope. */
@@ -1777,20 +1844,14 @@ build_native_service_start(
 {
     struct DevStore_Request request;
     const char** changed = NULL;
-    char why[512];
-    char* text;
-    size_t size = 0;
+    char tool[TORIRSMAPED_LANE_PATH_MAX + 64];
     uint32_t const current = DevStore_Current(native->lane.live_dir);
+    enum EditorHost_Status status;
 
     if( !native->service )
     {
         native->service = calloc(1, sizeof(*native->service));
         assert(native->service);
-    }
-    if( !build_service_ensure(native->service, &native->lane, job->pair_previous, why, sizeof(why)) )
-    {
-        TORIRS_ERR("torirsmaped: %s\n", why);
-        return EDITOR_HOST_IO_ERROR;
     }
     memset(&request, 0, sizeof(request));
     request.id = ++native->service->next_id;
@@ -1809,15 +1870,27 @@ build_native_service_start(
         request.changed_count = job->changes->count;
         request.changed = changed;
     }
-    text = DevStore_RequestEncode(&request, &size);
+    free(native->request);
+    native->request = DevStore_RequestEncode(&request, &native->request_size);
     free(changed);
-    if( !build_service_send(native->service, text, size) )
-    {
-        TORIRS_ERR("torirsmaped: the build service's stdin closed; it is started again for the next build\n");
-        build_service_stop(native->service, 0);
-        return EDITOR_HOST_IO_ERROR;
-    }
     native->job = *job;
+    native->tools_phase = 0;
+    native->tools_made = 0;
+    snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->lane.repo_root,
+        native->lane.obj_base[0] ? native->lane.obj_base : "build",
+#ifdef _WIN32
+        ".exe"
+#else
+        ""
+#endif
+    );
+    if( !build_service_alive(native->service) && access(tool, F_OK) != 0 )
+    {
+        if( !build_native_tools_start(native) )
+            return EDITOR_HOST_IO_ERROR;
+    }
+    else if( (status = build_native_service_send(native)) != EDITOR_HOST_OK )
+        return status;
     native->job.squares = NULL;
     native->job.square_count = 0;
     native->job.changes = NULL;
@@ -1841,12 +1914,42 @@ build_native_service_poll(
     struct DevStore_Answer answer;
     char line[700];
 
+    if( native->tools_phase )
+    {
+        int code = -1;
+        if( !jobs_process_ended(&native->process, &code) )
+            return 1;
+        native->tools_phase = 0;
+        if( code != 0 || build_native_service_send(native) != EDITOR_HOST_OK )
+        {
+            snprintf(line, sizeof(line), "maped-world-pair: the session's tools did not build (make maped-world-tools "
+                                         "exited %d; its log: %s)", code, native->log_path);
+            if( sink->line )
+                sink->line(sink->user, line);
+            native->running = 0;
+            native->service_mode = 0;
+            *out_status = EDITOR_HOST_BAKE_FAILED;
+            return 0;
+        }
+        return 1;
+    }
     for( ;; )
     {
         if( !build_service_poll(native->service, sink, &answer) )
         {
             if( build_service_alive(native->service) )
                 return 1;
+            /* `tools stale`: the service would not run on tools older than
+             * their sources. Built once, then the same request again. */
+            if( native->service->exit_code == 3 && !native->tools_made )
+            {
+                build_service_stop(native->service, 0);
+                if( sink->line )
+                    sink->line(sink->user, "maped-world-pair: building the session's tools (they are older than "
+                                           "their sources)");
+                if( build_native_tools_start(native) )
+                    return 1;
+            }
             snprintf(line, sizeof(line), "maped-world-pair: the build service ended before it answered (its log: %s)",
                 native->service->log_path);
             if( sink->line )
@@ -2141,6 +2244,14 @@ build_native_cancel(void* ctx)
     struct build_native* native = ctx;
 
     assert(native);
+    if( native->service_mode && native->tools_phase )
+    {
+        jobs_process_stop(&native->process, 2000);
+        native->tools_phase = 0;
+        native->service_mode = 0;
+        native->running = 0;
+        return;
+    }
     if( native->service_mode )
     {
         /* The service stops at its next step boundary, before it publishes;
@@ -2169,6 +2280,7 @@ build_native_free(void* ctx)
         return;
     build_native_cancel(native);
     build_service_free(native->service);
+    free(native->request);
     free(native->servpack_before);
     free(native->path_env);
     free(native);

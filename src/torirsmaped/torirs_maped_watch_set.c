@@ -177,6 +177,7 @@ ToriRSMapEdChangeSet_Commit(
 {
     assert(set);
     assert(list);
+    (void)set;
     ToriRSMapEdChangeList_Free(list);
 }
 

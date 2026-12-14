@@ -51,6 +51,9 @@ struct build_service
     size_t answer_cap;
     int in_answer;
     uint32_t next_id;
+    /** How it ended (its exit status; -1 while it runs or when unknown):
+     *  3 is `tools stale` (devstore.h: the session's tools need a make). */
+    int exit_code;
 };
 
 /** Start `argv` with stdin a pipe this server writes and stdout/stderr to
@@ -167,11 +170,19 @@ build_service_alive(struct build_service* service)
 #if defined(_WIN32)
     if( WaitForSingleObject(service->process, 0) == WAIT_TIMEOUT )
         return 1;
+    {
+        DWORD code = 0;
+        service->exit_code = GetExitCodeProcess(service->process, &code) ? (int)code : -1;
+    }
 #else
     {
         int status = 0;
-        if( waitpid(service->pid, &status, WNOHANG) == 0 )
+        pid_t const got = waitpid(service->pid, &status, WNOHANG);
+        if( got == 0 )
             return 1;
+        service->exit_code = got > 0 && WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+        if( got > 0 )
+            service->pid = 0;
     }
 #endif
     service->running = 0;
@@ -185,7 +196,7 @@ build_service_stop(
     struct build_service* service,
     int grace_ms)
 {
-    if( !service->running )
+    if( !service->running && !service->log )
         return;
 #if defined(_WIN32)
     CloseHandle(service->in);
@@ -201,7 +212,7 @@ build_service_stop(
 #else
     close(service->in);
     service->in = -1;
-    for( int waited = 0; waited < grace_ms; waited += 20 )
+    for( int waited = 0; waited < grace_ms && service->pid > 0; waited += 20 )
     {
         int status = 0;
         if( waitpid(service->pid, &status, WNOHANG) != 0 )
@@ -299,6 +310,7 @@ build_service_ensure(
         return 0;
     }
     service->running = 1;
+    service->exit_code = -1;
     service->log = fopen(service->log_path, "rb");
     service->partial_length = 0;
     service->in_answer = 0;

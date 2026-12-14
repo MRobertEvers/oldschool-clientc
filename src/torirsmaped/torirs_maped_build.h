@@ -221,7 +221,11 @@ enum ToriRSMapEdSubmitOrigin
     TORIRSMAPED_SUBMIT_FROM_DEBUGGER = 1,
     TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE = 2,
     TORIRSMAPED_SUBMIT_FROM_AGENT = 3,
-    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_AGENT,
+    /** The editor server itself, once when a session with a development
+     *  store opens on a generation built before: what changed in the
+     *  content while no editor server ran (the store's catch-up). */
+    TORIRSMAPED_SUBMIT_FROM_OPEN = 4,
+    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_OPEN,
 };
 
 /** When the outcome is restart needed, restart the lane's game server on the
@@ -291,7 +295,8 @@ ToriRSMapEd_SubmitScopeName(uint32_t scope)
 static inline const char*
 ToriRSMapEd_SubmitOriginName(uint32_t origin)
 {
-    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent" };
+    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent",
+        "the open's catch-up" };
     return origin < sizeof(names) / sizeof(names[0]) ? names[origin] : "?";
 }
 

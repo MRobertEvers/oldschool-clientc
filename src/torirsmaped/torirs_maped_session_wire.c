@@ -209,6 +209,13 @@ session_boot_service(struct ToriRSMapEd* maped)
         if( jobs->pair_built > 0 )
         {
             session_launch(maped);
+            /* A store session boots on the generation it built last, at
+             * once, and then takes what changed in the content while no
+             * editor server ran: one Submit that asks the store's catch-up
+             * (it answers "no change" when nothing did). Never per Submit. */
+            if( jobs->store && maped->changes && ToriRSMapEdChangeSet_CatchUpOwed(maped->changes)
+                && !maped->session_info->read_only )
+                jobs_submit_request(maped, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_OPEN, 0, 0);
             return;
         }
         /* A read-only session writes nothing, and a pair build regenerates
