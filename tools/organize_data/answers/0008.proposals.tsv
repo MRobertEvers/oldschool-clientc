@@ -1,0 +1,5 @@
+areas/area_falador	Falador town, farm and goblin village: falador_*, fai_* and goblin soldier npcs share this placement and script area.
+minigames/game_gnomeball	The gnome ball minigame (lostcity game_gnomeball): about twenty gnomeballer_* team and ball-state records.
+minigames/minigame_gotr	Guardians of the Rift minigame: gotr_* guardians, barriers, abyssal npcs (26 records).
+areas/area_great_conch	Great Conch island: the great_conch_hermit_crab and shell npcs (5 records).
+areas/area_mos_leharmless	Mos Le Harmless island fauna: the harmless_island_* animals (5 records), placed on the island squares.

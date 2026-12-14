@@ -1,0 +1,85 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	4141	varp_dizanas_quiver_temp_ammo_amount	interface_equipment	configs/quiver.varp	medium	quiver varp; script interface_equipment
+npc	7776	fossil_mineguard	areas/area_fossil_island	configs/fossil_island.npc	high	stem fossil; placed fossil island
+npc	7815	fossil_mining_boulder_small_breaking	minigames/minigame_volcanic_mine	configs/volcanic_mine.npc	high	stem fossil_mining_boulder; declared folder
+npc	7770	fossil_shopkeeper	areas/area_fossil_island	configs/fossil_island.npc	high	stem fossil; placed fossil island
+npc	7788	fossil_swamp_corrupted_archaeologist	areas/area_fossil_island	configs/fossil_island.npc	medium	stem fossil; placed 57_58 near island
+npc	7822	fossilquest_david	quests/quest_bonevoyage	configs/bonevoyage.npc	medium	stem fossilquest; museum camp digsite
+npc	7821	fossilquest_john	quests/quest_bonevoyage	configs/bonevoyage.npc	medium	stem fossilquest; museum camp digsite
+npc	7765	fossilquest_john_vis	quests/quest_bonevoyage	configs/bonevoyage.npc	medium	stem fossilquest; used by john
+npc	2667	francis	skill_farming	configs/farming.npc	high	farming gardener; skill_farming scripts
+npc	1885	frisb_n_pesant_m2	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	placed fremennik isles; stem frisb
+npc	1886	frisb_n_pesant_m	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	placed fremennik isles; stem frisb
+npc	1887	frisb_n_pesant_f	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	placed fremennik isles; stem frisb
+npc	6513	frisd_banker_deadman	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; Neitiznot banker
+npc	6512	frisd_banker_normal	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; Neitiznot banker
+npc	2981	frisd_brg_grd1	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; Neitiznot honour guard
+npc	2982	frisd_brg_grd2	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; Neitiznot honour guard
+npc	2984	frisd_eng	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; isles engineer
+npc	2983	frisd_grd	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; isles guard
+npc	2980	frisd_iznotking	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; isles burgher
+npc	1991	frisd_izso_viking_woman4	quests/quest_thefremennikisles	configs/fris.npc	high	family_home thefremennikisles; stem frisd
+npc	1992	frisd_village_miner2	areas/area_fremennik_isles	configs/fremennik_isles.npc	medium	stem frisd; sibling placed isles
+npc	1993	frisd_village_miner	areas/area_fremennik_isles	configs/fremennik_isles.npc	high	stem frisd; placed fremennik isles
+npc	12936	frog_quest_marcellus_farmer	quests/quest_ribbitingtale	configs/ribbitingtale.npc	high	stem frog_quest; script ribbitingtale
+npc	10501	ga_gordon_cutscene	stay	-	medium	unknown stem; no placement or refs
+npc	1392	garden_trolley_king	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	high	used by garden_trolley; follows owner
+loc	8022	curry_tree_2	skill_farming	configs/farming.loc	high	fruit tree patch loc; family skill_farming
+npc	2669	garth	skill_farming	configs/farming.npc	high	farming gardener; skill_farming scripts
+npc	12515	gathering_event_bees_beebox_1	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12516	gathering_event_bees_beebox_2	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12517	gathering_event_bees_beebox_3	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12518	gathering_event_bees_beebox_4	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12514	gathering_event_bees_beekeeper	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12120	gathering_event_flowering_tree_bush_col01	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12134	gathering_event_flowering_tree_bush_col02	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12141	gathering_event_flowering_tree_bush_col03	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12143	gathering_event_flowering_tree_bush_col04	forestry	configs/forestry.npc	medium	forestry gathering event
+loc	8270	wildblood_hops_4_watered	skill_farming	configs/farming.loc	high	hops patch loc; skill thing
+npc	12145	gathering_event_flowering_tree_bush_col05	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12147	gathering_event_flowering_tree_bush_col06	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12149	gathering_event_flowering_tree_bush_col07	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12151	gathering_event_flowering_tree_bush_col08	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12133	gathering_event_flowering_tree_bush_fruited_col01	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12135	gathering_event_flowering_tree_bush_fruited_col02	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12142	gathering_event_flowering_tree_bush_fruited_col03	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12144	gathering_event_flowering_tree_bush_fruited_col04	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12146	gathering_event_flowering_tree_bush_fruited_col05	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12148	gathering_event_flowering_tree_bush_fruited_col06	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12150	gathering_event_flowering_tree_bush_fruited_col07	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12152	gathering_event_flowering_tree_bush_fruited_col08	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12556	gathering_event_poachers_poacher01_indoors	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12553	gathering_event_poachers_poacher01_outdoors	forestry	configs/forestry.npc	medium	forestry gathering event
+varp	6086	varp_hc_stockmarket_rank72	player	configs/player.varp	medium	family varp_hc_stockmarket_rank in player
+npc	12557	gathering_event_poachers_poacher02_indoors	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12554	gathering_event_poachers_poacher02_outdoors	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12558	gathering_event_poachers_poacher03_indoors	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	12555	gathering_event_poachers_poacher03_outdoors	forestry	configs/forestry.npc	medium	forestry gathering event
+npc	14787	gb_hillgiant_chest	minigames/minigame_obor	configs/obor.npc	medium	Obor chest; giant boss
+npc	14786	gb_mossgiant_chest	minigames/minigame_bryophyta	configs/bryophyta.npc	medium	Bryophyta chest; giant boss
+npc	16705	general_montoya	areas/area_misthalin_underground	configs/misthalin_underground.npc	medium	placed square table misthalin underground
+npc	3500	gertrude	areas/varrock	configs/varrock.npc	high	lostcity varrock; placed varrock
+varp	5197	varp_port_tasks_0	sailing	configs/sailing.varp	medium	family varp_port_tasks in sailing
+npc	14425	giant_rockcrab_crypt_of_tonali_hidden	stay	-	medium	hidden boulder; no placement or refs
+npc	11090	giants_den_natural_historian	areas/area_kourend_underground	configs/kourend_underground.npc	medium	placed square table kourend underground
+npc	11472	giants_foundry_kovac	skill_smithing	configs/smithing.npc	medium	Giants Foundry smithing minigame
+npc	11470	giants_foundry_kovac_1op	skill_smithing	configs/smithing.npc	medium	Giants Foundry smithing minigame
+npc	11225	gim_fisher	stay	-	medium	group ironman tutor; only 4 records
+npc	11228	gim_miner	stay	-	medium	group ironman tutor; only 4 records
+npc	11229	gim_regent	stay	-	medium	group ironman tutor; only 4 records
+npc	11230	gim_tutor_shared_storage	stay	-	medium	group ironman tutor; only 4 records
+npc	16298	goat_pit_goat	stay	-	medium	goat pit feature; no placement
+npc	16302	goat_pit_goat_retired	stay	-	medium	goat pit feature; no placement
+npc	16300	goat_pit_goat_ship	stay	-	medium	goat pit feature; no placement
+npc	16299	goat_pit_helper	stay	-	medium	goat pit feature; no placement
+npc	16316	goat_pit_pet	stay	-	medium	goat pit feature; no placement
+npc	5138	golem_elissa	quests/quest_golem	configs/golem.npc	high	stem golem; script quest_golem
+npc	7722	golem_rune_rock_no_ore	stay	-	medium	unplaced rock; no refs
+npc	16304	golemcrafting_golem_fur	stay	-	medium	unknown feature; no placement
+npc	949	ics_little_mummy_1	quests/quest_icthlarin	configs/icthlarin.npc	high	stem ics; script quest_icthlarin
+npc	12179	gotr_cordelia_1op	minigames/minigame_gotr	configs/gotr.npc	high	stem gotr; declared folder
+npc	12180	gotr_cordelia_2ops	minigames/minigame_gotr	configs/gotr.npc	high	stem gotr; declared folder
+npc	11404	gotr_reward_trader	minigames/minigame_gotr	configs/gotr.npc	high	stem gotr; declared folder
+npc	11464	gotr_tamara_1op	minigames/minigame_gotr	configs/gotr.npc	high	stem gotr; declared folder
+npc	11465	gotr_tamara_2op	minigames/minigame_gotr	configs/gotr.npc	high	stem gotr; declared folder
+npc	9857	gravestone_angel	player	configs/player.npc	medium	gravestone variants; enum owned by player

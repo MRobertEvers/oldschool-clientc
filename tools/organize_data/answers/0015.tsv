@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	6323	nzone_myarm_giant_roc_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6384	nzone_myarm_giant_roc_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6318	nzone_nezikchened_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6379	nzone_nezikchened_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6341	nzone_powerup_zapper	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6320	nzone_quest_lunar_mirror_of_player_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6381	nzone_quest_lunar_mirror_of_player_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6325	nzone_roving_mossgiant_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6386	nzone_roving_mossgiant_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6335	nzone_shapeshifterbear_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6396	nzone_shapeshifterbear_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+varp	3199	varp_helper_agility_vars_perm	skill_agility	configs/agility_helper.varp	medium	agility helper varbits; existing helper file
+npc	6333	nzone_shapeshifterglob_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6394	nzone_shapeshifterglob_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6334	nzone_shapeshifterspider_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6395	nzone_shapeshifterspider_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6336	nzone_shapeshifterwolf_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6397	nzone_shapeshifterwolf_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	7996	nzone_shayzienquest_lizardman_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	7997	nzone_shayzienquest_lizardman_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6326	nzone_skeleton_hellhound_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6387	nzone_skeleton_hellhound_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6324	nzone_slagilith_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6385	nzone_slagilith_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	9246	nzone_sote_arianwyn_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	9248	nzone_sote_arianwyn_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	9247	nzone_sote_essyllt_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	9249	nzone_sote_essyllt_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6328	nzone_surok_king_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6389	nzone_surok_king_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6319	nzone_tree_spirit_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6380	nzone_tree_spirit_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6330	nzone_troll_champion_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6391	nzone_troll_champion_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6331	nzone_trollromance_arrg_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6392	nzone_trollromance_arrg_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6337	nzone_zq_mainzombie1_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6398	nzone_zq_mainzombie1_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6338	nzone_zq_mainzombie2_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6399	nzone_zq_mainzombie2_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6339	nzone_zq_mainzombie3_hard	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	6400	nzone_zq_mainzombie3_normal	minigames/minigame_nightmarezone	configs/nightmarezone.npc	high	stem nzone
+npc	5366	observatory_professor	quests/quest_itgronigen	configs/quest_itgronigen.npc	high	scripts itgronigen; lostcity itgronigen
+npc	4364	og	areas/area_yanille	configs/ogre.npc	high	placed yanille; lostcity yanille ogre
+npc	2095	ogre	areas/area_yanille	configs/ogre.npc	high	placed yanille; lostcity yanille ogre
+npc	4368	ogre_guard	areas/area_yanille	configs/ogre.npc	medium	lostcity yanille ogre family
+obj	29827	extended_antivenom+3	skill_herblore	configs/herblore.obj	high	name family skill_herblore potions
+npc	885	ogre_hunter1	areas/area_feldip_hills	configs/feldip_hills.npc	medium	placed feldip hills
+npc	886	ogre_hunter2	areas/area_feldip_hills	configs/feldip_hills.npc	medium	placed feldip hills
+npc	887	ogre_hunter3	areas/area_feldip_hills	configs/feldip_hills.npc	medium	sibling of ogre_hunter1; feldip hills
+npc	4402	ogre_merchant	areas/area_yanille	configs/ogre.npc	high	placed yanille; lostcity yanille ogre
+npc	4571	ogre_red_axe_shaman	areas/area_yanille	configs/ogre.npc	medium	lostcity yanille ogre family
+npc	4382	ogre_shaman	areas/area_yanille	configs/ogre.npc	medium	lostcity yanille ogre family
+npc	4401	ogre_trader1	areas/area_yanille	configs/ogre.npc	high	placed yanille; lostcity yanille ogre
+npc	7991	ogress_shaman1	areas/area_feldip_underground	configs/feldip_underground.npc	medium	placed feldip underground
+npc	7992	ogress_shaman2	areas/area_feldip_underground	configs/feldip_underground.npc	medium	sibling of ogress_shaman1
+npc	4501	olaf2_brine_rats	quests/quest_olafsquest	configs/olafsquest.npc	medium	stem olaf2; brine rat cave
+npc	4502	olaf2_cave_boulder	quests/quest_olafsquest	configs/olafsquest.npc	medium	stem olaf2; brine rat cave
+npc	4503	olaf2_cave_boulder_roll	quests/quest_olafsquest	configs/olafsquest.npc	medium	stem olaf2
+npc	4505	olaf2_ulfric_rise	quests/quest_olafsquest	configs/olafsquest.npc	medium	stem olaf2
+npc	5951	ollie_the_camel	areas/area_alkharid	configs/alkharid.npc	high	placed alkharid; scripts areas/alkharid
+npc	2062	oomlie_bird	areas/area_shilo	configs/shilo.npc	medium	placed shilo
+npc	821	oracle	areas/edgeville	configs/edgeville.npc	medium	lostcity edgeville; scripts areas/edgeville
+npc	12123	osb10_post_hunleff_cutscene	minigames/minigame_gauntlet	configs/gauntlet_monsters.npc	medium	hunllef cutscene copy
+npc	12124	osb10_post_zalcano_cutscene	bosses/boss_zalcano	configs/zalcano.npc	medium	zalcano cutscene copy
+npc	12126	osb10_toa_akkha_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; akkha cutscene copy
+npc	12127	osb10_toa_baba_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; baba cutscene copy
+npc	12125	osb10_toa_kephri_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; kephri cutscene copy
+npc	12131	osb10_toa_warden_elidinis_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; warden cutscene copy
+npc	12130	osb10_toa_warden_tumeken_phase1_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; warden cutscene copy
+npc	12132	osb10_toa_wardens_obelisk_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; obelisk cutscene copy
+npc	12128	osb10_toa_zebak_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; zebak cutscene copy
+npc	12129	osb10_toa_zebak_tail_cutscene	minigames/minigame_toa	configs/toa.npc	high	stem toa; zebak cutscene copy
+npc	8001	osb5_crunchy	stay	-	low	osb5 event npc; no area or quest
+npc	7775	osb5_imp_green	stay	-	low	osb5 event npc; no area or quest
+npc	8002	osb5_tim	stay	-	low	osb5 event npc; no area or quest
+npc	8003	osb5_workman_sawing	stay	-	low	osb5 event npc; no area or quest
+npc	8004	osb5_workman_sledgehammering	stay	-	low	osb5 event npc; no area or quest
+npc	10598	osb8_cow	stay	-	low	osb8 event npc; no placement or refs
+npc	10594	osb8_sheep	stay	-	low	osb8 event npc; no placement or refs
+npc	10603	osb8_unicorn	stay	-	low	osb8 event npc; no placement or refs
+loc	48040	lassar_ladder	areas/area_lassar_undercity	configs/lassar_undercity.loc	medium	placed lassar undercity; stem lassar
+npc	4286	osman	areas/area_alkharid	configs/osman.npc	high	lostcity alkharid; existing osman file
+npc	8994	othainian_vis	quests/quest_upass	configs/quest_upass.npc	high	follows owner upass; lostcity upass
+npc	2843	otherworldly_being	areas/area_lostcity	configs/lostcity.npc	medium	placed lostcity
+npc	5598	overgrowncat	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	5601	overgrowncat_black	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	5603	overgrowncat_bluegrey	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	5600	overgrowncat_brown	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	5602	overgrowncat_browngrey	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	5604	overgrowncat_hell	quests/quest_fluffs	configs/quest_fluffs.npc	medium	stem overgrowncat family
+npc	5599	overgrowncat_light	quests/quest_fluffs	configs/quest_fluffs.npc	high	scripts fluffs; lostcity fluffs
+npc	822	oziach	areas/edgeville	configs/edgeville.npc	medium	lostcity edgeville; scripts areas/edgeville
+npc	116	pack_wolf	npc	configs/wolf.npc	medium	generic wolf family
+npc	117	pack_wolf2	npc	configs/wolf.npc	medium	generic wolf family
+npc	231	pack_wolf3	npc	configs/wolf.npc	medium	generic wolf family
+npc	110	pack_wolf_whiter	areas/area_white_wolf_mountain	configs/white_wolf_mountain.npc	high	placed white wolf mountain
+npc	3293	paladin	areas/area_ardougne_east	configs/ardougne_east.npc	high	placed ardougne east
+npc	3294	paladin2	areas/area_ardougne_east	configs/ardougne_east.npc	high	placed ardougne east
+npc	4262	paladin_west	areas/area_ardougne_west	configs/ardougne_west.npc	high	placed ardougne west
+npc	5082	paladin_west_f	areas/area_ardougne_west	configs/ardougne_west.npc	medium	sibling of paladin_west
+npc	3640	panning_guide	quests/quest_itexam	configs/quest_itexam.npc	high	scripts itexam; lostcity itexam
+npc	5795	partyroom_barmaid2	minigames/game_partyroom	configs/partyroom.npc	high	scripts partyroom; lostcity partyroom
+npc	5505	pattern_giant_desk	stay	-	low	pattern classroom npc; no quest known
+npc	5508	pattern_goblin1_desk	stay	-	low	pattern classroom npc; no quest known
+npc	5509	pattern_goblin2_desk	stay	-	low	pattern classroom npc; no quest known
+npc	5503	pattern_imp_dunce	stay	-	low	pattern classroom npc; no quest known
+npc	6749	pattern_invitation	stay	-	low	pattern classroom npc; no quest known
+npc	5506	pattern_mummy_desk	stay	-	low	pattern classroom npc; no quest known
+npc	5504	pattern_teacher	stay	-	low	pattern classroom npc; no quest known
+npc	5507	pattern_zombie_desk	stay	-	low	pattern classroom npc; no quest known
+npc	2872	peksa	areas/barbarian_village	configs/barbarian_village.npc	high	scripts barbarian_village; lostcity same
+npc	6674	penance_pet	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	barbassault penance queen pet
+npc	856	peng_agility_crushcourse_crushblock01_npc	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; cold war penguin course
+npc	857	peng_agility_crushcourse_crushblock02_npc	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; cold war penguin course
+npc	858	peng_agility_crushcourse_crushblock03_npc	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; cold war penguin course
+npc	7968	corscurs_cabinboy_sick	quests/quest_corsaircurse	configs/corsaircurse.npc	high	single script folder corsaircurse
+npc	859	peng_agility_crushcourse_crushblock04_npc	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; cold war penguin course
+npc	831	peng_generic	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	832	peng_generic_cutscene	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	830	peng_generic_surface	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	1981	peng_generic_surface_multi	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	852	peng_icelord_warrior01	quests/quest_coldwar	configs/coldwar.npc	high	stem peng; scripts coldwar
+npc	833	peng_kgp_cutscene	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	842	peng_kgp_tie	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	828	peng_larry_rell	quests/quest_coldwar	configs/coldwar.npc	high	stem peng; scripts coldwar
+npc	835	peng_ping_instrument2	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	836	peng_ping_instrument	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	837	peng_pong_instrument2	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	838	peng_pong_instrument	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	851	peng_pushups	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	850	peng_situps	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	849	peng_starjump	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	9257	peng_suit_0op	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	9256	peng_suit_multi	quests/quest_coldwar	configs/coldwar.npc	medium	stem peng; coldwar penguins
+npc	2063	penguin	quests/quest_coldwar	configs/coldwar.npc	medium	scripts coldwar:9; dbrow quest_coldwar
+npc	1732	pest_defiler_5a	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1733	pest_defiler_5b	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1747	pest_portal_1_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1748	pest_portal_2_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1749	pest_portal_3_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1750	pest_portal_4_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1751	pest_portal_shield_1_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1752	pest_portal_shield_2_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1753	pest_portal_shield_3_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1754	pest_portal_shield_4_active_bt1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1702	pest_shifter_5a	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1703	pest_shifter_5b	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1759	pest_squire_1	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1760	pest_squire_2	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1761	pest_squire_3	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	14525	0_19_53_freshfish	skill_fishing	configs/fishing.npc	high	fishing spot npc
+npc	1762	pest_squire_4	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1766	pest_squire_blacksmith	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1771	pest_squire_lander	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1772	pest_squire_lander_2	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	2060	pest_squire_refunds	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest; placed 41_41
+npc	1722	pest_torcher_5a	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	1723	pest_torcher_5b	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	2951	pest_voidknight_control2	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	2952	pest_voidknight_control3	minigames/minigame_pestcontrol	configs/pestcontrol.npc	high	stem pest
+npc	7369	pestlemortar_crusher	areas/area_desert	configs/desert.npc	medium	placed desert
+npc	5906	pet_insurance_broker	areas/area_ardougne_east	configs/ardougne_east.npc	medium	placed ardougne east
+npc	1201	philipe_carnillean	quests/quest_hazeelcult	configs/quest_hazeelcult.npc	high	scripts hazeelcult; lostcity hazeelcult
+npc	5040	phillipa	quests/quest_romeojuliet	configs/romeojuliet.npc	medium	scripts romeojuliet; placed varrock
+npc	3502	philop	areas/varrock	configs/varrock.npc	high	placed varrock; lostcity varrock
+npc	4213	pierre_the_family_dog_handler	quests/quest_murder	configs/quest_murder.npc	high	scripts murder; lostcity murder
+npc	2796	pig_1	areas/draynor	configs/draynor.npc	medium	placed draynor
+npc	2797	pig_2	areas/draynor	configs/draynor.npc	medium	placed draynor
+npc	2798	piglet_1	areas/draynor	configs/draynor.npc	medium	placed draynor
+npc	2799	piglet_2	areas/draynor	configs/draynor.npc	medium	placed draynor
+npc	2800	piglet_3	areas/draynor	configs/draynor.npc	medium	placed draynor
+npc	10458	pilot_al_kharid_ape	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10452	pilot_al_kharid_base	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10453	pilot_al_kharid_grandtree	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10454	pilot_al_kharid_karamja	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10457	pilot_al_kharid_ogre	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10455	pilot_al_kharid_varrock	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10456	pilot_al_kharid_whitewolf	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	7198	pilot_apeatoll	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10488	pilot_apeatoll_al_kharid	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10486	pilot_apeatoll_grandtree	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10487	pilot_apeatoll_karamja	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	7178	pilot_apeatoll_model	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10491	pilot_apeatoll_ogre	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10489	pilot_apeatoll_varrock	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	5464	grab_good_twin_one_green	macro_evil_twin	configs/macro_evil_twin.npc	high	single script folder macro_evil_twin
+npc	10490	pilot_apeatoll_whitewolf	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	6088	pilot_digsite	transport_glider	configs/glider.npc	medium	stem pilot; scripts area_gnome glider
+npc	10469	pilot_grand_tree_al_kharid	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10473	pilot_grand_tree_ape	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10467	pilot_grand_tree_base	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10468	pilot_grand_tree_karamja	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10472	pilot_grand_tree_ogre	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10470	pilot_grand_tree_varrock	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10471	pilot_grand_tree_whitewolf	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10481	pilot_karamja_al_kharid	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10485	pilot_karamja_ape	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10479	pilot_karamja_base	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10480	pilot_karamja_grandtree	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10484	pilot_karamja_ogre	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10482	pilot_karamja_varrock	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10483	pilot_karamja_whitewolf	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	6090	pilot_white_wolf	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10463	pilot_white_wolf_al_kharid	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10466	pilot_white_wolf_ape	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10462	pilot_white_wolf_karamja	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10465	pilot_white_wolf_ogre	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	10464	pilot_white_wolf_varrock	transport_glider	configs/glider.npc	medium	stem pilot; glider pilot
+npc	9714	pipistrelle_draynar	areas/area_darkmeyer	configs/darkmeyer.npc	high	placed darkmeyer; vyre noble family
+npc	521	pirate1	npc	configs/pirate.npc	medium	generic pirate family
+npc	522	pirate2	areas/area_brimhaven	configs/brimhaven.npc	high	placed brimhaven
+npc	523	pirate_aggressive	npc	configs/pirate.npc	medium	generic pirate in several areas
+npc	4926	pirate_guard	areas/area_brimhaven	configs/brimhaven.npc	high	placed brimhaven; scripts area_brimhaven
+npc	3651	pirate_irate_gardener	stay	-	low	no placement; no matching quest folder
+npc	6969	piscarilius_banker_1	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 28_59
+npc	6970	piscarilius_banker_2	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 28_59
+npc	6967	piscarilius_dockworker_repair	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed piscarilius
+npc	6981	piscarilius_fisherman	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed piscarilius
+npc	6964	piscarilius_fishing_supplies_trader	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 28_59
+npc	6986	piscarilius_generalstore_keeper	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed piscarilius
+npc	6980	piscarilius_patrolman_idle	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 27_58
+npc	6982	piscarilius_poor_citizen	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 27_58
+npc	6983	piscarilius_poor_citizen_2	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed piscarilius
+npc	6984	piscarilius_poor_citizen_female	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 27_58
+npc	6985	piscarilius_poor_citizen_female_2	areas/area_piscarilius	configs/piscarilius.npc	high	stem piscarilius; placed 27_58
+npc	7930	piscquest_councillor	quests/quest_queenofthieves	configs/queenofthieves.npc	medium	stem piscquest; sibling official
+npc	7926	piscquest_official	quests/quest_queenofthieves	configs/queenofthieves.npc	medium	scripts queenofthieves, kingdomdivided
+npc	4614	pitrat_ardougne_agr	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4613	pitrat_ardougne_def	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4615	pitrat_ardougne_neu	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4617	pitrat_keldagrim_agr	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4616	pitrat_keldagrim_def	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4618	pitrat_keldagrim_neu	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	1021	pitrat_sarim_agr	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	1020	pitrat_sarim_def	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	1022	pitrat_sarim_neu	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4611	pitrat_varrock_agr	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4610	pitrat_varrock_def	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	4612	pitrat_varrock_neu	minigames/minigame_rat_pits	configs/rat_pits.npc	medium	stem pitrat; rat pits family
+npc	279	pmod_town_crier_east_ardoyne	areas/area_ardougne_east	configs/ardougne_east.npc	medium	placed ardougne east
+npc	13016	pmoon_boss_blood_moon	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13017	pmoon_boss_blue_moon	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13019	pmoon_boss_eclipse_clone	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13018	pmoon_boss_eclipse_moon	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13020	pmoon_boss_eclipse_moon_shield	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13022	pmoon_boss_icicle_1	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13023	pmoon_boss_icicle_2	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13024	pmoon_boss_icicle_3	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13026	pmoon_boss_icicle_cracked	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13025	pmoon_boss_icicle_uncracked	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13021	pmoon_boss_jaguar	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13411	pmoon_boss_overlay_full	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13413	pmoon_boss_overlay_half_waning	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13409	pmoon_boss_overlay_half_waxing	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss
+npc	13407	pmoon_boss_overlay_new	quests/quest_perilousmoons	configs/perilousmoons.npc	medium	stem pmoon; perilous moons boss

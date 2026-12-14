@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	13722	vmq3_ruin_miner_1	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13723	vmq3_ruin_miner_2	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+loc	2259	zqshilogateclosedl	quests/quest_zombiequeen	configs/quest_zombiequeen.loc	high	script and lostcity zombiequeen
+npc	13724	vmq3_ruin_miner_1_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13725	vmq3_ruin_miner_2_cutscene	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13787	vmq3_ruins_frost_nagua	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13708	vmq3_temple_guard_1	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13709	vmq3_temple_guard_2	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13710	vmq3_temple_guard_inner_1	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13711	vmq3_temple_guard_inner_2	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13712	vmq3_temple_guard_inner_3	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13713	vmq3_temple_guard_inner_4	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13706	vmq3_tower_guard_1	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13707	vmq3_tower_guard_2	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13785	vmq3_tower_trial_4_boss_done	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13779	vmq3_tower_twilight_dummy	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13778	vmq3_tower_twilight_magic_variant_2	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13775	vmq3_tower_twilight_melee_variant_2a	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	13776	vmq3_tower_twilight_melee_variant_2b	quests/quest_heartofdarkness	configs/heartofdarkness.npc	medium	stem vmq3 quest cast
+npc	14409	vmq4_conjurer_cutscene	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4; Emissary crypt cast
+npc	14399	vmq4_crypt_assault_defender_melee_m	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14400	vmq4_crypt_assault_defender_melee_f	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14394	vmq4_crypt_assault_defender_melee_f_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14393	vmq4_crypt_assault_defender_melee_m_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14397	vmq4_crypt_assault_defender_ranged_m	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14398	vmq4_crypt_assault_defender_ranged_f	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14392	vmq4_crypt_assault_defender_ranged_f_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+loc	24733	grim_beanstalk_3x3_grown_static	quests/quest_grimtales	configs/quest_grimtales.loc	high	stem grim; script quest_grimtales
+npc	14391	vmq4_crypt_assault_defender_ranged_m_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14396	vmq4_crypt_assault_queen	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14395	vmq4_crypt_assault_vibia	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt assault
+npc	14405	vmq4_crypt_attacker_magic_variant_1	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14406	vmq4_crypt_attacker_magic_variant_2	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14443	vmq4_crypt_attacker_magic_variant_1_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14451	vmq4_crypt_attacker_magic_variant_1_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14444	vmq4_crypt_attacker_magic_variant_2_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14452	vmq4_crypt_attacker_magic_variant_2_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14401	vmq4_crypt_attacker_melee_variant_1a	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14439	vmq4_crypt_attacker_melee_variant_1a_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14463	vmq4_crypt_attacker_melee_variant_1a_fake_combat_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14447	vmq4_crypt_attacker_melee_variant_1a_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14402	vmq4_crypt_attacker_melee_variant_1b	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14440	vmq4_crypt_attacker_melee_variant_1b_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14464	vmq4_crypt_attacker_melee_variant_1b_fake_combat_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14448	vmq4_crypt_attacker_melee_variant_1b_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14403	vmq4_crypt_attacker_melee_variant_2a	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14441	vmq4_crypt_attacker_melee_variant_2a_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14465	vmq4_crypt_attacker_melee_variant_2a_fake_combat_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14449	vmq4_crypt_attacker_melee_variant_2a_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14404	vmq4_crypt_attacker_melee_variant_2b	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14442	vmq4_crypt_attacker_melee_variant_2b_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14466	vmq4_crypt_attacker_melee_variant_2b_fake_combat_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+obj	23697	4dosedivineattack	skill_herblore	configs/herblore.obj	medium	divine potion, herblore product
+npc	14450	vmq4_crypt_attacker_melee_variant_2b_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14407	vmq4_crypt_attacker_ranged_variant_1	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14408	vmq4_crypt_attacker_ranged_variant_2	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14445	vmq4_crypt_attacker_ranged_variant_1_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14453	vmq4_crypt_attacker_ranged_variant_1_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14446	vmq4_crypt_attacker_ranged_variant_2_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14454	vmq4_crypt_attacker_ranged_variant_2_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt attacker
+npc	14390	vmq4_crypt_barricade_vibia_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt barricade
+npc	14389	vmq4_crypt_barricade_zyanyi_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt barricade
+npc	14459	vmq4_crypt_defender_kualti_battleaxe	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14462	vmq4_crypt_defender_kualti_battleaxe_done	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14458	vmq4_crypt_defender_kualti_hasta	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14461	vmq4_crypt_defender_kualti_hasta_done	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14457	vmq4_crypt_defender_kualti_longsword	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14460	vmq4_crypt_defender_kualti_longsword_done	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14413	vmq4_crypt_defender_melee_m	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14414	vmq4_crypt_defender_melee_f	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14434	vmq4_crypt_defender_melee_f_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14438	vmq4_crypt_defender_melee_f_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14418	vmq4_crypt_defender_melee_f_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14433	vmq4_crypt_defender_melee_m_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14437	vmq4_crypt_defender_melee_m_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14417	vmq4_crypt_defender_melee_m_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14411	vmq4_crypt_defender_ranged_m	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+loc	27851	archeuus_stairs_lower	areas/area_arceuus	configs/arceuus.loc	high	placed area_arceuus; maplink dbrows there
+npc	14412	vmq4_crypt_defender_ranged_f	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14432	vmq4_crypt_defender_ranged_f_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14436	vmq4_crypt_defender_ranged_f_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14416	vmq4_crypt_defender_ranged_f_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14431	vmq4_crypt_defender_ranged_m_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14435	vmq4_crypt_defender_ranged_m_fake_combat_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14415	vmq4_crypt_defender_ranged_m_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt defender
+npc	14331	vmq4_crypt_ennius_boss	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt boss
+npc	14332	vmq4_crypt_ennius_boss_noops	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 crypt boss
+npc	14355	vmq4_eyatlalli_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4; used_by vmq4_eyatlalli
+npc	14467	vmq4_furia_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 fake combat
+npc	14375	vmq4_ikniu_cutscene	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 ikniu
+npc	14378	vmq4_ikniu_palace	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 ikniu
+npc	14379	vmq4_ikniu_throne	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 ikniu
+npc	14380	vmq4_ikniu_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 ikniu
+npc	14277	vmq4_itzla_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14279	vmq4_itzla_crypt	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14280	vmq4_itzla_crypt_done	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14281	vmq4_itzla_crypt_puzzle_moon	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14282	vmq4_itzla_crypt_puzzle_sun	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14283	vmq4_itzla_crypt_puzzle_sun_1op	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14284	vmq4_itzla_crypt_puzzle_sun_3op	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14276	vmq4_itzla_prisoner_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 itzla
+npc	14237	vmq4_janus_dog_alert	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 janus dog
+npc	4590	vc_face	quests/quest_ratcatchers	configs/ratcatchers.npc	medium	script quest_ratcatchers; placed port sarim
+npc	14238	vmq4_janus_dog_calm	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 janus dog
+npc	14234	vmq4_janus_guard_dog	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 janus dog
+npc	14248	vmq4_janus_guard_dog_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 janus dog
+npc	14235	vmq4_janus_guard_dog_visible	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 janus dog
+npc	14363	vmq4_keystone_chamber_boss_magic	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14362	vmq4_keystone_chamber_boss_ranged	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14356	vmq4_keystone_chamber_guard_1	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14358	vmq4_keystone_chamber_guard_2	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14360	vmq4_keystone_chamber_guard_3	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14357	vmq4_keystone_chamber_guard_1_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14359	vmq4_keystone_chamber_guard_2_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14361	vmq4_keystone_chamber_guard_3_vis	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14364	vmq4_keystone_safespot	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 keystone chamber
+npc	14313	vmq4_metzli_boss	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli boss
+npc	14314	vmq4_metzli_boss_done	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli boss
+npc	14319	vmq4_metzli_cs	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14350	vmq4_metzli_fire_wave	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14351	vmq4_metzli_fire_wave_withsound	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14349	vmq4_metzli_moon_safespot	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14352	vmq4_metzli_moon_wave	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14353	vmq4_metzli_moon_wave_withsound	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 metzli
+npc	14291	vmq4_queen_crypt_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 queen
+npc	14469	vmq4_queen_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 queen
+npc	14268	vmq4_temple_guard_boss_fight	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 temple guard boss
+npc	14468	vmq4_vibia_fake_combat	quests/quest_finaldawn	configs/finaldawn.npc	high	stem vmq4 vibia
+npc	9686	von_van_von	areas/area_darkmeyer	configs/darkmeyer.npc	medium	vyre noble; square 56_51 darkmeyer
+npc	9706	vonnetta_varnis	areas/area_darkmeyer	configs/darkmeyer.npc	high	placed area_darkmeyer; vyre family
+npc	8061	vorkath	minigames/minigame_vorkath	configs/vorkath.npc	high	script minigame_vorkath; boss
+npc	8029	vorkath_pet	minigames/minigame_vorkath	configs/vorkath.npc	medium	stem vorkath pet
+npc	8058	vorkath_sleeping_noop	minigames/minigame_vorkath	configs/vorkath.npc	high	stem vorkath; sleeping boss
+npc	11959	vorkath_transmog	minigames/minigame_vorkath	configs/vorkath.npc	high	stem vorkath
+npc	9692	vormar_vakan	areas/area_darkmeyer	configs/darkmeyer.npc	medium	vyre noble family; square 56_53
+npc	8005	vosb5_workman_painting_tar	areas/varrock	configs/varrock.npc	medium	vm_canal_barge workmen; varrock museum
+npc	9297	vritra	stay	-	medium	basilisk boss; no placement or home
+npc	11035	vulcana_lovakengj_vis	quests/quest_forsakentower	configs/forsakentower.npc	high	vis of forsakentower owner npc
+npc	5922	waa_skullball	skill_agility	configs/agility.npc	medium	werewolf agility course skullball
+npc	5928	waa_werewolf_guard	skill_agility	configs/agility.npc	medium	waa werewolf course; placed 55_54
+npc	13967	wandering_doomscorpion	minigames/minigame_colosseum	configs/colosseum.npc	medium	model colosseum_doom_scorpion
+npc	4960	wanted_black_knight_attackable_base_config	quests/quest_wanted	configs/wanted.npc	high	stem wanted_ quest
+npc	4958	wanted_solus_fake_woman_base_config	quests/quest_wanted	configs/wanted.npc	high	stem wanted_ quest
+npc	11846	warden_pet_akkha	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11847	warden_pet_baba	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11813	warden_pet_elidinis	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11851	warden_pet_elidinis_destroyed	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11848	warden_pet_kephri	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11812	warden_pet_tumeken	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11850	warden_pet_tumeken_destroyed	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	11849	warden_pet_zebak	minigames/minigame_toa	configs/toa.npc	high	toa warden pet; toa models
+npc	2455	warguild_adamant_armour	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; animated armour
+npc	2471	warguild_armour_shopkeeper	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; placed minigame
+npc	2472	warguild_banker	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; placed minigame
+npc	2453	warguild_black_armour	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; animated armour
+npc	2449	warguild_catapult	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; synth warriorsguild
+npc	2137	warguild_cyclops1_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2138	warguild_cyclops2_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2139	warguild_cyclops3_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2140	warguild_cyclops4_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2141	warguild_cyclops5_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2142	warguild_cyclops6_high	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2136	warguild_cyclops_pet	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; cyclops room
+npc	2469	warguild_food_shopkeeper	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; placed minigame
+npc	2454	warguild_mithril_armour	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; animated armour
+npc	2470	warguild_potion_shopkeeper	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; placed minigame
+npc	2456	warguild_rune_armour	minigames/minigame_warriorsguild	configs/warriorsguild.npc	high	stem warguild; animated armour
+npc	7911	warrens_barman	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7919	warrens_citizen_1	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7921	warrens_citizen_3	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7922	warrens_citizen_4	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7918	warrens_pirate_2	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7914	warrens_thief_1	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7915	warrens_thief_2	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	7916	warrens_thief_stall	areas/area_kourend_underground	configs/kourend_underground.npc	medium	stem warrens; placed 27_158
+npc	1158	warrioradventurerpg	areas/lumbridge	configs/lumbridge.npc	high	placed lumbridge; lostcity lumbridge.npc
+npc	1557	water_wizard	npc	configs/wizard.npc	low	generic wizard; npc scripts; one square
+npc	7305	watson_bloodhoundpet	trail	configs/trail.npc	low	clue-hunting bloodhound pet
+npc	5897	wayne	areas/area_falador	configs/falador.npc	high	lostcity falador; scripts shop/falador
+npc	11989	wbr_bear	areas/area_wilderness	configs/wilderness.npc	medium	stem wbr; placed wilderness
+npc	11990	wbr_cave_poisonspider	areas/area_wilderness	configs/wilderness.npc	medium	stem wbr; placed wilderness
+npc	11999	wbr_poisonspider	areas/area_wilderness	configs/wilderness.npc	medium	stem wbr; placed wilderness
+npc	7237	wcguild_cave_guard	areas/area_woodcutting_guild	configs/woodcutting_guild.npc	high	stem wcguild; placed guild
+npc	7238	wcguild_forester	areas/area_woodcutting_guild	configs/woodcutting_guild.npc	high	stem wcguild; placed guild
+npc	7239	wcguild_kai	areas/area_woodcutting_guild	configs/woodcutting_guild.npc	medium	stem wcguild; ent habitat keeper
+npc	7321	wcguild_nesty	areas/area_woodcutting_guild	configs/woodcutting_guild.npc	high	stem wcguild; placed guild
+npc	14137	weaponsmaster_vis	quests/quest_blackarmgang	configs/quest_blackarmgang.npc	high	vis of blackarmgang weaponsmaster
+npc	5923	werewolf_skullballboss	skill_agility	configs/agility.npc	medium	werewolf skullball course boss
+npc	5925	werewolf_trainer_1	skill_agility	configs/agility.npc	medium	werewolf agility course trainer
+npc	5926	werewolf_trainer_2	skill_agility	configs/agility.npc	medium	werewolf agility course trainer
+npc	5924	werewolf_trainer_start	skill_agility	configs/agility.npc	medium	werewolf agility course trainer
+npc	5927	werewolf_trainer_stick	skill_agility	configs/agility.npc	medium	werewolf agility course trainer
+npc	2633	werewolfbanker	areas/area_canifis	configs/canifis.npc	high	placed canifis; canifis bank
+npc	6527	werewolfinnkeeper	areas/area_canifis	configs/canifis.npc	high	placed canifis; lostcity canifis.npc
+npc	6478	werewolfshopkeeper1	areas/area_canifis	configs/canifis.npc	high	placed canifis; lostcity canifis.npc
+npc	6524	werewolfshopkeeper2	areas/area_canifis	configs/canifis.npc	high	placed canifis; lostcity canifis.npc
+npc	6525	werewolfshopkeeper3	areas/area_canifis	configs/canifis.npc	high	placed canifis; lostcity canifis.npc
+npc	6526	werewolftanner	areas/area_canifis	configs/canifis.npc	high	placed canifis; lostcity canifis.npc
+npc	5518	western_gnome_child_diary	areas/area_gnome	configs/gnome.npc	high	placed area_gnome; gnome child
+npc	13518	wgs_broav	quests/quest_whileguthixsleeps	configs/wgs.npc	high	stem wgs; script whileguthixsleeps
+npc	13573	wgs_cave_goblin_2	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13643	wgs_cave_goblin_1	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13572	wgs_cave_goblin_1_vis	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13574	wgs_cave_goblin_2_vis	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13563	wgs_hazelmere	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs; hazelmere multi
+npc	13640	wgs_hazelmere_multi	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13452	wgs_heroes_hazelmere_hat	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13526	wgs_lucien_cutscene_nostaff	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13591	wgs_sakirth_escaped_stasis_cutscene	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	13590	wgs_sithaph_escaped_stasis_cutscene	quests/quest_whileguthixsleeps	configs/wgs.npc	medium	stem wgs
+npc	12213	whisperer_cutscene	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12205	whisperer_melee	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12207	whisperer_melee_quest	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12157	whisperer_pet	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12210	whisperer_screech_safespot	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12209	whisperer_screech_safespot_shadow	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12211	whisperer_soul	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12212	whisperer_soul_vulnerable	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12203	whisperer_spawn	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	12208	whisperer_tentacle	bosses/boss_dt2	configs/whisperer.npc	medium	whisperer dt2 boss family
+npc	11948	white_knight_f	areas/area_falador	configs/falador.npc	medium	lostcity falador white knights
+npc	11951	white_knight_blue_plumes_f	areas/area_falador	configs/falador.npc	medium	lostcity falador white knights
+npc	11950	white_knight_green_plumes_f	areas/area_falador	configs/falador.npc	medium	lostcity falador white knights
+npc	11949	white_knight_yellow_plumes_f	areas/area_falador	configs/falador.npc	medium	lostcity falador white knights
+npc	108	whitewolf	areas/area_white_wolf_mountain	configs/white_wolf_mountain.npc	high	name; placed white wolf mountain
+npc	107	whitewolf_sentry	areas/area_white_wolf_mountain	configs/white_wolf_mountain.npc	high	name; placed white wolf mountain
+npc	11239	wild_cave_abyssal	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7864	wild_cave_ankou	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7874	wild_cave_black_demon	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7875	wild_cave_black_demon2	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7876	wild_cave_black_demon3	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7861	wild_cave_black_dragon	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+loc	18105	myq3_agil_25_shelf_climb_up	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	stem myq3; placed meiyerditch
+npc	7862	wild_cave_black_dragon2	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7863	wild_cave_black_dragon3	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7934	wild_cave_cyclops	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15179	wild_cave_cyclops_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7938	wild_cave_darkbeast	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15183	wild_cave_darkbeast_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7936	wild_cave_demon	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15181	wild_cave_demon_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7940	wild_cave_dragon	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15185	wild_cave_dragon_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7931	wild_cave_goblin	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	14864	wild_cave_goblin_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7871	wild_cave_greater_demon	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7872	wild_cave_greater_demon2	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7873	wild_cave_greater_demon3	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7868	wild_cave_green_dragon	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7869	wild_cave_green_dragon2	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7870	wild_cave_green_dragon3	minigames/minigame_wildyslayer	configs/wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7935	wild_cave_hellhound	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15180	wild_cave_hellhound_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy
+npc	7933	wild_cave_hobgoblin	minigames/minigame_revcaves	configs/revcaves.npc	high	revenant; placed revenant cave squares
+npc	15178	wild_cave_hobgoblin_deadman	minigames/minigame_revcaves	configs/revcaves.npc	medium	revenant deadman copy

@@ -1,0 +1,85 @@
+folder	origin	what
+bosses/boss_abyssal_sire	proposed (0000)	The Abyssal Sire boss: its npcs and arena.
+quests/quest_aluftaloft	proposed (0000)	Aluft Aloft quest: its gnome cast and helpers.
+minigames/minigame_barbarianassault	proposed (0001)	Barbarian Assault minigame: its npcs, penance monsters and helpers.
+areas/area_castle_drakan	proposed (0002)	Castle Drakan area: its venators, sanguidae and crows.
+quests/quest_championschallenge	proposed (0002)	Champions' Challenge miniquest: its champion npcs.
+minigames/minigame_clancup	proposed (0002)	Clan Cup event: boss copies used in the clan cup arenas.
+areas/area_darkmeyer	proposed (0003)	Darkmeyer, the vampyre city (darkm_ npcs, 56_52 square) has no area folder.
+minigames/minigame_deadman	proposed (0003)	Deadman mode content (deadman_ npcs: guards, bankers, breach bosses) has no folder.
+areas/area_daeyalt_mine	proposed (0004)	Daeyalt Mine (dmine_ npcs placed 57_152) has no area folder.
+minigames/minigame_dom	proposed (0004)	Doom of Mokhaiotl boss encounter (dom_ npcs) has no folder.
+areas/area_falador	proposed (0006)	Falador town and farm: falador_* and fai_* people, guards, wildlife and the farm animals share this stem and placement. (same place as our areas/falador, which merges into it)
+minigames/minigame_ent_totems	proposed (0006)	The ent_totems_* family (spirit animals, ents, destinations, site variants) is one self-contained feature of 60+ records.
+areas/area_fossil_island	proposed (0007)	Fossil Island: roughly seventy fossil_* npcs (camp, pools, tar monsters, puffer fish, zygomites) share one stem and placement.
+minigames/minigame_volcanic_mine	proposed (0007)	The Volcanic Mine minigame: fossil_mining_boulder_* variants and the lava beast are its records (10).
+minigames/minigame_gotr	proposed (0008)	Guardians of the Rift minigame: gotr_* guardians, barriers, abyssal npcs (26 records).
+areas/area_great_conch	proposed (0008)	Great Conch island: the great_conch_hermit_crab and shell npcs (5 records).
+areas/area_mos_leharmless	proposed (0008)	Mos Le Harmless island fauna: the harmless_island_* animals (5 records), placed on the island squares.
+areas/area_abyss	square table	named from the world map label or worldmap map "abyss"
+areas/area_ancient_cavern	square table	named from the world map label or worldmap map "ancient cavern"
+areas/area_ape_atoll	square table	Ape Atoll (world map label; Maniacal monkey npcs for its dungeon)
+areas/area_ardent_ocean_underground	square table	named from the world map label or worldmap map "ardent ocean underground"
+areas/area_ardougne_underground	square table	named from the world map label or worldmap map "ardougne underground"
+areas/area_asgarnia_ice_cave	square table	named from the world map label or worldmap map "asgarnia ice cave"
+areas/area_braindeath_island	square table	named from the world map label or worldmap map "braindeath island"
+areas/area_burgh_de_rott	square table	named from the world map label or worldmap map "burgh de rott"
+areas/area_cam_torum	square table	named from the world map label or worldmap map "cam torum"
+areas/area_camdozaal	square table	named from the world map label or worldmap map "camdozaal"
+areas/area_corsair_cove	square table	named from the world map label or worldmap map "corsair cove"
+areas/area_desert_underground	square table	named from the world map label or worldmap map "desert underground"
+areas/area_digsite	square table	named from the world map label or worldmap map "digsite"
+areas/area_dwarven_mines	square table	named from the world map label or worldmap map "dwarven mines"
+areas/area_eagles_peak	square table	named from the world map label or worldmap map "eagles peak"
+areas/area_feldip_hills	square table	named from the world map label or worldmap map "feldip hills"
+areas/area_feldip_underground	square table	named from the world map label or worldmap map "feldip underground"
+areas/area_fremennik_isles	square table	named from the world map label or worldmap map "fremennik isles"
+areas/area_fremennik_slayer_cave	square table	named from the world map label or worldmap map "fremennik slayer cave"
+areas/area_ghorrock_prison	square table	named from the world map label or worldmap map "ghorrock prison"
+areas/area_harmony_island	square table	named from the world map label or worldmap map "harmony island"
+areas/area_hosidius	square table	named from the world map label or worldmap map "hosidius"
+areas/area_isle_of_souls	square table	named from the world map label or worldmap map "isle of souls"
+areas/area_kebos	square table	named from the world map label or worldmap map "kebos"
+areas/area_kebos_underground	square table	named from the world map label or worldmap map "kebos underground"
+areas/area_kourend_underground	square table	named from the world map label or worldmap map "kourend underground"
+areas/area_lassar_undercity	square table	named from the world map label or worldmap map "lassar undercity"
+areas/area_last_man_standing	square table	named from the world map label or worldmap map "last man standing"
+areas/area_lovakengj	square table	named from the world map label or worldmap map "lovakengj"
+areas/area_lunar_isle	square table	named from the world map label or worldmap map "lunar isle"
+areas/area_meiyerditch	square table	named from the world map label or worldmap map "meiyerditch"
+areas/area_menaphos	square table	Menaphos city (label)
+areas/area_misthalin_underground	square table	named from the world map label or worldmap map "misthalin underground"
+areas/area_mole_hole	square table	named from the world map label or worldmap map "mole hole"
+areas/area_mor_ul_rek	square table	named from the world map label or worldmap map "mor ul rek"
+areas/area_morytania_underground	square table	named from the world map label or worldmap map "morytania underground"
+areas/area_neypotzli	square table	named from the world map label or worldmap map "neypotzli"
+areas/area_northern_ocean_underground	square table	named from the world map label or worldmap map "northern ocean underground"
+areas/area_ourania_altar	square table	named from the world map label or worldmap map "ourania altar"
+areas/area_piscarilius	square table	named from the world map label or worldmap map "piscarilius"
+areas/area_piscatoris	square table	named from the world map label or worldmap map "piscatoris"
+areas/area_port_khazard	square table	named from the world map label or worldmap map "port khazard"
+areas/area_port_phasmatys	square table	named from the world map label or worldmap map "port phasmatys"
+areas/area_rellekka	square table	named from the world map label or worldmap map "rellekka"
+areas/area_shrouded_ocean_underground	square table	named from the world map label or worldmap map "shrouded ocean underground"
+areas/area_slayer_tower	square table	named from the world map label or worldmap map "slayer tower"
+areas/area_stranglewood	square table	named from the world map label or worldmap map "stranglewood"
+areas/area_stronghold_underground	square table	named from the world map label or worldmap map "stronghold underground"
+areas/area_sunset_ocean_underground	square table	named from the world map label or worldmap map "sunset ocean underground"
+areas/area_tarn_razorlor	square table	named from the world map label or worldmap map "tarn razorlor"
+areas/area_tirannwn	square table	named from the world map label or worldmap map "tirannwn"
+areas/area_tolnas_rift	square table	named from the world map label or worldmap map "tolnas rift"
+areas/area_tree_gnome_village	square table	named from the world map label or worldmap map "tree gnome village"
+areas/area_trollheim	square table	named from the world map label or worldmap map "trollheim"
+areas/area_unquiet_ocean_underground	square table	named from the world map label or worldmap map "unquiet ocean underground"
+areas/area_vampyrium	square table	named from the world map label or worldmap map "vampyrium"
+areas/area_varlamore_underground	square table	named from the world map label or worldmap map "varlamore underground"
+areas/area_waterbirth_island	square table	named from the world map label or worldmap map "waterbirth island"
+areas/area_western_ocean_underground	square table	named from the world map label or worldmap map "western ocean underground"
+areas/area_witchaven	square table	named from the world map label or worldmap map "witchaven"
+areas/area_woodcutting_guild	square table	named from the world map label or worldmap map "woodcutting guild"
+areas/area_yamas_lair	square table	named from the world map label or worldmap map "yamas lair"
+areas/area_dungeon	LostCity areas/area_taverly/dungeon	translated from LostCity's folder
+minigames/game_gamesroom/boardgames_draughts	LostCity minigames/game_gamesroom/boardgames_draughts	translated from LostCity's folder
+minigames/game_gamesroom/boardgames_runelink	LostCity minigames/game_gamesroom/boardgames_runelink	translated from LostCity's folder
+minigames/game_gamesroom/general	LostCity minigames/game_gamesroom/general	translated from LostCity's folder
+minigames/game_trail	LostCity minigames/game_trail	translated from LostCity's folder

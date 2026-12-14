@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	9127	prif_bankerm1	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9128	prif_bankerm2	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9129	prif_bankerm3	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9130	prif_bankerm4	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9139	prif_bartender	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9053	prif_citizen_amrod	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9199	prif_gee	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; pet near Mynydd
+npc	9243	prif_ghost	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; placed tirannwn
+npc	9194	prif_ghost_visible	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; variant of prif_ghost
+npc	9143	prif_gladiator1	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9144	prif_gladiator2	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9182	prif_guard0	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9183	prif_guard1	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9184	prif_guard2	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9185	prif_guard3	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9186	prif_guard4	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9187	prif_guard5	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9188	prif_guard6	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9189	prif_guard7	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	8736	prif_mossgiant	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; placed prifddinas
+npc	9151	prif_priest	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9192	prif_raven	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9201	prif_ry	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9091	prif_spectator1	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9092	prif_spectator2	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9093	prif_spectator3	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9094	prif_spectator4	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9095	prif_spectator5	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+obj	32477	cargo_crate_spices_brimhaven	sailing	configs/cargo_crates_bas.obj	high	cargo crate; port task ref
+npc	9096	prif_spectator6	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9097	prif_spectator7	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9098	prif_spectator8	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9099	prif_spectator9	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9100	prif_spectator10	areas/area_prifddinas	configs/prifddinas.npc	high	stem prif; placed prifddinas
+npc	9196	prif_surma	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; pet near Mynydd
+npc	9198	prif_west	areas/area_prifddinas	configs/prifddinas.npc	medium	stem prif; pet near Mynydd
+npc	6629	prime_pet	minigames/minigame_dagannothkings	configs/dks.npc	medium	Dagannoth Prime pet
+npc	5488	prisonpete_balloon_model_1a	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	370	prisonpete_balloon_model_1b	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	5489	prisonpete_balloon_model_2a	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	371	prisonpete_balloon_model_2b	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	5493	prisonpete_balloon_model_3a	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	369	prisonpete_balloon_model_3b	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	5491	prisonpete_balloon_model_4a	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	5492	prisonpete_balloon_model_4b	macro_prison_pete	configs/macro_prison_pete.npc	high	stem prisonpete; balloon ref
+npc	3562	professor_oddenstein	areas/draynor	configs/draynor_manor.npc	high	placed draynor manor; lostcity draynor
+npc	13928	pub_mistrock	areas/area_varlamore	configs/varlamore.npc	medium	placed varlamore; Mistrock bartender
+npc	3610	puzzle_cart	stay	-	medium	no placement or refs
+npc	11675	pvpa_npc_magic1	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11676	pvpa_npc_magic2	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11677	pvpa_npc_magic3	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11681	pvpa_npc_melee1	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11682	pvpa_npc_melee2	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11683	pvpa_npc_melee3	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11678	pvpa_npc_ranged1	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11679	pvpa_npc_ranged2	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	11680	pvpa_npc_ranged3	minigames/game_pvparena	configs/pvparena.npc	medium	stem pvpa
+npc	3641	qip_digsite_panning_man_01	areas/area_digsite	configs/digsite.npc	medium	stem qip_digsite panning
+npc	3642	qip_digsite_panning_woman_01	areas/area_digsite	configs/digsite.npc	medium	stem qip_digsite panning
+npc	5217	qip_soa_thief_male01	areas/varrock	configs/varrock.npc	low	thief placed varrock and sewers
+loc	42329	piscarilius_ladder_bottom_prison	areas/area_piscarilius	configs/piscarilius.loc	medium	stem piscarilius; placed 27_58
+npc	5218	qip_soa_thief_male02	areas/varrock	configs/varrock.npc	low	thief placed varrock and sewers
+npc	5219	qip_soa_thief_female01	areas/varrock	configs/varrock.npc	low	thief placed varrock and sewers
+npc	5220	qip_soa_thief_female02	areas/varrock	configs/varrock.npc	low	thief placed varrock and sewers
+npc	4383	qip_watchtower_ogre_shaman_01_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4386	qip_watchtower_ogre_shaman_01_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4387	qip_watchtower_ogre_shaman_02_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4388	qip_watchtower_ogre_shaman_02_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4389	qip_watchtower_ogre_shaman_03_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4390	qip_watchtower_ogre_shaman_03_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4391	qip_watchtower_ogre_shaman_04_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4392	qip_watchtower_ogre_shaman_04_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4393	qip_watchtower_ogre_shaman_05_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4394	qip_watchtower_ogre_shaman_05_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4395	qip_watchtower_ogre_shaman_06_normal	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	4396	qip_watchtower_ogre_shaman_06_removed	quests/quest_itwatchtower	configs/quest_itwatchtower.npc	high	stem qip_watchtower; ogre shaman
+npc	3845	quest_lunar_broom_1	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	stem quest_lunar; placed lunar isle
+npc	3846	quest_lunar_broom_2	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	stem quest_lunar; placed lunar isle
+npc	3847	quest_lunar_broom_3	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	stem quest_lunar; placed lunar isle
+npc	3848	quest_lunar_magic_bucket1	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	stem quest_lunar; placed lunar isle
+npc	3849	quest_lunar_magic_bucket2	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	stem quest_lunar; placed lunar isle
+npc	786	quest_lunar_mirror_of_player_female	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	medium	stem quest_lunar; mirror
+npc	13352	quetzal_child_blue	skill_hunter	configs/quetzal_transport.npc	high	quetzal transport owner hunter
+npc	13353	quetzal_child_cyan	skill_hunter	configs/quetzal_transport.npc	high	quetzal transport owner hunter
+npc	13350	quetzal_child_green	skill_hunter	configs/quetzal_transport.npc	high	quetzal transport owner hunter
+npc	12858	quetzal_pet	skill_hunter	configs/quetzal_transport.npc	medium	quetzal family of hunter
+npc	12851	rabbit_1	skill_hunter	configs/hunter.npc	high	hunter dbrow owner; rabbit
+npc	12852	rabbit_2	skill_hunter	configs/hunter.npc	high	hunter dbrow owner; rabbit
+npc	1260	rag_wine_merchant	areas/draynor	configs/draynor.npc	high	placed draynor high; Fortunato
+npc	7607	raidquest_library_horologist	stay	-	medium	no area or ref evidence
+npc	7612	raidquest_library_intern	stay	-	medium	no area or ref evidence
+npc	7610	raidquest_library_scholar	stay	-	medium	no area or ref evidence
+loc	34757	chaostemple_exit_portal	skill_runecraft	configs/runecraft.loc	medium	lostcity runecraft; chaos altar exit
+npc	7613	raidquest_library_xeric_expert	stay	-	medium	no area or ref evidence
+npc	7520	raids_olm_pet	minigames/minigame_cox	configs/cox.npc	medium	Olm pet; raids
+npc	15091	rainbow_crab_a	skill_cooking	configs/cooking.npc	medium	dbrow skill_feature_cooking
+npc	15092	rainbow_crab_b	skill_cooking	configs/cooking.npc	medium	rainbow crab family; cooking feature
+npc	15093	rainbow_crab_c	skill_cooking	configs/cooking.npc	medium	rainbow crab family; cooking feature
+npc	7546	ram_bartender	areas/lumbridge	configs/lumbridge.npc	high	placed lumbridge high; Sheared Ram
+npc	2878	ranael	areas/area_alkharid	configs/alkharid.npc	high	placed alkharid high; lostcity alkharid
+npc	3966	ranalph_devere	quests/quest_legends	configs/quest_legends.npc	medium	lostcity quest_legends
+npc	6059	ranging_guild_armour_salesman	minigames/game_ranging	configs/ranging.npc	high	stem ranging_guild; lostcity game_ranging
+npc	6060	ranging_guild_bow_salesman	minigames/game_ranging	configs/ranging.npc	high	stem ranging_guild; lostcity game_ranging
+npc	6057	ranging_guild_doorman	minigames/game_ranging	configs/ranging.npc	high	stem ranging_guild; lostcity game_ranging
+npc	6069	ranging_guild_tribal_salesman	minigames/game_ranging	configs/ranging.npc	high	stem ranging_guild; lostcity game_ranging
+npc	1470	rantz	quests/quest_chompybird	configs/quest_chompybird.npc	high	lostcity chompybird; feldip placement
+npc	14794	rantz_post_quest	quests/quest_chompybird	configs/quest_chompybird.npc	high	variant of rantz; chompybird
+npc	14793	rantz_pre_quest	quests/quest_chompybird	configs/quest_chompybird.npc	high	variant of rantz; chompybird
+npc	7223	rat_boss_giant_rat	areas/area_misthalin_underground	configs/misthalin_underground.npc	low	Scurrius lair under Varrock
+npc	7225	rat_boss_giant_rat_patrol	areas/area_misthalin_underground	configs/misthalin_underground.npc	low	Scurrius lair under Varrock
+npc	7222	rat_boss_instance	areas/area_misthalin_underground	configs/misthalin_underground.npc	low	Scurrius lair under Varrock
+npc	7221	rat_boss_normal	areas/area_misthalin_underground	configs/misthalin_underground.npc	low	Scurrius lair under Varrock
+npc	2855	rat_indoors	npc	configs/rat.npc	medium	generic rat many places
+npc	13624	rat_lowwander	npc	configs/rat.npc	medium	generic rat many places
+npc	1289	razmire_keelgan_afflicted	quests/quest_mortton	configs/quest_mortton.npc	high	placed mortton; lostcity quest_mortton
+npc	7424	rc_zmi_lizard	skill_runecraft	configs/runecraft.npc	medium	stem rc_zmi; ourania altar
+npc	7422	rc_zmi_mage	skill_runecraft	configs/runecraft.npc	medium	stem rc_zmi; ourania altar
+npc	7423	rc_zmi_mage2	skill_runecraft	configs/runecraft.npc	medium	stem rc_zmi; ourania altar
+npc	3229	rcu_zammy_mage1_edge	areas/varrock	configs/varrock.npc	medium	placed varrock; mage of zamorak
+npc	4687	rd_teleporter_guy	quests/quest_recruitmentdrive	configs/recruitmentdrive.npc	medium	stem rd_; Sir Tiffy Cashien
+npc	8973	recruiter_vis	areas/area_ardougne_west	configs/ardougne_west.npc	medium	lostcity ardougne west
+npc	15089	red_crab	skill_construction	configs/construction.npc	low	dbrow skill_feature_construction
+npc	3643	redbeard_frank	areas/port_sarim	configs/port_sarim.npc	high	placed port sarim; lostcity port_sarim
+npc	3423	regicide_darkbear	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+obj	13087	nzone_crystal_halberd_400	skill_combat	configs/combat.obj	medium	levelrequire dbrow owner skill_combat
+npc	3424	regicide_darkbear_cub1	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3425	regicide_darkbear_cub2	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3428	regicide_darkelf	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	8759	regicide_darkelf3	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide
+npc	8760	regicide_darkelf4	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide
+npc	639	regicide_old_camp_guard	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3433	regicide_tyras_camp_guard	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3434	regicide_tyras_guard	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	8762	regicide_tyras_lazy_guard_vis	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3440	regicide_willothewisp1	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3441	regicide_willothewisp2	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	3438	regicidegeneralshopkeeper	quests/quest_regicide	configs/quest_regicide.npc	high	stem regicide; lostcity quest_regicide
+npc	6203	reldo	areas/varrock	configs/varrock.npc	high	placed varrock high; lostcity varrock
+npc	4243	reldo_normal	areas/varrock	configs/varrock.npc	high	stem reldo; lostcity varrock
+npc	4242	reldo_withbook	areas/varrock	configs/varrock.npc	high	stem reldo; lostcity varrock
+npc	4966	remsai	areas/area_gnome	configs/gnome.npc	high	placed gnome; lostcity area_gnome
+npc	9699	remus_kaninus	areas/area_darkmeyer	configs/darkmeyer.npc	medium	placed darkmeyer square
+npc	6630	rex_pet	minigames/minigame_dagannothkings	configs/dks.npc	medium	Dagannoth Rex pet
+npc	8562	richard_flintmaul	stay	-	medium	no placement or refs
+npc	3285	rimmington_anja	areas/rimmington	configs/rimmington.npc	high	stem rimmington; placed high
+npc	3284	rimmington_hengel	areas/rimmington	configs/rimmington.npc	high	stem rimmington; placed high
+npc	3286	rimmington_hobgoblin_unarmed_1	npc	configs/hobgoblin.npc	medium	generic hobgoblin many areas
+npc	3287	rimmington_hobgoblin_unarmed_2	npc	configs/hobgoblin.npc	medium	generic hobgoblin many areas
+npc	3288	rimmington_hobgoblin_unarmed_3	npc	configs/hobgoblin.npc	medium	generic hobgoblin many areas
+npc	1315	risingsun_barmaid	areas/area_falador	configs/falador.npc	high	placed falador high; lostcity falador
+npc	1316	risingsun_barmaid2	areas/area_falador	configs/falador.npc	high	stem risingsun; placed falador
+npc	1317	risingsun_barmaid3	areas/area_falador	configs/falador.npc	high	stem risingsun; placed falador
+npc	526	rogue	npc	configs/rogue.npc	medium	generic rogue wilderness and arena
+npc	3195	roguesden_trap_floor_spinningblades_0	stay	-	medium	no area or home for rogues den
+npc	3196	roguesden_trap_floor_spinningblades_1	stay	-	medium	no area or home for rogues den
+npc	5037	romeo	quests/quest_romeojuliet	configs/quest_romeojuliet.npc	medium	quest cast; placed varrock
+loc	8380	spirit_tree_dead_11	skill_farming	configs/farming.loc	high	spirit tree patch; skill thing
+npc	6530	rommik	areas/rimmington	configs/rimmington.npc	high	placed rimmington; lostcity rimmington
+npc	5920	rooftops_grace_dog	skill_agility	configs/agility.npc	medium	rooftop mark of grace stem
+npc	1175	rooster	npc	configs/rooster.npc	low	generic animal many areas
+npc	5048	route_veliaf_hurtz	quests/quest_routequest	configs/quest_routequest.npc	high	stem route; owner quest_routequest
+npc	1084	royal_citizen_woman1	areas/area_miscellania	configs/miscellania.npc	high	stem royal; Miscellania subject
+npc	1085	royal_citizen_woman2	areas/area_miscellania	configs/miscellania.npc	high	stem royal; Miscellania subject
+npc	1095	royal_dwarf_miner2	areas/area_miscellania	configs/miscellania.npc	medium	stem royal; same placement
+npc	12596	rt_fire_queen	bosses/boss_royal_titans	configs/royal_titans.npc	high	stem rt_; Branda
+npc	14148	rt_fire_queen_inactive	bosses/boss_royal_titans	configs/royal_titans.npc	high	stem rt_; Branda
+npc	14147	rt_ice_king	bosses/boss_royal_titans	configs/royal_titans.npc	high	stem rt_; Eldric
+npc	14149	rt_ice_king_inactive	bosses/boss_royal_titans	configs/royal_titans.npc	high	stem rt_; Eldric
+npc	14150	rt_summon_elemental_fire	bosses/boss_royal_titans	configs/royal_titans.npc	medium	stem rt_summon; titan minion
+npc	14151	rt_summon_elemental_ice	bosses/boss_royal_titans	configs/royal_titans.npc	medium	stem rt_summon; titan minion
+npc	12593	rtbranda_pet	bosses/boss_royal_titans	configs/royal_titans.npc	medium	stem rtbranda pet
+npc	12595	rteldric_pet	bosses/boss_royal_titans	configs/royal_titans.npc	medium	stem rteldric pet
+npc	8031	rune_dragon	minigames/minigame_lithkren	configs/lithkren.npc	medium	placed 24_79 Lithkren vault
+npc	5898	runecraft_cosmic_npc	skill_runecraft	configs/runecraft.npc	medium	stem runecraft; cosmic altar
+npc	16207	safalaan_blood_rain	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem safalaan; blood pool
+npc	16212	safalaan_wyrd	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem safalaan; wyrd
+npc	15224	sailing_albatross	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15225	sailing_albatross_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15210	sailing_armoured_kraken	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15211	sailing_armoured_kraken_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15243	sailing_boat_sail01_large01	sailing	configs/sailing.npc	medium	stem sailing_boat
+npc	15242	sailing_boat_sail01_medium01	sailing	configs/sailing.npc	medium	stem sailing_boat
+npc	15241	sailing_boat_sail01_small01	sailing	configs/sailing.npc	medium	stem sailing_boat
+npc	15676	sailing_boat_spawn_marker	sailing	configs/sailing.npc	medium	stem sailing_boat
+npc	15113	sailing_bt_gwenith_glide_crystal_steering_headbar_npc	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15114	sailing_bt_jubbly_jive_bird	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15109	sailing_bt_rat	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15101	sailing_bt_trial_master_2_0op	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15099	sailing_bt_trial_master_2_1op	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15100	sailing_bt_trial_master_2_3op	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15098	sailing_bt_trial_master_2_parent	sailing	configs/sailing.npc	high	stem sailing_bt
+npc	15195	sailing_bull_shark_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15216	sailing_butterfly_ray	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15217	sailing_butterfly_ray_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15124	sailing_chance_encounter_clue_turtle	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15129	sailing_chance_encounter_lost_goods_camphor	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15131	sailing_chance_encounter_lost_goods_casket_beginner	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15132	sailing_chance_encounter_lost_goods_casket_easy	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15135	sailing_chance_encounter_lost_goods_casket_elite	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15134	sailing_chance_encounter_lost_goods_casket_hard	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15136	sailing_chance_encounter_lost_goods_casket_master	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15133	sailing_chance_encounter_lost_goods_casket_medium	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15130	sailing_chance_encounter_lost_goods_ironwood	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15128	sailing_chance_encounter_lost_goods_mahogany	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15126	sailing_chance_encounter_lost_goods_oak	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15127	sailing_chance_encounter_lost_goods_teak	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15125	sailing_chance_encounter_lost_goods_wood	sailing	configs/sailing.npc	high	stem sailing_chance_encounter
+npc	15123	sailing_chance_encounters_clam	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15115	sailing_chance_encounters_glow	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15149	sailing_chance_encounters_rescue_dog1_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15150	sailing_chance_encounters_rescue_dog1_passenger	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15137	sailing_chance_encounters_rescue_man1_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15139	sailing_chance_encounters_rescue_man2_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15147	sailing_chance_encounters_rescue_wilson_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15141	sailing_chance_encounters_rescue_woman1_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15143	sailing_chance_encounters_rescue_woman2_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15145	sailing_chance_encounters_rescue_woman3_adrift	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15119	sailing_chance_encounters_wind_high	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15117	sailing_chance_encounters_wind_low	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15118	sailing_chance_encounters_wind_med	sailing	configs/sailing.npc	high	stem sailing_chance_encounters
+npc	15166	sailing_charting_drink_crate_blue_lagoon_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15165	sailing_charting_drink_crate_corpse_reviver_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15171	sailing_charting_drink_crate_fish_stoutier_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15175	sailing_charting_drink_crate_monkfish_stout_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15176	sailing_charting_drink_crate_monkfish_stout_effect_dead	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15162	sailing_charting_drink_crate_platinum_rum_effect_dwarf	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15170	sailing_charting_drink_crate_possible_albumen_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15177	sailing_charting_drink_crate_sailing_cat_effect	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15163	sailing_charting_drink_crate_snake_gravy_effect_snakeling	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15174	sailing_charting_drink_crate_wild_whisky_effect_chinchompa	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15173	sailing_charting_drink_crate_wild_whisky_effect_racoon	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15172	sailing_charting_drink_crate_wild_whisky_effect_squirrel	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15167	sailing_charting_drink_troll_dad	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15168	sailing_charting_drink_troll_ice	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15169	sailing_charting_drink_troll_thrower	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15155	sailing_charting_mermaid_guide_1	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15156	sailing_charting_mermaid_guide_2	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15157	sailing_charting_mermaid_guide_3	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15158	sailing_charting_mermaid_guide_4	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15159	sailing_charting_mermaid_guide_5	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15154	sailing_charting_weather_troll	sailing	configs/sailing.npc	high	stem sailing_charting
+npc	15346	sailing_crew_ghost_jenkins_cargo	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15347	sailing_crew_ghost_jenkins_cargo_2	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15348	sailing_crew_ghost_jenkins_cargo_3	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15342	sailing_crew_ghost_jenkins_dock	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15345	sailing_crew_ghost_jenkins_ship_no_op	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15344	sailing_crew_ghost_jenkins_ship_op	sailing	configs/sailing.npc	high	stem sailing_crew
+npc	15341	sailing_crew_ghost_jenkins_world	sailing	configs/sailing.npc	high	stem sailing_crew; hint is false
+npc	15234	sailing_dolphin	sailing	configs/sailing.npc	high	stem sailing
+npc	15236	sailing_dolphin_baby	sailing	configs/sailing.npc	high	stem sailing
+npc	15235	sailing_dolphin_dead	sailing	configs/sailing.npc	high	stem sailing
+npc	15214	sailing_eagle_ray	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+loc	30428	mahogany_tree_1_dead	skill_farming	configs/farming.loc	high	hardwood tree patch; skill thing
+npc	15215	sailing_eagle_ray_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15226	sailing_frigatebird	sailing	configs/sailing.npc	high	stem sailing; port task bounty
+npc	15227	sailing_frigatebird_dead	sailing	configs/sailing.npc	high	stem sailing; port task bounty

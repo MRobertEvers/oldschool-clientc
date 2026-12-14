@@ -1,0 +1,88 @@
+ACCURACY on records that already have a home (rule's folder == their folder)
+rule                   type        covered  correct     pct
+follows_owner          loc            1726     1716   99.4%
+follows_owner          npc             113       13   11.5%
+follows_owner          obj             120      120  100.0%
+follows_owner          varp              1        0    0.0%
+lostcity_home          inv             112        1    0.9%
+lostcity_home          loc             663      336   50.7%
+lostcity_home          npc             270      234   86.7%
+lostcity_home          obj             574      530   92.3%
+lostcity_home          param            14       14  100.0%
+name_family            inv              19        7   36.8%
+name_family            loc            1525     1522   99.8%
+name_family            npc             397      397  100.0%
+name_family            obj             541      541  100.0%
+name_family            varp            579      564   97.4%
+placement_area         loc            1393       26    1.9%
+placement_area         npc             478      161   33.7%
+single_script_folder   inv             253      250   98.8%
+single_script_folder   loc            1375      591   43.0%
+single_script_folder   npc            1207     1150   95.3%
+single_script_folder   obj             819      259   31.6%
+single_script_folder   varbit            2        0    0.0%
+single_script_folder   varp            247      222   89.9%
+
+lostcity_home          all types     1633     1115   68.3%
+dbrow_table            all types        0        0    0.0%
+follows_owner          all types     1960     1849   94.3%
+single_script_folder   all types     3903     2472   63.3%
+placement_area         all types     1871      187   10.0%
+name_family            all types     3061     3031   99.0%
+
+LostCity home vs ours, top disagreements (LostCity's folder, mapped -> our folder):
+     26  quests/quest_viking -> ours doors
+     22  quests/quest_mm -> ours ladders_stairs
+     21  areas/area_kalphite -> ours ladders_stairs
+     18  quests/quest_itwatchtower -> ours ladders_stairs
+     16  minigames/game_trawler -> ours ladders_stairs
+     14  minigames/game_gamesroom/general -> ours ladders_stairs
+     11  quests/quest_troll -> ours ladders_stairs
+     11  quests/quest_troll -> ours doors
+     10  quests/quest_biohazard -> ours doors
+     10  quests/quest_legends -> ours doors
+      9  quests/quest_upass -> ours ladders_stairs
+      9  general_use -> ours skill_combat
+      8  areas/area_varrock -> ours shop/varrock
+      8  quests/quest_ikov -> ours doors
+      8  areas/area_ardougne_west -> ours doors
+      8  quests/quest_zombiequeen -> ours doors
+      8  quests/quest_regicide -> ours skill_agility
+      8  quests/quest_viking -> ours ladders_stairs
+      8  minigames/game_gamesroom/general -> ours doors
+      7  quests/quest_zombiequeen -> ours ladders_stairs
+      7  quests/quest_dragon -> ours doors
+      7  quests/quest_horror -> ours ladders_stairs
+      7  skill_agility -> ours ladders_stairs
+      7  skill_woodcutting -> ours skill_combat
+      6  areas/area_alkharid -> ours shop/al_kharid
+
+trusted (rule, type) pairs, most accurate first (>= 90% on >= 20 records; the rest is evidence only):
+  inv        single_script_folder
+  loc        name_family > follows_owner
+  npc        name_family > single_script_folder
+  obj        name_family > follows_owner > lostcity_home
+  varp       name_family
+
+PLACED by rule (unorganized records)
+  follows_owner          loc           1609
+  follows_owner          obj           3466
+  lostcity_home          obj           1838
+  name_family            loc            194
+  name_family            npc             97
+  name_family            obj            201
+  name_family            varp            54
+  single_script_folder   inv             49
+  single_script_folder   npc           4442
+  total placed 11950
+STAY in _unpack (no text, no evidence, no real data): {'dbrow': 8285, 'dbtable': 11, 'enum': 4197, 'healthbar': 62, 'hitsplat': 31, 'idk': 305, 'inv': 554, 'loc': 5775, 'mapelement': 119, 'npc': 851, 'obj': 1021, 'overlay': 659, 'param': 1892, 'seq': 6627, 'spotanim': 2833, 'struct': 1267, 'underlay': 264, 'varbit': 13703, 'varc': 1595, 'varp': 2493}, total 52544
+
+GENERIC records (one definition, many places), unorganized:
+  npc: placed in >= 2 areas 302 (with real data 285); a display name shared by >= 5 records and placed in >= 2 squares 349
+  loc: placed in >= 2 areas 5062 (with real data 422); a display name shared by >= 5 records and placed in >= 2 squares 2877
+  obj: used by records of >= 2 homes 1064 (drop tables, shops, quests sharing it)
+
+BATCHES: kept 0000-0008 (2304 records); rebuilt 0009-0494: 486 files, 119874 records (+6 held-out each while the pool lasts: 1548 used); first type per batch {'npc': 32, 'obj': 102, 'loc': 209, 'dbrow': 36, 'dbtable': 1, 'enum': 8, 'inv': 1, 'mapelement': 5, 'param': 4, 'seq': 35, 'spotanim': 6, 'struct': 12, 'varbit': 25, 'varp': 10}
+  per type: {'npc': 7659, 'obj': 25519, 'loc': 51728, 'dbrow': 8964, 'dbtable': 263, 'enum': 1796, 'healthbar': 28, 'hitsplat': 52, 'idk': 2, 'inv': 159, 'mapelement': 1147, 'param': 878, 'seq': 8660, 'spotanim': 1645, 'struct': 2784, 'varbit': 6220, 'varp': 2370}; with real data: {'npc': 4385, 'obj': 327, 'loc': 2969, 'varp': 151}; carrying family_home: {'npc': 55}
+  name families bigger than a batch (split): 7
+  folder registry answers/_folders.tsv: 84 declared folders

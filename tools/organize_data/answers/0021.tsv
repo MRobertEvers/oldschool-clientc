@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	2524	sos_death_skeleton_armed	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2525	sos_death_skeleton_armed2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2526	sos_death_skeleton_armed3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2520	sos_death_skeleton_unarmed	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2521	sos_death_skeleton_unarmed2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2522	sos_death_skeleton_unarmed3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2523	sos_death_skeleton_unarmed4	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2498	sos_fam_fleshcrawler	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2499	sos_fam_fleshcrawler2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2500	sos_fam_fleshcrawler3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+obj	20964	raids_vial_prayer_weak_4	minigames/minigame_cox	configs/cox.obj	medium	raids_ stem; CoX prayer enhance potion
+npc	2510	sos_fam_giantrat	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2511	sos_fam_giantrat2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2512	sos_fam_giantrat3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2513	sos_fam_rat	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2504	sos_fam_zombie2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2505	sos_fam_zombie2_b	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2506	sos_fam_zombie2_c	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2507	sos_fam_zombie_armed	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2508	sos_fam_zombie_armed2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2509	sos_fam_zombie_armed3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2501	sos_fam_zombie_unarmed	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2502	sos_fam_zombie_unarmed2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2503	sos_fam_zombie_unarmed3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2474	sos_pest_catablepon	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2475	sos_pest_catablepon2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2476	sos_pest_catablepon3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2478	sos_pest_spider	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2484	sos_war_goblin_armed	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2487	sos_war_goblin_armed2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2486	sos_war_goblin_green_soldier_1	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2489	sos_war_goblin_green_soldier_2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2485	sos_war_goblin_helmet	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2488	sos_war_goblin_helmet2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2481	sos_war_minotaur	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2482	sos_war_minotaur2	areas/area_stronghold	configs/stronghold.npc	medium	stem sos_; siblings placed stronghold
+npc	2483	sos_war_minotaur3	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2492	sos_war_rat	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	2490	sos_war_wolf	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+obj	24641	2dosedivinebastion	skill_herblore	configs/herblore.obj	medium	potion obj; name family herblore
+npc	2491	sos_war_wolf2	areas/area_stronghold	configs/stronghold.npc	high	stem sos_; placed stronghold
+npc	4006	sote_carla	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; Song of the Elves cast
+npc	8807	sote_carla_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; Song of the Elves cast
+npc	8922	sote_cave_warrior_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; Iorwerth cast
+npc	8923	sote_cave_warrior_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; Iorwerth cast
+npc	8863	sote_citizen_female_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8864	sote_citizen_female_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8794	sote_elena_cutscene_nomove	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8932	sote_elf_rebel_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8933	sote_elf_rebel_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8934	sote_elf_rebel_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8935	sote_elf_rebel_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8946	sote_elf_rebel_1_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; upass part of quest
+npc	8947	sote_elf_rebel_2_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; upass part of quest
+npc	8948	sote_elf_rebel_3_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; upass part of quest
+npc	8949	sote_elf_rebel_4_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; upass part of quest
+npc	8871	sote_essyllt_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8872	sote_essyllt_cutscene_armed	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8848	sote_gnome	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	3430	sote_halgrive	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8803	sote_halgrive_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8802	sote_halgrive_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8847	sote_head_mourner	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	4557	sote_iestin_ruined_lletya	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	4261	sote_ilfeen	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	8936	sote_iorwerth_warrior_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8937	sote_iorwerth_warrior_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8938	sote_iorwerth_warrior_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	1394	garden_trolley	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	single script folder gardenoftranquility
+npc	8939	sote_iorwerth_warrior_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8877	sote_iorwerth_warrior_cutscene_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8878	sote_iorwerth_warrior_cutscene_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8879	sote_iorwerth_warrior_cutscene_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8880	sote_iorwerth_warrior_cutscene_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8881	sote_iorwerth_warrior_cutscene_5	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8882	sote_iorwerth_warrior_cutscene_6	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8883	sote_iorwerth_warrior_cutscene_7	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8884	sote_iorwerth_warrior_cutscene_8	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8885	sote_iorwerth_warrior_cutscene_9	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8886	sote_iorwerth_warrior_cutscene_10	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	4260	sote_islwyn	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	8823	sote_islwyn_battle	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	3983	sote_jethick	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8806	sote_jethick_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8942	sote_kamen	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	3435	sote_kilron	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8841	sote_kilron_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8805	sote_kilron_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8940	sote_klank	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8851	sote_knight	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8852	sote_knight2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	4549	sote_lady_hefin	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	8908	sote_lady_hefin_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	4550	sote_lady_hefin_wander	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	4539	sote_lady_trahaearn	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	8895	sote_lady_trahaearn_upass	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8896	sote_lady_trahaearn_upass_pre	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+obj	32743	cargo_crate_planks_rellekka	sailing	configs/cargo_crates_bas.obj	medium	name family cargo_crate; sailing crates
+npc	8842	sote_lathas_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8785	sote_library_book_1	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	8786	sote_library_book_2	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	8787	sote_library_book_3	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	8788	sote_library_book_4	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	8789	sote_library_book_5	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	8790	sote_library_book_6	quests/quest_songoftheelves	configs/songoftheelves.npc	medium	stem sote_; unnamed library prop
+npc	4546	sote_lord_crwys	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_; placed tirannwn
+npc	8873	sote_lord_iorwerth_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8875	sote_lord_iorwerth_cutscene_orb	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8844	sote_mourner_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8845	sote_mourner_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8846	sote_mourner_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8941	sote_niloof	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	3431	sote_omart	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8840	sote_omart_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8804	sote_omart_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8849	sote_paladin	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8850	sote_paladin2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8831	sote_resistance_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8832	sote_resistance_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8833	sote_resistance_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8834	sote_resistance_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8835	sote_resistance_5	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8838	sote_resistance_elena	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8839	sote_resistance_jethick	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8837	sote_resistance_kilron	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8836	sote_resistance_omart	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+loc	11988	100_osman_door_summer_open	stay	-	medium	osman door; quest 100 not in taxonomy
+npc	8780	sote_seren_amlodd	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8778	sote_seren_cadarn	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8779	sote_seren_crwys	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	1149	sote_seren_forgotten	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8782	sote_seren_hefin	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8784	sote_seren_iorwerth	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8777	sote_seren_ithell	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8781	sote_seren_meilyr	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8776	sote_seren_memory	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8783	sote_seren_trahaearn	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8775	sote_seren_vis	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8943	sote_thorgel	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8945	sote_tyras_guard	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8961	sote_tyras_guard_battle	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8962	sote_tyras_guard_battle_heal	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8963	sote_tyras_guard_catapult	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8964	sote_tyras_guard_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	8951	sote_upass_barrier	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8952	sote_upass_barrier_noop	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8953	sote_upass_iorwerth_warrior_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8954	sote_upass_iorwerth_warrior_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8955	sote_upass_iorwerth_warrior_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8956	sote_upass_iorwerth_warrior_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8957	sote_upass_rebel_warrior_1	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8958	sote_upass_rebel_warrior_2	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8959	sote_upass_rebel_warrior_3	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8960	sote_upass_rebel_warrior_4	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_
+npc	8815	sote_ysgawyn_cutscene	quests/quest_songoftheelves	configs/songoftheelves.npc	high	stem sote_ cutscene
+npc	16229	sotfa_forest_ancient_feral_vyre_1	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; vyre cast guess
+npc	16230	sotfa_forest_ancient_feral_vyre_2	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; vyre cast guess
+npc	16231	sotfa_forest_ancient_feral_vyre_3	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; vyre cast guess
+npc	16232	sotfa_forest_ancient_feral_vyre_4	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; vyre cast guess
+npc	16238	sotfa_forest_blood_serpent	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; vyre cast guess
+npc	16240	sotfa_forest_butterfly	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16233	sotfa_forest_maxilla_beast	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16239	sotfa_forest_nasty_tree	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16236	sotfa_forest_nylocas_fighting_melee	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16237	sotfa_forest_nylocas_fighting_ranged	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16234	sotfa_forest_nylocas_incoming_melee	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	16235	sotfa_forest_nylocas_incoming_ranged	quests/quest_sinsofthefather	configs/sinsofthefather.npc	low	stem sotf-; family kept together
+npc	12062	sotn_assassin_combat	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12047	sotn_evelot_combat	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12048	sotn_hazeel_cultist_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12052	sotn_hazeel_cutscene	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	1222	sotn_hazeel_hideout	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	4577	sotn_hazeel_troll	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12065	sotn_jhallan_cutscene	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12064	sotn_jhallan_ghorrock	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12059	sotn_khazard_combat	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12057	sotn_khazard_cutscene	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12056	sotn_khazard_ghorrock_2	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	11963	sotn_khazard_hideout	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12058	sotn_khazard_sword_cutscene	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	11964	sotn_khazard_troll	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12060	sotn_khazard_troll_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	12054	sotn_khazard_vis	quests/quest_secretsofthenorth	configs/secretsofthenorth.npc	high	stem sotn_; Secrets of the North
+npc	10531	soul_wars_avatar_blue	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10532	soul_wars_avatar_red	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10539	soul_wars_barricade_blue	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10540	soul_wars_barricade_red	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10527	soul_wars_control_npc	minigames/minigame_soul_wars	configs/soul_wars.npc	high	stem soul_wars_; placed isle of souls
+npc	10530	soul_wars_imp	minigames/minigame_soul_wars	configs/soul_wars.npc	high	stem soul_wars_; placed isle of souls
+npc	10538	soul_wars_player_ghost	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10536	soul_wars_soul_strong_1	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10537	soul_wars_soul_strong_2	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10534	soul_wars_soul_weak_1	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10535	soul_wars_soul_weak_2	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10520	soul_wars_tut_blue_boss	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10519	soul_wars_tut_imp_multi_child_chat	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10518	soul_wars_tut_imp_obelisk	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10554	soul_wars_tut_imp_obelisk_multi_parent_chat	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10517	soul_wars_tut_imp_ruins	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10521	soul_wars_tut_red_boss	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10525	soul_wars_tut_soul_strong_1	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10526	soul_wars_tut_soul_strong_2	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10523	soul_wars_tut_soul_weak_1	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10524	soul_wars_tut_soul_weak_2	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10522	soul_wars_tut_wolf	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	10533	soul_wars_wolf	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soul_wars_; minigame
+npc	4692	soulbane_bear	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	4694	soulbane_conf_beast	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	4693	soulbane_fear_beast	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	4691	soulbane_goblin	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	4689	soulbane_rat	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	4690	soulbane_rat2	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; sibling placed tolnas rift
+npc	4688	soulbane_unicorn	quests/quest_soulsbane	configs/soulsbane.npc	high	stem soulbane_; placed tolnas rift
+npc	3104	souless	quests/quest_upass	configs/quest_upass.npc	medium	underground pass soulless; squares 33_73
+npc	508	souless_vis	quests/quest_upass	configs/quest_upass.npc	medium	sibling of souless; underground pass
+npc	9213	soulman	quests/quest_upass	configs/quest_upass.npc	high	lostcity upass; placed 33_73
+npc	3566	soulwars_pet_blue	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soulwars_; Soul Wars pet
+npc	5008	soulwars_pet_red	minigames/minigame_soul_wars	configs/soul_wars.npc	medium	stem soulwars_; Soul Wars pet
+npc	10435	sourhog	areas/area_misthalin_underground	configs/misthalin_underground.npc	medium	placed misthalin underground
+npc	3019	spider	npc	configs/spider.npc	medium	generic spider; many areas
+npc	10652	spider_nocombat2	areas/area_camdozaal	configs/camdozaal.npc	medium	placed camdozaal only
+npc	10442	spider_noncombat	areas/area_darkmeyer	configs/darkmeyer.npc	medium	placed darkmeyer only
+npc	10443	spider_that_spawns_vampyres	areas/area_mortmyre	configs/mortmyre.npc	high	placed mortmyre; lostcity mortmyre
+npc	12001	spindel_spiderling	bosses/boss_wilderness_singles	configs/bosses.npc	medium	Spindel wilderness boss spawn
+npc	5371	spirit_of_scorpius	quests/quest_itgronigen	configs/quest_itgronigen.npc	high	lostcity grave_of_scorpius; placed 38_50
+npc	14681	spiritofadventure_bernina	stay	-	medium	unknown family; no placement
+npc	14682	spiritofadventure_bernina_mountain	stay	-	medium	unknown family; no placement
+npc	14683	spiritofadventure_bernina_vis	stay	-	medium	unknown family; no placement
+npc	4737	squire	areas/area_falador	configs/falador.npc	high	lostcity falador; placed falador
+npc	12854	squirrel_1	areas/area_varlamore	configs/varlamore.npc	medium	placed varlamore
+npc	12855	squirrel_2	areas/area_varlamore	configs/varlamore.npc	medium	placed varlamore
+npc	12856	squirrel_3	areas/area_varlamore	configs/varlamore.npc	medium	placed varlamore
+npc	14222	stag	areas/area_varlamore	configs/varlamore.npc	medium	placed varlamore
+npc	3364	stankers	areas/area_seers	configs/seers.npc	high	lostcity seers; placed seers
+npc	10632	star_sprite	minigames/game_shootingstars	configs/star.npc	medium	stem star_; shooting stars
+npc	10627	star_timer_npc	minigames/game_shootingstars	configs/star.npc	medium	stem star_; shooting stars
+npc	10633	star_trader	minigames/game_shootingstars	configs/star.npc	medium	stem star_; shooting stars trader
+obj	12422	trail_mage_wand	trail	configs/trail.obj	medium	stem trail_; clue reward wand
+npc	10630	star_trader_1op	minigames/game_shootingstars	configs/star.npc	medium	stem star_; shooting stars trader
+npc	10631	star_trader_2op	minigames/game_shootingstars	configs/star.npc	medium	stem star_; shooting stars trader
+npc	488	stormcloud_non_attacking	stay	-	medium	placed 41_81 unknown square
+npc	5212	straven	areas/varrock	configs/varrock.npc	medium	lostcity varrock; phoenix gang
+npc	16181	sugadinti_combat	stay	-	medium	no placement or stem evidence
+npc	15503	superior_aquanite_nolure	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	14031	superior_cave_crawler_ice	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	15501	superior_chilled_jelly	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	14520	superior_custodian	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	10400	superior_drake	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	10401	superior_drake_death	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	7408	superior_gargoyle_dead	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	10402	superior_hydra	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	7398	superior_kourend_bloodveld	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	7400	superior_kourend_jelly	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	7403	superior_kourend_spectre	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	7649	superior_nechryael_magic_spawn	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior
+npc	6716	superior_nechryael_melee_spawn	skill_slayer	configs/slayer.npc	medium	stem superior_; slayer superior

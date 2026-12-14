@@ -1,0 +1,2 @@
+bosses/boss_hueycoatl	The Hueycoatl boss: twelve huey_* records (head phases, tail, body part, pet, seers) share one stem.
+quests/quest_impetuousimpulses	Impetuous Impulses miniquest: nine ii_* records (precursors, maze timers, circle drawer, wandering impling) share one stem.
