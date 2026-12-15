@@ -11373,6 +11373,13 @@ test-unpack-dump:
 test-organize-apply:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_apply.py
 
+# tools/organize_worlds.py: a world's own two-file records made whole in its
+# configs/<world>/ file, or left split when its client would change; on a
+# small tree the test writes. No cache, no content tree.
+.PHONY: test-organize-worlds
+test-organize-worlds:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_worlds.py
+
 # `cachepack organize` (docs/ORGANIZE.md) on a small world the test writes: a
 # revision's inv records in every shape (an authored section with comments, a
 # generated layer, a record the export alone states, a parked contradiction, a
