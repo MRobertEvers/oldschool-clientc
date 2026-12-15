@@ -9489,6 +9489,19 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 		"SERVCACHE_ARGS = <content> <server pack> <server cache> <script pack dir> <client cache> <scratch dir>" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
 
+# The semantic checker's dumper: boots the server's content loader on one cache
+# pair and writes what the engine holds per record, as effective values
+# (torirsserver/test/servcache_semantic.c). tools/servcache_semantic_check.py
+# runs it on two pairs and compares; it is the acceptance test for a content
+# change that may move server bytes but must not move behaviour.
+.PHONY: servcache-semantic
+servcache-semantic: $(OBJ_DIR)/servcache_semantic
+$(OBJ_DIR)/servcache_semantic: torirsserver/test/servcache_semantic.c $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
+		$(RSPROT_INCLUDES) -o $@ torirsserver/test/servcache_semantic.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+
 # A live reload in the server-cache mode leaves the world holding what today's
 # reload does, edit by edit (an npc's server field, a script body, a `.spawn`
 # row added and removed, a suppression row, nothing at all), and the reload's

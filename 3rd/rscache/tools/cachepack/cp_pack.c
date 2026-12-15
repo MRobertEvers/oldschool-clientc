@@ -369,20 +369,30 @@ client_keys_check(
                 verdict = param_line ? CP_CLIENT_KEY_DIFFERS
                                      : cp_client_key_verdict(field, cache_states, equal);
                 adds = field && field->server_section == RSCACHE_REGISTER_SERVER_SECTION_ADDS;
+                /* A key the cache does not state, on a type whose full order
+                 * rows say what the cache stated (cp_order_full_rows): the
+                 * server's alone, never encoded on the revision's client
+                 * (pure_revision_view). An ADDITIONAL field, not a
+                 * contradiction. */
+                if( !param_line && !cache_states && cp_order_full_rows_named(type) )
+                    verdict = CP_CLIENT_KEY_ACCEPT;
             }
             if( verdict == CP_CLIENT_KEY_ACCEPT )
                 continue;
             if( ctx->client_keys_write[0] )
             {
+                char line[1600];
+
                 if( verdict == CP_CLIENT_KEY_REDUNDANT )
                 {
-                    char line[1600];
-
                     snprintf(line, sizeof(line), "%s\t%s", entry, path);
                     ck_push(&ctx->ck_equal, &ctx->ck_equal_count, line);
                 }
                 else
-                    ck_push(&ctx->ck_found, &ctx->ck_found_count, entry);
+                {
+                    snprintf(line, sizeof(line), "%s = %s", entry, cache ? cache : "default");
+                    ck_push(&ctx->ck_found, &ctx->ck_found_count, line);
+                }
                 continue;
             }
             {
@@ -393,8 +403,19 @@ client_keys_check(
             }
             if( found )
             {
+                const char* declared = ctx->client_key_values[found - ctx->client_keys];
+
                 ctx->client_key_hits[found - ctx->client_keys] = 1;
                 cp_records_note_hit(block->debugname, *found);
+                /* The parked entry carries the cache's value, which the pure
+                 * client encodes: it must be the cache's. */
+                if( !client_value_equal(ctx, key, cache ? cache : "default", declared) )
+                {
+                    fprintf(stderr,
+                            "cachepack: %s: `%s = %s`: the cache's copy of the record says `%s`\n",
+                            ctx->client_keys_path, entry, declared, cache ? cache : "default");
+                    ok = 0;
+                }
             }
             if( verdict == CP_CLIENT_KEY_REDUNDANT )
             {
@@ -2378,6 +2399,28 @@ param_is_server_only(
            lc_pack_find(&ctx->names.client_ours[CP_TYPE_PARAM], name) < 0;
 }
 
+/* Whether the type a register describes (its `type` is the config type's
+ * name) has full order rows (cp_order_full_rows). */
+static int
+register_full_rows(const struct RSCache_Register* fields)
+{
+    return cp_order_full_rows_named(fields->type);
+}
+
+/* Which record a client view is built from (client_view_build `project`). */
+enum
+{
+    /* A world's own record on a pure client: as written. */
+    CP_VIEW_AS_WRITTEN = 0,
+    /* A server record: register fields projected into the param map. */
+    CP_VIEW_PROJECTED = 1,
+    /* A labelled revision's record on its pure client: as the cache stated it
+     * (pure_revision_view finishes it). Params pass as written for a type with
+     * full order rows (the row says which the cache stored); for another type a
+     * server-only param or a dropped register field is left out. */
+    CP_VIEW_REVISION = 2,
+};
+
 /*
  * The record as an encoder is handed it. `for_client` 1: a client body, so a
  * server-only param's line is left out (the server's own copy of the record,
@@ -2425,7 +2468,9 @@ client_view_build(
          * stays, whatever the register says the tree's value of it is for
          * (`[npc.attackrate] client = drop` is param 14, which Jagex's npcs
          * state). */
-        if( !field && !project && strcmp(rec->lines[i].key, "param") == 0 )
+        if( !field && strcmp(rec->lines[i].key, "param") == 0 &&
+            (project == CP_VIEW_AS_WRITTEN ||
+             (project == CP_VIEW_REVISION && register_full_rows(fields))) )
         {
             if( !view_push(view, rec->lines[i].key, rec->lines[i].value, 0) )
                 return 0;
@@ -2481,7 +2526,7 @@ client_view_build(
      * statement is also the *merged* one, so an authored override has already won
      * by the time this runs.
      */
-    for( int f = 0; project && f < fields->count; f++ )
+    for( int f = 0; project == CP_VIEW_PROJECTED && f < fields->count; f++ )
     {
         const struct RSCache_RegisterField* field = &fields->entries[f];
         char scratch[512];
@@ -2561,6 +2606,87 @@ client_view_build(
             if( !view_push(view, (char*)spec->key, (char*)CP_VALUE_DEFAULT, 0) )
                 return 0;
         }
+    }
+    return 1;
+}
+
+/*
+ * A labelled revision's record on its pure client, finished: the block states
+ * what the server uses and the client is Jagex's, so
+ *
+ *   - a `param=` line whose param the cache did not store (its full order
+ *     row's `249[...]`, cp_order_params) is the server's alone and is left out
+ *     (a type with full rows; the rest of the keys the cache did not state are
+ *     left out by cp_order_apply's `stated_only`);
+ *   - a key the declared-differences list (`[sources] client_keys`) names for
+ *     this record takes the list's value, the cache's.
+ *
+ * Returns 0 (reported) for a type with full rows whose record has no row.
+ */
+static int
+pure_revision_view(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    const struct CP_MergedRecord* rec,
+    struct CP_ClientView* view)
+{
+    const struct CP_Type* type = cp_type(type_id);
+
+    if( cp_order_full_rows(type_id) )
+    {
+        int stored[512];
+        int count = cp_order_params(ctx, type_id, id, stored, 512);
+        int w = 0;
+        int params = 0;
+
+        if( count < 0 )
+        {
+            fprintf(stderr,
+                    "cachepack: %s [%s]: no row in %s's order file, so which keys the cache "
+                    "states is unknown: re-run `cachepack unpack %s <cache>`\n",
+                    type->name, rec->debugname, ctx->rev_name, ctx->rev_name);
+            return 0;
+        }
+        assert(count <= 512);
+        for( int l = 0; l < view->config.count; l++ )
+        {
+            struct CP_ConfigLine line = view->config.lines[l];
+            int keep = 1;
+
+            if( strcmp(line.key, "param") == 0 && !cp_value_is_default(line.value) )
+            {
+                char subkey[128];
+                int param;
+
+                map_subkey(line.value, subkey, sizeof(subkey));
+                param = cp_name_find(ctx, CP_TYPE_PARAM, subkey);
+                keep = 0;
+                for( int k = 0; k < count && !keep; k++ )
+                    keep = stored[k] == param;
+                params += keep;
+            }
+            else if( strcmp(line.key, "param") == 0 )
+                keep = 0;
+            if( keep )
+                view->config.lines[w++] = line;
+        }
+        view->config.count = w;
+        if( !params && !view_push(view, (char*)"param", (char*)CP_VALUE_DEFAULT, 0) )
+            return 0;
+    }
+    for( int l = 0; ctx->client_keys_on && l < view->config.count; l++ )
+    {
+        char entry[512];
+        const char* want = entry;
+        char* const* found;
+
+        snprintf(entry, sizeof(entry), "%s %s %s", type->name, view->config.lines[l].key,
+                 rec->debugname);
+        found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count,
+                        sizeof(*ctx->client_keys), ck_compare);
+        if( found )
+            view->config.lines[l].value = ctx->client_key_values[found - ctx->client_keys];
     }
     return 1;
 }
@@ -2903,7 +3029,7 @@ pack_server_records_in(
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, fields, rec, 1, &view, &projected, &view_errors, 0,
+        if( !client_view_build(ctx, fields, rec, CP_VIEW_PROJECTED, &view, &projected, &view_errors, 0,
                                &withheld) )
         {
             client_view_free(&view);
@@ -3112,10 +3238,7 @@ pack_type(
     int view_errors = 0;
     int withheld = 0;
     int ok = 1;
-    struct CP_ConfigFile export_layer;
-    int export_kept = 0;
 
-    memset(&export_layer, 0, sizeof(export_layer));
     if( found_count <= 0 )
     {
         /* A type the source tree does not carry is not an error: a partial unpack
@@ -3178,29 +3301,15 @@ pack_again:
             ok = client_keys_check(ctx, type->name, &merged, &layer, found[i]);
         if( ok )
             ok = cp_merge_add(&merged, &layer, cp_merge_rank_for(i, found[i]), found[i]);
-        /* A pure client merges the export again on its own (below): the
-         * parse is kept for it, not done twice. */
-        if( ok && i == 0 && ctx->client_pure && !export_kept )
-        {
-            export_layer = layer;
-            export_kept = 1;
-        }
-        else
-            cp_config_file_free(&layer);
+        cp_config_file_free(&layer);
     }
     if( !ok )
     {
-        if( export_kept )
-            cp_config_file_free(&export_layer);
         cp_merge_free(&merged);
         return 0;
     }
     if( delta && cp_records_unsafe(type_id) )
     {
-        if( export_kept )
-            cp_config_file_free(&export_layer);
-        memset(&export_layer, 0, sizeof(export_layer));
-        export_kept = 0;
         cp_merge_free(&merged);
         delta = 0;
         goto pack_again;
@@ -3234,58 +3343,55 @@ pack_again:
     RSCache_RegisterLoad(&fields, ctx->srcdir, type->name);
 
     /*
-     * A pure client (`[sources] client = pure`, CP_Ctx.client_pure): the client
-     * records are the rank-0 layer's alone, merged on their own. Not the rank-0
-     * lines of `merged`: an overlay that restates a key REPLACES the rank-0 line
-     * there, so the cache's value is no longer in it.
+     * A pure client (`[sources] client = pure`, CP_Ctx.client_pure), two kinds
+     * of record:
+     *
+     *   - the labelled revision's own (`merged`'s records a rank-0 file first
+     *     declared): the block states what the SERVER uses, and the client is
+     *     Jagex's, so each is encoded from the merged record as the cache
+     *     stated it (pure_revision_view): a client key the cache did not state
+     *     is the server's alone (the full `.order` row, cp_order_full_rows), a
+     *     param line the cache did not store likewise, and a key the server
+     *     deliberately holds at another value takes the cache's from the
+     *     declared-differences list (`[sources] client_keys`);
+     *   - the world's own (a `*.<type>` file in a folder of the type's client
+     *     tables, cp_revconfig.c): encoded as written; one the revision also
+     *     states replaces it whole.
      */
     struct CP_MergeSet pure;
-    const struct CP_MergeSet* client_set = &merged;
     int pure_skipped = 0;
+    int revision_count = 0;
 
     memset(&pure, 0, sizeof(pure));
     if( ctx->client_pure )
     {
-        struct CP_ConfigFile layer;
-
         assert(!server_dir);
-        assert(cp_merge_rank_for(0, found[0]) == 0);
         pure.keys = type->keys;
         pure.fields = cp_ctx_fields(ctx, type_id);
         if( delta )
             cp_records_seed(type_id, &pure);
-        if( export_kept )
-        {
-            layer = export_layer;
-            export_kept = 0;
-        }
-        else if( !cp_records_load(type_id, delta, 0, found[0], &layer) )
-        {
-            fprintf(stderr, "cachepack: %s did not load (see above); refusing the pack\n",
-                    found[0]);
-            routing_free(&routing);
-            cp_merge_free(&merged);
-            return 0;
-        }
         /* The type's other client tables (cp_revconfig.c sets their folders):
          * a record such a table names has its body in a `*.<type>` file of the
-         * same folder. One the export also states is the world's replacement
-         * (the export's table excepts it, or the layout does not load); one
-         * only the world states is added. Only files directly in a table's
-         * folder count, and never the export's own folder. */
+         * same folder. Only files directly in a table's folder count, and never
+         * a revision file's folder. */
         {
             struct CP_ConfigFile world[CP_PACK_MAX_SOURCES];
             const char* world_path[CP_PACK_MAX_SOURCES];
             int world_count = 0;
 
-            for( int i = 1; i < found_count && ok; i++ )
+            char revision_dir[PATH_MAX];
+            int have_revision_dir = dir_real(found[0], revision_dir);
+
+            assert(cp_merge_rank_for(0, found[0]) == 0);
+            for( int i = 0; i < found_count && ok; i++ )
             {
                 int under = 0;
                 char dir[PATH_MAX];
-                char export_dir[PATH_MAX];
 
-                if( !dir_real(found[i], dir) || !dir_real(found[0], export_dir) ||
-                    strcmp(dir, export_dir) == 0 )
+                /* Never a file beside the revision's own records (examine.loc
+                 * sits beside the export): those are the revision's. */
+                if( cp_merge_rank_for(i, found[i]) == 0 || !dir_real(found[i], dir) ||
+                    (have_revision_dir && strcmp(dir, revision_dir) == 0) )
                     continue;
                 for( int r = 0; r < ctx->client_root_count && !under; r++ )
                 {
@@ -3304,35 +3410,6 @@ pack_again:
                 }
                 world_path[world_count++] = found[i];
             }
-            for( int c = 0; ok && c < layer.count; )
-            {
-                int replaced = 0;
-
-                for( int w = 0; w < world_count && !replaced; w++ )
-                {
-                    for( int k = 0; k < world[w].count && !replaced; k++ )
-                        replaced = strcmp(world[w].configs[k].debugname,
-                                          layer.configs[c].debugname) == 0;
-                }
-                if( !replaced )
-                {
-                    c++;
-                    continue;
-                }
-                for( int j = 0; j < layer.configs[c].count; j++ )
-                {
-                    free(layer.configs[c].lines[j].key);
-                    free(layer.configs[c].lines[j].value);
-                }
-                free(layer.configs[c].lines);
-                free(layer.configs[c].debugname);
-                memmove(&layer.configs[c], &layer.configs[c + 1],
-                        (size_t)(layer.count - c - 1) * sizeof(layer.configs[0]));
-                layer.count--;
-                stats->world_replaced++;
-            }
-            if( ok )
-                ok = cp_merge_add(&pure, &layer, 0, found[0]);
             for( int w = 0; w < world_count; w++ )
             {
                 /* A world record is its client section; its server params (if
@@ -3362,7 +3439,6 @@ pack_again:
                 cp_config_file_free(&world[w]);
             }
         }
-        cp_config_file_free(&layer);
         if( !ok )
         {
             routing_free(&routing);
@@ -3370,7 +3446,6 @@ pack_again:
             cp_merge_free(&merged);
             return 0;
         }
-        client_set = &pure;
     }
 
     /* One buffer for every record. 64 KB is comfortably past the largest config
@@ -3379,29 +3454,44 @@ pack_again:
     uint8_t* buffer = malloc(64 * 1024);
     int* client_ids = NULL;
     int client_id_count = 0;
+    /* A pure client: the revision's records (from `merged`) first, in their
+     * order, then the world's (from `pure`). Otherwise `merged` alone. */
+    int total = ctx->client_pure ? merged.count + pure.count : merged.count;
 
     assert(buffer);
 
-    for( int i = 0; i < client_set->count; i++ )
+    for( int i = 0; i < total; i++ )
     {
-        const struct CP_MergedRecord* rec = &client_set->records[i];
+        const struct CP_MergedRecord* rec =
+            i < merged.count ? &merged.records[i] : &pure.records[i - merged.count];
+        int revision = ctx->client_pure && i < merged.count;
         struct CP_ClientView view;
         int id = 0;
         uint32_t size;
 
         /* Its lookups of its own type's names are noted against it. */
         cp_records_current(type_id, rec->debugname);
-        if( ctx->client_pure )
+        if( revision )
         {
-            /* The export's records, and not its `[default]` block. Which ids the
-             * client holds is the layout's (its client tables; cp_revconfig.c
-             * refuses a written record the output does not list), not a base
-             * cache's: an exact build has none. */
+            /* The revision's records: what a rank-0 file declared, not its
+             * `[default]` block (the server's), and not one a world replaces. */
+            if( rec->origin_rank != 0 )
+                continue;
+            if( cp_merge_find(&pure, rec->debugname) )
+            {
+                stats->world_replaced++;
+                continue;
+            }
             if( record_is_defaults_block(rec) )
             {
                 pure_skipped++;
                 continue;
             }
+        }
+        else if( ctx->client_pure && record_is_defaults_block(rec) )
+        {
+            pure_skipped++;
+            continue;
         }
         else if( !routing_client_member(ctx, type_id, &fields, &routing, rec,
                                         &stats->membership_errors) )
@@ -3411,8 +3501,16 @@ pack_again:
             stats->failed++;
             continue;
         }
-        if( !client_view_build(ctx, &fields, rec, !ctx->client_pure, &view, &projected,
-                               &view_errors, 1, &withheld) )
+        if( !client_view_build(ctx, &fields, rec,
+                               revision ? CP_VIEW_REVISION : ctx->client_pure ? CP_VIEW_AS_WRITTEN
+                                                                             : CP_VIEW_PROJECTED,
+                               &view, &projected, &view_errors, 1, &withheld) )
+        {
+            client_view_free(&view);
+            stats->failed++;
+            continue;
+        }
+        if( revision && !pure_revision_view(ctx, type_id, id, rec, &view) )
         {
             client_view_free(&view);
             stats->failed++;
@@ -3435,8 +3533,16 @@ pack_again:
             stats->failed++;
             continue;
         }
-        /* In the order the cache it was unpacked from stored it (cp_order.h). */
-        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024);
+        /* In the order the cache it was unpacked from stored it (cp_order.h),
+         * and for a revision's record only what the cache stated. */
+        size = cp_order_apply(ctx, type_id, id, buffer, size, 64 * 1024, revision);
+        if( size == 0 )
+        {
+            fprintf(stderr, "cachepack: %s [%s]: not as the cache stated it (above)\n", type->name,
+                    rec->debugname);
+            stats->failed++;
+            continue;
+        }
         /* Through cp_client_put: the incremental client pack captures a type's
          * records to compare them with the cache before staging (cp_incremental.c). */
         if( !cp_client_put(edit, config_table, type->config_kind, id, buffer, size) )
@@ -3447,6 +3553,8 @@ pack_again:
         }
         stats->records++;
         stats->bytes += (int)size;
+        if( revision )
+            revision_count++;
         client_ids = realloc(client_ids, (size_t)(client_id_count + 1) * sizeof(int));
         assert(client_ids);
         client_ids[client_id_count++] = id;

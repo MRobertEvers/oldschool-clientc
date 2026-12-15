@@ -141,8 +141,8 @@ writes `server/scripts/osrs243/_unpack/all.<type>` with EVERY record of the cach
 (minus those `--organized` lists name), the id table only if an id lacked a name,
 and the stored order. On cache.osrs243 at content c026e9a4a7: 197,622 records in
 20 files, 3.8 s on Linux; each file is byte for byte `configs/osrs243/all.<type>`
-(the old export) without its header comment and without its 8,327,018
-`key=default` lines; the `.order` files and the id tables come out unchanged.
+(the old export) without its header comment, its server fields the table's;
+the `.order` files and the id tables come out unchanged.
 
 ## The command
 
@@ -182,13 +182,22 @@ to cp_text.c's escaping or to the key order is announced first.
 - No header, no comment: blocks only. LF line endings on every platform (the file
   is written binary). Blocks in ascending id order; the id is not in the block (the
   id table has it).
-- A block: `[name]`, then one `key=value` line per key the cache STATES, then one
-  blank line.
-- No `key=default` line: not for a client key the record does not state, not for
-  any server key (a client cache carries none). A list stated with no entries stays
-  `key=empty` (that is a statement). The packer completes an absent key exactly as
-  `cachepack missing` does (`default`, or `empty` where a sibling key is stated)
-  and fills server keys from the per-type default table.
+- A block: `[name]`, then EVERY key of the type, then one blank line (the
+  owner: "There should be no absent fields. Our policy is to explicitly state"):
+  - each client key: the cache's value, or `key=default` where the cache states
+    nothing (a list stated with no entries is `key=empty`), exactly as the
+    export (`configs/<rev>/all.<type>`) writes it, without its header;
+  - each server field: the value in the revision's server-field table,
+    `pack/<rev>/<type>.serverfields` (one `key=value` per field, a field the
+    register spells as a param as `param=<name>,<value>`; the one-shot
+    generator's common values, server_fields.generated.<type>, retired into
+    it). A table param joins the record's param map where its params are,
+    replacing a `param=default` marker, and never overrides a param the cache
+    stores. A revision with no table states each server field `key=default`.
+  A block that would leave a field of the type unstated is not written (the run
+  fails naming the record): the table must state every server field. A record
+  whose server fields differ from the table's carries authored data and lives
+  in a home with every field stated, not in the dump.
 - Key order: `name`, `desc`; then `model*`, `shape*`, `head*`; then `recol*`,
   `retex*`; then every other key in the decoder's order (cp_unpack.c `reorder`).
 - Values: cp_text.c's escaping (`\default` / `\empty` for a string that IS a

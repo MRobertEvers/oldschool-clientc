@@ -705,13 +705,18 @@ struct CP_Ctx
      *  `*.<type>` file. The export's own folder is one of them and is skipped
      *  as a source of world records (its body is found[0]). */
     char client_roots[16][1024];
-    /** `[sources] client_keys = <file>`: the client keys a server section
-     *  still states (one `<type> <key> <record>` per line), sorted; the build
-     *  refuses any other, an entry whose line is gone, and one whose value is
-     *  now the cache's. Loaded by cp_rev_open; hits reset per output. */
+    /** `[sources] client_keys = <file>`: the PARKED contradictions, a block's
+     *  client key the server holds at another value than the cache's (one
+     *  `<type> <key> <record> = <the cache's value>` per line), sorted; the
+     *  build refuses any other contradiction, an entry whose line is gone, and
+     *  one whose value is now the cache's. The pure client takes the entry's
+     *  value (cp_pack.c pure_revision_view). Loaded by cp_rev_open; hits reset
+     *  per output. */
     int client_keys_on;
     char client_keys_path[1024];
     char** client_keys;
+    /** Each entry's cache value, parallel to `client_keys`. */
+    char** client_key_values;
     int client_key_count;
     unsigned char* client_key_hits;
     /** CACHEPACK_CLIENT_KEYS_WRITE=<file>: write the list instead (the

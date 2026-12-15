@@ -14,8 +14,9 @@
  *     <id>=<token> <token> ...
  *
  * one line for every record whose stored bytes are not what pack writes from
- * its text, and none for the others. The tokens name the record's opcodes in
- * stored order:
+ * its text, and none for the others; for loc, npc and obj one line for EVERY
+ * record (cp_order_full_rows), so the line also says which opcodes the cache
+ * stated. The tokens name the record's opcodes in stored order:
  *
  *     N         the next of pack's opcodes with code N
  *     N@K       pack's K-th (from 0) opcode with code N
@@ -24,6 +25,8 @@
  *     N<M@K     the same, pack's K-th opcode with code M
  *     N:HEX     opcode N with payload HEX, stated by the order alone: a field the
  *               record states twice, whose other statement is the one decoded
+ *     249[K,K]  (a full row only) the params opcode, with the param ids the
+ *               cache stored in it, in stored order
  *
  * Pack writes the record, then rearranges its opcodes in that order; an opcode
  * the line does not name (a field added since) follows the named ones, and a
@@ -73,7 +76,13 @@ cp_order_unpack_record(
 /**
  * Pack: rearrange `buffer` (the `size` bytes pack wrote for record `id`) in the
  * order `configs/<rev>/all.<type>.order` gives it. Returns the new size (unchanged
- * when the file names no order for `id`).
+ * when the file names no order for `id`, or names pack's own order).
+ *
+ * `stated_only` 1: `id` is a labelled revision's record on its pure client, so
+ * the client is Jagex's: an opcode the row does not name is a key the cache did
+ * not state, the server's alone, and is left out. A type with full rows
+ * (cp_order_full_rows) only; for another type the flag does nothing. Returns 0
+ * (reported) when the record has no row or the row does not apply.
  */
 uint32_t
 cp_order_apply(
@@ -82,7 +91,35 @@ cp_order_apply(
     int id,
     uint8_t* buffer,
     uint32_t size,
-    uint32_t capacity);
+    uint32_t capacity,
+    int stated_only);
+
+/**
+ * The types whose order file has a row for EVERY record (loc, npc, obj): the
+ * row then also says which opcodes the cache stated. These are the types whose
+ * register lets a server state a client key the cache leaves unstated
+ * (`server_section = adds|own`), so a block's key the row does not name is the
+ * server's alone (docs/PACK_REVCONFIG.md, "The server agrees with the cache").
+ */
+int
+cp_order_full_rows(enum CP_TypeId type_id);
+
+/** cp_order_full_rows by the type's name (`loc`). */
+int
+cp_order_full_rows_named(const char* type);
+
+/**
+ * The param ids record `id`'s cache record stored (its full row's `249[...]`),
+ * up to `max` into `out`. Returns how many (0: the cache stated no params), or
+ * -1 when the type has no full rows or the record no row.
+ */
+int
+cp_order_params(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    int id,
+    int* out,
+    int max);
 
 /** Release what cp_order_apply loaded. */
 void
