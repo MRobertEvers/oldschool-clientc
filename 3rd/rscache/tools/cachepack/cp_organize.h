@@ -27,10 +27,7 @@
  *   - `_unpack` (server/scripts/<rev>/_unpack/all.<type>): the record's dump
  *     block, the bytes `cachepack unpack` writes (cp_unpack_dump_block), and
  *     only when that block says what the merged record says: one that carries
- *     data the dump does not is an error naming it (it needs a home);
- *   - a parked contradiction (`[sources] client_keys`): the home block holds
- *     the cache's value and `<home>.parked.<type>` the server's, as today's
- *     server section held it over the export.
+ *     data the dump does not is an error naming it (it needs a home).
  *
  * A record with a server field the table states but the record leaves unstated
  * (`key=default`, or no line) is MISSED: `--missed=standard` writes the

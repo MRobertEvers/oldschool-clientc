@@ -9,7 +9,7 @@
 #include <string.h>
 
 static int
-push(struct CP_Walk* walk, const char* path, int rank)
+push(struct CP_Walk* walk, const char* path, int revision, int copy_tail)
 {
     struct CP_WalkFile* slot;
     const char* base;
@@ -29,7 +29,8 @@ push(struct CP_Walk* walk, const char* path, int rank)
     slot = &walk->files[walk->count++];
     memset(slot, 0, sizeof(*slot));
     snprintf(slot->path, sizeof(slot->path), "%s", path);
-    slot->rank = rank;
+    slot->revision = revision;
+    slot->copy_tail = copy_tail;
 
     /*
      * The extension is what follows the *final* dot of the basename. Searching the
@@ -67,11 +68,12 @@ listed_push(
         return 0;
     /* Organized (docs/PACK_REVCONFIG.md, "Organized records"): the list names
      * no export (`<rank0_root>/all.<type>`), so the revision's records are
-     * whole in its own folder, server/scripts/<rev>/, which then sorts first,
-     * as the export did. */
+     * whole in its own folder, server/scripts/<rev>/, and in the copies a
+     * world makes of its files (server/scripts/<world>/replaces/<path>). */
     snprintf(export_path, sizeof(export_path), "%s/all%s", rank0_root, tail);
     snprintf(revision_root, sizeof(revision_root), "server/scripts/%s/", rev ? rev + 1 : rank0_root);
     revision_length = strlen(revision_root);
+    snprintf(walk->revision_root, sizeof(walk->revision_root), "%s/%s", srcdir, revision_root);
     for( int i = 0; i < listed.count && organized; i++ )
         organized = strcmp(listed.paths[i], export_path) != 0;
     if( organized )
@@ -85,12 +87,23 @@ listed_push(
     {
         char path[CP_WALK_PATH];
         const char* rel = listed.paths[i];
-        int rank = strncmp(rel, rank0_root, root_length) == 0 && rel[root_length] == '/' ? 0 : 1;
+        int revision = strncmp(rel, rank0_root, root_length) == 0 && rel[root_length] == '/';
+        int copy_tail = 0;
 
         if( organized && strncmp(rel, revision_root, revision_length) == 0 )
-            rank = 0;
+            revision = 1;
+        if( organized && strncmp(rel, "server/scripts/", 15) == 0 )
+        {
+            const char* world_end = strchr(rel + 15, '/');
+
+            if( world_end && strncmp(world_end, "/replaces/", 10) == 0 )
+            {
+                revision = 1;
+                copy_tail = (int)strlen(srcdir) + 1 + (int)(world_end + 10 - rel);
+            }
+        }
         snprintf(path, sizeof(path), "%s/%s", srcdir, rel);
-        if( !push(walk, path, rank) )
+        if( !push(walk, path, revision, copy_tail) )
             assert(0 && "the walk's list does not grow");
     }
     RSCache_PackSourcesFree(&listed);
@@ -139,7 +152,7 @@ cp_walk_listed(
             if( listed.kinds[i] != 1 )
                 continue;
             snprintf(path, sizeof(path), "%s/%s", srcdir, listed.paths[i]);
-            if( !push(walk, path, 1) )
+            if( !push(walk, path, 0, 0) )
                 assert(0 && "the walk's list does not grow");
         }
         RSCache_PackSourcesFree(&listed);
@@ -151,15 +164,33 @@ static const struct CP_Walk* g_compare_walk;
 static void (*g_observer)(void* user, const char* ext, const char* const* paths, int count);
 static void* g_observer_user;
 
+/* A file's place in the order: a copy sorts as the official file it stands
+ * for (server/scripts/<rev>/<path>), so naming it in place of the official
+ * one leaves every record where it was. */
+static void
+sort_path(const struct CP_Walk* walk, const struct CP_WalkFile* file, char* out, size_t out_size)
+{
+    if( file->copy_tail )
+        snprintf(out, out_size, "%s%s", walk->revision_root, file->path + file->copy_tail);
+    else
+        snprintf(out, out_size, "%s", file->path);
+}
+
 static int
 compare(const void* a, const void* b)
 {
     const struct CP_WalkFile* x = &g_compare_walk->files[*(const int*)a];
     const struct CP_WalkFile* y = &g_compare_walk->files[*(const int*)b];
+    char xp[CP_WALK_PATH * 2];
+    char yp[CP_WALK_PATH * 2];
+    int order;
 
-    if( x->rank != y->rank )
-        return x->rank - y->rank;
-    return strcmp(x->path, y->path);
+    if( x->revision != y->revision )
+        return y->revision - x->revision;
+    sort_path(g_compare_walk, x, xp, sizeof(xp));
+    sort_path(g_compare_walk, y, yp, sizeof(yp));
+    order = strcmp(xp, yp);
+    return order ? order : strcmp(x->path, y->path);
 }
 
 int
@@ -177,7 +208,7 @@ cp_walk_find(
     if( walk->count <= 0 )
         return 0;
     /*
-     * Rank first, then path: the order a merge depends on. Sorted once per walk
+     * The revision's files first, then path: the order records are met in. Sorted once per walk
      * now; it was sorted per call, over a copy of every entry, and each match
      * then searched the whole walk for its own path again — a few seconds per
      * server pack once server/scripts held 54,000 files.
@@ -207,6 +238,25 @@ cp_walk_find(
     if( g_observer )
         g_observer(g_observer_user, ext, out_paths, matched);
     return matched;
+}
+
+int
+cp_walk_revision(
+    const struct CP_Walk* walk,
+    const char* path)
+{
+    ptrdiff_t at;
+
+    assert(walk);
+    assert(path);
+    assert(walk->count > 0);
+    /* `path` is a CP_WalkFile's own `path` (cp_walk_find answers those):
+     * its index is where it sits in `files`. */
+    at = ((const char*)path - (const char*)walk->files) / (ptrdiff_t)sizeof(walk->files[0]);
+    assert(at >= 0);
+    assert(at < walk->count);
+    assert(walk->files[at].path == path);
+    return walk->files[at].revision;
 }
 
 void

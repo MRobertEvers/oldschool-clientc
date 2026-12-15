@@ -709,27 +709,6 @@ struct CP_Ctx
      *  `*.<type>` file. The export's own folder is one of them and is skipped
      *  as a source of world records (its body is found[0]). */
     char client_roots[16][1024];
-    /** `[sources] client_keys = <file>`: the PARKED contradictions, a block's
-     *  client key the server holds at another value than the cache's (one
-     *  `<type> <key> <record> = <the cache's value>` per line), sorted; the
-     *  build refuses any other contradiction, an entry whose line is gone, and
-     *  one whose value is now the cache's. The pure client takes the entry's
-     *  value (cp_pack.c pure_revision_view). Loaded by cp_rev_open; hits reset
-     *  per output. */
-    int client_keys_on;
-    char client_keys_path[1024];
-    char** client_keys;
-    /** Each entry's cache value, parallel to `client_keys`. */
-    char** client_key_values;
-    int client_key_count;
-    unsigned char* client_key_hits;
-    /** CACHEPACK_CLIENT_KEYS_WRITE=<file>: write the list instead (the
-     *  entries found), and `<file>.equal` (lines equal to the cache's). */
-    char client_keys_write[1024];
-    char** ck_found;
-    int ck_found_count;
-    char** ck_equal;
-    int ck_equal_count;
     int client_root_count;
     struct RSCache profile;
     struct Tool_Dat2Cache cache; /* open only for unpack/verify */
@@ -1042,39 +1021,6 @@ cp_missing_run(
     struct CP_Ctx* ctx,
     const struct CP_Selection* sel);
 
-
-/**
- * `membership`: seed `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` from the routing
- * the packer already performs, and write nothing else.
- *
- * A separate command rather than a flag on `pack`, because it is not part of
- * packing: it opens no cache, writes no archive, and creates only files that do
- * not already exist, so running it twice is a no-op. See the section comment in
- * `cp_pack.c` and docs/PACK_ENTITY_SPLIT_PLAN.md §4 step 1.
- */
-int
-cp_membership_emit(
-    struct CP_Ctx* ctx,
-    const struct CP_Selection* sel);
-
-/**
- * `membership --check-only`: hold the seeded files against provenance and write
- * nothing.
- *
- * The first of the two agreement checks docs/PACK_ENTITY_SPLIT_PLAN.md §3.3
- * names. The second is against the id range and is *not* here: `server_base`
- * belongs to `src/content/content_register.c` and cachepack links nothing from
- * `src/`, so `ToriRSServer_Pack` runs that half against the register it already holds.
- *
- * Returns 0 when a disagreement no gate can explain was found. The large,
- * legitimate populations §8.5 records are counted and printed rather than failed
- * — the routing being checked is the one the files were seeded from, so what a
- * failure here means is that the tree changed under them.
- */
-int
-cp_membership_check(
-    struct CP_Ctx* ctx,
-    const struct CP_Selection* sel);
 
 int
 cp_verify_run(

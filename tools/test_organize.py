@@ -2,28 +2,23 @@
 """`cachepack organize` on a small world written here (docs/ORGANIZE.md).
 
 A revision (`osrs243`'s codec, its own tiny cache packed from text here) with
-inv records in every shape organize meets, and a world over it:
+inv records in every shape organize meets, each stated ONCE, whole, in one
+listed file (cp_merge.h), and a world over it:
 
-  - an export record with an authored server section, comments above its
-    block and keys, a trailing `// comment`, and a key a second file restates
-    with the same value (a duplicate);
-  - one whose server fields only a generated file states, at the table's
-    values: it stays in the raw dump;
-  - one the export alone states (its server fields absent): MISSED;
-  - one whose authored section holds a client key at another value than the
-    cache, declared in server_client_keys.txt (a PARKED contradiction);
-  - a server-only record (no cache record) in a feature file;
-  - a world (`fxw`) whose own server file overrides one revision record (one
-    whose home is the dump).
+  - a record the export states that a rule gives a home;
+  - one the export states at the table's values: it stays in the raw dump;
+  - one the export states with its server fields absent: MISSED;
+  - a server-only record (no cache record) in a feature file, with comments
+    above its block and keys and a trailing `// comment`;
+  - a world (`fxw`) with a server-only record of its own.
 
 Each world is packed (client --exact, server over the base cache) before and after
 `organize --missed=keep`; then:
   1. every client group and every server group is byte for byte the same;
   2. `cachepack unpack --organized` regenerates the dump organize wrote, byte
      for byte, and finds no home block that says other than the cache;
-  3. a home states every field, the comments are where they were, the parked
-     value sits in `<home>.parked.inv`, the generated and export files are
-     gone, the lists name the homes;
+  3. a home states every field, the comments are where they were, the export
+     is gone, the lists name the homes;
   4. every line organize did not write is in organize.lines.tsv with a reason;
   5. a second run changes nothing (idempotent);
   6. `--missed=standard` writes the table's values for the missed record (and
@@ -31,7 +26,11 @@ Each world is packed (client --exact, server over the base cache) before and aft
      error naming it, and nothing is written;
   7. the build's checksum check: a home block changed to say another value
      than the cache fails the revision's own (exact) client build naming the
-     config group, and `unpack --organized` names the block's file:line.
+     config group, and `unpack --organized` names the block's file:line;
+  8. a record stated in two listed files is refused by the pack and by
+     organize, naming both files and lines; a `[sources] client_keys` line
+     (the retired list of server sections' client keys) and an except() on a
+     pack line (the retired way to state a record twice) are refused.
 
     python3 tools/test_organize.py --cachepack 3rd/rscache/tools/cachepack/cachepack
 """
@@ -128,51 +127,36 @@ TABLE = "scope=temp\nrestock=no\nallstock=no\nstackall=no\nstock=empty\n"
 
 
 def tree(root):
-    """The content tree: the revision's export, its server files, a generated
-    file, the lists; a world over it."""
+    """The content tree: the revision's export, its record files, the lists;
+    a world over it."""
     write(os.path.join(root, "meta.ini"), "[cache]\ngame = 1\nepoch = 2\nrevision = 243\nquirks = 0\n"
                                           "rev_name = %s\n" % REV)
     with open(os.path.join(HERE, "test_organize_fields_inv.ini"), encoding="utf-8") as f:
         write(os.path.join(root, "fields", "inv.ini"), f.read())
-    names = ["fx_shop", "fx_bag", "fx_absent", "fx_parked"]
+    names = ["fx_shop", "fx_bag", "fx_absent"]
+    table = dict(l.split("=", 1) for l in TABLE.splitlines())
     write(os.path.join(root, "configs", REV, "all.inv"), EXPORT_HEADER +
-          inv_block("fx_shop", 10) + inv_block("fx_bag", 28) + inv_block("fx_absent", 5) +
-          inv_block("fx_parked", 8))
+          "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\nallstock=no\nstackall=no\n"
+          "stock1=fx_bread,5,100\n\n" + inv_block("fx_bag", 28, table) + inv_block("fx_absent", 5))
     write(os.path.join(root, "configs", REV, "all.inv.compack"),
           "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)))
     s = "server/scripts/%s/" % REV
-    # an authored section with comments; a server-only record
+    # a server-only record, whole, with comments
     write(os.path.join(root, s + "areas/area_town/configs/town.inv"),
           "// The town's shops.\n\n"
-          "// The general store.\n"
-          "[fx_shop]\n"
-          "// It sells forever.\n"
-          "scope=shared\n"
-          "restock=yes // the town restocks\n"
-          "allstock=no\n"
-          "stackall=no\n"
-          "stock1=fx_bread,5,100\n"
-          "// end of the shop\n\n"
+          "// The general store's stockroom.\n"
           "[fx_server_only]\n"
           "size=3\n"
           "param=default\n"
+          "// It never restocks.\n"
           "scope=perm\n"
-          "restock=no\n"
+          "restock=no // the stockroom waits\n"
           "allstock=yes\n"
           "stackall=no\n"
-          "stock=empty\n\n"
-          "[fx_parked]\n"
-          "size=9\n"
-          "scope=temp\nrestock=no\nallstock=no\nstackall=no\nstock=empty\n\n")
-    # a second authored file restating one key with the same value (an aspect file)
-    write(os.path.join(root, s + "shop/configs/shops.inv"), "[fx_shop]\nallstock=no\n\n")
-    # the generated layer at the table's values
-    write(os.path.join(root, s + "_explicit/configs/server_fields.generated.inv"),
-          "// Generated once.\n\n[fx_bag]\n" + TABLE + "\n")
+          "stock=empty\n"
+          "// end of the stockroom\n\n")
     write(os.path.join(root, "pack", REV, "inv.serverfields"), TABLE)
-    write(os.path.join(root, "pack", REV, "server_client_keys.txt"), "inv size fx_parked = 8\n")
-    lists = {"inv": ["configs/%s/all.inv" % REV, s + "_explicit/configs/server_fields.generated.inv",
-                     s + "areas/area_town/configs/town.inv", s + "shop/configs/shops.inv"]}
+    lists = {"inv": ["configs/%s/all.inv" % REV, s + "areas/area_town/configs/town.inv"]}
     for world in (REV, "fxw"):
         d = os.path.join(root, "pack", world)
         extra = ["server/scripts/fxw/fxw.inv"] if world == "fxw" else []
@@ -188,19 +172,21 @@ def tree(root):
         roots = "configs/%s server/scripts/%s" % (REV, REV) + (" server/scripts/fxw" if world == "fxw" else "")
         write(os.path.join(d, "pack_revconfig_%s.ini" % world),
               "[pack]\nrevision = 243\nepoch = dat2\n\n[ids]\nwide = none\n\n"
-              "[sources]\ncontent = ../..\nrev = %s\nconfigs = %s\n"
-              "client_keys = ../%s/server_client_keys.txt\n%s\n"
+              "[sources]\ncontent = ../..\nrev = %s\nconfigs = %s\n%s\n"
               "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
-              % (REV, roots, REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
-    write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own shop rule.\n\n"
-                                                         "[fx_bag]\nstackall=yes\n\n")
+              % (REV, roots, "statements = ../%s\n" % REV if world == "fxw" else ""))
+    write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own bag.\n\n"
+                                                         "[fx_world_bag]\nsize=4\nparam=default\n"
+                                                         "scope=perm\nrestock=no\nallstock=no\n"
+                                                         "stackall=yes\nstock=empty\n\n")
 
 
 def mapping(root):
     m = os.path.join(root, "mapping")
     head = "type\tid\tname\thome_folder\thome_file\tconfidence\treason\n"
     write(os.path.join(m, "rules.tsv"), "type\tid\tname\trule\thome_folder\thome_file\n"
+                                        "inv\t0\tfx_shop\tfollows_owner\tareas/area_town\tconfigs/town.inv\n"
                                         "inv\t2\tfx_absent\tfollows_owner\tareas/area_town\tconfigs/town.inv\n")
     write(os.path.join(m, "answers", "0000.tsv"), head + "inv\t1\tfx_bag\tstay\t-\tlow\tr\n")
     for f in ("overrides.tsv", "overrides2.tsv", "overrides3.tsv"):
@@ -368,41 +354,27 @@ def main():
         town = read(os.path.join(s, "areas/area_town/configs/town.inv"))
         print(town)
         check(town.startswith("// The town's shops.\n\n"), "3. the home keeps its file header")
-        check("// The general store.\n[fx_shop]\n" in town, "   a lead comment stays above its record")
-        check("// It sells forever.\nscope=shared\n" in town, "   a key comment stays above its key")
-        check("restock=yes // the town restocks\n" in town, "   a kept line keeps its trailing comment")
-        check("stock1=fx_bread,5,100\n// end of the shop\n\n" in town, "   an end comment stays at the end")
+        check("// The general store's stockroom.\n[fx_server_only]\n" in town, "   a lead comment stays above its record")
+        check("// It never restocks.\nscope=perm\n" in town, "   a key comment stays above its key")
+        check("restock=no // the stockroom waits\n" in town, "   a kept line keeps its trailing comment")
+        check("stock=empty\n// end of the stockroom\n\n" in town, "   an end comment stays at the end")
         check("[fx_shop]\nsize=10\nparam=default\n" in town and "\n[fx_absent]\nsize=5\n" in town,
-              "   a home block states every client key (from the export) and moves the missed record in")
+              "   the export's records a rule homes move in whole, the missed one too")
         check("[fx_absent]\nsize=5\nparam=default\nscope=default\n" in town,
               "   keep: the missed record keeps today's lines (absent fields stated `default`)")
-        check("[fx_server_only]\nsize=3\nparam=default\nscope=perm\n" in town,
-              "   the server-only record keeps its home")
-        check("[fx_parked]\nsize=8\n" in town, "   the parked record's home holds the cache's value")
-        parked = os.path.join(s, "areas/area_town/configs/town.parked.inv")
-        check(os.path.isfile(parked) and "[fx_parked]\nsize=9\n" in read(parked),
-              "   the server's value is in town.parked.inv")
-        check(not os.path.exists(os.path.join(root, "configs", REV, "all.inv")) and
-              not os.path.exists(os.path.join(s, "_explicit/configs/server_fields.generated.inv")) and
-              not os.path.exists(os.path.join(s, "shop/configs/shops.inv")),
-              "   the export, the generated file and the emptied aspect file are gone")
+        check("[fx_server_only]\nsize=3\nparam=default\n" in town, "   the server-only record keeps its home")
+        check(not os.path.exists(os.path.join(root, "configs", REV, "all.inv")), "   the export is gone")
         lst = read(os.path.join(root, "pack", REV, "inv.packsources"))
         check(lst.splitlines()[1:] == ["server/scripts/%s/_unpack/all.inv" % REV,
-                                       "server/scripts/%s/areas/area_town/configs/town.inv" % REV,
-                                       "server/scripts/%s/areas/area_town/configs/town.parked.inv" % REV],
-              "   the revision's list names the dump, the home and its parked file")
+                                       "server/scripts/%s/areas/area_town/configs/town.inv" % REV],
+              "   the revision's list names the dump and the home")
         check("server/scripts/fxw/fxw.inv" in read(os.path.join(root, "pack", "fxw", "inv.packsources")),
               "   the world's list keeps its own file")
-        check(read(os.path.join(root, "server/scripts/fxw/fxw.inv")).endswith("[fx_bag]\nstackall=yes\n\n"),
+        check(read(os.path.join(root, "server/scripts/fxw/fxw.inv")).endswith("stackall=yes\nstock=empty\n\n"),
               "   the world's own file is untouched")
         # 4. every line not written is reported
         rep = read(os.path.join(work, "r2", "organize.lines.tsv"))
-        check("shop/configs/shops.inv:1\t" not in rep and "shops.inv:2\trestated" in rep,
-              "4. a same-value restatement is reported `restated`")
-        check("all.inv:1\theader of a file organize deletes" in rep, "   a deleted file's header is reported")
-        check("server_fields.generated.inv:1\theader of a file organize deletes" in rep,
-              "   ... the generated file's too")
-        check("superseded\t[fx_shop] scope=default" in rep, "   an export line the server section replaced is reported")
+        check("all.inv:1\theader of a file organize deletes" in rep, "4. a deleted file's header is reported")
         # 5. idempotent
         snap = snapshot(root)
         organize(cp, root, REV, resolved, os.path.join(work, "r4"), what="organize again")
@@ -418,6 +390,42 @@ def main():
                   "unpack --organized holds a changed home block to the cache", want_rc=1)
         check("town.inv:" in out and "inv [fx_shop] size=11: the cache states 10" in out,
               "   ... naming its file:line and the cache's value")
+        write(os.path.join(s, "areas/area_town/configs/town.inv"), town)
+        # 8. one record, one statement: a second block of a listed name is
+        # refused by the pack and by organize, naming both places
+        twice = "server/scripts/%s/shop/configs/shops.inv" % REV
+        write(os.path.join(root, twice), "// A second statement of the general store.\n\n"
+                                         "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\n"
+                                         "allstock=no\nstackall=no\nstock=empty\n\n")
+        lst_path = os.path.join(root, "pack", REV, "inv.packsources")
+        listed = read(lst_path)
+        write(lst_path, listed + twice + "\n")
+        out = pack(cp, root, REV, cache, os.path.join(work, "twice"), want_rc=1,
+                   what="8. a record stated in two listed files fails the pack")
+        check("shops.inv:3: [fx_shop] is stated twice:" in out and "town.inv:" in out,
+              "   ... naming both files and lines")
+        snap = snapshot(root)
+        out = organize(cp, root, REV, resolved, os.path.join(work, "r6"), want_rc=1,
+                       what="   organize refuses it too")
+        check("is stated twice" in out and snapshot(root) == snap, "   ... and moves nothing")
+        write(lst_path, listed)
+        os.remove(os.path.join(root, twice))
+        ini = os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV)
+        ini_text = read(ini)
+        write(ini, ini_text.replace("[sources]\n", "[sources]\nclient_keys = ../%s/server_client_keys.txt\n" % REV))
+        out = pack(cp, root, REV, cache, os.path.join(work, "ckeys"), want_rc=1,
+                   what="   a `[sources] client_keys` line fails the pack")
+        check("[sources] client_keys is gone" in out, "   ... saying it is gone")
+        write(ini, ini_text)
+        # and an except() on a pack line (it took a name out of a table so a
+        # later table could state that record again)
+        cfg = os.path.join(root, "pack", REV, "2_configs.client.pack")
+        cfg_text = read(cfg)
+        write(cfg, cfg_text.replace("all.inv.compack", 'all.inv.compack except("fx_bag")'))
+        out = pack(cp, root, REV, cache, os.path.join(work, "except"), want_rc=1,
+                   what="   an except() on a pack line fails the pack")
+        check("except() is gone" in out and "2_configs.client.pack:1" in out, "   ... at its file:line")
+        write(cfg, cfg_text)
     finally:
         if args.keep:
             print("kept " + work)

@@ -66,7 +66,6 @@ struct OrgFile
     const char* path; /* the walk's (the merge's origin pointer) */
     const char* rel;  /* from the content root */
     int index;        /* in found[] */
-    int rank;
     int cache;        /* the export or the dump: the cache's own records */
     char* text;
     char** lines;
@@ -530,7 +529,7 @@ struct OrgType
     int att_capacity;
     char rev_root[256]; /* "server/scripts/<rev>/" */
     /* the counts the summary prints */
-    long to_home, to_unpack, missed_filled, missed_kept, parked, comments_written,
+    long to_home, to_unpack, missed_filled, missed_kept, comments_written,
         comments_reported, lines_superseded, lines_restated, lines_replaced;
 };
 
@@ -1286,8 +1285,6 @@ struct OutFile
     int capacity;
     int existing; /* index into T->files, or -1 */
     int unpack;
-    int parked;
-    int* parked_lines; /* parked: per record, the merged line the server value is */
 };
 
 static int
@@ -1508,41 +1505,6 @@ struct Written
 };
 
 static int
-parked_entry(
-    struct CP_Ctx* ctx,
-    const char* type,
-    const char* key,
-    const char* record,
-    const char** cache_value)
-{
-    char entry[512];
-    const char* want = entry;
-    char* const* found;
-
-    if( !ctx->client_keys_on )
-        return 0;
-    snprintf(entry, sizeof(entry), "%s %s %s", type, key, record);
-    found = bsearch(&want, ctx->client_keys, (size_t)ctx->client_key_count, sizeof(*ctx->client_keys),
-                    cmp_str);
-    if( !found )
-        return 0;
-    *cache_value = ctx->client_key_values[found - ctx->client_keys];
-    return 1;
-}
-
-static void
-parked_path(
-    const char* home,
-    const char* type,
-    char* out,
-    size_t out_size)
-{
-    size_t n = strlen(home) - strlen(type) - 1;
-
-    snprintf(out, out_size, "%.*s.parked.%s", (int)n, home, type);
-}
-
-static int
 organize_type(
     struct CP_Ctx* ctx,
     const struct CP_OrganizeOptions* opts,
@@ -1591,7 +1553,6 @@ organize_type(
         f->path = found[i];
         f->rel = found[i] + src_length + 1;
         f->index = i;
-        f->rank = cp_merge_rank_for(i, found[i]);
         snprintf(cache_a, sizeof(cache_a), "configs/%s/all.%s", ctx->rev_name, T.type->name);
         snprintf(cache_b, sizeof(cache_b), "server/scripts/%s/_unpack/all.%s", ctx->rev_name, T.type->name);
         f->cache = strcmp(f->rel, cache_a) == 0 || strcmp(f->rel, cache_b) == 0;
@@ -1603,8 +1564,8 @@ organize_type(
         return 1;
     }
 
-    /* The merge, exactly as the build's (cp_pack.c pack_type): the same files
-     * at the same ranks in the same order. */
+    /* The records, exactly as the build reads them (cp_pack.c pack_type): the
+     * same files in the same order, each record stated once. */
     T.merged.keys = T.type->keys;
     T.merged.fields = T.fields;
     for( int i = 0; i < T.file_count && ok; i++ )
@@ -1617,9 +1578,9 @@ organize_type(
             ok = 0;
             break;
         }
-        if( !cp_merge_add(&T.merged, &f->parsed, f->rank, f->path) )
+        if( !cp_merge_add(&T.merged, &f->parsed, cp_walk_revision(&ctx->walk, f->path), f->path) )
         {
-            org_error("%s: the merge refuses it (above), as the build would", f->rel);
+            org_error("%s: refused (above), as the build would refuse it", f->rel);
             ok = 0;
         }
         if( !f->cache )
@@ -1864,8 +1825,7 @@ organize_type(
         }
         if( strncmp(R->home, T.rev_root, strlen(T.rev_root)) != 0 || strlen(R->home) < strlen(T.type->name) + 2 ||
             strcmp(R->home + strlen(R->home) - strlen(T.type->name), T.type->name) != 0 ||
-            R->home[strlen(R->home) - strlen(T.type->name) - 1] != '.' || strstr(R->home, "/_unpack/") ||
-            strstr(R->home, ".parked.") )
+            R->home[strlen(R->home) - strlen(T.type->name) - 1] != '.' || strstr(R->home, "/_unpack/") )
         {
             org_error("%s [%s]: home %s is not a .%s file of server/scripts/%s/", T.type->name, rec->debugname,
                       R->home, T.type->name, ctx->rev_name);
@@ -1897,8 +1857,6 @@ organize_type(
         char path[1600];
         FILE* out;
 
-        if( o->parked )
-            continue;
         if( o->unpack )
         {
             for( int j = 0; j < o->count; j++ )
@@ -1962,9 +1920,6 @@ organize_type(
         }
         else
         {
-            struct OutFile* parked = NULL;
-            char parked_rel[1200];
-
             if( o->existing >= 0 && T.files[o->existing].header_count )
             {
                 const struct OrgFile* f = &T.files[o->existing];
@@ -1982,7 +1937,6 @@ organize_type(
                         cut ? (int)(cut - folder) : (int)strlen(folder), folder, ctx->rev_name);
                 g_report.new_files++;
             }
-            parked_path(o->rel, T.type->name, parked_rel, sizeof(parked_rel));
             for( int j = 0; j < o->count; j++ )
             {
                 int r = o->records[j];
@@ -2004,31 +1958,6 @@ organize_type(
                     fprintf(g_report.missed, "%s\t%s\t%s\t%s\t%s\n", T.type->name, rec->debugname, o->rel,
                             k_policy_names[opts->missed], fields);
                 }
-                /* A parked contradiction: the cache's value here, the server's
-                 * in the parked file. */
-                for( int l = 0; l < b.count; l++ )
-                {
-                    const char* cache_value;
-
-                    if( !parked_entry(ctx, T.type->name, b.lines[l].key, rec->debugname, &cache_value) ||
-                        strcmp(cache_value, b.lines[l].value) == 0 )
-                        continue;
-                    if( !parked )
-                    {
-                        parked = outset_get(&outs, parked_rel);
-                        parked->parked = 1;
-                        o = &outs.files[k]; /* outset_get may move the table */
-                    }
-                    outfile_add(parked, r);
-                    parked->parked_lines = realloc(parked->parked_lines, (size_t)parked->count * sizeof(int));
-                    assert(parked->parked_lines);
-                    parked->parked_lines[parked->count - 1] = l;
-                    T.parked++;
-                    free(b.lines[l].value);
-                    b.lines[l].value = strdup(cache_value);
-                    assert(b.lines[l].value);
-                    b.lines[l].origin = NULL;
-                }
                 for( int a = att_first[r]; a >= 0 && list_n < 4096; a = att_next[a] )
                     list[list_n++] = a;
                 write_record(&T, out, r, &b, list, list_n, done);
@@ -2049,56 +1978,6 @@ organize_type(
             ok = 0;
         }
     }
-    /* The parked files (made above, after their homes). */
-    for( int k = 0; ok && k < outs.count; k++ )
-    {
-        struct OutFile* o = &outs.files[k];
-        char path[1600];
-        FILE* out;
-
-        if( !o->parked )
-            continue;
-        out_path(&T, o->rel, path, sizeof(path));
-        if( !ensure_dirs(path) || !(out = fopen(path, "wb")) )
-        {
-            org_error("cannot write %s", path);
-            ok = 0;
-            break;
-        }
-        push_str(&written->rel, &written->count, o->rel);
-        push_str(&written->per_type[type_id], &written->per_type_count[type_id], o->rel);
-        g_report.written_files++;
-        fprintf(out, "// PARKED (pack/%s/server_client_keys.txt): the server's value of a client key\n"
-                     "// the owner has not ruled on, over the home block's (the cache's) value.\n\n",
-                ctx->rev_name);
-        for( int j = 0; j < o->count; )
-        {
-            int r = o->records[j];
-            const struct CP_MergedRecord* rec = &T.merged.records[r];
-
-            fprintf(out, "[%s]\n", rec->debugname);
-            for( ; j < o->count && o->records[j] == r; j++ )
-            {
-                char line[4096];
-                const struct CP_MergedLine* ml = NULL;
-                const char* key = NULL;
-                int at = o->parked_lines[j];
-                struct Block b;
-                char fields[1024];
-
-                memset(&b, 0, sizeof(b));
-                home_block(&T, rec, &b, fields, sizeof(fields));
-                key = b.lines[at].key;
-                (void)ml;
-                snprintf(line, sizeof(line), "%s=%s", key, b.lines[at].value);
-                cp_line_write(out, line);
-                block_free(&b);
-            }
-            fputc('\n', out);
-        }
-        fclose(out);
-    }
-
     /* Revision files left with no record: deleted, their own lines reported. */
     for( int i = 0; ok && i < T.file_count; i++ )
     {
@@ -2140,10 +2019,10 @@ organize_type(
     }
 
     printf("  %-11s %6d record(s): %ld to homes, %ld in _unpack; %d file(s) read, %d written; missed %ld "
-           "(%s); %ld parked line(s); comments %ld written, %ld reported; lines %ld superseded, %ld restated\n",
+           "(%s); comments %ld written, %ld reported; lines %ld superseded, %ld restated\n",
            T.type->name, T.merged.count, T.to_home, T.to_unpack, T.file_count, outs.count,
            T.missed_filled + T.missed_kept, opts->missed == CP_ORGANIZE_MISSED_KEEP ? "kept" : k_policy_names[opts->missed],
-           T.parked, T.comments_written, T.comments_reported, T.lines_superseded, T.lines_restated);
+           T.comments_written, T.comments_reported, T.lines_superseded, T.lines_restated);
 
 done:
     free(sort_key);
@@ -2154,7 +2033,6 @@ done:
     {
         free(outs.files[k].rel);
         free(outs.files[k].records);
-        free(outs.files[k].parked_lines);
     }
     free(outs.files);
     free(outs.slots);

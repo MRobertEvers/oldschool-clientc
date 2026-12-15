@@ -1180,61 +1180,32 @@ trim_line(char* line)
         line[--n] = '\0';
 }
 
-/** The `[name]` headers of one record file, as `type`'s. */
+/** The records of one home file, as `type`'s: parsed whole, so its blocks
+ *  can be held to the cache. */
 static int
 organized_read_records(
     struct Organized* set,
     int type,
     const char* path)
 {
-    /* A home: parsed whole, so its blocks can be held to the cache. A
-     * `*.parked.<type>` file states the server's side of a declared
-     * contradiction (server_client_keys.txt) and is not a home. */
-    if( !strstr(path, ".parked.") )
+    struct CP_ConfigFile* f;
+
+    set->files = realloc(set->files, (size_t)(set->file_count + 1) * sizeof(*set->files));
+    assert(set->files);
+    f = &set->files[set->file_count];
+    memset(f, 0, sizeof(*f));
+    if( !cp_config_file_load(f, path) )
     {
-        struct CP_ConfigFile* f;
-
-        set->files = realloc(set->files, (size_t)(set->file_count + 1) * sizeof(*set->files));
-        assert(set->files);
-        f = &set->files[set->file_count];
-        memset(f, 0, sizeof(*f));
-        if( !cp_config_file_load(f, path) )
-        {
-            fprintf(stderr, "cachepack: --organized lists %s, which does not load (above)\n", path);
-            return 0;
-        }
-        set->file_count++;
-        for( int b = 0; b < f->count; b++ )
-        {
-            organized_add(set, type, f->configs[b].debugname, strlen(f->configs[b].debugname));
-            set->names[set->count - 1].file = set->file_count - 1;
-            set->names[set->count - 1].block = b;
-        }
-        return 1;
-    }
-
-    FILE* in = fopen(path, "rb");
-    char line[4096];
-
-    if( !in )
-    {
-        fprintf(stderr, "cachepack: --organized lists %s, which cannot be read: %s\n", path,
-                strerror(errno));
+        fprintf(stderr, "cachepack: --organized lists %s, which does not load (above)\n", path);
         return 0;
     }
-    while( fgets(line, (int)sizeof(line), in) )
+    set->file_count++;
+    for( int b = 0; b < f->count; b++ )
     {
-        char* close;
-
-        if( line[0] != '[' )
-            continue;
-        trim_line(line);
-        close = strchr(line, ']');
-        if( !close || close[1] != '\0' || close == line + 1 )
-            continue;
-        organized_add(set, type, line + 1, (size_t)(close - line - 1));
+        organized_add(set, type, f->configs[b].debugname, strlen(f->configs[b].debugname));
+        set->names[set->count - 1].file = set->file_count - 1;
+        set->names[set->count - 1].block = b;
     }
-    fclose(in);
     return 1;
 }
 

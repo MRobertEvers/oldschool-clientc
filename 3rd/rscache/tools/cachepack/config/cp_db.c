@@ -751,10 +751,10 @@ db_schemas_build(struct CP_Ctx* ctx)
     if( ctx->walk.count > 0 )
     {
         /*
-         * Every `.dbtable` layer, merged the way the packer merges the type, so a
-         * row reads the same declaration the dbtable pass encodes. The packer
-         * packs dbrow before dbtable and keeps its merge private, so this is a
-         * second merge of the same files rather than a shared one.
+         * Every `.dbtable` record, read the way the packer reads the type, so
+         * a row reads the same declaration the dbtable pass encodes. The packer
+         * packs dbrow before dbtable and keeps its record set private, so this
+         * is a second read of the same files rather than a shared one.
          */
         const char* found[CP_PACK_MAX_SOURCES];
         int found_count = cp_walk_find(&ctx->walk, "dbtable", found, CP_PACK_MAX_SOURCES);
@@ -768,7 +768,7 @@ db_schemas_build(struct CP_Ctx* ctx)
 
             if( !cp_config_file_load(&layer, found[i]) )
                 continue;
-            cp_merge_add(&merged, &layer, cp_merge_rank_for(i, found[i]), found[i]);
+            cp_merge_add(&merged, &layer, cp_walk_revision(&ctx->walk, found[i]), found[i]);
             cp_config_file_free(&layer);
         }
         for( int r = 0; r < merged.count; r++ )
