@@ -897,12 +897,12 @@ holds is what its pack files name.
 - **Records only we have** (the thistle quest's locs, npcs and objs, our
   varbits, ported npcs, 99 sprite groups) are authored files that only
   `pack/torirs` names.
-- **A Jagex record a world replaces** is left out of the Jagex file's
-  line in that world's pack file with `except("<name>")` after the table
-  it comes from, and stated whole in the world's own file. Every record a
-  pack packs comes from exactly one named file; the same record in two
-  named files is a build error naming both, and an `except` naming a
-  record the table does not hold is one too.
+- **A Jagex record a world changes** is stated whole in the world's copy of
+  the revision file that holds it (`server/scripts/<world>/replaces/<path>`),
+  which the world's lists name in place of the official file, and keeps the
+  revision's name and id. Every record a pack packs comes from exactly one
+  named file; the same record in two named files is a build error naming
+  both.
 - **What the compiler needs and no client reads** (a varc's `type`) is
   the record's server section, stated once for every world.
 - **The cache lane** `torirslive`, which today is baked over the cache by
@@ -956,11 +956,9 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   the config file beside its table: `configs/all.<type>.compack` names the
   export's records (`configs/all.<type>`), `configs/torirs/<type>.names` the
   world's (`configs/torirs/*.<type>`). pack/torirs's lines are
-  `9 = npc @ ../../configs/all.npc.compack ../../configs/torirs/npc.names` and
-  `8 = enum @ ../../configs/all.enum.compack except("enum_3504")
-  ../../configs/torirs/enum.names`; pack/osrs243's client lines name Jagex
-  tables only. A name in two tables of a line without except() is a build
-  error naming both files.
+  `9 = npc @ ../../configs/all.npc.compack ../../configs/torirs/npc.names`;
+  pack/osrs243's client lines name Jagex tables only. A name in two tables
+  of a line is a build error naming both files (there is no except()).
 - **The world's tables** are `.names` in rule 3's format (pinned
   `id=name`), beside the files that state the records; the tree's ledgers
   no longer hold those names. `configs/torirs/` carries a `.revision`
@@ -1043,75 +1041,6 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   torirs copies `cooking.rs2` and biohazard's `chemist.rs2` (Halloween
   2026's sugar and chemist); torirs_extras's list restates those two and
   adds its own (below).
-- **Client keys in server sections: one list, only shrinking.** A server
-  section states server keys only. Where it still states a key the client
-  reads for a record the cache holds, the (type, key, record) must be in
-  `pack/osrs243/server_client_keys.txt` (`[sources] client_keys`, read by
-  osrs243 and torirs; OS1 has none and stays strict). The build refuses an
-  unlisted one, an entry no server section states any more, and one whose
-  value is now the cache's, so the list cannot grow or go stale. A record
-  only the tree has, or one a world's own client folder states, never needs
-  listing. A `param` line is listed as `param:<name>`, and only where the
-  cache's copy of the record states that param with another value. Measured
-  2026-12-11 against `configs/all.*`, per type:
-
-  | type | (i) param not Jagex's | (ii) Jagex param the cache copy lacks | (iii) Jagex param, other value | equal to the cache |
-  | --- | --- | --- | --- | --- |
-  | npc | 182,688 | 24,745 | 73 | 5,677 |
-  | obj | 680,196 | 0 | 0 | 0 |
-  | loc | 372,780 | 0 | 0 | 0 |
-  | struct | 0 | 0 | 0 | 0 |
-
-  (i) and (ii) never reach the client (it is the cache's record), so they
-  are not listed. (ii) is the combat block `gen_npc_stats.py` writes
-  (attackrate 14,114, rangedefence 1,547, ...). The equal lines are that
-  same generated block restating the cache, and are left alone. The 73 in
-  (iii) are listed (attackrate, the defences, strengthbonus and the rest),
-  most from `combat_stats.generated.npc`, a few hand-set in quest npc files.
-
-  Which keys count as "read by the client" is the revision's: a field the
-  register marks `native` or a param, or a key the type's codec states,
-  except:
-  - a codec key marked `CP_KEY_TEXT_ONLY`, which no opcode carries in any
-    revision (a varc's `type`, read only by the script compiler: 197 lines
-    left the list by this rule);
-  - a register field marked `server_section = own`, which this revision's
-    client does not read from the record: loc and npc `desc` (Jagex's 243
-    cache states opcode 3 on 0 of 63,926 locs and 0 of 17,004 npcs, against
-    18,014 objs; examine text for locs and npcs comes from the server).
-    6,582 lines left the list.
-
-  A register field marked `server_section = adds` (loc and obj `category`)
-  may be stated by a server section only for a record whose cache copy
-  states none; the value reaches the server half only (the server pack's
-  record body), never the client cache. Where the cache states one, the
-  server's line is refused: equal is redundant, other is wrong. 3,852 loc
-  and 32 obj additions left the list by this rule. `category` is compared
-  as the id it resolves to: the export writes `category=684`, an authored
-  section `category=door_closed`. The rule is pinned by
-  `torirspack_policy_test` (`test_client_key_rules`); the pure client's
-  byte-for-byte equality with the cache is the build-level proof that no
-  added category reaches a client.
-
-  One `<type> <key> <record>` per line, sorted, so it reads grouped by type
-  and key. 755 entries, every one debt for the content to fix (the server
-  takes the cache's value; nothing becomes a `torirs` record):
-
-  | group | entries |
-  | --- | --- |
-  | category the server states differently | loc 567; obj 1 |
-  | npc params the cache states otherwise | 73 `npc param:<name> <record>` |
-  | param autodisable | 14 |
-  | fields a player sees (`docs/osrs243_client_drift.tsv`) | 100: loc op3 41, name 13, op1 11, blockrange 7, blockwalk 5; npc op1 12, headicon1 6, size/readyanim/walkanim/turnspeed/multinpc7 1 each |
-
-  **Rewriting the list** after fixing content is one command, and it only
-  removes: `make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>`
-  builds the pure pair with `CACHEPACK_CLIENT_KEYS_WRITE` into a scratch
-  folder, and `tools/client_keys_shrink.py` refuses (writing nothing) an
-  entry the list does not have and any line that only restates the cache's
-  value, naming each. Never edit the list by hand. When it is empty, the
-  file and both `client_keys` lines are deleted and the refusal is absolute.
-
 Gates measured on that build: the torirs client against `cache.osrs243`
 differs in exactly the 40 world records, enum_3504 and scripts 907, 3645,
 3646, 6716 (the 2740 login screen equals 243's own); the osrs243 pure
@@ -1777,115 +1706,6 @@ pack whose `pack.manifest` is not `generation 1` afterwards. The scripts
 are then numbered in sorted source order, as every fresh checkout numbers
 them. A developer build after a package compiles everything once and is
 incremental again from there.
-
-## Server records: one record, two sections
-
-The server cache's index 2 holds one group per config type (the group id
-the client cache uses) and one file per record, file id = record id. A
-server record is the client record followed by a server section:
-
-```
-<client opcodes ...> 0            ; the record's client-format bytes
-<u32 opcode, payload ...> u32 0   ; server fields; every id in it is 32-bit
-<u32 client_length>               ; where the first section ends
-```
-
-- **The length trailer** lets a reader split a record without the type's
-  client decoder: the client section is bytes `[0, L)`, the server section
-  is `[L, size - 4)`. A payload may hold a 0 byte, so the terminators alone
-  cannot say where the client section ends. Every record has it,
-  `[default]` included, so the smallest record is the four bytes of the
-  trailer alone.
-- **The client section** is the record's client-format encoding byte for
-  byte, its own terminating 0 included. A server-only enum or dbrow has one
-  too: its values are a client-format body, it is just in no client cache.
-- **A record with no client-format body** (a type with no encoder, a server
-  band on a lane overlay, `[default]`) has no client section at all:
-  `client_length` is 0. That is not the one-byte body `0`, which is a
-  record whose client fields are all defaults. The server builds an npc or
-  obj definition from a body and not from a bodiless record, so the two
-  must stay apart (106 lane records on the osrs243 tree have server fields
-  and no body).
-- **The server section** is present only when the record states a server
-  field that differs from the type's `[default]`; a record with none has no
-  section, as today's pack writes no band for it. Fields are written in ascending opcode order, each at most once;
-  the opcodes are the register's (`fields/<type>.ini`). All integers are
-  big-endian, and every integer field is 32 bits whatever the register's
-  width says:
-
-  | Register wire | Payload |
-  |---|---|
-  | u1, u2, u4 | s32 |
-  | string | the bytes, then 0 |
-  | list | u32 tuple count, then each element in `type =` order: a string is bytes then 0, anything else s32 |
-
-- **`[default]`** is file `0x00FFFFFF` of its type's group, for every type
-  with server fields.
-- Server fields on a Jagex record are written as today, in a `[name]` block
-  in a server file; the encoder already knows which fields are server-side,
-  so they go to the server section with no routing list.
-
-The server-only data that is not a record lives in a server-only index
-(32 on osrs243, `32_server.pack`), found by group name:
-
-| Group | Holds |
-|---|---|
-| `stamp` | the build's stamp |
-| `client_ids` | one file per config type: the ids of its records whose name a client pack lists. The client's array bounds come from this. It is a list, not a marker in the record, because a server-only record still has a client-format body |
-| `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
-| `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
-| `category`, `stat` | server-only name tables: one file per name, file id = its id |
-| `names` | whose names this cache was built with (below) |
-| `inputs` | every file the build read, so a boot can tell a stale cache (below) |
-
-**`names`**, one text file (group 3; it was `lanes` until 2026-12-12):
-
-```
-torirs-server-cache-names 1
-rev <rev>            ; only for `[sources] names = revision` (osrs1)
-```
-
-With no `rev` line the world's names are the tree's (`pack/<rev>/` and the
-world's own `configs/<world>/<ns>.names`); with one they are that revision's
-folders. A reload refuses a cache whose `rev` differs from the running one's:
-another revision's names are a restart. It is its own group, not lines in
-`stamp`, because the stamp is the library's format and must match the
-client's `pack.stamp` byte for byte.
-
-**`inputs`**, file 0, text:
-
-```
-torirs-server-cache-inputs 3
-spawns <dir>... | -
-blobs <dir> | -
-root <..[/..]>                    ; optional: the tree the content root sits in
-walk <dir>...                     ; optional: walked in place of the tree's inputs
-input <size> <hash> <path>        ; sorted by path, one per file
-```
-
-It lists every file the build read: the record sources, registers, ledgers
-and name tables of the content tree and of the world's own folders, every
-`.spawn` file, every script blob with `scripts.info` and `scripts.pack`,
-and the pack revconfig with everything it reached. A path is relative to
-the content root, or absolute outside it. File 1, when the cache packs
-scripts, is sscompile's own manifest as the build read it.
-
-At boot the server checks every listed file (missing: `removed`; different
-bytes: `edited`; the mtime only lets it skip hashing a file whose size and
-mtime are unchanged) and walks the same directories again for files no
-line names (`new`). It behaves as today's pack does when stale: it names
-the files, warns and runs; `TORIRSSERVER_STALE=refuse` makes it refuse. A
-cache with no manifest always refuses. The base cache named by `--base` is
-not in the manifest.
-
-This removes the server pack's separate band archives and its special
-groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
-tables). On the osrs243 tree the server cache, with scripts and spawns, is
-39 MB against today's 101 MB server pack plus a 28 MB `script.dat`; today's
-pack spends a 520-byte sector on each of 122,000 small archives.
-
-A client field cannot hold a server-only id. The encoder refuses a client
-record that references one; that reference belongs in the server section.
 
 ## 32-bit ids on the server
 
@@ -3141,14 +2961,10 @@ re-reads the new directory.
    custom content moved under `torirs/` folders, and the report names
    every group it adds or changes; server records, scripts and spawns 0
    differ.
-   *Replacing a Jagex record:* a world that states its own version of a
-   record its revision's table holds puts `except("<name>")` after that
-   table on the group line, and states the record in a later table:
-   `9 = npc @ ../osrs243/tables/npc.names except("goblin") torirs/npc.names`.
-   Several names are several `except()` fields; a name the table does not
-   hold is an error; every listing of one table (client and server) names
-   the same set; and a name in two of a type's tables without it is an
-   error naming both files and the line to put the `except()` on.
+   *Replacing a Jagex record:* a world that changes a record its revision
+   states names its whole copy of the revision file that holds it
+   (`server/scripts/<world>/replaces/<path>`) in place of the official file;
+   a name in two of a type's tables is an error naming both files.
    **5c. Shared asset folders and explicit pack files.** One folder per
    kind of asset for every revision; a revision's pack files give Jagex's
    ids to files in those folders; unpacking a revision adds only the
