@@ -81,7 +81,10 @@ def compack(kind):
 def npc_sizes():
     sizes = {}
     name = None
-    for line in open(os.path.join(CONFIGS, "osrs243", "all.npc"), errors="replace"):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    # every npc record osrs243's list names (its homes, docs/ORGANIZE.md)
+    for line in home_blocks.revision_stream(os.path.dirname(CONFIGS), "osrs243", "npc"):
         if line.startswith("["):
             name = line.strip()[1:-1]
         elif line.startswith("size=") and name and line[5:].strip().isdigit():

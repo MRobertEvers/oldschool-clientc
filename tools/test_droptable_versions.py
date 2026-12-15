@@ -32,8 +32,23 @@ import config_text  # noqa: E402
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 TABLES = os.path.join(CONTENT, "server", "scripts", "osrs243", "drop_tables", "scripts")
-NPC_CONFIG = os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs",
-                          "combat_stats.generated.npc")
+# The roster: the npcs the wiki-stats derivation covers (one ledger each under
+# npc_stats/). Their records are authored whole in their homes since organize
+# (docs/ORGANIZE.md), read here through osrs243's npc list.
+LEDGERS = os.path.join(CONTENT, "npc_stats")
+
+
+def roster_text() -> str:
+    """The roster npcs' record blocks, every other record left out."""
+    names = {os.path.basename(p)[:-len(".stats")] for p in glob.glob(os.path.join(LEDGERS, "*", "*.stats"))}
+    check(len(names) > 1000, "the npc_stats ledgers name the roster (%d)" % len(names))
+    text = config_text.revision_text(CONTENT, "osrs243", "npc")
+    parts = re.split(r"^(?=\[)", text, flags=re.M)
+    kept = [p for p in parts if re.match(r"^\[([A-Za-z0-9_]+)\]$", p.split("\n", 1)[0])
+            and p.split("\n", 1)[0][1:-1] in names]
+    check(len(kept) > 1000, "the roster's records are in osrs243's npc homes (%d)" % len(kept))
+    # A home line may carry a trailing comment (`... // no wiki page names npc 3298`).
+    return re.sub(r"[ \t]+//.*$", "", "".join(kept), flags=re.M)
 
 failures: list[str] = []
 
@@ -131,7 +146,7 @@ def test_known_version_splits() -> None:
 def test_death_drop_is_always_stated() -> None:
     """Every roster block states the param. An unstated one silently inherits
     `[default] param=death_drop,bones`, which is the whole bug family."""
-    text = config_text.read_text(NPC_CONFIG, encoding="latin-1")
+    text = roster_text()
     blocks = re.split(r"^\[([A-Za-z0-9_]+)\]$", text, flags=re.M)[1:]
     missing = []
     values: dict[str, int] = {}
@@ -158,7 +173,7 @@ def test_no_table_repeats_the_death_drop() -> None:
     the double-drop half: 128 npcs left their variant *and* plain bones."""
     dd: dict[str, str] = {}
     current = None
-    for line in config_text.read_lines(NPC_CONFIG, encoding="latin-1"):
+    for line in roster_text().splitlines():
         s = line.strip()
         m = re.match(r"^\[([A-Za-z0-9_]+)\]$", s)
         if m:

@@ -6,6 +6,10 @@ Every pack names its sources (`pack/<world>/<type>.packsources`), and after
 generated layer (`*.generated.<type>`) to read or to write any more. The tools
 that read those, or wrote a whole generated file, use this instead:
 
+    revision_text(content, world, type) -> str
+        the listed files' text one after another (`server_param=` read as
+        `param=`): for a reader that parsed the old `all.<type>` export itself.
+
     records(content, world, type)   -> {name: [(key, value), ...]}
         every record the world's list names, its lines merged in list order
         (a later file's statement of a key replaces an earlier one's, as the
@@ -48,6 +52,33 @@ def listed(content, world, kind):
             if s and not s.startswith(COMMENT):
                 out.append(s)
     return out
+
+
+_SERVER_PARAM = re.compile(r"^server_param=", re.M)
+
+
+def revision_text(content, world, kind):
+    """The text of every record file pack/<world>/<kind>.packsources names, one
+    file after another in list order: what the gone `configs/<rev>/all.<kind>`
+    export (plus the generated layers over it) held, read from the homes. For a
+    revision (`osrs243`, `osrs1`) every record is in it once, whole. A
+    `server_param=` line reads as `param=` (the record's param, whichever layer
+    states it). No list, or a listed file missing, stops the caller: a reader
+    of nothing must not report success."""
+    parts = []
+    for rel in listed(content, world, kind):
+        with io.open(os.path.join(content, rel), encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        parts.append(text if text.endswith("\n") or not text else text + "\n")
+    if not parts:
+        raise SystemExit("home_blocks: pack/%s/%s.packsources names no file" % (world, kind))
+    return _SERVER_PARAM.sub("param=", "".join(parts))
+
+
+def revision_stream(content, world, kind):
+    """revision_text() as a file object: for a reader that iterated the old
+    export's open file (`with open(.../all.<kind>) as f: for line in f`)."""
+    return io.StringIO(revision_text(content, world, kind))
 
 
 def packer_value(raw):

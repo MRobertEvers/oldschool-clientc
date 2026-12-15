@@ -20,7 +20,6 @@ import config_text
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
 QUEST_CHEAT = CONTENT / "server/scripts/osrs243/quests/scripts/quest_cheat.rs2"
-DBROWS = CONTENT / "configs/osrs243/all.dbrow"
 OUTPUT = (
     CONTENT
     / "server/scripts/osrs243/skill_construction/scripts/poh_quest_status_generated.rs2"
@@ -29,7 +28,7 @@ OUTPUT = (
 
 def quest_unstarted_states() -> dict[str, int]:
     """quest row -> its `unstartedstate` (column 18), 0 where the row states none."""
-    _, rows = config_text.read_db(DBROWS.parent, encoding="latin1")
+    _, rows = config_text.read_db(CONTENT)
     result: dict[str, int] = {}
     for row in rows.values():
         if row.table != "quest":

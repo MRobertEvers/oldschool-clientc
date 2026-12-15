@@ -259,14 +259,37 @@ def dbtable_columns(root):
     return tables
 
 
-def config_references(root):
+def cache_records(dirs):
+    """{type: names} the cache holds (`configs/<rev>/all.<type>.compack`). Since
+    `cachepack organize` (docs/ORGANIZE.md) Jagex's records are authored whole in
+    homes beside ours: a block of one of these names is the cache's own record,
+    which the `_unpack` dump held before and this gate never read."""
+    out = defaultdict(set)
+    for d in dirs:
+        if not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if f.startswith('all.') and f.endswith('.compack'):
+                with open(os.path.join(d, f), encoding='utf-8', errors='replace') as handle:
+                    for line in handle:
+                        ident, _, name = line.strip().partition('=')
+                        if ident.strip().lstrip('-').isdigit():
+                            out[f[len('all.'):-len('.compack')]].add(name.split('//')[0].strip())
+    return out
+
+
+def config_references(root, cache):
     """(name, relative path) for every value in an authored config that names a
     record. Multi-field values are split on commas: `param=death_drop,bones`
-    names a param and an obj, and both have to exist."""
+    names a param and an obj, and both have to exist. The cache's own records
+    (cache_records) are not authored here."""
     tables = dbtable_columns(root)
     for path in walk(root, CONFIG_SUFFIXES):
         rel = os.path.relpath(path, root)
+        kind = path.rsplit('.', 1)[1]
         for _block, lines in read_blocks(path):
+            if _block in cache.get(kind, ()):
+                continue
             declared = dict(lines)
             table = tables.get(declared.get('table', ''), [])
             column_type = dict(table)
@@ -341,14 +364,17 @@ def ref_fields(tree):
     return refs
 
 
-def bare_ids(root, tree):
-    """(what, relative path) for every bare id in an authored content file."""
+def bare_ids(root, tree, cache):
+    """(what, relative path) for every bare id in an authored content file (the
+    cache's own records, cache_records, are not authored here)."""
     refs = ref_fields(tree)
 
     for path in walk(root, CONFIG_SUFFIXES):
         rel = os.path.relpath(path, root)
         kind = path.rsplit('.', 1)[1]
         for block, lines in read_blocks(path):
+            if block in cache.get(kind, ()):
+                continue
             if NUMERIC.match(block):
                 yield "section [%s] is an id, not a name" % block, rel
             for key, value in lines:
@@ -451,7 +477,7 @@ def main():
     # The other half of the authored tree. Skipped for `--only`, which selects
     # script subdirectories.
     if not args.scripts_only:
-        for name, rel in config_references(constants):
+        for name, rel in config_references(constants, cache_records(args.pack)):
             if args.only and not any(rel.startswith(p) for p in args.only):
                 continue
             if (name in GRAMMAR or name in CONFIG_GRAMMAR or name in commands
@@ -474,7 +500,7 @@ def main():
                   f'the reference calls it {ns})', file=sys.stderr)
             problems += 1
         tree = args.tree or os.path.normpath(os.path.join(args.src, '..', '..'))
-        for what, where in bare_ids(constants, tree):
+        for what, where in bare_ids(constants, tree, cache_records(args.pack)):
             print(f'ss_unresolved: {where}: {what} — triage §13 bar 5',
                   file=sys.stderr)
             problems += 1

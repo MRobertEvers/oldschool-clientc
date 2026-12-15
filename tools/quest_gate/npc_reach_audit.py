@@ -78,7 +78,8 @@ NPC_FIELDS = ("name", "op1", "op2", "op3", "op4", "op5", "size", "category", "wa
 # ---------------------------------------------------------------- npc configs
 
 def load_npc_configs(content):
-    """{type: {field: value}} from configs/osrs243/all.npc, overlaid by every *.npc under server/scripts."""
+    """{type: {field: value}} from every npc record osrs243's list names (each whole in
+    its home, docs/ORGANIZE.md; a later file's statement wins, as the packer's)."""
     import config_text  # tools/config_text.py, put on the path by reach
     info = {}
 
@@ -100,12 +101,9 @@ def load_npc_configs(content):
                 cur[k] = v
                 cur["_seen"].add(k)
 
-    read(os.path.join(content, "configs/osrs243/all.npc"), False)
-    for dp, ds, fs in os.walk(os.path.join(content, "server/scripts")):
-        ds.sort()
-        for f in sorted(fs):
-            if f.endswith(".npc"):
-                read(os.path.join(dp, f), True)
+    import home_blocks  # tools/home_blocks.py, on the path with config_text
+    for rel in home_blocks.listed(content, "osrs243", "npc"):
+        read(os.path.join(content, rel), True)
     return info
 
 

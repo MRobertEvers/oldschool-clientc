@@ -40,7 +40,6 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_OBJ = os.path.join(CONTENT, "configs", "osrs243", "all.obj")
 LEDGER_CSV = os.path.join(CONTENT, "wiki", "charged_items.csv")
 DOC_MD = os.path.join(REPO, "docs", "ITEM_CHARGES.md")
 
@@ -49,9 +48,9 @@ DOC_MD = os.path.join(REPO, "docs", "ITEM_CHARGES.md")
 # ---------------------------------------------------------------------
 
 
-def parse_all_obj(path):
-    """[name] blocks of key=value lines; `param=` repeats. Windows-1252
-    (memory: dat2 strings carry 0x92 etc; the exporter never re-encodes)."""
+def parse_all_obj(content):
+    """[name] blocks of key=value lines of every obj record osrs243's list names
+    (its homes, docs/ORGANIZE.md); `param=` repeats (`server_param` read as one)."""
     records = {}
     name = None
     fields = {}
@@ -63,25 +62,24 @@ def parse_all_obj(path):
             records[name] = {"fields": fields, "params": params}
             order.append(name)
 
-    with open(path, encoding="cp1252", errors="replace") as f:
-        for raw in config_text.filter_lines(f):
-            line = raw.rstrip("\n")
-            if line.startswith("//") or not line.strip():
-                continue
-            m = re.match(r"^\[(.+)\]$", line)
-            if m:
-                flush()
-                name = m.group(1)
-                fields = {}
-                params = []
-                continue
-            if line.startswith("param="):
-                # `param=<name>,<value>`: (name, value text).
-                params.append(config_text.split_param(line[len("param="):]))
-                continue
-            if "=" in line:
-                k, _, v = line.partition("=")
-                fields[k] = v
+    for raw in config_text.revision_text(content, "osrs243", "obj").splitlines():
+        line = raw.split(" //", 1)[0].rstrip()
+        if line.startswith("//") or not line.strip():
+            continue
+        m = re.match(r"^\[(.+)\]$", line)
+        if m:
+            flush()
+            name = m.group(1)
+            fields = {}
+            params = []
+            continue
+        if line.startswith("param="):
+            # `param=<name>,<value>`: (name, value text).
+            params.append(config_text.split_param(line[len("param="):]))
+            continue
+        if "=" in line:
+            k, _, v = line.partition("=")
+            fields[k] = v
     flush()
     return records, order
 
@@ -1799,7 +1797,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="exit 1 if outputs would change")
     args = ap.parse_args()
 
-    records, _ = parse_all_obj(ALL_OBJ)
+    records, _ = parse_all_obj(CONTENT)
     families = scan_families(records)
     rows = [classify(stem, members) for stem, members in families.items()]
 

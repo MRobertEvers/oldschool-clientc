@@ -184,13 +184,14 @@ function readCounts(contentDir) {
 /**
  * varbit id -> the varp it is packed into.
  *
- * The tree states this in two halves: `configs/osrs243/all.varbit` holds one named block per
- * varbit with `basevar=<varp name>`, and the `.compack` files turn both names back
- * into ids. Reading it from the tree rather than from a built cache is deliberate —
+ * The tree states this in two halves: the varbit records osrs243's
+ * `pack/osrs243/varbit.packsources` names (each whole in its home,
+ * docs/ORGANIZE.md) hold one named block per varbit with `basevar=<varp name>`,
+ * and the `.compack` files turn both names back into ids. Reading it from the tree rather than from a built cache is deliberate —
  * a varbit the author added this morning is one the build should already know.
  */
 export function readVarbitVarps(contentDir) {
-    const varbits = readNamedConfig(join(contentDir, 'configs', 'osrs243', 'all.varbit'));
+    const varbits = readRevisionConfig(contentDir, 'osrs243', 'varbit');
     const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
     const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
 
@@ -201,6 +202,29 @@ export function readVarbitVarps(contentDir) {
         if( id !== undefined && varp !== undefined ) varbitVarp[id] = varp;
     }
     return varbitVarp;
+}
+
+/**
+ * Every `kind` record the revision's list names (`pack/<rev>/<kind>.packsources`,
+ * one path from the content root per line): readNamedConfig over each file, a
+ * later file's block replacing an earlier one's. A missing list or listed file
+ * throws: a reader of nothing must not answer.
+ */
+export function readRevisionConfig(contentDir, rev, kind) {
+    const list = join(contentDir, 'pack', rev, `${kind}.packsources`);
+    const blocks = new Map();
+    for( const rawLine of readFileSync(list, 'utf8').split('\n') ) {
+        const rel = rawLine.trim();
+        if( !rel || rel.startsWith('//') || rel.startsWith(';') || rel.startsWith('#') ) continue;
+        const path = join(contentDir, rel);
+        if( !existsSync(path) ) throw new Error(`${list} names ${rel}, which is missing`);
+        for( const [name, fields] of readNamedConfig(path) ) {
+            // A home line may carry a trailing comment; the packer cuts a value at `//`.
+            for( const k of Object.keys(fields) ) fields[k] = fields[k].split('//')[0].trim();
+            blocks.set(name, fields);
+        }
+    }
+    return blocks;
 }
 
 /** `[name]` blocks of `key=value`, the shape every cachepack config file has. */

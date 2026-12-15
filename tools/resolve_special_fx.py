@@ -16,7 +16,7 @@ Method (never hand-copy a Kronos integer past this):
      rsmod-only (still safe: pack/<rev>/4_soundeffects.pack is N=synth_N for every
      id, so the *number* is the name and this only reports the rsmod label
      for a human-readable cross-check, per WEAPON_FX_PORT_QUEUE.md §0.3).
-  3. Existence in this tree: configs/osrs243/all.seq / all.spotanim / the synth
+  3. Existence in this tree: osrs243's seq / spotanim records / the synth
      range, so a name that resolves upstream but was never baked into this
      cache is caught here rather than at `ToriRSServer_Pack --check-only` time.
 """
@@ -46,10 +46,9 @@ RUNELITE_FILES = {
     "spotanim": os.path.join(RUNELITE_GAMEVAL, "SpotanimID.java"),
 }
 
-CACHE_FILES = {
-    "seq": os.path.join(CONTENT, "configs", "osrs243", "all.seq"),
-    "spotanim": os.path.join(CONTENT, "configs", "osrs243", "all.spotanim"),
-}
+# The kinds whose records this tree holds: osrs243's lists name them (their
+# homes, docs/ORGANIZE.md).
+CACHE_FILES = ("seq", "spotanim")
 
 
 def load_sym(kind: str) -> dict[int, str]:
@@ -85,11 +84,12 @@ def load_runelite(kind: str) -> dict[int, list[str]]:
 
 
 def load_cache_names(kind: str) -> set[str]:
-    path = CACHE_FILES.get(kind)
     out = set()
-    if not path or not os.path.exists(path):
+    if kind not in CACHE_FILES:
         return out
-    with open(path, encoding="utf-8", errors="replace") as f:
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    with home_blocks.revision_stream(CONTENT, "osrs243", kind) as f:
         for line in f:
             line = line.strip()
             if line.startswith("[") and line.endswith("]"):

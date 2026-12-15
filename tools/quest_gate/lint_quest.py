@@ -316,7 +316,7 @@ def load_packs():
 PACK_VAR_BARE = "var_bare"  # load_packs() key: {bare name: prefixed name}
 VAR_PREFIX_RE = re.compile(r'^var([pbc])(\d+)_(\w+)$')
 VAR_NAME_SOURCES = (
-    # (directory, file, the prefix letter every name in it carries)
+    # (directory, revision, file, the prefix letter every name in it carries)
     (CONFIGS_DIR, "osrs243", "all.varp.compack", "p"),
     (CONFIGS_DIR, "osrs243", "all.varbit.compack", "b"),
     (CONFIGS_DIR, "osrs243", "all.varc.compack", "c"),
@@ -336,10 +336,10 @@ def load_var_names():
     table = {}
 
     def lines():
-        for directory, filename, letter in VAR_NAME_SOURCES:
-            path = os.path.join(directory, filename)
+        for directory, rev, filename, letter in VAR_NAME_SOURCES:
+            path = os.path.join(directory, rev, filename)
             if not os.path.isfile(path):
-                continue
+                raise SystemExit("lint_quest: %s is missing: no var names to check against" % path)
             with open(path, "r", encoding="utf-8", errors="replace") as handle:
                 for line in handle:
                     line = line.strip()

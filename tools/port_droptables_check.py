@@ -96,19 +96,18 @@ def load_pack(path):
     return out
 
 
-def load_npc_categories(path):
-    """{npc name: category id} out of configs/osrs243/all.npc."""
+def load_npc_categories(tree):
+    """{npc name: category id} out of every npc record osrs243's list names."""
     out, cur = {}, None
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in config_text.filter_lines(fh):
-            line = line.rstrip()
-            if line.startswith("[") and line.endswith("]"):
-                cur = line[1:-1]
-            elif cur and line.startswith("category="):
-                try:
-                    out[cur] = int(line.split("=", 1)[1])
-                except ValueError:
-                    pass
+    for line in config_text.revision_text(tree, "osrs243", "npc").splitlines():
+        line = line.rstrip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line[1:-1]
+        elif cur and line.startswith("category="):
+            try:
+                out[cur] = int(line.split("=", 1)[1])
+            except ValueError:
+                pass
     return out
 
 
@@ -181,7 +180,7 @@ def run(tree, report):
     scripts = os.path.join(tree, "server", "scripts")
     npc_pack = load_pack(os.path.join(tree, "configs", "osrs243", "all.npc.compack"))
     cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
-    npc_cat = load_npc_categories(os.path.join(tree, "configs", "osrs243", "all.npc"))
+    npc_cat = load_npc_categories(tree)
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
 
     blocks = parse_tree(scripts)
