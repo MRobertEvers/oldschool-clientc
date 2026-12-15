@@ -99,8 +99,8 @@ actor scripts add 170 lines.
 | `configs/quest_haunted.varp` | Primary, lever, door, and fountain declarations | Native carriers are correct; fountain is explicitly unresolved/server-authored |
 | `scripts/haunted_journal.rs2` | Dynamic dbrow journal for states 0–3 | Uses the modern journal API; partial item display is inventory-only |
 | `scripts/quest_haunted.rs2` | Manor entry, items, fountain, bookcase, maze, transform, and reward queue | Route-shaped but contains most gameplay, isolation, and settlement defects |
-| `areas/draynor/scripts/veronica.rs2` | Start, in-progress, and post-quest dialogue | State routing works; several current transcript strings/actions differ |
-| `areas/draynor/scripts/professor_oddenstein.rs2` | Discovery, item checks, machine scene, and side dialogue | Completes the state machine, but final ordering is unsafe and post-quest portal dialogue is absent |
+| `areas/area_draynor/scripts/veronica.rs2` | Start, in-progress, and post-quest dialogue | State routing works; several current transcript strings/actions differ |
+| `areas/area_draynor/scripts/professor_oddenstein.rs2` | Discovery, item checks, machine scene, and side dialogue | Completes the state machine, but final ordering is unsafe and post-quest portal dialogue is absent |
 
 Mandatory shared/cache surfaces:
 

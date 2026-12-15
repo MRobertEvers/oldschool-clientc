@@ -121,8 +121,8 @@ Mandatory shared/cache surfaces:
 | `transport_charter/configs/charter.spawn` | Fortis Cothon roster | Spawns parent `crew_man3` at 1742,3136 and `crew_woman3` at 1744,3136; neither has the quest Talk trigger |
 | `transport_charter/scripts/charter_npc.rs2` and `charter_shop.rs2` | Charter/quick-charter/trade ops | Ops 3–5 cover all six parent models; op1 is deliberately delegated to this quest, which currently covers only a fraction |
 | `quest_twilightspromise/scripts/twilightspromise.rs2` | Sole Regulus op1 owner | Correctly branches to EAA at state 8, avoiding duplicate-trigger replacement, but generic/travel/appearance topics remain abbreviated |
-| `areas/port_sarim/scripts/betty.rs2` | Sole Betty op1 owner | Routes states 18–20 to EAA, then Hand in the Sand; no post-decoding EAA topic and normal shop is still a stub |
-| `areas/varrock/scripts/curator.rs2` | Sole Haig Talk/Pickpocket owner | Priority is Defender of Varrock, EAA, Bone Voyage, legacy museum; mutually active topics can hide one another and Golem pickpocket can pre-empt the key |
+| `areas/area_port_sarim/scripts/betty.rs2` | Sole Betty op1 owner | Routes states 18–20 to EAA, then Hand in the Sand; no post-decoding EAA topic and normal shop is still a stub |
+| `areas/area_varrock/scripts/curator.rs2` | Sole Haig Talk/Pickpocket owner | Priority is Defender of Varrock, EAA, Bone Voyage, legacy museum; mutually active topics can hide one another and Golem pickpocket can pre-empt the key |
 | shared doors | Varrock Museum storeroom | `vm_store_room_door` is registered as an ordinary open/close pair, so anyone opens it without the quest key |
 | quest journal dispatcher | Row-to-journal adapter | Correctly dispatches row 197 to the modern dynamic journal proc |
 | shared completion API | QP/count/scroll/jingle | Modern presentation exists but point/count awarding is additive and unguarded; callers must make settlement exactly-once |

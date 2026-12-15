@@ -1271,7 +1271,7 @@ revconfig/torirs_extras/          client_revconfig_torirs_extras.ini (+ _ui), a 
   `scripts/torirs_extras/torirs_stat23_restricted.cs2`, the 243 script plus
   `case 24`.
 - **Its copies of official scripts** (`script.packsources` arrows):
-  `areas/port_sarim/scripts/thurgo.rs2`,
+  `areas/area_port_sarim/scripts/thurgo.rs2`,
   `general/scripts/misc/cheat_xp.rs2`,
   `interface_skill_guide/scripts/skill_guide.rs2`,
   `minigames/minigame_gauntlet/scripts/gauntlet.rs2`,

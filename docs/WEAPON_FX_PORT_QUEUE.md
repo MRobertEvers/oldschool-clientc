@@ -381,7 +381,7 @@ already names the source and the method; do not edit it.
   > across the whole spawn table, not the nearest loaded one — at the plain
   > Lumbridge spawn that is a 2054-tile-away chicken and no swing ever happens.
   > Teleport onto a spawn-file-confirmed tile first (e.g. `::tele 3229 3298`,
-  > `areas/lumbridge/configs/lumbridge.spawn:133`) and it lands every time.
+  > `areas/area_lumbridge/configs/lumbridge.spawn:133`) and it lands every time.
 - `python3 tools/port_weapon_fx.py --summary` shows `swing the param default
   today` down from 913 by the number you wrote.
 

@@ -21,7 +21,7 @@ Base varps 440/441/442 already state `scope=perm`, `transmit=yes` in `deserttrea
 
 ## Pages (distinct strings, my windows)
 recorded 338; missing from our scripts before 206 (against the old dt_start.rs2), after 28: carpet menu 4 (areas/area_desert, generic), Curator
-5 (areas/varrock/curator.rs2 + Bone Voyage's qualify-fail path, generic), Bedabin Nomad 5 (areas/area_desert/bedabin_nomad.rs2), the
+5 (areas/area_varrock/curator.rs2 + Bone Voyage's qualify-fail path, generic), Bedabin Nomad 5 (areas/area_desert/bedabin_nomad.rs2), the
 Eblis ingredient lists 3 (computed from the varbits: "12 magic logs 6 steel bars 6 molten glass"), Tiles's lockpick menu 6 (now
 generic banknote_exchange.rs2). Verbatim from the recording: every Smith, Terry, Bartender, Bandit, Eblis page above; wiki (marked
 `// wiki, mood unverified`): Smith's "Nothing really." and "No", the skill-level warning box, the bartender's no-coins and
@@ -44,7 +44,7 @@ and Magic parentheticals, "Get out of here. I have nothing to say to the likes o
 | oploc1 sword_mirror1..6, sword_haunted_well (the smoke well is a view-end marker, not an exit) | built, one proc `dt_mirror_look` |
 | opnpc1 curator (5214) | generic, bound (Bone Voyage branch not-started: Open, not mine) |
 | opnpc3 magic_carpet_seller1 / carpet rides 4621 [512..560] (camera lines [517..524], [585..592]), opnpc4 shantay, shantay_pass_henge_doorway, camel | generic carpet/Shantay: bound; one verdict row, not rebuilt (areas/area_desert/magic_carpet.rs2; the camera lines were not diffed) |
-| oploc1 desertdoorclosed/open (1533/1534) | generic (areas/alkharid/misc_locs.rs2), bound |
+| oploc1 desertdoorclosed/open (1533/1534) | generic (areas/area_alkharid/misc_locs.rs2), bound |
 | oploc1 desert_trasure_back_door_skew (6481) "This passage doesn't seem to lead anywhere...", four_diamonds_door_mirror, oplocu/oploc6 oblix_b | pyramid section's (dt_pyramid binds the last two; back_door_skew has NO binding: Open for pyramid) |
 | bank, GE, glory/dueling/stamina/prayer potions, digsite scroll, varrock teleport, worn items, world map, logout | recorder's kit / generic, not this content |
 | opobj3 etchings/primer (Take), op 7 on them (Drop) | generic ground-item and Drop, bound |

@@ -9,7 +9,7 @@ ticks 0..1943). The bit map is pooled with 15 more sessions that write
 Content (OSRS-Content/osrs-content/server/scripts):
 - `interface_diaries/scripts/diary_varrock.rs2` (new): the claim, the bit map, the tier frame,
   the journal, Toby's reward, the lamp picker; `configs/diary_varrock.varp` (new, varps 9842-9843).
-- `areas/varrock/scripts/vm_historian.rs2` (new; Minas moved out of `twocats.rs2`),
+- `areas/area_varrock/scripts/vm_historian.rs2` (new; Minas moved out of `twocats.rs2`),
   `vm_kudos_overlay.rs2` (new), `vm_museum_map.rs2` (new), `vm_timeline.rs2` (rewritten:
   all 34 displays), `apothecary.rs2` (+ the Potions interface), `curator.rs2`, `gertrude.rs2`,
   `varrock_wiki_npcs.rs2` (Toby, Benny, the stray dog, Torrcs, Marfet), `aubury.rs2`.

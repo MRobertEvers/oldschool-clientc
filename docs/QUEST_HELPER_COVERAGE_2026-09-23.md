@@ -237,7 +237,7 @@ Summary: Every stage-writing leg is driven through real triggers and the ledger 
 
 COUNTS guide_steps=14 driven=9 skipped_content=3 skipped_cheat=2 skipped_other=0 verdict=MIXED first_gap=startQuest (talk to Reldo / book / Reldo again: the port's tramp starts the Black Arm route with no Reldo gate)
 
-Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/shieldofarrav/ShieldOfArravBlackArmGang.java; T = R/test/quests/blackarmgang.lua; Q = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_blackarmgang/scripts/quest_blackarmgang.rs2; V = R/OSRS-Content/osrs-content/server/scripts/osrs243/areas/varrock/scripts/.
+Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/shieldofarrav/ShieldOfArravBlackArmGang.java; T = R/test/quests/blackarmgang.lua; Q = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_blackarmgang/scripts/quest_blackarmgang.rs2; V = R/OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_varrock/scripts/.
 Ledger: R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackarmgang/play/ledger.tsv -- SUMMARY 42 PASS, fail=0 (every row cited below is PASS).
 Setup (T:67-86): ::clearinv, ::setlevel hitpoints/defence/attack/strength 99 (combat gearing for the Weaponsmaster fight; not a quest leg).
 
@@ -330,7 +330,7 @@ Ledger: selftest/quests/quest_cook/play/ledger.tsv. 25/25 PASS, exit=0.
 
 | varp | guide step (short) | test row(s) / cheat | class | evidence |
 |---|---|---|---|---|
-| 0/1 | getBucket: buy a bucket from the Lumbridge General Store | none; `::cookbmp_test_give_ingredients` hands over bucket_milk directly | SKIP-CHEAT | T:111; debugproc quest_cook_test_ingredients.rs2:11-20; the shop exists: areas/lumbridge/scripts/tutors.rs2:79 [opnpc3,generalshopkeeper1] |
+| 0/1 | getBucket: buy a bucket from the Lumbridge General Store | none; `::cookbmp_test_give_ingredients` hands over bucket_milk directly | SKIP-CHEAT | T:111; debugproc quest_cook_test_ingredients.rs2:11-20; the shop exists: areas/area_lumbridge/scripts/tutors.rs2:79 [opnpc3,generalshopkeeper1] |
 | 0/1 | getPot: buy a pot from the General Store | same cheat (it gives pot_flour) | SKIP-CHEAT | T:111; tutors.rs2:79 |
 | 0/1 | getEgg: pick up an egg at the farm north of Lumbridge | same cheat (it gives egg) | SKIP-CHEAT | T:111; egg ground spawns at areas/world/configs/m49_51.spawn:147-149 |
 | 0/1 | getWheat: pick wheat north of Lumbridge | same cheat | SKIP-CHEAT | T:111; general_use/scripts/pickables.rs2:49 [oploc2,_pickable_wheat] |
@@ -856,7 +856,7 @@ Setup (T:69-74): ::clearinv; ::pryingtimes (quest debugproc P:151-181 -- sets PR
 | 0 | Talk to Steve Beanie to start (G:166) | startQuest + -dialog, quest.stage.deliver | DRIVEN | T:109-122; L:6-8 PASS; P:78-101 |
 | 5 | Take and complete the Port Sarim -> Pandemonium courier port task (G:174 PortTaskStep) | none -- the test just picks "I delivered that cargo for you." | SKIP-CONTENT | P:4 header "Deferred: port-task cargo delivery"; P:59-65 "Soft stand-in for PortTaskStep" sets ^pry_let_steve on the dialogue choice alone |
 | 10 | Let Steve know you delivered the looty (G:175) | letSteveKnow + -dialog, quest.stage.get_key | DRIVEN (same dialogue chains 5->10->15, P:64-65 then P:52-57) | T:130-140; L:9-11 PASS |
-| 15/20 | Get the key (crowbar) from Thurgo with steel bar/hammer/pie (G:178) | goto-thurgo, getKey + -dialog, getKey.crowbar, quest.stage.give_key | DRIVEN | T:143-172; L:12-16 PASS; areas/port_sarim/scripts/thurgo.rs2:20 -> PL:69-82, PL:44-67 |
+| 15/20 | Get the key (crowbar) from Thurgo with steel bar/hammer/pie (G:178) | goto-thurgo, getKey + -dialog, getKey.crowbar, quest.stage.give_key | DRIVEN | T:143-172; L:12-16 PASS; areas/area_port_sarim/scripts/thurgo.rs2:20 -> PL:69-82, PL:44-67 |
 | 20 | Give the 'key' to Steve (G:182) | giveKey + -dialog, quest.stage.test_key | DRIVEN | T:176-184; L:18-20 PASS; P:36-46 |
 | 25 | Sail to the crate north-west of Pandemonium (G:185 SailStep) | goto-seaCrate (::goto teleport) | SKIP-CONTENT (no sailing in the pack) | P:4 "Deferred: ... SailStep to sea crate"; PL:2 "Deferred: authentic sail-to-crate" |
 | 25 | Open the sealed (floating) crate with the crowbar (G:184) | seaCrate.placed, testKey (click_loc sailing_charting_drink_crate), testKey.stout | DRIVEN | T:192-208; L:21-24 PASS; PL:84-106 |

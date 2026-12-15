@@ -83,7 +83,7 @@ $ctl undo > /dev/null 2>&1
 # Server-only edits: saved in the revision's folder.
 $ctl spawn-add npc man 3209 3233 0 > "$dir/edit_spawn.log" 2>&1
 check "a spawn row is accepted" $(ok $?) "$(tail -1 "$dir/edit_spawn.log")"
-$ctl text-replace "rs2:$rev/areas/lumbridge/scripts/hans.rs2" 'Hello. What are you doing here?' \
+$ctl text-replace "rs2:$rev/areas/area_lumbridge/scripts/hans.rs2" 'Hello. What are you doing here?' \
     'Hello. What are you doing here, editor?' > "$dir/edit_script.log" 2>&1
 check "a script line is accepted" $(ok $?) "$(tail -1 "$dir/edit_script.log")"
 $ctl save > "$dir/save.log" 2>&1
@@ -91,7 +91,7 @@ check "both are saved" $(ok $?) "$(tail -1 "$dir/save.log")"
 check "the spawn is in server/scripts/$rev/areas/edited/configs/m50_50.spawn" \
     $(ok $(grep -q "^man *3209 *3233 *0" "$dir/content/server/scripts/$rev/areas/edited/configs/m50_50.spawn"; echo $?)) ""
 check "the script is saved in place under server/scripts/$rev/" \
-    $(ok $(grep -q "here, editor?" "$dir/content/server/scripts/$rev/areas/lumbridge/scripts/hans.rs2"; echo $?)) ""
+    $(ok $(grep -q "here, editor?" "$dir/content/server/scripts/$rev/areas/area_lumbridge/scripts/hans.rs2"; echo $?)) ""
 
 # Check on a revision: the tree's walk, not a world's list.
 $ctl build check 600 > "$dir/check.log" 2>&1

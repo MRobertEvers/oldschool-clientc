@@ -66,7 +66,7 @@ account standing still beside each would settle them.
 - The rest: `npc/configs/combat_stats.generated.npc`, pinned by their ledgers
   (`npc_stats/<shard>/<type>.stats`, `source = authored`) so a
   `tools/gen_npc_stats.py --write` keeps them; `sos_pest_giantspider1` in
-  `areas/lumbridge/configs/lumbridge.npc`.
+  `areas/area_lumbridge/configs/lumbridge.npc`.
 - `tools/wiki_fetch.py` `VARIANT_PAGES` names the Stronghold pages and
   `tools/gen_npc_stats.py` resolves an id there when the name's own page does
   not list it.

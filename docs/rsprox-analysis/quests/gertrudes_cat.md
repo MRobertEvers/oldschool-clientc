@@ -10,7 +10,7 @@ scriptrun for every quest (no clientscripts run there).
 
 Content: `quests/quest_fluffs/` (`quest_fluffs.rs2` the boys, crates, fence,
 Fluffs; `kitten_pet.rs2` the reward follower; `fluffs_journal.rs2`),
-`areas/varrock/scripts/gertrude.rs2`. First ported from LostCity (2004), so per
+`areas/area_varrock/scripts/gertrude.rs2`. First ported from LostCity (2004), so per
 the rsprox-content skill §16 every page and shape was rebuilt from the
 recording. Branches the recording never took keep the wiki's text
 (`Transcript:Gertrude's_Cat`, marked `[wiki]`, moods unverified) or LostCity's

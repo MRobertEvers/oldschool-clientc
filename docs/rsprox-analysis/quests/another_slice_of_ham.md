@@ -25,7 +25,7 @@ the post-quest Tegdak), the wiki transcript is used and marked UNVERIFIED in the
 | `slice_sigmund.rs2` | Sigmund's chamber, the fight hooks, his escape, the untying, the train, the opening of the line, the completion |
 | `slice_journal.rs2` | the journal, row for row |
 | `areas/dorgeshkaan/scripts/oldak.rs2`, `configs/dorgeshkaan.{npc,spawn}` | Oldak on his multinpc PARENT (talk, lecture, sphere shop, muttering), his spawn |
-| `areas/varrock/scripts/vm_specimen_table.rs2` | the museum tables' kit check, slice finds cleaned there, the tool rack |
+| `areas/area_varrock/scripts/vm_specimen_table.rs2` | the museum tables' kit check, slice finds cleaned there, the tool rack |
 | `areas/falador/scripts/goblin_village/goblin_soldiers.rs2` | one hook: Zanik's exchange with a village goblin at stage 5 |
 
 Deleted: `slice_bmp.rs2` (90 debug photographs of invented pages), `slice_generals.rs2`,
@@ -189,7 +189,7 @@ has no per-state journal transcript for this quest).
 | [1326] | x1 | `[opnpct] npc=(id=archaeological_expert (3639), ), com=inventory:items (149:0), obj=slice_artifa` | generic (Dig Site expert): finds answer the default, "Nothing interesting happens." [1314..1327]; Terry's own page is quest_itexam |
 | [1328] | x1 | `[if_buttont] selectcom=inventory:items (149:0), selectedselectedobj=specimen_brush (670), targe` | this content: "You need to do that at the specimen table." (slice_tegdak.rs2) |
 | [1336] | x1 | `[if_buttonx] com=inventory:items (149:0), obj=poh_tablet_varrockteleport (8007), op=2` | generic: teleport items (tablets, Digsite scroll, Dorgesh-Kaan sphere) |
-| [1367] | x1 | `[opnpc1_v2] npc=(id=vm_museum_guard (1910), )` | generic: the museum gate guard (`areas/varrock/scripts/vm_museum_guard.rs2`), recorded in `test/dorgeshkaan/citizens.lua` |
+| [1367] | x1 | `[opnpc1_v2] npc=(id=vm_museum_guard (1910), )` | generic: the museum gate guard (`areas/area_varrock/scripts/vm_museum_guard.rs2`), recorded in `test/dorgeshkaan/citizens.lua` |
 | [1377] | x5 | `[oploc1_v3] id=vm_specimen_table2 (24556)` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |
 | [1388] | x2 | `[oploc1_v3] id=vm_digsite_tools (24535)` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |
 | [1418] | x2 | `[oploct_v2] id=vm_specimen_table2 (24556), , com=inventory:items (149:0), obj=slice_artifact_5_` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |

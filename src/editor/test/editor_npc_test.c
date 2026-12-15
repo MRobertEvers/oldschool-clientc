@@ -258,7 +258,7 @@ test_route_plan(void)
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, "[hans]\nname=Hans\n", strlen("[hans]\nname=Hans\n")), "plan: cache layer");
     CHECK(Editor_CfgRecordAddLayer(&record, "_explicit/configs/server_fields.generated.npc", k_generated, strlen(k_generated)),
         "plan: generated layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "areas/lumbridge/configs/lumbridge.npc", k_authored, strlen(k_authored)),
+    CHECK(Editor_CfgRecordAddLayer(&record, "areas/area_lumbridge/configs/lumbridge.npc", k_authored, strlen(k_authored)),
         "plan: authored layer");
     Editor_CfgRecordResolve(&record, NULL, 0);
     layer = Editor_CfgRecordWriteLayerFor(&record, -1);

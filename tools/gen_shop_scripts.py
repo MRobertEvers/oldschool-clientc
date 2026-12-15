@@ -138,7 +138,7 @@ CATALOG_OVERRIDES: dict[str, dict] = {
                "location": "Burthorpe"},
     # Thessalia (Varrock): clotheshop is LostCity's binding for her, 14 slots.
     # The spawned npc is the multinpc base `thessalia`, which the rest of her
-    # dialogue (areas/varrock/scripts/thessalia.rs2) binds as well.
+    # dialogue (areas/area_varrock/scripts/thessalia.rs2) binds as well.
     "thessalias_fine_clothes": {"inv": "clotheshop", "owners": ["thessalia"], "location": "Varrock"},
     # "Beach boxing gloves (pink)" is beachparty_boxinggloves_purple in this
     # cache (11706, displayed pink); the yellow line resolved correctly.

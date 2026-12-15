@@ -162,7 +162,7 @@ OSRS behavior.
 | `areas/area_ardougne_east/scripts/king_lathas.rs2` | Finale, reward, Underground Pass and other quest dispatch | Finale exists but completion queue is unguarded; Dragon Slayer II, Making History, SOTE, Regicide, and Underground Pass priority needs matrix tests |
 | `areas/area_ardougne_west/scripts/mourner.rs2` | Sick Mourner combat/key | Death callback grants a key without quest-state ownership; full inventory can lose the drop |
 | `areas/area_ardougne_west/scripts/doors.rs2` | West gate and HQ disguise rules | Completion gate exists; gown must remain equipped while infiltrating |
-| `areas/varrock/scripts/east_gate.rs2` | Chemical inspection | Entry confiscation exists; exit warning/confirmation is absent and nearby-NPC lookup can make enforcement bypassable |
+| `areas/area_varrock/scripts/east_gate.rs2` | Chemical inspection | Entry confiscation exists; exit warning/confirmation is absent and nearby-NPC lookup can make enforcement bypassable |
 | `quests/quest_eaglepeak/scripts/asyff.rs2` | Fancy-clothes shop and Eagle's Peak | No Biohazard subject or free priest outfit despite the native bit and current reference |
 | `skill_magic/scripts/spells/arceuus_teleport.rs2` | West Ardougne spell | Direct dispatch has no Biohazard completion gate |
 | `skill_magic/scripts/spells/teleport_tablet.rs2` | West Ardougne tablet | Direct dispatch has no Biohazard completion gate |

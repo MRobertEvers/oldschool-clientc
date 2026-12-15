@@ -28,14 +28,14 @@ Every cite below is a 4454 tick unless it names another session.
   - `losttribe_journal.rs2`: the journal.
 - `quests/quest_losttribe/configs/`: `losttribe.constant` (Jagex's stages), `losttribe.varp` (+ `varp_goblin_caves` transmitted), `losttribe.spawn` (the brooch).
 - The Lost Tribe's hooks in shared npcs:
-  - `areas/lumbridge/scripts/{duke_horacio,hans,citizens,father_aereck,bob}.rs2`
+  - `areas/area_lumbridge/scripts/{duke_horacio,hans,citizens,father_aereck,bob}.rs2`
   - `quests/quest_cook/scripts/quest_cook.rs2`
-  - `areas/varrock/scripts/reldo.rs2`
+  - `areas/area_varrock/scripts/reldo.rs2`
   - `interface_emote/scripts/emote.rs2`
   - `quests/quest_deathtothedorgeshuun/scripts/dttd_savezanik.rs2` (hole 2's undug mesbox)
 - Generic content the session exercised:
-  - `areas/lumbridge/scripts/donie.rs2` (new): Donie had no Talk-to.
-  - `areas/lumbridge/scripts/sheared_ram_bartender.rs2` (new): the bartender had no Talk-to.
+  - `areas/area_lumbridge/scripts/donie.rs2` (new): Donie had no Talk-to.
+  - `areas/area_lumbridge/scripts/sheared_ram_bartender.rs2` (new): the bartender had no Talk-to.
   - `ladders_stairs/scripts/ladders.rs2`: a middle staircase's Climb now asks which way.
   - `areas/falador/scripts/goblin_village/goblin_soldiers.rs2`: 4454's answer to "What is the goblin new century?".
   - `interface_emote/configs/emote.constant`: emote delay 0.

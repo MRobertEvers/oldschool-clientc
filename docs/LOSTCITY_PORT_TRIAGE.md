@@ -2673,7 +2673,7 @@ From the brief, with what each one costs given the measurements:
 3. **`ToriRSServer` boots with no "did not resolve".** Requires 1.
 4. **The existing 38 npc / 776 loc Lumbridge content keeps working.** This is an
    addition — but the first slice lands **on top of an existing port of the same
-   npcs**. `server/scripts/osrs243/areas/lumbridge/scripts/` already holds `bob.rs2`,
+   npcs**. `server/scripts/osrs243/areas/area_lumbridge/scripts/` already holds `bob.rs2`,
    `hans.rs2`, `father_aereck.rs2`, `citizens.rs2` and `tutors.rs2`, binding
    `[opnpc1,bob]`, `[opnpc3,bob]`, `[opnpc1,hans]`, `[opnpc3,hans]`,
    `[opnpc1,father_aereck]` among others. LostCity's `areas/area_lumbridge/`
@@ -3587,7 +3587,7 @@ had propagated into content:
   `dragonslayer_giantrat_2` **all carry 262**, which is why the per-npc binding
   is right and why `giantrat` is `broader`. Same conclusion, opposite reason,
   and the wrong reason is the one that gets "fixed" later.
-- `areas/lumbridge/scripts/citizens.rs2` — "An OldSchool cache has no such
+- `areas/area_lumbridge/scripts/citizens.rs2` — "An OldSchool cache has no such
   category". It has it twice: the five men bound there carry 266, the two women
   carry 492.
 

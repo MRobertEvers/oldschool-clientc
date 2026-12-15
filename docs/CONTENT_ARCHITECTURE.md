@@ -252,7 +252,7 @@ For npc 3028 there is:
    `torirs_server_npcinfo.c` decodes at boot for combat params and wear positions;
 2. `configs/osrs243/all.npc`'s `[goblin]` block — 8.6 MB of cachepack text that **no
    runtime reads**; its only consumer is `cachepack pack`;
-3. `server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
+3. `server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
    a different key set in a different grammar, read by `torirs_server_content.c`.
 
 Two independent paths wrote a derived cache — `cachepack pack` (from 2) and
