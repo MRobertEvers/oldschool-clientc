@@ -6561,6 +6561,62 @@ selftest_capture_count_hpbar_show(
 }
 
 /*
+ * TzKal-Zuk never turns, on the cache's own record (turnspeed 32).
+ *
+ * RSProx index 110 and 1738 (rev 227) and 3281 (rev 234): Zuk carries 207
+ * SEQUENCE blocks and not one face block of any kind while he is hit through
+ * the whole fight; his healers in the same streams are faced. The client turns
+ * any npc with a face target at its turnspeed (deob client.java 5262-5285), so
+ * the official server never faces him: his own `[ai_queue1]` takes no target
+ * (LostCity's architecture: retaliation is the npc's `[ai_queue1]` script).
+ * Here `retaliate=no` on his server record keeps this engine's own latch off
+ * him (combat.c), where the content used to state turnspeed=0, a client key
+ * at a value the cache does not state.
+ */
+static void
+selftest_zuk_never_faces(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    int const zuk = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC,
+                                               "inferno_tzkalzuk_placeholder");
+    int faced = 0;
+    int slot;
+
+    fprintf(stderr, "ToriRSServer selftest: TzKal-Zuk is hit and never faces\n");
+    selftest_reset_world(srv, player, 3222 >> 3, 3218 >> 3);
+    selftest_park_player(srv, 3222, 3214);
+    SELFTEST_CHECK(zuk >= 0, "zuk: inferno_tzkalzuk_placeholder resolves");
+    if( zuk < 0 )
+        return;
+    slot = ToriRSServer_WorldNpcSpawn(srv, zuk, 3219, 3220, 0);
+    SELFTEST_CHECK(slot >= 0, "zuk: TzKal-Zuk spawns");
+    if( slot < 0 )
+        return;
+    SELFTEST_CHECK(srv->npcs[slot].turnspeed == 32,
+                   "zuk: his turnspeed is the cache's 32, not a server value (got %d)",
+                   srv->npcs[slot].turnspeed);
+    for( int hit = 0; hit < 4; hit++ )
+    {
+        ToriRSServer_WorldSetActive(srv, player);
+        ToriRSServer_CombatHitNpc(srv, slot, 1, 1);
+        if( (srv->npcs[slot].masks & TORIRSSERVER_NMASK_FACE_ENTITY) ||
+            srv->npcs[slot].face_entity >= 0 )
+            faced++;
+        for( int t = 0; t < 3; t++ )
+        {
+            selftest_tick(srv);
+            if( srv->npcs[slot].face_entity >= 0 || srv->npcs[slot].combat_target >= 0 )
+                faced++;
+        }
+    }
+    SELFTEST_CHECK(faced == 0,
+                   "zuk: hit four times, he takes no target and no face (%d tick(s) faced)",
+                   faced);
+    ToriRSServer_WorldNpcFree(srv, slot);
+}
+
+/*
  * The boss bar after a fade, onto a new npc of the SAME type.
  *
  * A fade hides `hpbar_hud:hp` and leaves the panel open; 2376 alone shows it
@@ -7122,6 +7178,16 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer welcome selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("welcome");
+        return g_selftest_failures;
+    }
+
+    /* TORIRSSERVER_SELFTEST_ZUK_ONLY=1 ./src/build_opt/torirsserver --selftest */
+    if( getenv("TORIRSSERVER_SELFTEST_ZUK_ONLY") )
+    {
+        selftest_zuk_never_faces(srv, player);
+        fprintf(stderr, "ToriRSServer zuk selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("zuk");
         return g_selftest_failures;
     }
 
@@ -10965,10 +11031,19 @@ ToriRSServer_WorldSelftest(void)
                             int projectile = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_SPOTANIM,
                                 "nex_ice_prison_proj");
+                            /* As recorded (RSProx index 805/806/807, 41
+                             * prisons): the cache's invisible_type8_blocking
+                             * on the prisoner's tile and nex_icicle_2 (its
+                             * Attack op) on up to 8 tiles around it, never
+                             * nex_icicle_1, which is "Contain this!"'s. */
                             int centre = ToriRSServer_ContentSymbol(
+                                TORIRSSERVER_PACK_LOC, "invisible_type8_blocking");
+                            int ring = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_LOC, "nex_icicle_2");
                             int outer = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_LOC, "nex_icicle_1");
+                            int rings = ToriRSServer_ZoneEventCount(
+                                srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE, ring);
 
                             SELFTEST_CHECK(
                                 ToriRSServer_ZoneEventCount(
@@ -10977,13 +11052,16 @@ ToriRSServer_WorldSelftest(void)
                                     ToriRSServer_ZoneEventCount(
                                         srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE,
                                         centre) == 1 &&
+                                    rings >= 3 && rings <= 8 &&
                                     ToriRSServer_ZoneEventCount(
                                         srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE,
-                                        outer) == 4 &&
+                                        outer) == 0 &&
                                     selftest_player_queue_match(
                                         player, prison, 8, -1, 0) == 1,
-                                "Nex ice prison emits one warning, centre plus "
-                                "four walls, and one seven-tick landing queue");
+                                "Nex ice prison emits one warning, the recorded "
+                                "formation (a blocking centre, %d nex_icicle_2 "
+                                "around it, no nex_icicle_1), and one seven-tick "
+                                "landing queue", rings);
                         }
                         for( int q = 0; q < TORIRSSERVER_QUEUE_MAX; q++ )
                             player->queue[q].active = 0;
@@ -11529,9 +11607,9 @@ ToriRSServer_WorldSelftest(void)
                         int tar = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_OBJ, "salamander_tar_black");
                         int centre = ToriRSServer_ContentSymbol(
+                            TORIRSSERVER_PACK_LOC, "invisible_type8_blocking");
+                        int ring = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_LOC, "nex_icicle_2");
-                        int outer = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_LOC, "nex_icicle_1");
                         int saved_weapon =
                             player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id;
                         int saved_weapon_count =
@@ -11541,7 +11619,10 @@ ToriRSServer_WorldSelftest(void)
                         int centre_slot = -1;
                         int prison_x = player->x;
                         int prison_z = player->z;
-                        int outer_slot;
+                        int ring_slot = -1;
+                        int ring_x = 0;
+                        int ring_z = 0;
+                        int placed = 0;
 
                         for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                             if( player->inv[i].obj_id == tar )
@@ -11551,7 +11632,7 @@ ToriRSServer_WorldSelftest(void)
                         land_args[0] = 1;
                         SELFTEST_CHECK(
                             salamander >= 0 && tar >= 0 && centre >= 0 &&
-                                outer >= 0 &&
+                                ring >= 0 &&
                                 ToriRSServer_ScriptsRunProcArgsOnNpc(
                                     srv, "[proc,nex_special_ice]", boss,
                                     land_args, 1),
@@ -11571,42 +11652,64 @@ ToriRSServer_WorldSelftest(void)
                                     break;
                                 }
                             }
-                        outer_slot = ToriRSServer_SceneFindLocId(
-                            prison_x + 1, prison_z, player->level, outer);
+                        for( int dx = -1; dx <= 1; dx++ )
+                            for( int dz = -1; dz <= 1; dz++ )
+                            {
+                                int candidate = (dx || dz)
+                                                    ? ToriRSServer_SceneFindLocId(
+                                                          prison_x + dx, prison_z + dz,
+                                                          player->level, ring)
+                                                    : -1;
+
+                                if( candidate < 0 )
+                                    continue;
+                                placed++;
+                                if( ring_slot < 0 )
+                                {
+                                    ring_slot = candidate;
+                                    ring_x = prison_x + dx;
+                                    ring_z = prison_z + dz;
+                                }
+                            }
                         SELFTEST_CHECK(
-                            centre_slot >= 0 && outer_slot >= 0,
-                            "Ice Prison exposes its east wall as an active loc "
-                            "(centre/wall %d/%d at %d,%d)", centre_slot,
-                            outer_slot, prison_x, prison_z);
+                            centre_slot >= 0 && ring_slot >= 0 && placed >= 3,
+                            "Ice Prison stands as recorded: a centre and %d "
+                            "attackable icicles around %d,%d", placed, prison_x,
+                            prison_z);
                         {
-                            int break_result = outer_slot < 0
+                            int break_result = ring_slot < 0
                                                    ? TORIRSSERVER_TRIGGER_NONE
                                                    : ToriRSServer_ScriptsRunTriggerOnLoc(
                                                          srv, SS_TRIGGER_OPLOC1,
-                                                         outer,
-                                                         ToriRSServer_LocCategory(outer),
-                                                         outer_slot);
+                                                         ring,
+                                                         ToriRSServer_LocCategory(ring),
+                                                         ring_slot);
 
                             SELFTEST_CHECK(
                                 break_result == TORIRSSERVER_TRIGGER_RAN,
-                                "a salamander always breaks an Ice Prison wall "
+                                "a salamander always breaks an Ice Prison icicle "
                                 "(trigger %d)", break_result);
                         }
                         for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                             if( player->inv[i].obj_id == tar )
                                 tar_after += player->inv[i].count;
+                        /* 807 [1614..1619]: only the broken icicle goes; the
+                         * centre and the rest stay until the prison's 8 ticks. */
                         SELFTEST_CHECK(
                             ToriRSServer_SceneFindLocId(
-                                prison_x, prison_z, player->level, centre) < 0 &&
+                                ring_x, ring_z, player->level, ring) < 0 &&
+                                ToriRSServer_SceneFindLocId(
+                                    prison_x, prison_z, player->level, centre) >= 0 &&
                                 tar_after == tar_before,
-                            "salamander break disarms the prison without tar");
+                            "salamander break takes that icicle only, without tar");
                         land_args[0] = ToriRSServer_CoordPack(
                             player->level, prison_x, prison_z);
                         land_args[1] = source;
+                        land_args[2] = placed;
                         SELFTEST_CHECK(
                             ToriRSServer_ScriptsRunProcArgsOnNpc(
                                 srv, "[queue,nex_ice_prison_land]", boss,
-                                land_args, 2) && player->hitmark_count == 0 &&
+                                land_args, 3) && player->hitmark_count == 0 &&
                                 player->hitpoints == 99,
                             "a broken Ice Prison cannot apply its delayed hit");
                         worn_set(player, TORIRSSERVER_WEAR_WEAPON, saved_weapon,
@@ -11622,10 +11725,20 @@ ToriRSServer_WorldSelftest(void)
                     land_args[0] = ToriRSServer_CoordPack(
                         player->level, player->x, player->z);
                     land_args[1] = source;
+                    /* The ring the re-armed prison stands with, whole. */
+                    land_args[2] = 0;
+                    for( int dx = -1; dx <= 1; dx++ )
+                        for( int dz = -1; dz <= 1; dz++ )
+                            if( (dx || dz) &&
+                                ToriRSServer_SceneFindLocId(
+                                    player->x + dx, player->z + dz, player->level,
+                                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC,
+                                                               "nex_icicle_2")) >= 0 )
+                                land_args[2]++;
                     SELFTEST_CHECK(
                         ToriRSServer_ScriptsRunProcArgsOnNpc(
                             srv, "[queue,nex_ice_prison_land]", boss,
-                            land_args, 2) && player->hitmark_count == 1 &&
+                            land_args, 3) && player->hitmark_count == 1 &&
                             player->hitpoints >= 24 && player->hitpoints <= 99,
                         "Nex Ice Prison hits every player still in the armed "
                         "3x3 for 0..75 (hp %d)", player->hitpoints);
@@ -67499,6 +67612,7 @@ ToriRSServer_WorldSelftest(void)
     }
     selftest_apmeng_engine(srv, player);
     selftest_hpbar_reshow(srv, player);
+    selftest_zuk_never_faces(srv, player);
     selftest_welcome_motw(srv, player);
     selftest_reset_world(srv, player, 402, 402);
 

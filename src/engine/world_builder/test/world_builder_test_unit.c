@@ -8,6 +8,8 @@
 #include "render/minimap_bake.h"
 #include "mem/torirs_mem.h"
 #include "engine/world_builder/world_builder.h"
+#include "features/features.h"
+#include "world/map/collision_map.h"
 #include "painters/painters.h"
 #include "varp/varp_manager.h"
 #include "world/entity_pool.h"
@@ -407,6 +409,98 @@ test_builder_lifecycle(void)
     World_Free(world);
     /* ToriDraw_SceneFree pulls in ToriDraw_FontFree, which is not part of the current
      * toridraw build; the scene is reclaimed at process exit. */
+    VarPManager_Free(&varp);
+    dat2_buildcache_free(bc);
+}
+
+/*
+ * A ground decoration (shape 22) that blocks walking (interact type 1, config
+ * opcode 27) but is NOT active: the CoX wall tops (raids_wall_top_*, active=0),
+ * the wilderness ditch's ground pieces, the fairy rings' mushrooms. The Old
+ * School client stamps the floor-decoration bit on interact type 1 alone (deob
+ * class85.method6698: `if (field2179 == 1) collision.method5102(x, z)`); the
+ * 2004 one also asks for active (ClientBuild.java 307/508). The era table says
+ * which (ToriRS_FeatureTable::ground_decor_blocks_inactive), and the server's
+ * apply_loc_collision reads the same field (test-collision-ground-decor).
+ */
+void
+test_ground_decor_blocks_per_era(void)
+{
+    enum
+    {
+        LOC_INACTIVE = 4242,
+        LOC_ACTIVE = 4243,
+        LOC_PLAIN = 4244,
+    };
+    ToriDraw_Init();
+
+    struct ToriDraw_Scene* scene = ToriDraw_SceneNew(0, TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
+    struct World* world = World_New();
+    struct VarPManager varp;
+    struct Dat2BuildCache* bc = dat2_buildcache_new();
+    struct CacheProvider* provider;
+    struct WorldBuilder* builder;
+    struct CollisionMap* maps[COLLISION_LEVELS];
+    int const ids[3] = { LOC_INACTIVE, LOC_ACTIVE, LOC_PLAIN };
+
+    VarPManager_Init(&varp);
+    provider = unit_test_provider(bc);
+    for( int i = 0; i < 3; i++ )
+    {
+        /* The provider owns it and frees it as the loader's own. */
+        struct ToriRS_Location* loc = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*loc));
+
+        assert(loc);
+        loc->id = ids[i];
+        loc->size_x = 1;
+        loc->size_z = 1;
+        loc->seq_id = -1;
+        /* raids_wall_top_plane: blockwalk=1 (opcode 27), active=0; the active
+         * twin; and a decoration with the default interact type 2, which no
+         * era stamps for shape 22. */
+        loc->blocks_walk = ids[i] == LOC_PLAIN ? 2 : 1;
+        loc->blocks_projectiles = 1;
+        loc->is_interactive = ids[i] == LOC_ACTIVE;
+        CacheProvider_LocationAdd(provider, ids[i], loc);
+    }
+    builder = WorldBuilder_New(world, provider, scene, &varp);
+    WorldBuilder_RebuildCenterzoneBegin(builder, 50, 50, 104);
+    WorldBuilder_RebuildCenterzoneEnd(builder);
+    for( int level = 0; level < COLLISION_LEVELS; level++ )
+        maps[level] = collision_map_new(ToriMem_Scene(), 104, 104);
+
+    for( int era = 0; era < 2; era++ )
+    {
+        /* 0: the 2004 / osrs1 rule; 1: Old School's. */
+        builder->ground_decor_blocks_inactive = era;
+        for( int level = 0; level < COLLISION_LEVELS; level++ )
+            collision_map_reset(maps[level]);
+        for( int i = 0; i < 3; i++ )
+            WorldBuilder_LocChangeCollisionInto(builder, maps, 40 + i, 40, 0, ids[i],
+                                                RSCACHE_LOC_SHAPE_FLOOR_DECORATION, 0);
+
+        int inactive = (maps[0]->flags[collision_map_index_at(maps[0], 40, 40)] & COLL_FLAG_FLOOR) != 0;
+        int active = (maps[0]->flags[collision_map_index_at(maps[0], 41, 40)] & COLL_FLAG_FLOOR) != 0;
+        int plain = (maps[0]->flags[collision_map_index_at(maps[0], 42, 40)] & COLL_FLAG_FLOOR) != 0;
+
+        TEST_ASSERT(active, "an active blockwalk ground decoration blocks in every era");
+        TEST_ASSERT(!plain, "a ground decoration of interact type 2 blocks in no era");
+        if( era )
+            TEST_ASSERT(inactive, "Old School: an INACTIVE blockwalk ground decoration blocks");
+        else
+            TEST_ASSERT(!inactive, "2004 / osrs1: an inactive ground decoration does not block");
+    }
+    TEST_ASSERT(ToriRS_Features_OSRS()->ground_decor_blocks_inactive == 1,
+                "the osrs era table states the Old School rule");
+    TEST_ASSERT(ToriRS_Features_OSRS1()->ground_decor_blocks_inactive == 0,
+                "the osrs1 era table keeps the launch build's rule");
+    TEST_ASSERT(ToriRS_Features_LostCity()->ground_decor_blocks_inactive == 0,
+                "the lostcity era table keeps the 2004 rule");
+
+    for( int level = 0; level < COLLISION_LEVELS; level++ )
+        collision_map_free(maps[level]);
+    WorldBuilder_Free(builder);
+    World_Free(world);
     VarPManager_Free(&varp);
     dat2_buildcache_free(bc);
 }
