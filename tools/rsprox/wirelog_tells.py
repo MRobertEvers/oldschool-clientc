@@ -42,11 +42,12 @@ TYPE_NAMES = {"overlay": 1, "modal": 0}
 
 
 def load_varbits():
-    """varp id -> [(varbit id, lo, hi)] from configs/osrs243/all.varbit."""
+    """varp id -> [(varbit id, lo, hi)] from osrs243's varbit records (its list's files)."""
     by_varp = collections.defaultdict(list)
     cur = None
     base = lo = hi = None
-    for line in (CONTENT / "configs" / "osrs243" / "all.varbit").read_text(errors="replace").splitlines():
+    import home_blocks  # noqa: E402  (tools/home_blocks.py, on the path above)
+    for line in home_blocks.revision_text(str(CONTENT), "osrs243", "varbit").splitlines():
         m = re.match(r"\[(varbit_\w+)\]", line)
         if m:
             if cur is not None and base is not None:

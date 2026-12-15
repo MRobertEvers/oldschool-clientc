@@ -107,14 +107,13 @@ def scan_scripts(root):
 
 
 def cache_tokens(content):
-    """Identifiers the cache's own config dumps use as VALUES (key=value)."""
+    """Identifiers the records use as VALUES (key=value): every record of these
+    kinds osrs243's lists name (each whole in its home, docs/ORGANIZE.md)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
     tokens = collections.Counter()
-    for rel in ("configs/osrs243/all.npc", "configs/osrs243/all.loc", "configs/osrs243/all.obj", "configs/osrs243/all.spotanim",
-                "configs/osrs243/all.seq", "configs/osrs243/all.idk"):
-        path = os.path.join(content, rel)
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8", errors="replace") as handle:
+    for kind in ("npc", "loc", "obj", "spotanim", "seq", "idk"):
+        with home_blocks.revision_stream(content, "osrs243", kind) as handle:
             for line in handle:
                 _key, sep, value = line.partition("=")
                 if sep:

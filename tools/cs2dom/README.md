@@ -198,7 +198,7 @@ reaches the screen:
 | varc (`useState`) | the handler that writes it also carries the updates of everything that reads it | cachepack's `.if` grammar has no varc-transmit key, so nothing can notice the write — but the writer already knows who cared |
 
 A varbit's trigger is its **varp**, not its own id; `cachegen` reads
-`configs/osrs243/all.varbit` to find it.
+osrs243's varbit records (the files `pack/osrs243/varbit.packsources` names) to find it.
 
 ## Host state
 

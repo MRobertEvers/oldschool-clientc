@@ -1,5 +1,11 @@
 # Summoning port — plan and working state
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 **Source:** `2009scape` (RS2 rev 530, Jan 2009) · **Target:** this repo + `OSRS-Content/osrs-content` (OldSchool rev 239)
 
 **Where it lives now (2026-12):** the port is part of the `torirs_extras` world (torirs plus Summoning, QBD / Tormented Demons and Ancient Curses): `configs/torirs_extras/summoning/`, `server/scripts/torirs_extras/summoning/`, `<kind>/torirs_extras/`. The overlay caches, the flag-off bake and `stage_summoning_overlay.py` described below were replaced by that world's own pack revconfig; where a section below describes them it is the design history. Build with `make -C src torirsserver-scripts-torirs_extras torirsserver-servcache-torirs_extras`.

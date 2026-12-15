@@ -1,5 +1,11 @@
 # Ancient Magicks: what Jagex's server sends for a cast
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 These findings come from **RSProx recordings** of real OSRS sessions. `tools/rsprox_ancients.py` read 2,520 casts made by the recording player across 155 transcripts (revisions 223–239), plus every Ancient flight, impact graphic and impact sound that other players' casts put on npcs in the same sessions.
 
 `magic_combat_spells.dbrow` and `player_magic.rs2` now follow these numbers. Before this pass the sixteen rows came from Near-Reality's `CombatSpell` table, and no Ancient spell played a sound.

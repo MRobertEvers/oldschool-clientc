@@ -7,9 +7,10 @@ This keeps a pristine tree byte-identical while making omitted or stale rows a
 loud check failure.
 
 A world (docs/PACK_REVCONFIG.md, "No root: one folder per world") that adds
-rows to a cache table has its own index for that table: the tree's rows plus
-the `*.dbrow` files directly in its configs world folders, at the ids its own
-dbrow.names pins, written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`.
+rows to a cache table has its own index for that table: the tree's rows (the
+files pack/<rev>/dbrow.packsources names) plus the files its own
+pack/<world>/dbrow.packsources adds, at the ids its own dbrow.names pins,
+written to `dbindex/<world>/dbindex_<table>.{dbi,compack}`.
 tools/pack_revconfig_init.py names that file on the world's index-21 line, so
 the world's client finds its rows with DB_FIND as the cache's own. A table the
 world adds nothing to has no world file. With no --world the tree and every
@@ -72,11 +73,11 @@ def base_type(type_name: str) -> str:
 
 
 def load_schemas(content: Path) -> tuple[dict[int, Schema], dict[str, int]]:
-    """Every dbtable in `configs/<rev>/all.dbtable` (LostCity's grammar: a column's id
-    is its position, an ABSENT column a hole), keyed by its id."""
+    """Every dbtable the revision's dbtable list names (LostCity's grammar: a
+    column's id is its position, an ABSENT column a hole), keyed by its id."""
     table_ids = parse_id_map(records(content) / "all.dbtable.compack")
     tables = config_text.parse_dbtables(
-        (records(content) / "all.dbtable").read_text(encoding="latin-1"), unique=True)
+        config_text.revision_text(content, records(content).name, "dbtable"), unique=True)
     names = config_text.Names(content)
     schemas: dict[int, Schema] = {}
     for name, table_id in table_ids.items():
@@ -120,35 +121,6 @@ def records(content: Path) -> Path:
     return Path(name_ids.tree_configs(str(content)))
 
 
-def world_folders(content: Path) -> set[Path]:
-    """`configs/<world>/` folders (each holds a `.revision`): a world's own
-    records, never the tree's."""
-    configs = content / "configs"
-    return {path for path in configs.iterdir() if (path / ".revision").is_file()}
-
-
-def world_config_roots(content: Path, world: str) -> list[Path]:
-    """The configs world folders pack/<world>/pack_revconfig_<world>.ini's
-    `[sources] configs` lists, in its order (the last is the world's own)."""
-    ini = content / "pack" / world / f"pack_revconfig_{world}.ini"
-    if not ini.is_file():
-        raise ValueError(f"{ini}: no pack revconfig for world {world}")
-    section = ""
-    roots: list[Path] = []
-    for raw in ini.read_text(encoding="utf-8").splitlines():
-        line = raw.split(";", 1)[0].strip()
-        if line.startswith("[") and line.endswith("]"):
-            section = line[1:-1]
-        elif section == "sources" and line.startswith("configs") and "=" in line:
-            for rel in line.split("=", 1)[1].split():
-                path = content / rel
-                if (path / ".revision").is_file() and path.parent == content / "configs":
-                    roots.append(path)
-    if not roots or roots[-1].name != world:
-        raise ValueError(f"{ini}: [sources] configs names no configs/{world}/ world folder last")
-    return roots
-
-
 def tree_dbindex(content: Path) -> Path:
     """The tree's own indexes: dbindex/<rev>/, the revision whose cache they were
     first seen in (docs/PACK_REVCONFIG.md, "First seen"). A world's are
@@ -179,30 +151,27 @@ def load_rows(
     table_ids: dict[str, int],
     world: str | None = None,
 ) -> dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]]:
-    base_path = records(content) / "all.dbrow"
-    if world is None:
-        excluded = world_folders(content)
-        extra_paths = sorted(
-            path for path in (content / "configs").rglob("*.dbrow")
-            if path != base_path and not any(folder in path.parents for folder in excluded))
-        world_paths: list[Path] = []
-    else:
-        # The tree's own extra rows are the tree's; a world reads them too.
-        excluded = world_folders(content)
-        extra_paths = sorted(
-            path for path in (content / "configs").rglob("*.dbrow")
-            if path != base_path and not any(folder in path.parents for folder in excluded))
-        world_paths = sorted(path for root in world_config_roots(content, world)
-                             for path in root.glob("*.dbrow"))
+    # The rows are the files the lists name (docs/ORGANIZE.md: every record in
+    # its home): the revision's list for the tree, and for a world the files its
+    # own list adds to the revision's (configs/<world>/, pinned in its table).
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import home_blocks  # noqa: E402
+    rev = records(content).name
+    rev_paths = [content / rel for rel in home_blocks.listed(str(content), rev, "dbrow")]
+    world_paths: list[Path] = []
+    if world is not None and (content / "pack" / world / "dbrow.packsources").is_file():
+        known = set(rev_paths)
+        world_paths = [content / rel for rel in home_blocks.listed(str(content), world, "dbrow")
+                       if content / rel not in known]
     schemas, _ = load_schemas(content)
     tables = {name: schemas[table_id].table for name, table_id in table_ids.items()}
     names = config_text.Names(content)
     blocks: dict[str, config_text.DbRow] = {}
     extra_names: dict[Path, list[str]] = {}
-    for path in [base_path, *extra_paths, *world_paths]:
+    for path in [*rev_paths, *world_paths]:
         try:
             parsed = config_text.parse_dbrows(
-                path.read_text(encoding="latin-1"), tables, unique=True)
+                config_text.filter_text(path.read_text(encoding="latin-1")), tables, unique=True)
         except ValueError as error:
             raise ValueError(f"{path}: {error}") from error
         extra_names[path] = list(parsed)
@@ -211,6 +180,7 @@ def load_rows(
                 raise ValueError(f"{path}: duplicate dbrow block [{name}] across sources")
             blocks[name] = row
     row_ids = parse_id_map(records(content) / "all.dbrow.compack")
+    extra_paths = [path for path in rev_paths if any(name not in row_ids for name in extra_names[path])]
     if extra_paths:
         # An authored client row is pinned (`id=name`) in the tree's own
         # pack/<rev>/dbrow.names: the client cache holds it at that id
@@ -222,10 +192,14 @@ def load_rows(
         if not names_path.is_file():
             raise ValueError(f"authored client dbrows require {names_path}")
         pinned = name_ids.pinned(str(content), "dbrow")
-        allocated = {name: ident for name, ident in name_ids.id_map(str(content), "dbrow").items()
-                     if name in pinned}
+        named = name_ids.id_map(str(content), "dbrow")
+        allocated = {name: ident for name, ident in named.items() if name in pinned}
         for path in extra_paths:
             for name in extra_names[path]:
+                if name in row_ids and name not in allocated:
+                    continue   # the cache's own row, at its cache id
+                if name in named and name not in allocated:
+                    continue   # a bare name: server-only, no client index holds it
                 if name not in allocated:
                     raise ValueError(f"{path}: dbrow [{name}] is not pinned in {names_path}")
                 if name in row_ids and row_ids[name] != allocated[name]:
@@ -241,6 +215,8 @@ def load_rows(
         world_ids = name_ids.id_map(str(content), "dbrow", world)
         for path in world_paths:
             for name in extra_names[path]:
+                if name in world_ids and name not in world_pinned:
+                    continue   # a bare name: server-only, no client index holds it
                 if name not in world_pinned:
                     raise ValueError(f"{path}: dbrow [{name}] is not pinned in {names_path}")
                 if name in row_ids and row_ids[name] != world_ids[name]:

@@ -49,9 +49,9 @@ confusing failure three steps downstream of where the actual mistake is:
   * a content symbol that names nothing in any `all.*.compack` -- a typo'd
     npc/obj/loc/varp/varbit name that would otherwise only surface as
     `not_found` deep into a real client run.
-  * a var named without its kind and id. Every varp/varbit/varc symbol is
-    `varp<id>_<name>` / `varb<id>_<name>` / `varc<id>_<name>` since PR #99
-    (OSRS-Content/docs/VAR_NAMES.md); a `varp = "..."` / `varbit = "..."`
+  * a var named without its kind. Every varp/varbit/varc symbol is
+    `varp_<name>` / `varbit_<name>` / `varc_<name>` (OSRS-Content/docs/VAR_NAMES.md);
+    a `varp = "..."` / `varbit = "..."`
     key, a `::setvar <name>` in a string literal, or a `t.var.*` symbol
     that spells the old bare name is a finding naming the prefixed one
     (check_var_names).
@@ -299,11 +299,11 @@ def load_packs():
     }
 
 
-# ------------------------------------------------ var names carry kind and id
+# ------------------------------------------------ var names carry their kind
 #
 # Since OSRS-Content PR #25 / parent PR #99 (merged 2026-10-01) every varp,
-# varbit and varc symbol is spelled `varp<id>_<name>`, `varb<id>_<name>` or
-# `varc<id>_<name>` (OSRS-Content/docs/VAR_NAMES.md is the before/after
+# varbit and varc symbol is spelled with its kind (today `varp_<name>`,
+# `varbit_<name>`, `varc_<name>`; OSRS-Content/docs/VAR_NAMES.md is the before/after
 # table). A test that still writes the old bare name is wrong in one of two
 # quiet ways: `t.quest.bind{varp = "cookquest"}` and `t.var.*("cookquest")`
 # read nothing by that name, and `::setvar <bare>` falls through the cheat's
@@ -314,9 +314,12 @@ def load_packs():
 # names the prefixed one.
 
 PACK_VAR_BARE = "var_bare"  # load_packs() key: {bare name: prefixed name}
-VAR_PREFIX_RE = re.compile(r'^var([pbc])(\d+)_(\w+)$')
+# A var's name is its kind and its name, no id (OSRS-Content/docs/VAR_NAMES.md):
+# `varp_cookquest`, `varbit_cutscene_status`, `varc_...`.
+VAR_PREFIX_RE = re.compile(r'^var(p|bit|c)_(\w+)$')
+VAR_KIND_LETTER = {'p': 'p', 'bit': 'b', 'c': 'c'}
 VAR_NAME_SOURCES = (
-    # (directory, file, the prefix letter every name in it carries)
+    # (directory, revision, file, the prefix letter every name in it carries)
     (CONFIGS_DIR, "osrs243", "all.varp.compack", "p"),
     (CONFIGS_DIR, "osrs243", "all.varbit.compack", "b"),
     (CONFIGS_DIR, "osrs243", "all.varc.compack", "c"),
@@ -329,17 +332,20 @@ VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 def load_var_names():
     """{bare name: prefixed name} for every var the content declares, read
     from the compacks and our varp names (`29=varp_cookquest` ->
-    `cookquest: varp_cookquest`). Asserts each line's prefix carries its own
-    kind and id -- a table that disagrees with itself is not one to lint
-    against -- and that no bare name maps to two vars (measured 2026-10-01:
-    27,704 bare names, none shared)."""
+    `cookquest: varp_cookquest`), and {prefixed name: itself}. Asserts each
+    line's prefix carries its own kind -- a table that disagrees with itself is
+    not one to lint against. A var's name carries no id any more
+    (OSRS-Content/docs/VAR_NAMES.md), so one bare name can be two kinds' (`9`
+    is varp_9 and varbit_9): such a bare name maps to None, and only its
+    prefixed spellings resolve."""
     table = {}
+    shared = set()
 
     def lines():
-        for directory, filename, letter in VAR_NAME_SOURCES:
-            path = os.path.join(directory, filename)
+        for directory, rev, filename, letter in VAR_NAME_SOURCES:
+            path = os.path.join(directory, rev, filename)
             if not os.path.isfile(path):
-                continue
+                raise SystemExit("lint_quest: %s is missing: no var names to check against" % path)
             with open(path, "r", encoding="utf-8", errors="replace") as handle:
                 for line in handle:
                     line = line.strip()
@@ -354,23 +360,27 @@ def load_var_names():
     for filename, letter, line, var_id, symbol in lines():
         symbol = symbol.split("//")[0].strip()
         match = VAR_PREFIX_RE.match(symbol)
-        assert match, "%s: %r does not carry var<kind><id>_" % (filename, line)
-        assert match.group(1) == letter, "%s: %r has the wrong kind" % (filename, line)
-        assert match.group(2) == var_id.strip(), "%s: %r has the wrong id" % (filename, line)
-        bare = match.group(3)
-        assert table.get(bare, symbol) == symbol, \
-            "bare var name %r is both %s and %s" % (bare, table[bare], symbol)
+        assert match, "%s: %r does not carry var<kind>_" % (filename, line)
+        assert VAR_KIND_LETTER[match.group(1)] == letter, "%s: %r has the wrong kind" % (filename, line)
+        bare = match.group(2)
+        table[symbol] = symbol
+        if bare in shared:
+            continue
+        if table.get(bare, symbol) != symbol:
+            shared.add(bare)
+            table[bare] = None
+            continue
         table[bare] = symbol
     return table
 
 
 def prefixed_var_name(name, var_names):
-    """`name` if it already carries its kind and id and names a declared var;
-    the prefixed spelling of a bare `name`; or None when neither holds."""
+    """`name` if it already carries its kind and names a declared var; the
+    prefixed spelling of a bare `name` one kind declares; or None."""
     assert var_names is not None
     match = VAR_PREFIX_RE.match(name)
     if match:
-        return name if var_names.get(match.group(3)) == name else None
+        return name if var_names.get(name) == name else None
     return var_names.get(name)
 
 
@@ -384,7 +394,7 @@ def _var_name_finding(where, name, var_names):
     if VAR_PREFIX_RE.match(name):
         if prefixed_var_name(name, var_names):
             return None
-        bare = VAR_PREFIX_RE.match(name).group(3)
+        bare = VAR_PREFIX_RE.match(name).group(2)
         right = var_names.get(bare)
         return ("%s: %s is not a declared var%s (%s)"
                 % (where, name, "; its id is %s" % right if right else "", VAR_NAMES_DOC))

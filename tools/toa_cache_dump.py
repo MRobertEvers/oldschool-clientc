@@ -48,11 +48,9 @@ def ids(kind):
 
 
 def records(kind):
-    """symbol -> whole `[symbol] ... ` block from all.<kind>."""
-    p = CONTENT / "configs" / "osrs243" / f"all.{kind}"
-    if not p.exists():
-        return {}
-    text = config_text.read_text(p, encoding="cp1252", errors="replace")
+    """symbol -> whole `[symbol] ... ` block of every `kind` record osrs243's list
+    names (each whole in its home, docs/ORGANIZE.md)."""
+    text = config_text.revision_text(CONTENT, "osrs243", kind)
     out, cur, buf = {}, None, []
     for line in text.splitlines():
         m = re.match(r"^\[([^\]]+)\]\s*$", line)
@@ -137,11 +135,9 @@ INVOCATION_PARAMS = [
 def dump_invocations():
     # `param=<name>,<value>`: a value's kind is its param's declared type, and a
     # reference-typed one (1346, the prerequisite struct) is the record's name.
-    param_types = config_text.param_types(CONTENT / "configs/osrs243/all.param",
-                                          encoding="cp1252")
+    param_types = config_text.revision_param_types(CONTENT)
     names = config_text.Names(CONTENT)
-    text = config_text.read_text(CONTENT / "configs" / "osrs243" / "all.struct",
-                                 encoding="cp1252", errors="replace")
+    text = config_text.revision_text(CONTENT, "osrs243", "struct")
     rows = []
     for block in re.split(r"\n(?=\[)", text):
         m = re.match(r"\[struct_(\d+)\]", block)

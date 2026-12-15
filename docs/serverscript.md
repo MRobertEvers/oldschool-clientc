@@ -458,7 +458,7 @@ family with an obj subject, so the other eighteen call sites would pass 0.
 | `obj_param` | 3509 | `(param $param)(any)` — active obj | 1 |
 
 All seven are `runtime_typed = 1`. `ToriRSServer_PushTypedParam` is the single seam:
-it reads the param's *declared* type from `configs/osrs243/all.param`, routes the value to
+it reads the param's *declared* type from the param's record, routes the value to
 the int or the string stack accordingly, **aborts in both directions** when the
 declaration and the stored value disagree, and answers an absent row with the
 declared `default=` rather than 0. It is shared rather than copied because two

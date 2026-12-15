@@ -17,7 +17,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { readCompack, readNamedConfig } from './build.js';
+import { readCompack, readRevisionConfig } from './build.js';
 import { treePackDir } from './pack.js';
 
 /** Which pack file feeds which exported table. */
@@ -114,7 +114,7 @@ function key(name) {
 }
 
 function varbitVarps(contentDir) {
-    const varbits = readNamedConfig(join(contentDir, 'configs', 'osrs243', 'all.varbit'));
+    const varbits = readRevisionConfig(contentDir, 'osrs243', 'varbit');
     const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
     const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
     const out = {};

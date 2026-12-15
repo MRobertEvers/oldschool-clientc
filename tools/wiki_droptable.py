@@ -25,6 +25,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import home_blocks  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
 
 NPC_STATS_DIR = os.path.join(CONTENT, "npc_stats")
@@ -44,9 +45,9 @@ _DEATH_DROP_INDEX: dict[str, str] | None = None
 
 
 def death_drop_index() -> dict[str, str]:
-    """gameval -> its own `param=death_drop,<value>` (rank-0 configs/osrs243/all.npc,
-    then rank-1 overlays winning, matching the same load order every other
-    npc field in this tree already follows). Some npcs are configured
+    """gameval -> its own `param=death_drop,<value>` (every npc record osrs243's
+    list names, each whole in its home, docs/ORGANIZE.md; `server_param` read as
+    the record's param; a later file's statement wins, as the packer's). Some npcs are configured
     `death_drop,null` -- OldSchool giant spiders and this batch's
     `shadow_spider` drop nothing at all, not even bones (shared_droptables.rs2
     says so explicitly for the spiders). Restating `npc_param(death_drop)`
@@ -58,10 +59,8 @@ def death_drop_index() -> dict[str, str]:
         return _DEATH_DROP_INDEX
     index: dict[str, str] = {}
     block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
-    dd_re = re.compile(r"^param=death_drop,(\S+)$")
-    paths = [os.path.join(CONTENT, "configs", "osrs243", "all.npc")] + sorted(
-        glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "configs", "*.npc"), recursive=True)
-    )
+    dd_re = re.compile(r"^(?:server_)?param=death_drop,(\S+?)(?:\s*//.*)?$")
+    paths = [os.path.join(CONTENT, rel) for rel in home_blocks.listed(CONTENT, "osrs243", "npc")]
     for path in paths:
         cur = None
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -339,7 +338,7 @@ def build_table(lines: list[dict], death_drop: dict | None = None) -> tuple[list
         if gameval is None and line.get("alt"):
             gameval = resolve_obj_name(line["alt"], noted=noted)
         if gameval is None:
-            skipped.append(f"{nm}: no obj in configs/osrs243/all.obj carries this exact name= (item table drift, or the wiki's display text needs cleanup)")
+            skipped.append(f"{nm}: no osrs243 obj record carries this exact name= (item table drift, or the wiki's display text needs cleanup)")
             continue
         qty_expr = quantity_expr(line["quantity"])
         rarity = line["rarity"].strip()
@@ -402,7 +401,7 @@ def slugify(name: str) -> str:
     return re.sub(r"[^a-z0-9_]", "", name.strip().lower().replace(" ", "_").replace("-", "_").replace("'", ""))
 
 
-ALL_OBJ = os.path.join(CONTENT, "configs", "osrs243", "all.obj")
+ALL_OBJ = "osrs243's obj records (pack/osrs243/obj.packsources)"
 _OBJ_NAME_INDEX: dict[str, list[str]] | None = None
 _OBJ_CERT_INDEX: dict[str, str] | None = None
 _SUSPECT_GAMEVAL_RE = re.compile(
@@ -422,7 +421,7 @@ def obj_name_index() -> dict[str, list[str]]:
     cur = None
     block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
     name_re = re.compile(r"^name=(.+)$")
-    with open(ALL_OBJ, encoding="utf-8", errors="replace") as f:
+    with home_blocks.revision_stream(CONTENT, "osrs243", "obj") as f:
         for line in config_text.filter_lines(f):
             line = line.rstrip("\n")
             m = block_re.match(line)
@@ -451,7 +450,7 @@ def obj_cert_index() -> dict[str, str]:
     cur = None
     block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
     cert_re = re.compile(r"^certlink=([A-Za-z0-9_]+)$")
-    with open(ALL_OBJ, encoding="utf-8", errors="replace") as f:
+    with home_blocks.revision_stream(CONTENT, "osrs243", "obj") as f:
         for line in config_text.filter_lines(f):
             line = line.rstrip("\n")
             m = block_re.match(line)
@@ -471,7 +470,7 @@ def resolve_obj_name(display_name: str, noted: bool = False) -> str | None:
     slug guess -- 'Water rune' is gameval `waterrune`, not `water_rune`, and
     naive slugification silently generated invalid item references for every
     multi-word or irregularly-named item until this was caught by hand-
-    checking a sample against configs/osrs243/all.obj."""
+    checking a sample against osrs243's obj records."""
     candidates = obj_name_index().get(display_name.strip().lower())
     if not candidates:
         return None
@@ -622,7 +621,7 @@ def validate_quest_tertiary_hooks() -> None:
                     procs.add(m.group(1))
     for gameval, (proc, _call) in QUEST_TERTIARY_HOOKS.items():
         if gameval not in objs:
-            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no obj {gameval} in configs/osrs243/all.obj")
+            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no obj {gameval} among osrs243's obj records")
         if proc not in procs:
             problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no [proc,{proc}] in server/scripts")
     if problems:

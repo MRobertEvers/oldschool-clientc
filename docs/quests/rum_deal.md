@@ -1,5 +1,11 @@
 # Rum Deal (rumdeal) -- content brief (wiki-sourced)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: pinned 2026-09-27 (seam pass seam21, `pin_wiki_briefs`). This brief
 documents the port; it changes no content. PARITY.tsv row: `partial` at
 340c190aae (parity2c).

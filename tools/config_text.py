@@ -522,10 +522,17 @@ def split_param(raw):
 
 
 def param_types(path, encoding="utf-8", errors="replace"):
-    """`{param name: type word}` from a `configs/osrs243/all.param`. A param whose
+    """`{param name: type word}` from one param records file. A param whose
     `type=` is absent maps to None (the cache's default, an int)."""
     with open(path, encoding=encoding, errors=errors) as f:
         records = parse_records(f.read())
+    return {name: type_word(value(lines, "type")) for name, lines in records.items()}
+
+
+def revision_param_types(content, rev="osrs243"):
+    """param_types() of every param record the revision's list names (its homes,
+    docs/ORGANIZE.md)."""
+    records = parse_records(__import__("home_blocks").revision_text(str(content), rev, "param"))
     return {name: type_word(value(lines, "type")) for name, lines in records.items()}
 
 
@@ -919,13 +926,19 @@ def parse_dbrows(text, tables, unique=False):
     return rows
 
 
-def read_db(configs, encoding="utf-8", errors="replace"):
-    """`(tables, rows)` from a `configs/` directory's `all.dbtable` + `all.dbrow`."""
-    configs = str(configs)
-    with open(os.path.join(configs, "all.dbtable"), encoding=encoding, errors=errors) as f:
-        tables = parse_dbtables(f.read())
-    with open(os.path.join(configs, "all.dbrow"), encoding=encoding, errors=errors) as f:
-        rows = parse_dbrows(f.read(), tables)
+def revision_text(content, rev, kind):
+    """Every `kind` record of the revision `rev` (the files its
+    pack/<rev>/<kind>.packsources names: the homes, docs/ORGANIZE.md), as one
+    text with the markers filtered out (read_text's form). `server_param=` reads
+    as `param=`. A missing list stops the caller."""
+    import home_blocks
+    return filter_text(home_blocks.revision_text(str(content), rev, kind))
+
+
+def read_db(content, rev="osrs243"):
+    """`(tables, rows)`: every dbtable and dbrow record the revision's lists name."""
+    tables = parse_dbtables(revision_text(content, rev, "dbtable"))
+    rows = parse_dbrows(revision_text(content, rev, "dbrow"), tables)
     return tables, rows
 
 

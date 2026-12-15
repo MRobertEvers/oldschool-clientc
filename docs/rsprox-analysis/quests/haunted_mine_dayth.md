@@ -1,5 +1,11 @@
 # Haunted Mine: Treus Dayth (the fight)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-11-22 from RSProx index 4647 (rev 242.1, the owner's own and the only playthrough):
 fight 1 [5543..6060] (the recorder Varrock-teleported out at [6053]) and fight 2 [6721..6948]
 (the kill at [6944]). The rest of the quest (the key's op up to the mesbox continue, the take

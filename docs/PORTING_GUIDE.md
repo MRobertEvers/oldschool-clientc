@@ -1,5 +1,11 @@
 # The LostCity port — operating guide
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Written 2026-08-01. This is the **entry point** for anyone (human or agent)
 > working on the LostCity → this-engine port. It does not replace the deep
 > docs — it tells you which decision you are facing, gives you the procedure
@@ -53,8 +59,9 @@ OSRS-Content/osrs-content/                ← source of truth for what it states
   content.ini      the three-axis namespace register (§3.1)
   fields/*.ini     per-type field register: client vs server scope (§3.1)
   pack/*.pack      id ↔ name, one file per namespace
-  configs/osrs243/all.*    machine-exported config records (rank 0)
-  server/scripts/  authored RuneScript + config overlays (rank 1)
+  configs/osrs243/all.*.compack   the cache's record ids (no record text)
+  server/scripts/  every record whole in its home, and RuneScript; the
+                   pack/<world>/*.packsources lists name the files
   maps/ models/ …  assets
       │ cachepack pack   (ONE baker, merges rank0+rank1, splits per fields/*.ini)
       ├────────► client cache (--out)   native fields + param:N projections + gamevals
@@ -432,8 +439,10 @@ Server-only **record types** (not fields on a cache record — e.g. prayers,
 and future ones like hunt profiles) get a dat2 group id at **128..255**
 (`dat2_configs.h` uses 1..39; 40..127 is reserved for OldSchool growth).
 
-The merge that feeds the baker: `configs/osrs243/all.<type>` is rank 0 (machine
-export from the cache), `server/scripts/**/configs/*` is rank 1 (authored).
+*(History: the ranked merge below is how records were stated before every record
+was authored whole in one home; docs/PACK_REVCONFIG.md, "The content layout as it
+is".)* The merge that fed the baker: `configs/osrs243/all.<type>` was rank 0 (machine
+export from the cache), `server/scripts/**/configs/*` rank 1 (authored).
 Merge is **per key**; rank 1 overrides rank 0; a duplicate at the same rank
 is an error. New records are **opt-in** per type (`records = client`) —
 a block that exists only at rank 1 is presumed a server table unless the

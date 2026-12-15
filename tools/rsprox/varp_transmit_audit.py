@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Every varp the recordings send (a varbit through its base varp), against our
-effective `transmit`: the content's own .varp blocks over the generated ones.
+effective `transmit`: each varp record osrs243's list names, whole in its home
+(docs/ORGANIZE.md).
 
 The tick log writes every varp write, sent or not, so a var written on the recorded
-tick can still never reach the client. The generated blocks
-(_explicit/configs/server_fields.generated.varp) say `transmit=no` for every varp: the
-Colosseum's wave clock, glory and modifier ranks were written right and sent never
-(2026-10-24). Every row printed is a recorded var we do not send: give it a
-`transmit=yes` block in the content's .varp (and its real scope).
+tick can still never reach the client. A varp nobody gave `transmit=yes` states
+`transmit=no`: the Colosseum's wave clock, glory and modifier ranks were written
+right and sent never (2026-10-24). Every row printed is a recorded var we do not
+send: give its record `transmit=yes` (and its real scope).
 
     python3 tools/rsprox/varp_transmit_audit.py <transcript|@list>... [--after 30]
 """
@@ -18,15 +18,15 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from var_ids import var_ids  # noqa: E402
 IDS = var_ids(CT)
 vb = {}
-for blk in open(os.path.join(CT, "configs", "osrs243", "all.varbit"), encoding="latin-1").read().split("\n\n"):
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
+for blk in re.split(r"^(?=\[)", home_blocks.revision_text(CT, "osrs243", "varbit"), flags=re.M):
     h = re.match(r"\[(varbit_\w+)\]", blk.strip()); b = re.search(r"basevar=(varp_\w+)", blk)
     if h and b and ("varbit", h.group(1)) in IDS and ("varp", b.group(1)) in IDS:
         vb[IDS[("varbit", h.group(1))]] = IDS[("varp", b.group(1))]
 transmit = {}; gen = {}
-for dp, _, fs in os.walk(os.path.join(CT, "server", "scripts")):
-    for f in fs:
-        if not f.endswith(".varp"): continue
-        p = os.path.join(dp, f)
+for rel in home_blocks.listed(CT, "osrs243", "varp"):   # osrs243's varp records, whole in their homes
+    for f in [rel]:
+        p = os.path.join(CT, rel)
         for m in re.finditer(r"^\[(varp_\w*)\]\n(.*?)(?=^\[|\Z)", open(p, encoding="latin-1").read(), re.M | re.S):
             t = re.search(r"^transmit=(\w+)", m.group(2), re.M)
             if not t or ("varp", m.group(1)) not in IDS: continue

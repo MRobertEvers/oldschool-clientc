@@ -1,5 +1,11 @@
 # Black Knights' Fortress against RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 **Recording:** index 4368, recorded 2026-10-24, rev 241.1, world 631 (a normal world). It covers the whole quest, from Sir Amik [378] to the scroll [861]. The recorder was combat 27, with Defence 1 and 10 Hitpoints, wearing the disguise (bronze med helm and iron chainbody) plus an adamant scimitar and a glory.
 
 **Our run:** `test/quests/blackknight.lua`, scriptrun, 90/90 PASS. It keeps a tick log (`t.ticklog.start()`). The tick numbers in "ours" below come from the run on 2026-10-24 (`build/bkf_private/ticklog_run*.tsv`). Bracketed ticks are from the recording.

@@ -18,11 +18,13 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NPC_CFG = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content", "configs", "osrs243", "all.npc")
+sys.path.insert(0, os.path.join(HERE, ".."))
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
+CONTENT = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content")
 
 SIZE = {}
 cur = None
-with open(NPC_CFG, encoding="latin-1") as f:
+with home_blocks.revision_stream(CONTENT, "osrs243", "npc") as f:   # osrs243's npc records
     for line in f:
         if line.startswith("["):
             cur = line.strip()[1:-1]

@@ -1,5 +1,11 @@
 # Map links — ladders, stairs, trapdoors, dungeon entrances
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every ladder, staircase and trapdoor in `OSRS-Content` answers the same way
 today: one plane up or down, **same tile**. That is `~climb` in
 `ladders_stairs/scripts/ladders.rs2`, bound to four generated categories that
