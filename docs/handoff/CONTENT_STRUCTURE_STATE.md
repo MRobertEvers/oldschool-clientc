@@ -67,6 +67,9 @@ the content repository. Heads are in the table at the end.
 - Target: `scripts/<feature path>/<world>/<file>`; `clientscripts/<world>/`; `server/scripts/` gone; no records in `configs/`.
 - Inventory: 26,939 files, three name pairs to settle, about 185 tools with paths in them. Tool: `tools/scripts_move.py` (plan/apply, re-runnable) and `tools/content_layout.py`.
 - Told to the owner as defaults: Thistlewick in `areas/area_thistlewick`, Summoning in `skill_summoning`, curses inside `skill_prayer`, QBD in its own boss folder, Tormented Demon records split out of `rs2012.*` by use, selftest ledgers in `selftest/osrs243/`, compiled output in `build/`, a raw dump in `scripts/_unpack/<rev>/`.
+- **Do not apply the tool yet: two known faults.** Only 1 of the 4 `rs2012.*` splits runs, and a second plan still rewrites 26 mentions in 17 files. Its test covers neither, and no make target runs the test.
+- Not started: every reader change (compiler `--src`, server, cachepack, editor, 902 lines in 185 tools), the C twin of `content_layout.py`, the check that fails on old paths, every proof.
+- Settled: Halloween 2026 goes in `seasonal/` (1,258 osrs243 records there, none in `holidayevents`); 39 `rs2012` records are used only by the Tormented Demons and move to them.
 - The owner's separate `OSRS-Content-Shots` repository points into the old folder; they must re-point it after the move.
 
 ## Order to resume
