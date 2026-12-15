@@ -53,11 +53,14 @@ def tree(root):
     write(root, "server/scripts/w/farm/configs/cow.npc",
           "// RSProx 12: the cow's fields.\n\n// Its hit points.\n[cow]\nhitpoints=8\nname=default\n"
           "param=huntrange,3 // ours\n")
-    write(root, "server/scripts/w/farm/configs/bull.npc", "[bull]\nhitpoints=20\nparam=stabattack,4\n")
+    write(root, "server/scripts/w/farm/configs/bull.npc", "[bull]\nhitpoints=20\nparam=stabattack,4\n\n"
+          "[goat]\nhitpoints=5\nparam=stabattack,2\n")
+    write(root, "configs/w/goat.npc", "[goat]\nname=Goat\n")
+    write(root, "configs/osrs243/all.npc.compack", "7=goat\n")
     write(root, "server/scripts/w/farm/configs/server_fields.generated.npc",
           "[bull]\nhitpoints=1\nparam=huntrange,2\n\n[cow]\nparam=huntrange,9\n")
     for t in TYPES:
-        files = {"npc": ["configs/w/farm.npc", "server/scripts/w/farm/configs/bull.npc",
+        files = {"npc": ["configs/w/farm.npc", "configs/w/goat.npc", "server/scripts/w/farm/configs/bull.npc",
                          "server/scripts/w/farm/configs/cow.npc",
                          "server/scripts/w/farm/configs/server_fields.generated.npc"]}.get(t, [])
         for world in ("w", "w2"):
@@ -71,8 +74,8 @@ def main():
         tree(root)
         rc, out = run(root, "--check")
         check(rc == 1 and "[cow] is split" in out, "--check names a split record and exits 1")
-        rc, out = run(root)
-        check(rc == 0, "the run succeeds")
+        rc, out = run(root, "--same-client")
+        check(rc == 0, "the run succeeds (--same-client: the apply's mode)")
         farm = read(root, "configs/w/farm.npc")
         cow = farm[farm.index("[cow]"):farm.index("[bull]")]
         check("hitpoints=8" in cow and "param=huntrange,3 // ours" in cow, "the cow's server fields are in its block")
@@ -92,8 +95,19 @@ def main():
         check(not os.path.exists(os.path.join(root, "server/scripts/w/farm/configs/server_fields.generated.npc")),
               "and the generated file is gone")
         before = {r: read(root, r) for r in ("configs/w/farm.npc", "server/scripts/w/farm/configs/bull.npc")}
-        rc, out = run(root)
+        rc, out = run(root, "--same-client")
         check(rc == 0 and all(read(root, r) == t for r, t in before.items()), "a second run changes nothing")
+        # The owner's rule (the client and server never disagree): a world's
+        # own record is made whole and its client gains the params; a world's
+        # copy of a revision record (the revision's id table names it) stays.
+        rc, out = run(root)
+        farm = read(root, "configs/w/farm.npc")
+        check(rc == 0 and "param=stabattack,4" in farm[farm.index("[bull]"):] and "hitpoints=20" in farm,
+              "without --same-client a world's own record is whole")
+        check("[bull] whole: its client gains param=stabattack,4" in out, "and what its client gains is said")
+        check("[goat] stays split" in out and "copy of a revision record" in out
+              and "[goat]" in read(root, "server/scripts/w/farm/configs/bull.npc"),
+              "a world's copy of a revision record stays split, said")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("organize_worlds tests: %s" % ("all checks passed" if not failures else "%d failed" % len(failures)))

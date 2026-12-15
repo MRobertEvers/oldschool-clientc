@@ -219,14 +219,20 @@ generated layer, its server fields in a feature file) becomes ONE block in its
 `configs/<world>/` file, exactly what the packer merged; emptied server and
 generated files are deleted and taken out of every list. A record whose server
 layers state what a client can hold and its client body does not (an npc's
-cache bonuses, `attackrate`) would change the world's client: it stays split,
-said, and its generated layer is folded under its authored server block, so no
-generated file is left:
+cache bonuses, `attackrate`) would change the world's client: under
+`--same-client` (the apply's proof: every client byte-identical) it stays
+split, said, and its generated layer is folded under its authored server block,
+so no generated file is left:
 
 ```sh
-python3 tools/organize_worlds.py --content $T --world torirs
-python3 tools/organize_worlds.py --content $T --world torirs_extras
+python3 tools/organize_worlds.py --content $T --world torirs --same-client
+python3 tools/organize_worlds.py --content $T --world torirs_extras --same-client
 ```
+
+Without `--same-client` (the owner's rule, "the client and server should never
+disagree"; run after the apply is accepted, as its own content commit) a world's
+OWN record is made whole and its client gains those lines, each printed; a
+world's copy of a revision record stays split (its client is Jagex's).
 
 On content 9f87b8d9d1: torirs 37 made whole, 6 files deleted, 3 left split;
 torirs_extras 19 made whole, 3 deleted, 94 left split, 85 generated layers

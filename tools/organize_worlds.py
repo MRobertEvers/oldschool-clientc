@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A world's own records made WHOLE: one block per record, in its world file.
 
-    python3 tools/organize_worlds.py --content <tree> --world <world> [--check]
+    python3 tools/organize_worlds.py --content <tree> --world <world> [--same-client] [--check]
 
 `cachepack organize` writes a revision's records whole into their homes
 (docs/ORGANIZE.md) and leaves a world's own files alone. A world's record of
@@ -22,8 +22,17 @@ that param's, a `val=<key>,...` line that key's) or added after, a later
 layers lose the record; a file left with no record is deleted and its line
 taken out of every list that names it (`pack/*/<type>.packsources`). The
 packer projects a world's whole block to its client keys for the client cache
-(the register's server fields and the server-only params are left out), so the
-world's client is the same bytes and its server the same records.
+(the register's server fields and the server-only params are left out).
+
+A server layer may state more of what a client can hold than the client block
+does (an npc's cache bonuses, `attackrate`). The client and server never
+disagree (the owner's rule), so a world's OWN record is made whole and its
+client gains those lines (each is printed); a world's copy of a revision
+record (the revision's id table, configs/<rev>/all.<type>.compack, names it)
+stays split: its client is Jagex's. `--same-client` leaves every such record
+split (the apply's proof, docs/ORGANIZE.md step 5b: clients byte-identical),
+with its generated layer folded under its authored server block so that no
+generated file is left.
 
 Comments go with the record: the comment lines directly above a moved block
 (its lead) and those inside it are written before the lines that layer adds.
@@ -202,7 +211,25 @@ def merge(client_body, layers):
     return merged
 
 
-def organize_world(content, world, check, rev):
+_REVISION_NAMES = {}
+
+
+def revision_names(content, rev, kind):
+    """The revision's cache records of `kind` (configs/<rev>/all.<kind>.compack, `id=name`)."""
+    if (rev, kind) not in _REVISION_NAMES:
+        names = set()
+        path = os.path.join(content, "configs", rev, "all.%s.compack" % kind)
+        if os.path.isfile(path):
+            with io.open(path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    s = line.split("//", 1)[0].strip()
+                    if "=" in s:
+                        names.add(s.split("=", 1)[1].strip())
+        _REVISION_NAMES[(rev, kind)] = names
+    return _REVISION_NAMES[(rev, kind)]
+
+
+def organize_world(content, world, check, rev, same_client=False):
     params = server_params(content, rev)
     lists = {}
     for d in sorted(os.listdir(os.path.join(content, "pack"))):
@@ -213,6 +240,7 @@ def organize_world(content, world, check, rev):
     own = ("configs/%s/" % world, "server/scripts/%s/" % world)
     keys_of = {t: server_keys(content, t) for t in TYPES}
     kept_split = []
+    client_gains = []
     folded = 0
     split = merged_count = 0
     deleted = []
@@ -237,11 +265,14 @@ def organize_world(content, world, check, rev):
                     else "in %d files of configs/%s/" % (len(clients), world)))
                 split += 1
                 continue
-            # Whole, the block's every line that reaches the client must be
-            # one the client block states already, as it states it: a world's
-            # client stays the same bytes. A server layer stating more of what
-            # a client can hold (an npc's cache bonuses on a record whose
-            # client body has none) is the owner's question; it stays split.
+            # What reaches the client whole that the client block does not
+            # state, as it states it: a server layer stating more of what a
+            # client can hold (an npc's cache bonuses, `attackrate`). The
+            # client and server never disagree (the owner's rule), so a world's
+            # OWN record is made whole and its client gains them; a world's
+            # copy of a revision record stays split (its client is Jagex's:
+            # whole would contradict the cache), and so does every such record
+            # under --same-client (the apply's proof: clients byte-identical).
             c = files[clients[0]]
             lead, h, end = c.blocks()[name]
             client_lines = {l.rstrip() for l in c.lines[h + 1:end]}
@@ -252,6 +283,9 @@ def organize_world(content, world, check, rev):
                 for l in f.lines[fh + 1:fend]:
                     if reaches_client(l, keys_of[t], params) and l.rstrip() not in client_lines:
                         leaks.append(l.strip())
+            if leaks and not same_client and name not in revision_names(content, rev, t):
+                client_gains.append((t, name, leaks))
+                leaks = []
             if leaks:
                 kept_split.append((t, name, leaks))
                 # Its generated layer (rank 2) is folded into its authored
@@ -357,7 +391,11 @@ def organize_world(content, world, check, rev):
             print("organize_worlds: pack/%s/%s.packsources: %s taken out (deleted)" % (d, lt, r))
     for t, name, leaks in kept_split:
         print("organize_worlds: %s [%s] stays split: its server layers state what a client can hold and its "
-              "client body does not: %s" % (t, name, "; ".join(leaks[:6]) + (" ..." if len(leaks) > 6 else "")))
+              "client body does not%s: %s" % (t, name, "" if same_client else
+                                               " (a world's copy of a revision record: its client is Jagex's)",
+                                               "; ".join(leaks)))
+    for t, name, gains in client_gains:
+        print("organize_worlds: %s [%s] whole: its client gains %s" % (t, name, "; ".join(gains)))
     print("organize_worlds: %s: %d record(s) %s, %d file(s) deleted, %d left split (above), %d generated "
           "layer(s) folded into their server block" % (
         world, merged_count if not check else split, "made whole" if not check else "split", len(deleted),
@@ -371,8 +409,10 @@ def main(argv):
     ap.add_argument("--world", required=True)
     ap.add_argument("--rev", default="osrs243", help="the world's revision (its param.names)")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--same-client", action="store_true",
+                    help="leave split every record whose client would change (the apply's proof)")
     args = ap.parse_args(argv)
-    return organize_world(args.content, args.world, args.check, args.rev)
+    return organize_world(args.content, args.world, args.check, args.rev, args.same_client)
 
 
 if __name__ == "__main__":
