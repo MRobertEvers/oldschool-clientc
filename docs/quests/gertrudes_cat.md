@@ -134,8 +134,8 @@ Mandatory external owners:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `areas/varrock/scripts/gertrude.rs2` | Start, all re-talks, completion, kitten shop, shared quest routing | Core dialogue exists; settlement and shop are unsafe, colour choice/medal/quick-buy are absent, ownership predicate is wrong, and first-match routing hides valid topics |
-| `areas/varrock/scripts/shilop.rs2`, `wilough.rs2` | Child Talk-to wrappers | Correctly delegate both current valid children to one quest proc |
+| `areas/area_varrock/scripts/gertrude.rs2` | Start, all re-talks, completion, kitten shop, shared quest routing | Core dialogue exists; settlement and shop are unsafe, colour choice/medal/quick-buy are absent, ownership predicate is wrong, and first-match routing hides valid topics |
+| `areas/area_varrock/scripts/shilop.rs2`, `wilough.rs2` | Child Talk-to wrappers | Correctly delegate both current valid children to one quest proc |
 | `general_use/scripts/crates.rs2` | Ordinary crate fallback | Correctly receives `gertrudeempty_crate` outside state 4; quest flavor remains quest-owned |
 | `areas/world/configs/m51_54.spawn` | Six mewing crates and Fluffs | All six canonical crate NPCs and one static public Fluffs are present |
 | `configs/osrs243/all.dbrow`, `all.npc`, `all.loc`, `all.obj` | Metadata and symbolic asset schema | Native quest row and entity families are present; the direct scripts use symbolic names |

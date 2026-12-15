@@ -2272,7 +2272,7 @@ fake_movement(
         Editor_NpcWaypointFormat(&g_fake_route[i], value, sizeof(value));
         (void)Editor_NpcMovementRead(out, key, value);
     }
-    snprintf(target, target_size, "areas/lumbridge/configs/lumbridge.npc");
+    snprintf(target, target_size, "areas/area_lumbridge/configs/lumbridge.npc");
     return 1;
 }
 
@@ -2417,7 +2417,7 @@ test_movement_panel(void)
           "the Movement tab holds the three patrol rows as a route");
     check(route.legs[0] == 4 && route.legs[1] == -1 && route.legs[2] == -1,
           "legs: 4 steps, then NO PATH across the wall both ways");
-    check(strcmp(route.target, "areas/lumbridge/configs/lumbridge.npc") == 0, "the write target is the authored file");
+    check(strcmp(route.target, "areas/area_lumbridge/configs/lumbridge.npc") == 0, "the write target is the authored file");
     check(route.effective->lap_pause == 10 && route.effective->unused_wanderrange,
           "the lap carries the pause; wanderrange 5 is dead data");
     {
@@ -2939,7 +2939,7 @@ test_graph_panel(const char* tmp)
               "a second Check while the first runs is refused");
         g_job_lines[0] = "check: staging server/scripts (copied 3, dropped 0, kept 40)";
         g_job_lines[1] = "osrs243/edited/graph_npc/scripts/graph_npc.rs2:12: unknown command `mes2`";
-        g_job_lines[2] = "areas/lumbridge/scripts/hans.rs2:19: unknown command `mes3`";
+        g_job_lines[2] = "areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes3`";
         g_job_line_count = 3;
         panel->tick(&ui, panel->self);
         Builder_PanelInspect(&ui, BUILDER_PANEL_NPC, &view);

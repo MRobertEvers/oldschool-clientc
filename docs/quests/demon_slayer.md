@@ -190,10 +190,10 @@ combat, museum, and downstream owners are counted.
 | `quest_demon/scripts/demon_slayer.rs2` | Completion and drain interaction | Global drain-key object and no native transforms |
 | `quest_demon/scripts/delrith.rs2` | Chant generation, zone summon, damage, weakening, banishment | Static proof exists; shared world and continuity defects remain |
 | `quest_demon/scripts/demon_journal.rs2` | Dynamic journal | Correct adapter, obsolete state ladder and incomplete guidance |
-| `areas/varrock/scripts/aris.rs2` | Start and incantation dialogue | Older LostCity/RSC-shaped dialogue; unreachable NPC; no Wally scene |
-| `areas/varrock/scripts/sir_prysin.rs2` | Key explanation, exchange, recovery | Inventory-only checks and unsafe paid replacement |
-| `areas/varrock/scripts/captain_rovin.rs2` | Rovin key and shared DOV branch | Duplicate key grants and missing capacity/ownership contract |
-| `areas/draynor/scripts/traiborn.rs2` | Bones/key ritual plus RFD/TOTE branches | Unreachable NPC; old per-bone primary states; scene absent |
+| `areas/area_varrock/scripts/aris.rs2` | Start and incantation dialogue | Older LostCity/RSC-shaped dialogue; unreachable NPC; no Wally scene |
+| `areas/area_varrock/scripts/sir_prysin.rs2` | Key explanation, exchange, recovery | Inventory-only checks and unsafe paid replacement |
+| `areas/area_varrock/scripts/captain_rovin.rs2` | Rovin key and shared DOV branch | Duplicate key grants and missing capacity/ownership contract |
+| `areas/area_draynor/scripts/traiborn.rs2` | Bones/key ritual plus RFD/TOTE branches | Unreachable NPC; old per-bone primary states; scene absent |
 | `npc/scripts/dark_wizard.rs2` and generated combat/drop scripts | Ordinary dark-wizard behavior | Not a player-owned final encounter |
 | quest journal dispatcher / quest cheat | UI registration and debugging | Journal registration is modern; cheat writes obsolete completion value |
 | world spawn files | Native NPC discovery | Prysin/Rovin exist; Aris/Traiborn were dropped during ID/name migration |

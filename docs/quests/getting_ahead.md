@@ -151,7 +151,7 @@ spawn files, shared combat/instance/item systems, tannery and Nightmare Zone.
 | quest journal dispatcher | Calls `~gettingahead_journal` | Correct row registration; content is too coarse |
 | `quests/scripts/quest_cheat.rs2` | State-only admin completion | Correct end state and repeat no-op; intentionally does not grant rewards or reconcile support bits |
 | `quests/scripts/questpoints.rs2` | QP/count/scroll/jingle | Modern API is used, but it is not intrinsically idempotent and callers must guard it |
-| `areas/alkharid/scripts/tanner.rs2` | Shared tanning transactions | Reusable core exists; Mary has no delegates and her swamp snakeskin price differs from the generic standard branch |
+| `areas/area_alkharid/scripts/tanner.rs2` | Shared tanning transactions | Reusable core exists; Mary has no delegates and her swamp snakeskin price differs from the generic standard branch |
 | `minigames/minigame_nightmarezone` | Dream selection, bosses, points | Current stub ignores quest unlock selection and hardcodes only Count Draynor then Elvarg |
 | map-instance helpers / combat / death / drops | Private maps, real HP combat, death queues, loot | General capability exists; Getting Ahead uses none of it |
 

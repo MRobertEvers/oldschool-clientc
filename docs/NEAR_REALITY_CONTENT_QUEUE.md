@@ -285,7 +285,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | B16 | **Skotizo** | 829 | 44 | **partial** | Altar damage reduction was already in. **Minion spawning** now under contract (`skotizo_minions.rs2`, 7-step): the ankou/demon else-if coupling, one ankou at a time, the three-at-once demon top-up. The instance (DynamicMap) and loot remain. |
 | B17 | **Corporeal Beast** | 766 | — | **partial** | Damage reduction was already in `corp_damage.rs2`. The **dark energy core** is now under contract (`corp_core.rs2`, 10-step): spawn gates, the mirrored heal, the single-use poison stun, flight time, mid-air removal. The cavern instance and drop processor remain. |
 | B18 | **Kraken** | 644 | config | **done (combat)** | Magic, speed 4. Single-style, fully described by the contract. |
-| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/wilderness/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
+| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/area_wilderness/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
 | B20 | **Sarachnis** | 469 | 140 shared | **done** | Melee primary + ranged secondary, both rungs. |
 | B21 | **Obor** + **Bryophyta** | 774 | 140 shared | **done** | Obor melee+ranged, Bryophyta melee+magic, both rungs. |
 | B22 | **Thermonuclear Smoke Devil** | 391 | config | **done (combat)** | Magic, speed 2. Single-style. |
@@ -848,7 +848,7 @@ with and without, and what was explicitly deferred with its reason.
 
   Audited all eight systems against the cache by name across obj, loc and npc:
 
-  * **muddy chest** — already implemented (`areas/wilderness/lava_maze.rs2`).
+  * **muddy chest** — already implemented (`areas/area_wilderness/lava_maze.rs2`).
   * **Zahur** — already implemented (`areas/area_desert/zahur_services.rs2`);
     the npc is `elid_herbalist`, which is why a name search for "zahur" missed
     it.
@@ -947,7 +947,7 @@ with and without, and what was explicitly deferred with its reason.
   one, so the second style is a rung. Writing them found that half of the six
   were already handled:
 
-  * **The King Black Dragon** — `areas/wilderness/king_black_dragon.rs2` owns
+  * **The King Black Dragon** — `areas/area_wilderness/king_black_dragon.rs2` owns
     `[ai_opplayer2,king_dragon]` with a three-way rotation including dragonfire
     and the special breaths, which is *more* than the infobox's two styles. My
     rung would have been a duplicate-script error, and the near miss is worse:

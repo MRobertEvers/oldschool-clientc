@@ -638,7 +638,7 @@ ToriRSMapEdCatalog_PendingSync(
 
 /**
  * The server overlay files that state record `name` of `kind`, as paths under
- * server/scripts ("areas/lumbridge/configs/lumbridge.npc",
+ * server/scripts ("areas/area_lumbridge/configs/lumbridge.npc",
  * "npc/configs/combat_stats.generated.npc"): what SAVE_AS reads the source's
  * server fields from (editor_alloc.h Editor_AllocCopyOverlayPlan). Each once,
  * in no particular order; a path that does not fit is left out. Returns how

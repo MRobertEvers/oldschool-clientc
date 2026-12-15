@@ -431,7 +431,7 @@ Dry run on 36cd3172ff: 15 folders (`areas/alkharid`, `ardougne_east`,
 `barbarian_village`, `draynor`, `edgeville`, `entrana`, `heroes_guild`, `karamja`,
 `lumbridge`, `monastery`, `port_sarim`, `rimmington`, `varrock`, `wilderness`,
 `wizard_tower` -> `areas/area_<name>`), 256 files (179 scripts moved, 1 renamed for
-a same-named script in the target: `areas/wizard_tower/scripts/wizard.rs2` ->
+a same-named script in the target: `areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2` ->
 `areas/area_wizard_tower/scripts/wizard_wizard_tower.rs2`; 68 record files moved, 4
 merged into the target's file of the same name; 4 other files), 763 list lines in
 36 lists (`script.packsources` 180/180/178 of osrs243/torirs/torirs_extras, the

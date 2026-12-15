@@ -501,7 +501,7 @@ same way while the player is delayed, and it still presses only once. If that ca
 `the cast never ran` right after a `p_delay` step, it is the same seam.
 
 The dungeon's other way out is no substitute. `[oploc1,zanarismagicdoor]`
-(`areas/entrana/scripts/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
+(`areas/area_entrana/scripts/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
 the deep Wilderness, so the guide does not use it.
 
 

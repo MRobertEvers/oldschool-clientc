@@ -28,7 +28,7 @@ silent, the monks' block wrong and silent, and the start with no confirm.
 copy), evil_monks.rs2 (the hunt), trapped_drezel.rs2, vampire_coffin.rs2, monuments.rs2,
 mausoleum_interactions.rs2, mausoleum_drezel.rs2, priestperil_journal.rs2,
 quest_priestperil.npc, .enum, .constant, .loc, .spawn (new));
-`areas/varrock/scripts/king_roald.rs2` (the Priest in Peril section);
+`areas/area_varrock/scripts/king_roald.rs2` (the Priest in Peril section);
 `areas/area_mausoleum/scripts/gates.rs2` and `paterdomus.rs2` (new: the bookcases, the
 keyhole); `general_use/scripts/trapdoors.rs2` and `ladders_stairs/scripts/ladders.rs2`
 (the cellar copy's hooks); `quests/scripts/questscroll.rs2` (the talk after the scroll),

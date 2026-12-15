@@ -131,7 +131,7 @@ Paths in this section are relative to
 
 | Path | Relationship | Required modernization |
 | --- | --- | --- |
-| `server/scripts/osrs243/areas/entrana/scripts/high_priest_of_entrana.rs2` | Shared High Priest for Desert Treasure I, Devious Minds, and Holy Grail | Replace order-dependent early returns with explicit topics/priority; carrying a DT pot must not hide a critical Devious report |
+| `server/scripts/osrs243/areas/area_entrana/scripts/high_priest_of_entrana.rs2` | Shared High Priest for Desert Treasure I, Devious Minds, and Holy Grail | Replace order-dependent early returns with explicit topics/priority; carrying a DT pot must not hide a critical Devious report |
 | `server/scripts/osrs243/quests/quest_recruitmentdrive/scripts/recruitmentdrive.rs2` | Owns real `rd_teleporter_guy` Sir Tiffy at 2997,3373 | Route a Devious topic after preserving active Recruitment Drive/Wanted!/Slug Menace precedence |
 | `server/scripts/osrs243/quests/quest_wanted/scripts/wanted_tiffy_amik.rs2` | Shared Tiffy continuation | Test every overlapping state and topic; do not replace its owner |
 | `server/scripts/osrs243/quests/quest_theslugmenace/scripts/slugmenace_tiffy.rs2` | Shared Tiffy continuation | Preserve its reachable branches before and after Devious completion |
@@ -139,7 +139,7 @@ Paths in this section are relative to
 | `server/scripts/osrs243/skill_runecraft/scripts/runecraft_pouch.rs2` | Pouch capacity, degradation, filling, emptying, checking, repair | Share pouch-family state rather than transforming an item while silently losing essence/accounting |
 | `server/scripts/osrs243/skill_runecraft/scripts/runecraft_abyss.rs2` | Abyss obstacles and rifts | Success currently awards XP/messages but does not move the player; implement traversal and verify every passage |
 | `server/scripts/osrs243/skill_runecraft/scripts/runecraft.rs2` | Law altar enter/exit data | Retain working Law rift/portal coordinates and cover them in the route test |
-| `server/scripts/osrs243/areas/port_sarim/scripts/monk_of_entrana.rs2`, `server/scripts/osrs243/areas/entrana/scripts/monk_of_entrana.rs2`, and `server/scripts/osrs243/general_use/scripts/gangplank.rs2` | Entrana ferry and gangplanks | Introduce one shared prohibited-item policy; allow the post-body return while rejecting weapons/armour and pre-heist shortcuts |
+| `server/scripts/osrs243/areas/area_port_sarim/scripts/monk_of_entrana.rs2`, `server/scripts/osrs243/areas/area_entrana/scripts/monk_of_entrana.rs2`, and `server/scripts/osrs243/general_use/scripts/gangplank.rs2` | Entrana ferry and gangplanks | Introduce one shared prohibited-item policy; allow the post-body return while rejecting weapons/armour and pre-heist shortcuts |
 | `server/scripts/osrs243/player/login.rs2` | Calls `~deviousminds_tiffy_login` | Remove this call with the duplicate spawn procedure |
 | `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native dbrow | Keep this modern registration and expand the journal proc |
 | `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Writes authored completion 60 | Move to native 80 and isolate debug state from reward claims |

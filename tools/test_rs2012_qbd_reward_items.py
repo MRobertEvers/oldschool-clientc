@@ -78,7 +78,7 @@ def main() -> None:
     # official ones.
     leather = read(f"{QBD}/scripts/rs2012_royal_leather.rs2")
     # The tanners are the official scripts unless the world keeps its own copy.
-    tanner = read_compiled("areas/alkharid/scripts/tanner.rs2")
+    tanner = read_compiled("areas/area_alkharid/scripts/tanner.rs2")
     sbott = read_compiled("areas/area_canifis/scripts/sbott.rs2")
     # The world's wearing gates: its own obj sections and the levelrequire rows
     # tools/gen_levelrequire_dbrow.py generates from them.
@@ -145,7 +145,7 @@ def main() -> None:
         "Royal hide-to-leather conversion",
     )
     require(
-        read("server/scripts/osrs243/areas/alkharid/configs/tanner.constant"),
+        read("server/scripts/osrs243/areas/area_alkharid/configs/tanner.constant"),
         "^tanner_dragonhide_cost = 20",
         "period 20-coin tanning cost",
     )
@@ -156,7 +156,7 @@ def main() -> None:
     )
     require(sbott, "@tan_leather_choices;", "Sbott shares Royal tanning menu")
     require(
-        read("server/scripts/osrs243/areas/alkharid/configs/tanner.constant"),
+        read("server/scripts/osrs243/areas/area_alkharid/configs/tanner.constant"),
         "^werewolftanner_dragonhide_cost = 45",
         "Sbott 45-coin tanning cost",
     )

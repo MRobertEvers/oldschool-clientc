@@ -51,8 +51,8 @@ OSRS-Content/osrs-content/
     scripts/
       interface_chat/scripts/chat.rs2            ~chatnpc / ~chatplayer / ~mesbox
       interface_chat/configs/chat.constant       chathead expressions
-      areas/lumbridge/configs/lumbridge.npc      combat blocks
-      areas/lumbridge/scripts/*.rs2              dialogue: hans, bob,
+      areas/area_lumbridge/configs/lumbridge.npc      combat blocks
+      areas/area_lumbridge/scripts/*.rs2              dialogue: hans, bob,
                                                  father_aereck, tutors, citizens
       skill_combat/configs/combat.param          LostCity's param names, verbatim
       skill_combat/configs/npc_combat.param
@@ -100,7 +100,7 @@ the params on its own, is deleted; `ToriRSServer_Pack` validates only. See §8.)
 
 ## 2. What a config block is allowed to say
 
-`content/scripts/areas/lumbridge/configs/lumbridge.npc` uses LostCity's keys:
+`content/scripts/areas/area_lumbridge/configs/lumbridge.npc` uses LostCity's keys:
 
 ```
 [goblin]

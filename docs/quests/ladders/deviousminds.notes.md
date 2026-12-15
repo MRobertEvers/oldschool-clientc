@@ -20,7 +20,7 @@ Law rift abyss_exit_to_law is at 3049,4839; exit lawtemple_exit_portal (Law alta
 Heist: use the illuminated pouch on devious_altar (oplocu, stage 30 only). A ~60 tick
 cutscene runs (deviousminds_items.rs2:190+), then stage 40; large pouch is lost,
 colossal survives. Talk to the High Priest (2851,3349): stages 40, 60 branch first
-(areas/entrana/scripts/high_priest_of_entrana.rs2), his generic greeting follows.
+(areas/area_entrana/scripts/high_priest_of_entrana.rs2), his generic greeting follows.
 Dialogue choices gating progress: monk "Yes." to start; Tiffy "Devious Minds."
 Tiffy's stage-70 branch answers first in rd_teleporter_guy opnpc1
 (quest_recruitmentdrive/scripts/recruitmentdrive.rs2:36), before RD/Wanted branches.

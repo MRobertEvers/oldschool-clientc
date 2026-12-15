@@ -6,15 +6,15 @@ leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
 1	3	0	goUpFromBasement	ObjectStep<goTalkToSigmundToStart	loc:ladder_from_cellar	3209,9616,0	Go up to the surface.				ladders_stairs/scripts/ladders.rs2:199 oploc1; +1
 1	4	0	climbOutThroughHole	ObjectStep<goTalkToSigmundToStart	loc:lost_tribe_cavewall_hole_walldecor	3221,9618,0					quests/quest_losttribe/scripts/losttribe.rs2:245 oploc1
 1	5	0	talkToSigmund	NpcStep<goTalkToSigmundToStart	npc:lost_tribe_sigmund_there	3210,3222,1				Do you have any quests for me? | Yes.	quests/quest_losttribe/scripts/losttribe.rs2:93 opnpc1; +3
-1	6	0	talkToAllAboutCellar	NpcStep<findGoblinWitnessSteps	npc:cook npc:father_aereck			talkToHans talkToBob		Do you know what happened in the castle cellar?	areas/lumbridge/scripts/father_aereck.rs2:5 opnpc1; +1
+1	6	0	talkToAllAboutCellar	NpcStep<findGoblinWitnessSteps	npc:cook npc:father_aereck			talkToHans talkToBob		Do you know what happened in the castle cellar?	areas/area_lumbridge/scripts/father_aereck.rs2:5 opnpc1; +1
 1	7	0	goDownFromF1	ObjectStep<findGoblinWitnessSteps	loc:spiralstairsmiddle	3205,3208,1	Go down the staircase.			Climb down the stairs.	ladders_stairs/scripts/ladders.rs2:190 oploc1; +2
-1	8	0	talkToHans	NpcStep<findGoblinWitnessSteps	npc:hans	3222,3218,0	Talk to Hans who is roaming around the castle.			Do you know what happened in the cellar?	areas/lumbridge/scripts/hans.rs2:17 opnpc1; +3
-1	9	0	talkToDuke	NpcStep<goTalkToDukeAfterHans	npc:duke_of_lumbridge	3210,3222,1					areas/lumbridge/scripts/duke_horacio.rs2:10 opnpc1
+1	8	0	talkToHans	NpcStep<findGoblinWitnessSteps	npc:hans	3222,3218,0	Talk to Hans who is roaming around the castle.			Do you know what happened in the cellar?	areas/area_lumbridge/scripts/hans.rs2:17 opnpc1; +3
+1	9	0	talkToDuke	NpcStep<goTalkToDukeAfterHans	npc:duke_of_lumbridge	3210,3222,1					areas/area_lumbridge/scripts/duke_horacio.rs2:10 opnpc1
 1	10	0	goDownIntoBasement	ObjectStep<goMineRubble	loc:qip_cook_trapdoor_open	3209,3216,0	Enter the Lumbridge Castle basement.				ladders_stairs/scripts/ladders.rs2:202 oploc1; +2
 1	11	0	usePickaxeOnRubble	ObjectStep<goMineRubble	loc:lost_tribe_cellar_wall?	3219,9618,0					
 1	12	0	climbThroughHole	ObjectStep<enterTunnels	loc:lost_tribe_cellar_wall?	3219,9618,0					
 1	13	4	grabBrooch	DetailedQuestStep		3230,9610,0	Pick up the brooch on the floor.		Brooch		
-1	14	0	showBroochToDuke	NpcStep<goShowBroochToDuke	npc:duke_of_lumbridge	3210,3222,1				I dug through the rubble...	areas/lumbridge/scripts/duke_horacio.rs2:10 opnpc1
+1	14	0	showBroochToDuke	NpcStep<goShowBroochToDuke	npc:duke_of_lumbridge	3210,3222,1				I dug through the rubble...	areas/area_lumbridge/scripts/duke_horacio.rs2:10 opnpc1
 1	15	5	searchBookcase	ObjectStep	loc:lost_tribe_bookcase	3207,3496,0	Search the north west bookcase in the Varrock Castle Library.				quests/quest_losttribe/scripts/losttribe.rs2:281 oploc1
 1	16	5	readBook	DetailedQuestStep			Read the entire goblin symbol book.		Goblin symbol book		
 1	17	6	talkToGenerals	NpcStep	npc:general_wartface_green	2957,3512,0	Talk to the Goblin Generals in the Goblin Village.			Have you ever heard of the Dorgeshuun? | It doesn't really …	quests/quest_anothersliceofham/scripts/slice_generals.rs2:11 opnpc1; +1

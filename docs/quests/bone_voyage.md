@@ -157,10 +157,10 @@ evidence that a playable substitute is acceptable.
 | `areas/world/configs/m25_54.spawn` | Hosidius Woodcutting Guild operator | Places `poh_sawmill_opp`, not the bound `prif_sawmill_operator`; canonical qualified-player dialogue fails |
 | `areas/world/configs/m28_74.spawn` | Voyage-map Junior Navigator | Actor exists, but no code enters/owns the voyage map or binds voyage controls |
 | `areas/world/configs/m58_59.spawn` | Island barge crew and Museum Camp actors | Crew transforms to unhandled post-quest leaves; separate camp shop and field actors exist |
-| `areas/varrock/scripts/curator.rs2` | Shared Haig dispatcher | Bone Voyage in-progress takes priority after Defender of Varrock and `%eaa`; start is offered through ordinary news menu, but requirements are skipped |
+| `areas/area_varrock/scripts/curator.rs2` | Shared Haig dispatcher | Bone Voyage in-progress takes priority after Defender of Varrock and `%eaa`; start is offered through ordinary news menu, but requirements are skipped |
 | `skill_woodcutting/scripts/woodcutting_guild.rs2` | Eastern-gate Berry fallback and level-60 entry | Calls `@bv_guild_gate` before the level check whenever state 11 and proposal are present; this lets any player use the fallback, including qualified players |
 | `quests/quest_ragandboneman/scripts/ragandboneman.rs2` | Shared Odd Old Man | Bone Voyage state 25 preempts Rag and Bone Man until the charm phase advances; overlap dialogue is abbreviated |
-| `areas/varrock/scripts/apothecary.rs2` | Shared Apothecary | Bone Voyage is below A Tail of Two Cats, One Small Favour, and Making Friends with My Arm, but above Ratcatchers and Romeo & Juliet; collision matrix is untested |
+| `areas/area_varrock/scripts/apothecary.rs2` | Shared Apothecary | Bone Voyage is below A Tail of Two Cats, One Small Favour, and Making Friends with My Arm, but above Ratcatchers and Romeo & Juliet; collision matrix is untested |
 | `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatch | Correctly routes the dbrow to `~bonevoyage_journal`; text is broad and does not reflect partial item state, failure, or landing |
 | `quests/scripts/quest_cheat.rs2` | Generic `::complete` adapter | Writes only progress 50; leaves charm, potion, voyage temp state, quest items, notebook, and arrival/post-quest world contract incoherent |
 | `skill_hunter/scripts/birdhouse.rs2`, `herbiboar.rs2`, `drift_net_fishing.rs2` | Downstream island activities | Correctly reject players below state 50; most other island systems have no equivalent explicit gate in production scripts |

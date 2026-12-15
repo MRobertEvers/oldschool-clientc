@@ -42,7 +42,7 @@
  *
  *   check: staging server/scripts (copied 3, dropped 0, kept 4180)
  *   check: 2 unsaved script(s) over the stage
- *   areas/lumbridge/scripts/hans.rs2:19: unknown command `mes2`
+ *   areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes2`
  *   check: 1 error(s), 0 warning(s), 0.6 s
  *
  * The diagnostics are Builder_SscFormatDiag's, the last line

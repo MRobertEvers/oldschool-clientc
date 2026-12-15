@@ -66,7 +66,7 @@ yellow 0 when roughly 10 of each were expected, and the cause was not found. The
 showed several drops stacked on the kill tile, so a `click_obj` by bead name may face the wrong copy.
 Count only ZERO-BAR deaths as kills, and log `t.world.obj_near` for every colour right after each
 death, before any pickup. Content imps do not teleport when damaged
-(`areas/lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
+(`areas/area_lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
 and never while in combat.
 
 ## Sample sonnet-b35 (2026-09-29)

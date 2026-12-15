@@ -245,7 +245,7 @@ critical steps and every unlock cross into shared systems.
 | `quest_deserttreasure/scripts/ancient_sceptre.rs2` | Eblis staff/icon combine | Missing Secrets of the North gate; not a substitute for staff/signets service |
 | `quest_deserttreasure/scripts/ancient_sceptre_elemental.rs2` | Quartz variants | Missing DT2 gate and passive effects |
 | `quest_itexam/scripts/archaeological_expert.rs2` | Terry Balando and Dig Site sharing | DT1 routing exists; needs native-state/recovery regression |
-| `areas/entrana/scripts/high_priest_of_entrana.rs2` | Blessing the silver pot | Shared item step exists; must preserve all other priest topics |
+| `areas/area_entrana/scripts/high_priest_of_entrana.rs2` | Blessing the silver pot | Shared item step exists; must preserve all other priest topics |
 | world spawn files | Quest NPC discovery | Asgarnia base/visible form is absent; most later route NPCs exist |
 | ladder/maplink system | Smoke Dungeon, pyramid floors, and back-door travel | Static links exist, but links do not implement route gates or pyramid encounters |
 | combat damage/magic/poison systems | Boss damage, spell typing, poison | Current handlers cover only fragments of canonical mechanics |
