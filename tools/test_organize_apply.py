@@ -169,13 +169,13 @@ def effective(root):
     check(rows[("small_npc", "defaultmode")][0] == "defaultmode=wander" and
           rows[("big_npc", "defaultmode")][0] == "defaultmode=none",
           "effective: an unstated mode is the one the radius derives")
-    check(rows[("small_npc", "param:attack_anim")][0] == "param=attack_anim,null" and
-          rows[("small_npc", "param:damagetype")][0] == "param=damagetype,0" and
-          rows[("small_npc", "param:combat_xp_multiplier")][0] == "param=combat_xp_multiplier,0",
+    check(rows[("small_npc", "param:attack_anim")][0] == "server_param=attack_anim,null" and
+          rows[("small_npc", "param:damagetype")][0] == "server_param=damagetype,0" and
+          rows[("small_npc", "param:combat_xp_multiplier")][0] == "server_param=combat_xp_multiplier,0",
           "effective: anims -1 are null; damagetype and the xp multiplier are what npc_param answers")
     check(rows[("small_npc", "attack")] == ("attack=1", "engine field (npcdef); gains a def"),
           "effective: an engine field as the def has it, and the npc that gains a def said")
-    check(rows[("a_loc", "param:rune_type")][0] == "param=rune_type,0", "effective: a param with no row: its default")
+    check(rows[("a_loc", "param:rune_type")][0] == "server_param=rune_type,0", "effective: a param with no row: its default")
     check(rows[("a_varp", "transmit")][0] == "transmit=yes" and rows[("a_varp", "scope")][0] == "scope=temp",
           "effective: a varp's flags as the engine holds them")
 

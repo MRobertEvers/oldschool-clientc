@@ -760,7 +760,9 @@ def effective(content, rev, dump_path, missed_path):
             else:
                 problems.append("%s: no engine reading for %s field %s" % (what, t, field))
                 continue
-            line = "param=%s,%s" % (pname, value) if pname else "%s=%s" % (key, value)
+            # A missed field is one the cache does not state: a param the
+            # server has and no client does, `server_param` (docs/ORGANIZE.md).
+            line = "server_param=%s,%s" % (pname, value) if pname else "%s=%s" % (key, value)
             out.append((t, name, field, line, why))
     return out, problems
 

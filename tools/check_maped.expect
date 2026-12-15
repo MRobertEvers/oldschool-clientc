@@ -237,5 +237,8 @@ test-organize fast
 test-organize-worlds fast
 test-server-param fast
 
+# ---- server_param everywhere (tools/server_param_convert.py; package pk7, append-only) ----
+test-server-param-convert fast
+
 # ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
 test-editor-records-lookup fast

@@ -2485,6 +2485,24 @@ client_view_build(
     {
         char subkey[128];
 
+        /* A `param` line is cache data: a param no client cache holds is the
+         * server's, `server_param` (the owner's rule; docs/ORGANIZE.md).
+         * Refused in either half's view, so a client-only build refuses it too. */
+        if( strcmp(rec->lines[i].key, "param") != 0 || cp_value_is_default(rec->lines[i].value) )
+            continue;
+        map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
+        if( param_is_server_only(ctx, subkey) )
+        {
+            fprintf(stderr, "cachepack: %s [%s]: %s:%d: param `%s` is server only: write server_param\n",
+                    fields->type, rec->debugname, rec->lines[i].origin ? rec->lines[i].origin : "?",
+                    rec->lines[i].line_no, subkey);
+            (*out_errors)++;
+        }
+    }
+    for( int i = 0; i < rec->count; i++ )
+    {
+        char subkey[128];
+
         if( strcmp(rec->lines[i].key, CP_KEY_SERVER_PARAM) != 0 || cp_value_is_default(rec->lines[i].value) )
             continue;
         map_subkey(rec->lines[i].value, subkey, sizeof(subkey));
@@ -2710,6 +2728,23 @@ client_view_build(
  *
  * Returns 0 (reported) for a type with full rows whose record has no row.
  */
+/** The `param=<name>,...` line of `rec` for `name`, for a message's file:line. */
+static const struct CP_MergedLine*
+merged_param_line(
+    const struct CP_MergedRecord* rec,
+    const char* name)
+{
+    size_t n = strlen(name);
+
+    for( int i = 0; i < rec->count; i++ )
+    {
+        if( strcmp(rec->lines[i].key, "param") == 0 && strncmp(rec->lines[i].value, name, n) == 0
+            && rec->lines[i].value[n] == ',' )
+            return &rec->lines[i];
+    }
+    return NULL;
+}
+
 static int
 pure_revision_view(
     struct CP_Ctx* ctx,
@@ -2745,13 +2780,27 @@ pure_revision_view(
             {
                 char subkey[128];
                 int param;
+                int listed = 0;
 
                 map_subkey(line.value, subkey, sizeof(subkey));
                 param = cp_name_find(ctx, CP_TYPE_PARAM, subkey);
-                keep = 0;
-                for( int k = 0; k < count && !keep; k++ )
-                    keep = stored[k] == param;
-                params += keep;
+                for( int k = 0; k < count && !listed; k++ )
+                    listed = stored[k] == param;
+                /* Every `param` line is in the client (the owner's rule): a
+                 * Jagex param this record's row does not list is the
+                 * server's, `server_param` (docs/ORGANIZE.md). */
+                if( !listed )
+                {
+                    const struct CP_MergedLine* at = merged_param_line(rec, subkey);
+
+                    fprintf(stderr,
+                            "cachepack: %s [%s]: %s:%d: param `%s`: Jagex's cache does not state it on "
+                            "this record: write server_param\n",
+                            type->name, rec->debugname, at && at->origin ? at->origin : "?",
+                            at ? at->line_no : 0, subkey);
+                    return 0;
+                }
+                params++;
             }
             else if( strcmp(line.key, "param") == 0 )
                 keep = 0;
@@ -3168,7 +3217,8 @@ pack_server_records_in(
         printf("\n");
         if( view_errors )
         {
-            fprintf(stderr, "cachepack: %s: %d field(s) declared `client = error` were stated\n",
+            fprintf(stderr, "cachepack: %s: %d line(s) refused (above: a `client = error` field, or a param stated "
+                    "as the wrong kind)\n",
                     type->name, view_errors);
             return 0;
         }
@@ -3238,7 +3288,8 @@ pack_server_records_in(
     printf("\n");
     if( view_errors )
     {
-        fprintf(stderr, "cachepack: %s: %d field(s) declared `client = error` were stated\n",
+        fprintf(stderr, "cachepack: %s: %d line(s) refused (above: a `client = error` field, or a param stated "
+                    "as the wrong kind)\n",
                 type->name, view_errors);
         ok = 0;
     }
@@ -3721,7 +3772,8 @@ pack_again:
         /* `client = error` is the disposition whose whole purpose is to fail the
          * build rather than let a field vanish into the gap between the two
          * encoders. Honouring it anywhere but here would defeat it. */
-        fprintf(stderr, "cachepack: %s: %d field(s) declared `client = error` were stated\n",
+        fprintf(stderr, "cachepack: %s: %d line(s) refused (above: a `client = error` field, or a param stated "
+                    "as the wrong kind)\n",
                 type->name, view_errors);
         return 0;
     }

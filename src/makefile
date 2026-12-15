@@ -11383,6 +11383,12 @@ test-organize-worlds:
 # `server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own params"):
 # never in a client body, the server's record as a `param` line, a name stated
 # both ways refused; on test_organize's small world.
+# tools/server_param_convert.py: every param a client does not get stated
+# server_param (the owner's rule), on a small tree the test writes.
+.PHONY: test-server-param-convert
+test-server-param-convert:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_server_param_convert.py
+
 .PHONY: test-server-param
 test-server-param:
 	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)

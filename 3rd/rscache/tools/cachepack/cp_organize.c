@@ -443,7 +443,8 @@ slot_of(
     {
         size_t n = strcspn(value, ",");
 
-        snprintf(out, out_size, "%s=%.*s", key, (int)n, value);
+        /* `server_param=<p>` is param <p> for the server: one slot with `param=<p>`. */
+        snprintf(out, out_size, "%s=%.*s", strcmp(key, "data") == 0 ? "data" : "param", (int)n, value);
     }
     else
         snprintf(out, out_size, "%s", key);
