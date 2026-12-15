@@ -189,6 +189,17 @@ main(void)
         RSCACHE_CHECK_EQ(reg.count, 1);
         RSCACHE_CHECK_EQ(reg.rejected, 0);
         RSCACHE_CHECK_EQ(RSCache_RegisterCheck(&reg), 0);
+        /* A file over the engine's defaults: its row overrides theirs. */
+        {
+            static const char base[] = "[npc.desc]\nscope = client\nclient = native\n";
+            static const char file[] = "[npc.desc]\nscope = client\nserver_section = own\n";
+            RSCache_RegisterParseOverlay(&reg, "npc", base, sizeof(base) - 1, file, sizeof(file) - 1);
+            RSCACHE_CHECK_EQ(reg.count, 1);
+            RSCACHE_CHECK_EQ(reg.rejected, 0);
+            RSCACHE_CHECK_EQ(RSCache_RegisterCheck(&reg), 0);
+            RSCache_RegisterParseOverlay(&reg, "npc", base, sizeof(base) - 1, twice, sizeof(twice) - 1);
+            RSCACHE_CHECK_EQ(reg.rejected, 1);
+        }
     }
 
     RSCACHE_TEST_GROUP("band: strings and lists of typed tuples");

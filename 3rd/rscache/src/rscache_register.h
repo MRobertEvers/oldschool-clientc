@@ -194,6 +194,21 @@ RSCache_RegisterParse(
     size_t size);
 
 /**
+ * `text` over `base` (the engine's built-in defaults under a tree's file):
+ * each parsed as RSCache_RegisterParse parses one text, `text`'s rows
+ * overriding `base`'s. A row stated twice within one of them is refused; a
+ * row `text` states that `base` stated too is the override it is for.
+ */
+int
+RSCache_RegisterParseOverlay(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* base,
+    size_t base_size,
+    const char* text,
+    size_t size);
+
+/**
  * Read `<dir>/fields/<type>.ini`. A missing file is an empty register (count 0,
  * `from_file` 0): a type the tree declares nothing for. Returns the field count.
  */

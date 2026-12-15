@@ -318,8 +318,11 @@ sort_band_first(struct RSCache_Register* reg)
         reg->band_count++;
 }
 
-int
-RSCache_RegisterParse(
+/* One text's sections into `reg` (not cleared, not sorted): a row stated
+ * twice within this text is refused; a row an earlier text stated is
+ * overridden (RSCache_RegisterParseOverlay). */
+static void
+register_parse_text(
     struct RSCache_Register* reg,
     const char* type,
     const char* text,
@@ -341,11 +344,6 @@ RSCache_RegisterParse(
     int stated_count = 0;
     int stated_capacity = 0;
 
-    assert(reg);
-    assert(type);
-    assert(text || size == 0);
-    memset(reg, 0, sizeof(*reg));
-    snprintf(reg->type, sizeof(reg->type), "%s", type);
     type_len = strlen(type);
 
     while( at < end )
@@ -457,6 +455,42 @@ RSCache_RegisterParse(
     }
 
     RSCACHE_FREE(stated);
+}
+
+int
+RSCache_RegisterParse(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* text,
+    size_t size)
+{
+    assert(reg);
+    assert(type);
+    assert(text || size == 0);
+    memset(reg, 0, sizeof(*reg));
+    snprintf(reg->type, sizeof(reg->type), "%s", type);
+    register_parse_text(reg, type, text, size);
+    sort_band_first(reg);
+    return reg->count;
+}
+
+int
+RSCache_RegisterParseOverlay(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* base,
+    size_t base_size,
+    const char* text,
+    size_t size)
+{
+    assert(reg);
+    assert(type);
+    assert(base || base_size == 0);
+    assert(text || size == 0);
+    memset(reg, 0, sizeof(*reg));
+    snprintf(reg->type, sizeof(reg->type), "%s", type);
+    register_parse_text(reg, type, base, base_size);
+    register_parse_text(reg, type, text, size);
     sort_band_first(reg);
     return reg->count;
 }
