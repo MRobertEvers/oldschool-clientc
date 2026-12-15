@@ -1,5 +1,11 @@
 # Wanted! (RSProx index 4464): the generic interactions
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Index 4464 is rev 241, recorded 2026-11-02. This file covers everything the recorder did that is
 not the quest itself. The quest is `wanted.md`, owned by another session. The row list comes from
 `tools/rsprox/rsprox_actions.py` and each shape from `tools/rsprox/rsprox_interact.py`. Ticks are

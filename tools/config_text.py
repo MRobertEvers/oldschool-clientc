@@ -332,7 +332,7 @@ def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
     stays partial, as an overlay may. Generators pass their output through this
     before writing it, so a regenerated file is the file the tree keeps."""
     cache_names = set()
-    path = os.path.join(src, "configs", "osrs243", "all.%s.compack" % kind)
+    path = os.path.join(src, "pack", "osrs243", "%s.pack" % kind)
     if os.path.isfile(path):
         for line in read_text(path).splitlines():
             if "=" in line and not line.startswith("//"):
@@ -522,10 +522,17 @@ def split_param(raw):
 
 
 def param_types(path, encoding="utf-8", errors="replace"):
-    """`{param name: type word}` from a `configs/osrs243/all.param`. A param whose
+    """`{param name: type word}` from one param records file. A param whose
     `type=` is absent maps to None (the cache's default, an int)."""
     with open(path, encoding=encoding, errors=errors) as f:
         records = parse_records(f.read())
+    return {name: type_word(value(lines, "type")) for name, lines in records.items()}
+
+
+def revision_param_types(content, rev="osrs243"):
+    """param_types() of every param record the revision's list names (its homes,
+    docs/ORGANIZE.md)."""
+    records = parse_records(__import__("home_blocks").revision_text(str(content), rev, "param"))
     return {name: type_word(value(lines, "type")) for name, lines in records.items()}
 
 
@@ -609,7 +616,7 @@ class Names:
         if kind == "synth":
             return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "4_soundeffects.pack"))
         return self._map(kind, os.path.join(
-            self.content, "configs", "osrs243", "all.%s.compack" % kind))
+            self.content, "pack", "osrs243", "%s.pack" % kind))
 
     def id(self, kind, name):
         """The id `name` has in namespace `kind`; KeyError when it has none."""
@@ -919,13 +926,19 @@ def parse_dbrows(text, tables, unique=False):
     return rows
 
 
-def read_db(configs, encoding="utf-8", errors="replace"):
-    """`(tables, rows)` from a `configs/` directory's `all.dbtable` + `all.dbrow`."""
-    configs = str(configs)
-    with open(os.path.join(configs, "all.dbtable"), encoding=encoding, errors=errors) as f:
-        tables = parse_dbtables(f.read())
-    with open(os.path.join(configs, "all.dbrow"), encoding=encoding, errors=errors) as f:
-        rows = parse_dbrows(f.read(), tables)
+def revision_text(content, rev, kind):
+    """Every `kind` record of the revision `rev` (the files its
+    pack/<rev>/<kind>.packsources names: the homes, docs/ORGANIZE.md), as one
+    text with the markers filtered out (read_text's form). `server_param=` reads
+    as `param=`. A missing list stops the caller."""
+    import home_blocks
+    return filter_text(home_blocks.revision_text(str(content), rev, kind))
+
+
+def read_db(content, rev="osrs243"):
+    """`(tables, rows)`: every dbtable and dbrow record the revision's lists name."""
+    tables = parse_dbtables(revision_text(content, rev, "dbtable"))
+    rows = parse_dbrows(revision_text(content, rev, "dbrow"), tables)
     return tables, rows
 
 

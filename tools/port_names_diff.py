@@ -210,7 +210,7 @@ class Trees(object):
         self.lc_rec, self.lc_layer = {}, {}
         for ns in NAMESPACES:
             self.here_name[ns], self.here_id[ns] = read_pack(
-                os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns))
+                os.path.join(tree, "pack", "osrs243", "%s.pack" % ns))
             # Our name tables — the namespace's second layer, with the build's
             # ids (tools/name_ids.py).
             for name, ident in name_ids.id_map(tree, ns).items():

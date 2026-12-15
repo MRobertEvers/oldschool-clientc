@@ -345,18 +345,21 @@ UNPRAYABLE_ATTACKS = {
 }
 PROTECTION_NAMES = ("protectfrommagic", "protectfrommissiles", "protectfrommelee")
 # varp_prayer0's bits, OSRS's layout; read_protection_bits() replaces them
-# with configs/osrs243/all.varbit's own startbits when the content tree is present.
+# with osrs243's own varbit records' startbits (the files its list names) when
+# the content tree is present.
 PROTECTION_BITS = {"protectfrommagic": 12, "protectfrommissiles": 13, "protectfrommelee": 14}
 
 
 def read_protection_bits():
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                        "OSRS-Content", "osrs-content", "configs", "osrs243", "all.varbit")
+    tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    content = os.path.join(os.path.dirname(tools), "OSRS-Content", "osrs-content")
     bits = dict(PROTECTION_BITS)
-    if not os.path.isfile(path):
+    if not os.path.isfile(os.path.join(content, "pack", "osrs243", "varbit.packsources")):
         return bits
+    sys.path.insert(0, tools)
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
     current = None
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with home_blocks.revision_stream(content, "osrs243", "varbit") as handle:
         for line in handle:
             if line.startswith("["):
                 current = None

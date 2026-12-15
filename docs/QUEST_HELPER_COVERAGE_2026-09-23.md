@@ -1,5 +1,11 @@
 # Quest Helper coverage of the green tier 1 quest tests (2026-09-23)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 This audit covers all 39 tier 1 rows marked green in `test/quests/QUEUE.tsv`. For each quest, the Quest Helper guide's `steps.put` ladder and its ConditionalStep leaves are compared with four things:
 - the test's rows and setup cheats in `test/quests/<id>.lua`;
 - its published ledger, now at `selftest/quests/quest_<id>/play/ledger.tsv`, moved from `selftest/quest_tests/<id>/` by OSRS-Content a91e740b15;

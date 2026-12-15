@@ -1,5 +1,11 @@
 # Death on the Isle, rebuilt from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Sources: RSProx index **4480** (rev 242.1, 2026-11-07, start to finish, the owner's), with index **1679** (rsprox.net 1695, rev 226, Blurite Rock) and **1103** (rsprox.net 1106, Leagues VI rev 237) as extra rolls for branches 4480 did not take. Cites are `[tick]` in 4480 unless written otherwise. Pages no recording reaches are the OSRS wiki's Transcript:Death on the Isle and the Adala, Wandering Guard, Head Butler, Constantinius and Costumer npc transcripts (`?action=raw`), tagged `// wiki` in the script with the wiki's line numbers; a wiki page carries no mood, so those are neutral and unverified unless 1103 or 1679 shows the same text.
 
 Content: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deathontheisle/` (`scripts/deathontheisle.rs2`, `configs/deathontheisle.{constant,varp,npc,spawn}`), plus targeted edits to `player/scripts/equip.rs2` (the uniform refusal), `quests/scripts/questpoints.rs2` (the recorded jingle) and the `doti_wanderingguard` block of `_explicit/configs/server_fields.generated.npc` (the patrol). Test: `test/quests/deathontheisle.lua`.

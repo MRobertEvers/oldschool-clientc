@@ -1,5 +1,11 @@
 # The Inferno: audiovisual and presentation inventory
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 `AV_INVENTORY.tsv` has 386 rows. Each row is one rev-239 cache asset that ships for the Inferno, set against where our content uses it. The columns are `kind, id, cache_name, unit, purpose, used_by, status, detail`.
 
 The assets come from `sources/cache_{npc,seq,spotanim,sounds,locs,vars,objs,interfaces,enums_dbrows,music}.txt`. `tools/waves_gate/cache_dump.py` writes those files; its selection rules are in `sources/LEDGER_cache.md`.

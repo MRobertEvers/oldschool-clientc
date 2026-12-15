@@ -87,6 +87,25 @@ def tree_rev(content):
     return rev
 
 
+def listed_worlds(content):
+    """Every world of the tree: meta.ini's `[worlds] list`, sorted (a revision
+    is a world too). Nothing walks pack/ for worlds."""
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+    ini.read(os.path.join(content, "meta.ini"))
+    return sorted(ini.get("worlds", "list", fallback="").split())
+
+
+def world_rev(content, world):
+    """The revision world `world` stands on: its pack revconfig's `[sources]
+    rev`, else itself; None when it has no pack revconfig."""
+    path = os.path.join(content, "pack", world, "pack_revconfig_%s.ini" % world)
+    if not os.path.isfile(path):
+        return None
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False, allow_no_value=True)
+    ini.read(path)
+    return ini.get("sources", "rev", fallback="").strip() or world
+
+
 def tree_pack(content):
     """`pack/<rev>/` (tree_rev): the tree's pack files (`<index>_<name>.pack`),
     id tables (`<ns>.pack`, stat.pack and

@@ -1,5 +1,11 @@
 # The rig pass: which animations can each monster play
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Owner, 2026-10-03: "The corpus is unlikely to supply animations. You will have to use the
 tooling that finds animations that match the rigging of the walk and idle animations of
 the npc." A cache npc record names only its ready and walk animations. Every other

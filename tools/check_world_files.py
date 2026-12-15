@@ -45,6 +45,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import revconfig_lists  # noqa: E402
+from name_ids import listed_worlds  # noqa: E402
 
 # Every list a world has: the scripts, the spawn files and each config type's
 # record files (until 2026-12-14 only the first two were checked, and a record
@@ -131,14 +132,6 @@ def dump_lines(content):
                                    "repository does not keep: give its records homes (docs/ORGANIZE.md)"
                                    % (w, f, n, line.strip()))
     return out
-
-
-def listed_worlds(content):
-    """meta.ini's `[worlds] list`."""
-    import configparser
-    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
-    ini.read(os.path.join(content, "meta.ini"))
-    return sorted(ini.get("worlds", "list", fallback="").split())
 
 
 def world_list_problems(content, listed):

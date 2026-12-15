@@ -14,17 +14,18 @@ audit that way while our client stood all four up beside their beds
 (2026-10-25).
 
 For every (shell, rung) pair in the transcripts this prints the shell's and
-the rung's size, turnspeed and stance set from configs/osrs243/all.npc, and flags
+the rung's size, turnspeed and stance set from osrs243's npc records, and flags
 each pair where they differ: those are npcs whose look depends on the rule.
 Check each flagged one on the client (`t.npc.pose(sym)` -> `set ready N`
 must be the shell's), and photograph it.
 
     python3 tools/rsprox/multinpc_stance_audit.py <transcript>... [--match '<regex>']
-        [--npc-config OSRS-Content/osrs-content/configs/osrs243/all.npc]
+        [--npc-config <an .npc file>]
 """
 import argparse
 import os
 import re
+import sys
 from collections import Counter
 
 PAIR = re.compile(r"id=([a-z0-9_]+) \((\d+)\), multinpc=([a-z0-9_]+) \((\d+)\)")
@@ -34,9 +35,18 @@ DEFAULTS = {"size": "1", "turnspeed": "32"}
 
 
 def load_npcs(path, wanted):
+    """`path`: an npc config file; None: every npc record osrs243's list names."""
     recs = {}
     cur = None
-    with open(path, encoding="latin-1") as f:
+    if path is None:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+        import home_blocks  # noqa: E402  (tools/home_blocks.py)
+        content = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                               "OSRS-Content", "osrs-content")
+        opened = home_blocks.revision_stream(content, "osrs243", "npc")
+    else:
+        opened = open(path, encoding="latin-1")
+    with opened as f:
         for line in f:
             line = line.rstrip("\n")
             if line.startswith("[") and line.endswith("]"):
@@ -56,7 +66,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("transcripts", nargs="+")
     ap.add_argument("--match", default=None, help="regex on the shell or rung name")
-    ap.add_argument("--npc-config", default=os.path.join(root, "OSRS-Content/osrs-content/configs/osrs243/all.npc"))
+    ap.add_argument("--npc-config", default=None,
+                    help="an npc config file (default: every npc record osrs243's list names)")
     args = ap.parse_args()
 
     pairs = Counter()

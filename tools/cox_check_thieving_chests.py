@@ -106,7 +106,7 @@ def source_tables(puzzles_text: str) -> dict:
 
 def check(puzzles_text: str) -> list:
     failures = []
-    names = read_names(str(CONTENT / "configs/osrs243/all.loc.compack"))
+    names = read_names(str(CONTENT / "pack/osrs243/loc.pack"))
     tables = source_tables(puzzles_text)
     for variant, (map_x, map_z, cell_x, cell_z) in VARIANT_CELLS.items():
         real = real_chest_set(names, map_x, map_z, cell_x, cell_z)

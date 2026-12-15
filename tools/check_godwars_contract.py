@@ -87,10 +87,10 @@ def _load_var_names() -> dict[str, str]:
     sys.path.insert(0, str(ROOT / "tools"))
     import name_ids  # noqa: E402
     spelled = []
-    for path in (tree / "configs/osrs243/all.varbit.compack", tree / "configs/osrs243/all.varp.compack",
-                 tree / "configs/osrs243/all.varc.compack"):
+    for path in (tree / "pack/osrs243/varbit.pack", tree / "pack/osrs243/varp.pack",
+                 tree / "pack/osrs243/varc.pack"):
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
-    # Our varps (pack/<rev>/varp.names, every lane's): tools/name_ids.py.
+    # Our varps (pack/<rev>/varp.pack, every lane's): tools/name_ids.py.
     spelled += list(name_ids.id_map(str(tree), "varp"))
     names = {}
     for name in spelled:

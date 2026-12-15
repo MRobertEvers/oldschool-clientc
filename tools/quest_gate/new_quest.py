@@ -214,7 +214,7 @@ def _load_pack(kind: str) -> tuple[set[str], dict[str, str]]:
         return set(), {}
     if pack_name not in _PACK_CACHE:
         names = qhe.load_compack_names(
-            REPO / "OSRS-Content" / "osrs-content" / "configs" / "osrs243" / f"all.{pack_name}.compack"
+            REPO / "OSRS-Content" / "osrs-content" / "pack" / "osrs243" / f"{pack_name}.pack"
         )
         _PACK_CACHE[pack_name] = names
         _PACK_PLUS_CACHE[pack_name] = {
@@ -671,7 +671,7 @@ _VAR_NAMES: dict[str, str] | None = None
 def var_name(name: str) -> str | None:
     """`name` spelled with its kind and id (`cookquest` or `varp_cookquest`
     -> `varp_cookquest`), looked up in all.varp/varbit/varc.compack and
-    our pack/<rev>/varp.names; None when no declared var has that name."""
+    our pack/<rev>/varp.pack; None when no declared var has that name."""
     global _VAR_NAMES
     if _VAR_NAMES is None:
         _VAR_NAMES = lint_quest.load_var_names()
@@ -2015,7 +2015,7 @@ def generate(
             checks.append(f"varp: {varp!r} is not a declared var (OSRS-Content/docs/VAR_NAMES.md)")
 
     dbrow_names = qhe.load_compack_names(
-        REPO / "OSRS-Content" / "osrs-content" / "configs" / "osrs243" / "all.dbrow.compack"
+        REPO / "OSRS-Content" / "osrs-content" / "pack" / "osrs243" / "dbrow.pack"
     )
     dbrow_names |= qhe.load_our_names(REPO / "OSRS-Content" / "osrs-content", "dbrow")
     row_guess = qhe.guess_quest_dbrow(helper_name, text, dbrow_names)

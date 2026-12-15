@@ -79,7 +79,7 @@ The npc twin of trap 20's `multiloc` rule, with one extra edge: a `-1` in a posi
 the npc is HIDDEN at that value, not "fall back". So a quest bit named `_pres`/`_visible` may well
 mean the opposite of its name -- Making History's two ghosts were written `= ^true` for "standing
 there" and vanished the moment their carrier began transmitting. Read the shell's own table in
-`configs/osrs243/all.npc` (a cachepack EXPORT -- it is the cache's data, not something content may rewrite)
+record in its home (the cache's data: a labelled revision's client is Jagex's cache, so a client field there is not content's to rewrite)
 before writing the bit, and after DECLARING a carrier `transmit=yes` for the first time, re-drive
 the quest end to end: the declaration is what makes a wrong table visible, so the varp fix and the
 polarity bug arrive in the same run.

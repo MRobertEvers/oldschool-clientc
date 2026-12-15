@@ -1,5 +1,44 @@
 # Organize: a revision's records whole, in their homes
 
+## State now (content 3c20ae2bfa, integration 656c360414)
+
+Parts 1-4 below are runbooks of what was done; they are kept as the record. The tree
+today:
+
+- Every record of osrs243 (207,422) and osrs1 (59,025) is authored whole in one
+  home under `server/scripts/<rev>/<area or feature>/configs/`; a record no area or
+  feature owns is in `general/configs/`, an empty one in `general/configs/empty.<type>`,
+  an unused one in `general/configs/unused.<type>`.
+- Every world's `pack/<world>/<type>.packsources` names its files; nothing is found by
+  a folder scan. `spawn.packsources` is in load order and never re-sorted.
+- There is no `configs/<rev>/all.<type>` export and no `.generated.<type>` layer.
+  `server/scripts/<rev>/_unpack/` is an untracked working dump: `cachepack unpack`
+  writes nothing into it on this tree, and fills it only while a new cache is being
+  introduced (docs/UNPACK.md), until `cachepack organize` gives those records homes.
+- A `param=` line is a param the world's client cache carries; a server-only param
+  is `server_param=<name>,<value>`, and the packer refuses the wrong kind (part 4).
+- The osrs1 and osrs243 clients built from the tree equal `cache.osrs1` and
+  `cache.osrs243` in every archive and group.
+- Tools read records through the lists (`tools/home_blocks.py`, `config_text.py`);
+  the one-shot generators that wrote the old layers are retired. The reconcile scripts
+  that produced the overrides are not kept; their TSVs are
+  (`tools/organize_data/reconcile/README.md`).
+
+### How far to trust osrs1's homes
+
+Records with a name osrs243 also has take osrs243's home (the namesake rule) and are
+as good as osrs243's. The rest of osrs1 (classifier answers, batches 0700-0772) is
+measured by the held-out rows: 438 records the namesake rule homes were put in the
+batches unmarked. The classifiers agreed with the rule on 350 of them (79.9%); the
+answers that cite a name, stem, family or LostCity match were 83% right, the 145 that
+cite none 74%. A held-out row is a NAMED record, the easy case; an unnamed osrs1
+record has nothing to cite, so its home is right about 74% of the time or less. Read
+the home of a classifier-placed, unnamed osrs1 record as a best guess, and move it
+when its use says otherwise. (osrs243's round 4, by the same measure: 647 of 738
+held-out answers agreed, 87.7%.)
+
+## The owner's rules
+
 The owner's rules: records are authored WHOLE in area/feature files (LostCity's
 layout), every field stated ("There should be no absent fields. Our policy is to
 explicitly state"); `server/scripts/<rev>/_unpack/all.<type>` is only the raw dump

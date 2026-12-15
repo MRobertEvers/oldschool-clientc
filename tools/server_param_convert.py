@@ -12,9 +12,9 @@ and comment (only the key changes), and nothing else but one line: a block
 left with server params and no `param` line states `param=default` (every
 key stated; the client gets no params) before its first server_param:
 
-  (a) a server-only param: a bare name of the world's param name tables
-      (pack/<rev>/param.names, and configs/<root>/param.names of a world's
-      roots; an `id=name` line is pinned: a client cache holds it);
+  (a) a server-only param: a bare name of the world's param table
+      (pack/<world>/param.pack; an `id=name` line is pinned: a client
+      cache holds it);
   (b) a labelled revision's record (osrs<n>) of a type with full order rows
       (loc, npc, obj) that states a Jagex param its row in
       configs/<rev>/all.<type>.order does not list in `249[...]`: Jagex's
@@ -143,15 +143,8 @@ class Plan:
 def plan_world(content, world, plan, done):
     rev, roots = revconfig(content, world)
     labelled = bool(LABELLED.match(world))
-    pinned, ours = table(os.path.join(content, "pack", rev, "param.names"))
-    jagex_ids = dict(table(os.path.join(content, "configs", rev, "all.param.compack"))[0])
-    jagex_ids.update(pinned)
-    for r in roots:
-        if r.startswith("configs/") and r != "configs/%s" % rev:
-            p2, b2 = table(os.path.join(content, r, "param.names"))
-            ours |= b2
-            jagex_ids.update(p2)
-    ours -= set(jagex_ids)
+    # The world's one param table: pinned, a client holds it; bare, ours.
+    jagex_ids, ours = table(os.path.join(content, "pack", world, "param.pack"))
     own = ("configs/%s/" % world, "server/scripts/%s/" % world)
     crcs = held(content, rev) if labelled else None
     kinds = sorted(f[:-len(".packsources")] for f in os.listdir(os.path.join(content, "pack", world))
@@ -160,7 +153,7 @@ def plan_world(content, world, plan, done):
         files = [f for f in listed(content, world, kind) if f.startswith(own) and f not in done]
         if not files:
             continue
-        ids = table(os.path.join(content, "configs", rev, "all.%s.compack" % kind))[0] if labelled else {}
+        ids = table(os.path.join(content, "pack", rev, "%s.pack" % kind))[0] if labelled else {}
         order = rows(content, rev, kind) if labelled and kind in FULL_ROWS else {}
         spans = (crcs or {}).get(GROUP_OF.get(kind, -1), []) if labelled and kind in FULL_ROWS else []
         client_names = set()

@@ -13,9 +13,8 @@ For each type (pooled over every transcript given), one row:
     count of adds, sessions it appears in, the first add (session [tick] tile), the first
     [say] on an add, and our reference:
 
-    SCRIPTED    named in a .rs2 / non-generated .npc / .constant / .enum / .dbrow under --scripts
+    SCRIPTED    named in a .rs2 / .constant / .enum / .dbrow, or by a value in a .npc, under --scripts
     SPAWNED     only in a .spawn (placed by the world, no behaviour of ours)
-    GENERATED   only in a generated block (_explicit/, *.generated.*): stats nobody chose
     NONE        nothing of ours names it
 
 A quest-named type (`--quest REGEX`, e.g. 'fourdiamonds|deserttreasure|^fd_') that is not
@@ -26,7 +25,7 @@ generic world npc (seen, unrelated), another player's (a follower, a pet), or th
         --quest 'fourdiamonds|deserttreasure|^fd_|diamond'
 
 Transcript formats: `id=SYM (N)` (current) and `NAME (id=N)` (older; the cache symbol is looked up
-from configs/osrs243/all.npc by id).
+from pack/osrs243/npc.pack by id).
 """
 import argparse
 import collections
@@ -46,25 +45,20 @@ SCRIPT_EXT = (".rs2", ".npc", ".constant", ".enum", ".dbrow", ".spawn")
 
 
 def cache_symbols(content):
-    """id -> symbol from configs/osrs243/all.npc (for the older transcript format)."""
+    """id -> symbol from the cache's npc table, pack/osrs243/npc.pack
+    (for the older transcript format)."""
     out = {}
-    path = os.path.join(content, "configs", "osrs243", "all.npc")
-    if not os.path.exists(path):
-        return out
-    # all.npc is in id order with no id field: the n-th header is npc n (685 fourdiamonds_assasin,
-    # 1634 banker1_east, 1968 fourdiamonds_troll_child checked 2026-11-23)
-    with open(path, encoding="utf-8", errors="replace") as f:
-        n = 0
+    with open(os.path.join(content, "pack", "osrs243", "npc.pack"), encoding="utf-8",
+              errors="replace") as f:
         for line in f:
-            m = re.match(r"^\[([a-z0-9_]+)\]", line)
+            m = re.match(r"^(\d+)=([a-z0-9_]+)", line.strip())
             if m:
-                out[n] = m.group(1)
-                n += 1
+                out[int(m.group(1))] = m.group(2)
     return out
 
 
 def references(scripts, symbols):
-    """symbol -> set of kinds ('scripted', 'spawned', 'generated')."""
+    """symbol -> set of kinds ('scripted', 'spawned')."""
     found = collections.defaultdict(set)
     pats = {s: re.compile(r"(?<![a-z0-9_])" + re.escape(s) + r"(?![a-z0-9_])") for s in symbols}
     for dirpath, dirnames, filenames in os.walk(scripts):
@@ -77,9 +71,11 @@ def references(scripts, symbols):
                 text = open(path, encoding="utf-8", errors="replace").read()
             except OSError:
                 continue
-            if ".generated." in name or "_explicit" in path:
-                kind = "generated"
-            elif name.endswith(".spawn"):
+            if name.endswith(".npc"):
+                # Every npc record is authored whole in a home (docs/ORGANIZE.md):
+                # its own `[name]` header is not a use of it, a value naming it is.
+                text = re.sub(r"^\[[a-z0-9_]+\][ \t]*$", "", text, flags=re.M)
+            if name.endswith(".spawn"):
                 kind = "spawned"
             else:
                 kind = "scripted"

@@ -1,5 +1,11 @@
 # Skill Guide (`skill_guide_v2`, 860): what the server owed
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **BUILT — 2026-08-01, verified in the client.** The case file is
 > [`skill_guide.md`](skill_guide.md). This document is the discovery pass that
 > preceded the build; the record of what landed comes first, then the

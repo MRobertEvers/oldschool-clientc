@@ -1,5 +1,11 @@
 # Section 8 gaps: fights, vars, shops, budgets and cheats
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## What the ledger, the gate and the linter will not tell you
 
 *Origin: section 8 ("Gaps reported by authors").*
@@ -349,7 +355,7 @@ owner rule (e) forbids writing a prerequisite's varp.
   `Usage: ::complete quest_cooksassistant - name a quest row.` and writes nothing. Monkey Madness's
   `::complete quest_tree` did the same (Tree Gnome Village's row is `quest_treegnomevillage`), and so
   does `::complete quest_death`: Death Plateau's folder is `quest_death`, its row
-  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `grep -n '^\[quest_' OSRS-Content/osrs-content/configs/osrs243/all.dbrow` and fix the
+  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `python3 tools/cache_find.py dbtable quest` or `grep -rn '^\[quest_' $(sed -n 's,^server/,OSRS-Content/osrs-content/server/,p' OSRS-Content/osrs-content/pack/osrs243/dbrow.packsources)` and fix the
   scaffold's line before the first run.
 - `quest_treegnomevillage` and `quest_undergroundpass` had no arm, and the b44 authors wrote
   `::setvar varp_treequest 9` (Monkey Madness) and `::setvar varp_upass ^upass_complete` plus

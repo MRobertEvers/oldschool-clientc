@@ -23,6 +23,7 @@ import re
 import sys
 
 import config_text
+import home_blocks
 
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -113,12 +114,12 @@ def blocks(path):
 
 
 def pack_ids():
-    """name -> id: the cache's varps and ours (pack/<rev>/varp.names, every lane's,
+    """name -> id: the cache's varps and ours (pack/<rev>/varp.pack, every lane's,
     with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     name_to_id = {}
-    path = os.path.join(TREE, "configs", "osrs243", "all.varp.compack")
+    path = os.path.join(TREE, "pack", "osrs243", "varp.pack")
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
@@ -136,11 +137,12 @@ def pack_ids():
 
 def carrier_counts():
     counts = collections.Counter()
-    path = os.path.join(TREE, "configs", "osrs243", "all.varbit")
-    for _, values, _ in blocks(path):
-        base = values.get("basevar")
-        if base:
-            counts[base] += 1
+    # every varbit record osrs243's list names (its homes, docs/ORGANIZE.md)
+    for rel in home_blocks.listed(TREE, "osrs243", "varbit"):
+        for _, values, _ in blocks(os.path.join(TREE, rel)):
+            base = values.get("basevar")
+            if base:
+                counts[base] += 1
     return counts
 
 

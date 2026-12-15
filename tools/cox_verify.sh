@@ -8,7 +8,7 @@
 # non-existent bug in the debugproc dispatcher. Never suppress these commands.
 #
 # There used to be two staging steps: ss_allocate.py, which assigned ids to new
-# records (gone: a new record's name goes in pack/<rev>/<ns>.names and the build
+# records (gone: a new record's name goes in pack/<rev>/<ns>.pack and the build
 # numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
 # that editing a .constant and forgetting to re-stage silently compiled the old
 # value. sscompile reads the tree's own constants directly now, so that trap

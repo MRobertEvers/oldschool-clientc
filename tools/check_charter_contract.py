@@ -67,8 +67,7 @@ FEATURE = BASE / "server/scripts/osrs243/transport_charter"
 # grammar below deliberately matches LF-delimited section headers.
 # config_text.read_text opens in text mode too, and drops the full-key format's
 # `key=default` / `key=empty` marker lines.
-ALL_DBROW = config_text.read_text(
-    BASE / "configs/osrs243/all.dbrow", encoding="utf-8", errors="replace")
+ALL_DBROW = config_text.revision_text(BASE, "osrs243", "dbrow")
 PORT_DBROW = config_text.read_text(FEATURE / "configs/charter_port.dbrow")
 FARE_DBROW = config_text.read_text(FEATURE / "configs/charter_fare.dbrow")
 PORT_DBTABLE = config_text.read_text(FEATURE / "configs/charter_port.dbtable")
@@ -77,7 +76,7 @@ CONSTANT = (FEATURE / "configs/charter.constant").read_text()
 SPAWN = (FEATURE / "configs/charter.spawn").read_text()
 PORT_RS2 = (FEATURE / "scripts/charter_port.rs2").read_text()
 MAP_RS2 = (FEATURE / "scripts/charter_map.rs2").read_text()
-DBINDEX = BASE / "dbindex/dbindex_206.dbi"
+DBINDEX = BASE / "dbindex/osrs243/dbindex_206.dbi"   # the tree's own indexes: dbindex/<rev>/
 TRAVEL_RS2 = (FEATURE / "scripts/charter_travel.rs2").read_text()
 DOC = (ROOT / "docs/transport/CHARTER_SHIPS.md").read_text()
 
@@ -136,8 +135,7 @@ def parse_cache_destinations() -> dict:
     """suffix -> the row of dbtable 206 (`chartering_destinations`), its columns
     read by name: id (0), name (1), port_coord (3), inzone (6),
     related_content (8). Coords as the packed ints the cache stores."""
-    tables = config_text.parse_dbtables(config_text.read_text(
-        BASE / "configs/osrs243/all.dbtable", encoding="utf-8", errors="replace"))
+    tables = config_text.parse_dbtables(config_text.revision_text(BASE, "osrs243", "dbtable"))
     rows = config_text.parse_dbrows(ALL_DBROW, tables)
     names = config_text.Names(BASE)
     out = {}
@@ -343,7 +341,7 @@ def main() -> int:
         else:
             want = [int(v) for v in master.group(1).split(",")]
             row_ids = {}
-            for line in (BASE / "configs/osrs243/all.dbrow.compack").read_bytes().decode(
+            for line in (BASE / "pack/osrs243/dbrow.pack").read_bytes().decode(
                     "utf-8", "replace").splitlines():
                 m = re.match(r"^(\d+)=(\S+)$", line.strip())
                 if m:

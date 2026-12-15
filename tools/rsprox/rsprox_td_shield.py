@@ -35,7 +35,7 @@ NOT_ATTACK = re.compile(r"^(human_eat|human_unarmedblock|human_shield_defence|-1
 
 def table(kind):
     out = {}
-    with open(os.path.join(ROOT, "configs", "osrs243", "all.%s.compack" % kind), errors="replace") as handle:
+    with open(os.path.join(ROOT, "pack", "osrs243", "%s.pack" % kind), errors="replace") as handle:
         for line in handle:
             k, _, v = line.rstrip("\n").partition("=")
             if k.isdigit():

@@ -42,11 +42,13 @@ Nothing is dropped silently: a deleted file's own header comment is printed.
 """
 
 import argparse
-import configparser
 import io
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from name_ids import listed_worlds  # noqa: E402
 
 HEADER = re.compile(r"^\[([^\]]+)\]\s*$")
 KEY_LINE = re.compile(r"^([A-Za-z_][\w:]*)=(.*)$")
@@ -238,13 +240,6 @@ def server_side(line, client_params):
     if name is None or name in client_params:
         return line
     return "server_param=" + line.split("=", 1)[1]
-
-
-def listed_worlds(content):
-    """meta.ini's `[worlds] list`: every world of the tree (nothing walks pack/)."""
-    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
-    ini.read(os.path.join(content, "meta.ini"))
-    return sorted(ini.get("worlds", "list", fallback="").split())
 
 
 def organize_world(content, world, check):

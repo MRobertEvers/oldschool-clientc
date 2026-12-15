@@ -1647,7 +1647,8 @@ def content_index():
                         if name and cat:
                             categories[name] = cat.group(1)
                             cleared.discard(name)
-    # The cache's own configs carry most categories, as numbers.
+    # Every record of the revision (osrs243's lists: each whole in its home,
+    # docs/ORGANIZE.md): symbols, names, ops, collision; a category by number.
     pack_root = os.path.join(os.path.dirname(os.path.dirname(CONTENT_ROOT)))
     category_names = {}
     sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
@@ -1660,10 +1661,7 @@ def content_index():
                 if match:
                     category_names[match.group(1)] = match.group(2)
     for kind in ("loc", "npc", "obj"):
-        path = os.path.join(pack_root, "configs", "osrs243", "all." + kind)
-        if not os.path.isfile(path):
-            continue
-        text = config_text.read_text(path, encoding="utf-8", errors="replace")
+        text = config_text.revision_text(pack_root, "osrs243", kind)
         for match in re.finditer(r"^\[(\w+)\]\n((?:[^\[\n].*\n|\n(?!\[))*)", text, re.M):
             symbol, body = match.group(1), match.group(2)
             SYMBOLS.add((kind, symbol))
@@ -1781,7 +1779,7 @@ class MapWalls:
     def names(self):
         if self._names is None:
             self._names = {}
-            path = os.path.join(os.path.dirname(self.root), "configs", "osrs243", "all.loc.compack")
+            path = os.path.join(os.path.dirname(self.root), "pack", "osrs243", "loc.pack")
             if os.path.isfile(path):
                 with open(path, "r", encoding="utf-8", errors="replace") as handle:
                     for line in handle:

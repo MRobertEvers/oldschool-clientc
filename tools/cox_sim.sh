@@ -14,7 +14,7 @@
 #                            the old script.dat in place and the harness then
 #                            happily reports on yesterday's raid
 #   3. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
-# (A new varp needs no id step: its name in pack/<rev>/varp.names is numbered by the
+# (A new varp needs no id step: its name in pack/<rev>/varp.pack is numbered by the
 # build, tools/name_ids.py.)
 #
 # Usage:

@@ -1,5 +1,11 @@
 # Theatre of Blood — downloaded sources
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Everything the plan cites, pulled down on **17 August 2026** so that a later edit
 upstream cannot silently move the acceptance target. Each wiki page is stored as
 raw wikitext and pinned to the revision listed below; the `?oldid=` link renders

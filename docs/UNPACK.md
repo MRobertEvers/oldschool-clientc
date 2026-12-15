@@ -155,10 +155,11 @@ $cachepack unpack osrs243 cache.osrs243 --src $T
 
 writes `server/scripts/osrs243/_unpack/all.<type>` with EVERY record of the cache
 (minus those `--organized` lists name), the id table only if an id lacked a name,
-and the stored order. On cache.osrs243 at content c026e9a4a7: 197,622 records in
-20 files, 3.8 s on Linux; each file is byte for byte `configs/osrs243/all.<type>`
-(the old export) without its header comment, its server fields the table's;
-the `.order` files and the id tables come out unchanged.
+and the stored order. On cache.osrs243 at content c026e9a4a7 (before every record
+had a home): 197,622 records in 20 files, 3.8 s on Linux; each file was byte for
+byte the old export `configs/osrs243/all.<type>` without its header comment; the
+`.order` files and the id tables come out unchanged. On today's tree, with every
+`.packsources` given as `--organized`, it writes no `all.<type>` at all.
 
 ## The command
 
@@ -184,8 +185,10 @@ cachepack unpack <rev> <cache> [<previous cache> [--previous-rev <rev>]] --src <
 - Writes NOTHING else: no `configs/<rev>/all.<type>` export, no server pack, no
   assets, no gamevals, no raw groups, no `meta.ini`. The flag form
   `cachepack unpack --cache DIR --rev NAME --src DIR [--compare DIR]` is the old
-  whole-tree export (still used by `tools/cache_upgrade.py`,
-  `tools/content_assets.py` and `tools/pack_client_records_compare.py`), unchanged.
+  whole-tree export into a scratch folder (used by `tools/content_assets.py` and
+  `tools/pack_client_records_compare.py`), unchanged. `tools/cache_upgrade.py`, which
+  patched a tree through that export, refuses an organized tree: a new cache comes in
+  by the steps above.
 
 ## The form of `_unpack/all.<type>`
 

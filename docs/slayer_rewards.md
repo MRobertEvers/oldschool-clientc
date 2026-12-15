@@ -1,5 +1,11 @@
 # Slayer Rewards, and the three client bugs it was hiding
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **What this is.** The rev-230 Slayer reward panel (`slayer_rewards`, interface
 > 426) opened from a slayer master's "Rewards" op, plus the task-list popup
 > (`slayer_rewards_task_list`, 924) behind its "View List" button. A

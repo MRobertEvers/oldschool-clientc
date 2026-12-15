@@ -59,9 +59,9 @@ What it states, and where each fact comes from:
                       `34_mapspawns.pack` (groups `spawns` and
                       `spawn_squares`, written by the server's packer from
                       the files that list names; nothing is walked).
-  name tables         `configs/<rev>/all.<type>.compack` is listed unchanged
+  name tables         `pack/<rev>/<type>.pack` is listed unchanged
                       (pinned: the cache's ids). Our names
-                      (`pack/<rev>/<type>.names`, and a world's own table)
+                      (`pack/<rev>/<type>.pack`, and a world's own table)
                       are read through tools/name_ids.py, with the ids the
                       build gives them (rscache_nameids.h), and written to
                       two tables per type: `tables/<type>.client.names` (a

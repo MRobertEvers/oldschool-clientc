@@ -6,7 +6,7 @@ multiloc list, and nothing else in the build checks them. Get one wrong and the
 patch still works -- it just draws the wrong plant, or an adjacent crop's
 diseased art, for one stage. That is the failure this exists to catch.
 
-For every row it asserts, against `configs/osrs243/all.loc`:
+For every row it asserts, against osrs243's loc records (the files its list names):
 
   * multiloc[plant_state]            is <crop>_seed
   * multiloc[plant_state + i]        belongs to the same crop, for 0 < i < stages
@@ -29,7 +29,6 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_LOC = os.path.join(CONTENT, "configs", "osrs243", "all.loc")
 CROPS = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_farming", "configs",
                      "crops.dbrow")
 
@@ -70,7 +69,7 @@ def rows(text):
 
 
 def main():
-    blocks = parse_blocks(config_text.read_text(ALL_LOC))
+    blocks = parse_blocks(config_text.revision_text(CONTENT, "osrs243", "loc"))
     tables = {t: multilocs(blocks[w]) for t, w in WRAPPER_FOR_TABLE.items()}
 
     text = config_text.read_text(CROPS)
@@ -119,7 +118,7 @@ def main():
     if problems:
         sys.exit("check_farming_crop_states: %d problem(s) across %d row(s)"
                  % (len(problems), checked))
-    print("check_farming_crop_states: %d crop rows agree with all.loc" % checked)
+    print("check_farming_crop_states: %d crop rows agree with the loc records" % checked)
 
 
 if __name__ == "__main__":

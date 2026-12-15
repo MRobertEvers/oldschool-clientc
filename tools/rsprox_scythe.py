@@ -57,12 +57,13 @@ COPIES = {478: ("south", "red"), 506: ("north", "red"), 1172: ("east", "red"), 1
           1894: ("west", "darkred"), 1895: ("south", "blue"), 1896: ("north", "blue"),
           1897: ("east", "blue"), 1898: ("west", "blue")}
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
-NPC_CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OSRS-Content", "osrs-content",
-                          "configs", "osrs243", "all.npc")
+CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "OSRS-Content", "osrs-content")
+NPC_CONFIG = os.path.join(CONTENT, "configs", "osrs243", "all.npc")   # + ".compack": the id table
 
 
 def npc_sizes():
-    """npc id -> (name, size), from OSRS-Content's all.npc and its compack."""
+    """npc id -> (name, size), from osrs243's npc records (the files its list
+    names) and the npc compack."""
     names = {}
     with open(NPC_CONFIG + ".compack", "r", encoding="latin-1") as handle:
         for line in handle:
@@ -71,7 +72,8 @@ def npc_sizes():
                 names[int(key)] = value
     by_name = {}
     name = None
-    with open(NPC_CONFIG, "r", encoding="latin-1") as handle:
+    import home_blocks  # tools/home_blocks.py, beside this file
+    with home_blocks.revision_stream(CONTENT, "osrs243", "npc") as handle:
         for line in handle:
             line = line.strip()
             if line.startswith("["):

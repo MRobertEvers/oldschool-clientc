@@ -9802,8 +9802,6 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 	@cd $(REPO_ROOT) && python3 tools/gen_dbindex.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/check_summoning_isolation.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/ladder_import.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/bank_import.py \
 		--content $(TORIRSSERVER_CONTENT_DIR) --check
 

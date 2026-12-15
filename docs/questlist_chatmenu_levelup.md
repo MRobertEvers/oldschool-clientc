@@ -1,5 +1,11 @@
 # The next three interfaces: what the server owes each
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **What this is.** `docs/LOSTCITY_PORT_TRIAGE.md` §9 step 6 names the interface
 > queue as **questlist → chatmenu → levelup → the rest on demand**. This is the
 > §5.3 feature-checklist discovery pass for those three, done against the

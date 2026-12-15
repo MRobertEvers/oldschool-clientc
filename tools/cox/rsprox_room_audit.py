@@ -29,10 +29,12 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rsprox_room import load_room, TURNS  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
 
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content", "osrs-content")
 
-# the room's own npcs (all.npc.compack), which find its window and its cell
+# the room's own npcs (pack/osrs243/npc.pack), which find its window and its cell
 ROOMS = {
     "tekton": range(7540, 7546), "vasa": range(7565, 7569), "vanguards": range(7525, 7530),
     "vespula": range(7530, 7540), "guardians": range(7569, 7573), "shamans": range(7573, 7576),
@@ -67,7 +69,7 @@ def idref(text):
 
 def compack(name):
     table = {}
-    with open(os.path.join(CONTENT, "configs", name), encoding="latin-1") as h:
+    with open(os.path.join(CONTENT, "pack", "osrs243", name), encoding="latin-1") as h:
         for line in h:
             k, _, v = line.strip().partition("=")
             if k.isdigit():
@@ -75,10 +77,10 @@ def compack(name):
     return table
 
 
-NPCS, LOCS = compack("all.npc.compack"), compack("all.loc.compack")
+NPCS, LOCS = compack("npc.pack"), compack("loc.pack")
 LOC_SIZE = {}
 _cur = None
-with open(os.path.join(CONTENT, "configs", "osrs243", "all.loc"), encoding="latin-1") as _h:
+with home_blocks.revision_stream(CONTENT, "osrs243", "loc") as _h:   # its homes (docs/ORGANIZE.md)
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):
@@ -124,7 +126,7 @@ def loc_sw(name, point, rot, turn):
     x0, z0 = world_of(turn, point[0], point[1])
     pts = [tmpl_of(turn, x0 + i, z0 + j) for i in (0, w - 1) for j in (0, l - 1)]
     return (min(p[0] for p in pts), min(p[1] for p in pts))
-OBJS = compack("all.obj.compack") if os.path.exists(os.path.join(CONTENT, "configs", "osrs243", "all.obj.compack")) else {}
+OBJS = compack("obj.pack") if os.path.exists(os.path.join(CONTENT, "pack", "osrs243", "obj.pack")) else {}
 SOUNDS = {}
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import name_ids  # noqa: E402  (tools/name_ids.py)
@@ -336,7 +338,7 @@ SIZES = {}
 # every npc's footprint from the cache config (all.npc `size=`); a tick log's
 # npc_tile rows override it
 _cur = None
-with open(os.path.join(CONTENT, "configs", "osrs243", "all.npc"), encoding="latin-1") as _h:
+with home_blocks.revision_stream(CONTENT, "osrs243", "npc") as _h:   # its homes (docs/ORGANIZE.md)
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):

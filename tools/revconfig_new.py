@@ -34,6 +34,9 @@ import re
 import shutil
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import name_ids  # noqa: E402
+
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
 DEFAULT_CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -201,11 +204,8 @@ def world_layout(content, world):
 
 
 def worlds(content):
-    """Every world of the tree: meta.ini's `[worlds] list` (docs/PACK_REVCONFIG.md,
-    "One id table per world and type"), sorted. Nothing walks pack/."""
-    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
-    ini.read(os.path.join(content, "meta.ini"))
-    return sorted(ini.get("worlds", "list", fallback="").split())
+    """Every world of the tree (name_ids.listed_worlds)."""
+    return name_ids.listed_worlds(content)
 
 
 def add_world(content, name):
