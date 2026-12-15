@@ -51,16 +51,25 @@ class CheckWorldFiles(unittest.TestCase):
         self.assertEqual(len(check_world_files.check_world(root, "wa")), 1)
 
     def test_lists(self):
-        """A world with a pack revconfig has its lists checked: a folder line
-        fails, naming the converter; lists naming every file pass."""
+        """A world with a pack revconfig has every list checked: a folder line
+        fails, naming the converter; lists naming every file pass; a record
+        file of the world's own that no <type>.packsources names fails, and
+        so does a list missing."""
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n')
         write(root, "pack/wa/pack_revconfig_wa.ini", "[pack]\n")
         write(root, "server/scripts/wa/a.rs2", "[proc,a]\n")
+        for name in check_world_files.LISTS:
+            write(root, "pack/wa/" + name, "// wa\n")
         write(root, "pack/wa/script.packsources", "server/scripts/wa/\n")
-        write(root, "pack/wa/spawn.packsources", "// wa\n")
         self.assertEqual(check_world_files.main(["--content", root]), 1)
         write(root, "pack/wa/script.packsources", "// wa\nserver/scripts/wa/a.rs2\n")
         self.assertEqual(check_world_files.main(["--content", root]), 0)
+        write(root, "configs/wa/copy.npc", "[copy]\n")
+        self.assertEqual(check_world_files.main(["--content", root]), 1)
+        write(root, "pack/wa/npc.packsources", "// wa\nconfigs/wa/copy.npc\n")
+        self.assertEqual(check_world_files.main(["--content", root]), 0)
+        os.remove(os.path.join(root, "pack/wa/varc.packsources"))
+        self.assertEqual(check_world_files.main(["--content", root]), 1)
 
 
 if __name__ == "__main__":
