@@ -994,7 +994,10 @@ value_as_written(
     size_t length = strlen(value);
     size_t trailing = 0;
 
-    while( trailing < length && value[length - 1 - trailing] == ' ' )
+    /* (a space the decoder already wrote escaped, `\ `, as a dbrow column's
+     * text is, is not escaped twice) */
+    while( trailing < length && value[length - 1 - trailing] == ' ' &&
+           !(length - 1 - trailing > 0 && value[length - 2 - trailing] == '\\') )
         trailing++;
     for( size_t i = 0; value[i] && w + 3 < out_size; i++ )
     {
@@ -1060,7 +1063,7 @@ value_check(
             for( int j = i; j < cache->count; j++ )
             {
                 const char* cv = cache->lines[j] + strlen(key) + 1;
-                char spelled[2048];
+                char spelled[32768]; /* a dbrow or enum text can run to several KB */
 
                 if( !(strncmp(cache->lines[j], key, strlen(key)) == 0 && cache->lines[j][strlen(key)] == '=') )
                     continue;
@@ -1107,7 +1110,7 @@ value_check(
     for( int i = 0; i < cache->count; i++ )
     {
         const char* line = cache->lines[i];
-        char spelled[2048];
+        char spelled[32768]; /* a dbrow or enum text can run to several KB */
         size_t n;
         int found = 0;
 
