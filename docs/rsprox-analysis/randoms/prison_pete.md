@@ -1,5 +1,11 @@
 # Evil Bob / Prison Pete (ScapeRune prison) random event
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Content: `OSRS-Content/osrs-content/server/scripts/osrs243/macro_prison_pete/` (configs: constant, varp, npc;
 scripts: `macro_prison_pete.rs2`, `macro_prison_pete_cheat.rs2`). Test: `test/randoms/prison_pete.lua`
 (`::prisonpete` starts it). Nothing decides WHEN the event happens (same as Rick Turpentine / Quiz

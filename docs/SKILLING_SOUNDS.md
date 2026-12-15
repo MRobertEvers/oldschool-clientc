@@ -1,5 +1,11 @@
 # Skilling sound — the table, and the plan to make the skills audible
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every skill in this tree is silent. You swing a pickaxe at a rock and hear
 nothing; you light a fire, spin a bowstring, pick a lock, rake a patch, set a
 box trap — nothing. The engine can play all of it and has been able to since the

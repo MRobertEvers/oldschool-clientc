@@ -1,5 +1,11 @@
 # Verzik Vitur (Normal Mode): what the server sends
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Read from 28 recorded kills (see [README.md](README.md)) and compared with six scriptrun kills of our room (`test/raids/tob_verzik.lua`, trio). "Tick" offsets are server ticks; "cycles" are client cycles, 30 to a tick. Projectile heights are in our units (raw ÷ 4); spotanim heights are raw.
 
 The **Status** column says what this pass did: **fixed** (our content now sends what is recorded), **open** (a difference that was found and not changed, with the reason).

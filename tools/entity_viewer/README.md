@@ -640,10 +640,9 @@ these creatures' death animation" is one keystroke per npc.
 
 ## Configuring npcs from the catalog
 
-`tools/gen_npc_combat.py` turns this catalog into content — per-npc attack /
-defend / death animations under `OSRS-Content/.../npc_combat/`, compiled into
-`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`. See
-`docs/DEATH_ATK_DEF_ANIMS.md`.
+`tools/gen_npc_combat.py` turned this catalog into content (per-npc attack /
+defend / death animations); it is retired, and those animations are now part of each
+npc's record in its home (docs/ORGANIZE.md). See `docs/DEATH_ATK_DEF_ANIMS.md`.
 
 It reads `framemap_seqs.csv` and `npc_rigs.csv` by column name, so extending the
 catalog reaches it without any change there: adding skeletal rigs put 943 more

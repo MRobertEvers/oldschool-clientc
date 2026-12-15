@@ -154,7 +154,7 @@ prefer: it asserts the worn container and re-presses a dropped press. Row:
 
 #### `ifop1=`..`ifop5=`, and op 1 keeps the item (FIXED seam20)
 
-Rev-239 obj configs spell held ops `ifop1=`..`ifop5=` (`configs/osrs243/all.obj`), not LostCity's `iop1=`:
+Rev-239 obj configs spell held ops `ifop1=`..`ifop5=` (each obj's record in its home), not LostCity's `iop1=`:
 grep `ifop` before declaring an item has no op. FIXED (seam20): op 1 keeps the item --
 `app_minimenu.c` flashes the backpack cell with `net_out_opheld_component_op(op)`, not the OPHELD
 index that ran rev-239's shift-click-drop chain (conformance `seam.held_op1_keeps_the_item`). A

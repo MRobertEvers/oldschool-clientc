@@ -1,5 +1,11 @@
 # Organising shared use-on triggers (`[opheldu]`)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 `[opheldu,chisel]` is owned by Crafting, `[opheldu,knife]` by Fletching,
 `[opheldu,needle]` by Crafting, `[opheldu,hammer]` by `general_use/`. Each is a
 switch that half a dozen *other* lanes need cases in — and each of the ~800

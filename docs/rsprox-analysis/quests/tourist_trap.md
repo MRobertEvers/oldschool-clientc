@@ -1,5 +1,11 @@
 # The Tourist Trap from RSProx 4531 (rev 242, 2026-11-11)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Source: RSProx index 4531, world 370, recorded 2026-11-11. It is a full playthrough, from
 the Irena start confirm to the scroll ([1849]..[12308]), with Varrock, Al Kharid and
 Bedabin errands, a Postie Pete random event and a magic carpet ride. `[n]` is a tick in

@@ -1,5 +1,11 @@
 # Troll Stronghold: Dad, the arena champion — RSProx index 4455 [698..997]
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recording: index **4455** (rev 241.1, w495, 2026-11-02, "Troll Stronghold and Freeing Edgar"),
 the arena [698..997]. The recorder fought with a staff of earth on autocast (earth strike,
 `human_caststrike_staff_walkmerge` + synth 132/133/227 — the recorder's kit) and Protect from

@@ -1,5 +1,11 @@
 # Theatre of Blood — source ledger
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every external fetch for the ToB corpus, with its date, url, revision or commit and the file it landed in. The older
 fetches (17 August 2026) are described in [`sources/README.md`](sources/README.md) sections 1-5 with their revisions and
 are NOT repeated here; this file records them by row and adds everything fetched on and after 2026-10-02.

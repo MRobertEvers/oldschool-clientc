@@ -1,5 +1,11 @@
 # Gameframe layout — the client canvas, window resize, and window mode
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Written 2026-08-02. Topic doc for the rev-230 gameframe's *layout* half: what
 size the client canvas is, who is allowed to change it, and what the cache's own
 layout scripts do when it changes. Read [`PORTING_GUIDE.md`](PORTING_GUIDE.md)
