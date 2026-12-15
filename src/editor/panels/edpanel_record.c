@@ -1180,6 +1180,48 @@ record_parse_field(
     return 1;
 }
 
+/* The kind a param NEW to this record is written as (the owner's rule: every
+ * `param=` line is in the world's client cache; docs/ORGANIZE.md, "The
+ * server's own params"). Returns 1 with `why` set when it can only be
+ * `server_param`, 0 when it is `param`, -1 (said) while the catalog's answer
+ * is still on its way. On a labelled revision (Jagex's cache) a record's
+ * `param` lines are exactly the params its cache states, so a param it does
+ * not state yet is the server's; elsewhere a param no client cache holds (one
+ * of ours: no id, or one in the server's band) is. */
+static int
+record_param_server_only(
+    struct EditorUi* ui,
+    struct RecordPanel* self,
+    const char* name,
+    const char** why)
+{
+    struct EditorHost* host = record_host(ui);
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    *why = NULL;
+    if( !Editor_AllocActiveWorld() && Editor_AllocIsLabelledRevision(Editor_AllocPackRevconfigLabel()) )
+    {
+        *why = "Jagex's cache does not state it on this record";
+        return 1;
+    }
+    if( !host )
+        return 0;
+    if( !Editor_HostMapEdAskQuery(host, TORIRSMAPED_CATALOG_PARAM, name, TORIRSMAPED_CATALOG_EXACT, 0, 1, &status,
+            &page) )
+    {
+        Editor_UiStatus(ui, "Set: asking the catalog whether param %s is the server's; press Set again", name);
+        return -1;
+    }
+    if( status == EDITOR_HOST_OK && page && page->row_count > 0
+        && (page->rows[0].id < 0 || page->rows[0].id >= 0x01000000) )
+    {
+        *why = "server only (no client cache holds it)";
+        return 1;
+    }
+    return 0;
+}
+
 static int
 record_set(
     struct EditorUi* ui,
@@ -1522,8 +1564,23 @@ record_set_from_editor(
     }
     if( remove )
         return record_remove(ui, self, key, sub, occurrence, self->layer_option_layer[choice]);
+    /* A param new to the record: its kind follows from the param. */
+    const char* server_why = NULL;
+    if( strcmp(key, "param") == 0 && sub[0] && Editor_CfgRecordFindRow(&self->record, "param", sub, 0) < 0 )
+    {
+        int const server = Editor_CfgRecordFindRow(&self->record, "server_param", sub, 0) >= 0
+                               ? 1
+                               : record_param_server_only(ui, self, sub, &server_why);
+        if( server < 0 )
+            return 0;
+        if( server )
+            snprintf(key, sizeof(key), "server_param");
+    }
     {
         int const applied = record_set(ui, self, key, sub, occurrence, value, self->layer_option_layer[choice]);
+        if( applied > 0 && server_why )
+            Editor_UiStatus(ui, "Set %s %s: param %s is %s: written as server_param (the server's alone)",
+                self->type, self->name, sub, server_why);
         /* A key typed by hand is a row now: it becomes the pick, so the
          * list highlights what was just written (when this tab lists it). */
         if( applied > 0 && self->picked < 0 )
