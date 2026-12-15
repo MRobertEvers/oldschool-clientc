@@ -2200,7 +2200,7 @@ bp_rename_op(
     }
     if( !text || length == 0 )
     {
-        bp_status(ui, self, "the cache record is not in configs/osrs243/all.<loc|npc>");
+        bp_status(ui, self, "no file the revconfig's lists name states this record's base block");
         return 0;
     }
     Editor_CfgBlockInit(&block);

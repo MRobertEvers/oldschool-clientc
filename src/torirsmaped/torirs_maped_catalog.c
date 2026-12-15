@@ -35,6 +35,8 @@
 
 #include "torirs_maped.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_alloc.h"
+#include "editor/editor_records.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
 #include "torirsmaped/torirs_maped_dirlist.h"
@@ -461,6 +463,10 @@ struct ToriRSMapEdCatalog
     struct cat_source* sources;
     int source_count;
     int source_cap;
+    /** The record files the open revconfig's lists name, with their merge
+     *  rank (editor_records.h), taken by cat_world_note before every walk:
+     *  a config record source is one of these and nothing else. */
+    struct Editor_RecordsSnapshot lists;
     int32_t* path_slots;
     int path_slot_count;
 
@@ -2662,7 +2668,7 @@ cat_named_has(
 }
 
 static void
-cat_world_note(const struct ToriRSMapEdCatalog* catalog)
+cat_world_note(struct ToriRSMapEdCatalog* catalog)
 {
     char label[64];
 
@@ -2670,6 +2676,37 @@ cat_world_note(const struct ToriRSMapEdCatalog* catalog)
      * not: the catalog reads it. */
     (void)Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label));
     cat_named_note(catalog);
+    /* The record files the lists name, as they stand now: the walk reads
+     * this copy (it may run on the warm thread). */
+    Editor_RecordsSnapshotFree(&catalog->lists);
+    Editor_RecordsSnapshotTake(catalog->content_dir, &catalog->lists);
+}
+
+/*
+ * A record file is a source only when the open revconfig's lists name it
+ * (editor_records.h): a file in no list is read by no build, and one of
+ * another world's folders is not this world's. What the lists say it is
+ * decides its kind of source: a file of base blocks (Editor_RecordsIsBase:
+ * the revision's base -- its export, or once organized its homes and its
+ * dump -- a world's own record files, a world's copy of a revision file) is
+ * CONFIG, a server section over them an OVERLAY. 0 when `rel` is no source
+ * of either kind.
+ */
+static int
+cat_list_source(
+    const struct ToriRSMapEdCatalog* catalog,
+    const char* rel,
+    int* type)
+{
+    int at;
+
+    if( *type != CAT_SRC_CONFIG && *type != CAT_SRC_OVERLAY )
+        return 1;
+    at = Editor_RecordsSnapshotFind(&catalog->lists, rel);
+    if( at < 0 )
+        return 0;
+    *type = catalog->lists.bases[at] ? CAT_SRC_CONFIG : CAT_SRC_OVERLAY;
+    return 1;
 }
 
 static int
@@ -2699,18 +2736,29 @@ cat_classify_configs(
         *out_kind = kind;
         return 1;
     }
-    if( strncmp(name, "all.", 4) != 0 )
+    /* A config type's member index (`all.<type>.compack`, step 5 moves it);
+     * else a record file by its extension, a source when a list names it
+     * (cat_list_source). */
+    if( strncmp(name, "all.", 4) == 0 )
+    {
+        dot = strchr(type, '.');
+        if( dot && strcmp(dot, ".compack") == 0 )
+        {
+            kind = cat_config_kind(type, (size_t)(dot - type));
+            if( kind < 0 )
+                return 0;
+            *out_type = CAT_SRC_COMPACK;
+            *out_kind = kind;
+            return 1;
+        }
+    }
+    dot = strrchr(name, '.');
+    if( !dot || dot == name )
         return 0;
-    dot = strchr(type, '.');
-    kind = cat_config_kind(type, dot ? (size_t)(dot - type) : strlen(type));
+    kind = cat_config_kind(dot + 1, strlen(dot + 1));
     if( kind < 0 )
         return 0;
-    if( dot && strcmp(dot, ".compack") == 0 )
-        *out_type = CAT_SRC_COMPACK;
-    else if( !dot )
-        *out_type = CAT_SRC_CONFIG;
-    else
-        return 0;
+    *out_type = CAT_SRC_CONFIG;
     *out_kind = kind;
     return 1;
 }
@@ -2893,7 +2941,7 @@ cat_walk_entry(
         return 0;
     if( (size_t)snprintf(rel, rel_size, "%s/%s", rel_dir, entry->name) >= rel_size )
         return 0;
-    if( is_dir == 0 && !classify(rel_dir, entry->name, &type, &kind) )
+    if( is_dir == 0 && (!classify(rel_dir, entry->name, &type, &kind) || !cat_list_source(catalog, rel, &type)) )
         return 0;
     /* The listing says it all on Windows (TRDirList); elsewhere one stat for
      * a kept file or a folder of unknown kind. Counted either way: the
@@ -2907,7 +2955,7 @@ cat_walk_entry(
     }
     if( is_dir )
         return 2;
-    if( !classify(rel_dir, entry->name, &type, &kind) )
+    if( !classify(rel_dir, entry->name, &type, &kind) || !cat_list_source(catalog, rel, &type) )
         return 0;
     cat_found(catalog, rel, type, kind, mtime, size);
     return 1;
@@ -4091,6 +4139,7 @@ ToriRSMapEdCatalog_Free(struct ToriRSMapEdCatalog* catalog)
             cat_named_clear(&g_cat_named[k]);
     ToriMem_Free(ToriMem_Editor(), catalog->held.hits);
     ToriMem_Free(ToriMem_Editor(), catalog->kind_records);
+    Editor_RecordsSnapshotFree(&catalog->lists);
     for( int i = 0; i < catalog->source_count; i++ )
         cat_source_free(&catalog->sources[i]);
     for( int i = 0; i < catalog->storage_count; i++ )
@@ -5367,7 +5416,7 @@ cat_classify_path(
                     return 0;
             }
         }
-        return k_cat_roots[r].classify(rel_dir, name, out_type, out_kind);
+        return k_cat_roots[r].classify(rel_dir, name, out_type, out_kind) && cat_list_source(catalog, rel, out_type);
     }
     /* The tree's own squares' folder (cat_storage_dir): storage "maps". */
     if( strcmp(rel_dir, g_cat_tree_maps) == 0 && strcmp(rel_dir, "maps") != 0 )
@@ -5459,6 +5508,12 @@ static int cat_refresh_paths(
     int count,
     int force);
 
+static int cat_refresh_paths_listed(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count,
+    int force);
+
 int
 ToriRSMapEdCatalog_RefreshPaths(
     struct ToriRSMapEdCatalog* catalog,
@@ -5487,19 +5542,6 @@ cat_refresh_paths(
     int count,
     int force)
 {
-    double const t0 = cat_now_ms();
-    double t1;
-    double t2;
-    int* touched;
-    int* gone;
-    int touched_count = 0;
-    int gone_count = 0;
-    int storages_stale = 0;
-    int maps_changed = 0;
-    int parsed = 0;
-    int removed;
-    int changed;
-
     assert(catalog);
     assert(count >= 0);
     if( count == 0 )
@@ -5516,6 +5558,66 @@ cat_refresh_paths(
     assert(catalog->job.phase == CAT_JOB_IDLE || catalog->job.phase == CAT_JOB_SCAN);
     if( catalog->path_slot_count == 0 )
         cat_path_index_rebuild(catalog);
+
+    /* A list that moved moves what is a source: every record file it named
+     * before or names now is looked at again (cat_list_source decides). */
+    {
+        int lists_moved = 0;
+
+        for( int i = 0; i < count && !lists_moved; i++ )
+            lists_moved = Editor_RecordsTypeOfList(rels[i]) >= 0;
+        if( lists_moved )
+        {
+            struct Editor_RecordsSnapshot before = catalog->lists;
+            const char** more;
+            int more_count = 0;
+            int changed_lists;
+
+            memset(&catalog->lists, 0, sizeof(catalog->lists));
+            Editor_RecordsSnapshotTake(catalog->content_dir, &catalog->lists);
+            more = ToriMem_Alloc(ToriMem_Editor(),
+                sizeof(*more) * (size_t)(count + before.count + catalog->lists.count + 1));
+            assert(more);
+            for( int i = 0; i < count; i++ )
+                more[more_count++] = rels[i];
+            for( int i = 0; i < before.count; i++ )
+                if( Editor_RecordsSnapshotFind(&catalog->lists, before.paths[i]) < 0 )
+                    more[more_count++] = before.paths[i];
+            for( int i = 0; i < catalog->lists.count; i++ )
+            {
+                int const was = Editor_RecordsSnapshotFind(&before, catalog->lists.paths[i]);
+                if( was < 0 || before.ranks[was] != catalog->lists.ranks[i] )
+                    more[more_count++] = catalog->lists.paths[i];
+            }
+            changed_lists = cat_refresh_paths_listed(catalog, more, more_count, force);
+            ToriMem_Free(ToriMem_Editor(), more);
+            Editor_RecordsSnapshotFree(&before);
+            return changed_lists;
+        }
+    }
+    return cat_refresh_paths_listed(catalog, rels, count, force);
+}
+
+/** cat_refresh_paths with the lists as they stand. */
+static int
+cat_refresh_paths_listed(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* const* rels,
+    int count,
+    int force)
+{
+    double const t0 = cat_now_ms();
+    double t1;
+    double t2;
+    int* touched;
+    int* gone;
+    int touched_count = 0;
+    int gone_count = 0;
+    int storages_stale = 0;
+    int maps_changed = 0;
+    int parsed = 0;
+    int removed;
+    int changed;
 
     touched = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*touched));
     gone = ToriMem_Alloc(ToriMem_Editor(), (size_t)count * sizeof(*gone));
@@ -5534,12 +5636,17 @@ cat_refresh_paths(
         uint32_t hash;
 
         assert(rels[i]);
-        if( !cat_classify_path(catalog, rels[i], &type, &kind, storage, sizeof(storage)) )
-            continue;
-        if( storage[0] && !cat_storage_known(catalog, storage) )
-            storages_stale = 1;
         hash = cat_hash_bytes(rels[i]);
         index = cat_path_find(catalog, rels[i], hash);
+        if( !cat_classify_path(catalog, rels[i], &type, &kind, storage, sizeof(storage)) )
+        {
+            /* No longer a source (its list line went): it leaves the index. */
+            if( index >= 0 && !cat_index_listed(gone, gone_count, index) )
+                gone[gone_count++] = index;
+            continue;
+        }
+        if( storage[0] && !cat_storage_known(catalog, storage) )
+            storages_stale = 1;
         if( (index >= 0 && cat_index_listed(touched, touched_count, index))
             || (index >= 0 && cat_index_listed(gone, gone_count, index)) )
             continue;
@@ -5660,7 +5767,20 @@ cat_pending_source(
     /* Where a record view says the record is from: the file a save will put
      * it in, marked. No file of the tree starts with '(' or holds a '#' (and
      * the scan records neither), so it is nobody else's path. */
-    snprintf(path, path_size, "(unsaved)/configs/osrs243/all.%s#%s", ToriRSMapEdCatalog_KindName(kind), name);
+    {
+        const char* type = ToriRSMapEdCatalog_KindName(kind);
+        int const t = Editor_RecordsType(type, strlen(type));
+        const char* world = Editor_AllocActiveWorld();
+        char home[EDITOR_RECORDS_PATH_MAX] = "";
+
+        /* A world's new record is its own file (editor_alloc.h); a
+         * revision's goes to its home (Editor_RecordsHomeFor). */
+        if( world )
+            snprintf(home, sizeof(home), "configs/%s/%s.%s", world, name, type);
+        else if( t < 0 || !Editor_RecordsHomeFor(catalog->content_dir, t, name, home, sizeof(home)) )
+            snprintf(home, sizeof(home), "%s", type);
+        snprintf(path, path_size, "(unsaved)/%s#%s", home, name);
+    }
     if( catalog->path_slot_count == 0 )
         cat_path_index_rebuild(catalog);
     return cat_path_find(catalog, path, cat_hash_bytes(path));
@@ -5730,7 +5850,7 @@ ToriRSMapEdCatalog_PendingSync(
         int index;
         int saved;
 
-        /* configs/osrs243/all.<type>, or the world's own record file (editor_alloc.h). */
+        /* The file the record's save will make (cat_pending_source). */
         if( !Editor_DocRecordKey(doc, ToriRSMapEdCatalog_KindName(pending.kind), pending.name, key, sizeof(key)) )
             snprintf(key, sizeof(key), "%s:%s", ToriRSMapEdCatalog_KindName(pending.kind), pending.name);
         if( Editor_DocFind(doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->loaded )
@@ -7312,21 +7432,24 @@ cat_refresh_record(
 
 /** A source's merge rank for a record view (see HandleRecord). */
 static int
-cat_merge_rank(const struct cat_source* src)
+cat_merge_rank(
+    const struct ToriRSMapEdCatalog* catalog,
+    const struct cat_source* src)
 {
-    const char* base;
     switch( src->type )
     {
-    case CAT_SRC_CONFIG:
     case CAT_SRC_PENDING:
         return 0;
     case CAT_SRC_NPC_STATS:
     case CAT_SRC_NPC_COMBAT:
         return 2;
+    case CAT_SRC_CONFIG:
     case CAT_SRC_OVERLAY:
-        base = strrchr(src->path, '/');
-        base = base ? base + 1 : src->path;
-        return strstr(base, ".generated.") ? 2 : 3;
+    {
+        /* The packer's rank, from the lists (Editor_RecordsRank). */
+        int const at = Editor_RecordsSnapshotFind(&catalog->lists, src->path);
+        return at >= 0 ? catalog->lists.ranks[at] : 3;
+    }
     default:
         return -1;
     }
@@ -7474,9 +7597,9 @@ cat_handle_record(
     rec = &catalog->records[record];
     /* The contributions in the pack's MERGE order, so the field a record
      * view shows is the one the server reads: cachepack's ranks
-     * (cp_merge.c cp_merge_rank_for) -- configs/osrs243/all.<type> 0,
-     * a `.generated.` overlay 2, an authored
-     * overlay 3 -- then path order within a rank (the walk is sorted); later
+     * (cp_merge.c cp_merge_rank_for, from the lists: Editor_RecordsRank) --
+     * the revision's base 0, a world's own record 1, a `.generated.` file
+     * 2, every other 3 -- then path order within a rank; later
      * contributions win in cat_rec_put. Index files and stats sources come
      * first (rank -1 / 2). */
     {
@@ -7487,13 +7610,13 @@ cat_handle_record(
         for( int i = 1; i < order_count; i++ )
         {
             int32_t moving = order[i];
-            int const rank = cat_merge_rank(&catalog->sources[catalog->refs[moving].source]);
+            int const rank = cat_merge_rank(catalog, &catalog->sources[catalog->refs[moving].source]);
             const char* path = catalog->sources[catalog->refs[moving].source].path;
             int j = i;
             while( j > 0 )
             {
                 const struct cat_source* prev = &catalog->sources[catalog->refs[order[j - 1]].source];
-                int const prev_rank = cat_merge_rank(prev);
+                int const prev_rank = cat_merge_rank(catalog, prev);
                 if( prev_rank < rank || (prev_rank == rank && strcmp(prev->path, path) <= 0) )
                     break;
                 order[j] = order[j - 1];

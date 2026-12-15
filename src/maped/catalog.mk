@@ -23,7 +23,7 @@ test-catalog:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		torirsmaped/test/catalog_test.c -lm $(MAPED_TEST_LDFLAGS)
@@ -47,7 +47,7 @@ test-catalog-persist:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_persist_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		torirsmaped/test/catalog_persist_test.c -lm $(MAPED_TEST_LDFLAGS)
@@ -70,7 +70,7 @@ test-catalog-perf:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_perf_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		editor/test/editor_catalog_perf_test.c $(MAPED_TEST_LDFLAGS)
@@ -90,7 +90,7 @@ test-catalog-finder:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_finder_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		torirsmaped/test/catalog_finder_test.c $(MAPED_TEST_LDFLAGS)

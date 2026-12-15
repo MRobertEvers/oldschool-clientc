@@ -173,6 +173,11 @@ printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/t/all.npc"
 printf '0=guard\n' > "$SCRATCH/configs/t/all.npc.compack"
 printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
 printf '// Our loc names.\n' > "$SCRATCH/pack/t/loc.names"
+# Its record lists (editor/editor_records.h: records are found through them;
+# editor/test/editor_test_lists.h is the C tests' twin).
+for type in loc npc; do
+    (cd "$SCRATCH" && find configs server/scripts -name "*.$type" | sort) > "$SCRATCH/pack/t/$type.packsources"
+done
 
 part_a() {
     # --repo-root '' disables baking: a test must never shell out to a cache build.

@@ -14,6 +14,7 @@
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "editor/editor_records.h"
 #include "rscache_nameids.h"
 #include "mem/torirs_mem.h"
 
@@ -273,7 +274,7 @@ ToriRSMapEd_AcctConstantFind(
 /** The first checkpoint leg this module uses (the quest harness counts from 1). */
 #define ACCT_LEG_BASE 90001
 
-/** One inv of configs/osrs243/all.inv. */
+/** One inv record. */
 struct acct_inv
 {
     int id;
@@ -318,8 +319,9 @@ struct acct_state
     int quests_loaded;
     struct ToriRSMapEdAcctQuest quests[ACCT_QUESTS_MAX];
     int quest_count;
-    /** configs/osrs243/all.inv: every inv's id, name and size, read on the first
-     *  request that needs it (acct_invs_load). */
+    /** The inv records (the files inv.packsources names): every inv's id,
+     *  name and size, read on the first request that needs it
+     *  (acct_invs_load). */
     int invs_loaded;
     struct acct_inv* invs;
     int inv_count;
@@ -1209,12 +1211,23 @@ acct_quests_load(struct acct_state* state)
     assert(arms);
     state->quests_loaded = 1;
     state->quest_count = 0;
-    acct_configs_path(maped->content_dir, "all.dbrow", path, sizeof(path));
-    text = acct_read_file(path, &length);
-    if( text )
+    /* The quest rows: every dbrow file the open revconfig's list names (the
+     * revision's export today, its homes and dump once organized). */
     {
-        state->quest_count = ToriRSMapEd_AcctQuestRows(text, length, state->quests, ACCT_QUESTS_MAX);
-        free(text);
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(maped->content_dir, Editor_RecordsType("dbrow", 5), &files);
+
+        for( int f = 0; f < n && state->quest_count < ACCT_QUESTS_MAX; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", maped->content_dir, files[f]);
+            text = acct_read_file(path, &length);
+            if( !text )
+                continue;
+            state->quest_count += ToriRSMapEd_AcctQuestRows(text, length, state->quests + state->quest_count,
+                ACCT_QUESTS_MAX - state->quest_count);
+            free(text);
+        }
+        Editor_RecordsFilesFree(files, n);
     }
     snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", maped->content_dir);
     text = acct_read_file(path, &length);
@@ -1669,9 +1682,15 @@ acct_put_items(
 /* ------------------------------------------------------------------ */
 
 /**
- * configs/osrs243/all.inv joined to its compack: every inv's id, name and size. A
- * machine dump read once; a record this does not understand is skipped.
+ * The inv member index joined to the inv records the lists name: every inv's
+ * id, name and size. Read once; a record this does not understand is skipped.
  */
+static void
+acct_invs_sizes(
+    char* text,
+    struct acct_inv* invs,
+    int count);
+
 static void
 acct_invs_load(struct acct_state* state)
 {
@@ -1716,9 +1735,33 @@ acct_invs_load(struct acct_state* state)
         line = next;
     }
     free(text);
-    acct_configs_path(maped->content_dir, "all.inv", path, sizeof(path));
-    text = acct_read_file(path, &length);
-    if( text )
+    /* Each inv's size: the inv files the open revconfig's list names. */
+    {
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(maped->content_dir, Editor_RecordsType("inv", 3), &files);
+
+        for( int f = 0; f < n; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", maped->content_dir, files[f]);
+            text = acct_read_file(path, &length);
+            if( text )
+                acct_invs_sizes(text, invs, count);
+            free(text);
+        }
+        Editor_RecordsFilesFree(files, n);
+    }
+    state->invs = invs;
+    state->inv_count = count;
+    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from the inv files the lists name\n", count);
+}
+
+/* Every `size=` of the `[name]` blocks of one inv file onto `invs`. */
+static void
+acct_invs_sizes(
+    char* text,
+    struct acct_inv* invs,
+    int count)
+{
     {
         struct acct_inv* current = NULL;
         for( char* line = text; line && *line; )
@@ -1745,11 +1788,7 @@ acct_invs_load(struct acct_state* state)
                 current->size = atoi(line + 5);
             line = next;
         }
-        free(text);
     }
-    state->invs = invs;
-    state->inv_count = count;
-    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from configs/osrs243/all.inv\n", count);
 }
 
 /** The inv named `text` (a pack name or its decimal id); NULL when none. */
@@ -2124,7 +2163,7 @@ acct_send_quests(
 /* Edits                                                               */
 /* ------------------------------------------------------------------ */
 
-/** FACT_INVS: every inv of configs/osrs243/all.inv. */
+/** FACT_INVS: every inv the lists' inv files state. */
 static void
 acct_send_invs(
     struct acct_state* state,
@@ -2978,10 +3017,10 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        /* A number, or a name configs/osrs243/all.inv does not size (pack/<rev>/inv.names). */
+        /* A number, or a name no inv record sizes (pack/<rev>/inv.names). */
         inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
         if( inv_id < 0 )
-            return acct_edit_refuse(edit, "no inv is named '%s' (configs/osrs243/all.inv)", inv_text);
+            return acct_edit_refuse(edit, "no inv is named '%s' (no inv record states it)", inv_text);
     }
     if( online )
         return acct_edit_refuse(edit, "no cheat edits a container online: edit it when the account is offline");

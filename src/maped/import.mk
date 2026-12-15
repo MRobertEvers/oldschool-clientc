@@ -43,7 +43,7 @@ test-import-edits:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/import_edits_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c \
-		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_host_remote.c \
+		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c \
 		editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c editor/panels/edpanel_ops.c \
 		platform/launch_sessions.c torirsmaped/test/import_edits_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/import_edits

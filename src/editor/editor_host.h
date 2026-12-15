@@ -175,7 +175,8 @@ struct EditorHost_VTable
      *   SQUARE  part 0 `.jm2`, 1 `.jl2`, 2 `.filepack`; the key may carry
      *           its storage ("maps/torirs/m16_101").
      *   SPAWN   part 0, the edited `.spawn`.
-     *   CFG     part 0, the `[name]` block's text out of `configs/osrs243/all.<type>`
+     *   CFG     part 0, the `[name]` block's text out of the file the lists say
+     *           holds the record's base block (editor_records.h)
      *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
      *           `server/scripts/<overlay>` (editor_cfg.h) -- from its header
      *           to the next header; ABSENT when the record does not exist.
@@ -195,7 +196,7 @@ struct EditorHost_VTable
     /**
      * Write one part of a document, atomically, creating directories the
      * path needs. NULL text deletes the file (a CFG record: removes the
-     * block). A CFG save replaces the record's block in `configs/osrs243/all.<type>`
+     * block). A CFG save replaces the record's block in its base file
      * (or the overlay file an "@<overlay>" key names; appends it when new)
      * and leaves every other byte alone. Local binding
      * only: the remote one answers UNSUPPORTED, because a client never writes
@@ -532,6 +533,26 @@ Editor_HostLocalListNote(
     struct EditorHost* host,
     const char* relative,
     int present);
+
+/** 1 when a save of the plain record key `key` ("<type>:<name>") on the
+ *  active world writes the world's own record file (configs/<world>/...),
+ *  whose name the world's table pins at the cache's id; 0 when it writes
+ *  anything else -- the world's whole copy of a revision home file keeps the
+ *  revision's names and ids (editor_host_local.c cfg_base_files). */
+int
+Editor_HostCfgWorldRecord(
+    const char* content_dir,
+    const char* key);
+
+/** The files (from the content root) the last document save of the local
+ *  binding wrote or removed, its lists included: a record organized out of
+ *  the dump writes its home and the dump, a world's first edit of a home
+ *  record its copy and its list. */
+int
+Editor_HostLocalSavedCount(void);
+
+const char*
+Editor_HostLocalSaved(int i);
 
 /** Calls the binding's free_ and clears the host. NULL-tolerant.
  *

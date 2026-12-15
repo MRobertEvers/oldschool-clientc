@@ -123,6 +123,9 @@ struct EncRecord
     char name[EDITOR_CMD_NAME_MAX];
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_count;
+    /** The base block's file and whether it takes edits (EdpRecordLayers). */
+    char base_label[EDITOR_DOC_KEY_MAX];
+    int base_writable;
     struct Editor_CfgRecord record;
     uint32_t built_seq;
     int built;
@@ -474,6 +477,8 @@ enc_record_resolve(
 {
     Editor_CfgRecordFree(&r->record);
     Editor_CfgRecordInit(&r->record, "npc", r->name);
+    if( r->base_label[0] )
+        Editor_CfgRecordSetBase(&r->record, r->base_label, r->base_writable);
     for( int i = -1; i < r->overlay_count; i++ )
     {
         struct Editor_DocHandle handle;
@@ -532,6 +537,7 @@ enc_record(
     memset(r, 0, sizeof(*r));
     r->used = 1;
     snprintf(r->name, sizeof(r->name), "%s", name);
+    int needs_own = 1;
     host = enc_host(ui);
     if( host )
     {
@@ -546,16 +552,15 @@ enc_record(
         }
         if( status == EDITOR_HOST_OK )
         {
+            struct EdpRecordLayers layers;
+
             r->found = 1;
-            for( int i = 0; i < record.source_count && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
-            {
-                const char* path = record.sources[i].path;
-                size_t const length = strlen(path);
-                if( strncmp(path, "server/scripts/", 15) != 0 || length < 19 || strcmp(path + length - 4, ".npc") != 0
-                    || strlen(path + 15) >= sizeof(r->overlays[0]) )
-                    continue;
-                snprintf(r->overlays[r->overlay_count++], sizeof(r->overlays[0]), "%s", path + 15);
-            }
+            edp_record_layers(&record, "npc", EDITOR_CFG_RECORD_LAYERS_MAX, &layers);
+            for( int i = 0; i < layers.overlay_count; i++ )
+                snprintf(r->overlays[r->overlay_count++], sizeof(r->overlays[0]), "%s", layers.overlays[i]);
+            needs_own = layers.own;
+            snprintf(r->base_label, sizeof(r->base_label), "%s", layers.base);
+            r->base_writable = layers.base_whole;
         }
         Editor_HostCatalogRecordFree(&record);
     }
@@ -563,13 +568,11 @@ enc_record(
      * their server fields in a generated file only): the editor's own, the
      * file the NPC editor's Movement tab writes the same record into
      * (edpanel_npcdoc.c). Without it Apply fields and Apply stats put a
-     * clone's hitpoints and huntmode in configs/osrs243/all.npc, a file of 1.9
-     * million lines, and said nothing of where. */
+     * clone's hitpoints and huntmode in the revision's export, a file of 1.9
+     * million lines, and said nothing of where. A record stated whole in a
+     * home or the dump needs none (edp_record_layers). */
     {
-        int authored = 0;
-        for( int i = 0; i < r->overlay_count; i++ )
-            authored += Editor_CfgLayerRank(r->overlays[i]) == 2;
-        if( !authored && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 )
+        if( needs_own && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 )
         {
             /* In the folder of the world being edited, the one it compiles
              * (Editor_HostServerRoot). */

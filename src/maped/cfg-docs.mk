@@ -84,6 +84,7 @@ test-editor-vars:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_vars_test $(TORIMEM_SRCS) \
 		editor/editor_vars.c editor/editor_cfg.c editor/editor_doc.c editor/editor_cmd.c \
 		editor/editor_jm2.c editor/editor_spawn.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+		editor/editor_records.c editor/editor_alloc.c $(INI_SRC) \
 		editor/test/editor_vars_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_vars_test $(EDITOR_CONTENT_DIR)
 

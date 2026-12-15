@@ -24,6 +24,7 @@
  *   views     both panels are View actions, unbound by default
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
@@ -233,6 +234,8 @@ write_fixture(void)
         "1\tcook.reset\tPASS\t3\t\tstage not_started (0)\n"
         "2\tcook.greet\tPASS\t10\t01-cook-greet\tok talked to Cook\n"
         "SUMMARY\t3\tPASS\t13\texit=0\tpass=2 fail=0\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(g_content, "osrs243");
 }
 
 /* ---- the harness ------------------------------------------------------------------ */

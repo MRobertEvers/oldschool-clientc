@@ -1313,7 +1313,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	world/wev.c world/wev_deck.c engine/dat2/task_dat2_wevconfig_load.c engine/dat2/task_dat2_grouptype_load.c engine/dat2/task_dat2_varclantype_load.c \
 	engine/world_builder/task_world_load.c \
 	editor/editor.c editor/editor_doc.c editor/editor_jm2.c editor/editor_spawn.c \
-	editor/editor_cmd.c editor/editor_derive.c editor/editor_host_local.c \
+	editor/editor_cmd.c editor/editor_derive.c editor/editor_host_local.c editor/editor_records.c \
 	editor/editor_host_remote.c editor/editor_panel.c \
 	torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 	torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
@@ -5397,10 +5397,10 @@ test-editor-derive: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # untouched half stays byte-identical, the file reloads, no .tmp is stranded,
 # and a session without the lock cannot write at all.
 test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c \
-		editor/editor_spawn.c editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c
+		editor/editor_spawn.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c editor/test/editor_save_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_save_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-		editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
+		editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_save_scratch/maps
 	mkdir -p $(OBJ_DIR)/editor_save_scratch/maps
 	./$(OBJ_DIR)/editor_save_test $(OBJ_DIR)/editor_save_scratch \
@@ -5413,13 +5413,13 @@ test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/edit
 # a second embed finding the tree locked, no stranded lock).
 test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c \
-		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c \
+		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c \
 		editor/editor_host_remote.c editor/editor_doc.c editor/editor_cmd.c \
 		editor/editor_spawn.c editor/editor_jm2.c torirsmaped/test/maped_embed_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_embed_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c \
-		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c \
+		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c \
 		editor/editor_host_remote.c editor/editor_doc.c editor/editor_cmd.c \
 		editor/editor_spawn.c editor/editor_jm2.c platform/launch_sessions.c \
 		torirsmaped/test/maped_embed_test.c -lm $(MAPED_TEST_LDFLAGS)
@@ -8386,7 +8386,7 @@ test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 TORIRSMAPED_SRCS = torirsmaped/torirs_maped_main.c torirsmaped/torirs_maped.c \
 	torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c \
 	platform/net_transport_ws_frame.c platform/net_transport_ws_handshake.c \
-	editor/editor_host_local.c \
+	editor/editor_host_local.c editor/editor_records.c \
 	editor/editor_doc.c editor/editor_cmd.c editor/editor_jm2.c editor/editor_spawn.c \
 	$(MAPED_SERVER_SRCS)
 

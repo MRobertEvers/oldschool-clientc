@@ -33,6 +33,9 @@ struct Editor_NpcDoc
      *  when no authored file states it (3.8 rule 3). */
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_count;
+    /** The base block's file and whether it takes edits (EdpRecordLayers). */
+    char base_label[EDITOR_DOC_KEY_MAX];
+    int base_writable;
     /** fields/npc.ini, parsed. Owned. */
     struct Editor_CfgRegisterField* fields;
     int field_count;

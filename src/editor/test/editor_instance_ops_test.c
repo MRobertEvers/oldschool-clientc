@@ -32,6 +32,7 @@
  * note for a name the catalog lacks are in "refusals".
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_cmd.h"
@@ -199,6 +200,8 @@ write_fixture(const char* root)
     write_text(root, "server/scripts/osrs243/areas/world/configs/m50_51.spawn", k_spawn_b);
     write_text(root, "editor/areas.txt", k_areas);
     write_text(root, "worldmap/areas/taken_area.wma", k_taken_wma);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "osrs243");
 }
 
 static void

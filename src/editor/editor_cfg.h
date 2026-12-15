@@ -370,12 +370,14 @@ Editor_CfgKeySplit(
  * block in a SERVER OVERLAY file -- `<overlay>` is a path under
  * server/scripts ending in `.<type>` ("npc:giantspider1@areas/lumbridge/
  * configs/lumbridge.npc", "npc:giantspider1@_explicit/configs/
- * server_fields.generated.npc") -- instead of in configs/osrs243/all.<type>. The
+ * server_fields.generated.npc") -- instead of in the record's base block. The
  * document is still just that block (a 10 MB generated overlay is never
  * loaded whole), saved back over it with every other byte kept. A key with
- * no '@' means configs/osrs243/all.<type>, exactly as before.
+ * no '@' means the record's BASE block, in whatever file the open revconfig's
+ * lists say holds it (editor_records.h; editor_host_local.c cfg_base_files):
+ * the revision's export today, its home or the dump once organized.
  *
- * Editor_CfgKeyOverlay: the overlay path of a key, or NULL for an all.<type>
+ * Editor_CfgKeyOverlay: the overlay path of a key, or NULL for a base-block
  * key. Editor_CfgOverlayKey: the key for (type, name, overlay or NULL/"");
  * 0 when it does not fit EDITOR_DOC_KEY_MAX (128).
  */
@@ -396,7 +398,8 @@ Editor_CfgOverlayKey(
  * cp_merge_rank_for; the server reads only that pack -- torirs_server_content.c
  * walk_configs is the old text loader's sorted walk, kept for spawns):
  *
- *   rank 0   configs/osrs243/all.<type>                    the cache half, every key
+ *   rank 0   the record's base block (the export, or once organized its
+ *            home or the dump: editor_records.h)
  *   rank 1   a server/scripts file whose basename holds `.generated.`
  *            (and a world's own record, configs/<world>/): generated
  *   rank 2   every other `.<type>` file under server/scripts: authored
@@ -557,6 +560,27 @@ Editor_CfgValueIssue(
     int kind,
     const char* value);
 
+/**
+ * Whether two blocks of one record differ in what the CLIENT reads: every
+ * `key=value` line but those the register `fields` says only the server reads
+ * (a `param=<name>,...` line is its param's field; a key the register does not
+ * name is the cache's own opcode, the client's), compared in order. 1 when
+ * they differ, with the first differing line's key (a param's name) in
+ * `out_key` ("" when one block has a client line more); 0 when the client
+ * lines are byte-equal. A labelled revision saves its own record block only
+ * when this is 0 (torirs_maped.c): its client is Jagex's cache.
+ */
+int
+Editor_CfgClientDiff(
+    const struct Editor_CfgRegisterField* fields,
+    int field_count,
+    const char* before,
+    size_t before_length,
+    const char* after,
+    size_t after_length,
+    char* out_key,
+    size_t out_key_size);
+
 /** Parse a field register for `type` ("npc"): every `[<type>.<key>]`
  *  section, merged by key in first-seen order. Returns the field count
  *  (at most `max`). */
@@ -572,7 +596,8 @@ struct Editor_CfgRecordLayer
 {
     /** The CFG document key: "npc:x" or "npc:x@<overlay>". */
     char doc_key[EDITOR_DOC_KEY_MAX];
-    /** "configs/osrs243/all.npc" or the overlay path under server/scripts. */
+    /** The base block's file (Editor_CfgRecord base_label) or the overlay
+     *  path under server/scripts. */
     char label[EDITOR_DOC_KEY_MAX];
     /** 0, 1 or 2 (above). */
     int rank;
@@ -619,6 +644,14 @@ struct Editor_CfgRecord
 {
     char type[32];
     char name[EDITOR_CMD_NAME_MAX];
+    /** The base layer's label: the file the open revconfig's lists say holds
+     *  the record's base block (the catalog's answer); "" until known. */
+    char base_label[EDITOR_DOC_KEY_MAX];
+    /** The base block states the record WHOLE (a home, the dump, a world's
+     *  copy: EdpRecordLayers.own is 0), so an edit may be written there
+     *  (Editor_CfgRecordWriteLayerFor); a base in the export takes no server
+     *  field, only its overlays do. */
+    int base_writable;
     struct Editor_CfgRecordLayer layers[EDITOR_CFG_RECORD_LAYERS_MAX];
     int layer_count;
     /** Owned. */
@@ -637,14 +670,23 @@ Editor_CfgRecordInit(
 void
 Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
-/** The rank of a layer: NULL / "" (configs/osrs243/all.<type>) 0, a `.generated.`
- *  basename or a world's own record ("world:<world>/...") 1,
- *  else 2. */
+/** The rank of a layer: NULL / "" (the record's base block, wherever the
+ *  lists put it) 0, a `.generated.` basename or a world's own record
+ *  ("world:<world>/...") 1, else 2. The packer's rank merge, which this
+ *  mirrors, goes at step 4 of the content plan (one block per record). */
 int
 Editor_CfgLayerRank(const char* overlay);
 
+/** The label of the base layer (`overlay` NULL) of layers added after it,
+ *  and whether an edit may be written to it (base_writable). */
+void
+Editor_CfgRecordSetBase(
+    struct Editor_CfgRecord* record,
+    const char* label,
+    int writable);
+
 /**
- * Add a layer: `overlay` NULL for configs/osrs243/all.<type>, else the path under
+ * Add a layer: `overlay` NULL for the record's base block, else the path under
  * server/scripts; `text` its CFG document's text (the block, or empty when
  * the file has no block for the record yet). Layers are kept in merge order
  * (rank, then path), so an index can move when a layer is added; find one

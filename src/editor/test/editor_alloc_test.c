@@ -1248,7 +1248,7 @@ test_world(const char* scratch_dir)
         "world nopack: the refusal names its missing pack revconfig");
     Editor_AllocSetPackRevconfig(NULL);
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_TREE && strstr(line, "NO world")
-              && strstr(line, "configs/t/all.<type>") && strstr(line, "pack/t/<ns>.names"),
+              && strstr(line, "pack/t/<type>.packsources") && strstr(line, "pack/t/<ns>.names"),
         "no pack revconfig: the line says no world, and the tree's files it writes");
     Editor_AllocSetPackRevconfig("pack_revconfig_torirs_extras.ini");
     check(Editor_AllocWorldDescribe(root, line, sizeof(line)) == EDITOR_ALLOC_WORLD_OWN

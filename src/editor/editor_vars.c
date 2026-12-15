@@ -1,6 +1,7 @@
 #include "editor_vars.h"
 
 #include "editor_cfg.h"
+#include "editor_records.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
@@ -503,56 +504,6 @@ compare_names(
     return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
-/** Every `*.varbit` under `dir`, depth first in sorted name order. */
-static void
-feed_overlays(
-    struct Editor_VarsIndex* index,
-    const char* dir)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-    char** names = NULL;
-    int count = 0;
-    int capacity = 0;
-
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        if( entry->d_name[0] == '.' )
-            continue;
-        if( count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 64;
-            names = ToriMem_Realloc(ToriMem_Editor(), names, sizeof(*names) * (size_t)capacity);
-            assert(names);
-        }
-        names[count] = ToriMem_Strdup(ToriMem_Editor(), entry->d_name);
-        assert(names[count]);
-        count++;
-    }
-    closedir(handle);
-    /* Not with nothing read: names is NULL then, and qsort's nonnull base
-     * lets the optimizer drop the NULL test in the ToriMem_Free below
-     * (editor_alloc.c's lanes, the same crash). */
-    if( count > 1 )
-        qsort(names, (size_t)count, sizeof(*names), compare_names);
-    for( int i = 0; i < count; i++ )
-    {
-        char path[4096];
-        struct stat st;
-        size_t length = strlen(names[i]);
-
-        snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
-        if( stat(path, &st) == 0 && S_ISDIR(st.st_mode) )
-            feed_overlays(index, path);
-        else if( length > 7 && strcmp(names[i] + length - 7, ".varbit") == 0 )
-            feed(index, path, Editor_VarsAddVarbits);
-        ToriMem_Free(ToriMem_Editor(), names[i]);
-    }
-    ToriMem_Free(ToriMem_Editor(), names);
-}
-
 /** Our varp names, the tree's pack/<rev>/varp.names, with the ids the build
  *  gives them (rscache_nameids.h), fed as `<id>=<name>` lines. Every row
  *  RSCache_NameIdsLoad returns is the tree's own (a world's table is read only
@@ -611,11 +562,23 @@ Editor_VarsIndexLoad(
     feed_varp_names(index, content_dir);
     snprintf(path, sizeof(path), "%s/all.varbit.compack", configs);
     feed(index, path, Editor_VarsAddVarbits);
-    snprintf(path, sizeof(path), "%s/all.varbit", configs);
-    if( !feed(index, path, Editor_VarsAddVarbits) )
-        return 0;
-    snprintf(path, sizeof(path), "%s/server/scripts", content_dir);
-    feed_overlays(index, path);
+    /* The varbit records: every file the open revconfig's varbit.packsources
+     * names (the revision's export and server sections today; its homes and
+     * dump once organized), never a fixed file. */
+    {
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(content_dir, Editor_RecordsType("varbit", 6), &files);
+        int read = 0;
+
+        for( int f = 0; f < n; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", content_dir, files[f]);
+            read += feed(index, path, Editor_VarsAddVarbits);
+        }
+        Editor_RecordsFilesFree(files, n);
+        if( read == 0 )
+            return 0;
+    }
     Editor_VarsIndexFinish(index);
     return 1;
 }

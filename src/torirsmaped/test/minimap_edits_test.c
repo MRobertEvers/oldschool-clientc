@@ -18,6 +18,7 @@
  * argv: <scratch-dir> <source-jm2> <source-jl2>
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_alloc.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
@@ -222,6 +223,8 @@ make_tree(
     put(root, "configs/osrs243/all.overlay", k_all_overlay);
     put(root, "configs/osrs243/all.loc", k_all_loc);
     put(root, "configs/osrs243/all.mapelement", "[mapelement_5]\nsprite=10\n");
+    /* The loc register: respawnrate is a field only the server reads. */
+    put(root, "fields/loc.ini", "[loc.respawnrate]\ntype = int\n");
     /* The revision's indexes: a cache record's world copy is pinned to the
      * cache's id from them. */
     put(root, "configs/osrs243/all.underlay.compack", "4=underlay_4\n");
@@ -233,6 +236,10 @@ make_tree(
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243\n");
     copy_into(jm2, root, "maps/m50_50.jm2");
     copy_into(jl2, root, "maps/m50_50.jl2");
+    /* Each revconfig's record lists (editor/editor_records.h): wt names the
+     * revision's files and its own. */
+    editor_test_lists_write(root, "osrs243");
+    editor_test_lists_write(root, "wt");
 }
 
 /** Paint floor and Place icon: the square's documents, in the tree. */
@@ -395,6 +402,22 @@ test_record_edits(const char* root)
             Editor_HostMapEdSaveAs(&host, EDITOR_DOC_CFG, "loc:marker_shop", "loc:marker_rev", &id);
         check(status != EDITOR_HOST_OK, "osrs243: a new icon type (SAVE_AS) is refused");
     }
+    /* Its own record block takes a field only the server reads: the client
+     * lines stay byte-equal to the cache's (Editor_CfgClientDiff). */
+    check(open_record(&host, "loc:barrel"), "osrs243: the barrel opens (the revision's own block)");
+    check(set_field(&host, "loc:barrel", "respawnrate", NULL, "50") == EDITOR_HOST_OK,
+        "osrs243: CFG_FIELD respawnrate= (a server field) is accepted");
+    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") == 1, "osrs243: a server-field edit of its own block saves");
+    drain(&host);
+    check(file_has(root, "configs/osrs243/all.loc", "[barrel]\nname=Barrel\nmapscene=default\nrespawnrate=50\n"),
+        "osrs243: the server field is in the block, its client lines byte-equal");
+    /* A client key: refused, the file as it was. */
+    check(set_field(&host, "loc:barrel", "name", "Barrel", "Keg") == EDITOR_HOST_OK, "osrs243: CFG_FIELD name= is accepted");
+    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") != 1,
+        "osrs243: a client-key edit of its own block is refused (the log names the key: 'name')");
+    drain(&host);
+    check(file_has(root, "configs/osrs243/all.loc", "name=Barrel") && !file_has(root, "configs/osrs243/all.loc", "Keg"),
+        "osrs243: the refused save wrote nothing");
     Editor_HostClose(&host);
     Editor_AllocSetPackRevconfig(NULL);
     Editor_AllocSetActiveWorld(NULL);

@@ -4,6 +4,7 @@
 /* Private to src/editor/panels/: what every module repeats. */
 
 #include "editor/editor.h"
+#include "editor/editor_cfg.h"
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanel_ops.h"
 #include "ui/uitree_debug_overlay.h"
@@ -200,6 +201,47 @@ edp_ensure_record(
     int32_t id,
     const char* name,
     struct EditorHost_CatalogRecord* out_record);
+
+/**
+ * A record's LAYERS, from the server's answer (CATALOG_RECORD): the client's
+ * one reading of "where is this record", shared by the Record panel, the NPC
+ * editor and the encounter builder. The server's catalog sources are exactly
+ * the files the open revconfig's lists name (editor_records.h), in merge order.
+ *
+ *   base     the file of the record's base block (a CACHE source: the
+ *            revision's export today, its home or the dump once organized;
+ *            on a world its own copy over the revision's), opened by the plain
+ *            key "<type>:<name>"; "" when no file states it yet
+ *   overlays every other source under server/scripts, a path below it, with
+ *            the line of its header
+ *   own      1 when the record needs the editor's own overlay
+ *            (<root>/edited/<name>/configs/<name>.<type>) to write a server
+ *            field to: no authored overlay states it, and its base is the
+ *            export or a world's configs file (a record stated WHOLE in a home
+ *            or the dump is edited in that one block: base_whole)
+ */
+struct EdpRecordLayers
+{
+    char base[EDITOR_DOC_KEY_MAX];
+    /** On a world, its own file in configs/<world>/ that states it. */
+    char world_file[64];
+    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
+    int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
+    int overlay_count;
+    int own;
+    /** The base states the record WHOLE (a home, the dump, a world's copy of
+     *  a revision file): edits may be written there (base_writable). */
+    int base_whole;
+};
+
+/** Fill `out` from `record` (status OK) for config type `type`, at most
+ *  `max_overlays` overlays (the own one included when `own`). */
+void
+edp_record_layers(
+    const struct EditorHost_CatalogRecord* record,
+    const char* type,
+    int max_overlays,
+    struct EdpRecordLayers* out);
 
 /** 1 when every edit, Undo, save and create this window sent is answered, so
  *  the mirror and the History read what the server holds: a builder that

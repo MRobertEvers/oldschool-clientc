@@ -6,6 +6,7 @@
 
 #include "torirsmaped/torirs_maped_links.h"
 #include "torirsmaped/torirs_maped_dirlist.h"
+#include "editor/editor_records.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -177,61 +178,6 @@ links_list_has(
     const char* text)
 {
     return count > 0 && bsearch(&text, items, (size_t)count, sizeof(*items), links_cmp) != NULL;
-}
-
-/**
- * Every file ending in `ext` under `content_dir`/`rel_dir`, as sscompile
- * --sources walks a directory line: names starting '.' are skipped, and a
- * folder below the root that holds `.revision` (another world's, another
- * revision's) is not entered. `skip_generated`: leave out *.generated.*.
- */
-static void
-links_walk(
-    const char* content_dir,
-    const char* rel_dir,
-    const char* ext,
-    int is_root,
-    struct LinksList* out)
-{
-    char path[1400];
-    struct TRDirList handle;
-    struct TRDirEntry entry;
-
-    snprintf(path, sizeof(path), "%s/%s", content_dir, rel_dir);
-    if( !is_root )
-    {
-        char marker[1450];
-        snprintf(marker, sizeof(marker), "%s/.revision", path);
-        if( links_is_file(marker) )
-            return;
-    }
-    /* The listing says which entries are folders (TRDirList): no stat per
-     * file on Windows, nor where readdir knows the kind. */
-    if( !TRDir_Open(&handle, path) )
-        return;
-    while( TRDir_Next(&handle, &entry) )
-    {
-        char rel[1400];
-        int is_dir = entry.is_dir;
-
-        if( entry.name[0] == '.' )
-            continue;
-        snprintf(rel, sizeof(rel), "%s/%s", rel_dir, entry.name);
-        if( is_dir < 0 )
-        {
-            char full[2900];
-            snprintf(full, sizeof(full), "%s/%s", content_dir, rel);
-            is_dir = links_is_dir(full);
-        }
-        if( is_dir )
-        {
-            links_walk(content_dir, rel, ext, 0, out);
-            continue;
-        }
-        if( links_ends_with(entry.name, ext) && strlen(rel) < TORIRSMAPED_LINKS_PATH_MAX )
-            links_list_add(out, rel);
-    }
-    TRDir_Close(&handle);
 }
 
 /** `line` with the blanks at both ends cut off, in place. */
@@ -892,77 +838,52 @@ links_config_row(
         snprintf(row->note, sizeof(row->note), "generated: a tool rewrites it");
 }
 
-/** A record file's rank for `set`'s world (LinksConfig's order). */
+/** A record file's rank for `set`'s world (LinksConfig's order), from the
+ *  lookup's merge rank (`merge_rank`, editor_records.h): 1 the world's own
+ *  record, 2 its own server section, 3 another (the revision's) server
+ *  section, 4 the revision's base block (its export today; its home or the
+ *  dump once organized), 5 a generated file. */
 static int
 links_config_rank(
     const struct ToriRSMapEdCompileSet* set,
-    const char* type,
-    const char* rel)
+    const char* rel,
+    int merge_rank)
 {
     char own_configs[200];
     char own_scripts[200];
-    char cache[200];
-    char rev_configs[200];
     snprintf(own_configs, sizeof(own_configs), "configs/%s", set->world);
     snprintf(own_scripts, sizeof(own_scripts), "server/scripts/%s", set->world);
-    snprintf(cache, sizeof(cache), "configs/%s/all.%s", set->rev, type);
-    snprintf(rev_configs, sizeof(rev_configs), "configs/%s", set->rev);
-    if( strstr(rel, ".generated.") != NULL )
+    if( merge_rank == 0 )
+        return 4;
+    if( merge_rank == 2 )
         return 5;
     if( !set->labelled && links_under(rel, own_configs) )
         return 1;
     if( !set->labelled && links_under(rel, own_scripts) )
         return 2;
-    if( strcmp(rel, cache) == 0 || links_under(rel, rev_configs) )
-        return 4;
     return 3;
 }
 
-/** Every `[name]` line of `rel` appended as a config row of `rank`. */
-static int
-links_config_scan(
-    const char* content_dir,
-    const struct ToriRSMapEdCompileSet* set,
-    const char* rel,
-    const char* name,
-    int rank,
-    struct ToriRSMapEdLink* out,
-    int count,
-    int max)
+struct links_config_place
 {
-    size_t length;
-    char* text;
-    char needle[TORIRSMAPED_LINKS_NAME_MAX + 4];
-    size_t needle_length;
-    int line = 1;
-    const char* scanned = NULL;
+    int rank;
+    struct Editor_RecordsPlace place;
+};
 
-    if( count >= max )
-        return count;
-    text = links_read(content_dir, rel, &length);
-    if( !text )
-        return count;
-    needle_length = (size_t)snprintf(needle, sizeof(needle), "[%s]", name);
-    for( const char* at = text; at && count < max; )
-    {
-        const char* hit = strstr(at, needle);
-        const char* after;
-        if( !hit )
-            break;
-        after = hit + needle_length;
-        if( (hit == text || hit[-1] == '\n') && (*after == '\n' || *after == '\r' || *after == '\0'
-                                                    || *after == ' ' || *after == '\t') )
-        {
-            for( const char* p = scanned ? scanned : text; p < hit; p++ )
-                if( *p == '\n' )
-                    line++;
-            scanned = hit;
-            links_config_row(set, rel, name, rank, line, &out[count++]);
-        }
-        at = after;
-    }
-    free(text);
-    return count;
+static int
+links_config_place_cmp(
+    const void* a,
+    const void* b)
+{
+    const struct links_config_place* x = a;
+    const struct links_config_place* y = b;
+    int c;
+    if( x->rank != y->rank )
+        return x->rank - y->rank;
+    c = strcmp(x->place.rel, y->place.rel);
+    if( c )
+        return c;
+    return x->place.line - y->place.line;
 }
 
 int
@@ -974,12 +895,10 @@ ToriRSMapEd_LinksConfig(
     struct ToriRSMapEdLink* out,
     int max)
 {
-    struct LinksList files = { 0 };
-    char ext[40];
-    char own_configs[200];
-    char own_scripts[200];
-    char cache[200];
-    char rev_configs[200];
+    struct links_config_place places[64];
+    struct Editor_RecordsPlace found[64];
+    int const t = Editor_RecordsType(type, strlen(type));
+    int n;
     int count = 0;
 
     assert(content_dir);
@@ -987,56 +906,20 @@ ToriRSMapEd_LinksConfig(
     assert(type);
     assert(name);
     assert(out || max == 0);
-    snprintf(ext, sizeof(ext), ".%s", type);
-    snprintf(own_configs, sizeof(own_configs), "configs/%s", set->world);
-    snprintf(own_scripts, sizeof(own_scripts), "server/scripts/%s", set->world);
-    snprintf(cache, sizeof(cache), "configs/%s/all.%s", set->rev, type);
-    snprintf(rev_configs, sizeof(rev_configs), "configs/%s", set->rev);
-    /* Every record file of the type under every root, by extension: a record
-     * file may sit anywhere under a root, not only in a configs/ folder. */
-    for( int r = 0; r < set->config_root_count; r++ )
-        links_walk(content_dir, set->config_roots[r], ext, 1, &files);
-    links_list_sort(&files);
-    for( int rank = 1; rank <= 5; rank++ )
-        for( int i = 0; i < files.count; i++ )
-        {
-            const char* rel = files.items[i];
-            /* The revision's own record files (all.<type>, examine.<type>)
-             * are rank 4: Jagex's, shared by every world on it. */
-            int const file_rank = links_config_rank(set, type, rel);
-            if( file_rank == rank )
-                count = links_config_scan(content_dir, set, rel, name, rank, out, count, max);
-        }
+    if( t < 0 )
+        return 0;
+    /* Every file the world's lists name that states the record (the one
+     * lookup, editor_records.h): no folder is walked for records. */
+    n = Editor_RecordsWhereIn(content_dir, set->world, set->rev, set->labelled ? NULL : set->world, t, name, found, 64);
+    for( int i = 0; i < n; i++ )
     {
-        /* The cache record: configs/<rev>/all.<type> sits under a root that
-         * the walk above lists as a file of the type only when the root is
-         * configs/<rev>; say it once either way. */
-        int listed = 0;
-        for( int i = 0; i < count; i++ )
-            listed |= out[i].config_rank == 4;
-        if( !listed && !links_list_has(files.items, files.count, cache) )
-        {
-            /* Ranks after 4 move down one to make room in order. */
-            struct ToriRSMapEdLink tail[8];
-            int tail_count = 0;
-            int keep = count;
-            for( int i = 0; i < count; i++ )
-                if( out[i].config_rank == 5 && tail_count < 8 )
-                {
-                    if( keep == count )
-                        keep = i;
-                    tail[tail_count++] = out[i];
-                }
-            if( keep < count )
-                count = keep;
-            count = links_config_scan(content_dir, set, cache, name, 4, out, count, max);
-            for( int t = 0; t < tail_count && count < max; t++ )
-                out[count++] = tail[t];
-        }
+        places[i].place = found[i];
+        places[i].rank = links_config_rank(set, found[i].rel, found[i].rank);
     }
-    for( int i = 0; i < files.count; i++ )
-        free(files.items[i]);
-    free(files.items);
+    if( n > 1 )
+        qsort(places, (size_t)n, sizeof(*places), links_config_place_cmp);
+    for( int i = 0; i < n && count < max; i++ )
+        links_config_row(set, places[i].place.rel, name, places[i].rank, places[i].place.line, &out[count++]);
     return count;
 }
 
@@ -1313,19 +1196,21 @@ ToriRSMapEd_LinksTile(
     for( int f = 0; f < set->file_count && count < max; f++ )
         count = links_coord_scan(content_dir, set, set->files[f], x, z, level, out, count, max);
     {
-        /* Record data under the world's roots (a coord= field). The cache's
-         * blocks are Jagex's and hold no map coordinates worth a row. */
+        /* Record data in the files the world's lists name (a coord= field).
+         * The revision's export and raw dump are Jagex's blocks and hold no
+         * map coordinates worth a row. */
         struct LinksList files = { 0 };
-        static const char* const k_exts[] = { ".npc", ".loc", ".obj", ".enum", ".struct", ".dbrow", ".param",
-            ".inv" };
-        for( int r = 0; r < set->config_root_count; r++ )
+        static const char* const k_types[] = { "npc", "loc", "obj", "enum", "struct", "dbrow", "param", "inv" };
+        for( size_t e = 0; e < sizeof(k_types) / sizeof(k_types[0]); e++ )
         {
-            char rev_configs[200];
-            snprintf(rev_configs, sizeof(rev_configs), "configs/%s", set->rev);
-            if( strcmp(set->config_roots[r], rev_configs) == 0 )
-                continue;
-            for( size_t e = 0; e < sizeof(k_exts) / sizeof(k_exts[0]); e++ )
-                links_walk(content_dir, set->config_roots[r], k_exts[e], 1, &files);
+            char** listed = NULL;
+            int const n = Editor_RecordsFilesIn(content_dir, set->world, set->rev, set->labelled ? NULL : set->world,
+                Editor_RecordsType(k_types[e], strlen(k_types[e])), &listed);
+            for( int i = 0; i < n; i++ )
+                if( !Editor_RecordsIsExport(listed[i]) && !Editor_RecordsIsDump(listed[i])
+                    && strlen(listed[i]) < TORIRSMAPED_LINKS_PATH_MAX )
+                    links_list_add(&files, listed[i]);
+            Editor_RecordsFilesFree(listed, n);
         }
         links_list_sort(&files);
         for( int i = 0; i < files.count && count < max; i++ )
@@ -2497,59 +2382,7 @@ ToriRSMapEd_LinksStateDump(const struct ToriRSMapEdLinksState* state)
     return (char*)out.data;
 }
 
-/* ---- config rows from candidates (the catalog's) --------------------------------- */
-
-struct links_cand_row
-{
-    int rank;
-    const char* rel;
-    int line;
-    int owned;
-};
-
-static int
-links_cand_row_cmp(
-    const void* a,
-    const void* b)
-{
-    const struct links_cand_row* x = a;
-    const struct links_cand_row* y = b;
-    int c;
-    if( x->rank != y->rank )
-        return x->rank - y->rank;
-    c = strcmp(x->rel, y->rel);
-    if( c )
-        return c;
-    return x->line - y->line;
-}
-
-/** 1 when LinksConfig's walk would list `rel`: under a record root, and no
- *  folder between the root and the file holds `.revision`. */
-static int
-links_config_walked(
-    const char* content_dir,
-    const struct ToriRSMapEdCompileSet* set,
-    const char* rel)
-{
-    for( int r = 0; r < set->config_root_count; r++ )
-    {
-        const char* root = set->config_roots[r];
-        size_t n = strlen(root);
-        while( n > 0 && root[n - 1] == '/' )
-            n--;
-        if( !links_under(rel, root) )
-            continue;
-        for( const char* at = strchr(rel + n + 1, '/'); at; at = strchr(at + 1, '/') )
-        {
-            char marker[1500];
-            snprintf(marker, sizeof(marker), "%s/%.*s/.revision", content_dir, (int)(at - rel), rel);
-            if( links_is_file(marker) )
-                return 0;
-        }
-        return 1;
-    }
-    return 0;
-}
+/* ---- config rows "from the catalog" ------------------------------------------------- */
 
 int
 ToriRSMapEd_LinksConfigFrom(
@@ -2563,90 +2396,15 @@ ToriRSMapEd_LinksConfigFrom(
     struct ToriRSMapEdLink* out,
     int max)
 {
-    struct links_cand_row* rows;
-    char ext[40];
-    char cache[200];
-    char world_configs[200];
-    int kept = 0;
-    int count = 0;
-
-    assert(content_dir);
-    assert(set);
-    assert(type);
-    assert(name);
-    assert(out || max == 0);
+    /* The catalog's sources and the lookup are the same files now (both are
+     * what the lists name): the lookup answers, from its index, without a
+     * read. */
     assert(rels || n == 0);
     assert(lines || n == 0);
-    snprintf(ext, sizeof(ext), ".%s", type);
-    snprintf(cache, sizeof(cache), "configs/%s/all.%s", set->rev, type);
-    rows = calloc((size_t)n + 1, sizeof(*rows));
-    assert(rows);
-    snprintf(world_configs, sizeof(world_configs), "configs/%s", set->world);
-    for( int i = 0; i < n; i++ )
-    {
-        if( !links_ends_with(rels[i], ext) && strcmp(rels[i], cache) != 0 )
-            continue;
-        /* The world's own folder is read below, whatever world the catalog
-         * indexed. */
-        if( links_under(rels[i], world_configs) && strcmp(rels[i], cache) != 0 )
-            continue;
-        if( strcmp(rels[i], cache) != 0 && !links_config_walked(content_dir, set, rels[i]) )
-            continue;
-        rows[kept].rank = strcmp(rels[i], cache) == 0 ? 4 : links_config_rank(set, type, rels[i]);
-        rows[kept].rel = rels[i];
-        rows[kept].line = lines[i];
-        rows[kept].owned = 0;
-        kept++;
-    }
-    /* The revision folder's other record files (examine.<type>: the catalog
-     * indexes only its all.<type>) and the world's own folder (the catalog's
-     * world may be another): few, small files, read. */
-    {
-        struct ToriRSMapEdLink* scanned = calloc(64, sizeof(*scanned));
-        int scanned_count = 0;
-        const char* folders[2] = { set->rev, set->world };
-        assert(scanned);
-        for( int k = 0; k < (strcmp(set->rev, set->world) == 0 ? 1 : 2); k++ )
-        {
-            char dir[1400];
-            struct TRDirList list;
-            struct TRDirEntry entry;
-            snprintf(dir, sizeof(dir), "%s/configs/%s", content_dir, folders[k]);
-            if( !TRDir_Open(&list, dir) )
-                continue;
-            while( TRDir_Next(&list, &entry) )
-            {
-                char rel[400];
-                if( entry.name[0] == '.' || !links_ends_with(entry.name, ext) )
-                    continue;
-                snprintf(rel, sizeof(rel), "configs/%s/%s", folders[k], entry.name);
-                if( strcmp(rel, cache) == 0 || !links_config_walked(content_dir, set, rel) )
-                    continue;
-                scanned_count = links_config_scan(content_dir, set, rel, name, links_config_rank(set, type, rel),
-                    scanned, scanned_count, 64);
-            }
-            TRDir_Close(&list);
-        }
-        rows = realloc(rows, (size_t)(kept + scanned_count + 1) * sizeof(*rows));
-        assert(rows);
-        for( int i = 0; i < scanned_count; i++ )
-        {
-            rows[kept].rank = scanned[i].config_rank;
-            rows[kept].rel = links_strdup(scanned[i].rel);
-            rows[kept].line = scanned[i].line;
-            rows[kept].owned = 1;
-            kept++;
-        }
-        free(scanned);
-    }
-    qsort(rows, (size_t)kept, sizeof(*rows), links_cand_row_cmp);
-    for( int i = 0; i < kept && count < max; i++ )
-        links_config_row(set, rows[i].rel, name, rows[i].rank, rows[i].line, &out[count++]);
-    for( int i = 0; i < kept; i++ )
-        if( rows[i].owned )
-            free((char*)rows[i].rel);
-    free(rows);
-    return count;
+    (void)rels;
+    (void)lines;
+    (void)n;
+    return ToriRSMapEd_LinksConfig(content_dir, set, type, name, out, max);
 }
 
 /* ---- an edit taken in without a walk ---------------------------------------------- */

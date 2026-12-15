@@ -20,6 +20,7 @@
  * Writes only inside the scratch directory it is given.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
@@ -1361,6 +1362,8 @@ main(
         write_text(path, "[cache]\nrev_name = t\n");
         snprintf(path, sizeof(path), "%s/configs/t/all.loc", scratch);
         write_text(path, before_file);
+        /* Its lists: records are found through them (editor/editor_records.h). */
+        editor_test_lists_write(scratch, "t");
 
         check(
             open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "loc:door_a") == 1,
@@ -1577,6 +1580,8 @@ main(
             fputs("[src_npc]\nhitpoints=7\nwanderrange=20\nparam=attackrate,4\n", f);
             fclose(f);
         }
+        /* Its lists: records are found through them (editor/editor_records.h). */
+        editor_test_lists_write(scratch, "t");
         /* The index, current with the fixtures just written (a request
          * answers from the index it has; the sweep that would find them runs
          * a slice a frame): SAVE_AS reads the source's overlay files from
@@ -1725,6 +1730,7 @@ main(
             fputs("0=underlay_0\n", f);
             fclose(f);
         }
+        editor_test_lists_write(scratch, "t");
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "underlay:underlay_0", "underlay:my_grass", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies underlay:underlay_0 to underlay:my_grass");

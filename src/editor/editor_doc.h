@@ -389,7 +389,7 @@ Editor_DocSquareSetStorage(
 
 /**
  * The key of the open CFG document that holds record `type`:`name`'s own
- * block: "<type>:<name>" (configs/osrs243/all.<type>) when that document is open and
+ * block: "<type>:<name>" (its base block, where the lists say) when that document is open and
  * not empty, else an open "<type>:<name>@world:<world>/<file>" (a world's
  * own record, editor_alloc.h). 0 when neither is open.
  */

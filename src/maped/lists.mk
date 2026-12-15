@@ -19,10 +19,28 @@ test-editor-lists:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_lists_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-		editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_alloc.c \
+		editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
 		$(RSCACHE_DIR)/src/rscache_nameids.c editor/test/editor_lists_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_lists_scratch
 	mkdir -p $(OBJ_DIR)/editor_lists_scratch
 	./$(OBJ_DIR)/editor_lists_test $(OBJ_DIR)/editor_lists_scratch
 
 test-editor: test-editor-lists
+
+# Where a record is (editor/editor_records.h): the one lookup, built from the
+# open revconfig's <type>.packsources, on today's layout (the export and a
+# server section) and the organized one (homes and the raw dump), and the
+# local host's base-block reads and saves through it: a dump record organized
+# by its save, a world's whole copy of a revision home file.
+.PHONY: test-editor-records-lookup
+test-editor-records-lookup:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_records_lookup_test $(TORIMEM_SRCS) \
+		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
+		editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
+		$(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) editor/test/editor_records_lookup_test.c $(MAPED_TEST_LDFLAGS)
+	rm -rf $(OBJ_DIR)/editor_records_lookup_scratch
+	mkdir -p $(OBJ_DIR)/editor_records_lookup_scratch
+	./$(OBJ_DIR)/editor_records_lookup_test $(OBJ_DIR)/editor_records_lookup_scratch
+
+test-editor: test-editor-records-lookup

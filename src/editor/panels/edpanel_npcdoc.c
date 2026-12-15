@@ -22,6 +22,8 @@ npcdoc_build(
 {
     Editor_CfgRecordFree(&doc->record);
     Editor_CfgRecordInit(&doc->record, "npc", doc->name);
+    if( doc->base_label[0] )
+        Editor_CfgRecordSetBase(&doc->record, doc->base_label, doc->base_writable);
     for( int i = -1; i < doc->overlay_count; i++ )
     {
         struct Editor_DocHandle handle;
@@ -78,23 +80,22 @@ Editor_NpcDocOpen(
     if( status == EDITOR_HOST_BUSY )
         return 0;
     if( status == EDITOR_HOST_OK )
-        for( int i = 0; i < record.source_count && doc->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 2; i++ )
-        {
-            const char* path = record.sources[i].path;
-            size_t const length = strlen(path);
-            if( strncmp(path, "server/scripts/", 15) != 0 || length < 15 + 5 || strcmp(path + length - 4, ".npc") != 0 )
-                continue;
-            if( strlen(path + 15) >= sizeof(doc->overlays[0]) )
-                continue;
-            snprintf(doc->overlays[doc->overlay_count++], sizeof(doc->overlays[0]), "%s", path + 15);
-        }
+    {
+        struct EdpRecordLayers layers;
+
+        edp_record_layers(&record, "npc", EDITOR_CFG_RECORD_LAYERS_MAX - 1, &layers);
+        for( int i = 0; i < layers.overlay_count; i++ )
+            snprintf(doc->overlays[doc->overlay_count++], sizeof(doc->overlays[0]), "%s", layers.overlays[i]);
+        authored = !layers.own;
+        snprintf(doc->base_label, sizeof(doc->base_label), "%s", layers.base);
+        doc->base_writable = layers.base_whole;
+    }
     Editor_HostCatalogRecordFree(&record);
     /* No authored file: the editor's own (3.8 rule 3), in the folder of the
      * world being edited -- the one it compiles. A file saved before worlds
      * under the bare server/scripts/edited is still authored: the catalog
-     * lists it above, and it is kept. */
-    for( int i = 0; i < doc->overlay_count; i++ )
-        authored += Editor_CfgLayerRank(doc->overlays[i]) == 2;
+     * lists it above, and it is kept. A record stated whole in a home or the
+     * dump needs none (edp_record_layers). */
     if( !authored )
     {
         char root[EDITOR_HOST_SERVER_ROOT_MAX];

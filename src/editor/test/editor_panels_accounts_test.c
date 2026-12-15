@@ -20,6 +20,7 @@
  * objects minus main.o, as test-editor-panels does.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/accounts/accounts_panel.h"
 #include "editor/panels/edpanel_chips.h"
 #include "editor/editor.h"
@@ -159,6 +160,8 @@ write_fixture(const char* root)
         "kit8 = 7\ncolours = 1 2 3 4 5\n\n[varps]\n281 = 1000\n\n[inv]\n0 = 1277 1\n\n[worn]\n3 = 1277 1\n");
     write_text(root, "fixture.ini", "[player]\nversion = 1\nname = fixture\nx = 3100\nz = 3100\nlevel = 0\n");
     write_text(root, "live/accounts.ini", "; test registry\n[passwords]\ntester = Secret123x\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(content, "osrs243");
 }
 
 static void

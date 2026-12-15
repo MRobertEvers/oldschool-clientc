@@ -33,7 +33,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 # The lists check (editor/editor_host_local.c, Editor_HostListsCheck) and what
 # that file needs, linked into the tool as test-editor-lists links them.
 MAPED_CHECK_LINK_SRCS = editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_alloc.c \
+	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
 	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 MAPED_CHECK_DIR ?=
 MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
@@ -47,7 +47,7 @@ maped-script-check: sscompile
 	@[ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc_main.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.h ] \
-		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host_local.c ] \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host_local.c editor/editor_records.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host.h ] \
 		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(MAPED_CHECK_LINK_SRCS) \
 			editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)

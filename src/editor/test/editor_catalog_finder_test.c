@@ -26,6 +26,7 @@
  * Preview following the selection after a pick.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
@@ -934,6 +935,8 @@ write_fixture(const char* root)
     write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
     write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
     write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
 }
 
 static void
@@ -1536,6 +1539,8 @@ test_atlas_locs(const char* base)
     write_text(root, "configs/t/all.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
     write_text(root, "configs/t/all.loc.compack", "0=fence_wood\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 0 0 0\n0 3 4: 0 0 1\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
     memset(&host, 0, sizeof(host));
     memset(&peer, 0, sizeof(peer));
     memset(&sink, 0, sizeof(sink));
