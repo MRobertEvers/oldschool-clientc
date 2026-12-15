@@ -2836,6 +2836,43 @@ cfg_base_save(
         }
     }
     status = cfg_splice(host, base.write, key, text, length);
+    /* A world's copy that now holds the official file's bytes again (an edit
+     * set back) is not the world's any more: it goes, and the list names the
+     * official file again (list_note_file's removal), so the world builds
+     * from the revision's own file as before the edit. */
+    if( status == EDITOR_HOST_OK && Editor_RecordsWorld() )
+    {
+        struct EditorHost_Blob copy = { NULL, 0 };
+        struct EditorHost_Blob official = { NULL, 0 };
+        char copy_path[2200];
+        char official_path[2200];
+        char head[200];
+        char rev[128];
+
+        snprintf(head, sizeof(head), "server/scripts/%s/replaces/", Editor_RecordsWorld());
+        copy_path[0] = '\0';
+        if( strncmp(base.write, head, strlen(head)) == 0 && Editor_RecordsRevision(host->content_dir, rev, sizeof(rev)) )
+        {
+            snprintf(copy_path, sizeof(copy_path), "%s/%s", host->content_dir, base.write);
+            snprintf(official_path, sizeof(official_path), "%s/server/scripts/%s/%s", host->content_dir, rev,
+                base.write + strlen(head));
+        }
+        if( copy_path[0] && read_whole_file(copy_path, &copy) == EDITOR_HOST_OK
+            && read_whole_file(official_path, &official) == EDITOR_HOST_OK && copy.size == official.size
+            && memcmp(copy.data, official.data, copy.size) == 0 )
+        {
+            status = host_remove(host, copy_path);
+            if( status == EDITOR_HOST_OK )
+            {
+                list_note_file(host, base.write, 0);
+                TORIRS_LOG("editor: %s is %s again byte for byte: the world's copy is removed and its list names "
+                           "the revision file again\n",
+                    base.write, official_path + strlen(host->content_dir) + 1);
+            }
+        }
+        Editor_HostBlobFree(&copy);
+        Editor_HostBlobFree(&official);
+    }
     if( status == EDITOR_HOST_OK && base.organize )
     {
         status = cfg_splice(host, base.from, key, NULL, 0);

@@ -31,12 +31,17 @@
 #            builds the next generation; after a reload that applied, the
 #            one before is deleted and the game server holds no file of it
 #            (/proc/<pid>/fd)
-#   client   a loc's name edited in the world (the revision's blueflower):
+#   client   a loc's name edited in the world (the revision's blueflower: the
+#            editor saves the world's whole copy of its file under replaces/):
 #            RUN's new generation's client differs from the one before in
 #            exactly the loc group (2/6) and the config reference table
 #            (255/2), and decoded (cachepack unpack --types loc) exactly that
-#            record's name; the name put back, the next generation's client
-#            is the first's in every group of every index
+#            record's name, every file-mate present and as it was; the name
+#            put back, the editor removes the copy (its bytes are the
+#            official file's again), the list names the revision's file, and
+#            the next generation's client is the first's in every group.
+#            (Fails until a world's replaces/ copy's records reach its client:
+#            the PK10 fix in cp_pack.c pack_type.)
 #   fail     a script with a compile error, then a broken config record: each
 #            RUN fails with the tool's own message, removes its generation and
 #            leaves the session running the one before; Restart world relaunches
@@ -46,7 +51,9 @@
 #   script   a body edit of the world's own [debugproc] through the authority;
 #            RUN hot-swaps it and the cheat answers with the new line
 #   loc      a loc placed in m50_50 (the bot's square), a map icon beside it and
-#            the grass floor recoloured, in one RUN: it reloads the square and
+#            the grass floor recoloured (decoded: the world's client holds all
+#            the revision's underlays, underlay_63 recoloured; fails until the
+#            PK10 fix), in one RUN: it reloads the square and
 #            the floor live and the bot gets one REBUILD; maps/<world>/m50_50
 #            and the world's 5_maps.pack line point at the world's copy
 #   spawn    a spawn added to the world's edited spawns appears beside the bot;
@@ -362,6 +369,12 @@ if part client; then
     $ctl cfg-set loc:blueflower name "$flower" > "$dir/edit_client_back.log" 2>&1 && $ctl save > "$dir/save_client_back.log" 2>&1
     run client_back
     g2=$(built)
+    # The copy holds the official file's bytes again: the editor removed it,
+    # and the list names the revision's file again.
+    copied=$(grep -v '^//' "$dir/content/pack/$world/loc.packsources" | grep "^server/scripts/$world/replaces/.*flower" | head -1)
+    check "the name put back: the world's copy is gone and the list names the revision's file again" \
+        $(ok $([ -z "$copied" ] && ! ls "$dir/content/server/scripts/$world/replaces/general/configs/flower.loc" > /dev/null 2>&1; echo $?)) \
+        "${copied:-no copy listed}"
     python3 "$here/cache_groups.py" diff "$dir/client_before" "$dir/live/pair/$g2/client" > "$dir/client_diff_back.txt"
     check "the name put back: generation $g2's client is the first's in every group" \
         $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_back.txt" ]; echo $?)) \
@@ -570,6 +583,26 @@ if part loc; then
         $(ok $([ "$floor_colour" = "colour=0x4060E0" ] && [ $floor_rc = 0 ]; echo $?)) "$floor_copy: $floor_colour"
     check "and the world's underlay.packsources names it (its save added the line)" \
         $(ok $([ -n "$floor_copy" ]; echo $?)) "$(grep -v '^//' "$dir/content/pack/$world/underlay.packsources" | tr '\n' ' ')"
+    # Decoded, the world's client holds every underlay the revision's cache
+    # does (the copy's file-mates are the world's records, not dropped) and
+    # underlay_63 at its new colour.
+    cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
+    [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
+    "$cachepack" unpack --cache "$dir/live/pair/$(built)/client" --rev osrs243 --src "$dir/dec_floor" --types underlay \
+        > /dev/null 2>&1
+    "$cachepack" unpack --cache "$repo/cache.osrs243" --rev osrs243 --src "$dir/dec_floor_rev" --types underlay \
+        > /dev/null 2>&1
+    floors_world=$(grep -c '^\[' "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
+    floors_rev=$(grep -c '^\[' "$dir/dec_floor_rev/configs/osrs243/all.underlay" 2>/dev/null)
+    floor_world_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
+        "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
+    check "decoded, the world's client holds all $floors_rev underlays, underlay_63 at its new colour" \
+        $(ok $([ -n "$floors_rev" ] && [ "$floors_world" = "$floors_rev" ] && [ -n "$floor_world_colour" ] \
+            && [ "$floor_world_colour" != "$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
+                "$dir/dec_floor_rev/configs/osrs243/all.underlay")" ]; echo $?)) \
+        "${floors_world:-none} of ${floors_rev:-none}; $floor_world_colour"
+    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/live/scriptrun.log" | tail -1)"
