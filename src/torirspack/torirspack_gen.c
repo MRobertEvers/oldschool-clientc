@@ -644,7 +644,8 @@ gen_build(
     if( g->resident )
         gen_journal_intent(state, current + 1, req);
     {
-        char* argv[36];
+        char* argv[38];
+        char seed[GEN_PATH + 64];
         int n = 0;
 
         argv[n++] = (char*)g->self;
@@ -659,6 +660,15 @@ gen_build(
         {
             argv[n++] = "--pair-previous";
             argv[n++] = cur;
+        }
+        /* The session's first generation: the repository's pure pair of the
+         * world, when it is a whole seed (torirspack_seed.h); a later build
+         * from the base (the packer changed, a forced one) reads everything. */
+        if( current == DEVSTORE_GEN_NONE )
+        {
+            snprintf(seed, sizeof(seed), "%s/build/servcache/%s", g->repo, g->world);
+            argv[n++] = "--seed";
+            argv[n++] = seed;
         }
         argv[n++] = "--repo";
         argv[n++] = (char*)g->repo;

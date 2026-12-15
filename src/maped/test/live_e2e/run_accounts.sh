@@ -1,11 +1,13 @@
 #!/bin/sh
-# Accounts against a REAL session: the real torirsserver and js5_server on the
-# session's packs and cache, the real play client logged in as an account made
-# here (docs/MAPED_STATUS.md "Accounts"; make -C src maped-live-e2e-accounts).
+# Accounts against a REAL session: the real torirsserver on the session's pair
+# (its server cache, and its own JS5 serving the client half), the real play
+# client logged in as an account made here (docs/MAPED_STATUS.md "Accounts";
+# make -C src maped-live-e2e-accounts).
 #
 #   src/maped/test/live_e2e/run_accounts.sh
 #
-# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir live/.
+# 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir live/;
+#    `build packs` builds the session's pair (the tree's revision's).
 # 2. account-new makes `acctb` from fresh_lumbridge.ini; account-use makes it
 #    the play account; an OFFLINE account-set writes attack 40 into its save.
 # 3. live-attach launch starts the session's servers; `play` logs the client in
@@ -64,17 +66,6 @@ before_names=$(cat "$content_src/pack/$content_rev"/*.names | cksum)
 rm -rf "$dir"
 mkdir -p "$dir/live"
 python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
-cp -R "$content_src/server/pack" "$dir/live/servpack"
-# The session's compiled scripts, compiled here from the mirror: the tree no
-# longer keeps a server/scripts/build/ to copy (a session compiles into its
-# own folder), and without them the session reads as never built.
-# (Made first: sscompile takes its lock in --out before it makes the folder.)
-mkdir -p "$dir/live/scripts"
-"$repo/src/$sobj/sscompile" --sources "$dir/content/pack/$content_rev/script.packsources" --out "$dir/live/scripts" \
-    --content-root "$dir/content" > "$dir/sscompile.log" 2>&1 \
-    || { say "sscompile failed (its log: $dir/sscompile.log)"; tail -5 "$dir/sscompile.log"; exit 2; }
-cp -R "$repo/cache.$content_rev/" "$dir/live/cache"
-say "live dir ready: $(du -sh "$dir/live" | cut -f1)"
 
 # The game server runs as a session's does (`--dev`, torirs_maped_session.h):
 # no password checks, and a play client that stops is logged out at once.
@@ -93,6 +84,12 @@ until grep -q "serving" "$dir/maped.log" 2>/dev/null; do
     n=$((n + 1)); [ $n -gt 60 ] && { say "torirsmaped did not come up"; tail -20 "$dir/maped.log"; exit 1; }
     sleep 1
 done
+# The session's pair: what the launch below boots (a session launches only on
+# a pair it built).
+started=$(date +%s)
+$ctl build packs 3600 > "$dir/build.log" 2>&1
+check "the session's pair builds" $([ $? = 0 ] && echo 1 || echo 0) "$(tail -1 "$dir/build.log")"
+say "the pair built in $(( $(date +%s) - started ))s; live dir $(du -sh "$dir/live" | cut -f1)"
 
 # 2. The account, offline.
 $ctl account-new $user Secret123x "$repo/test/quests/fixtures/fresh_lumbridge.ini" > "$dir/new.log" 2>&1

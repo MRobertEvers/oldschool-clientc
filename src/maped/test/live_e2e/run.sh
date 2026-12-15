@@ -31,6 +31,12 @@
 #            builds the next generation; after a reload that applied, the
 #            one before is deleted and the game server holds no file of it
 #            (/proc/<pid>/fd)
+#   client   a loc's name edited in the world (the revision's blueflower):
+#            RUN's new generation's client differs from the one before in
+#            exactly the loc group (2/6) and the config reference table
+#            (255/2), and decoded (cachepack unpack --types loc) exactly that
+#            record's name; the name put back, the next generation's client
+#            is the first's in every group of every index
 #   fail     a script with a compile error, then a broken config record: each
 #            RUN fails with the tool's own message, removes its generation and
 #            leaves the session running the one before; Restart world relaunches
@@ -88,7 +94,7 @@ obj=${LIVE_E2E_OBJ:-build_opt}
 # base, not the default one another session may be using.
 objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 world=${LIVE_E2E_WORLD:-torirs}
-parts=${LIVE_E2E_PARTS:-run check script queue scripts fail loc spawn copy lists restart again}
+parts=${LIVE_E2E_PARTS:-run client check script queue scripts fail loc spawn copy lists restart again}
 dir="$repo/src/$obj/tmp/live_$world"
 content_src="$repo/OSRS-Content/osrs-content"
 # Ports below every ephemeral range, checked free by binding
@@ -325,6 +331,44 @@ done
 check "the editor is attached to the launched session" $(ok $([ $n -le 60 ]; echo $?)) \
     "$($ctl live-status 2>/dev/null | grep '^live: state' | tail -1)"
 
+# ---- client: a client-visible edit reaches exactly its record's group ----
+if part client; then
+    cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
+    [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    g0=$(built)
+    rm -rf "$dir/client_before"
+    cp -a "$dir/live/pair/$g0/client" "$dir/client_before"
+    # Its name as the revision states it (the block in the revision's loc list).
+    flower=$(cd "$dir/content" && grep -v '^//' pack/osrs243/loc.packsources | while read -r f; do
+        [ -n "$f" ] && awk '/^\[blueflower\]$/{p=1;next} /^\[/{p=0} p&&/^name=/{sub(/^name=/,"");print;exit}' "$f" 2>/dev/null; done | head -1)
+    $ctl cfg-set loc:blueflower name "E2e flower" > "$dir/edit_client.log" 2>&1 && $ctl save > "$dir/save_client.log" 2>&1
+    check "a loc's name (blueflower) is edited and saved in the world" $(ok $?) "$(tail -1 "$dir/save_client.log")"
+    run client
+    g1=$(built)
+    check "RUN (client) builds a new generation" $(ok $([ $run_rc = 0 ] && [ "$g1" != "$g0" ]; echo $?)) "$run_done"
+    python3 "$here/cache_groups.py" diff "$dir/client_before" "$dir/live/pair/$g1/client" > "$dir/client_diff.txt"
+    check "its client differs from the one before in exactly 2/6 (loc) and 255/2" \
+        $(ok $([ "$(tr '\n' ' ' < "$dir/client_diff.txt")" = "2 6 255 2 " ]; echo $?)) \
+        "$(tr '\n' ' ' < "$dir/client_diff.txt")"
+    rm -rf "$dir/dec_before" "$dir/dec_after"
+    "$cachepack" unpack --cache "$dir/client_before" --rev osrs243 --src "$dir/dec_before" --types loc > /dev/null 2>&1
+    "$cachepack" unpack --cache "$dir/live/pair/$g1/client" --rev osrs243 --src "$dir/dec_after" --types loc \
+        > /dev/null 2>&1
+    python3 "$here/cache_groups.py" blocks "$dir/dec_before/configs/osrs243/all.loc" \
+        "$dir/dec_after/configs/osrs243/all.loc" > "$dir/client_blocks.txt"
+    check "decoded, exactly blueflower's name differs, and it is the edit" \
+        $(ok $([ "$(wc -l < "$dir/client_blocks.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> E2e flower$" "$dir/client_blocks.txt"; echo $?)) \
+        "$(head -3 "$dir/client_blocks.txt" | tr '\n' ' ')"
+    $ctl cfg-set loc:blueflower name "$flower" > "$dir/edit_client_back.log" 2>&1 && $ctl save > "$dir/save_client_back.log" 2>&1
+    run client_back
+    g2=$(built)
+    python3 "$here/cache_groups.py" diff "$dir/client_before" "$dir/live/pair/$g2/client" > "$dir/client_diff_back.txt"
+    check "the name put back: generation $g2's client is the first's in every group" \
+        $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_back.txt" ]; echo $?)) \
+        "$(tr '\n' ' ' < "$dir/client_diff_back.txt")"
+    rm -rf "$dir/client_before" "$dir/dec_before" "$dir/dec_after"
+fi
+
 # ---- check: Check compiles the world's own scripts ----
 if part check; then
     $ctl text-replace "rs2:$script_rel" "$script_find" "$script_broken" > "$dir/edit_broken.log" 2>&1
@@ -431,7 +475,7 @@ if part fail; then
     g1=$(next_gen)
     run fail_script
     check "RUN (fail_script) stops at the build" \
-        $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "step 7, 'the world's pair build (generation $g1) failed"; echo $?)) "$run_done"
+        $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "step 7, 'the pair build (generation $g1) failed"; echo $?)) "$run_done"
     check "its message is the compiler's own line, not make's Error tail" \
         $(ok $(echo "$run_done" | grep -q "$script_rel:[0-9]*:" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
     check "and says the session keeps generation $gen_good" $(ok $(echo "$run_done" | grep -q "the session keeps generation $gen_good"; echo $?)) ""
@@ -450,7 +494,7 @@ if part fail; then
         g2=$(next_gen)
         run fail_pack
         check "RUN (fail_pack): a broken world record stops the pair build" \
-            $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "the world's pair build (generation $g2) failed"; echo $?)) "$run_done"
+            $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "the pair build (generation $g2) failed"; echo $?)) "$run_done"
         check "its message is the packer's own line" \
             $(ok $(echo "$run_done" | grep -q "failed: \(torirspack\|cachepack\|sscompile\|maped-world-pair\)\|failed: .*enum" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
         check "the failed generation's folder is gone, generation $gen_good kept" \

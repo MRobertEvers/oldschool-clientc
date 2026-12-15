@@ -400,10 +400,9 @@ enum
  * live server runs. Everything a build writes lands under `live_dir`, which
  * must not be inside `content_dir` (ToriRSMapEd_SetupValid):
  *
- *   <live_dir>/scripts         the script pack (TORIRSSERVER_SCRIPT_OUT)
- *   <live_dir>/servpack        the server pack (SERVPACK_OUT)
- *   <live_dir>/cache           the client cache the live JS5 serves
- *   <live_dir>/map_archives.txt the squares the next client build repacks
+ *   <live_dir>/scripts         the session's compiled scripts (sscompile)
+ *   <live_dir>/pair/<n>        each build's pair: client/ (what the live JS5
+ *                              serves) and server/, its state beside them
  *   <live_dir>/saves           the launched server's saves and accounts
  *                              (TORIRSSERVER_SAVES), the play account's too
  *   <live_dir>/play            the play client's manifest, cache and prefs
@@ -537,10 +536,8 @@ struct ToriRSMapEdBuildSink
     /** One unit the tool rebuilt ("compiled server/scripts/...", "repacked
      *  varp"): what FACT_BUILD_DONE lists. */
     void (*unit)(void* user, const char* unit);
-    /** One archive the build wrote: what RUN's reload names. A client cache
-     *  build names (index, archive) of the client cache; a packs build names
-     *  (TORIRSMAPED_RELOAD_SERVPACK_INDEX, group) per server-pack group its
-     *  manifest diff found changed (ToriRSMapEd_BuildServPackDiff). */
+    /** One archive the build wrote: what RUN's reload names, (index,
+     *  archive) of the pair's client cache. */
     void (*archive)(void* user, uint32_t index, uint32_t archive);
 };
 
@@ -597,6 +594,16 @@ struct ToriRSMapEdBuildCommand
 };
 
 /**
+ * The pair a session builds and runs (src/maped/live-editor.mk
+ * maped-world-pair): its pack revconfig's own name -- a world (torirs), a
+ * labelled revision (osrs243, osrs1) -- or, for a session that named no pack
+ * revconfig, the tree's revision (`setup->rev`, osrs243). Every session has
+ * one: there is no other way a session's client or server is built.
+ */
+const char*
+ToriRSMapEd_PairName(const struct ToriRSMapEdSessionSetup* setup);
+
+/**
  * The command a job runs on `setup` -- the ONE place the make line is spelled,
  * used by the native runner to spawn and by the test runner to record.
  * Returns 0 for a `what` no command exists for.
@@ -615,14 +622,7 @@ ToriRSMapEd_BuildCommandFormat(
     char* out,
     size_t out_size);
 
-/** Write `<live_dir>/map_archives.txt` for `job`'s squares, one
- *  `maps=<(x << 8) | z>` row each (cachepack --archive-list). 1 on success. */
-int
-ToriRSMapEd_BuildWriteMapList(
-    const struct ToriRSMapEdSessionSetup* setup,
-    const struct ToriRSMapEdBuildJob* job);
-
-/** Feed `<cache>/client.changed` text (cp_incremental.h) to sink->archive,
+/** Feed `<pair>/client/client.changed` text (torirspack) to sink->archive,
  *  one `archive <table> <archive> <type>` row each. Returns the row count, or
  *  -1 for text that is not that file. */
 int
@@ -630,38 +630,6 @@ ToriRSMapEd_BuildParseChanged(
     const char* text,
     size_t length,
     const struct ToriRSMapEdBuildSink* sink);
-
-/** The reload row index that names a SERVER-PACK group, as the game server
- *  reads it (TORIRSSERVER_RELOAD_SERVPACK_INDEX, torirs_server_control.h). */
-#define TORIRSMAPED_RELOAD_SERVPACK_INDEX 255u
-
-/** The server-pack group a reload row names for a changed manifest archive
- *  (index, archive): the index itself, except the per-kind defaults (192)
- *  and client-id (193) groups, whose archive is the config kind -- those name
- *  the kind (its band group), since the server replaces a kind whole. */
-uint32_t
-ToriRSMapEd_BuildServPackReloadGroup(
-    uint32_t index,
-    uint32_t archive);
-
-/**
- * Diff two `server/pack/pack.manifest` texts (docs/serverpack.md "The
- * manifests"): every `archive <index> <archive> <hash> ...` line whose hash
- * changed, appeared or went is a changed archive, and each distinct group
- * among them (ToriRSMapEd_BuildServPackReloadGroup) goes to sink->archive once
- * as (TORIRSMAPED_RELOAD_SERVPACK_INDEX, group) -- the rows RUN's reload sends
- * so the game server re-reads those groups (hot-reload contract section 1).
- * `*out_groups` gets the row count. Returns the changed-archive count, or -1
- * when either text is not a server-pack manifest.
- */
-int
-ToriRSMapEd_BuildServPackDiff(
-    const char* before,
-    size_t before_length,
-    const char* after,
-    size_t after_length,
-    const struct ToriRSMapEdBuildSink* sink,
-    int* out_groups);
 
 /**
  * The line of a failed build's output that says why, out of its last
@@ -705,9 +673,9 @@ ToriRSMapEd_SetSpawner(const struct LaunchSessions_Spawner* spawner);
 /**
  * The native runner: starts ToriRSMapEd_BuildCommand's command through the
  * spawner with stdout and stderr in `<live_dir>/logs/build.log`, and reads
- * that log line by line as it grows. CLIENT_CACHE writes the map list first
- * and reports `<live_dir>/cache/client.changed`'s archives plus the squares'
- * map archives once make succeeds. Returns 0 with no spawner set (the web,
+ * that log line by line as it grows. A client build reports the pair's
+ * `client/client.changed` archives plus the squares' map archives once it
+ * succeeds. Returns 0 with no spawner set (the web,
  * or a host that set none), binding nothing.
  */
 int

@@ -735,6 +735,15 @@ build_arg(
     command->argc++;
 }
 
+const char*
+ToriRSMapEd_PairName(const struct ToriRSMapEdSessionSetup* setup)
+{
+    assert(setup);
+    if( Editor_AllocPackRevconfig()[0] )
+        return Editor_AllocPackRevconfigLabel();
+    return setup->rev;
+}
+
 int
 ToriRSMapEd_BuildCommand(
     const struct ToriRSMapEdSessionSetup* setup,
@@ -822,12 +831,21 @@ ToriRSMapEd_BuildCommand(
     if( !packs && !client )
         return 0;
 
-    /* A world's pair after the session's first build: the Submit driver
-     * that `make maped-world-pair` runs after its tools step, run directly
-     * from the session's object folder (src/maped/live-editor.mk). Its
-     * failures read as the recipe's did ("maped-world-pair: ...", the
-     * tools' own lines). */
-    if( job->tools_built && setup->obj_base[0] && Editor_AllocActiveWorld() && job->pair_generation > 0 )
+    /* Every session builds its revconfig's pair (src/maped/live-editor.mk
+     * maped-world-pair): a world's, a labelled revision's, or the tree's own
+     * revision's for a session that named no pack revconfig
+     * (ToriRSMapEd_PairName), into a folder of its own, the job's
+     * generation, its build state inside it (torirs_maped_live.c boots and
+     * reloads it), following the last good generation when there is one --
+     * and the session's first generation the repository's seed of the same
+     * pair when it is whole (torirspack submit --seed). */
+    assert(job->pair_generation > 0);
+
+    /* After the session's first build: the Submit driver that `make
+     * maped-world-pair` runs after its tools step, run directly from the
+     * session's object folder. Its failures read as the recipe's did
+     * ("maped-world-pair: ...", the tools' own lines). */
+    if( job->tools_built && setup->obj_base[0] )
     {
         char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
         char generation[16];
@@ -842,7 +860,7 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "--content%s%s", "", "");
         build_arg(out, "%s%s", setup->content_dir, "");
         build_arg(out, "--world%s%s", "", "");
-        build_arg(out, "%s%s", Editor_AllocPackRevconfigLabel(), "");
+        build_arg(out, "%s%s", ToriRSMapEd_PairName(setup), "");
         snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
         build_arg(out, "--pair-out%s%s", "", "");
         build_arg(out, "%s/pair/%s", setup->live_dir, generation);
@@ -852,10 +870,12 @@ ToriRSMapEd_BuildCommand(
             build_arg(out, "--pair-previous%s%s", "", "");
             build_arg(out, "%s/pair/%s", setup->live_dir, generation);
         }
+        build_arg(out, "--seed%s%s", "", "");
+        build_arg(out, "%s/build/servcache/%s", setup->repo_root, ToriRSMapEd_PairName(setup));
         build_arg(out, "--repo%s%s", "", "");
         build_arg(out, "%s%s", setup->repo_root, "");
-        /* make's TORIRSSERVER_CACHE_BASE for a world: the revision's cache
-         * in the repository. */
+        /* make's TORIRSSERVER_CACHE_BASE: the revision's cache in the
+         * repository. */
         build_arg(out, "--cache-base%s%s", "", "");
         build_arg(out, "%s/cache.%s", setup->repo_root, setup->rev);
         snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", setup->repo_root, setup->obj_base, exe);
@@ -868,16 +888,8 @@ ToriRSMapEd_BuildCommand(
     build_arg(out, "-C%s%s", "", "");
     build_arg(out, "%s/src%s", setup->repo_root, "");
     build_arg(out, "--no-print-directory%s%s", "", "");
-    /* maped-run-build's two halves run side by side in this one make: a
-     * second make under it parsed src/makefile again (0.45 s a RUN). */
-    if( job->what == TORIRSMAPED_BUILD_RUN )
-        build_arg(out, "-j2%s%s", "", "");
-    /* src/maped/live-editor.mk: maped-live-packs seeds a brand-new session from
-     * the tree's own pack outputs, then tools/build_packs.py under the
-     * project's own target (the script pack and the server pack,
-     * incremental); maped-client-cache is cachepack pack
-     * --incremental into the live cache, then the named map squares;
-     * maped-run-build is both at once under -j2. */
+    /* src/maped/live-editor.mk: BUILD packs, BUILD client cache and RUN are
+     * the one pair (maped-world-pair), the tools built first. */
     if( job->what == TORIRSMAPED_BUILD_PACKS )
         build_arg(out, "maped-live-packs%s%s", "", "");
     else if( job->what == TORIRSMAPED_BUILD_CLIENT_CACHE )
@@ -888,17 +900,10 @@ ToriRSMapEd_BuildCommand(
     /* The session's own object folder: its tools, not the makefile's default. */
     if( setup->obj_base[0] )
         build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
-    /* The manifest's pack revconfig, regenerated first (maped-pack-revconfig). */
-    if( Editor_AllocPackRevconfig()[0] )
-        build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", Editor_AllocPackRevconfigLabel(), "");
-    /* A world's RUN builds its pair into a folder of its own, the job's
-     * generation, its build state inside it (maped-world-pair;
-     * torirs_maped_live.c boots and reloads it), following the last good
-     * generation when there is one. */
-    if( Editor_AllocActiveWorld() )
+    build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", ToriRSMapEd_PairName(setup), "");
+    build_arg(out, "TORIRSSERVER_CACHE_BASE=%s/cache.%s", setup->repo_root, setup->rev);
     {
         char generation[16];
-        assert(job->pair_generation > 0);
         snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
         build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", setup->live_dir, generation);
         if( job->pair_previous > 0 )
@@ -906,21 +911,6 @@ ToriRSMapEd_BuildCommand(
             snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
             build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", setup->live_dir, generation);
         }
-    }
-    if( packs )
-    {
-        build_arg(out, "TORIRSSERVER_SCRIPT_OUT=%s/scripts%s", setup->live_dir, "");
-        build_arg(out, "SERVPACK_OUT=%s/servpack%s", setup->live_dir, "");
-    }
-    if( client && !Editor_AllocActiveWorld() )
-    {
-        build_arg(out, "MAPED_LIVE_CACHE=%s/cache%s", setup->live_dir, "");
-        build_arg(out, "TORIRSSERVER_CACHE_BASE=%s%s", setup->base_cache, "");
-        build_arg(out, "MAPED_CACHE_REV=%s%s", setup->rev, "");
-        if( job->square_count > 0 )
-            build_arg(out, "MAPED_MAP_ARCHIVES=%s/map_archives.txt%s", setup->live_dir, "");
-        else
-            build_arg(out, "MAPED_MAP_ARCHIVES=%s%s", "", "");
     }
     /* Nothing of the object directory is compiled by these targets: the
      * verifier's half second per make is not owed (src/makefile). */
@@ -982,41 +972,6 @@ ToriRSMapEd_BuildCommandFormat(
 }
 
 int
-ToriRSMapEd_BuildWriteMapList(
-    const struct ToriRSMapEdSessionSetup* setup,
-    const struct ToriRSMapEdBuildJob* job)
-{
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
-    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 40];
-    FILE* file;
-    int ok = 1;
-
-    assert(setup);
-    assert(job);
-    assert(job->squares || job->square_count == 0);
-
-    snprintf(path, sizeof(path), "%s/map_archives.txt", setup->live_dir);
-    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
-    file = fopen(temporary, "wb");
-    if( !file )
-        return 0;
-    fprintf(file, "# The squares the editor saved since the last client build "
-                  "(torirsmaped/torirs_maped_build.h).\n");
-    for( int i = 0; i < job->square_count; i++ )
-    {
-        int const x = job->squares[2 * i];
-        int const z = job->squares[2 * i + 1];
-        if( x < 0 || x > 255 || z < 0 || z > 255 )
-            continue;
-        if( fprintf(file, "maps=%d\n", (x << 8) | z) < 0 )
-            ok = 0;
-    }
-    if( fclose(file) != 0 )
-        ok = 0;
-    return ok && build_replace_file(temporary, path) == 0;
-}
-
-int
 ToriRSMapEd_BuildParseChanged(
     const char* text,
     size_t length,
@@ -1053,232 +1008,6 @@ ToriRSMapEd_BuildParseChanged(
     }
     return rows;
 }
-
-/* ---- the server pack's manifest diff -------------------------------------- */
-
-/* One `archive <index> <archive> <hash> <rev> <type>` line of a server-pack
- * manifest (docs/serverpack.md "The manifests"). */
-struct build_servpack_row
-{
-    uint32_t index;
-    uint32_t archive;
-    unsigned long long hash;
-};
-
-static int
-build_servpack_row_compare(
-    const void* a,
-    const void* b)
-{
-    const struct build_servpack_row* left = a;
-    const struct build_servpack_row* right = b;
-
-    if( left->index != right->index )
-        return left->index < right->index ? -1 : 1;
-    if( left->archive != right->archive )
-        return left->archive < right->archive ? -1 : 1;
-    return 0;
-}
-
-/* Every archive line of `text`, sorted. Returns the row count (*out owned by
- * the caller, NULL for none), or -1 when the text is not a server-pack
- * manifest. */
-static int
-build_servpack_rows(
-    const char* text,
-    size_t length,
-    struct build_servpack_row** out)
-{
-    struct build_servpack_row* rows = NULL;
-    int count = 0;
-    int capacity = 0;
-    size_t at = 0;
-    int header = 0;
-
-    assert(text || length == 0);
-    assert(out);
-    *out = NULL;
-    while( at < length )
-    {
-        char line[512];
-        size_t end = at;
-        unsigned index;
-        unsigned archive;
-        unsigned long long hash;
-
-        while( end < length && text[end] != '\n' )
-            end++;
-        if( end - at < sizeof(line) )
-        {
-            memcpy(line, text + at, end - at);
-            line[end - at] = '\0';
-        }
-        else
-            line[0] = '\0'; /* an input path that long is no archive line */
-        at = end + 1;
-        if( strncmp(line, "torirs-server-pack ", 19) == 0 )
-            header = 1;
-        if( strncmp(line, "archive ", 8) != 0 )
-            continue;
-        if( sscanf(line, "archive %u %u %llx", &index, &archive, &hash) != 3 )
-        {
-            free(rows);
-            return -1;
-        }
-        if( count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 4096;
-            rows = realloc(rows, (size_t)capacity * sizeof(*rows));
-            assert(rows);
-        }
-        rows[count].index = index;
-        rows[count].archive = archive;
-        rows[count].hash = hash;
-        count++;
-    }
-    if( !header )
-    {
-        free(rows);
-        return -1;
-    }
-    if( count > 1 )
-        qsort(rows, (size_t)count, sizeof(*rows), build_servpack_row_compare);
-    *out = rows;
-    return count;
-}
-
-uint32_t
-ToriRSMapEd_BuildServPackReloadGroup(
-    uint32_t index,
-    uint32_t archive)
-{
-    /* The defaults (192) and client-id (193) groups hold one archive per
-     * config kind, at archive = kind: the server reloads a kind whole, so the
-     * row names the kind's band group, which it reads as that kind. */
-    if( (index == 192u || index == 193u) && archive < 64u )
-        return archive;
-    return index;
-}
-
-int
-ToriRSMapEd_BuildServPackDiff(
-    const char* before,
-    size_t before_length,
-    const char* after,
-    size_t after_length,
-    const struct ToriRSMapEdBuildSink* sink,
-    int* out_groups)
-{
-    struct build_servpack_row* old_rows;
-    struct build_servpack_row* new_rows;
-    int old_count;
-    int new_count;
-    int i = 0;
-    int j = 0;
-    int changed = 0;
-    /* One reload row per group: a kind is replaced whole, so 400 changed
-     * archives of loc are still one row. */
-    uint8_t named[256];
-
-    assert(sink);
-    assert(out_groups);
-    *out_groups = 0;
-    old_count = build_servpack_rows(before, before_length, &old_rows);
-    if( old_count < 0 )
-        return -1;
-    new_count = build_servpack_rows(after, after_length, &new_rows);
-    if( new_count < 0 )
-    {
-        free(old_rows);
-        return -1;
-    }
-    memset(named, 0, sizeof(named));
-    while( i < old_count || j < new_count )
-    {
-        int order;
-        uint32_t index;
-        uint32_t archive;
-        uint32_t group;
-
-        if( i >= old_count )
-            order = 1;
-        else if( j >= new_count )
-            order = -1;
-        else
-            order = build_servpack_row_compare(&old_rows[i], &new_rows[j]);
-        if( order == 0 )
-        {
-            int same = old_rows[i].hash == new_rows[j].hash;
-            index = new_rows[j].index;
-            archive = new_rows[j].archive;
-            i++;
-            j++;
-            if( same )
-                continue;
-        }
-        else if( order < 0 )
-        {
-            /* gone from the new pack */
-            index = old_rows[i].index;
-            archive = old_rows[i].archive;
-            i++;
-        }
-        else
-        {
-            /* new in the new pack */
-            index = new_rows[j].index;
-            archive = new_rows[j].archive;
-            j++;
-        }
-        changed++;
-        group = ToriRSMapEd_BuildServPackReloadGroup(index, archive);
-        if( group > 254u || named[group] )
-            continue;
-        named[group] = 1;
-        (*out_groups)++;
-        if( sink->archive )
-            sink->archive(sink->user, TORIRSMAPED_RELOAD_SERVPACK_INDEX, group);
-    }
-    free(old_rows);
-    free(new_rows);
-    return changed;
-}
-
-#if TORIRSMAPED_JOBS_NATIVE
-/* `path` read whole into a malloc'd buffer (NUL-terminated), or NULL. Only
- * the native runner reads a file (the server pack's manifest before and
- * after a packs build), so the web, which has no runner, carries no copy. */
-static char*
-build_read_whole(
-    const char* path,
-    size_t* out_length)
-{
-    FILE* file = fopen(path, "rb");
-    char* text;
-    long size;
-
-    *out_length = 0;
-    if( !file )
-        return NULL;
-    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) < 0 || fseek(file, 0, SEEK_SET) != 0 )
-    {
-        fclose(file);
-        return NULL;
-    }
-    text = malloc((size_t)size + 1);
-    assert(text);
-    if( fread(text, 1, (size_t)size, file) != (size_t)size )
-    {
-        free(text);
-        fclose(file);
-        return NULL;
-    }
-    fclose(file);
-    text[size] = '\0';
-    *out_length = (size_t)size;
-    return text;
-}
-#endif /* TORIRSMAPED_JOBS_NATIVE */
 
 /** `needle` in `text`, ignoring ASCII case. */
 static int
@@ -1379,7 +1108,7 @@ static int
 build_line_is_tool(const char* line)
 {
     static const char* const tools[] = { "torirspack", "sscompile", "cachepack", "torirsserver",
-        "maped-world-pair", "maped-pack-revconfig", "maped-client-cache", "maped-live-seed", NULL };
+        "maped-world-pair", NULL };
     char program[64];
 
     build_line_program(line, program, sizeof(program));
@@ -1768,10 +1497,6 @@ struct build_native
     char* path_env;
     char partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t partial_length;
-    /** A packs build: `<live>/servpack/pack.manifest` as it was before the
-     *  build (NULL when there was none), diffed against the one it wrote. */
-    char* servpack_before;
-    size_t servpack_before_length;
     /** The session's tools are built: a `make maped-world-pair` of this
      *  server got past its maped-world-tools step (the recipe's driver
      *  spoke, "maped-world-pair: ..."). Later world builds run the driver
@@ -2094,21 +1819,6 @@ build_native_start(
     snprintf(logs, sizeof(logs), "%s/logs", native->setup.live_dir);
     jobs_mkdir(logs);
     snprintf(native->log_path, sizeof(native->log_path), "%s/logs/build.log", native->setup.live_dir);
-    free(native->servpack_before);
-    native->servpack_before = NULL;
-    native->servpack_before_length = 0;
-    if( job->what == TORIRSMAPED_BUILD_PACKS || job->what == TORIRSMAPED_BUILD_RUN )
-    {
-        char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
-        snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->setup.live_dir);
-        native->servpack_before = build_read_whole(path, &native->servpack_before_length);
-    }
-    if( (job->what == TORIRSMAPED_BUILD_CLIENT_CACHE || job->what == TORIRSMAPED_BUILD_RUN)
-        && native->job.square_count > 0 && !ToriRSMapEd_BuildWriteMapList(&native->setup, &native->job) )
-    {
-        TORIRS_ERR("torirsmaped: cannot write %s/map_archives.txt\n", native->setup.live_dir);
-        return EDITOR_HOST_IO_ERROR;
-    }
     for( int i = 0; i < command.argc; i++ )
         argv[i] = command.argv[i];
     argv[command.argc] = NULL;
@@ -2142,48 +1852,6 @@ build_native_line(
         sink->line(sink->user, line);
     if( sink->unit && ToriRSMapEd_BuildLineUnit(line, unit, sizeof(unit)) )
         sink->unit(sink->user, unit);
-}
-
-/* After a packs build: every server-pack archive whose manifest line moved
- * becomes a reload row (TORIRSMAPED_RELOAD_SERVPACK_INDEX, group), and one
- * line says how many. */
-static void
-build_native_servpack_diff(
-    struct build_native* native,
-    const struct ToriRSMapEdBuildSink* sink)
-{
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 32];
-    char line[256];
-    char* after;
-    size_t after_length;
-    int groups = 0;
-    int changed;
-
-    snprintf(path, sizeof(path), "%s/servpack/pack.manifest", native->setup.live_dir);
-    after = build_read_whole(path, &after_length);
-    if( !native->servpack_before || !after )
-    {
-        snprintf(line, sizeof(line), "servpack: no manifest %s the build; no server-pack group "
-                                     "is reloaded",
-            native->servpack_before ? "after" : "before");
-        changed = -2;
-    }
-    else
-    {
-        changed = ToriRSMapEd_BuildServPackDiff(native->servpack_before, native->servpack_before_length,
-            after, after_length, sink, &groups);
-        if( changed < 0 )
-            snprintf(line, sizeof(line), "servpack: %s is not a server-pack manifest", path);
-        else
-            snprintf(line, sizeof(line), "servpack: %d archive(s) changed in %d group(s)", changed,
-                groups);
-    }
-    if( sink->line )
-        sink->line(sink->user, line);
-    free(after);
-    free(native->servpack_before);
-    native->servpack_before = NULL;
-    native->servpack_before_length = 0;
 }
 
 static int
@@ -2256,17 +1924,12 @@ build_native_poll(
         *out_status = EDITOR_HOST_BAKE_FAILED;
         return 0;
     }
-    if( native->job.what == TORIRSMAPED_BUILD_PACKS || native->job.what == TORIRSMAPED_BUILD_RUN )
-        build_native_servpack_diff(native, sink);
     if( native->job.what == TORIRSMAPED_BUILD_CLIENT_CACHE || native->job.what == TORIRSMAPED_BUILD_RUN )
     {
         char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
         FILE* file;
-        if( native->job.pair_generation > 0 )
-            snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->setup.live_dir,
-                (unsigned)native->job.pair_generation);
-        else
-            snprintf(path, sizeof(path), "%s/cache/client.changed", native->setup.live_dir);
+        snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->setup.live_dir,
+            (unsigned)native->job.pair_generation);
         file = fopen(path, "rb");
         if( file )
         {
@@ -2331,7 +1994,6 @@ build_native_free(void* ctx)
     build_native_cancel(native);
     build_service_free(native->service);
     free(native->request);
-    free(native->servpack_before);
     free(native->path_env);
     free(native);
 }
@@ -3124,13 +2786,6 @@ jobs_build_prepare(
 
 static int64_t jobs_now_ms(void);
 
-/** 1 when the session builds a world's pair (its builds take a generation). */
-static int
-jobs_pair_world(void)
-{
-    return Editor_AllocActiveWorld() != NULL;
-}
-
 /** <live>/pair/<generation>, or its `half` ("client", "server") when given. */
 static void
 jobs_pair_path(
@@ -3312,7 +2967,7 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
     int doomed_count = 0;
     int old_layout = 0;
 
-    if( !jobs->have_setup || !jobs_pair_world() )
+    if( !jobs->have_setup )
         return;
     /* The store keeps its generations and prunes them itself, when its
      * service opens, never below the floor this server gives it. */
@@ -3376,7 +3031,7 @@ jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
 static void
 jobs_pair_service(struct ToriRSMapEdJobs* jobs)
 {
-    if( !jobs->have_setup || !jobs_pair_world() )
+    if( !jobs->have_setup )
         return;
     if( !jobs->pair_loaded )
     {
@@ -3483,8 +3138,8 @@ jobs_build_start(
     else
     {
         status = jobs_build_prepare(maped, &job);
-        /* On a world every pair build writes a generation of its own. */
-        if( status == EDITOR_HOST_OK && jobs->have_setup && jobs_pair_world()
+        /* Every pair build writes a generation of its own. */
+        if( status == EDITOR_HOST_OK && jobs->have_setup
             && (what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE
                 || what == TORIRSMAPED_BUILD_RUN) )
         {
@@ -3773,46 +3428,23 @@ jobs_build_finished(
     {
         char message[JOBS_BUILD_TAIL_LINE + 160];
         char why[JOBS_BUILD_TAIL_LINE];
-        const char* which = ToriRSMapEd_BuildWhatName(what);
         uint32_t step = TORIRSMAPED_RUN_STEP_BUILD;
 
         jobs_build_failure_line(jobs, why, sizeof(why));
-        if( what == TORIRSMAPED_BUILD_RUN )
-        {
-            /* The two halves ran at once: make's error lines name the half
-             * that failed. */
-            int packs_failed = 0;
-            int client_failed = 0;
-            for( int i = 0; i < jobs->build_tail_count; i++ )
-            {
-                const char* text = jobs->build_tail[(jobs->build_tail_head + i) % JOBS_BUILD_TAIL];
-                if( strstr(text, "[torirsserver-packs]") || strstr(text, "== packs: FAILED") )
-                    packs_failed = 1;
-                if( strstr(text, "[maped-client-cache]") )
-                    client_failed = 1;
-            }
-            which = packs_failed && client_failed ? "packs and client cache"
-                    : packs_failed              ? "packs"
-                    : client_failed             ? "client cache"
-                                                : "packs and client cache";
-        }
-        else if( what == TORIRSMAPED_BUILD_PACKS )
+        if( what == TORIRSMAPED_BUILD_PACKS )
             step = TORIRSMAPED_RUN_STEP_PACKS;
         else if( what == TORIRSMAPED_BUILD_CLIENT_CACHE )
             step = TORIRSMAPED_RUN_STEP_CLIENT_CACHE;
         /* RUN stops here: nothing is launched or reloaded on a failed build. */
-        if( generation > 0 && jobs->pair_built > 0 )
+        if( jobs->pair_built > 0 )
             snprintf(message, sizeof(message),
-                "the world's pair build (generation %u) failed%s%s; nothing was reloaded: the session keeps "
+                "the pair build (generation %u) failed%s%s; nothing was reloaded: the session keeps "
                 "generation %u, its last good build",
                 (unsigned)generation, why[0] ? ": " : "", why, (unsigned)jobs->pair_built);
-        else if( generation > 0 )
-            snprintf(message, sizeof(message),
-                "the world's pair build (generation %u) failed%s%s; nothing was launched or reloaded",
-                (unsigned)generation, why[0] ? ": " : "", why);
         else
-            snprintf(message, sizeof(message), "the %s build failed%s%s; nothing was launched or reloaded",
-                which, why[0] ? ": " : "", why);
+            snprintf(message, sizeof(message),
+                "the pair build (generation %u) failed%s%s; nothing was launched or reloaded",
+                (unsigned)generation, why[0] ? ": " : "", why);
         jobs_run_finish(maped, status, step, message, NULL, NULL, 0);
         return;
     }

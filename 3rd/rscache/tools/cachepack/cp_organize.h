@@ -125,6 +125,12 @@ cp_client_crcs_check(
     struct CP_Ctx* ctx,
     const char* out_dir);
 
+/** The labelled revision's own cache, where cp_client_crcs_check reads a
+ *  refused group back to name the records and keys that differ (torirspack
+ *  build --official DIR). NULL or "": it names the group alone. */
+void
+cp_client_crcs_official(const char* cache_dir);
+
 /** Forget what cp_client_crcs_has loaded (cp_rev_close). */
 void
 cp_client_crcs_drop(void);

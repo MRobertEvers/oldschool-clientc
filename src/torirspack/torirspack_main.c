@@ -89,6 +89,8 @@
 #include "torirspack_mapspawns.h"
 #include "rscache_packsources.h"
 #include "torirspack_policy.h"
+#include "cp_organize.h"
+#include "torirspack_seed.h"
 #include "torirspack_server.h"
 #include "torirspack_submit.h"
 
@@ -194,13 +196,15 @@ usage(void)
             "                         [--base DIR | --exact] [--rev NAME] [--state FILE]\n"
             "                         [--previous-client DIR --previous-state FILE]\n"
             "                         [--previous-server DIR] [--verify-content]\n"
+            "                         [--seed] [--official DIR]\n"
             "       (check, client, server, build: [--scripts-dir DIR] reads the compiled scripts\n"
             "        from DIR instead of the layout's [sources] scripts)\n"
             "       torirspack stamp-check <client cache dir> <server cache dir>\n"
+            "       torirspack seed-check <dir> <pack_revconfig>\n"
             "       torirspack dump-reads <state>.reads\n"
             "       torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
             "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
-            "                         [--sscompile EXE] [--python EXE]   (torirspack_submit.h)\n"
+            "                         [--sscompile EXE] [--python EXE] [--seed DIR]   (torirspack_submit.h)\n"
             "       torirspack compare-server <server pack dir> <server cache dir> --content DIR\n"
             "       torirspack compare-scripts <sscompile output dir> <server cache dir>\n"
             "       torirspack compare-spawns <pack_revconfig> <server cache dir>\n"
@@ -2053,11 +2057,18 @@ torirspack_command(
     const char* base = NULL;
     int exact = 0;
     int verify_content = 0;
+    /* `--seed`: the pair is one a session may start from (torirspack_seed.h):
+     * `<state>.seed` is written last. */
+    int seed = 0;
     const char* rev = NULL;
     const char* state_path = NULL;
     const char* previous_client = NULL;
     const char* previous_state = NULL;
     const char* previous_server = NULL;
+    /* The previous state the ids are carried over from: --previous-state,
+     * also when nothing else of a previous pair is followed (another
+     * torirspack built it). */
+    const char* ids_state = NULL;
     /* `--generation <session>`: the development store's build (devstore.h):
      * the outputs are scratch, and what moved becomes the session's next
      * generation, over `--client-base` (the revision's cache). With
@@ -2094,6 +2105,25 @@ torirspack_command(
             return 2;
         }
         return stamp_check(argv[2], argv[3]) ? 0 : 1;
+    }
+    /* `seed-check <dir> <pack_revconfig>`: would a session's first
+     * generation follow <dir> (torirspack_seed.h)? 0 yes; 1, and why. */
+    if( strcmp(command, "seed-check") == 0 )
+    {
+        char why[1200];
+
+        if( argc != 4 )
+        {
+            usage();
+            return 2;
+        }
+        if( TorirsPack_SeedCheck(argv[2], argv[3], why, sizeof(why)) )
+        {
+            printf("torirspack: seed %s: whole, a build of %s may follow it\n", argv[2], argv[3]);
+            return 0;
+        }
+        printf("torirspack: seed %s: not followed: %s\n", argv[2], why);
+        return 1;
     }
     if( strcmp(command, "dump-reads") == 0 )
     {
@@ -2172,6 +2202,13 @@ torirspack_command(
             exact = 1;
         else if( strcmp(argv[i], "--verify-content") == 0 )
             verify_content = 1;
+        else if( strcmp(argv[i], "--seed") == 0 )
+            seed = 1;
+        /* The labelled revision's own cache: a group its build refuses
+         * (client.crcs) is read back from it to name the records and keys
+         * that differ (cp_client_crcs_official). */
+        else if( strcmp(argv[i], "--official") == 0 && i + 1 < argc )
+            cp_client_crcs_official(argv[++i]);
         else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
             g_scripts_dir = argv[++i];
         else if( strcmp(argv[i], "--generation") == 0 && i + 1 < argc )
@@ -2223,6 +2260,33 @@ torirspack_command(
     {
         usage();
         return 2;
+    }
+    if( seed && !(exact && is_build && state_path && !gen_session) )
+    {
+        fprintf(stderr, "torirspack: --seed is for `build --exact --state FILE` into folders of its own "
+                        "(not a generation)\n");
+        return 2;
+    }
+
+    /* Who builds (torirspack_seed.h): named before any read is noted. A
+     * state this build writes loses its builder and seed files now, so a
+     * build that dies leaves neither. A previous pair another torirspack
+     * built is not followed: only its ids are carried over. */
+    (void)TorirsPack_BuilderId();
+    if( state_path && is_build )
+        TorirsPack_BuilderForget(state_path);
+    ids_state = previous_state;
+    if( previous_state )
+    {
+        char why[600];
+
+        if( !TorirsPack_BuilderSame(previous_state, why, sizeof(why)) )
+        {
+            printf("torirspack: the previous build is not followed: %s; only its ids are carried over\n", why);
+            previous_client = NULL;
+            previous_server = NULL;
+            previous_state = NULL;
+        }
     }
 
     /* What the build reads, kept beside its state (`<state>.reads`) for the
@@ -2337,8 +2401,8 @@ torirspack_command(
         const char* state_in = state_path;
         struct stat info;
 
-        if( state_path && previous_state && stat(state_path, &info) != 0 )
-            state_in = previous_state;
+        if( state_path && ids_state && stat(state_path, &info) != 0 )
+            state_in = ids_state;
         ok = session_load(S, path, state_in);
         if( resident && ok )
             layout_remember(S);
@@ -2950,6 +3014,15 @@ torirspack_command(
     }
     else
         printf("torirspack: %s checks\n", path);
+    /* Who built it, and (--seed) the seed file: last, after the pair and
+     * every file of its state are in place. */
+    if( ok && is_build && state_path )
+    {
+        if( !TorirsPack_BuilderWrite(state_path) )
+            printf("torirspack: %s.builder not written: no later build follows this one\n", state_path);
+        if( seed && !TorirsPack_SeedWrite(state_path, path, client_out, server_out) )
+            ok = 0;
+    }
     if( !resident || !g_res.open )
         session_free(S);
     if( resident && !g_res.open )

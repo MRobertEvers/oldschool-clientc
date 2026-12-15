@@ -6,15 +6,16 @@
 #
 # run.sh's session plays a scriptrun bot, which refuses a real client; this one
 # is the session as the Live panel launches it for a person: the real
-# torirsserver and js5_server on the session's packs and cache, and the play
-# client (src/torirs, LIVE_E2E_PLAY_BIN) logged in through the session's JS5 as
+# torirsserver on the session's pair (the tree's revision's, as a session that
+# names no pack revconfig builds it), and the play client (src/torirs,
+# LIVE_E2E_PLAY_BIN) logged in through the game server's own JS5 as
 # the session's dev account, with the fresh_lumbridge save so it does not start
 # on Tutorial Island. Everything is written under src/<obj>/tmp/live_play/;
 # OSRS-Content is only read.
 #
 # 1. torirsmaped serves a writable mirror (mirror.py) with --live-dir live/.
-# 2. tile-height spike A, `run` with the session DOWN: the RUN saves, builds both
-#    packs and the client cache, finds no server, launches the session on what it
+# 2. tile-height spike A, `run` with the session DOWN: the RUN saves, builds the
+#    session's pair, finds no server, launches the session on what it
 #    just built and starts the play client; `play` waits until the server lists
 #    the account. The main torirsserver builds its world at that login (the
 #    control link answers before it).
@@ -23,7 +24,7 @@
 #    in the running client", and the server's login count stays at 1.
 # 4. the play client is killed; `run`: "restarted the play client (it had
 #    exited)"; it logs in again (login count 2).
-# 5. live-detach stops the server, js5_server and the play client; the tree is
+# 5. live-detach stops the server and the play client (no js5_server runs); the tree is
 #    checked untouched.
 #
 # LIVE_E2E_SHOTS=<dir> gives the play client a film strip there
@@ -77,10 +78,6 @@ python3 "$here/mirror.py" "$content_src" "$dir/content" || exit 2
 if [ -n "${LIVE_E2E_MIRROR_HOOK:-}" ]; then
     $LIVE_E2E_MIRROR_HOOK "$dir/content" || { say "the mirror hook failed"; exit 2; }
 fi
-cp -R "$content_src/server/pack" "$dir/live/servpack"
-cp -R "$content_src/server/scripts/build" "$dir/live/scripts"
-cp -R "$repo/cache.$content_rev/" "$dir/live/cache"
-say "live dir ready: $(du -sh "$dir/live" | cut -f1)"
 
 shots_env=""
 if [ -n "${LIVE_E2E_SHOTS:-}" ]; then
@@ -118,7 +115,7 @@ $ctl run 3600 > "$dir/run_a.log" 2>&1
 rc=$?
 say "RUN (A) took $(( $(date +%s) - started ))s"
 check "RUN (A) with the session down finishes" $([ $rc = 0 ] && echo 1 || echo 0) "$(grep '^RUN done' "$dir/run_a.log")"
-grep '^RUN done' "$dir/run_a.log" | grep -q "launched it on the new packs and cache; play client started as $user"
+grep '^RUN done' "$dir/run_a.log" | grep -q "launched it on the new pair, generation [0-9]*; play client started as $user"
 check "RUN (A) launched the session and started the play client" $([ $? = 0 ] && echo 1 || echo 0) ""
 started=$(date +%s)
 $ctl play 300 > "$dir/play_a.log" 2>&1
@@ -181,8 +178,8 @@ check "LIVE_DETACH stops the launched session" $([ $? = 0 ] && echo 1 || echo 0)
 sleep 1
 kill -0 "$pid_c" 2>/dev/null
 check "the play client stopped with the session" $([ $? = 0 ] && echo 0 || echo 1) "pid $pid_c"
-pgrep -f "js5_server --cache $dir/live/cache" > /dev/null
-check "js5_server stopped with the session" $([ $? = 0 ] && echo 0 || echo 1) ""
+pgrep -f "js5_server --cache $dir/live" > /dev/null
+check "no js5_server runs (the game server's own JS5 served the pair)" $([ $? = 0 ] && echo 0 || echo 1) ""
 
 check "OSRS-Content m50_50.jm2 untouched" \
     $([ "$(cksum < "$content_src/maps/$content_rev/m50_50.jm2")" = "$before_map" ] && echo 1 || echo 0) ""

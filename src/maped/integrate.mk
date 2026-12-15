@@ -31,8 +31,11 @@ maped-live-e2e-extras: torirsmaped torirsmapedctl torirsserver js5-server sscomp
 		LIVE_E2E_PARTS="run script spawn" sh maped/test/live_e2e/run.sh
 
 # The tree's labelled revision (osrs243): client-side saves refused,
-# server-only saves under server/scripts/osrs243/ (run_revision.sh). Seconds.
-maped-live-e2e-revision: torirsmaped torirsmapedctl sscompile
+# server-only saves under server/scripts/osrs243/, and the session's pair
+# built: its client Jagex's cache in every group, a hand-made client edit
+# refused by the build naming its record and key (run_revision.sh). A minute
+# or two (the pair from nothing, unless the repository's seed is whole).
+maped-live-e2e-revision: torirsmaped torirsmapedctl sscompile torirspack
 	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_OBJ_BASE=$(PLATFORM_OBJ_BASE) sh maped/test/live_e2e/run_revision.sh
 
 # ---------------------------------------------------------------------------
