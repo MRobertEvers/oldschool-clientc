@@ -1,5 +1,11 @@
 # Mourning's End Part II -- pinned wiki brief
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Content-parity source for `quest_mourningsendpartii`. Pinned 2026-09-23 for the
 parity1b pass (mourningsendpartii's Temple of Light leg). LostCity has no
 implementation of this quest (2005-era content, past its Sept 2004 cutoff --

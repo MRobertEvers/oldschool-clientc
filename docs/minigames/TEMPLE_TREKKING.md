@@ -1,5 +1,11 @@
 # Temple Trekking / Burgh de Rott Ramble
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Written 2026-08-17; **implemented the same day** — see §12 for what shipped
 > and §13 for what is still unverified. The plan below is kept as written
 > because the measurements in it are the spec; §12 records where building it

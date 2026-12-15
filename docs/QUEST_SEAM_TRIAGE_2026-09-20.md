@@ -1,5 +1,11 @@
 # Seam triage, 2026-09-20 (the pass that ran out of budget)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Fourteen non-green tier 1 rows grouped by seam by the Opus triage of `tools/quest_gate/seam_fixer.workflow.js`. Every fix agent and the closer failed at launch on the weekly usage limit (resets 2026-09-22 15:00 America/Chicago); the partial edits the agents left before dying are saved as `build/seam_partial/{driver,content}.patch` (untracked) and both trees were restored to HEAD. Resume by re-running the seam fixer; this is the triage it will re-derive.
 
 ## driver: chat-page-not-ready-at-play-entry

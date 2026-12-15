@@ -968,9 +968,9 @@ revision's, compiled by every world on it that does not replace it) or
 the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
 order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
 rows carry `config_rank`: 1 the world's own record, 2 its own server
-section, 3 another authored section it builds, 4 the cache record
-(`configs/<rev>/all.<type>`, shared by every world on the revision), 5
-generated.
+section, 3 another authored section it builds, 4 the revision's record (its
+home, shared by every world on the revision), 5 generated (no record is any
+more: the layers are folded into the homes, docs/ORGANIZE.md).
 
 ### links
 `links entity=npc:hans` -> `{world, entity, category, triggers: [rows],

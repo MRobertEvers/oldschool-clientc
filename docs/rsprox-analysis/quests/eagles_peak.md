@@ -1,5 +1,11 @@
 # Eagles' Peak, from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-11-30 from one session: **RSProx index 4696** (rev 243.1, world 484,
 2026-11-28, the owner's own account). The whole quest is played in it end to end,
 ticks [107..2670]; a box trap set by the recorder at [2521..2617] to catch a second

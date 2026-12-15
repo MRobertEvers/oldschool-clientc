@@ -1,5 +1,11 @@
 # Finishing Crafting
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Plan to take `skill_crafting/` from its LostCity-era vertical slice to the
 complete [Crafting](https://oldschool.runescape.wiki/w/Crafting) skill. The
 wiki is the authority for content (products, levels, XP, materials, gates); the

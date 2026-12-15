@@ -1,5 +1,11 @@
 # Inferno sound — the search, the sources, and what is still open
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **Superseded (2026-10-18) for the Zuk fight, every Jad and every wave mob.** Recorded Jagex
 > packets now give the exact sounds, delays and ranges: [zuk.md](rsprox-analysis/inferno/zuk.md)
 > and [mobs.md](rsprox-analysis/inferno/mobs.md) under docs/rsprox-analysis/inferno/.

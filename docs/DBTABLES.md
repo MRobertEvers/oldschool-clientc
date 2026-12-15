@@ -1,5 +1,11 @@
 # dbtables — the client database, and the two populations in it
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 What a dbtable is, where the two populations come from, how each is named, and
 how server content reads one. Written from `docs/DBTABLE_NAMING_PLAN.md`'s
 execution; every number below says where it was measured.

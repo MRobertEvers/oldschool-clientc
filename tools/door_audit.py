@@ -11,7 +11,7 @@ because the gap left behind is not just "doors not yet imported" but
 It joins four sources that each know part of the truth and none know all of
 it:
 
-  configs/osrs243/all.loc(.compack)              the cache's own records: ops, ids
+  osrs243's loc records (+ all.loc.compack)     every loc, whole in its home: ops, ids
   server/scripts/osrs243/doors/configs/doors.loc the existing swing pairings
   server/scripts/**/*.rs2                named `[oplocN,<loc>]` bindings
   maps/*.jl2                              where a loc is actually placed
@@ -90,6 +90,16 @@ def parse_blocks(path):
     return blocks
 
 
+def revision_blocks(tree):
+    """parse_blocks() over every loc record osrs243's list names (each whole in
+    its home, docs/ORGANIZE.md), a later file's block winning."""
+    import home_blocks  # noqa: E402  (tools/home_blocks.py, beside this file)
+    blocks = {}
+    for rel in home_blocks.listed(tree, "osrs243", "loc"):
+        blocks.update(parse_blocks(os.path.join(tree, rel)))
+    return blocks
+
+
 def load_name_ids(tree):
     name2id = {}
     with open(os.path.join(tree, "configs", "osrs243", "all.loc.compack"), encoding="utf8", errors="replace") as f:
@@ -154,7 +164,7 @@ def is_door_record(name, disp):
 
 def build_rows(tree):
     name2id = load_name_ids(tree)
-    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
+    cache = revision_blocks(tree)
     doors = parse_blocks(os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors.loc"))
     # doubledoors.loc uses door_left_*/door_right_* categories instead of
     # door_closed/door_opened, but it is the same pairing shape (category +
@@ -467,7 +477,7 @@ def find_leaf_pairs(tree, cache, name2id, id2name):
 def cmd_suggest_double_leaf(tree):
     name2id = load_name_ids(tree)
     id2name = {v: k for k, v in name2id.items()}
-    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
+    cache = revision_blocks(tree)
     overlay = load_overlay_locs(tree)
     pairs, paired_placements, by_id = find_leaf_pairs(tree, cache, name2id, id2name)
 

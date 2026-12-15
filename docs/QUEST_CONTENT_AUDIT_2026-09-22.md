@@ -1,5 +1,11 @@
 # Quest content audit — 2026-09-20..22 seam pass
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 **Question asked.** One seam call was wrong: an agent wanted Mort'ton rows in
 `maps/multiway.csv` on the claim "Mort'ton is multicombat in OSRS". It is
 single-way; the real answer was a test-only cheat. Were any of the *other*

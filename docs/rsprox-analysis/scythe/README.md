@@ -1,5 +1,11 @@
 # Scythe of vitur: what Jagex's server sends for a swing
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 These findings come from **RSProx recordings** of real OSRS sessions. Each recording holds every packet between the client and Jagex's server. Every scythe swing the recording player made was read out, together with the sweep graphic the server sent for it and the target's footprint at that moment.
 
 `scythe_of_vitur.rs2` now follows these numbers. Before this pass it used Near-Reality's direction rule and NR's height of 96.

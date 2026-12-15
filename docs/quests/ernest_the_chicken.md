@@ -1,5 +1,11 @@
 # Ernest the Chicken modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` (2026-09-09, gp-ernest-t1) — shipped-but-shit
 repair of the audit-pending defects below. Fresh 0→3 is playable via real
 triggers; settlement is atomic; the shared chicken is not retyped; the

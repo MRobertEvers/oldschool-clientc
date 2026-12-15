@@ -99,21 +99,22 @@ HEADER = """\
 """
 
 
-def read_configs(path):
+def read_configs(content):
+    """{loc: {key: value}}: every loc record osrs243's list names (its homes,
+    docs/ORGANIZE.md), a trailing `//` comment cut."""
     records = {}
     current = None
-    with open(path) as handle:
-        for raw in config_text.filter_lines(handle):
-            line = raw.rstrip("\n")
-            match = re.match(r"^\[([^\]]+)\]$", line)
-            if match:
-                current = match.group(1)
-                records[current] = {}
-                continue
-            if current is None or "=" not in line or line.startswith("//"):
-                continue
-            key, _, value = line.partition("=")
-            records[current].setdefault(key, value)
+    for line in config_text.revision_text(content, "osrs243", "loc").splitlines():
+        match = re.match(r"^\[([^\]]+)\]$", line)
+        if match:
+            current = match.group(1)
+            records[current] = {}
+            continue
+        if current is None or "=" not in line or line.startswith("//"):
+            continue
+        key, _, value = line.partition("=")
+        value = value.split(" //", 1)[0].rstrip()
+        records[current].setdefault(key, value)
     return records
 
 
@@ -225,7 +226,7 @@ def main():
     args = parser.parse_args()
 
     if args.chests:
-        records = read_configs(os.path.join(args.content, "configs", "osrs243", "all.loc"))
+        records = read_configs(args.content)
         scripts_dir = os.path.join(args.content, "server", "scripts")
         chest_path = os.path.join(scripts_dir, CHEST_FILE)
         bound = existing_bindings(scripts_dir, {os.path.abspath(chest_path)})
@@ -246,7 +247,7 @@ def main():
         print("bank_import: wrote %d chest/deposit bindings to %s" % (chest_count, chest_path))
         return 0
 
-    records = read_configs(os.path.join(args.content, "configs", "osrs243", "all.loc"))
+    records = read_configs(args.content)
     booths = collect(records, BANK_VERB)
     dead = collect(records, DEAD_VERB)
 

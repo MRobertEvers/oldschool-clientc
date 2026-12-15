@@ -1,5 +1,11 @@
 # Black Knights' Fortress modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` (2026-09-09, gp-bkf-t1) — P0 shipped-but-shit gaps
 are closed and 7 named BMPs are on disk under
 `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/scenes/`

@@ -1,5 +1,11 @@
 # Rig pass: melee (inferno), documents only
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## npcs
 - inferno_creature_melee, npc 7697, Jal-ImKot, size 4, cache_npc.txt line 198 (configs/osrs243/all.npc:210740).
 - inferno_creature_melee_small, npc 12594, Jal-ImKot, size 2, resizeh/v 64, cache_npc.txt line 702

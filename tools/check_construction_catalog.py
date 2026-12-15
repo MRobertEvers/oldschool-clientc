@@ -172,10 +172,14 @@ def read_blocks(path: Path) -> list[Block]:
 
 
 def read_db(content: Path) -> tuple[dict[str, config_text.DbTable], list[Row]]:
-    """`all.dbtable` by name, and every `all.dbrow` record in file order."""
-    tables, rows = config_text.read_db(content / "configs", encoding="cp1252")
+    """Every dbtable by name, and every dbrow record the cache holds (its
+    all.dbrow.compack names) in list order: the catalog is the cache's, and since
+    `cachepack organize` (docs/ORGANIZE.md) its rows share homes with our
+    server-only rows, which have no client id."""
+    tables, rows = config_text.read_db(content)
     names = config_text.Names(content)
-    return tables, [Row(row, names) for row in rows.values()]
+    _, cache_rows = read_compack(content / "configs/osrs243/all.dbrow.compack")
+    return tables, [Row(row, names) for name, row in rows.items() if name in cache_rows]
 
 
 def read_compack(path: Path) -> tuple[dict[int, str], dict[str, int]]:

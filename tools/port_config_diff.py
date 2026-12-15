@@ -435,13 +435,24 @@ def check(tree, ref, verbose):
     # client's music player from its own table. `present` gets the same rule for
     # a different reason — those are records the cache states, and re-declaring
     # one is a rank-1 override of a record nobody meant to override.
+    # Since `cachepack organize` (docs/ORGANIZE.md) every record of the cache is
+    # authored whole in a home under server/scripts/<rev>/: a block whose name
+    # the cache holds (configs/osrs243/all.<ns>.compack) is Jagex's own record in
+    # its home, not a port decision, and another revision's tree (osrs1) is its
+    # own cache's records. The bar is over the rest: what this tree added.
     scripts = os.path.join(tree, "server", "scripts")
     declared = 0
     authored = set(k for k, (d, _) in rows.items() if d in MUST_BE_AUTHORED)
     for ns in NAMESPACES:
+        cache_names = set(load_pack(os.path.join(tree, "configs", "osrs243", "all.%s.compack" % ns)).keys())
         for f in walk(scripts, ns):
+            if os.path.relpath(f, scripts).replace(os.sep, "/").startswith("osrs1/"):
+                continue
             for name, _ in blocks(f):
                 if re.fullmatch(re.escape(ns) + r"_\d+", name):
+                    continue
+                if name in cache_names:
+                    authored.discard((ns, name))
                     continue
                 declared += 1
                 if (ns, name) not in rows:

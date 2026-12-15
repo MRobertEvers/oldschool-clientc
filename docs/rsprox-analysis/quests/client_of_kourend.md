@@ -1,5 +1,11 @@
 # Client of Kourend and the Lovakengj Minecart Network (RSProx index 4415)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Session 4415 (rev 241.1, world 369, 2026-10-29) plays Client of Kourend start to
 finish, then rides the Lovakengj Minecart Network from every station. Transcripts:
 `rsprox_index.py get 4415` (default and `--bas`).

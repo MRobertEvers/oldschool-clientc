@@ -29,6 +29,8 @@ from collections import Counter, defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rsprox_room import load_room, TURNS  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
 
 CONTENT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "OSRS-Content", "osrs-content")
 
@@ -67,7 +69,7 @@ def idref(text):
 
 def compack(name):
     table = {}
-    with open(os.path.join(CONTENT, "configs", name), encoding="latin-1") as h:
+    with open(os.path.join(CONTENT, "configs", "osrs243", name), encoding="latin-1") as h:
         for line in h:
             k, _, v = line.strip().partition("=")
             if k.isdigit():
@@ -78,7 +80,7 @@ def compack(name):
 NPCS, LOCS = compack("all.npc.compack"), compack("all.loc.compack")
 LOC_SIZE = {}
 _cur = None
-with open(os.path.join(CONTENT, "configs", "osrs243", "all.loc"), encoding="latin-1") as _h:
+with home_blocks.revision_stream(CONTENT, "osrs243", "loc") as _h:   # its homes (docs/ORGANIZE.md)
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):
@@ -336,7 +338,7 @@ SIZES = {}
 # every npc's footprint from the cache config (all.npc `size=`); a tick log's
 # npc_tile rows override it
 _cur = None
-with open(os.path.join(CONTENT, "configs", "osrs243", "all.npc"), encoding="latin-1") as _h:
+with home_blocks.revision_stream(CONTENT, "osrs243", "npc") as _h:   # its homes (docs/ORGANIZE.md)
     for _line in _h:
         _line = _line.strip()
         if _line.startswith("[") and _line.endswith("]"):

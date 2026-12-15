@@ -1,5 +1,11 @@
 # Damage on the raider (rev 241 audit, 2026-10-21)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every splat on the recorder in the 21 ToA sessions (`docs/rsprox-analysis/toa/invocations.md`
 lists them), attributed by `tools/rsprox/rsprox_player_hits.py` (method: the `rsprox-content`
 skill, §13). Normal-world sessions: index 4292 (rev 241, raid 160), 45 (rev 223), 4288. The

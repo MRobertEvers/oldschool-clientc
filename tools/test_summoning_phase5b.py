@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -190,6 +191,10 @@ def properties(lines: list[str], path: Path, record: str) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in lines:
         key, value = line.split("=", 1)
+        if key in ("param", "server_param"):
+            # One line per param: the record's param is its name's, whichever
+            # way it is stated (`server_param`: the server's own, ORGANIZE.md part 4).
+            key = "param:" + value.split(",", 1)[0]
         if key in values:
             raise ValueError(f"{path}: duplicate {record} property {key!r}")
         values[key] = value
@@ -330,9 +335,12 @@ def main() -> int:
         pouch_ops = {key: value for key, value in pouch.items() if key.startswith("ifop")}
         expect(pouch.get("model") == "120002" and pouch_ops == {"ifop4": "Summon"},
                f"Dreadfowl pouch does not expose exactly its real fourth held-item Summon op: {pouch_ops}")
-        closure_text = "\n".join((*npc_records[f"{COHORT}_dreadfowl"],
+        # A param stated at null names nothing (the world's record states its
+        # server params whole: `server_param=attack_sound,null`, ORGANIZE.md).
+        closure_text = "\n".join(line for line in (*npc_records[f"{COHORT}_dreadfowl"],
                                   *obj_records[f"{COHORT}_dreadfowl_pouch"],
-                                  *(line for lines in seq_records.values() for line in lines))).lower()
+                                  *(line for lines in seq_records.values() for line in lines))
+                                  if not re.match(r"^(server_)?param=\w+,null\b", line)).lower()
         expect(not any(token in closure_text for token in ("special", "scroll", "pet", "sound", "synth")),
                "Dreadfowl config closure includes a deferred special/scroll/pet/audio path")
         for name, lines in seq_records.items():

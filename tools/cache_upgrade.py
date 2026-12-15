@@ -877,6 +877,17 @@ def main() -> int:
     ap.add_argument("--lane-underlay-floor", type=int, default=1100)
     args = ap.parse_args()
 
+    # This pipeline patches the tree's export (configs/<rev>/all.<type>, step
+    # "authored configs") and its generated layers. An organized tree has
+    # neither: every record is whole in a home its lists name
+    # (docs/ORGANIZE.md), and a new cache comes in through `cachepack unpack`
+    # into the untracked _unpack dump and `cachepack organize` (docs/UNPACK.md,
+    # docs/ORGANIZE.md part 2). Refuse rather than patch nothing.
+    if not any((records(args.tree.resolve()) / f"all.{kind}").is_file() for kind in ("npc", "obj", "loc")):
+        raise SystemExit("cache_upgrade: %s has no configs/<rev>/all.<type> export -- it is organized "
+                         "(docs/ORGANIZE.md); introduce the new cache with `cachepack unpack` and "
+                         "`cachepack organize` (docs/UNPACK.md), not this pipeline" % args.tree)
+
     log = Log()
     args.old_cache = args.old_cache.resolve()
     args.new_cache = args.new_cache.resolve()

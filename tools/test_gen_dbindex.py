@@ -15,6 +15,7 @@ SOURCE = REPO / "OSRS-Content/osrs-content"
 GENERATOR = REPO / "tools/gen_dbindex.py"
 sys.path.insert(0, str(REPO / "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
 
 
 def run(content: Path, mode: str) -> subprocess.CompletedProcess[str]:
@@ -37,8 +38,21 @@ def main() -> int:
         records = configs / rev
         records.mkdir(parents=True)
         source_records = Path(name_ids.tree_configs(str(SOURCE)))
-        for name in ("all.dbrow", "all.dbtable"):
-            shutil.copy2(source_records / name, records / name)
+        # The revision's rows and tables, as one file each that its lists name
+        # (the tree's are its homes, docs/ORGANIZE.md; the generator reads the
+        # lists, not where the files are).
+        home = content / "server/scripts" / rev / "dbtest/configs"
+        home.mkdir(parents=True)
+        (content / "pack" / rev).mkdir(parents=True)
+        for kind in ("dbrow", "dbtable"):
+            with open(home / f"all.{kind}", "wb") as joined:
+                for rel in home_blocks.listed(str(SOURCE), rev, kind):
+                    data = (SOURCE / rel).read_bytes()
+                    joined.write(data if data.endswith(b"\n") or not data else data + b"\n")
+            (content / "pack" / rev / f"{kind}.packsources").write_text(
+                f"// test\nserver/scripts/{rev}/dbtest/configs/all.{kind}\n", encoding="utf-8")
+        # Its row names: the server-only rows' bare names among them.
+        shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / "dbrow.names", content / "pack" / rev / "dbrow.names")
         # A row names what it references (`data=icon,invis_rod`), so the
         # generator reads every name source cachepack spells values from:
         # each config type's member index, the stat and category packs, and
@@ -46,7 +60,6 @@ def main() -> int:
         for compack in source_records.glob("*.compack"):
             shutil.copy2(compack, records / compack.name)
         (content / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n", encoding="utf-8")
-        (content / "pack" / rev).mkdir(parents=True)
         for name in ("stat.pack", "category.pack", "3_interfaces.pack"):
             shutil.copy2(Path(name_ids.tree_pack(str(SOURCE))) / name, content / "pack" / rev / name)
         # The interfaces as the tree files them: each in the folder of the
@@ -106,15 +119,15 @@ def main() -> int:
             print("test_gen_dbindex: repaired tree is still stale", file=sys.stderr)
             return 1
 
-        # Authored client rows live outside configs/osrs243/all.dbrow, are pinned in
-        # the tree's name table (pack/<rev>/dbrow.names), and must become
-        # visible to DB_FIND.
+        # An authored client row the revision's list names, pinned in the tree's
+        # name table (pack/<rev>/dbrow.names), must become visible to DB_FIND.
         pack = content / "pack" / rev
-        (pack / "dbrow.names").write_text(
-            "70000=summoning_test_subsection\n"
-            "70001=summoning_test_empty\n", encoding="utf-8"
-        )
+        with open(pack / "dbrow.names", "a", encoding="utf-8") as names_file:
+            names_file.write("70000=summoning_test_subsection\n"
+                             "70001=summoning_test_empty\n")
         authored = configs / "authored/test.dbrow"
+        with open(pack / "dbrow.packsources", "a", encoding="utf-8") as listing:
+            listing.write("configs/authored/test.dbrow\n")
         authored.parent.mkdir(parents=True)
         authored.write_text(
             "[summoning_test_subsection]\n"
@@ -181,6 +194,9 @@ def main() -> int:
             "data=header,Overview\n"
             "data=membersonly,true\n", encoding="utf-8")
         (content / "pack/testworld").mkdir()
+        (content / "pack/testworld/dbrow.packsources").write_text(
+            (pack / "dbrow.packsources").read_text(encoding="utf-8") + "configs/testworld/testworld.dbrow\n",
+            encoding="utf-8")
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
             "[sources]\ncontent = ../..\nconfigs = configs/%s configs/testworld\n" % rev, encoding="utf-8")
         world_stale = run(content, "--check")
@@ -212,6 +228,8 @@ def main() -> int:
             return 1
         # A world that adds nothing any more has no index of its own.
         (world / "testworld.dbrow").unlink()
+        (content / "pack/testworld/dbrow.packsources").write_text(
+            (pack / "dbrow.packsources").read_text(encoding="utf-8"), encoding="utf-8")
         run(content, "--write")
         checks += 1
         if (content / "dbindex/testworld/dbindex_212.dbi").exists():

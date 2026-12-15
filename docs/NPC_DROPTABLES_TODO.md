@@ -1,5 +1,11 @@
 # NPC drop tables — todo
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Full detail lives in `OSRS-Content/osrs-content/wiki/npc_droptable_status.csv`
 (one row per roster npc: `id, gameval, display_name, combat_level, size,
 category_id, category_name, status, wiki_group, join_state, wiki_title`). This

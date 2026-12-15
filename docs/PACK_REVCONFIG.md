@@ -1,7 +1,60 @@
 # One pack layout for the client cache and the server cache
 
-Status: design, accepted 2026-12-10, revised the same day after review.
-Implementation in progress (see [Phases](#phases)).
+Status: design, accepted 2026-12-10; the layout below is the tree as it is
+(content 3c20ae2bfa). The later sections keep the design's reasoning and its
+history ([Phases](#phases)); where one of them describes a layout this section
+contradicts (an `all.<type>` export, a server section in a feature file, a
+generated layer, a lane, an arrow line in a list), this section is the tree.
+
+## The content layout as it is
+
+- **Revisions and worlds.** A revision is a Jagex cache (`osrs1`, `osrs243`); a
+  world is what a server runs and a client downloads (`osrs1`, `osrs243`,
+  `torirs`, `torirs_extras`). There is no root and there are no lanes.
+- **A labelled revision's client is Jagex's cache.** The osrs1 and osrs243
+  clients built from the tree equal `cache.osrs1` and `cache.osrs243` in every
+  archive and every group; `pack/<rev>/client.crcs` records the cache's own config
+  groups and the build checks against it.
+- **Every record whole, in one home.** A revision's config records are authored
+  whole (the cache's fields and the server's in one `[name]` block, every field
+  stated) in a home under `server/scripts/<rev>/<area or feature>/configs/`,
+  LostCity's layout (`areas/area_lumbridge/configs/lumbridge.npc`,
+  `quests/quest_demon/configs/quest_demon.npc`). A record no area or feature
+  owns is in `general/configs/<name>.<type>`; an empty one in
+  `general/configs/empty.<type>`, an unused one in `general/configs/unused.<type>`.
+  How a home was chosen: docs/ORGANIZE.md. There is no `configs/<rev>/all.<type>`
+  record text (`configs/<rev>/` holds the cache's id tables, `all.<type>.compack`,
+  and its `.order`, `.memberpack`, `.bin` tables) and no `.generated.<type>` layer.
+- **Lists, never a folder scan.** Each world's `pack/<world>/` names every file it
+  builds, one path from the content root per line: `<type>.packsources` per record
+  type, `script.packsources` (every `.rs2` and `.constant`), `spawn.packsources`
+  (in LOAD ORDER, an npc's roster position: a new file goes at the end, a renamed
+  one keeps its line, never re-sorted). There are no folder lines and no arrow
+  lines; a file no list names is in no build. `tools/check_world_files.py` checks
+  every line names a file and none names the dump.
+- **`param` and `server_param`.** A `param=<name>,<value>` line is a param the
+  world's client cache carries for that record (for a labelled revision, exactly
+  what Jagex's cache states). A param only the server has is
+  `server_param=<name>,<value>`: the server reads it as the record's param and no
+  client body holds it. The packer refuses the wrong kind (docs/ORGANIZE.md part 4).
+- **A world's own records and copies.** A world's own records and name tables are
+  in `configs/<world>/`, its own scripts in `server/scripts/<world>/`, its own
+  assets in `<kind>/<world>/`. A world that changes an official script keeps a
+  whole copy under `server/scripts/<world>/replaces/<the official path below
+  server/scripts/<rev>/>`, and its list names the copy where the official file
+  would be, with a `// official-hash <hash> of <official path>` note above it
+  (the editor's Make copy writes both). The official file is never edited for a
+  world.
+- **`_unpack`: an untracked working dump.** `cachepack unpack` writes the records
+  of a cache no home states into `server/scripts/<rev>/_unpack/all.<type>` and its
+  origin into `pack/<rev>/unpack.origin`. It is not committed, no list names it,
+  and on this tree the unpack writes nothing; it fills only while a new cache is
+  being introduced, until `cachepack organize` gives those records homes
+  (docs/UNPACK.md).
+- **Tools read the lists.** `tools/home_blocks.py` (`listed`, `records`,
+  `revision_text`) and `tools/config_text.py` (`revision_text`, `read_db`) are the
+  readers; they read a `server_param` line as the record's param.
+
 
 ## Why
 
@@ -158,15 +211,11 @@ callback the caller supplies. The packer resolves them against the layout's
 tables, so a spawn that names an unknown npc, obj or event, or a malformed
 row, fails the build with its file and line instead of the boot.
 
-- **`[sources] spawns = <dir>...`** (relative to the content root) names the
-  directories the packer walks, in order: `server/scripts/osrs243` on
-  osrs243, then a world's own folders (`server/scripts/torirs`,
-  `server/scripts/torirs_extras`). They are the directory lines of the world's
-  `script.packsources`; only a world that lists a folder reads it. A
-  `<official>.spawn -> <copy>.spawn` line of that list (beside the layout)
-  takes the official file out of the walk: the copy, under a later folder,
-  is read in its place (a later revision's copy, tools/new_revision_scripts.py,
-  or a world's).
+- **`pack/<world>/spawn.packsources`** names every `.spawn` file the world packs,
+  in LOAD ORDER (an npc's roster position follows it): a new file goes at the
+  end, a renamed or replaced file keeps its line's place, and the list is never
+  re-sorted (tools/revconfig_lists.py, tools/organize_folders.py and the editor
+  keep it so). Nothing is walked.
 - **The `mapspawns` index** (34 on osrs243, `34_mapspawns.pack`) has two
   groups, found by name. All integers are big-endian, names end with a 0,
   and every id is 32 bits.
@@ -510,12 +559,11 @@ nothing of Jagex's sits at the top of `<kind>/`:
                                        the ones it shares with OS1 here too)
 <content>/models/osrs243/              the models whose value 243 has first
 <content>/models/torirs/ torirs_extras/  what the tree authors (not Jagex's)
-<content>/configs/<rev>/               config records, one set of files per revision
-                                       (configs/osrs243/all.npc, its .compack, ...)
+<content>/configs/<rev>/               the cache's record ids and tables, per revision
+                                       (configs/osrs243/all.npc.compack, .order, ...)
 <content>/configs/torirs/ torirs_extras/  a world's own records and name tables
-<content>/server/scripts/<rev>/        scripts and spawns, one folder per revision,
-                                       features inside it; a revision's folder holds
-                                       only the files that changed at that revision
+<content>/server/scripts/<rev>/        a revision's records (whole, in their homes),
+                                       scripts and spawns, areas and features inside it
 <content>/server/scripts/torirs/ ...   a world's own scripts, and its copies of
                                        official ones under replaces/
 <content>/pack/<rev>/                  pack_revconfig_<rev>.ini and its pack files
@@ -700,13 +748,13 @@ dbindex/ animayas/`.
   stated in that revision's pack file, on the group's line, not beside the
   shared file.
 - **Config records are per revision.** Npc 0 at revision 1 and npc 0 at 243
-  are different records, so each revision's records and name tables are
-  its own files (`configs/osrs1/all.npc`, `configs/osrs1/all.npc.compack`;
-  243's `configs/osrs243/all.npc`), named by that revision's `2_configs.pack`.
-  Nothing of Jagex's sits at the top of `configs/` or `server/scripts/`: the
-  tree revision's records are `configs/<rev>/` (its meta.ini `rev_name`,
-  rscache's `RSCache_TreeConfigsDir`, tools/name_ids.py `tree_configs`), and
-  its official scripts and spawns `server/scripts/<rev>/`.
+  are different records, so each revision's records are its own homes
+  (`server/scripts/osrs1/...`, `server/scripts/osrs243/...`, each named by that
+  revision's `<type>.packsources`) and its own id tables
+  (`configs/osrs1/all.npc.compack`, `configs/osrs243/all.npc.compack`; meta.ini's
+  `rev_name`, rscache's `RSCache_TreeConfigsDir`, tools/name_ids.py
+  `tree_configs`). Nothing of Jagex's sits at the top of `configs/` or
+  `server/scripts/`.
 
 ### Nothing inherits
 
@@ -726,9 +774,9 @@ directory that is included because it exists.
   OS1's client is a different client, so the OS1 list names its own. A new
   revision's changed files are copied into its folder by
   `tools/new_revision_scripts.py --old <rev> --new <rev> <file>...`, which
-  writes the new list: the older folders' directory lines stay, the new
-  folder is one more, and an `<older version> -> <copy>` line per changed
-  `.rs2` or `.spawn` (OSRS-Content docs/CACHE_UPGRADE.md, "3b").
+  writes the new list: every file the older list named, the changed ones
+  replaced by their copies in the new folder (a list names every file; there
+  are no directory or arrow lines).
 - **Server tables, spawns, registers:** named the same way. If the OS1
   pack wants the skill table or a field register, a line says so.
 - **The engine's own ids** (the names the server's C code looks up) are
@@ -739,10 +787,12 @@ directory that is included because it exists.
 What the tree itself authors never enters a labelled revision's client
 half:
 
-- a field no client opcode carries (`desc` on an npc, a server param, a
-  category the scripts use) is the record's server section;
-- a param defined in a server table is written to the server section only,
-  its default included;
+- a field no client opcode carries (`desc` on an npc, a category the scripts
+  use) is in the record's whole block, and the build keeps it out of the
+  client body (only the keys `configs/<rev>/all.<type>.order` and the cache state reach
+  a labelled revision's client);
+- a param only the server has is a `server_param=` line of the record, its
+  default included; the packer refuses one stated as `param=`;
 - a record or asset only the tree has, and any change to a value a client
   reads, belongs to a pack revconfig with its own name, which lists them
   explicitly. Its client cache is its own, with its own master CRC.
@@ -842,7 +892,10 @@ the param and not the stat is the first to look at):
 | `vfx_yama_shadow_spike_spotanim_01` | seq 12107 and spotanim 3256 | seq 12107 | 1 |
 | `vial_empty` | obj 229 and 4_soundeffects 2610 | obj 229 | 1 |
 
-### Where the osrs243 tree drifts today
+### Where the osrs243 tree drifted (history)
+
+*Measured before the pure client: today the osrs243 client equals `cache.osrs243`
+in every group (the layout as it is, above).*
 
 Measured on the client cache `torirspack build` writes from the osrs243
 tree, against `cache.osrs243` (master CRC `a71e7de5` against `3a72b58a`):
@@ -1020,24 +1073,19 @@ aa4cd368a^) downloads 25 groups, 2,681,462 bytes, when the world moves:
   2026-12-12: "Duplicate and manage by hand"). There are no seams. An
   official script names nothing of ours; a world that changes it keeps its
   own whole copy under `server/scripts/<world>/replaces/<the official
-  path below its revision folder>`, and its `script.packsources` says so with
-  one line:
+  path below its revision folder>`, and its `script.packsources` names the
+  copy where the official file would be (the lists name every file, so the
+  official one is simply not listed):
 
   ```
-  server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 -> server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
+  // official-hash <hash> of server/scripts/osrs243/skill_cooking/scripts/cooking.rs2 when the copy was made
+  server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2
   ```
 
-  A `.spawn` line works the same way for the map spawns torirspack packs
-  (`[sources] spawns`); a later revision's own copies use the same lines
-  (tools/new_revision_scripts.py).
-
-  `sscompile --sources` leaves the official file out of every walk and
-  compiles the copy, which must sit under a later directory line of the
-  same list (it refuses an arrow whose two sides are the same file, a side
-  that does not exist, or a copy no directory line holds). The build's
-  `sources.manifest` records `exclude <official path>`, so the server's
-  staleness walk and `tools/check_script_pack_inputs.py` skip it too. A
-  change to the official script is copied into each world's copy by hand.
+  A `.spawn` or a record file works the same way in its own list. The
+  `official-hash` note is how the editor tells that the official file changed
+  since the copy (its links' "changed upstream"). A change to the official
+  script is copied into each world's copy by hand.
   torirs copies `cooking.rs2` and biohazard's `chemist.rs2` (Halloween
   2026's sugar and chemist); torirs_extras's list restates those two and
   adds its own (below).
@@ -1324,11 +1372,11 @@ catalog lists it; the Quest board, the Shop builder's Open and the Triggers
 panel look there after the world's folder), but no world compiles it until
 it is moved; Save in the Shop builder writes the world's.
 
-### The pure client: how the tree says it (interim)
+### The pure client: how the tree says it (history)
 
-*This is the first form of the split and it is an overlay: it is being
-replaced by the `torirs` world above. It is described here because it is
-what the branch builds today.*
+*This was the first form of the split, an overlay over the export; the
+`torirs` world above and the whole records (the layout as it is) replaced it.
+Kept as the record of how the split was reached.*
 
 Three pieces, each checkable on its own (2026-12-11):
 
@@ -1358,34 +1406,6 @@ Three pieces, each checkable on its own (2026-12-11):
   ledgers' client lines, a lane's member index), and `lane_candidates.txt`
   beside the revconfig lists every one, with every asset group left out, for
   the lane that will put them back on a live client.
-- **`configs/all.<type>` is the cache's unpack; `configs/treeedits.<type>` is
-  the tree's difference.** `tools/pack_pure_split.py --content <tree> --cache
-  <cache> --apply` regenerates the first (cachepack unpack in a scratch copy
-  of the tree's names and registers) and writes the second: per record the
-  lines that restore the tree's value (a scalar, a param entry, `param=default`
-  and the tree's params when it dropped one, `key=default` and the tree's
-  list for a list, a dbrow column whole), and every record the cache does not
-  hold, whole. `treeedits.` files merge at rank 1, directly above the export
-  and below `*.generated.*` (2) and authored files (3), so every authored
-  overlay still wins over them as it won over all.<type>
-  (`cp_merge_rank_for`; the map editor's `cat_merge_rank` agrees). The tool
-  packs the server half before and after and puts the tree back unless every
-  record group is equal; only the per-type client-id lists may change (a
-  record only the tree has is not the client's any more). Re-run after other
-  branches edit all.<type>: what they added is folded under the existing
-  edits file, which keeps its precedence, so the server's view does not move.
-  A block `treeedits.` declares keeps the export's provenance (its
-  `origin_rank` is 0), so routing and the client-id lists read it as before.
-  **`[sources] edits` names each such file: the tree's own values for the
-  cache's records, merged directly above the export.** Under a pack revconfig
-  only a named file merges that way, and a walked `treeedits.` file the layout
-  does not name is refused; a build with no layout (`cachepack pack --src`,
-  today's server pack) knows them by name. They cannot be an ordinary
-  overlay: a record only the tree has is a whole export-shaped block (every
-  key, `hitpoints=default` included), which collides at equal rank with the
-  `*.generated.*` overlays that state its server fields, and merging the
-  overlays in rank order instead of walk order changes 16 npc record groups
-  of today's server pack (measured).
   A component reference the cache spells with a name the tree renamed
   (`combat_interface:0`, child 6, which the tree calls `style_slot_0`) is
   written the tree's way in the export, so the tree's encoder reads the
@@ -1706,6 +1726,116 @@ pack whose `pack.manifest` is not `generation 1` afterwards. The scripts
 are then numbered in sorted source order, as every fresh checkout numbers
 them. A developer build after a package compiles everything once and is
 incremental again from there.
+
+## Server records: one record, two sections
+
+The server cache's index 2 holds one group per config type (the group id
+the client cache uses) and one file per record, file id = record id. A
+server record is the client record followed by a server section:
+
+```
+<client opcodes ...> 0            ; the record's client-format bytes
+<u32 opcode, payload ...> u32 0   ; server fields; every id in it is 32-bit
+<u32 client_length>               ; where the first section ends
+```
+
+- **The length trailer** lets a reader split a record without the type's
+  client decoder: the client section is bytes `[0, L)`, the server section
+  is `[L, size - 4)`. A payload may hold a 0 byte, so the terminators alone
+  cannot say where the client section ends. Every record has it,
+  `[default]` included, so the smallest record is the four bytes of the
+  trailer alone.
+- **The client section** is the record's client-format encoding byte for
+  byte, its own terminating 0 included. A server-only enum or dbrow has one
+  too: its values are a client-format body, it is just in no client cache.
+- **A record with no client-format body** (a type with no encoder, a server
+  band on a lane overlay, `[default]`) has no client section at all:
+  `client_length` is 0. That is not the one-byte body `0`, which is a
+  record whose client fields are all defaults. The server builds an npc or
+  obj definition from a body and not from a bodiless record, so the two
+  must stay apart (106 lane records on the osrs243 tree have server fields
+  and no body).
+- **The server section** is present only when the record states a server
+  field that differs from the type's `[default]`; a record with none has no
+  section, as today's pack writes no band for it. Fields are written in ascending opcode order, each at most once;
+  the opcodes are the register's (`fields/<type>.ini`). All integers are
+  big-endian, and every integer field is 32 bits whatever the register's
+  width says:
+
+  | Register wire | Payload |
+  |---|---|
+  | u1, u2, u4 | s32 |
+  | string | the bytes, then 0 |
+  | list | u32 tuple count, then each element in `type =` order: a string is bytes then 0, anything else s32 |
+
+- **`[default]`** is file `0x00FFFFFF` of its type's group, for every type
+  with server fields.
+- Server fields of a Jagex record are stated in its one whole block (a
+  record is stated once, in one listed file); the encoder already knows
+  which fields are server-side, so they go to the server section with no
+  routing list.
+
+The server-only data that is not a record lives in a server-only index
+(32 on osrs243, `32_server.pack`), found by group name:
+
+| Group | Holds |
+|---|---|
+| `stamp` | the build's stamp |
+| `client_ids` | one file per config type: the ids of its records whose name a client pack lists. The client's array bounds come from this. It is a list, not a marker in the record, because a server-only record still has a client-format body |
+| `fields` | one file per config type with server fields: its register, the bytes of `fields/<type>.ini` as the build read them. A reader decodes server sections with this, not with a file from the content tree, so it cannot read records with a different register than they were built with |
+| `scripts` | the script pack's header (script count and compiler version), `script.dbg` when the pack has one, and the scripts index's number |
+| `category`, `stat` | server-only name tables: one file per name, file id = its id |
+| `names` | whose names this cache was built with (below) |
+| `inputs` | every file the build read, so a boot can tell a stale cache (below) |
+
+**`names`**, one text file (group 3; it was `lanes` until 2026-12-12):
+
+```
+torirs-server-cache-names 1
+rev <rev>            ; only for `[sources] names = revision` (osrs1)
+```
+
+With no `rev` line the world's names are the tree's (`pack/<rev>/` and the
+world's own `configs/<world>/<ns>.names`); with one they are that revision's
+folders. A reload refuses a cache whose `rev` differs from the running one's:
+another revision's names are a restart. It is its own group, not lines in
+`stamp`, because the stamp is the library's format and must match the
+client's `pack.stamp` byte for byte.
+
+**`inputs`**, file 0, text:
+
+```
+torirs-server-cache-inputs 3
+spawns <dir>... | -
+blobs <dir> | -
+root <..[/..]>                    ; optional: the tree the content root sits in
+walk <dir>...                     ; optional: walked in place of the tree's inputs
+input <size> <hash> <path>        ; sorted by path, one per file
+```
+
+It lists every file the build read: the record sources, registers, ledgers
+and name tables of the content tree and of the world's own folders, every
+`.spawn` file, every script blob with `scripts.info` and `scripts.pack`,
+and the pack revconfig with everything it reached. A path is relative to
+the content root, or absolute outside it. File 1, when the cache packs
+scripts, is sscompile's own manifest as the build read it.
+
+At boot the server checks every listed file (missing: `removed`; different
+bytes: `edited`; the mtime only lets it skip hashing a file whose size and
+mtime are unchanged) and walks the same directories again for files no
+line names (`new`). It behaves as today's pack does when stale: it names
+the files, warns and runs; `TORIRSSERVER_STALE=refuse` makes it refuse. A
+cache with no manifest always refuses. The base cache named by `--base` is
+not in the manifest.
+
+This removes the server pack's separate band archives and its special
+groups: `type + 64`, 192 (defaults), 193 (client ids) and 128 + n (name
+tables). On the osrs243 tree the server cache, with scripts and spawns, is
+39 MB against today's 101 MB server pack plus a 28 MB `script.dat`; today's
+pack spends a 520-byte sector on each of 122,000 small archives.
+
+A client field cannot hold a server-only id. The encoder refuses a client
+record that references one; that reference belongs in the server section.
 
 ## 32-bit ids on the server
 
@@ -2764,6 +2894,9 @@ re-reads the new directory.
   server reads its own cache
 
 ## Phases
+
+*The record of the work, phase by phase, as it was done; the layout it reached is
+"The content layout as it is" at the top.*
 
 1. **Saves by name.** *(done)* varps, inventories, item vars, poh dbrows.
    Old numeric saves load and convert on their next write.

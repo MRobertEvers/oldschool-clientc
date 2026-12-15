@@ -37,6 +37,7 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
 SCR = os.path.join(ROOT, "server", "scripts")
 ARCHIVE = os.path.expanduser("~/.rsprox-index-cache/home-default/.rsprox/binary/archive")
 HDR = re.compile(r"^\[([a-z_]+?)([0-9]|u|t)?,([^\]]+)\]", re.M)
@@ -44,7 +45,7 @@ HDR = re.compile(r"^\[([a-z_]+?)([0-9]|u|t)?,([^\]]+)\]", re.M)
 
 def records(path):
     cur, rec = None, {}
-    with open(path, encoding="utf-8", errors="replace") as f:
+    with open(path, encoding="utf-8", errors="replace") as f:  # one record file
         for line in f:
             line = line.rstrip("\n")
             if line.startswith("[") and line.endswith("]"):
@@ -61,15 +62,16 @@ def records(path):
 
 
 def load(kind):
-    recs = {n: r for n, r in records(os.path.join(ROOT, "configs", "osrs243", "all.%s" % kind))}
+    # every record osrs243's list names (each whole in its home, docs/ORGANIZE.md)
+    recs = {}
+    for rel in home_blocks.listed(ROOT, "osrs243", kind):
+        for n, r in records(os.path.join(ROOT, rel)):
+            recs.setdefault(n, {}).update(r)
     ids = {}
     for line in open(os.path.join(ROOT, "configs", "osrs243", "all.%s.compack" % kind)):
         if "=" in line:
             i, n = line.strip().split("=", 1)
             ids[n] = int(i)
-    for p in glob.glob(os.path.join(SCR, "**", "configs", "*.%s" % kind), recursive=True):
-        for n, r in records(p):
-            recs.setdefault(n, {}).update(r)
     return recs, ids
 
 
