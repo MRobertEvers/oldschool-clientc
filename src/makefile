@@ -9782,7 +9782,6 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
 		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/configs/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
@@ -11223,11 +11222,9 @@ torirsserver-servcache-world: $(SSC_BIN)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
 		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
-		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
 		mkdir -p $$scripts && cd $(WORLD_TREE) && \
 		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
-			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
-			--content-root . || exit 1; \
+			--pack pack/$(WORLD) --content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \

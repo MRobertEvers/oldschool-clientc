@@ -178,7 +178,7 @@ resolve_id(
     }
     fprintf(
         stderr,
-        "cachepack: %s [%s] has no id — add a line to configs/<rev>/all.%s.compack\n",
+        "cachepack: %s [%s] has no id — add a line to the world's id table, pack/<world>/%s.pack\n",
         cp_type(type)->name,
         debugname,
         cp_type(type)->name);
@@ -1607,7 +1607,7 @@ routing_client_member(
         if( id < 0 )
             cp_warn(ctx, &routing->cell_c,
                     "%s [%s] is named by neither %s.client nor %s.server and "
-                    "configs/<rev>/all.%s.compack gives it no id — nothing can claim it",
+                    "the world's id table (pack/<world>/%s.pack) gives it no id — nothing can claim it",
                     type->name, rec->debugname, type->name, type->name, type->name);
         else
             cp_warn(ctx, &routing->cell_c,
@@ -1745,7 +1745,7 @@ routing_report(
                type->name, routing->rank0_not_in_cache, type->name);
     if( routing->rank0_nameless )
         printf("  %-11s   %d record(s) configs/<rev>/all.%s states have no id in "
-               "configs/<rev>/all.%s.compack\n",
+               "the world's id table pack/<world>/%s.pack\n",
                type->name, routing->rank0_nameless, type->name, type->name);
     if( routing->rank1_in_cache )
         printf("  %-11s   %d record(s) only server/scripts states are in the base cache\n",
@@ -2188,7 +2188,7 @@ pack_server_type(
         {
             cp_warn(ctx, &ctx->warn_unresolved_name,
                     "%s [%s] states server fields but has no id — add a line to "
-                    "configs/<rev>/all.%s.compack",
+                    "the world's id table, pack/<world>/%s.pack",
                     type->name, rec->debugname, type->name);
             unnamed++;
             continue;

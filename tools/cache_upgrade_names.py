@@ -95,10 +95,10 @@ def tree_file(tree: Path, rel: Path) -> Path:
         import name_ids  # noqa: E402
         return Path(name_ids.tree_pack(str(tree))) / rel.relative_to("pack")
     if rel.parts[0] == "configs":
-        # The records likewise: `configs/<rev>/` (name_ids.tree_configs).
+        # The records likewise: `configs/<rev>/`.
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import name_ids  # noqa: E402
-        return Path(name_ids.tree_configs(str(tree))) / rel.relative_to("configs")
+        return tree / "configs" / name_ids.tree_rev(str(tree)) / rel.relative_to("configs")
     return tree / rel
 
 
@@ -169,15 +169,14 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
-    cache's member index and our name tables (`pack/<rev>/<kind>.names`, the
-    tree's and every lane's: tools/name_ids.py). Exactly as they are
+    tree revision's id table (`pack/<rev>/<kind>.pack`: tools/name_ids.py).
+    Exactly as they are
     spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
-        names = set(read_names(Path(name_ids.tree_configs(str(tree))) / f"all.{kind}.compack").values())
-        names |= set(name_ids.id_map(str(tree), kind))
+        names = set(name_ids.id_map(str(tree), kind))
         live[kind] = names
     return live
 

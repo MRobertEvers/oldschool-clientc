@@ -174,9 +174,9 @@ Editor_VarsAddVarbits(
     size_t length);
 
 /**
- * Feed the tree: all.varp.compack and pack/<rev>/varp.names (varp names, with the
- * ids RSCache_NameIdsLoad gives them), all.varbit.compack, then every file
- * varbit.packsources names, in its order. Read-only; finishes the index.
+ * Feed the tree: the world's id tables of varp and varbit
+ * (pack/<world>/<ns>.pack, Editor_AllocTableWorld; the ids every reader
+ * gives them), then every file varbit.packsources names, in its order. Read-only; finishes the index.
  * Returns 0 when no listed varbit file can be read.
  */
 int

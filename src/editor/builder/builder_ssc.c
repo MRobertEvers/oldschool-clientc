@@ -423,23 +423,21 @@ Builder_SscInit(
         return 0;
     /* The tree's own revision is checked as a world is: exactly what its
      * lists name (pack/<rev>/script.packsources and the record lists beside
-     * it), against its name tables, pack/<rev>/ and configs/<rev>/ (meta.ini's
+     * it), against its id tables and index packs, pack/<rev>/ (meta.ini's
      * rev_name). A world's check replaces it (Builder_SscSetWorld). Nothing
      * is walked: until the records were organized the revision's check was
      * sscompile's walk of server/scripts, which read the varbit bases from
      * the export configs/<rev>/all.varbit. */
     {
         char pack[PATH_MAX];
-        char configs[PATH_MAX];
-        const char* packs[2] = { pack, configs };
+        const char* packs[1] = { pack };
         const char* rev;
 
-        if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack))
-            || !RSCache_TreeConfigsDir(ssc->content_root, configs, sizeof(configs)) )
+        if( !RSCache_TreePackDir(ssc->content_root, pack, sizeof(pack)) )
             return 0;
         rev = strrchr(pack, '/');
         rev = rev ? rev + 1 : pack;
-        if( !Builder_SscSetWorld(ssc, rev, packs, 2) )
+        if( !Builder_SscSetWorld(ssc, rev, packs, 1) )
             return 0;
     }
     return 1;

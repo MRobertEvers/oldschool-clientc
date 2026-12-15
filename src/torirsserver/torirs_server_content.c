@@ -484,7 +484,12 @@ static int g_wire_leaks;
  * configs/<world>, a folder a `.revision` marks. "" for the tree itself and
  * for a labelled revision (pack/osrs243 has no such folder). */
 static char g_boot_world[64];
-/* The boot's server cache names world tables this content lacks. */
+/* Where this boot's id tables are (docs/PACK_REVCONFIG.md, "One id table per
+ * world and type"): the server cache's world's own folder, pack/<world>/,
+ * whatever world it is (osrs243, osrs1, torirs); with no server cache, the
+ * tree revision's. One table per namespace, restating every name. */
+static char g_tables_dir[1100];
+/* The boot's server cache names a world this content has no folder of. */
 static int g_world_tables_refused;
 
 int
@@ -492,10 +497,6 @@ ToriRSServer_ContentWorldTablesRefused(void)
 {
     return g_world_tables_refused;
 }
-
-/* 1 once a world table has been read this boot (the boot line says so then,
- * and only then: osrs1 is a revision folder with no tables of its own). */
-static int g_world_tables_read;
 
 static void
 content_boot_world(
@@ -506,21 +507,21 @@ content_boot_world(
     const char* end;
     char world[64];
     char marker[1200];
-    char pack_path[1200];
-    char pin_ref[160];
-    char own_ref[160];
-    char line[4096];
     struct stat st;
-    FILE* f;
-    int have_folder;
-    int named = 0;
 
     g_boot_world[0] = '\0';
     g_world_tables_refused = 0;
-    g_world_tables_read = 0;
-    /* null-sentinel: a boot from the content tree alone has no world */
+    g_tables_dir[0] = '\0';
+    /* null-sentinel: a boot from the content tree alone reads the tree
+     * revision's tables */
     if( !cache || !cache->stamp.name[0] )
+    {
+        if( !RSCache_TreePackDir(dir, g_tables_dir, sizeof(g_tables_dir)) )
+            CONTENT_ERROR("%s/meta.ini names no [cache] rev_name, so the tree has no "
+                          "pack/<rev>/ to read its id tables from\n",
+                          dir);
         return;
+    }
     stem = cache->stamp.name;
     if( strncmp(stem, "pack_revconfig_", 15) == 0 )
         stem += 15;
@@ -528,118 +529,47 @@ content_boot_world(
     snprintf(world, sizeof(world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
     if( !world[0] )
         return;
-    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, world);
-    have_folder = stat(marker, &st) == 0;
-
-    /* Which world the cache is, and which tables it needs, are the pack's to
-     * say, not the folder marker's: pack/<world>/2_configs.server.pack names
-     * them, as `../../configs/<world>/<ns>.names` (its pins) and as
-     * `tables/<world>.<ns>.server.names` (its own server-only names, from
-     * the same file). A pack that names none (osrs243, osrs1) boots without
-     * a world table. One that names some needs configs/<world> and every one
-     * of them, or the boot is refused, not run world-less: the server would
-     * name none of that world's records (thistle_pelt was held from every
-     * save that way). Real branches: the package is -DNDEBUG. */
-    snprintf(pack_path, sizeof(pack_path), "%s/pack/%s/2_configs.server.pack", dir, world);
-    f = fopen(pack_path, "rb");
-    if( !f )
+    /* The world's tables are its folder's: a cache built from a world this
+     * content has no folder of would name none of its records (thistle_pelt
+     * was held from every save that way), so the boot is refused, not run on
+     * another world's names. Real branches: the package is -DNDEBUG. */
+    snprintf(marker, sizeof(marker), "%s/pack/%s/pack_revconfig_%s.ini", dir, world, world);
+    if( stat(marker, &st) != 0 )
     {
-        if( have_folder )
-        {
-            CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's tables "
-                          "cannot be checked\n",
-                cache->stamp.name, pack_path);
-            g_world_tables_refused = 1;
-        }
+        CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's "
+                      "id tables are not here\n",
+            cache->stamp.name, marker);
+        g_world_tables_refused = 1;
         return;
     }
-    snprintf(pin_ref, sizeof(pin_ref), "configs/%s/", world);
-    snprintf(own_ref, sizeof(own_ref), "tables/%s.", world);
-    while( fgets(line, sizeof(line), f) )
-    {
-        for( char* at = line; at && *at; )
-        {
-            char ns[64];
-            char* pin = strstr(at, pin_ref);
-            char* own = strstr(at, own_ref);
-            char* hit = pin && (!own || pin < own) ? pin : own;
-            size_t n = 0;
-            char* from;
-
-            if( !hit )
-                break;
-            from = hit + (hit == pin ? strlen(pin_ref) : strlen(own_ref));
-            while( from[n] && from[n] != '.' && from[n] != ' ' && from[n] != '\n' && n + 1 < sizeof(ns) )
-            {
-                ns[n] = from[n];
-                n++;
-            }
-            ns[n] = '\0';
-            at = from + n;
-            /* Only a name table is one: `configs/<world>/<ns>.names` or
-             * `tables/<world>.<ns>.server.names`. A revision's folder
-             * also holds its records (`configs/osrs1/all.npc.compack`),
-             * which are not tables and name no `all.names`. */
-            if( n == 0 )
-                continue;
-            if( strncmp(from + n, hit == pin ? ".names" : ".server.names", hit == pin ? 6 : 13) != 0 )
-                continue;
-            if( named++ == 0 && !have_folder )
-            {
-                CONTENT_ERROR("the server cache was built from %s, whose %s names the world's own tables, and "
-                              "this content has no configs/%s (its .revision): the world would name none of its "
-                              "records\n",
-                    cache->stamp.name, pack_path, world);
-                g_world_tables_refused = 1;
-            }
-            if( !have_folder )
-                continue;
-            snprintf(marker, sizeof(marker), "%s/configs/%s/%s.names", dir, world, ns);
-            if( stat(marker, &st) != 0 && ++g_world_tables_refused )
-                CONTENT_ERROR("the server cache was built from %s with the world's own %s names, and this "
-                              "content has no configs/%s/%s.names: the world would name none of its %s "
-                              "records\n",
-                    cache->stamp.name, ns, world, ns, ns);
-        }
-    }
-    fclose(f);
-    if( have_folder )
+    snprintf(g_tables_dir, sizeof(g_tables_dir), "%s/pack/%s", dir, world);
+    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, world);
+    if( stat(marker, &st) == 0 )
         snprintf(g_boot_world, sizeof(g_boot_world), "%s", world);
 }
 
+/* The world's id table of `name` (g_tables_dir/<name>.pack, rscache_nameids.h):
+ * every name with the id every reader gives it. A world with no table of a
+ * namespace has no names in it. */
 static int
-pack_load_names(
+pack_load_table(
     struct Pack* pack,
-    const char* content_root,
     const char* name)
 {
     struct RSCache_NameIds ids;
     char err[1600];
-    char world_table[1400];
+    char path[1400];
+    struct stat st;
     int loaded = 0;
-    int world = 0;
-    int ok;
 
-    /* The tree's names on a world's server cache are the world's too: its
-     * own table, configs/<world>/<ns>.names, read last by the one rule
-     * (RSCache_NameIdsLoadWorld), so thistle_pelt is a name on the torirs
-     * world as varbit_hw26_main is. Its rows' `world` is 1. */
-    if( g_boot_world[0] )
+    snprintf(path, sizeof(path), "%s/%s.pack", g_tables_dir, name);
+    if( !g_tables_dir[0] || stat(path, &st) != 0 )
     {
-        struct stat st;
-
-        snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", content_root, g_boot_world, name);
-        world = stat(world_table, &st) == 0;
+        g_server_only_base[pack - g_packs] = (int64_t)RSCache_ServerOnlyIdBase(-1);
+        g_server_only_set[pack - g_packs] = 1;
+        return 0;
     }
-    if( world && !g_world_tables_read++ )
-        fprintf(stderr, "torirsserver: the server cache is world %s's: its own names (configs/%s/*.names) "
-                        "are read with the tree's\n",
-            g_boot_world, g_boot_world);
-    if( world )
-        ok = RSCache_NameIdsLoadWorld(content_root, name, world_table, &ids, err, (int)sizeof(err));
-    else
-        ok = RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err));
-    if( !ok )
+    if( !RSCache_NameIdsLoadTable(path, name, &ids, err, (int)sizeof(err)) )
     {
         CONTENT_ERROR("%s\n", err);
         return 0;
@@ -649,8 +579,7 @@ pack_load_names(
         pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
         loaded++;
     }
-    /* The whole tree's numbering, whichever table asked: every id at or past
-     * it is server-only (ToriRSServer_WireClientId). */
+    /* Every id at or past it is server-only (ToriRSServer_WireClientId). */
     g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
     g_server_only_set[pack - g_packs] = 1;
     RSCache_NameIdsFree(&ids);
@@ -719,8 +648,7 @@ static char g_names_rev[64];
 
 /* `<dir>/<sub>/<rev>/<file>` under g_names_rev. Otherwise the tree's own,
  * its revision's folder: `<dir>/pack/<rev>/<file>` for "pack"
- * (RSCache_TreePackDir: there is no pack/ root) and `<dir>/configs/<rev>/<file>`
- * for "configs" (RSCache_TreeConfigsDir: no configs/ root either). */
+ * (RSCache_TreePackDir: there is no pack/ root). */
 static void
 names_path(
     char* out,
@@ -733,10 +661,8 @@ names_path(
 
     if( g_names_rev[0] )
         snprintf(out, cap, "%s/%s/%s/%s", dir, sub, g_names_rev, file);
-    else if( strcmp(sub, "pack") != 0 && strcmp(sub, "configs") != 0 )
+    else if( strcmp(sub, "pack") != 0 )
         snprintf(out, cap, "%s/%s/%s", dir, sub, file);
-    else if( strcmp(sub, "configs") == 0 && RSCache_TreeConfigsDir(dir, tree_pack, sizeof(tree_pack)) )
-        snprintf(out, cap, "%s/%s", tree_pack, file);
     else if( strcmp(sub, "pack") == 0 && RSCache_TreePackDir(dir, tree_pack, sizeof(tree_pack)) )
         snprintf(out, cap, "%s/%s", tree_pack, file);
     else
@@ -4305,43 +4231,21 @@ content_load_symbols(
                 symbols += names;
             continue;
         }
+        /* A namespace of records, or of the scripts' vars: the world's one id
+         * table, every name it packs with the id every reader gives it. */
+        if( pack_kind_is_config((enum ToriRSServerPackKind)kind) || kind == TORIRSSERVER_PACK_VARN ||
+            kind == TORIRSSERVER_PACK_VARS )
+        {
+            symbols += pack_load_table(&g_packs[kind], name);
+            continue;
+        }
         {
             char file[256];
 
-            snprintf(file, sizeof(file), pack_kind_is_config((enum ToriRSServerPackKind)kind)
-                                             ? "all.%s.compack"
-                                             : "%s.pack",
-                     name);
-            names_path(path, sizeof(path), dir,
-                       pack_kind_is_config((enum ToriRSServerPackKind)kind) ? "configs" : "pack",
-                       file);
+            snprintf(file, sizeof(file), "%s.pack", name);
+            names_path(path, sizeof(path), dir, "pack", file);
         }
         symbols += pack_load(&g_packs[kind], path, 0);
-        /* Our names, layered into the same namespace: `pack/<rev>/<ns>.names`, with
-         * the ids the build gives them (rscache_nameids.h). One namespace, two
-         * files, so a rename in either is caught by `validate_symbols` exactly
-         * as a duplicate inside one file is. Absent for most kinds. A world on
-         * a revision's own names (`names <rev>`) has none of the tree's: its
-         * names are the cache's, and a table of ours beside them is not read,
-         * so it is refused rather than ignored. */
-        if( !g_names_rev[0] )
-            symbols += pack_load_names(&g_packs[kind], dir, name);
-        else
-        {
-            char file[256];
-            FILE* table;
-
-            snprintf(file, sizeof(file), "%s.names", name);
-            names_path(path, sizeof(path), dir, "pack", file);
-            table = fopen(path, "rb");
-            if( table )
-            {
-                fclose(table);
-                CONTENT_ERROR("%s: a revision's own table of our names is not read "
-                              "(names <rev> worlds hold the cache's names only)\n",
-                              path);
-            }
-        }
     }
     /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
      * Not under pack/ or configs/: sscompile reads every .compack in pack/ as

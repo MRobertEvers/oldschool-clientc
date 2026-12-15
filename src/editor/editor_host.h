@@ -216,7 +216,8 @@ struct EditorHost_VTable
  * the ONE place a document key becomes a file name (see doc_load for the
  * table). A "pack:" key is a file of the tree's own revision folder,
  * pack/<rev>/ (RSCache_TreePackDir: meta.ini's rev_name), so the tree is
- * read for it. Returns 0 when the key or part names nothing a document may
+ * read for it; a "table:<world>/<ns>" key is the world's id table,
+ * pack/<world>/<ns>.pack. Returns 0 when the key or part names nothing a document may
  * address, or the tree names no revision; keys arrive off the wire, so that
  * is an answer, not an assert.
  */

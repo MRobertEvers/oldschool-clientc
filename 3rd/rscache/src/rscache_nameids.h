@@ -2,39 +2,27 @@
 #define RSCACHE_NAMEIDS_H
 
 /*
- * The tree's own name tables, and the ids the build gives the names in them
- * (docs/PACK_REVCONFIG.md, "Name tables: one format, one id rule" and "How
- * unpinned names get ids").
+ * A world's id tables (docs/PACK_REVCONFIG.md, "One id table per world and
+ * type"): ONE file per world and namespace, `pack/<world>/<ns>.pack`, beside
+ * the world's `<ns>.packsources`, as LostCity keeps `pack/<ns>.pack` for its
+ * one world. A line is `id=name` (the id is fixed: a client cache holds the
+ * record, or it was pinned so) or `name` alone (server-only: the build
+ * numbers it). Comments are lines starting `//`, `#` or `;`, and ` //` after a
+ * name ends it. A world's table restates every name the world packs, the
+ * revision's included; no table reads another, and nothing walks a folder.
  *
- * A namespace's tables of ours are `pack/<rev>/<ns>.names`, in the folder of
- * the tree's own revision (RSCache_TreeRev: meta.ini's `[cache] rev_name`,
- * pack/osrs243/; there is no pack/ root), and each world's own
- * (`configs/<world>/<ns>.names`, RSCache_NameIdsLoadWorld). A line is `id=name`
- * (pinned: a record a client cache holds, whose id that cache fixes) or
- * `name` (unpinned: server-only, numbered by the build). Comments are lines
- * starting `//`, `#` or `;`, and ` //` after a name ends it.
+ * Every reader of a table (cachepack, the server's packer and text boot,
+ * sscompile, the editor, tools/name_ids.py) takes its ids from this loader,
+ * so they agree by construction:
  *
- * Every reader of these tables (cachepack, the server's text boot, sscompile,
- * the editor, the tools in tools/name_ids.py) takes its ids from
- * RSCache_NameIdsLoad, so they agree by construction:
- *
- *   - the high-water mark is the highest pinned id the namespace has in any
- *     table of the tree: `configs/osrs243/all.<ns>.compack` (the cache's member
- *     index), every pinned line of ours, and every world's pins
- *     (configs/<world>/<ns>.names in a `.revision` folder), so a record the
- *     tree pins never takes an id a world's client ships. Every world counts,
- *     loaded or not, so an id never depends on which world a build is;
- *   - a name pinned in any table has that id in every table: a world may pin
- *     a name the tree lists unpinned (the world's client cache holds it, the
- *     tree's does not), and two pins of one name must agree;
- *   - every other name takes RSCache_ServerOnlyIdBase(high-water) + n, n
- *     counting such names in order of first appearance: table order (the
- *     tree's table, then the world's), then line order;
- *   - a world's own table (RSCache_NameIdsLoadWorld) is read last, so its
- *     unpinned names number after every name of the tree's;
- *   - every line is a row, with its own table's pinned-ness (which is what
- *     routes a record to that table's client) and its name's id; a name's
- *     later lines are `repeat`s.
+ *   - a pinned line keeps its id;
+ *   - every bare line takes RSCACHE_SERVER_ONLY_BAND + n, n counting the
+ *     table's bare lines in line order (so a new one goes at the end);
+ *   - a name stated twice, or an id pinned twice, is refused naming both
+ *     lines: a table that restates another's must state each name once,
+ *     with the partner the other gives it;
+ *   - a bare loc, npc or obj line is refused: every such record ships in the
+ *     client of the world that packs it.
  */
 
 #include <stddef.h>
@@ -61,18 +49,11 @@ struct RSCache_NameId
 {
     char* name;
     uint32_t id;
-    /** 1: `id=name` in this row's own table: the client cache that table's
-     *  tree packs holds the record. 0: `name` alone (the id may still be a
-     *  pin from another table). */
+    /** 1: `id=name`: the id is fixed. 0: `name` alone, server-only, its id
+     *  the band's. */
     uint8_t pinned;
-    /** 0: the tree's table; 1: the world's own table
-     *  (RSCache_NameIdsLoadWorld). */
-    int world;
     /** 1-based line in its table, for diagnostics. */
     int line;
-    /** 1: the same name and id as an earlier table's row (a world repeating
-     *  a tree line): that record, listed again for the table that repeats it. */
-    uint8_t repeat;
 };
 
 struct RSCache_NameIds
@@ -80,16 +61,19 @@ struct RSCache_NameIds
     char ns[64];
     int count;
     struct RSCache_NameId* rows;
-    /** The highest pinned id of the namespace anywhere in the tree, -1 when
-     *  it has none; and the first server-only id it gives. */
+    /** The table's highest pinned id, -1 when it has none; and the first
+     *  server-only id it gives. */
     int64_t high_water;
     uint32_t server_base;
+    /** Open addressing over the rows' names (`slots` of them, -1 empty), for
+     *  RSCache_NameIdsFind. */
+    int* slots;
+    uint32_t slot_mask;
 };
 
 /** The tree's own revision, meta.ini's `[cache] rev_name` (`osrs243`), into
- *  `rev`: its folder, `<content_root>/pack/<rev>/`, holds the tree's pack
- *  files and name tables. 0 (and `rev` empty) when `<content_root>/meta.ini`
- *  names none: such a tree has no tables of ours. */
+ *  `rev`: the world whose tables a reader with no world of its own uses. 0
+ *  (and `rev` empty) when `<content_root>/meta.ini` names none. */
 int
 RSCache_TreeRev(
     const char* content_root,
@@ -104,21 +88,49 @@ RSCache_TreePackDir(
     char* out,
     size_t out_size);
 
-/** `<content_root>/configs/<rev>` (RSCache_TreeRev) into `out`: the tree's
- *  own config records (`all.<type>`, their member indexes `all.<type>.compack`,
- *  the raw groups `config_<n>.bin`), filed under the revision they are of like
- *  every other revision's (docs/PACK_REVCONFIG.md, "First seen"). 0 when the
- *  tree names no revision. */
+/** The worlds of the tree, meta.ini's `[worlds] list` (docs/PACK_REVCONFIG.md,
+ *  "One id table per world and type"): nothing walks pack/ for them. Up to
+ *  `max` names into `out` (each under RSCACHE_WORLD_NAME_MAX bytes, NUL
+ *  included); returns how many, 0 when the tree lists none. A name too long
+ *  is an assertion. */
+#define RSCACHE_WORLD_NAME_MAX 64
 int
-RSCache_TreeConfigsDir(
+RSCache_TreeWorlds(
     const char* content_root,
+    char (*out)[RSCACHE_WORLD_NAME_MAX],
+    int max);
+
+/** 1 for a type whose every record ships in the client that packs it (loc,
+ *  npc, obj): its table pins every line (`id=name`); a bare line is refused. */
+int
+RSCache_NameIdsMustPin(const char* ns);
+
+/** `<content_root>/pack/<world>/<ns>.pack`, world `world`'s table of `ns`
+ *  (`world` NULL: the tree's revision, RSCache_TreeRev), into `out`. 0 when
+ *  `world` is NULL and the tree names no revision. */
+int
+RSCache_NameIdsTablePath(
+    const char* content_root,
+    const char* world,
+    const char* ns,
     char* out,
     size_t out_size);
 
-/** Load namespace `ns`'s tables of ours under `content_root` and number the
- *  unpinned names. 0 on a malformed table or a name bound two ways, with
- *  `err` (may be NULL) saying which file and line; 1 otherwise (a namespace
- *  with no table loads as zero rows). */
+/** Load the table at `path` (one world's table of namespace `ns`) and number
+ *  its bare lines. 0 on a missing or malformed table, a name or id stated
+ *  twice, or a bare client-type line, with `err` (may be NULL) naming the file
+ *  and line; 1 otherwise. */
+int
+RSCache_NameIdsLoadTable(
+    const char* path,
+    const char* ns,
+    struct RSCache_NameIds* out,
+    char* err,
+    int err_size);
+
+/** RSCache_NameIdsLoadTable of the tree revision's table of `ns`
+ *  (RSCache_NameIdsTablePath with no world). A tree with no revision, or a
+ *  revision with no table of `ns`, loads as zero rows. */
 int
 RSCache_NameIdsLoad(
     const char* content_root,
@@ -127,26 +139,9 @@ RSCache_NameIdsLoad(
     char* err,
     int err_size);
 
-/** RSCache_NameIdsLoad, then one world's own table (`world_table`, a
- *  `.names` in a folder a `.revision` file marks: configs/torirs/<ns>.names)
- *  read last by the same line rule, its rows' `world` 1.
- *  A pinned line is a record the world's client ships; an unpinned one is the
- *  world's own server-only name, numbered after every tree name so the
- *  tree's ids do not depend on the world. Refused (0, `err` naming the file
- *  and line): a missing table, a name or id bound twice in it, and an
- *  unpinned loc, npc or obj (every such record ships in the client). */
-int
-RSCache_NameIdsLoadWorld(
-    const char* content_root,
-    const char* ns,
-    const char* world_table,
-    struct RSCache_NameIds* out,
-    char* err,
-    int err_size);
-
 /** A file's text as an open document has it: `path` relative to the
- *  content root ("pack/osrs243/loc.names", "configs/osrs243/all.loc.compack"); `text` NULL
- *  or `length` 0 is an empty file. */
+ *  content root ("pack/torirs/loc.pack"); `text` NULL or `length` 0 is an
+ *  empty file. */
 struct RSCache_NameIdsText
 {
     const char* path;
@@ -154,15 +149,16 @@ struct RSCache_NameIdsText
     size_t length;
 };
 
-/** RSCache_NameIdsLoad (`world_table` NULL) or RSCache_NameIdsLoadWorld,
- *  reading each of `texts` in place of the file at its path: the editor's
- *  open, unsaved name table and member index number exactly as the files
- *  would once saved. Every other file is read from disk. */
+/** RSCache_NameIdsLoadTable of `table` (relative to `content_root`; NULL: the
+ *  tree revision's table of `ns`), reading the text of `texts` whose path is
+ *  the table's in place of the file: the editor's open, unsaved table numbers
+ *  exactly as the file would once saved. A missing table with no text loads
+ *  as zero rows. */
 int
 RSCache_NameIdsLoadOverlay(
     const char* content_root,
     const char* ns,
-    const char* world_table,
+    const char* table,
     const struct RSCache_NameIdsText* texts,
     int text_count,
     struct RSCache_NameIds* out,
@@ -173,7 +169,33 @@ RSCache_NameIdsLoadOverlay(
 void
 RSCache_NameIdsFree(struct RSCache_NameIds* ids);
 
-/** The first row named `name`, or NULL. */
+/** The world a pack layout folder's world stands on: `[sources] rev` of
+ *  pack/<world>/pack_revconfig_<world>.ini, else the world itself (a
+ *  revision is its own). 0 when the folder has no pack revconfig. */
+int
+RSCache_WorldRev(
+    const char* content_root,
+    const char* world,
+    char* out,
+    size_t out_size);
+
+/** The backstop for tables that restate one another: `own` (the table of
+ *  `ns` at `own_path`, of `world`) against the same type's table of every
+ *  other world meta.ini lists that stands on the same revision
+ *  (RSCache_WorldRev). A name both state must have one id in both, and an id
+ *  both pin one name: 1 when they agree, else 0 with `err` naming both files
+ *  and lines. A world with no table of `ns` states nothing. */
+int
+RSCache_NameIdsCheckRestated(
+    const char* content_root,
+    const char* world,
+    const char* ns,
+    const struct RSCache_NameIds* own,
+    const char* own_path,
+    char* err,
+    int err_size);
+
+/** The row named `name`, or NULL (a hash lookup). */
 const struct RSCache_NameId*
 RSCache_NameIdsFind(
     const struct RSCache_NameIds* ids,

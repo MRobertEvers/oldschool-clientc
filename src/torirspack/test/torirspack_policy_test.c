@@ -149,16 +149,14 @@ write_world(void)
         "configs = configs server/scripts\n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = s.pack\n7 = m.pack\n");
-    put("world/pack/w/c.pack", "9 = npc @ npc.compack npc.client.names\n"
-                               "6 = loc @ loc.compack\n");
-    put("world/pack/w/s.pack", "9 = npc @ npc.compack npc.client.names npc.server.names\n"
-                               "6 = loc @ loc.compack\n");
+    /* One id table per type, named on both lines: the client takes its
+     * pinned lines, the server every line. */
+    put("world/pack/w/c.pack", "9 = npc @ npc.pack\n6 = loc @ loc.pack\n16 = varp @ varp.pack\n");
+    put("world/pack/w/s.pack", "9 = npc @ npc.pack\n6 = loc @ loc.pack\n16 = varp @ varp.pack\n");
     put("world/pack/w/m.pack", "0 = model_zero\n5 = model_five\nmodel_new\n");
-    put("world/pack/w/npc.compack", "0=hans\n1=man\n5=guard\nnew_client_npc\n");
-    put("world/pack/w/npc.client.names", "40000=added_client_npc\n");
-    put("world/pack/w/npc.server.names", "20000=pinned_server_npc\nnew_server_npc\n"
-                                         "another_server_npc\n");
-    put("world/pack/w/loc.compack", "70000=big_loc\nnew_loc\n");
+    put("world/pack/w/npc.pack", "0=hans\n1=man\n5=guard\n40000=added_client_npc\n");
+    put("world/pack/w/varp.pack", "0=quest_points\nnew_server_varp\nanother_server_varp\n");
+    put("world/pack/w/loc.pack", "70000=big_loc\n70001=next_loc\n");
 }
 
 static void
@@ -178,21 +176,20 @@ test_policy(void)
     CHECK(l.policy.wide_errors.count == 0);
     CHECK(TorirsPack_ClientOutputs(&l.config) == 1u);
 
-    /* Client: after the highest client-visible-or-not pin inside [0, 65535]. */
+    /* Pinned lines keep their ids. */
     CHECK(id_of(&l.config, "npc", "hans") == 0);
     CHECK(id_of(&l.config, "npc", "guard") == 5);
     CHECK(id_of(&l.config, "npc", "added_client_npc") == 40000);
-    CHECK(id_of(&l.config, "npc", "new_client_npc") == 40001);
-    /* Server: from 0x01000000, in table then line order. */
-    CHECK(id_of(&l.config, "npc", "pinned_server_npc") == 20000);
-    CHECK(id_of(&l.config, "npc", "new_server_npc") == TORIRSPACK_SERVER_BASE);
-    CHECK(id_of(&l.config, "npc", "another_server_npc") == TORIRSPACK_SERVER_BASE + 1);
+    /* A bare line is server-only: from 0x01000000, by its place among the
+     * table's bare lines. */
+    CHECK(id_of(&l.config, "varp", "quest_points") == 0);
+    CHECK(id_of(&l.config, "varp", "new_server_varp") == TORIRSPACK_SERVER_BASE);
+    CHECK(id_of(&l.config, "varp", "another_server_varp") == TORIRSPACK_SERVER_BASE + 1);
     npc = RSCache_PackRevTypeNamed(&l.config, "npc");
-    CHECK(npc && npc->class_count == 2 && strcmp(npc->class_labels[0], "client") == 0 &&
-          strcmp(npc->class_labels[1], "server") == 0);
-    /* Wide loc: a pin past 16 bits is fine and the next id follows it. */
+    CHECK(npc != NULL);
+    /* Wide loc: a pin past 16 bits is fine. */
     CHECK(id_of(&l.config, "loc", "big_loc") == 70000);
-    CHECK(id_of(&l.config, "loc", "new_loc") == 70001);
+    CHECK(id_of(&l.config, "loc", "next_loc") == 70001);
     /* Groups: after the highest pinned group. */
     {
         const struct RSCache_PackRevIndex* models = RSCache_PackRevIndexFind(&l.config, 7);
@@ -239,14 +236,21 @@ test_policy(void)
     TorirsPack_CountTypes(&l.config, &carried.wide, counts);
     for( int t = 0; t < l.config.type_count; t++ )
     {
-        if( strcmp(counts[t].type, "npc") != 0 )
-            continue;
-        CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 4);
-        CHECK(counts[t].assigned[TORIRSPACK_CLASS_CLIENT] == 1);
-        CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 1);
-        CHECK(counts[t].assigned[TORIRSPACK_CLASS_SERVER] == 2);
-        CHECK(counts[t].highest[TORIRSPACK_CLASS_CLIENT] == 40001);
-        CHECK(counts[t].highest[TORIRSPACK_CLASS_SERVER] == TORIRSPACK_SERVER_BASE + 1);
+        if( strcmp(counts[t].type, "npc") == 0 )
+        {
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 4);
+            CHECK(counts[t].assigned[TORIRSPACK_CLASS_CLIENT] == 0);
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 0);
+            CHECK(counts[t].highest[TORIRSPACK_CLASS_CLIENT] == 40000);
+        }
+        if( strcmp(counts[t].type, "varp") == 0 )
+        {
+            /* The bare lines: the server's alone, numbered by the table. */
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 1);
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 2);
+            CHECK(counts[t].assigned[TORIRSPACK_CLASS_SERVER] == 0);
+            CHECK(counts[t].highest[TORIRSPACK_CLASS_SERVER] == TORIRSPACK_SERVER_BASE + 1);
+        }
     }
     TorirsPack_CarriedFree(&carried);
     TorirsPack_ErrorsFree(&errors);
@@ -418,14 +422,15 @@ test_errors(void)
     unload(&l);
 }
 
-/* A narrow type that runs out of client ids stops the load, naming it. */
+/* A bare npc line stops the load, naming the type: every npc ships in the
+ * world's client, so its table pins it. */
 static void
 test_full(void)
 {
     struct Loaded l;
 
-    put("full/c.pack", "9 = npc @ npc.compack\n");
-    put("full/npc.compack", "65535=last\none_more\n");
+    put("full/c.pack", "9 = npc @ npc.pack\n");
+    put("full/npc.pack", "65535=last\none_more\n");
     put("full/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     load(&l, "full/r.ini");

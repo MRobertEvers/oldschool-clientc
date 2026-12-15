@@ -181,12 +181,13 @@ var_prefix(const char* ns)
 
 #define VAR_OURS "torirs_"
 
-/** The namespaces whose member index is a pack, not a compack. */
+/** The namespaces with no id table: an index pack's groups (3_interfaces)
+ *  and the composed component ids. Their names come from the tree's
+ *  pack/<rev>/<ns>.pack and bind; no table numbers them. */
 static int
 non_config(const char* ns)
 {
-    return strcmp(ns, "3_interfaces") == 0 || strcmp(ns, "component") == 0
-           || strcmp(ns, "stat") == 0 || strcmp(ns, "category") == 0;
+    return strcmp(ns, "3_interfaces") == 0 || strcmp(ns, "component") == 0;
 }
 
 static void
@@ -356,8 +357,8 @@ each_line(
     return 1;
 }
 
-/** A member index line: its name is bound and, for a compack (`user`
- *  non-NULL: the loader's high-water reads compacks only), its id raises the
+/** A member index line: its name is bound and, for another world's table
+ *  (`user` non-NULL), its pinned id raises the
  *  mark. */
 static int
 member_line(
@@ -418,7 +419,7 @@ read_file(
 
 /** Feed a member index from `text` when it is given (an open document's
  *  current text; text NULL = absent), else from the file at `path`.
- *  `counts`: its ids raise the mark (a compack). */
+ *  `counts`: its pinned ids raise the mark (another world's table). */
 static void
 feed_members(
     struct Editor_AllocNs* state,
@@ -444,65 +445,30 @@ feed_members(
     ToriMem_Free(ToriMem_Editor(), data);
 }
 
-/** A tree's member indexes for `ns`: the compack, whose ids are the mark,
- *  and for a non-config namespace its `<pack_dir>/<ns>.pack` (the content
- *  tree's pack/<rev>/), whose names are bound but whose ids
- *  the loader does not count. `index_text` stands for the namespace's own
- *  index (Editor_AllocDocKey "index"). */
-static void
-feed_tree_members(
-    struct Editor_AllocNs* state,
-    const char* tree,
-    const char* pack_dir,
-    const char* ns,
-    const struct Editor_AllocText* index_text)
-{
-    char path[4600];
-
-    snprintf(path, sizeof(path), "%s/configs/%s/all.%s.compack", tree, state->tree_rev, ns);
-    if( non_config(ns) )
-    {
-        feed_members(state, path, NULL, 1);
-        snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, ns);
-        feed_members(state, path, index_text, 0);
-    }
-    else
-        feed_members(state, path, index_text, 1);
-}
-
-/** Every world's own table of `ns` (configs/<world>/<ns>.names, in a folder
- *  a `.revision` file marks): its pins are ids that world's client ships, so
- *  they bind their names and raise the mark like a member index. A record
- *  the tree adds for its own client must never take one (the torirs
- *  world's loc 65475 was handed to a Copy to new before this). */
+/** Every OTHER world's table of `ns` (pack/<w>/<ns>.pack for each world of
+ *  meta.ini's `[worlds] list`; nothing walks pack/): its pins are ids that
+ *  world's client ships, so they bind their names and raise the mark. A world
+ *  that restates this one's table must never meet a new pin of this world's
+ *  at an id it already gave another name (the torirs world's loc 65475 was
+ *  handed to a Copy to new before the mark counted every world). */
 static void
 feed_world_tables(
     struct Editor_AllocNs* state,
     const char* content_dir,
     const char* ns)
 {
-    char configs[4400];
-    DIR* dir;
-    struct dirent* entry;
+    char worlds[64][RSCACHE_WORLD_NAME_MAX];
+    int count = RSCache_TreeWorlds(content_dir, worlds, 64);
 
-    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
-    dir = opendir(configs);
-    if( !dir )
-        return; /* a tree with no configs/ has no world */
-    while( (entry = readdir(dir)) != NULL )
+    for( int w = 0; w < count; w++ )
     {
         char path[4800];
-        struct stat st;
 
-        if( entry->d_name[0] == '.' )
+        if( strcmp(worlds[w], state->world) == 0 )
             continue;
-        snprintf(path, sizeof(path), "%s/%s/.revision", configs, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s/%s.names", configs, entry->d_name, ns);
+        snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", content_dir, worlds[w], ns);
         feed_members(state, path, NULL, 1);
     }
-    closedir(dir);
 }
 
 /** Append a table: `text` (copied) when given, else the file at `path`. */
@@ -555,46 +521,30 @@ add_table(
 static int
 renumber(struct Editor_AllocNs* state)
 {
-    struct RSCache_NameIdsText texts[2];
-    char names_path[192];
-    char index_path[160];
+    struct RSCache_NameIdsText text;
+    char table[192];
     struct RSCache_NameIds ids;
-    int count = 0;
 
     assert(state->content_dir);
     assert(state->table_count > 0);
     numbering_free(state);
-    snprintf(names_path, sizeof(names_path), "pack/%s/%s.names", state->tree_rev, state->ns);
-    texts[count].path = names_path;
-    texts[count].text = state->table_text[0];
-    texts[count].length = state->table_length[0];
-    count++;
-    /* A config namespace's open member index is its compack, which the
-     * loader's mark reads; a non-config one's is pack/<rev>/<ns>.pack, which only
-     * binds names (feed_tree_members). */
-    if( state->has_index_text && !non_config(state->ns) )
-    {
-        snprintf(index_path, sizeof(index_path), "configs/%s/all.%s.compack", state->tree_rev, state->ns);
-        texts[count].path = index_path;
-        texts[count].text = state->index_text;
-        texts[count].length = state->index_length;
-        count++;
-    }
+    snprintf(table, sizeof(table), "pack/%s/%s.pack", state->world, state->ns);
+    text.path = table;
+    text.text = state->table_text[0];
+    text.length = state->table_length[0];
     if( !RSCache_NameIdsLoadOverlay(
-            state->content_dir, state->ns, NULL, texts, count, &ids, state->error, (int)sizeof(state->error)) )
+            state->content_dir, state->ns, table, &text, 1, &ids, state->error, (int)sizeof(state->error)) )
         return 0;
-    state->high_water = ids.high_water;
+    /* The mark: this table's pins and every other world's (feed_world_tables). */
+    state->high_water = ids.high_water > state->index_high ? ids.high_water : state->index_high;
     state->server_base = (int64_t)ids.server_base;
     for( int i = 0; i < ids.count; i++ )
     {
         const struct RSCache_NameId* row = &ids.rows[i];
         size_t const length = strlen(row->name);
 
-        if( row->repeat )
-            continue;
-        /* First met in the root's table and pinned nowhere (a pin is below
-         * the band): a bare name appended to it numbers after these. */
-        if( !row->world && (int64_t)row->id >= state->server_base )
+        /* A bare line: one appended after it numbers after these. */
+        if( !row->pinned )
             state->root_unpinned++;
         names_put(&state->tables, row->name, length, (int64_t)row->id);
         note_bare(state, row->name, length, (int64_t)row->id);
@@ -652,6 +602,12 @@ Editor_AllocNsLoadWith(
                  "%s/meta.ini names no [cache] rev_name: the tree's tables are in pack/<rev_name>/", content_dir);
         return 0;
     }
+    /* The world whose table this is: the active one's, else the tree's own
+     * revision (Editor_AllocTableWorld). */
+    if( Editor_AllocTableWorld() )
+        snprintf(state->world, sizeof(state->world), "%s", Editor_AllocTableWorld());
+    else
+        snprintf(state->world, sizeof(state->world), "%s", state->tree_rev);
     /* null-sentinel: no index text: the loader reads the file */
     if( index_text )
     {
@@ -663,14 +619,17 @@ Editor_AllocNsLoadWith(
         state->index_text[state->index_length] = '\0';
         state->has_index_text = 1;
     }
-    /* The mark: the cache's member index, then every world's pins. */
-    snprintf(path, sizeof(path), "%s/pack/%s", content_dir, state->tree_rev);
-    feed_tree_members(state, content_dir, path, ns, index_text);
+    /* A namespace with no table: its index pack binds its names. */
+    if( non_config(ns) )
+    {
+        snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", content_dir, state->tree_rev, ns);
+        feed_members(state, path, index_text, 0);
+    }
+    /* The mark: every other world's pins. */
     feed_world_tables(state, content_dir, ns);
 
-    /* The tree's table, as the state numbers it (the loader reads every
-     * world's pins from disk). */
-    snprintf(path, sizeof(path), "%s/pack/%s/%s.names", content_dir, state->tree_rev, ns);
+    /* The world's table, as the state numbers it. */
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", content_dir, state->world, ns);
     add_table(state, path, names_text);
     return renumber(state);
 }
@@ -707,6 +666,19 @@ Editor_AllocNsLookup(
     if( out_spelling )
         snprintf(out_spelling, spelling_size, "%s", spelling);
     return 1;
+}
+
+int
+Editor_AllocNsInTable(
+    const struct Editor_AllocNs* state,
+    const char* name)
+{
+    int64_t id = -1;
+    const char* spelling = NULL;
+
+    assert(state);
+    assert(name);
+    return names_get(&state->tables, name, strlen(name), &id, &spelling);
 }
 
 int64_t
@@ -756,6 +728,9 @@ choose(
 
     if( Editor_AllocNsLookup(state, name, out_id, out_name, name_size) )
         return EDITOR_ALLOC_EXISTS;
+    /* A loc, npc or obj ships in its world's client: never a bare line. */
+    if( target == EDITOR_ALLOC_SERVER_ONLY && RSCache_NameIdsMustPin(state->ns) )
+        return EDITOR_ALLOC_REFUSED;
 
     rest = prefixed_rest(state, name, strlen(name));
     /* A full name (`varp_torirs_x`): the name a table holds under its rest
@@ -873,23 +848,26 @@ Editor_AllocDocKey(
 
     if( strcmp(which, "index") == 0 )
     {
-        if( non_config(ns) )
-            written = snprintf(out, out_size, "pack:%s.pack", ns);
-        else
-            written = snprintf(out, out_size, "compack:%s", ns);
+        /* Only a namespace with no table has an index of its own. */
+        if( !non_config(ns) )
+            return 0;
+        written = snprintf(out, out_size, "pack:%s.pack", ns);
     }
     else if( strcmp(which, "names") == 0 )
-        written = snprintf(out, out_size, "pack:%s.names", ns);
+    {
+        if( !Editor_AllocTableWorld() )
+            return 0;
+        written = snprintf(out, out_size, "table:%s/%s", Editor_AllocTableWorld(), ns);
+    }
     else
         return 0;
     return written > 0 && (size_t)written < out_size;
 }
 
 static const char* const k_names_header[] = {
-    "// Our %s names (docs/PACK_REVCONFIG.md, \"Name tables: one format, one id rule\").",
-    "// `id=name` is pinned: a record a client cache holds, whose id that cache fixes.",
-    "// `name` alone is server-only: the build numbers it (rscache_nameids.h), so add a",
-    "// new one at the end and never write an id for it.",
+    "// The world's %s ids (docs/PACK_REVCONFIG.md, \"One id table per world and type\").",
+    "// `id=name`: the id is fixed (a client cache holds it). `name` alone: server-only,",
+    "// numbered by the build from 0x01000000 in line order, so a new one goes at the end.",
 };
 
 /** Append formatted bytes to out[*at]; 0 when they do not fit. */
@@ -1024,14 +1002,11 @@ Editor_AllocPlan(
     if( result->status != EDITOR_ALLOC_OK )
         return result->status;
 
-    /* The table line: the tree's own table, or the active world's. */
+    /* The table line: the world's one table of the namespace. */
     {
-        const struct Editor_AllocText* table = request->world ? &request->world_names_file : &request->names_file;
+        const struct Editor_AllocText* table = &request->names_file;
 
-        if( request->world )
-            snprintf(key, sizeof(key), "configs:%s/%s.names", request->world, state->ns);
-        else
-            Editor_AllocDocKey(state->ns, "names", key, sizeof(key));
+        snprintf(key, sizeof(key), "table:%s/%s", state->world, state->ns);
         length = coined_line(state, table, request->target, result->id, result->name, bytes, sizeof(bytes));
         assert(length > 0);
         written = Editor_AllocEmitAppend(key, table, bytes, length, out + count, max - count);
@@ -1055,18 +1030,6 @@ Editor_AllocPlan(
     {
         int64_t check = -1;
 
-        if( request->world )
-        {
-            /* The state numbers the tree's tables: it learns the world's pin
-             * as a line of its own copy, so a second coin in this state
-             * neither reuses the id nor the name. */
-            struct Editor_AllocText current;
-
-            current.text = state->table_text[0];
-            current.length = state->table_length[0];
-            length = coined_line(state, &current, request->target, result->id, result->name, bytes, sizeof(bytes));
-            assert(length > 0);
-        }
         record(state, bytes, length);
         assert(Editor_AllocNsLookup(state, result->name, &check, NULL, 0));
         assert(check == result->id);
@@ -1250,7 +1213,6 @@ Editor_AllocCopyPlan(
     alloc.add_record = 1;
     alloc.names_file = request->names_file;
     alloc.world = request->world;
-    alloc.world_names_file = request->world_names_file;
     status = Editor_AllocPlan(state, &alloc, out, max, result);
     if( status != EDITOR_ALLOC_OK )
     {
@@ -1441,6 +1403,8 @@ Editor_AllocPackRevconfigLabel(void)
 
 static char g_active_world[EDITOR_WORLD_NAME_LEN_MAX + 1];
 static enum Editor_AllocWorldKind g_active_kind = EDITOR_ALLOC_WORLD_TREE;
+/* The content tree's own revision, when this process has the tree. */
+static char g_tree_rev[64];
 
 enum Editor_AllocWorldKind
 Editor_AllocSetActiveWorld(const char* content_dir)
@@ -1448,10 +1412,13 @@ Editor_AllocSetActiveWorld(const char* content_dir)
     char label[64];
 
     g_active_world[0] = '\0';
+    g_tree_rev[0] = '\0';
     g_active_kind = EDITOR_ALLOC_WORLD_TREE;
     /* null-sentinel: no content tree (a TCP editor server's own) has no world here */
     if( !content_dir || !content_dir[0] )
         return g_active_kind;
+    if( !RSCache_TreeRev(content_dir, g_tree_rev, sizeof(g_tree_rev)) )
+        g_tree_rev[0] = '\0';
     g_active_kind = Editor_AllocWorld(content_dir, g_active_world, sizeof(g_active_world), label, sizeof(label));
     return g_active_kind;
 }
@@ -1472,6 +1439,39 @@ const char*
 Editor_AllocActiveWorld(void)
 {
     return g_active_world[0] ? g_active_world : NULL;
+}
+
+void
+Editor_AllocAdoptTreeRev(const char* rev)
+{
+    assert(rev);
+    snprintf(g_tree_rev, sizeof(g_tree_rev), "%s", rev);
+}
+
+void
+Editor_AllocLearnTreeRev(const char* content_dir)
+{
+    assert(content_dir);
+    if( g_tree_rev[0] )
+        return;
+    if( !RSCache_TreeRev(content_dir, g_tree_rev, sizeof(g_tree_rev)) )
+        g_tree_rev[0] = '\0';
+}
+
+const char*
+Editor_AllocTreeRev(void)
+{
+    return g_tree_rev[0] ? g_tree_rev : NULL;
+}
+
+const char*
+Editor_AllocTableWorld(void)
+{
+    if( g_active_world[0] )
+        return g_active_world;
+    if( Editor_AllocPackRevconfig()[0] )
+        return Editor_AllocPackRevconfigLabel();
+    return g_tree_rev[0] ? g_tree_rev : NULL;
 }
 
 enum Editor_AllocWorldKind
@@ -1675,7 +1675,7 @@ Editor_AllocWorldDescribe(
             snprintf(rev, sizeof(rev), "<rev>");
         snprintf(out, out_size,
             "serving NO world (no pack revconfig named, e.g. --pack-revconfig pack_revconfig_torirs.ini): saves "
-            "go to the tree's own files -- records where pack/%s/<type>.packsources says, names to pack/%s/<ns>.names, "
+            "go to the tree's own files -- records where pack/%s/<type>.packsources says, ids to pack/%s/<ns>.pack, "
             "squares to the tree's maps folder, spawns to server/scripts/osrs243/areas/edited/ -- never to a "
             "world's folders",
             rev, rev);

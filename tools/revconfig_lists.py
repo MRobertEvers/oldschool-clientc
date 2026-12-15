@@ -272,14 +272,6 @@ def config_inventory(content, world, cache, samples=None, parse=True):
             result.setdefault("excepts", {})[f] = n
             excepts = max(excepts, n)
     result["excepts_max"] = excepts
-    # world name tables found by reading configs/<world>/ (cp_rev_open)
-    tables = []
-    for root in roots:
-        d = os.path.join(content, root)
-        if is_revision_dir(d):
-            tables += sorted(rel(content, os.path.join(d, e)) for e in os.listdir(d)
-                             if e.endswith(".names"))
-    result["world_tables_by_readdir"] = tables
     return result
 
 
@@ -344,7 +336,6 @@ def inventory(content, worlds, detail_dir=None):
         for pair, lines in sorted(samples.items()):
             for l in lines:
                 print("      e.g. %s: %s" % (pair, l))
-        print("    world name tables found by reading a folder: %d" % len(c["world_tables_by_readdir"]))
         sp = spawn_inventory(content, w, s)
         print("  [sources] spawns: %d root(s) %s -> %d .spawn file(s); spawn arrow lines %d"
               % (len(sp["roots"]), sp["per_root"], len(sp["files"]), sp["arrows"]))

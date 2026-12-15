@@ -1271,12 +1271,16 @@ type_files_key(
         assert(r);
         key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, r));
     }
-    /* Our names: their ids and which are the client's (rscache_nameids.h). */
+    /* The world's id table: every id and which are the client's
+     * (rscache_nameids.h). */
     {
-        char pack[600];
+        char table[1200];
+        const char* r;
 
-        tree_pack_rel(ctx->srcdir, pack, sizeof(pack));
-        snprintf(rel, sizeof(rel), "%s%s.names", pack, cp_type(type)->name);
+        cp_config_member_index(table, sizeof(table), ctx->srcdir, cp_type(type)->name);
+        r = relative_to(ctx->srcdir, table);
+        assert(r);
+        snprintf(rel, sizeof(rel), "%s", r);
     }
     key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, rel));
     if( type == CP_TYPE_DBROW )
@@ -2600,7 +2604,7 @@ cp_type_record_begin(
     cp_track_open(record->tracked);
 }
 
-/* A read the type owns: a file its walk found, or its `<type>.names`. */
+/* A read the type owns: a file its walk found, or its id table `<type>.pack`. */
 static int
 type_owns(const struct CP_TypeRecord* record, const struct CP_Read* read)
 {
@@ -2612,7 +2616,7 @@ type_owns(const struct CP_TypeRecord* record, const struct CP_Read* read)
         if( *c == '/' || *c == '\\' )
             base = c + 1;
     }
-    snprintf(names, sizeof(names), "%s.names", cp_type(record->type)->name);
+    snprintf(names, sizeof(names), "%s.pack", cp_type(record->type)->name);
     if( read->kind == CP_READ_FILE && strcmp(base, names) == 0 )
         return 1;
     if( read->kind != CP_READ_FILE )

@@ -1607,12 +1607,6 @@ handle_doc_close(
             : EDITOR_HOST_ABSENT);
 }
 
-static enum EditorHost_Status
-world_record_pin_append(
-    struct ToriRSMapEd* maped,
-    const char* key,
-    struct Editor_TextDoc** out_table);
-
 static void
 handle_cmd(
     struct ToriRSMapEdSession* session,
@@ -1658,30 +1652,16 @@ handle_cmd(
         return;
     }
     {
-        /* A cache record's first edit on a world: its pin in the world's name
-         * table is part of the edit (one undo step with it), not a write
-         * Save all makes behind the windows' unsaved lists. Only for the
-         * world's own record file: its whole copy of a revision home file
-         * keeps the revision's names and ids (Editor_HostCfgWorldRecord). */
-        int const pin = command.doc_kind == EDITOR_DOC_CFG && handle.text && !handle.text->dirty
-                        && Editor_AllocActiveWorld() && !strchr(command.doc_key, '@') && strchr(command.doc_key, ':')
-                        && maped->writable && Editor_HostCfgWorldRecord(maped->content_dir, command.doc_key);
-        int const was_in_stroke = maped->undo.in_stroke;
-        struct Editor_TextDoc* table = NULL;
-
+        /* A cache record's edit on a world needs no table line: the world's id
+         * table restates every name it packs (docs/PACK_REVCONFIG.md, "One id
+         * table per world and type"). */
         if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
         {
             send_status(
                 session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
             return;
         }
-        if( pin && !was_in_stroke )
-            Editor_UndoStrokeBegin(&maped->undo);
         Editor_UndoPush(&maped->undo, &command);
-        if( pin )
-            (void)world_record_pin_append(maped, command.doc_key, &table);
-        if( pin && !was_in_stroke )
-            Editor_UndoStrokeEnd(&maped->undo);
     }
 
     /* Broadcast before the ack: the requester's mirror must have the echo in
@@ -1749,129 +1729,6 @@ save_doc(
     struct ToriRSMapEd* maped,
     struct Editor_DocHandle* handle,
     struct Editor_DocRef* out_ref);
-
-/**
- * Before a cache record's client section is saved on a world (its own copy,
- * configs/<world>/<name>.<type>: Editor_HostDocPath), pin it at the cache's
- * id in the world's table, the document configs:<world>/<type>.names, so the
- * generator except()s it from the revision's line. Through the document,
- * not behind it: an open, dirty table saved after a file write would drop
- * the line. The table is saved here. OK with nothing to do.
- */
-static enum EditorHost_Status
-world_record_pin_append(
-    struct ToriRSMapEd* maped,
-    const char* key,
-    struct Editor_TextDoc** out_table);
-
-static enum EditorHost_Status
-world_record_pin(
-    struct ToriRSMapEd* maped,
-    const char* key)
-{
-    struct Editor_TextDoc* table = NULL;
-    enum EditorHost_Status status = world_record_pin_append(maped, key, &table);
-
-    if( status != EDITOR_HOST_OK || !table || !table->dirty )
-        return status;
-    {
-        struct Editor_DocHandle handle = { EDITOR_DOC_TEXT, NULL, NULL, table };
-        struct Editor_DocRef ref;
-
-        status = save_doc(maped, &handle, &ref);
-        if( status == EDITOR_HOST_OK )
-            broadcast_saved(maped, &ref, 1);
-        return status;
-    }
-}
-
-/** The pin's line, appended to the world's table document (not saved): at a
- *  record's first edit (handle_cmd), so the table is unsaved -- and counted
- *  in every window -- from then on, and Save all writes exactly what the
- *  windows listed. `*out_table` is the table, NULL when nothing pins. */
-static enum EditorHost_Status
-world_record_pin_append(
-    struct ToriRSMapEd* maped,
-    const char* key,
-    struct Editor_TextDoc** out_table)
-{
-    const char* world = Editor_AllocActiveWorld();
-    const char* colon = strchr(key, ':');
-    const char* name = colon ? colon + 1 : NULL;
-    char rel[256];
-    char table_key[EDITOR_DOC_KEY_MAX];
-    char line[300];
-    size_t size = 0;
-    char* index;
-    long id = -1;
-    struct Editor_TextDoc* table;
-    struct Editor_AllocText current;
-    struct Editor_Cmd commands[8];
-    int count;
-    int n;
-
-    assert(world);
-    assert(colon);
-    *out_table = NULL;
-    {
-        /* The cache's member index, in the tree's records (configs/<rev>/). */
-        char rev[64];
-
-        if( !RSCache_TreeRev(maped->content_dir, rev, sizeof(rev)) )
-            return EDITOR_HOST_REFUSED;
-        snprintf(rel, sizeof(rel), "configs/%s/all.%.*s.compack", rev, (int)(colon - key), key);
-    }
-    index = maped_read_rel(maped, rel, &size);
-    for( size_t at = 0; index && at < size && id < 0; )
-    {
-        const char* row = index + at;
-        const char* newline = memchr(row, '\n', size - at);
-        size_t length = newline ? (size_t)(newline - row) : size - at;
-        const char* eq = memchr(row, '=', length);
-
-        at += length + 1;
-        while( length > 0 && row[length - 1] == '\r' )
-            length--;
-        if( eq && (size_t)(row + length - (eq + 1)) == strlen(name) && memcmp(eq + 1, name, strlen(name)) == 0 )
-            id = strtol(row, NULL, 10);
-    }
-    ToriMem_Free(ToriMem_Editor(), index);
-    if( id < 0 )
-    {
-        TORIRS_LOG("torirsmaped: %s is not a cache record; its world copy is not pinned\n", key);
-        return EDITOR_HOST_OK;
-    }
-    snprintf(table_key, sizeof(table_key), "configs:%s/%.*s.names", world, (int)(colon - key), key);
-    table = authority_text_doc(maped, EDITOR_DOC_TEXT, table_key);
-    if( !table )
-        return EDITOR_HOST_IO_ERROR;
-    *out_table = table;
-    n = snprintf(line, sizeof(line), "%ld=%s", id, name);
-    for( size_t at = 0; table->text && at < table->length; )
-    {
-        const char* row = table->text + at;
-        const char* newline = memchr(row, '\n', table->length - at);
-        size_t length = newline ? (size_t)(newline - row) : table->length - at;
-
-        at += length + 1;
-        while( length > 0 && row[length - 1] == '\r' )
-            length--;
-        if( length == (size_t)n && memcmp(row, line, (size_t)n) == 0 )
-            return EDITOR_HOST_OK; /* pinned already */
-    }
-    {
-        char bytes[320];
-        int const lead = table->length > 0 && table->text[table->length - 1] != '\n';
-        int const length = snprintf(bytes, sizeof(bytes), "%s%s\n", lead ? "\n" : "", line);
-
-        current = alloc_text_of(table);
-        count = Editor_AllocEmitAppend(table_key, &current, bytes, (size_t)length, commands, 8);
-        assert(count > 0);
-        for( int i = 0; i < count; i++ )
-            server_command(maped, &commands[i]);
-    }
-    return EDITOR_HOST_OK;
-}
 
 /**
  * Write one dirty document through the file layer. Only the changed half of
@@ -1991,16 +1848,6 @@ save_doc(
     {
         assert(handle->text);
         snprintf(out_ref->key, sizeof(out_ref->key), "%s", handle->text->key);
-        /* A cache record's world copy: pinned in the world's table first. A
-         * world's whole copy of a revision home file keeps the revision's
-         * names and ids: nothing to pin (Editor_HostCfgWorldRecord). */
-        if( handle->kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !strchr(handle->text->key, '@')
-            && handle->text->length > 0 && Editor_HostCfgWorldRecord(maped->content_dir, handle->text->key) )
-        {
-            status = world_record_pin(maped, handle->text->key);
-            if( status != EDITOR_HOST_OK )
-                return status;
-        }
         /* An emptied TEXT document (a detached builder's .interaction) goes
          * away, like an emptied spawn file, and so does an AREAS document
          * whose last record was removed (the codec takes its header back);
@@ -2553,16 +2400,12 @@ handle_save_as(
     struct Editor_TextDoc* source;
     struct Editor_TextDoc* target;
     struct Editor_TextDoc* table;
-    struct Editor_TextDoc* index = NULL;
-    struct Editor_TextDoc* world_table = NULL;
-    struct Editor_DocHandle handle;
     struct Editor_AllocNs state;
     struct Editor_AllocCopyRequest request;
     char world[64];
     char world_label[64];
     enum Editor_AllocWorldKind world_kind;
     struct Editor_AllocText table_text;
-    struct Editor_AllocText index_text;
     struct Editor_AllocResult result;
     struct Editor_Cmd* commands;
     struct Editor_Cmd* overlay_commands = NULL;
@@ -2635,8 +2478,8 @@ handle_save_as(
     }
     if( world_kind == EDITOR_ALLOC_WORLD_OWN )
     {
-        /* The world's own record file and its name table, open in the
-         * authority before a command names them (and the record file empty). */
+        /* The world's own record file, open in the authority before a
+         * command names it (and empty). */
         char world_key[EDITOR_DOC_KEY_MAX];
 
         Editor_AllocRecordKey(type, new_name, world, world_key, sizeof(world_key));
@@ -2647,32 +2490,23 @@ handle_save_as(
             send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
             return;
         }
-        snprintf(doc_key, sizeof(doc_key), "configs:%s/%s.names", world, type);
-        world_table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-        if( !world_table )
-        {
-            send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
-            return;
-        }
     }
-    Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key));
+    /* The world's id table: the copy's line is appended to it. */
+    Editor_AllocLearnTreeRev(maped->content_dir);
+    if( !Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key)) )
+    {
+        send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
+        return;
+    }
     table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
     if( !table )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
         return;
     }
-    /* The member index is read from disk unless someone has it open. */
-    Editor_AllocDocKey(type, "index", doc_key, sizeof(doc_key));
-    if( Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, doc_key, &handle) && handle.text
-        && handle.text->loaded )
-        index = handle.text;
 
     table_text = alloc_text_of(table);
-    if( index )
-        index_text = alloc_text_of(index);
-    if( !Editor_AllocNsLoadWith(
-            &state, maped->content_dir, type, index ? &index_text : NULL, &table_text) )
+    if( !Editor_AllocNsLoadWith(&state, maped->content_dir, type, NULL, &table_text) )
     {
         TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: %s\n", key, new_key, state.error);
         Editor_AllocNsFree(&state);
@@ -2689,10 +2523,7 @@ handle_save_as(
     request.target = EDITOR_ALLOC_CLIENT;
     request.names_file = table_text;
     if( world_kind == EDITOR_ALLOC_WORLD_OWN )
-    {
         request.world = world;
-        request.world_names_file = alloc_text_of(world_table);
-    }
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);

@@ -496,29 +496,30 @@ cp_db_column_name(
  */
 #define CP_PACK_MAX_SOURCES 8192
 
-/** Load `<srcdir>/pack/<type>.pack` for every type; missing files are empty. */
+/** Load every config type's id table, `<tables>/<type>.pack` (cp_tables_dir:
+ *  the world's own folder, pack/<world>/; rscache_nameids.h numbers it): pinned
+ *  lines into `packs`, bare (server-only) lines into `alloc`. A type with no
+ *  table has no names. */
 int
 cp_names_load(
     struct CP_Names* names,
     const char* srcdir);
 
-/** A world's own `<type>.names` table (a `.names` in a `.revision` folder,
- *  configs/torirs/), read with the tree's (RSCache_NameIdsLoadWorld, the one
- *  reader under `srcdir`). Its pins layer into `alloc` and route to the
- *  world's client (`client_ours`); its unpinned names are the world's own
- *  server-only records, in `alloc` alone. A conflict with an earlier table is
- *  fatal. */
-int
-cp_names_load_world_table(
-    struct CP_Names* names,
-    const char* srcdir,
-    const char* type,
-    const char* path);
-
 int
 cp_names_save(
     const struct CP_Names* names,
     const char* srcdir);
+
+/** Append to world `world`'s id table at `path` every id `pack` names that the
+ *  table does not, `id=name` in id order (a new file gets the header); no line
+ *  is rewritten, so no bare line's id moves. 0, saying why, when a name or id
+ *  is bound otherwise in the file. `*out_added` (may be NULL): lines added. */
+int
+cp_id_table_save(
+    const struct LC_Pack* pack,
+    const char* path,
+    const char* world,
+    int* out_added);
 
 void
 cp_names_free(struct CP_Names* names);
@@ -1707,6 +1708,9 @@ CP_DECLARE_TYPE(dbtable)
  */
 void
 cp_tree_rev(const char* srcdir, const char* rev);
+/** The revision cp_tree_rev decided ("" when none). */
+const char*
+cp_tree_rev_name(void);
 void
 cp_tree_names_revision(const char* rev);
 /** The revision cp_tree_names_revision set, or NULL for a tree's own names. */
@@ -1725,7 +1729,13 @@ cp_tree_meta(
     size_t out_size,
     const char* srcdir);
 
-/** Path of a config type's member index, `configs/osrs243/all.<type>.compack`. */
+/** The folder of the world's id tables (docs/PACK_REVCONFIG.md, "One id table
+ *  per world and type"): a layout's own folder (cp_rev_open sets it), else the
+ *  tree revision's pack folder (cp_tree_dir "pack"). NULL resets to that. */
+void
+cp_tables_dir(const char* dir);
+
+/** Path of a config type's id table, `<tables>/<type>.pack` (cp_tables_dir). */
 void
 cp_config_member_index(
     char* out,

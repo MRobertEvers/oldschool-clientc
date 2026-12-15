@@ -1109,15 +1109,17 @@ def tree_names(scratch, content, rev, report):
     rename = {}
     for ty in ("varp", "varbit", "inv", "seq", "npc", "obj", "loc"):
         taken = set()
-        mine_ids = read_ids(os.path.join(scratch, "configs", rev, "all.%s.compack" % ty))
-        tree_ids = read_ids(os.path.join(name_ids.tree_configs(content), "all.%s.compack" % ty))
+        # The id tables: the scratch unpack's (pack/<rev>/<ty>.pack) and the
+        # tree revision's (its pins; a bare line is a server-only name).
+        mine_ids = read_ids(os.path.join(scratch, "pack", rev, "%s.pack" % ty))
+        tree_ids = read_ids(name_ids.table_path(content, ty))
         if not mine_ids or not tree_ids:
             continue
         mine = read_records(os.path.join(scratch, "configs", rev, "all.%s" % ty))
-        tree = read_records(os.path.join(name_ids.tree_configs(content), "all.%s" % ty))
+        tree = read_records(os.path.join(content, "configs", name_ids.tree_rev(content), "all.%s" % ty))
         if ty == "seq":
             seq_delays(os.path.join(scratch, "configs", rev, "all.seq"), mine)
-            seq_delays(os.path.join(name_ids.tree_configs(content), "all.seq"), tree)
+            seq_delays(os.path.join(content, "configs", name_ids.tree_rev(content), "all.seq"), tree)
         count = 0
         for i, old in sorted(mine_ids.items()):
             new = tree_ids.get(i)

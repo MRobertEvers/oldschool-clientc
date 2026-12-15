@@ -1105,9 +1105,7 @@ write_catalog_fixture(const char* root)
     mkdir(path, 0755);
     write_text(root, "configs/t/all.loc",
         "// test locs\n\n[test_crate]\nname=Crate\nmodels=15402\nop1=Search\n\n[test_door]\nname=Door\nop1=Open\n");
-    write_text(root, "configs/t/all.loc.compack", "0=test_crate\n1=test_door\n");
     write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
-    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
     snprintf(path, sizeof(path), "%s/server", root);
     mkdir(path, 0755);
     snprintf(path, sizeof(path), "%s/server/scripts", root);
@@ -1116,11 +1114,13 @@ write_catalog_fixture(const char* root)
     mkdir(path, 0755);
     write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
     write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     snprintf(path, sizeof(path), "%s/pack/t", root);
     mkdir(path, 0755);
-    write_text(root, "pack/t/loc.names", "// our loc names\n");
+    /* The world's id tables (pack/t/<type>.pack): every record's id. */
+    write_text(root, "pack/t/loc.pack", "// our loc ids\n0=test_crate\n1=test_door\n");
+    write_text(root, "pack/t/npc.pack", "0=test_guard\n");
+    write_text(root, "pack/t/obj.pack", "0=test_knife\n");
 
     /* test_guard's server half: a generated layer and an authored overlay
      * over it (the merge order the Record panel resolves). */
@@ -1438,8 +1438,8 @@ test_catalog_panel(void)
     CHECK(g_cat_ui.tools.pick_id == 0 && cat_console_has("must be [a-z0-9_]"), "catalog: a bad new name is refused here");
     ToriRSChrome_SetText(&g_cat_chrome, new_name, "test_crate_copy");
     cat_activate(copy);
-    /* 2: the next pinned id past the loc compack's highest (1): a copy is a
-     * client record, pinned in pack/<rev>/loc.names (rscache_nameids.h). */
+    /* 2: the next pinned id past the loc table's highest (1): a copy is a
+     * client record, pinned in pack/<world>/loc.pack (rscache_nameids.h). */
     CHECK(g_cat_ui.tools.pick_kind == 0 && g_cat_ui.tools.pick_id == 2
               && strcmp(g_cat_ui.tools.pick_name, "test_crate_copy (2)") == 0,
         "catalog: Copy to new makes the copy the pick, id 2 (%d)", g_cat_ui.tools.pick_id);
@@ -1449,7 +1449,7 @@ test_catalog_panel(void)
                      handle.text->length)
                      == 0,
         "catalog: the copy is open in the mirror with every field of the source");
-    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "pack:loc.names", &handle) == 0
+    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "table:t/loc", &handle) == 0
               || (handle.text && strstr(handle.text->text, "\n2=test_crate_copy\n")),
         "catalog: a mirror holding the name table follows it");
     ToriRSChrome_VListSetSelected(&g_cat_chrome, list, 0);

@@ -24,14 +24,18 @@ the content repository does not keep it (its .gitignore ignores `_unpack/`):
 every record has a home, and a list naming a file a clone does not have would
 break every build (docs/UNPACK.md, docs/ORGANIZE.md).
 
+And the tree's worlds are the ones meta.ini's `[worlds] list` names (the id
+allocator and every tool read that list; nothing walks pack/ for worlds): a
+folder under pack/ the list does not name, and a listed world with no
+pack/<world>/pack_revconfig_<world>.ini, are reported.
+
 Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
 
     python3 tools/check_world_files.py --content OSRS-Content/osrs-content [world ...]
 
 Exit 1, naming each stale line, when any is found; with no worlds named,
-every world under pack/ that has a folder of its own (configs/<w>/.revision)
-for the asset lines, and every world under pack/ with a pack revconfig for the
-lists.
+every listed world that has a folder of its own (configs/<w>/.revision) for
+the asset lines, and every listed world for the lists.
 """
 
 import argparse
@@ -129,21 +133,44 @@ def dump_lines(content):
     return out
 
 
+def listed_worlds(content):
+    """meta.ini's `[worlds] list`."""
+    import configparser
+    ini = configparser.ConfigParser(inline_comment_prefixes=(";",), strict=False)
+    ini.read(os.path.join(content, "meta.ini"))
+    return sorted(ini.get("worlds", "list", fallback="").split())
+
+
+def world_list_problems(content, listed):
+    """[problem]: a pack/ folder the list does not name, a listed world with no
+    pack/<world>/ folder. Reported, never used to choose what is built."""
+    out = []
+    pack = os.path.join(content, "pack")
+    for w in sorted(os.listdir(pack)):
+        if os.path.isdir(os.path.join(pack, w)) and w not in listed:
+            out.append("pack/%s/: a world folder meta.ini's [worlds] list does not name" % w)
+    for w in listed:
+        if not os.path.isdir(os.path.join(pack, w)):
+            out.append("meta.ini [worlds] list names %s, which has no pack/%s/ folder" % (w, w))
+    return out
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--content", required=True)
     parser.add_argument("worlds", nargs="*")
     args = parser.parse_args(argv)
-    worlds = args.worlds or sorted(
-        w for w in os.listdir(os.path.join(args.content, "pack"))
-        if os.path.isfile(os.path.join(args.content, "configs", w, ".revision")))
+    tree_worlds = listed_worlds(args.content)
+    worlds = args.worlds or [w for w in tree_worlds
+                             if os.path.isfile(os.path.join(args.content, "configs", w, ".revision"))]
     problems = []
     for w in worlds:
         problems += check_world(args.content, w)
-    listed = args.worlds or sorted(
-        w for w in os.listdir(os.path.join(args.content, "pack"))
-        if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w)))
+    listed = args.worlds or [w for w in tree_worlds
+                             if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w))]
     list_problems = revconfig_lists.check(args.content, listed, LISTS)
+    if not args.worlds:
+        list_problems += world_list_problems(args.content, tree_worlds)
     if dump_untracked(args.content):
         list_problems += dump_lines(args.content)
     for p in problems + list_problems:

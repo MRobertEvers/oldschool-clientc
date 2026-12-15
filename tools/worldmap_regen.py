@@ -157,23 +157,15 @@ def loc_files(content, rev, world):
 
 
 def symbol_locs(content, rev, world):
-    """The loc ids whose type has mapscene= or mapfunction=: the revision's
-    records, then the world's own (named by its pinned loc.names lines), which
-    replace a revision record of the same name: the files its list names."""
+    """The loc ids whose type has mapscene= or mapfunction=: the world's id
+    table (pack/<world>/loc.pack, every loc it packs; the revision's with no
+    world), then the files its list names."""
     ids = {}
-    with open(os.path.join(content, "configs", rev, "all.loc.compack"), encoding="latin-1") as f:
+    with open(os.path.join(content, "pack", world or rev, "loc.pack"), encoding="latin-1") as f:
         for line in f:
-            i, sep, name = line.rstrip("\n").partition("=")
+            i, sep, name = line.strip().split(" ", 1)[0].partition("=")
             if sep and i.isdigit():
                 ids[name] = int(i)
-    if world:
-        names = os.path.join(content, "configs", world, "loc.names")
-        if os.path.isfile(names):
-            with open(names, encoding="latin-1") as f:
-                for line in f:
-                    i, sep, name = line.strip().partition("=")
-                    if sep and i.isdigit():
-                        ids[name] = int(i)
     marked = {}
 
     def scan(path, replaces):
@@ -375,7 +367,7 @@ def regenerate(content, world, state_path=None, everything=False, quiet=False):
     squares = sorted(set(os.path.basename(p)[1:].split(".")[0]
                          for p in glob.glob(os.path.join(maps_world, "m*_*.jm2"))))
     loc_inputs = [os.path.join(content, "pack", world, "loc.packsources"),
-                  os.path.join(content, "configs", world, "loc.names")] + \
+                  os.path.join(content, "pack", world, "loc.pack")] + \
         [path for path, _own in loc_files(content, rev, world)]
     loc_key = [file_key(p, now) for p in loc_inputs]
     wanted = set()

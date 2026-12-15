@@ -404,7 +404,7 @@ test_check(const char* scratch)
     put(root, "server/scripts/w/.revision", "w\n");
     put(root, "configs/w/w.npc", "[w]\n");
     put(root, "configs/w/later.npc", "[later]\n");
-    put(root, "configs/w/npc.names", "1=w\n");
+    put(root, "pack/w/npc.pack", "1=w\n");
     memset(&p, 0, sizeof(p));
     check(Editor_HostListsCheck(root, "w", problem_note, &p) == 0 && p.warnings == 0,
           "lists that name every file of the world's own folders, each there: nothing to say");
@@ -418,7 +418,7 @@ test_check(const char* scratch)
     check(p.warnings == 2 && strstr(p.said, "W server/scripts/w/b.rs2:1 server/scripts/w/b.rs2\n") != NULL
               && strstr(p.said, "W configs/w/made_by_hand.loc:1 configs/w/made_by_hand.loc\n") != NULL,
           "a script and a record file no list names: in no revconfig, each a warning");
-    check(strstr(p.said, "later.npc") == NULL && strstr(p.said, "npc.names") == NULL,
+    check(strstr(p.said, "later.npc") == NULL && strstr(p.said, "npc.pack:") == NULL && strstr(p.said, "npc.pack\n") == NULL,
           "a file a list's // unlisted: line names, and a file no list takes, are not said");
 
     put(root, "pack/w/varc.packsources", "");

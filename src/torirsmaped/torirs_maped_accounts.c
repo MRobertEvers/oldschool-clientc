@@ -14,6 +14,7 @@
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_records.h"
 #include "rscache_nameids.h"
 #include "mem/torirs_mem.h"
@@ -44,21 +45,19 @@
 /** The kind a var's name spells: `varp_cookquest` -> 1, `varbit_peng_quest`
  *  -> 2, anything else 0. The id is not in the name; the catalog has it. */
 
-/* `<content>/configs/<rev>/<file>`: the tree's own records (RSCache_TreeConfigsDir).
- * A tree that names no revision has none: `out` is left empty, which no read
- * opens. */
+/* The world's id table of `ns` (pack/<world>/<ns>.pack: the active world's,
+ * else the tree revision's). A tree that names no revision has none: `out` is
+ * left empty, which no read opens. */
 static void
-acct_configs_path(
+acct_table_path(
     const char* content_dir,
-    const char* file,
+    const char* ns,
     char* out,
     size_t out_size)
 {
-    char dir[2048];
-
     out[0] = '\0';
-    if( RSCache_TreeConfigsDir(content_dir, dir, sizeof(dir)) )
-        snprintf(out, out_size, "%s/%s", dir, file);
+    if( !RSCache_NameIdsTablePath(content_dir, Editor_AllocTableWorld(), ns, out, out_size) )
+        out[0] = '\0';
 }
 
 static int
@@ -1705,7 +1704,7 @@ acct_invs_load(struct acct_state* state)
     if( state->invs_loaded )
         return;
     state->invs_loaded = 1;
-    acct_configs_path(maped->content_dir, "all.inv.compack", path, sizeof(path));
+    acct_table_path(maped->content_dir, "inv", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( !text )
         return;

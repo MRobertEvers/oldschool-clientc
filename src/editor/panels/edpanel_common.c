@@ -332,9 +332,7 @@ edp_tables_dirty(struct EditorUi* ui)
     for( int i = 0; i < ui->editor->doc.text_count; i++ )
     {
         const struct Editor_TextDoc* text = ui->editor->doc.texts[i];
-        size_t const length = strlen(text->key);
-        int const names = length > 6 && strcmp(text->key + length - 6, ".names") == 0
-                          && (strncmp(text->key, "pack:", 5) == 0 || strncmp(text->key, "configs:", 8) == 0);
+        int const names = strncmp(text->key, "table:", 6) == 0;
 
         if( !text->loaded || !text->dirty )
             continue;
@@ -1071,11 +1069,9 @@ edp_floor_record_name(
     assert(type);
     assert(out);
     assert(jm2_id > 0);
-    snprintf(key, sizeof(key), "pack:%s.names", type);
-    if( ui->editor && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
-        return;
-    snprintf(key, sizeof(key), "compack:%s", type);
-    if( ui->editor && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
+    /* The world's id table names every floor it packs. */
+    if( ui->editor && Editor_AllocDocKey(type, "names", key, sizeof(key))
+        && edp_names_lookup(ui, key, jm2_id - 1, out, out_size) )
         return;
     snprintf(out, out_size, "%s_%d", type, jm2_id - 1);
 }

@@ -954,110 +954,36 @@ SSC_IsPackRevConfigDir(const char* dir)
     return found;
 }
 
-/*
- * Is `dir` the tree's own revision folder, `<root>/pack/<rev>` with `<rev>` the
- * root's meta.ini rev_name (RSCache_TreeRev)? Writes `<root>` into `root`.
- */
-static int
-ssc_tree_pack_dir(
-    const char* dir,
-    char* root,
-    size_t root_size)
-{
-    char rev[256];
-    const char* slash = strrchr(dir, '/');
-    size_t length;
-
-    if( !slash || slash == dir )
-        return 0;
-    length = (size_t)(slash - dir);
-    if( length < 5 || strncmp(slash - 5, "/pack", 5) != 0 || length - 5 >= root_size )
-        return 0;
-    snprintf(root, root_size, "%.*s", (int)(length - 5), dir);
-    return RSCache_TreeRev(root, rev, sizeof(rev)) && strcmp(rev, slash + 1) == 0;
-}
 
 /*
- * One `<ns>.names` table: `dir` is the tree's revision folder `<root>/pack/<rev>`
- * or a world's own folder `<root>/configs/<world>`. Its rows, with the ids every reader gives them
- * (rscache_nameids.h), added as `kind`. The loader reads the namespace's other
- * tables too (their pins and the high-water mark decide this table's ids), so
- * each is reported as an input.
+ * One world's id table, `<dir>/<ns>.pack` (pack/<world>/npc.pack; rscache_nameids.h):
+ * every name the world packs, pinned or numbered by the band, with the ids
+ * every reader gives them, added as `kind`.
  */
 static int
-load_names_table(
+load_id_table(
     struct SSC_Symbols* symbols,
     const char* dir,
     const char* file,
     enum SSC_SymbolKind kind)
 {
-    char root[1024];
     char ns[128];
+    char path[1600];
     struct RSCache_NameIds ids;
     char err[1600];
     int loaded = 0;
 
-    snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".names")), file);
-    /* A world's own table (configs/torirs/<ns>.names, in a folder `.revision`
-     * marks): pins only, read by the same line rule. */
-    if( ssc_revision_dir(dir) )
-    {
-        char path[1600];
-        const char* configs = strstr(dir, "/configs/");
-
-        /* `<root>/configs/<world>`: read after the tree's tables, so the
-         * world's own server-only names number after the tree's. */
-        snprintf(path, sizeof(path), "%s/%s", dir, file);
-        if( !configs || strchr(configs + strlen("/configs/"), '/') )
-        {
-            fprintf(stderr, "sscompile: %s: a world's name table is configs/<world>/<ns>.names\n",
-                    path);
-            return -1;
-        }
-        snprintf(root, sizeof(root), "%.*s", (int)(configs - dir), dir);
-        if( !RSCache_NameIdsLoadWorld(root, ns, path, &ids, err, (int)sizeof(err)) )
-        {
-            fprintf(stderr, "sscompile: %s\n", err);
-            return -1;
-        }
-        if( symbols->observe_input )
-            symbols->observe_input(symbols->observe_context, path, 0);
-        for( int r = 0; r < ids.count; r++ )
-        {
-            if( !ids.rows[r].world )
-                continue;
-            if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
-                loaded++;
-        }
-        RSCache_NameIdsFree(&ids);
-        return loaded;
-    }
-    /* `<root>/pack/<rev>` -> root. A table anywhere else is in no place a
-     * reader numbers it. */
-    if( !ssc_tree_pack_dir(dir, root, sizeof(root)) )
-    {
-        fprintf(stderr,
-                "sscompile: %s/%s: a name table is the tree's pack/<rev>/<ns>.names or a "
-                "world's own (in a .revision folder)\n",
-                dir, file);
-        return -1;
-    }
-    if( !RSCache_NameIdsLoad(root, ns, &ids, err, (int)sizeof(err)) )
+    snprintf(ns, sizeof(ns), "%.*s", (int)(strlen(file) - strlen(".pack")), file);
+    snprintf(path, sizeof(path), "%s/%s", dir, file);
+    if( !RSCache_NameIdsLoadTable(path, ns, &ids, err, (int)sizeof(err)) )
     {
         fprintf(stderr, "sscompile: %s\n", err);
         return -1;
     }
     if( symbols->observe_input )
-    {
-        char path[1600];
-
-        snprintf(path, sizeof(path), "%s/%s", dir, file);
         symbols->observe_input(symbols->observe_context, path, 0);
-    }
     for( int r = 0; r < ids.count; r++ )
     {
-        if( ids.rows[r].world )
-            continue;
         if( SSC_SymbolsAdd(symbols, ids.rows[r].name, (int32_t)ids.rows[r].id, kind, NULL) )
             loaded++;
     }
@@ -1136,32 +1062,33 @@ SSC_SymbolsLoadPackDir(
             continue;
         }
         /*
-         * Three extensions, because there are two levels of index plus our
-         * names: `pack/<rev>/7_models.pack` names the archives of a cache index,
-         * `configs/osrs243/all.npc.compack` names the records inside one archive, and
-         * `pack/<rev>/<ns>.names` (above) holds our names, which the build numbers.
-         * Filtering on `.pack` alone silently dropped every config type;
-         * dropping `.names` would load a server dbtable's columns typed and
-         * lose the table's own name.
+         * Two kinds of `.pack`: `pack/<world>/7_models.pack` names the archives
+         * of a cache index (a digit first), and `pack/<world>/npc.pack` is the
+         * world's id table of a namespace (rscache_nameids.h: its bare lines
+         * are numbered by the build, so it is read through the one loader
+         * every reader shares). An archive's members (`interfaces/<name>.compack`)
+         * are composed by SSC_SymbolsLoadComponentDir, not read here.
          */
-        if( has_suffix(entry->d_name, ".names") )
-        {
-            /* Our names: the build numbers them (rscache_nameids.h), so the
-             * table is read through the one loader every reader shares. */
-            count = load_names_table(symbols, dir, entry->d_name, kind_for_pack(entry->d_name));
-            if( count > 0 )
-                loaded += count;
+        if( !has_suffix(entry->d_name, ".pack") )
             continue;
-        }
-        if( !has_suffix(entry->d_name, ".pack") && !has_suffix(entry->d_name, ".compack") )
-            continue;
-        if( revision_folder && has_suffix(entry->d_name, ".pack") )
         {
             const char* dot = strchr(entry->d_name, '.');
             int digit = entry->d_name[0] >= '0' && entry->d_name[0] <= '9';
 
-            if( dot != entry->d_name + strlen(entry->d_name) - 5 ||
-                (digit && !pack_is_registered(entry->d_name)) )
+            if( dot != entry->d_name + strlen(entry->d_name) - 5 )
+                continue;
+            if( !digit )
+            {
+                count = load_id_table(symbols, dir, entry->d_name, kind_for_pack(entry->d_name));
+                if( count < 0 )
+                {
+                    closedir(handle);
+                    return -1;
+                }
+                loaded += count;
+                continue;
+            }
+            if( revision_folder && !pack_is_registered(entry->d_name) )
                 continue;
         }
         kind = kind_for_pack(entry->d_name);

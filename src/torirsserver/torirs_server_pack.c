@@ -444,19 +444,12 @@ static void
 validate_categories(const char* content_dir)
 {
     int total = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, -1, NULL, NULL);
-    struct RSCache_NameIds ours;
-    char err[1600];
     int obj_named = 0;
     int npc_named = 0;
     int loc_named = 0;
     int shared = 0;
-    int allocated = 0;
 
-    if( !RSCache_NameIdsLoad(content_dir, "category", &ours, err, (int)sizeof(err)) )
-    {
-        report_error("%s", err);
-        return;
-    }
+    (void)content_dir;
 
     fprintf(stderr, "categories\n");
     for( int i = 0; i < total; i++ )
@@ -467,11 +460,9 @@ validate_categories(const char* content_dir)
         int npcs;
         int locs;
         int domains;
-        int is_ours;
 
         if( !ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, i, &id, &name) || !name )
             continue;
-        is_ours = RSCache_NameIdsFind(&ours, name) != NULL;
         /* Zero is the decoder's "unstated" on all three record types and
          * `content.ini` reserves it (`zero = reserved`): a trigger bound to it
          * would match every uncategorised record in the cache. */
@@ -487,20 +478,12 @@ validate_categories(const char* content_dir)
         locs = ToriRSServer_LocCategoryMembers(id);
         if( objs == 0 && npcs == 0 && locs == 0 )
         {
-            if( is_ours )
-                report_error("category %d (%s) is ours (a category.names table), so no cache "
-                             "record can carry it, and no authored .npc/.obj/.loc block "
-                             "states it either — a trigger bound to it can never fire",
-                             id, name);
-            else
-                report_error("category %d (%s) is carried by no obj, npc or loc record — "
-                             "a trigger bound to it can never fire, and nothing else "
-                             "in this tree can tell you that",
-                             id, name);
+            report_error("category %d (%s) is carried by no obj, npc or loc record — "
+                         "a trigger bound to it can never fire, and nothing else "
+                         "in this tree can tell you that",
+                         id, name);
             continue;
         }
-        if( is_ours )
-            allocated++;
         domains = (objs > 0) + (npcs > 0) + (locs > 0);
         if( domains > 1 )
             shared++;
@@ -511,15 +494,12 @@ validate_categories(const char* content_dir)
         else
             loc_named++;
         if( g_verbose )
-            report_info("%-22s id %-5d %d obj(s), %d npc(s), %d loc(s)%s", name, id, objs,
-                        npcs, locs,
-                        is_ours ? "  [ours]" : "");
+            report_info("%-22s id %-5d %d obj(s), %d npc(s), %d loc(s)", name, id, objs,
+                        npcs, locs);
     }
     fprintf(stderr,
-            "        %d category name(s): %d obj-only, %d npc-only, %d loc-only, %d shared; "
-            "%d ours\n",
-            total, obj_named, npc_named, loc_named, shared, allocated);
-    RSCache_NameIdsFree(&ours);
+            "        %d category name(s): %d obj-only, %d npc-only, %d loc-only, %d shared\n",
+            total, obj_named, npc_named, loc_named, shared);
 }
 
 /*
@@ -719,10 +699,7 @@ validate_server_only_ids(
         }
         for( int r = 0; r < ids.count; r++ )
         {
-            if( ids.rows[r].pinned || ids.rows[r].repeat )
-                continue;
-            /* A name pinned in another table keeps that pin. */
-            if( ids.rows[r].id < ids.server_base )
+            if( ids.rows[r].pinned )
                 continue;
             unpinned++;
             if( lowest < 0 || (int)ids.rows[r].id < lowest )
@@ -764,7 +741,7 @@ validate_server_only_ids(
         if( lowest <= cache_max )
         {
             report_error("%s: server-only ids start at %d, but the cache uses ids up to %d -- "
-                         "configs/osrs243/all.%s.compack is missing the cache's top records, so the "
+                         "pack/<rev>/%s.pack is missing the cache's top records, so the "
                          "pinned high-water mark is too low",
                          ns, lowest, cache_max, ns);
             problems++;

@@ -74,7 +74,7 @@ def base_type(type_name: str) -> str:
 def load_schemas(content: Path) -> tuple[dict[int, Schema], dict[str, int]]:
     """Every dbtable in `configs/<rev>/all.dbtable` (LostCity's grammar: a column's id
     is its position, an ABSENT column a hole), keyed by its id."""
-    table_ids = parse_id_map(records(content) / "all.dbtable.compack")
+    table_ids = table_pins(content, "dbtable")
     tables = config_text.parse_dbtables(
         (records(content) / "all.dbtable").read_text(encoding="latin-1"), unique=True)
     names = config_text.Names(content)
@@ -117,7 +117,15 @@ def records(content: Path) -> Path:
     docs/PACK_REVCONFIG.md, "First seen")."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import name_ids  # noqa: E402
-    return Path(name_ids.tree_configs(str(content)))
+    return content / "configs" / name_ids.tree_rev(str(content))
+
+
+def table_pins(content: Path, ns: str) -> dict[str, int]:
+    """{name: id} of the tree revision's id table's pins (pack/<rev>/<ns>.pack:
+    the records its cache holds)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import name_ids  # noqa: E402
+    return {name: ident for name, ident, pinned, _t in name_ids.name_ids(str(content), ns) if pinned}
 
 
 def world_folders(content: Path) -> set[Path]:
@@ -210,15 +218,15 @@ def load_rows(
             if name in blocks:
                 raise ValueError(f"{path}: duplicate dbrow block [{name}] across sources")
             blocks[name] = row
-    row_ids = parse_id_map(records(content) / "all.dbrow.compack")
+    row_ids = table_pins(content, "dbrow")
     if extra_paths:
-        # An authored client row is pinned (`id=name`) in the tree's own
-        # pack/<rev>/dbrow.names: the client cache holds it at that id
+        # An authored client row is pinned (`id=name`) in the tree revision's
+        # table, pack/<rev>/dbrow.pack: the client cache holds it at that id
         # (tools/name_ids.py). A bare name is server-only and has no place in
         # a client index.
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import name_ids  # noqa: E402
-        names_path = Path(name_ids.tree_pack(str(content))) / "dbrow.names"
+        names_path = Path(name_ids.table_path(str(content), "dbrow"))
         if not names_path.is_file():
             raise ValueError(f"authored client dbrows require {names_path}")
         pinned = name_ids.pinned(str(content), "dbrow")
@@ -233,7 +241,7 @@ def load_rows(
                 row_ids[name] = allocated[name]
     if world_paths:
         # A world's client rows are pinned in its own table, which restates
-        # every earlier world's (configs/<world>/dbrow.names).
+        # every name it packs (pack/<world>/dbrow.pack).
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import name_ids  # noqa: E402
         names_path = Path(name_ids.world_table(str(content), world, "dbrow"))

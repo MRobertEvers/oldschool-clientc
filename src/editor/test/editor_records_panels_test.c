@@ -177,13 +177,13 @@ write_fixture(void)
     write_at(g_content, "configs/osrs243/all.npc",
         "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nop1=Attack\nmembers=no\n\n"
         "[hans]\nname=Hans\nop1=Talk-to\n");
-    write_at(g_content, "configs/osrs243/all.npc.compack", "3029=goblin\n3105=hans\n");
+    write_at(g_content, "pack/osrs243/npc.pack", "3029=goblin\n3105=hans\n");
     write_at(g_content, "configs/osrs243/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
-    write_at(g_content, "configs/osrs243/all.obj.compack", "526=bones\n1277=bronze_sword\n");
+    write_at(g_content, "pack/osrs243/obj.pack", "526=bones\n1277=bronze_sword\n");
     write_at(g_content, "configs/osrs243/all.param", "[known_param]\ntype=int\n");
-    write_at(g_content, "configs/osrs243/all.param.compack", "2700=known_param\n");
+    write_at(g_content, "pack/osrs243/param.pack", "2700=known_param\n");
     write_at(g_content, "configs/osrs243/all.loc", "[fence_gate]\nname=Gate\nop1=Open\n");
-    write_at(g_content, "configs/osrs243/all.loc.compack", "100=fence_gate\n");
+    write_at(g_content, "pack/osrs243/loc.pack", "100=fence_gate\n");
     write_at(g_content, "fields/npc.ini",
         "[npc.hitpoints]\nscope = server\nserver = opcode:77:u2\n\n"
         "[npc.huntmode]\nvalues = aggressive:1, cowardly:2\n\n"

@@ -687,8 +687,8 @@ build_inputs_listed(
         TorirsPackInputs_AddFile(inputs, path); /* only the registers the tree has */
         snprintf(path, sizeof(path), "%s/configs/%s/all.%s.order", sources->content, sources->rev, name);
         TorirsPackInputs_AddFile(inputs, path); /* only the types the export orders */
-        snprintf(path, sizeof(path), "%s/configs/%s/all.%s.compack", sources->content, sources->rev, name);
-        TorirsPackInputs_AddFile(inputs, path); /* the cache's member index of the type */
+        snprintf(path, sizeof(path), "%s/%s.pack", dir, name);
+        TorirsPackInputs_AddFile(inputs, path); /* the world's id table of the type */
     }
     /* The revision's own description (`names = revision`: pack/<rev>/meta.ini,
      * names.ini, configs/<rev>/groups.pack), when it has one. */

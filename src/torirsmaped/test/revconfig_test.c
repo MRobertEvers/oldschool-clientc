@@ -414,7 +414,7 @@ fixture(
     put(content, "pack/osrs243/script.packsources", "server/scripts/osrs243/areas/a.rs2\n");
     put(content, "pack/osrs243/spawn.packsources", "// osrs243\n");
     put(content, "pack/osrs1/pack_revconfig_osrs1.ini", "[sources]\nrev = osrs1\nconfigs = configs/osrs1\n");
-    put(content, "configs/osrs243/all.npc.compack", "0=hans\n");
+    put(content, "pack/osrs243/npc.pack", "0=hans\n");
     put(content, "server/scripts/osrs243/areas/a.rs2", "[proc,a]\n");
     put(content, "pack/torirs/pack_revconfig_torirs.ini",
         "[sources]\nrev = osrs243\nconfigs = configs/osrs243 configs/torirs server/scripts/osrs243 "
@@ -440,7 +440,7 @@ fixture(
     }
     put(content, "pack/torirs/5_maps.pack", "12850=maps/torirs/m50_50\n");
     put(content, "configs/torirs/.revision", "torirs\n");
-    put(content, "configs/torirs/npc.names", "5=ours\n");
+    put(content, "pack/torirs/npc.pack", "0=hans\n5=ours\n");
     put(content, "server/scripts/torirs/.revision", "torirs\n");
     put(content, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n");
     put(content, "maps/torirs/m50_50.jm2", "square\n");

@@ -67,7 +67,9 @@ int
 TorirsPack_OutputIsClient(const char* name)
 {
     assert(name);
-    return strcmp(name, "client") == 0;
+    /* One rule with the layout's loader: a type table's bare line is in no
+     * client output (rscache_packrevconfig.h). */
+    return RSCache_PackRevOutputIsClient(name);
 }
 
 uint32_t

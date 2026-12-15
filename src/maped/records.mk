@@ -37,9 +37,7 @@ MAPED_CHECK_LINK_SRCS = editor/editor_jm2.c editor/editor_doc.c editor/editor_cm
 	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 MAPED_CHECK_DIR ?=
 MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
-	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
-	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
-	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(MAPED_WORLD),)
+	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD),)
 .PHONY: maped-script-check
 maped-script-check: sscompile
 	@[ -n "$(MAPED_CHECK_DIR)" ] || { echo "maped-script-check: MAPED_CHECK_DIR=<dir> is required" >&2; exit 2; }

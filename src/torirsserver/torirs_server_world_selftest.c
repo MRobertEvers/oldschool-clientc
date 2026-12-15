@@ -31805,7 +31805,7 @@ ToriRSServer_WorldSelftest(void)
         const char* op3 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 3) : NULL;
         const char* op1 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 1) : NULL;
 
-        SELFTEST_CHECK(tree >= 0, "`tree` should be in configs/osrs243/all.loc.compack, got %d", tree);
+        SELFTEST_CHECK(tree >= 0, "`tree` should be in the loc id table (pack/<world>/loc.pack), got %d", tree);
         SELFTEST_CHECK(op3 && strcmp(op3, "hidden") == 0,
                        "trees.loc authors op3=hidden and the server reads it, got `%s`",
                        op3 ? op3 : "(none)");
@@ -31916,7 +31916,7 @@ ToriRSServer_WorldSelftest(void)
             int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
             const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
 
-            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/osrs243/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in the loc id table (pack/<world>/loc.pack)", k_ops[i].loc);
             SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
                                                      : op == NULL),
                            "`%s` op%d should read as the cache states it (`%s`), got `%s`",
@@ -57431,7 +57431,7 @@ ToriRSServer_WorldSelftest(void)
                 int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itkeepgatelock");
 
                 SELFTEST_CHECK(carrier >= 0,
-                               "itkeepgatelock should resolve in configs/osrs243/all.varp.compack");
+                               "itkeepgatelock should resolve in the varp id table (pack/<world>/varp.pack)");
                 SELFTEST_CHECK(carrier >= 0 && ToriRSServer_ContentVarp(carrier) != NULL &&
                                    ToriRSServer_ContentVarp(carrier)->transmit,
                                "itkeepgatelock (observatory_starsign/scopelooked/cutscene_seen "

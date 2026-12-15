@@ -914,7 +914,7 @@ own_file(
         if( *c == '/' || *c == '\\' )
             base = c + 1;
     }
-    snprintf(names, sizeof(names), "%s.names", cp_type(type)->name);
+    snprintf(names, sizeof(names), "%s.pack", cp_type(type)->name);
     if( strcmp(base, names) == 0 )
         return 1;
     for( int i = 0; i < count; i++ )

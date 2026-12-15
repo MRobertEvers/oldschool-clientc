@@ -54,23 +54,26 @@ class Fixture(unittest.TestCase):
         self.c = os.path.join(self.repo, "OSRS-Content", "osrs-content")
         c = self.c
         put(c, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n"
-                           "[source]\ndir = /caches/cache.osrs243\n")
+                           "[source]\ndir = /caches/cache.osrs243\n"
+                           "[worlds]\nlist = osrs243 torirs\n")
         put(c, "pack/osrs243/2_configs.pack", "9=npc\n16=varp\n")
         put(c, "pack/osrs243/7_models.pack", "0=npc/goblin\n1=npc/hans\n")
         put(c, "pack/osrs243/script.packsources", "// osrs243\nserver/scripts/osrs243/areas/a.rs2\n")
         put(c, "pack/osrs243/spawn.packsources", "// osrs243\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/osrs243/%s.packsources" % t, "// osrs243\n")
-        put(c, "configs/osrs243/all.npc.compack", "0=hans\n1=man\n")
-        put(c, "configs/osrs243/all.varp.compack", "0=mcannon\n")
+        put(c, "pack/osrs243/npc.pack", "0=hans\n1=man\n")
+        put(c, "pack/osrs243/varp.pack", "0=mcannon\n")
         put(c, "pack/osrs243/stat.pack", "0=attack\n")
         put(c, "server/scripts/osrs243/areas/a.rs2", "[proc,a]\n")
         put(c, "models/osrs243/npc/goblin.ob2", "x")
         # The torirs world, made as the tree has it: its own records and
         # tables, its server folder and its scripts list, then generated.
         put(c, "configs/torirs/.revision", "torirs\n")
-        put(c, "configs/torirs/npc.names", "5=ours\n")
-        put(c, "configs/torirs/varp.names", "varp_torirs_quest\n")
+        # Its tables restate every name it packs (pack/<world>/<type>.pack).
+        put(c, "pack/torirs/npc.pack", "0=hans\n1=man\n5=ours\n")
+        put(c, "pack/torirs/varp.pack", "0=mcannon\nvarp_torirs_quest\n")
+        put(c, "pack/torirs/stat.pack", "0=attack\n")
         put(c, "configs/torirs/ours.npc", "[ours]\nname=O\n")
         put(c, "server/scripts/torirs/.revision", "torirs\n")
         put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
@@ -149,15 +152,13 @@ class New(Fixture):
         own = [p for p in made if not p.startswith("repo/OSRS-Content/osrs-content/pack/")]
         self.assertEqual(own, [
             "repo/OSRS-Content/osrs-content/configs/scratch_a/.revision",
-            "repo/OSRS-Content/osrs-content/configs/scratch_a/enum.names",
-            "repo/OSRS-Content/osrs-content/configs/scratch_a/loc.names",
-            "repo/OSRS-Content/osrs-content/configs/scratch_a/npc.names",
-            "repo/OSRS-Content/osrs-content/configs/scratch_a/obj.names",
-            "repo/OSRS-Content/osrs-content/configs/scratch_a/varp.names",
             "repo/OSRS-Content/osrs-content/server/scripts/scratch_a/.revision",
             "repo/revconfig/scratch_a/client_revconfig_scratch_a.ini",
             "repo/revconfig/scratch_a/client_revconfig_scratch_a_ui.ini"])
         self.assertIn("repo/OSRS-Content/osrs-content/pack/scratch_a/script.packsources", made)
+        # Its tables: the revision's, restated (each world states every name it packs).
+        for t in ("npc", "varp", "stat"):
+            self.assertEqual(read(self.c, "pack/scratch_a/%s.pack" % t), read(self.c, "pack/osrs243/%s.pack" % t))
         self.assertIn("repo/OSRS-Content/osrs-content/pack/scratch_a/pack_revconfig_scratch_a.ini",
                       made)
         rc = read(self.c, "pack/scratch_a/pack_revconfig_scratch_a.ini")
@@ -217,19 +218,18 @@ class NewFrom(Fixture):
         self.assertEqual(sorted(set(before) - set(tree_files(self.top))), [])
         a = tree_files(os.path.join(self.c, "pack/torirs"))
         b = tree_files(os.path.join(self.c, "pack/scratch_b"))
-        # The same files under the new name: tables/<world>.* follows the name.
+        # The same files under the new name, the id tables copied whole.
         self.assertEqual(sorted(k.replace("torirs", "scratch_b") for k in a), sorted(b))
-        self.assertIn("repo/OSRS-Content/osrs-content/configs/scratch_b/npc.names", made)
-        self.assertIn("repo/OSRS-Content/osrs-content/configs/scratch_b/varp.names", made)
-        self.assertEqual(read(self.c, "configs/scratch_b/npc.names"),
-                         read(self.c, "configs/torirs/npc.names"))
+        for t in ("npc", "varp", "stat"):
+            self.assertIn("repo/OSRS-Content/osrs-content/pack/scratch_b/%s.pack" % t, made)
+            self.assertEqual(read(self.c, "pack/scratch_b/%s.pack" % t), read(self.c, "pack/torirs/%s.pack" % t))
+        self.assertIn("scratch_b", rn.worlds(self.c))
         # No content file is copied: the record stays torirs's, named by both.
         self.assertFalse(os.path.exists(os.path.join(self.c, "configs/scratch_b/ours.npc")))
         rc = read(self.c, "pack/scratch_b/pack_revconfig_scratch_b.ini")
         self.assertIn("configs = configs/osrs243 configs/torirs configs/scratch_b "
                       "server/scripts/osrs243 server/scripts/torirs server/scripts/scratch_b", rc)
-        self.assertIn("../../configs/scratch_b/npc.names",
-                      read(self.c, "pack/scratch_b/2_configs.client.pack"))
+        self.assertIn("9 = npc @ npc.pack", read(self.c, "pack/scratch_b/2_configs.client.pack"))
         # The lists: torirs's, every line (its copy of a.rs2 included).
         for lst in rn.LISTS:
             self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")

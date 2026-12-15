@@ -213,7 +213,7 @@ class Tree:
                         self.dumped.add((t, n))
                     else:
                         self.homes[(t, n)].add(p)
-            ids = orec.read_table(os.path.join(content, "configs", rev, "all.%s.compack" % t))
+            ids = orec.read_table(os.path.join(content, "pack", rev, "%s.pack" % t))
             self.ids[t] = ids
             self.byid[t] = {i: n for n, i in ids.items()}
         self.names = collections.defaultdict(set)    # name -> {type}
