@@ -22,8 +22,8 @@ mesboxes. Everything below replaces it.
 
 Files: `quest_golem/scripts/golem.rs2` (the golem, start, completion, journal),
 `golem_portal.rs2` (letter, Elissa, notes, museum case, temple, portal, pen),
-`quest_golem/configs/golem.constant`, `areas/varrock/scripts/curator.rs2`,
-`areas/varrock/scripts/vm_timeline.rs2` (new), plus one-line additions in
+`quest_golem/configs/golem.constant`, `areas/area_varrock/scripts/curator.rs2`,
+`areas/area_varrock/scripts/vm_timeline.rs2` (new), plus one-line additions in
 `grind_ingredient.rs2`, `area_exam_centre.rs2`, `quest_overview_start.rs2`,
 `questpoints.rs2`, `necklace_of_passage.rs2`, `deserttreasureii.rs2`,
 `docs/audio/music_regions.tsv` + `music_areas.tsv` (regenerated

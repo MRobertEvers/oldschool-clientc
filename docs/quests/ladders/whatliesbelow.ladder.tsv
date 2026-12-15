@@ -12,7 +12,7 @@ leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
 1	9	55	bringWandToSurok	NpcStep	npc:surok_surok	3211,3493,0	Return to Surok Magis in the Varrock Library with the wand and a bowl.		Infused wand; Bowl	I have the things you wanted!	quests/quest_whatliesbelow/scripts/whatliesbelow_surok.rs2:7 opnpc1
 1	10	60	talkToRatAfterSurok	NpcStep	npc:surok_rat	3266,3333,0	Return to Rat Burgiss south of Varrock.		Surok's letter	Yes! I have a letter for you.	quests/quest_whatliesbelow/scripts/whatliesbelow.rs2:40 opnpc1
 1	11	70	talkToRatAfterSurokNoLetter	NpcStep	npc:surok_rat	3266,3333,0	Return to Rat Burgiss south of Varrock.				quests/quest_whatliesbelow/scripts/whatliesbelow.rs2:40 opnpc1
-1	12	80	talkToZaff	NpcStep	npc:zaff	3202,3434,0	Talk to Zaff in the Varrock staff shop.			Rat Burgiss sent me!	areas/varrock/scripts/zaff.rs2:8 opnpc1; +1
+1	12	80	talkToZaff	NpcStep	npc:zaff	3202,3434,0	Talk to Zaff in the Varrock staff shop.			Rat Burgiss sent me!	areas/area_varrock/scripts/zaff.rs2:8 opnpc1; +1
 1	13	110	talkToSurokToFight	NpcStep	npc:surok_surok_type2	3211,3493,0	Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.		Beacon ring	Bring it on!	quests/quest_whatliesbelow/scripts/whatliesbelow_surok.rs2:7 opnpc1; +1
 1	14	110	fightRoald	NpcStep	npc:surok_king	3211,3493,0	Fight King Roald. When he's at 1hp, right-click operate the beacon ring.		=		quests/quest_whatliesbelow/scripts/whatliesbelow_king.rs2:35 ai_queue2; +1
 1	15	140	talkToRatToFinish	NpcStep	npc:surok_rat	3266,3333,0	Return to Rat Burgiss south of Varrock to finish the quest.				quests/quest_whatliesbelow/scripts/whatliesbelow.rs2:40 opnpc1

@@ -464,8 +464,8 @@ queue's tree to green your compile. Fix your slice. See PORTING_GUIDE §7 and
 | 24a | Varrock tramp | done | tramppg Talk + Black Arm tip; ~p_choice*; drop send_quest_progress |
 | 24b | Lumbridge cook (area) | done | post-quest ~p_choice4 restored in quest_cook; trails clue deferred |
 | 24c | Varrock east gate | done | bioguard1 + guidor gate Open; Biohazard vial search; sound dropped |
-| 24d | Draynor Joe guard | done | already in areas/draynor/joe.rs2 (~p_choice* beer distract) |
-| 24e | Varrock gypsy (Aris) | done | already areas/varrock/aris.rs2 (full Demon Slayer Talk) |
+| 24d | Draynor Joe guard | done | already in areas/area_draynor/joe.rs2 (~p_choice* beer distract) |
+| 24e | Varrock gypsy (Aris) | done | already areas/area_varrock/aris.rs2 (full Demon Slayer Talk) |
 | 24f | Karamja volcano entrance | done | volcano.rs2: pot-hole + climbing_rope2 rim |
 | 24g | Shilo sandpit | done | shilo_sandpit.rs2: sand1–3 scoop + members gate |
 | 24h | Yanille agility dungeon | done | agility_dungeon.rs2: pipe/ledge/rocks/sinister chest/trap altar; ~agility_delay_fail |
@@ -1237,7 +1237,7 @@ queue's tree to green your compile. Fix your slice. See PORTING_GUIDE §7 and
 - next pending: outward leftovers (gypsy/joe_guard/volcano_entrance/…); skip blocked: scorpcatcher, wilderness_chaos_druid (Elder), Mort'ton lair, pyre, kolodion_fight, antifire, guard2, ditch, shops inv.ini, npc_poison varn, imp teleport, barcrawl, gnome_bar (%progress unresolved), trawler control (%npc_* varn), castlewars, trails (large), werewolfroadblocker (unresolved), biohazard-gated kilron/nurse/omart, gunnjorn Horror arms, outpost_gate (barcrawl), priestperil well/barrier/dog, vampire_spider (%npc_int), zambo (name absent)
 - sibling unblock (not LC slices): pestcontrol missing temp/perm varps + wave constants; BIM constant aliases (^bim_recruited/^bim_willow/^bim_checkal/^bim_golem/^bim_willow_coord)
 
-- slice 24e done: Aris already present (areas/varrock/aris.rs2)
+- slice 24e done: Aris already present (areas/area_varrock/aris.rs2)
 - slice 24f done: Karamja volcano_entrance + climbing_rope2; ToriRSServer_Pack 0 errors
 - slice 24g done: Shilo sand1–3 scoop; ToriRSServer_Pack 0 errors
 - sibling unblock: DT2 typo camzodaal→camdozaal on archaeologist_2_vis

@@ -194,13 +194,13 @@ write_fixture(void)
         "[npc.name]\nscope = client\nclient = native\n");
     write_at(g_content, "server/scripts/osrs243/_explicit/configs/server_fields.generated.npc",
         "[goblin]\nhitpoints=5\nrespawnrate=25\n");
-    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc",
+    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc",
         "[goblin]\nhitpoints=10\nhuntmode=aggressive\ncategory=goblins\nparam=death_drop,bones\nparam=huntrange2,4\n"
         "param=known_param,3\n\n[hans]\nnext=goblin\n");
-    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/scripts/goblin.rs2",
+    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/scripts/goblin.rs2",
         "[opnpc1,goblin]\n~chatnpc(^chat_neutral, \"Grr.\");\n\n[proc,goblin_helper]\n"
         "npc_add(0_50_50_10_10, goblin, 100);\n");
-    write_at(g_content, "server/scripts/osrs243/areas/lumbridge/lumbridge.spawn",
+    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/lumbridge.spawn",
         "goblin 3222 3218 0\ngoblin 3223 3218 0\nhans 3221 3218 0\ngoblin 3300 3300 0\n");
     write_at(g_content, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 100 10 0\n0 3 4: 101 10 1\n0 5 5: 100 0 2\n");
     write_at(g_content, "editor/palettes.txt",
@@ -480,7 +480,7 @@ test_record(void)
     if( at >= 0 )
     {
         const struct Editor_ProblemRow* row = Editor_Problems_Row(&g_ui, at);
-        CHECK(strcmp(row->file, "osrs243/areas/lumbridge/configs/lumbridge.npc") == 0 && row->line == 4
+        CHECK(strcmp(row->file, "osrs243/areas/area_lumbridge/configs/lumbridge.npc") == 0 && row->line == 4
                   && row->severity == EDITOR_PROBLEM_WARNING && strcmp(row->record_field, "category") == 0,
             "problems: category is lumbridge.npc line 4, a warning, about goblin's category (%s:%d)", row->file,
             row->line);
@@ -793,7 +793,7 @@ test_jobs(void)
     static const char* const k_check_lines[] = {
         "check: staging /c/server/scripts under /l/check/scripts",
         "check: 1 unsaved script(s) over the stage",
-        "areas/lumbridge/scripts/goblin.rs2:2: unknown command `chatnpc2`",
+        "areas/area_lumbridge/scripts/goblin.rs2:2: unknown command `chatnpc2`",
         "quests/q.rs2:3: warning: unused label",
         "check: 1 error(s), 1 warning(s), 0.6 s",
     };
@@ -841,7 +841,7 @@ test_jobs(void)
     {
         int const at = problem_index("check", "chatnpc2");
         const struct Editor_ProblemRow* row = at >= 0 ? Editor_Problems_Row(&g_ui, at) : NULL;
-        CHECK(row && row->line == 2 && strcmp(row->file, "areas/lumbridge/scripts/goblin.rs2") == 0,
+        CHECK(row && row->line == 2 && strcmp(row->file, "areas/area_lumbridge/scripts/goblin.rs2") == 0,
             "check: the error's file and line");
     }
     {
@@ -850,7 +850,7 @@ test_jobs(void)
             if( g_chrome.widgets[i].panel == module_panel("triggers") && g_chrome.widgets[i].kind == TORIRS_CHROME_W_LABEL
                 && strncmp(g_chrome.widgets[i].text, "check: ", 7) == 0 )
                 label = i;
-        CHECK(label >= 0 && strstr(g_chrome.widgets[label].text, "check: 1 error(s), 0.6 s; first areas/lumbridge"),
+        CHECK(label >= 0 && strstr(g_chrome.widgets[label].text, "check: 1 error(s), 0.6 s; first areas/area_lumbridge"),
             "check: the Triggers panel says the count and the first error (%s)",
             label >= 0 ? g_chrome.widgets[label].text : "-");
         CHECK(strstr(status(), "check: 1 error(s)") != NULL, "check: so does the status bar (%s)", status());

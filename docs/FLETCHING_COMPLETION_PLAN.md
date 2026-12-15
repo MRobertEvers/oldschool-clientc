@@ -114,7 +114,7 @@ quantity, title). `grep skillmulti` across `src/` and the whole content tree
 returns **zero** hits — every skill inlines `~p_choice3("Make 1","Make 5","Make
 10")` instead, and says so in a comment
 (`cut_logs.rs2:3`, `skill_crafting/scripts/{glass,pottery,spinning,leather}`,
-`areas/wizard_tower/scripts/armourmaking_wizard.rs2:7`).
+`areas/area_wizard_tower/scripts/armourmaking_wizard.rs2:7`).
 
 ---
 

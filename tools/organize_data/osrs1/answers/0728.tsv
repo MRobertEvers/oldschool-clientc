@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	16202	loc_16202	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16203	loc_16203	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16207	loc_16207	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16208	loc_16208	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16209	loc_16209	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16210	loc_16210	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16211	loc_16211	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16212	loc_16212	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16214	loc_16214	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16216	loc_16216	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16218	loc_16218	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16220	loc_16220	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16222	loc_16222	quests/quest_fairytale2	configs/fairytale2.loc	high	fairytale2 stem; fairytale2 squares
+loc	16225	loc_16225	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16226	loc_16226	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16227	loc_16227	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16228	loc_16228	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16229	loc_16229	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16230	loc_16230	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16231	loc_16231	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16232	loc_16232	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16233	loc_16233	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16243	loc_16243	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16255	loc_16255	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16256	loc_16256	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16257	loc_16257	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16258	loc_16258	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16259	loc_16259	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16271	loc_16271	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16272	loc_16272	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16273	loc_16273	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16274	loc_16274	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16275	loc_16275	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16276	loc_16276	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16277	loc_16277	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16278	loc_16278	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16280	loc_16280	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16282	loc_16282	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16285	loc_16285	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16286	loc_16286	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16287	loc_16287	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16288	loc_16288	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16289	loc_16289	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16290	loc_16290	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16291	loc_16291	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16292	loc_16292	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16293	loc_16293	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16294	loc_16294	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16295	loc_16295	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16296	loc_16296	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16297	loc_16297	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16298	loc_16298	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16299	loc_16299	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16300	loc_16300	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16301	loc_16301	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 stem ids; fairytale2 squares
+loc	16310	loc_16310	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16311	loc_16311	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16313	loc_16313	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16314	loc_16314	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16315	loc_16315	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16316	loc_16316	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16318	loc_16318	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16319	loc_16319	quests/quest_fairytale2	configs/fairytale2.loc	medium	fairy2 route ids; Zanaris placement
+loc	16356	loc_16356	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16357	loc_16357	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16358	loc_16358	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16359	loc_16359	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16360	loc_16360	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16361	loc_16361	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16362	loc_16362	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16363	loc_16363	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16380	loc_16380	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16381	loc_16381	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16382	loc_16382	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16383	loc_16383	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16384	loc_16384	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16385	loc_16385	quests/quest_fairytale2	configs/fairytale2.loc	low	cosmic_fairy ids; square 32_75/47_70
+loc	16386	loc_16386	areas/draynor	configs/draynor.loc	medium	placed only Draynor jail square
+loc	16387	loc_16387	areas/draynor	configs/draynor.loc	medium	placed only Draynor jail square
+loc	16388	loc_16388	areas/area_wilderness	configs/wilderness.loc	low	placed mostly area_wilderness
+loc	16389	loc_16389	general	configs/scenery.loc	low	many areas, no name
+loc	16390	loc_16390	areas/area_wilderness	configs/wilderness.loc	medium	placed mostly area_wilderness
+loc	16391	loc_16391	general	configs/scenery.loc	low	many areas, no name
+loc	16392	loc_16392	areas/area_rellekka	configs/rellekka.loc	medium	placed mostly area_rellekka
+loc	16393	loc_16393	areas/area_desert	configs/desert.loc	medium	placed mostly area_desert
+loc	16394	loc_16394	general	configs/scenery.loc	low	many areas, no name
+loc	16395	loc_16395	general	configs/scenery.loc	low	many areas, no name
+loc	16396	loc_16396	general	configs/scenery.loc	low	many areas, no name
+loc	16397	loc_16397	general	configs/scenery.loc	low	many areas, no name
+loc	16398	loc_16398	general	configs/scenery.loc	low	many areas, no name
+loc	16399	loc_16399	general	configs/scenery.loc	low	many areas, no name
+loc	16400	loc_16400	general	configs/scenery.loc	low	many areas, no name
+loc	16401	loc_16401	general	configs/scenery.loc	low	many areas, no name
+loc	16402	loc_16402	general	configs/scenery.loc	low	many areas, no name
+loc	16403	loc_16403	general	configs/scenery.loc	low	many areas, no name
+loc	16404	loc_16404	general	configs/scenery.loc	low	many areas, no name
+loc	16405	loc_16405	areas/area_harmony_island	configs/harmony_island.loc	low	placed mostly area_harmony_island
+loc	16406	loc_16406	general	configs/scenery.loc	low	many areas, no name
+loc	16407	loc_16407	areas/area_varrock	configs/varrock.loc	medium	placed mostly area_varrock
+loc	16408	loc_16408	general	configs/scenery.loc	low	many areas, no name
+loc	16410	loc_16410	areas/area_desert	configs/desert.loc	medium	placed mostly area_desert
+loc	16411	loc_16411	general	configs/scenery.loc	low	many areas, no name
+loc	16412	loc_16412	general	configs/scenery.loc	low	many areas, no name
+loc	16413	loc_16413	general	configs/scenery.loc	low	many areas, no name
+loc	16414	loc_16414	general	configs/scenery.loc	low	many areas, no name
+loc	16415	loc_16415	general	configs/scenery.loc	low	many areas, no name
+loc	16416	loc_16416	areas/area_wilderness	configs/wilderness.loc	medium	placed mostly area_wilderness
+loc	16417	loc_16417	general	configs/scenery.loc	low	many areas, no name
+loc	16418	loc_16418	areas/area_karamja	configs/karamja.loc	medium	placed mostly area_karamja
+loc	16419	loc_16419	general	configs/scenery.loc	low	many areas, no name
+loc	16420	loc_16420	general	configs/scenery.loc	low	many areas, no name
+loc	16421	loc_16421	areas/area_mortmyre	configs/mortmyre.loc	medium	placed mostly area_mortmyre
+loc	16422	loc_16422	areas/area_mortmyre	configs/mortmyre.loc	medium	placed mostly area_mortmyre
+loc	16423	loc_16423	general	configs/scenery.loc	low	many areas, no name
+loc	16424	loc_16424	general	configs/scenery.loc	low	many areas, no name
+loc	16425	loc_16425	general	configs/scenery.loc	low	many areas, no name
+loc	16426	loc_16426	areas/area_waterbirth_island	configs/waterbirth_island.loc	medium	placed mostly area_waterbirth_island
+loc	16427	loc_16427	general	configs/scenery.loc	low	many areas, no name
+loc	16428	loc_16428	areas/area_karamja	configs/karamja.loc	medium	placed mostly area_karamja
+loc	16429	loc_16429	areas/area_karamja	configs/karamja.loc	medium	placed mostly area_karamja
+loc	16430	loc_16430	general	configs/scenery.loc	low	many areas, no name
+loc	16431	loc_16431	general	configs/scenery.loc	low	many areas, no name
+loc	16432	loc_16432	general	configs/scenery.loc	low	many areas, no name
+loc	16433	loc_16433	general	configs/scenery.loc	low	many areas, no name
+loc	16434	loc_16434	general	configs/scenery.loc	low	many areas, no name
+loc	16435	loc_16435	general	configs/scenery.loc	low	many areas, no name
+loc	16436	loc_16436	general	configs/scenery.loc	low	many areas, no name
+loc	16437	loc_16437	general	configs/scenery.loc	low	many areas, no name
+loc	16438	loc_16438	general	configs/scenery.loc	low	many areas, no name
+loc	16439	loc_16439	areas/area_mortmyre	configs/mortmyre.loc	medium	placed mostly area_mortmyre
+loc	16440	loc_16440	general	configs/scenery.loc	low	many areas, no name
+loc	16441	loc_16441	areas/area_karamja	configs/karamja.loc	medium	placed mostly area_karamja
+loc	16442	loc_16442	areas/draynor	configs/draynor.loc	medium	placed mostly draynor
+loc	16443	loc_16443	areas/area_wilderness	configs/wilderness.loc	medium	placed mostly area_wilderness
+loc	16444	loc_16444	areas/area_mortmyre	configs/mortmyre.loc	medium	placed mostly area_mortmyre
+loc	16445	loc_16445	areas/barbarian_village	configs/barbarian_village.loc	low	placed mostly barbarian_village
+loc	16446	loc_16446	general	configs/scenery.loc	low	many areas, no name
+loc	16447	loc_16447	general	configs/scenery.loc	low	many areas, no name
+loc	16448	loc_16448	areas/area_desert	configs/desert.loc	medium	placed mostly area_desert
+loc	16449	loc_16449	general	configs/scenery.loc	low	many areas, no name
+loc	16451	loc_16451	general	configs/scenery.loc	low	many areas, no name
+loc	16452	loc_16452	areas/area_abyss	configs/abyss.loc	medium	placed mostly area_abyss
+loc	16453	loc_16453	areas/area_desert	configs/desert.loc	medium	placed mostly area_desert
+loc	16454	loc_16454	general	configs/scenery.loc	low	many areas, no name
+loc	16455	loc_16455	areas/area_karamja	configs/karamja.loc	medium	placed mostly area_karamja
+loc	16456	loc_16456	general	configs/scenery.loc	low	many areas, no name
+loc	16458	loc_16458	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	Tomb Door leave tomb; ntk ids
+loc	16459	loc_16459	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	Tomb Door leave tomb; ntk ids
+loc	16460	loc_16460	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16461	loc_16461	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16464	loc_16464	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16466	loc_16466	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16468	loc_16468	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16469	loc_16469	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16470	loc_16470	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16471	loc_16471	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16472	loc_16472	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16475	loc_16475	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16476	loc_16476	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16477	loc_16477	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16478	loc_16478	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	medium	ntk pyramid ids; square 30_69
+loc	16483	loc_16483	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16484	loc_16484	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16485	loc_16485	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16486	loc_16486	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16487	loc_16487	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16488	loc_16488	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16489	loc_16489	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16490	loc_16490	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16491	loc_16491	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16492	loc_16492	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16493	loc_16493	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16494	loc_16494	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	anonymous door; ntk_pyramid_door
+loc	16518	loc_16518	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16519	loc_16519	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16520	loc_16520	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16521	loc_16521	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16522	loc_16522	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16523	loc_16523	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16524	loc_16524	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16525	loc_16525	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16526	loc_16526	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16527	loc_16527	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16528	loc_16528	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16529	loc_16529	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16530	loc_16530	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16531	loc_16531	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16532	loc_16532	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16533	loc_16533	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16534	loc_16534	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	names pyramidplunder records; 30_69
+loc	16535	loc_16535	areas/area_desert	configs/desert.loc	medium	Climbing rocks placed desert
+loc	16536	loc_16536	areas/area_desert	configs/desert.loc	medium	Climbing rocks placed desert
+loc	16537	loc_16537	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16538	loc_16538	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16539	loc_16539	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16540	loc_16540	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16541	loc_16541	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16542	loc_16542	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16543	loc_16543	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16544	loc_16544	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16545	loc_16545	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16546	loc_16546	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16547	loc_16547	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16548	loc_16548	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16549	loc_16549	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16550	loc_16550	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16551	loc_16551	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16552	loc_16552	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	high	ntk tomb door; names pyramidplunder
+loc	16553	loc_16553	areas/area_wilderness	configs/wilderness.loc	low	placed mostly wilderness
+loc	16554	loc_16554	areas/area_wilderness	configs/wilderness.loc	low	placed mostly wilderness
+loc	16555	loc_16555	general	configs/scenery.loc	low	many areas, no name
+loc	16563	loc_16563	areas/area_falador	configs/falador.loc	medium	goblin outpost ids; Falador squares
+loc	16567	loc_16567	areas/area_falador	configs/falador.loc	medium	goblin outpost ids; Falador squares
+loc	16570	loc_16570	areas/area_falador	configs/falador.loc	medium	goblin outpost ids; Falador squares
+loc	16571	loc_16571	areas/area_falador	configs/falador.loc	medium	goblin outpost ids; Falador squares
+loc	16572	loc_16572	areas/area_falador	configs/falador.loc	medium	goblin outpost ids; Falador squares
+loc	16574	loc_16574	areas/draynor	configs/draynor.loc	low	placed Draynor 48_52
+loc	16575	loc_16575	areas/draynor	configs/draynor.loc	low	placed Draynor 48_52
+loc	16576	loc_16576	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16577	loc_16577	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16578	loc_16578	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16579	loc_16579	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16580	loc_16580	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16581	loc_16581	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16582	loc_16582	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16583	loc_16583	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16584	loc_16584	skill_mining	configs/rocks.loc	medium	mineable rocks; mining skill
+loc	16595	loc_16595	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16596	loc_16596	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16597	loc_16597	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16603	loc_16603	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16606	loc_16606	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16607	loc_16607	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16608	loc_16608	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16609	loc_16609	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16610	loc_16610	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16611	loc_16611	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16612	loc_16612	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16613	loc_16613	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16614	loc_16614	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16615	loc_16615	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16616	loc_16616	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16617	loc_16617	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16618	loc_16618	quests/quest_dreammentor	configs/dreammentor.loc	medium	lunar dream ids; squares 27_79
+loc	16640	loc_16640	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder
+loc	16641	loc_16641	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder
+loc	16642	loc_16642	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder
+loc	16644	loc_16644	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder
+loc	16645	loc_16645	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder
+loc	16646	loc_16646	areas/area_lunar_isle	configs/lunar_isle.loc	medium	lunar ids; lunar ladder

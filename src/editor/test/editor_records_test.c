@@ -135,7 +135,7 @@ make_record(
 {
     Editor_CfgRecordInit(record, "npc", "goblin");
     CHECK(Editor_CfgRecordAddLayer(record, NULL, k_cache, strlen(k_cache)), "the cache layer");
-    CHECK(Editor_CfgRecordAddLayer(record, "areas/lumbridge/configs/lumbridge.npc", authored, strlen(authored)),
+    CHECK(Editor_CfgRecordAddLayer(record, "areas/area_lumbridge/configs/lumbridge.npc", authored, strlen(authored)),
         "the authored overlay");
     CHECK(Editor_CfgRecordAddLayer(record, "_explicit/configs/server_fields.generated.npc", k_generated,
               strlen(k_generated)),
@@ -348,7 +348,7 @@ test_changed(void)
     /* The same value moved to another layer is a change. */
     Editor_CfgRecordInit(&now, "npc", "goblin");
     (void)Editor_CfgRecordAddLayer(&now, NULL, k_cache, strlen(k_cache));
-    (void)Editor_CfgRecordAddLayer(&now, "areas/lumbridge/configs/lumbridge.npc", "[goblin]\nname=Goblin\n", 21);
+    (void)Editor_CfgRecordAddLayer(&now, "areas/area_lumbridge/configs/lumbridge.npc", "[goblin]\nname=Goblin\n", 21);
     Editor_CfgRecordResolve(&now, g_fields, g_field_count);
     CHECK(Editor_CfgRecordRowChanged(&now, Editor_CfgRecordFindRow(&now, "name", "", 0), &base),
         "changed: a field another layer now wins");
@@ -365,7 +365,7 @@ test_check_lines(void)
 
     if( !made || !read )
         abort();
-    snprintf(made->diags[0].file, sizeof(made->diags[0].file), "%s", "areas/lumbridge/scripts/hans.rs2");
+    snprintf(made->diags[0].file, sizeof(made->diags[0].file), "%s", "areas/area_lumbridge/scripts/hans.rs2");
     made->diags[0].line = 19;
     snprintf(made->diags[0].message, sizeof(made->diags[0].message), "%s", "unknown command `mes2`");
     snprintf(made->diags[1].file, sizeof(made->diags[1].file), "%s", "quests/x.rs2");
@@ -377,10 +377,10 @@ test_check_lines(void)
     made->seconds = 0.6;
 
     Builder_SscFormatDiag(&made->diags[0], line, sizeof(line));
-    CHECK(strcmp(line, "areas/lumbridge/scripts/hans.rs2:19: unknown command `mes2`") == 0, "check: a diag line (%s)",
+    CHECK(strcmp(line, "areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes2`") == 0, "check: a diag line (%s)",
         line);
     CHECK(Builder_SscTakeLine(read, line) == 1 && read->diag_count == 1 && read->diags[0].line == 19
-              && strcmp(read->diags[0].file, "areas/lumbridge/scripts/hans.rs2") == 0 && !read->diags[0].warning,
+              && strcmp(read->diags[0].file, "areas/area_lumbridge/scripts/hans.rs2") == 0 && !read->diags[0].warning,
         "check: read back as the same diag");
     Builder_SscFormatDiag(&made->diags[1], line, sizeof(line));
     CHECK(Builder_SscTakeLine(read, line) == 1 && read->diags[1].warning && strcmp(read->diags[1].message, "unused label") == 0,

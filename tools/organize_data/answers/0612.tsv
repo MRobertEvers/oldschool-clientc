@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varc	1256	varc_osm_popout_scrollpos_loottracker	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1255	varc_osm_popout_scrollpos_xptracker	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1223	varc_osm_popout_state	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1225	varc_osm_sidepanel_on_left	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1222	varc_osm_tab_expansion_disabled	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1216	varc_osm_taptodrop_enabled	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1214	varc_osm_tile_highlighting_op_enabled	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1215	varc_osm_tile_highlights_disabled	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	222	varc_osm_tlidodgers_update	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	217	varc_osm_tooltip_built	interface_chrome	configs/chrome.varc	low	stats tooltip state; chrome frame
+varc	218	varc_osm_tooltip_stat	interface_chrome	configs/chrome.varc	low	stats tooltip state; chrome frame
+varc	1210	varc_osm_walk_here_hidden	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	1212	varc_osm_walk_here_hidden_state	interface_chrome	configs/chrome.varc	medium	osm client frame clientscripts
+varc	103	varc_playermember	interface_account	configs/account.varc	medium	account billing clientscripts
+varc	377	varc_poh_board_count	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	379	varc_poh_board_listsort	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	378	varc_poh_board_scroll	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	58	varc_poh_costume_room_scroll	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	141	varc_poh_roompos_01	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	142	varc_poh_roompos_02	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+npc	8083	ds2_blue_dragon	quests/quest_dragonslayer2	configs/dragonslayer2.npc	high	stem ds2_; near and user rs2
+varc	143	varc_poh_roompos_03	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	144	varc_poh_roompos_04	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	145	varc_poh_roompos_05	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	146	varc_poh_roompos_06	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	147	varc_poh_roompos_07	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+npc	3195	roguesden_trap_floor_spinningblades_0	minigames/minigame_roguesden	configs/roguesden.npc	medium	stem roguesden_; trap npc
+varc	148	varc_poh_roompos_08	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	149	varc_poh_roompos_09	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	150	varc_poh_roompos_10	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	151	varc_poh_roompos_11	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	152	varc_poh_roompos_12	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	153	varc_poh_roompos_13	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	154	varc_poh_roompos_14	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	155	varc_poh_roompos_15	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	156	varc_poh_roompos_16	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	157	varc_poh_roompos_17	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	158	varc_poh_roompos_18	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	159	varc_poh_roompos_19	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	160	varc_poh_roompos_20	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	161	varc_poh_roompos_21	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	162	varc_poh_roompos_22	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	163	varc_poh_roompos_23	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	164	varc_poh_roompos_24	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	165	varc_poh_roompos_25	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varp	2197	varp_seed_vault_favourites2	interface_farming	configs/farming_tools.varp	high	family seed_vault_favourites1 same folder
+varc	166	varc_poh_roompos_26	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	167	varc_poh_roompos_27	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	168	varc_poh_roompos_28	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	169	varc_poh_roompos_29	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	170	varc_poh_roompos_30	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	174	varc_poh_roompos_31	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	176	varc_poh_roompos_32	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	177	varc_poh_roompos_33	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	419	varc_poh_roompos_34	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	1250	varc_poh_roompos_35	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	1251	varc_poh_roompos_36	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	1252	varc_poh_roompos_37	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	1253	varc_poh_roompos_38	skill_construction	configs/construction.varc	high	poh_ scripts; construction skill
+varc	43	varc_poll_id	interface_friends	configs/friendchat.varc	low	clan board/applicant scratch varc
+varc	230	varc_poll_question_00	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	231	varc_poll_question_01	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	232	varc_poll_question_02	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	233	varc_poll_question_03	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	234	varc_poll_question_04	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+npc	9260	viking_heckler_2_noop	quests/quest_viking	configs/quest_viking.npc	high	stem viking_heckler; near
+varc	235	varc_poll_question_05	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	236	varc_poll_question_06	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	237	varc_poll_question_07	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	238	varc_poll_question_08	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	239	varc_poll_question_09	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	240	varc_poll_question_10	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	241	varc_poll_question_11	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	242	varc_poll_question_12	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	243	varc_poll_question_13	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	244	varc_poll_question_14	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	245	varc_poll_question_15	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	246	varc_poll_question_16	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	247	varc_poll_question_17	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	248	varc_poll_question_18	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	249	varc_poll_question_19	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	250	varc_poll_question_20	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	251	varc_poll_question_21	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	252	varc_poll_question_22	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	253	varc_poll_question_23	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	254	varc_poll_question_24	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	255	varc_poll_question_25	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	256	varc_poll_question_26	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	257	varc_poll_question_27	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	258	varc_poll_question_28	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	259	varc_poll_question_29	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	260	varc_poll_question_30	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	261	varc_poll_question_31	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	262	varc_poll_question_32	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	263	varc_poll_question_33	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	264	varc_poll_question_34	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	265	varc_poll_question_35	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	266	varc_poll_question_36	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	267	varc_poll_question_37	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	268	varc_poll_question_38	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	269	varc_poll_question_39	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	270	varc_poll_question_40	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	271	varc_poll_question_41	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	272	varc_poll_question_42	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	273	varc_poll_question_43	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	274	varc_poll_question_44	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	275	varc_poll_question_45	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	276	varc_poll_question_46	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	277	varc_poll_question_47	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	278	varc_poll_question_48	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	279	varc_poll_question_49	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	280	varc_poll_question_50	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+npc	16625	pvptut_sa_npc_partner_1	minigames/minigame_pvptutorial	configs/pvptutorial.npc	high	family pvptut_sa_npc_partner
+varc	281	varc_poll_question_51	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	282	varc_poll_question_52	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	283	varc_poll_question_53	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	284	varc_poll_question_54	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	285	varc_poll_question_55	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	286	varc_poll_question_56	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	287	varc_poll_question_57	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	288	varc_poll_question_58	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	289	varc_poll_question_59	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	290	varc_poll_question_60	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	291	varc_poll_question_61	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	292	varc_poll_question_62	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	293	varc_poll_question_63	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	294	varc_poll_question_64	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	295	varc_poll_question_65	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	296	varc_poll_question_66	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	297	varc_poll_question_67	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	298	varc_poll_question_68	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	299	varc_poll_question_69	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	300	varc_poll_question_70	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	301	varc_poll_question_71	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	302	varc_poll_question_72	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	303	varc_poll_question_73	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	304	varc_poll_question_74	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	305	varc_poll_question_75	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	306	varc_poll_question_76	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	307	varc_poll_question_77	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	308	varc_poll_question_78	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	309	varc_poll_question_79	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	310	varc_poll_question_80	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	311	varc_poll_question_81	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	312	varc_poll_question_82	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	313	varc_poll_question_83	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	314	varc_poll_question_84	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	315	varc_poll_question_85	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	316	varc_poll_question_86	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	317	varc_poll_question_87	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	318	varc_poll_question_88	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	319	varc_poll_question_89	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	320	varc_poll_question_90	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	321	varc_poll_question_91	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	322	varc_poll_question_92	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	323	varc_poll_question_93	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	324	varc_poll_question_94	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	325	varc_poll_question_95	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	326	varc_poll_question_96	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	327	varc_poll_question_97	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	328	varc_poll_question_98	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	329	varc_poll_question_99	interface_friends	configs/friendchat.varc	low	poll family; no users; poll_id clan board
+varc	63	varc_poll_scroll	interface_friends	configs/friendchat.varc	low	clan board/applicant scratch varc
+varc	49	varc_poll_ypos	interface_friends	configs/friendchat.varc	low	clan board/applicant scratch varc
+varc	1201	varc_prepot_device_loadouts_ui_active_device	interface_bank	configs/bank.varc	high	bankside_init; user folder interface_bank
+varc	175	varc_private_chat_cleared_time	interface_chat	configs/chat.varc	medium	chat button and filter scripts
+varc	199	varc_public_chat_cleared_time	interface_chat	configs/chat.varc	medium	chat button and filter scripts
+varc	993	varc_pvpa_applicant_sort	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	992	varc_pvpa_board_sort	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	991	varc_pvpa_countdown	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	995	varc_pvpa_spectator_left_combo	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	996	varc_pvpa_spectator_left_hit_time	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	994	varc_pvpa_spectator_left_last_hp	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	998	varc_pvpa_spectator_right_combo	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	999	varc_pvpa_spectator_right_hit_time	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	997	varc_pvpa_spectator_right_last_hp	minigames/game_pvparena	configs/pvparena.varc	medium	pvpa_ board scripts
+varc	1568	varc_pvptut_ui_selected_tutorial	minigames/minigame_pvptutorial	configs/pvptutorial.varc	high	pvptut_ui scripts; family
+varc	10	varc_qj_lastscrollpos	interface_questjournal	configs/questjournal.varc	high	questlist_draw; quest journal
+varc	178	varc_raids_count	minigames/minigame_cox	configs/cox.varc	low	raids party list shared by cox/tob/toa
+varc	1087	varc_raids_count_2	minigames/minigame_cox	configs/cox.varc	low	raids party list shared by cox/tob/toa
+varc	181	varc_raids_listsort_details	minigames/minigame_cox	configs/cox.varc	low	raids party list shared by cox/tob/toa
+varc	180	varc_raids_listsort_list	minigames/minigame_cox	configs/cox.varc	low	raids party list shared by cox/tob/toa
+varc	179	varc_raids_scroll	minigames/minigame_cox	configs/cox.varc	low	raids party list shared by cox/tob/toa
+varc	226	varc_recurring_membership	interface_account	configs/account.varc	medium	account billing clientscripts
+varc	402	varc_removeroof_override	interface_chrome	configs/chrome.varc	low	torirs frame varcs only
+varc	434	varc_removeroof_override_check	interface_chrome	configs/chrome.varc	low	torirs frame varcs only
+varc	988	varc_responsive_current_breakpoint	interface_chrome	configs/chrome.varc	medium	responsive layout breakpoint; many users
+varc	1502	varc_reusable_floater_selected	interface_chrome	configs/chrome.varc	low	torirs_cc scripts only
+varc	1318	varc_sailing_boat_customisation_last_hotspot_id	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1316	varc_sailing_boat_customisation_last_tab	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1317	varc_sailing_boat_customisation_last_type	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1315	varc_sailing_boat_customisation_scroll_pos	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1314	varc_sailing_boat_customisation_tab	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1296	varc_sailing_boat_selection_expanded_info	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1297	varc_sailing_boat_selection_scroll_pos	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1295	varc_sailing_bt_hud_compact	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1302	varc_sailing_charting_completion_filter	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1303	varc_sailing_charting_level_filter	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1298	varc_sailing_charting_ocean_filter	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1300	varc_sailing_charting_ocean_filter_override	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1305	varc_sailing_charting_scroll_pos	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1299	varc_sailing_charting_sea_filter	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1301	varc_sailing_charting_sea_filter_override	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1304	varc_sailing_charting_selected_chartable_id	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1342	varc_sailing_last_boat_hp	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1310	varc_sailing_log_has_been_moved	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1307	varc_sailing_log_height	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1306	varc_sailing_log_width	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1308	varc_sailing_log_x	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1309	varc_sailing_log_y	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	1313	varc_sailing_sidepanel_facilities_scrollpos	sailing	configs/sailing_interfaces.varc	high	sailing_ scripts; family
+varc	420	varc_sandwich_lady_model_0_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	421	varc_sandwich_lady_model_0_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	422	varc_sandwich_lady_model_1_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	423	varc_sandwich_lady_model_1_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	424	varc_sandwich_lady_model_2_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	425	varc_sandwich_lady_model_2_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	426	varc_sandwich_lady_model_3_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	427	varc_sandwich_lady_model_3_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	428	varc_sandwich_lady_model_4_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	429	varc_sandwich_lady_model_4_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	430	varc_sandwich_lady_model_5_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	431	varc_sandwich_lady_model_5_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	432	varc_sandwich_lady_model_6_y	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	433	varc_sandwich_lady_model_6_z	macro_sandwich_lady	configs/macro_sandwich_lady.varc	high	macro_sandwich_lady scripts
+varc	471	varc_sbh_cycles_to_next_restore_down	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	468	varc_sbh_cycles_to_next_restore_up	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	465	varc_sbh_cycles_to_next_restore_up_rapidrestore	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	462	varc_sbh_cycles_to_next_restore_up_standard	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	551	varc_sbh_has_boosted_stats	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	472	varc_sbh_last_update_time_restore_down	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	469	varc_sbh_last_update_time_restore_up	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+npc	14957	sailing_intro_will_sarim	quests/quest_pandemonium	configs/pandemonium.npc	high	pandemonium dbrow and script
+varc	466	varc_sbh_last_update_time_restore_up_rapidrestore	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	463	varc_sbh_last_update_time_restore_up_standard	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	531	varc_sbh_restore_down_bar_id	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	470	varc_sbh_restore_down_rate	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	530	varc_sbh_restore_up_bar_id	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	467	varc_sbh_restore_up_rate	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	464	varc_sbh_restore_up_rate_rapidrestore	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	461	varc_sbh_restore_up_rate_standard	interface_chrome	configs/chrome.varc	low	stat boosts hud; frame overlay
+varc	374	varc_seed_vault_built	interface_farming	configs/seed_vault.varc	high	seed_vault scripts; varp_seed_vault in farming
+varc	376	varc_seed_vault_scrollpos	interface_farming	configs/seed_vault.varc	high	seed_vault scripts; varp_seed_vault in farming
+varc	459	varc_settings_colour_pallet_selected	interface_settings_side	configs/settings_side.varc	low	clan outfit colour picker; settings
+varc	1343	varc_settings_dev_example_int	interface_settings_side	configs/settings_side.varc	high	settings_ scripts
+varc	1292	varc_settings_draw_distance	interface_settings_side	configs/settings_side.varc	high	settings_ scripts
+varc	418	varc_settings_max_height	interface_settings_side	configs/settings_side.varc	high	settings_ scripts
+varc	1507	varc_settings_renderer_option	interface_settings_side	configs/settings_side.varc	high	settings_ scripts
+varc	1172	varc_skill_guide_v2_current_skill	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1173	varc_skill_guide_v2_current_tab	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1169	varc_skill_guide_v2_height	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1345	varc_skill_guide_v2_overview_current_tab	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1168	varc_skill_guide_v2_width	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1170	varc_skill_guide_v2_x	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	1171	varc_skill_guide_v2_y	interface_skill_guide	configs/skill_guide.varc	high	skill_guide scripts
+varc	200	varc_skillmulti_quantity	interface_skillmulti	configs/skillmulti.varc	high	skillmulti scripts

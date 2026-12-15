@@ -980,7 +980,7 @@ where the drop tables already are, and a trigger that fires from nowhere is wors
 than one that does not fire.
 
 The first behaviour on top of it is the imp
-(`areas/lumbridge/scripts/imp.rs2`), which is the reference's: a 50 % roll on a
+(`areas/area_lumbridge/scripts/imp.rs2`), which is the reference's: a 50 % roll on a
 50-200 tick timer teleports it up to twenty tiles away. Two new opcodes were
 needed and both are small:
 

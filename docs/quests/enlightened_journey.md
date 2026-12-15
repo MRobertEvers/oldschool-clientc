@@ -122,7 +122,7 @@ Mandatory shared/cache surfaces:
 | `quest_golem/scripts/golem_portal.rs2` and Crafting stringing | Papyrus/wool shared use-on ownership | Existing handlers correctly delegate to `~ej_make_structure`; that proc must enforce canonical stage/skill/XP and both item-use directions |
 | `skill_crafting/scripts/glass/glass.rs2` | Shared sandpit ownership | Delegates to `~ej_fill_sandbag`; filling is broadly correct but quest phase and empty/full lifecycle need exact tests |
 | `skill_farming/` | Auguste's sapling, tree growth, protection, branches | Generic willow sapling row exists, but special sapling is not registered and repository search finds no branch-cutting or special replacement integration |
-| `areas/port_sarim/scripts/monk_of_entrana.rs2` and Entrana return monk | Entrana access | Boat travel works, but the script explicitly defers the weapon/armour search and therefore permits restricted items despite its dialogue |
+| `areas/area_port_sarim/scripts/monk_of_entrana.rs2` and Entrana return monk | Entrana access | Boat travel works, but the script explicitly defers the weapon/armour search and therefore permits restricted items despite its dialogue |
 | `quests/scripts/questpoints.rs2` | Completion UI/QP/count | Correct shared presentation, but cannot make the preceding two-item reward/state transaction atomic |
 | `interface_questjournal/scripts/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~ej_journal` for the native row |
 | `quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes state 200 only; does not establish route bits, pilot transforms, reward ownership, or consumer state |

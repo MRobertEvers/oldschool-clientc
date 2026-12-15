@@ -220,7 +220,7 @@ A world (the owner also says revconfig) is what one game server builds:
 `pack/<world>/script.packsources` and the world's pack revconfig name its files.
 Indexed whole, the tree holds every world's copy of a script at once —
 go-to-definition on `[opnpc1,tanner]` offered the official
-`server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2` and the copy
+`server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2` and the copy
 torirs_extras compiles instead, and a diagnostic could resolve a name against
 a world the file never meets. With a world in force the index covers exactly
 what that world compiles (`src/world.c`):

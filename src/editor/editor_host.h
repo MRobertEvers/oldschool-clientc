@@ -289,11 +289,15 @@ Editor_HostTreeRevision(
 const char*
 Editor_HostListFor(const char* rel);
 
-/** A list's text (one path per line, sorted; `//`, `;`, `#` comment lines
- *  kept) with `add` put in its sorted place (under `add_note`, a comment line,
- *  when given) and `remove` taken out with the `// official-hash` note above
- *  it. Either may be NULL; `add` already listed is not added twice. 1 and a
- *  new buffer in `out` (ToriMem_Editor) when the text changed, 0 when not. */
+/** A list's text (one path per line; `//`, `;`, `#` comment lines kept) with
+ *  `add` put in its place (under `add_note`, a comment line, when given) and
+ *  `remove` taken out with the `// official-hash` note above it. Either may be
+ *  NULL; `add` already listed is not added twice. A sorted list (`ordered` 0)
+ *  puts `add` in its sorted place. An ORDERED list (`ordered` 1: spawn.packsources,
+ *  whose order is the load order) is never re-sorted: `add` takes the place of
+ *  `remove` when both are given (a copy for its original, the original back for
+ *  a removed copy), else goes after the last line. 1 and a new buffer in `out`
+ *  (ToriMem_Editor) when the text changed, 0 when not. */
 int
 Editor_HostListTextEdit(
     const char* text,
@@ -301,6 +305,7 @@ Editor_HostListTextEdit(
     const char* add,
     const char* add_note,
     const char* remove,
+    int ordered,
     char** out,
     size_t* out_length);
 

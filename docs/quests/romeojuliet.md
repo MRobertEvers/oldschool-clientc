@@ -56,7 +56,7 @@ empty" quirk -- a genuine OSRS-era addition (29 May 2007, "Varrock's New
 Look") this cache already ships, not something invented. A probe run
 (`build/quest_gate/probe_cadavabush`) confirmed all four are already
 PLACED on the live map at those exact tiles; nothing needed spawning.
-Implemented in a new file, `server/scripts/osrs243/areas/varrock/scripts/
+Implemented in a new file, `server/scripts/osrs243/areas/area_varrock/scripts/
 cadava_bush.rs2` (pick, deplete, wiki-quoted empty messages, 200-tick
 respawn via the same `loc_change` idiom `woodcut.rs2`'s tree stump uses,
 and the south-western bush's permanent-dud quirk). Proved live through the

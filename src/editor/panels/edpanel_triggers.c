@@ -4296,7 +4296,7 @@ triggers_fill(
     if( self->check_valid && ToriRSChrome_VListWindow(ui->chrome, self->list_diags, &first, &shown) )
         for( int r = first; r < first + shown && r < self->check->diag_count; r++ )
         {
-            /* "hans.rs2:19: message   areas/lumbridge/scripts": the file name,
+            /* "hans.rs2:19: message   areas/area_lumbridge/scripts": the file name,
              * line and message first, as the trigger rows. */
             const struct Builder_SscDiag* diag = &self->check->diags[r];
             const char* slash = strrchr(diag->file, '/');

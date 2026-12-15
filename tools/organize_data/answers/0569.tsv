@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	9838	combat_achievements_teleport_woman_tier_5_avernic	interface_combat_achievements	configs/combat_achievements.seq	high	names combat achievements records
+seq	9841	combat_achievements_teleport_woman_tier_6_avernic	interface_combat_achievements	configs/combat_achievements.seq	high	names combat achievements records
+seq	3817	confpoisen	quests/quest_soulsbane	configs/soulsbane.seq	medium	near ids soulsbane
+seq	1686	corp_double_stomp	bosses/boss_corp	configs/corp.seq	high	corporeal beast family
+seq	1679	corpbeast_sprite_shoot_1	bosses/boss_corp	configs/corp.seq	high	corporeal beast family
+seq	1680	corpbeast_sprite_shoot_2	bosses/boss_corp	configs/corp.seq	high	corporeal beast family
+seq	1681	corpbeast_sprite_shoot_3	bosses/boss_corp	configs/corp.seq	high	corporeal beast family
+seq	1683	corpbeast_swiping_attack	bosses/boss_corp	configs/corp.seq	high	corporeal beast family
+seq	4326	cosmic_enity_beign_ready	skill_runecraft	configs/runecraft.seq	low	cosmic being; near ids mixed
+seq	4327	cosmic_enity_beign_walk	skill_runecraft	configs/runecraft.seq	low	cosmic being; near ids mixed
+seq	2312	cow_attack_dead	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	60	cow_block	general	configs/cow.seq	medium	generic cow anim
+seq	13797	cow_boss_charge_end_fade_in	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13795	cow_boss_charge_start_fade_out	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	11706	huey_p2_barrier_damage_01	bosses/boss_hueycoatl	configs/hueycoatl.seq	high	stem huey_; near hueycoatl
+seq	13793	cow_boss_charging_fade_in_fade_out	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13789	cow_boss_despawn_highprio	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13788	cow_boss_despawn_lowprio	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13779	cow_boss_ghost_charge	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13798	cow_boss_ghost_charge_end_fade_in	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13796	cow_boss_ghost_charge_start_fade_out	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13794	cow_boss_ghost_charging_fade_in_fade_out	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13792	cow_boss_ghost_spirit_stomp	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13786	cow_boss_ghost_stomp	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13800	cow_boss_ghost_stomp_fade_in	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13780	cow_boss_heavy_breath	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13791	cow_boss_spirit_stomp	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13799	cow_boss_stomp_fade_in	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	2303	cow_chews_grass	general	configs/cow.seq	medium	generic cow anim
+seq	1735	cow_graze	general	configs/cow.seq	medium	generic cow anim
+seq	2162	cow_just_ready	general	configs/cow.seq	medium	generic cow anim
+seq	61	cow_ready	general	configs/cow.seq	medium	generic cow anim
+seq	5854	cow_update_graze	general	configs/cow.seq	medium	generic cow anim
+seq	5853	cow_update_ready	general	configs/cow.seq	medium	generic cow anim
+seq	58	cow_walk	general	configs/cow.seq	medium	generic cow anim
+seq	1695	cow_walk_rf_f	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	1690	cow_walk_rf_a	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	1691	cow_walk_rf_b	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	1692	cow_walk_rf_c	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	1693	cow_walk_rf_d	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	1694	cow_walk_rf_e	general	configs/cow.seq	low	generic cow anim; near mixed
+seq	13801	cowboss_pet_emote	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	13803	cowboss_pet_emote_charge	quests/quest_idesofmilk	configs/idesofmilk.seq	high	cow boss; near ids idesofmilk
+seq	3425	crab_into_walk	general	configs/crab.seq	medium	generic crab anim
+seq	3427	crab_outof_walk	general	configs/crab.seq	medium	generic crab anim
+seq	631	crandor_sarim	quests/quest_dragon	configs/dragon.seq	medium	Dragon Slayer ship journey
+seq	9549	crondis_poison_tile_activate_01	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9550	crondis_poison_tile_activate_02	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9551	crondis_poison_tile_activate_03	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9552	crondis_poison_tile_activate_04	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9553	crondis_poison_tile_activate_05	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9554	crondis_poison_tile_activate_06	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9555	crondis_poison_tile_activate_07	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9556	crondis_poison_tile_activate_08	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	8814	home_teleport_spotanim_fire_3	seasonal	configs/seasonal.seq	high	used by league spotanim
+seq	312	goblin_block	npc	configs/goblin.seq	medium	used by many goblin npcs
+seq	9557	crondis_poison_tile_activate_09	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9558	crondis_poison_tile_activate_10	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9548	crondis_poison_tile_idle	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	9564	crondis_spear_trap_spear	minigames/minigame_toa	configs/toa.seq	high	Crondis puzzle; near toa
+seq	1723	crow_ready	general	configs/crow.seq	medium	generic crow anim
+seq	11347	npc_balance_elemental_air_walk01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	high	used by wgs script
+seq	1724	crow_ready2	general	configs/crow.seq	medium	generic crow anim
+seq	1725	crow_ready3	general	configs/crow.seq	medium	generic crow anim
+seq	1722	crow_walk	general	configs/crow.seq	medium	generic crow anim
+seq	1211	crystal_float	general	configs/misc.seq	low	used by unplaced loc only
+seq	13196	current_ripple_loc	sailing	configs/sailing.seq	high	sailing current; near sailing
+seq	15160	curse_impact_short	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	spotanim; near ids archive
+seq	14354	cutscene_lowerniel_drakan_despawn_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14345	cutscene_lowerniel_drakan_dramatic_walk_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	15118	tfa_human_obligator_ready	skill_combat	configs/combat.seq	medium	used by obligator gear script
+seq	14341	cutscene_lowerniel_drakan_idle_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14351	cutscene_lowerniel_drakan_imprison_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14352	cutscene_lowerniel_drakan_imprison_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14349	cutscene_lowerniel_drakan_incinerate_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14350	cutscene_lowerniel_drakan_incinerate_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14347	cutscene_lowerniel_drakan_obliterate_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14348	cutscene_lowerniel_drakan_obliterate_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14353	cutscene_lowerniel_drakan_spawn_recreation_lame_wing01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14343	cutscene_lowerniel_drakan_walk_recreation01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14291	cutscene_lowerniel_drakan_wyrd_01	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14292	cutscene_lowerniel_drakan_wyrd_02	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	14073	cutscene_vfx_lowerniel_drakan_summon_portal	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	drakan cutscene; near bloodmoon
+seq	2855	dagannoth_meganoth_attack_range	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings family
+seq	2861	dagannoth_rock_lobster_spring_up	minigames/minigame_dagannothkings	configs/dagannothkings.seq	high	dagannoth kings family
+seq	2344	dagganoth_shipjourney_to_dagganoth	transport_ship	configs/transport_ship.seq	medium	ship journey anim
+seq	2345	dagganoth_shipjourney_to_rellekka	transport_ship	configs/transport_ship.seq	medium	ship journey anim
+seq	8378	dark_lord_attack_healer	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8380	dark_lord_attack_powerblast	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8375	dark_lord_attack_ranged	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8377	dark_lord_attack_ranged_multiple	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8376	dark_lord_attack_ranged_single	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8390	dark_lord_chat_idle	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8391	dark_lord_chat_talk_1	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8392	dark_lord_chat_talk_2	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8393	dark_lord_chat_talk_3	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8394	dark_lord_chat_talk_4	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8371	dark_lord_freed	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8381	dark_lord_ranged_proj_01	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8382	dark_lord_ranged_proj_02	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8373	dark_lord_teleport_despawn	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	8374	dark_lord_teleport_spawn	quests/quest_songoftheelves	configs/songoftheelves.seq	high	dark lord; near songoftheelves
+seq	6587	darkbow_smoke_arrow_flight	skill_combat	configs/combat.seq	medium	weapon special attack anim
+seq	7527	dclaws_human_attack	skill_combat	configs/combat.seq	medium	weapon special attack anim
+seq	9356	death_office_portal_death	quests/quest_death	configs/death.seq	medium	Death office portal
+seq	9357	death_office_portal_death_loop	quests/quest_death	configs/death.seq	medium	Death office portal
+seq	9359	death_office_portal_flicker	quests/quest_death	configs/death.seq	medium	Death office portal
+seq	9354	death_office_portal_round	quests/quest_death	configs/death.seq	medium	Death office portal
+seq	9358	death_office_portal_spawn	quests/quest_death	configs/death.seq	medium	Death office portal
+seq	10722	debug_orb	general	configs/debug.seq	low	debug spotanims only
+seq	13432	deep_sea_trawling_shoal_deep	sailing	configs/sailing.seq	high	sailing trawling; near sailing
+seq	13435	deep_sea_trawling_shoal_deep_nosound	sailing	configs/sailing.seq	high	sailing trawling; near sailing
+seq	13431	deep_sea_trawling_shoal_mid	sailing	configs/sailing.seq	high	sailing trawling; near sailing
+seq	13434	deep_sea_trawling_shoal_mid_nosound	sailing	configs/sailing.seq	high	sailing trawling; near sailing
+seq	13433	deep_sea_trawling_shoal_shallow_nosound	sailing	configs/sailing.seq	high	sailing trawling; near sailing
+seq	6872	defiler_teleport	minigames/minigame_pestcontrol	configs/pestcontrol.seq	medium	pest control defiler
+seq	4644	demon_attack_greater	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	71	demon_portalend	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	72	demon_portalend_reverse	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	4681	demon_update_appear	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	4680	demon_update_attack_lesser	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	4630	demon_update_fireball_cast	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	4629	demon_update_swipe	general	configs/demon.seq	low	generic demon anims; users mixed
+seq	7231	demonic_gorilla_jump_up	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 demonic gorilla
+seq	7232	demonic_gorilla_land_down	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 demonic gorilla
+seq	7225	demonic_gorilla_magic	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 demonic gorilla
+seq	7226	demonic_gorilla_punch	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 demonic gorilla
+seq	7227	demonic_gorilla_range	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 demonic gorilla
+seq	1528	demons_attack	skill_slayer	configs/slayer.seq	medium	used by nechryael slayer npcs
+seq	1529	demons_bringdead	skill_slayer	configs/slayer.seq	medium	used by nechryael slayer npcs
+seq	1530	demons_death	skill_slayer	configs/slayer.seq	medium	used by nechryael slayer npcs
+seq	1531	demons_parry	skill_slayer	configs/slayer.seq	medium	used by nechryael slayer npcs
+seq	2092	desease_rough	quests/quest_zogreflesheaters	configs/zogreflesheaters.seq	low	near ids zogre
+seq	1950	desert_comedy_fall	general	configs/misc.seq	medium	used by three quests
+seq	3508	dessourt_melee_attack	general	configs/misc.seq	low	near ids mixed
+seq	2998	devious_whetstone_spin_sparks	quests/quest_deviousminds	configs/deviousminds.seq	high	devious minds; near same
+seq	7046	dh_sword_update_chop	skill_combat	configs/combat.seq	medium	weapon special attack anim
+seq	7066	dh_sword_update_dragon_special_player	skill_combat	configs/combat.seq	medium	weapon special attack anim
+seq	9019	dh_vex_run	quests/quest_kingdomdivided	configs/kingdomdivided.seq	medium	Vex; near kingdomdivided
+seq	11256	di2_fire	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near ids wgs
+seq	11257	di2_fire_cooking_pot	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near ids wgs
+seq	11255	di2_fire_wall_torch_low	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near ids wgs
+seq	2709	diary_emote_playeranim	interface_emote	configs/emote.seq	medium	emote anim
+seq	11446	dmm2024_home_teleport_human_1	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	11447	dmm2024_home_teleport_human_2	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	11448	dmm2024_home_teleport_human_3	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	11449	dmm2024_home_teleport_human_4	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	11450	dmm2024_home_teleport_human_5	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	9147	dmm_last_recall_teleport_disappear	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	9149	dmm_last_recall_teleport_reappear	minigames/minigame_deadman	configs/deadman.seq	high	dmm stem; near deadman
+seq	76	dog_block	general	configs/dog.seq	medium	generic dog anim
+seq	14502	dog_quest_straydog_attack	quests/quest_ruffsituation	configs/ruffsituation.seq	medium	dog quest family; near crab ids
+seq	77	dog_ready	general	configs/dog.seq	medium	generic dog anim
+seq	14498	dog_update_dig	quests/quest_ruffsituation	configs/ruffsituation.seq	medium	dog quest family; near crab ids
+seq	14499	dog_update_dig_small	quests/quest_ruffsituation	configs/ruffsituation.seq	medium	dog quest family; near crab ids
+seq	10109	dog_update_hellhound_godwars_death_reverse	general	configs/dog.seq	medium	generic dog anim
+seq	6568	dog_update_jackal_attack	general	configs/dog.seq	medium	generic dog anim
+seq	6567	dog_update_jackal_death	general	configs/dog.seq	medium	generic dog anim
+seq	6564	dog_update_medium_dog_death	general	configs/dog.seq	medium	generic dog anim
+seq	6563	dog_update_medium_dog_defend	general	configs/dog.seq	medium	generic dog anim
+seq	6571	dog_update_medium_dog_walk	general	configs/dog.seq	medium	generic dog anim
+seq	74	dog_walk	general	configs/dog.seq	medium	generic dog anim
+seq	12414	doom_area_slam	minigames/minigame_dom	configs/dom.seq	high	Doom of Mokhaiotl
+seq	12415	doom_area_slam_return_idle	minigames/minigame_dom	configs/dom.seq	high	Doom of Mokhaiotl
+seq	4550	dossier_explosion	quests/quest_aluftaloft	configs/aluftaloft.seq	low	spotanim; near aluftaloft blackknight
+seq	462	double_springtrap_release	general	configs/trap.seq	medium	used by mm and upass
+seq	463	double_springtrap_reset	general	configs/trap.seq	medium	used by mm and upass
+seq	14142	dr_dodge_visuals	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	spotanim; near bloodmoon
+seq	4638	dragon_block_kbd	npc	configs/dragon.seq	medium	used by dragon npcs many folders
+seq	86	dragon_firebreath_attack	npc	configs/dragon.seq	medium	used by dragon npcs many folders
+seq	84	dragon_firebreath_middle_attack	npc	configs/dragon.seq	medium	used by dragon npcs many folders
+seq	7872	dragon_flight_appear	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7871	dragon_flight_firebreath	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	6666	dragon_slayer_child_death	quests/quest_dragon	configs/dragon.seq	low	stem dragon_slayer; near viking
+seq	6644	dragon_slayer_qip_cloud	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6631	dragon_slayer_qip_death1	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6632	dragon_slayer_qip_death2	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6633	dragon_slayer_qip_death3	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6650	dragon_slayer_qip_melzar1	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6651	dragon_slayer_qip_melzar2	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6634	dragon_slayer_qip_skel_death	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	4633	dragon_turnleft	npc	configs/dragon.seq	medium	used by dragon npcs many folders
+seq	4634	dragon_turnright	npc	configs/dragon.seq	medium	used by dragon npcs many folders
+seq	7873	dragonfire_ward_releasing_charge	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7865	dragonkin_attack_melee	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7868	dragonkin_chathead_talk	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7869	dragonkin_death_fire	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7866	dragonkin_flinch	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	2687	dragonkin_special_death	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	6642	dragonslayer_elvarg_fire	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	6643	dragonslayer_elvarg_fire2	quests/quest_dragon	configs/dragon.seq	high	stem dragon_slayer; near same quest
+seq	8278	drake_death_02	skill_slayer	configs/slayer.seq	medium	slayer drakes
+seq	8275	drake_melee	skill_slayer	configs/slayer.seq	medium	slayer drakes
+seq	1906	drop_spinning_plate	quests/quest_forgettabletale	configs/forgettabletale.seq	medium	plates; names forgettabletale
+seq	1907	drop_spinning_plate_f	quests/quest_forgettabletale	configs/forgettabletale.seq	medium	plates; names forgettabletale
+seq	8649	druidicspirit_human_bloom_blisterwood_flail	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	8648	druidicspirit_human_bloom_blisterwood_sickle	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	14379	druidicspirit_human_bloom_blisterwood_sickle_enhanced	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	14378	druidicspirit_human_bloom_diamond	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	8007	druidicspirit_human_bloom_emerald	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	8008	druidicspirit_human_bloom_flail	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	9915	npc_muspah_pet_walk_forward_01	bosses/boss_muspah	configs/muspah.seq	high	used by muspah pet npcs
+seq	14380	druidicspirit_human_bloom_hallowed_flail	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	8647	druidicspirit_human_bloom_ruby	skill_combat	configs/combat.seq	medium	bloom spell; names combat
+seq	10166	drunk_holditem_ready_merge	general	configs/human.seq	low	near ids mixed
+seq	11938	drygore_blowpipe_attack	skill_combat	configs/combat.seq	medium	weapon special attack anim
+seq	6814	duck_rework_ready	general	configs/duck.seq	medium	generic duck anim
+seq	6816	duck_rework_ready_extra	general	configs/duck.seq	medium	generic duck anim
+seq	6820	duckling_rework_swim	general	configs/duck.seq	medium	generic duck anim
+seq	10186	duke_door_eye_01_wake_up_01	quests/quest_deserttreasureii	configs/deserttreasureii.seq	high	duke; near dt2
+seq	7863	dwarf_crossbow_attack	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	dragonkin; near dragonslayer2
+seq	7206	dwarf_deposit	general	configs/dwarf.seq	low	generic dwarf anim; mixed
+seq	103	dwarf_drunkangry	general	configs/dwarf.seq	low	generic dwarf anim; mixed
+seq	1253	dwarf_drunkdeath	general	configs/dwarf.seq	low	generic dwarf anim; mixed
+seq	8929	dwarf_eat	quests/quest_belowicemountain	configs/belowicemountain.seq	medium	near ids belowicemountain
+seq	3072	dwarf_hand_over	general	configs/dwarf.seq	low	generic dwarf anim; mixed
+seq	3398	dwarf_mountain_dad_cooking	quests/quest_recipefordisaster	configs/recipefordisaster.seq	medium	dwarf mountain dad cooking
+seq	922	dwarf_stone_throw_launch	general	configs/dwarf.seq	low	generic dwarf anim; mixed
+seq	10108	dwarf_summon	quests/quest_deserttreasureii	configs/deserttreasureii.seq	low	near ids dt2
+seq	1852	dwarfrock_cannon_fly_getup	quests/quest_betweenarock	configs/betweenarock.seq	high	dwarfrock; near betweenarock
+seq	1851	dwarfrock_cannon_flying	quests/quest_betweenarock	configs/betweenarock.seq	high	dwarfrock; near betweenarock
+seq	1850	dwarfrock_cannon_incannon	quests/quest_betweenarock	configs/betweenarock.seq	high	dwarfrock; near betweenarock
+seq	1853	dwarfrock_dwarf_kickrock	quests/quest_betweenarock	configs/betweenarock.seq	high	dwarfrock; near betweenarock
+seq	4351	dye_spotanim	skill_crafting	configs/crafting.seq	low	dye spotanims; mixed near
+seq	1572	ears_bleed	skill_slayer	configs/slayer.seq	low	banshee; near ids mixed
+seq	4865	earth_elemental_rework_emerge	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids elemental workshop
+seq	2952	earthwarrior_def	quests/quest_championschallenge	configs/championschallenge.seq	medium	champion earth warrior
+seq	3859	easter07_flapping_emote	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	8332	easter19_egg_emote_human	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	9408	easter22_crate_exclaim	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	9411	easter22_crate_shake	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	9407	easter22_crate_spawn	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	9412	easter22_crate_survey	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11108	easter24_bunny_ready	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11107	easter24_bunny_walk	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11113	easter24_cart_travel	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11115	easter24_readbook	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	12089	easter25_bowling01_pin01_dead	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	12088	easter25_bowling01_pin01_hit	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11106	easter_big_bird_laying	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11105	easter_big_bird_ready	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11112	easter_egg_despawn	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11109	easter_egg_idle	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11110	easter_egg_run	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11111	easter_egg_spawn	seasonal	configs/seasonal.seq	high	easter event; near seasonal
+seq	11506	egg_araxyte_spawn_01	bosses/boss_araxxor	configs/araxxor.seq	high	araxxor eggs
+seq	10391	elder_horn_teleport_end	quests/quest_songoftheelves	configs/songoftheelves.seq	low	near ids dt2 and elves
+seq	4863	elem1_qip_bellow_repair	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elem1 stem; EW1 props
+seq	4862	elem1_qip_fill_bowl	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elem1 stem; EW1 props
+seq	4861	elem1_qip_turn_valve	quests/quest_elemental_workshop	configs/elemental_workshop.seq	high	elem1 stem; EW1 props
+seq	4908	elem_press_hammer	quests/quest_elementalworkshopii	configs/elementalworkshopii.seq	medium	near ids ew2
+seq	4877	elem_waterwall_cart_top_emerging_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
+seq	4878	elem_waterwall_cart_top_retreating_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
+seq	4876	elem_waterwall_door_closing_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
+seq	4872	elem_waterwall_door_closing_no_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops
+seq	4875	elem_waterwall_door_opening_cart_top	quests/quest_elemental_workshop	configs/elemental_workshop.seq	low	near ids both workshops

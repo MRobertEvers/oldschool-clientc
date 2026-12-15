@@ -1,0 +1,3 @@
+minigames/minigame_adventurepaths	Adventure Paths feature: adventurepath_* varbits, varps and clientscripts form one self-contained system.
+minigames/minigame_bingo	Bingo event: bingo_challenge_* varbits and varps (52+ records) form one feature.
+macro_beekeeper	Beekeeper random event: beekeeper_start/dest varbits (9 records), like the other macro_* folders.

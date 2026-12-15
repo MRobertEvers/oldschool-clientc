@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	379	human_ddagger_def	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	384	human_dspear_def	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	405	human_dhsword_stab	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	408	human_dhsword_lunge	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	409	human_dhsword_spin	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	411	human_dhsword_def	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	534	human_getup	general	configs/getup.seq	medium	generic getup
+seq	539	human_closecupboard	general	configs/cupboard.seq	medium	generic cupboard anim
+seq	540	human_lockedcupboard	general	configs/cupboard.seq	medium	generic cupboard anim
+seq	543	human_lockedhighcupboard	general	configs/cupboard.seq	medium	generic cupboard anim
+seq	544	human_closebigcupboard	general	configs/cupboard.seq	medium	generic cupboard anim
+seq	546	human_lockedbigcupboard	general	configs/cupboard.seq	medium	generic cupboard anim
+seq	549	human_gothroughdesertdoor	general	configs/door.seq	medium	generic door anim
+seq	552	human_closedoorl	general	configs/door.seq	medium	generic door anim
+seq	553	human_closedoorr	general	configs/door.seq	medium	generic door anim
+seq	778	human_gnome_tackle	minigames/game_gnomeball	configs/gnomeball.seq	medium	gnome tackle ball catch
+seq	780	human_gnome_tackle_fail	minigames/game_gnomeball	configs/gnomeball.seq	medium	gnome tackle ball catch
+seq	781	human_gnome_tackle_ready	minigames/game_gnomeball	configs/gnomeball.seq	medium	gnome tackle ball catch
+seq	782	human_catch	minigames/game_gnomeball	configs/gnomeball.seq	medium	gnome tackle ball catch
+seq	793	human_cast2_teleport	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	814	human_getinbed	general	configs/bed.seq	medium	generic bed anim
+seq	815	human_getoutbed	general	configs/bed.seq	medium	generic bed anim
+seq	816	human_getinbed_left	general	configs/bed.seq	medium	generic bed anim
+seq	817	human_getoutbed_left	general	configs/bed.seq	medium	generic bed anim
+seq	849	human_ledge_on_left	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	850	human_ledge_off_left	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	851	human_ledge_on_right	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	852	human_ledge_off_right	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	853	human_ledge_walk_left	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	854	human_ledge_walk_right	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	915	human_lean	general	configs/lean.seq	low	generic lean
+seq	1106	human_lowwall_fail	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	1191	human_eat_banana	general	configs/eating.seq	medium	generic eating anim
+seq	1252	human_lowwall	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	1440	human_crawling_long	quests/quest_hauntedmine	configs/hauntedmine.seq	medium	near hauntedmine
+seq	1696	human_dodge_rf_a	skill_combat	configs/combat.seq	low	near ids combat
+seq	1697	human_dodge_rf_b	skill_combat	configs/combat.seq	low	near ids combat
+seq	1698	human_dodge_rf_c	skill_combat	configs/combat.seq	low	near ids combat
+seq	1699	human_dodge_rf_d	skill_combat	configs/combat.seq	low	near ids combat
+seq	1700	human_dodge_rf_e	skill_combat	configs/combat.seq	low	near ids combat
+seq	1701	human_dodge_rf_f	skill_combat	configs/combat.seq	low	near ids combat
+seq	1752	rock_death	minigames/minigame_nightmarezone	configs/nightmarezone.seq	medium	most users nmz npcs
+seq	1774	human_egg_roll	general	configs/egg_roll.seq	low	egg roll; near mixed
+seq	1775	human_egg_roll_fast	general	configs/egg_roll.seq	low	egg roll; near mixed
+seq	1820	human_casting_tele_block_staff	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	1835	human_chicken_dance	interface_emote	configs/interface_emote.seq	low	dance emote guess
+seq	2009	human_collect_sap	quests/quest_icthlarin	configs/icthlarin.seq	low	near ids icthlarin
+seq	2147	human_climbing_bookcase_fail	quests/quest_giantdwarf	configs/giantdwarf.seq	low	near ids giantdwarf
+seq	2376	human_frog_kiss	macro_frog	configs/macro_frog.seq	high	frog random event; near macro_frog
+seq	2377	human_change_into_frog	macro_frog	configs/macro_frog.seq	high	frog random event; near macro_frog
+seq	2757	human_ledge_walk_left_looped	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	2781	human_feed_pet_fish_blue	general	configs/pet_fish.seq	low	pet fish feeding
+seq	2784	human_feed_pet_fish_green	general	configs/pet_fish.seq	low	pet fish feeding
+seq	2787	human_feed_pet_fish_spine	general	configs/pet_fish.seq	low	pet fish feeding
+seq	3003	human_marionette_jump	seasonal	configs/seasonal.seq	medium	names seasonal
+seq	3004	human_marionette_walk	seasonal	configs/seasonal.seq	medium	names seasonal
+seq	3005	human_marionette_bow	seasonal	configs/seasonal.seq	medium	names seasonal
+seq	3006	human_marionette_dance	seasonal	configs/seasonal.seq	medium	names seasonal
+seq	3032	human_magictraining_open_cupboard	minigames/minigame_mta	configs/mta.seq	high	mage training arena
+seq	3129	fever_player_rope_swing_base_anim	quests/quest_cabinfever	configs/cabinfever.seq	high	stem fever; near
+seq	3331	human_fungicide_pump_attack	areas/area_fossil_island	configs/fossil_island.seq	medium	zygomite fungicide; near
+seq	3332	human_fungicide_pump_ready	areas/area_fossil_island	configs/fossil_island.seq	medium	zygomite fungicide; near
+seq	3333	human_fungicide_pump_defend	areas/area_fossil_island	configs/fossil_island.seq	medium	zygomite fungicide; near
+seq	3334	human_fungicide_pump_walk	areas/area_fossil_island	configs/fossil_island.seq	medium	zygomite fungicide; near
+seq	3335	human_fungicide_pick_zygomite	areas/area_fossil_island	configs/fossil_island.seq	medium	zygomite fungicide; near
+seq	3630	human_man_trap_hit	skill_construction	configs/construction.seq	high	POH trap
+seq	3639	human_marble_trap_hit	skill_construction	configs/construction.seq	high	POH trap
+seq	3641	human_fall_from_sky_water	general	configs/fall.seq	low	generic fall
+seq	3688	human_get_over_combatring_nogloves	skill_construction	configs/construction.seq	high	POH combat ring; names
+seq	3689	human_get_over_combatring_redgloves	skill_construction	configs/construction.seq	high	POH combat ring; names
+seq	3690	human_get_over_combatring_bluegloves	skill_construction	configs/construction.seq	high	POH combat ring; names
+seq	3695	human_forcelock_cagedoor_inwater	skill_construction	configs/construction.seq	low	near ids construction
+seq	3702	human_drink_from_teacup_clay	skill_construction	configs/construction.seq	medium	names construction
+seq	3703	human_drink_from_teacup_china	skill_construction	configs/construction.seq	medium	names construction
+seq	3704	human_drink_from_teacup_giltchina	skill_construction	configs/construction.seq	medium	names construction
+seq	4329	human_drink_red_rum	general	configs/drink.seq	low	trouble brewing rum; no folder
+seq	4330	human_drink_blue_rum	general	configs/drink.seq	low	trouble brewing rum; no folder
+seq	4905	human_elem2_corkscrew	quests/quest_elementalworkshopii	configs/elementalworkshopii.seq	high	stem elem2; near
+seq	4911	human_elem2_lever_3way_left	quests/quest_elementalworkshopii	configs/elementalworkshopii.seq	high	stem elem2; near
+seq	5161	human_falconer_turnonspot	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5162	human_falconer_attack	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5163	human_falconer_defend	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5165	human_falconer_walk_b	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5166	human_falconer_walk_l	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5167	human_falconer_walk_r	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5168	human_falconer_run	skill_hunter	configs/hunter.seq	high	falconry; near hunter
+seq	5243	human_crafting_spikedvambraces	skill_crafting	configs/crafting.seq	medium	names crafting
+seq	5568	zombie_update_attack_normal	areas/area_arceuus	configs/arceuus.seq	medium	arceuus thrall users; many others
+seq	6838	human_kicks_chest_open	quests/quest_itgronigen	configs/itgronigen.seq	medium	near itgronigen
+seq	6932	human_fishing_casting_pearl_oily	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	7142	human_ledge_walk_right_looped	skill_agility	configs/agility.seq	medium	ledge/wall obstacle
+seq	7203	human_fish_onspot_pearl_oily	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	7208	human_levitate	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	low	near mm2
+seq	7211	human_knockdown_loop	general	configs/knockdown.seq	low	generic knockdown
+seq	7402	human_harpoon_infernal	skill_fishing	configs/fishing.seq	medium	harpoon anim
+seq	7507	human_dinhs_bulwark_crush	minigames/minigame_cox	configs/cox.seq	medium	Dinhs bulwark from cox; near cox
+seq	7515	human_dragon_sword_spec	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	7701	human_inhale_pufferfish	areas/area_fossil_island	configs/fossil_island.seq	medium	pufferfish; near fossil island
+seq	7738	human_fling_water	minigames/minigame_volcanic_mine	configs/volcanic_mine.seq	low	names volcanic mine
+seq	7739	human_fail_pufferfish	areas/area_fossil_island	configs/fossil_island.seq	medium	pufferfish; near fossil island
+seq	7741	human_fossil_volcano_teleport	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil stem; near
+seq	7747	human_fossil_volcano_land	areas/area_fossil_island	configs/fossil_island.seq	medium	fossil stem; near
+seq	7754	human_casting_tele_block_staff_priority	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	8188	human_fishing_casting_pearl	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8189	human_fishing_casting_pearl_fly	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8190	human_fishing_casting_pearl_brut	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8191	human_fish_onspot_pearl	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8192	human_fish_onspot_pearl_fly	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8193	human_fish_onspot_pearl_brut	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	8292	human_dragon_tknives_spec_poison	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	8348	human_mining_gauntlet_pickaxe_hm	minigames/minigame_gauntlet	configs/gauntlet.seq	high	gauntlet stem
+seq	8353	human_mining_zalcano_black_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem
+seq	8356	human_mining_zalcano_adamant_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem
+seq	8363	human_mining_zalcano_3a_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem
+seq	8642	human_carrot_sword_ready	skill_combat	configs/combat.seq	medium	sibling attack seq in combat
+seq	8787	human_mining_league_trailblazer_pickaxe	seasonal	configs/seasonal.seq	medium	league mining anim
+seq	8788	human_mining_league_trailblazer_pickaxe_noreachforward	seasonal	configs/seasonal.seq	medium	league mining anim
+seq	8839	human_clay_stitching	skill_crafting	configs/crafting.seq	medium	names crafting records
+seq	8915	human_hammer_hit_imcando_hammer	minigames/minigame_tempoross	configs/tempoross.seq	medium	near tempoross
+seq	8970	human_cast_selfimbue	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	8974	human_cast_vicious_strike	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	8975	human_cast_offering	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	8978	human_cast_vilevigour	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	9145	human_cast_surge_walkmerge	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	9159	human_guardian_dmm	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	9349	human_fishing_casting_brut	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	9350	human_fishing_onspot_brut	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	9402	human_leverdown_walkmerge	general	configs/lever.seq	low	generic lever
+seq	9406	human_crate_squat	seasonal	configs/seasonal.seq	low	near seasonal
+seq	9413	human_crate_survey	seasonal	configs/seasonal.seq	low	near seasonal
+seq	9489	human_crafting_armadylean	minigames/minigame_toa	configs/toa.seq	medium	near toa; names toa
+seq	9696	spotanim_wardens01_death02_idle01	minigames/minigame_toa	configs/toa.seq	high	used by toa wardens
+seq	9852	human_card_walk01_r	general	configs/card.seq	low	near ids mixed; card walk
+seq	10093	human_casting_tele_block_staff_walkmerge	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	10097	human_grind	skill_herblore	configs/herblore.seq	low	grind guess
+seq	10551	human_disarm_floor_loop	forestry	configs/forestry.seq	low	near ids forestry
+seq	10552	human_disarm_floor_loop_end	forestry	configs/forestry.seq	low	near ids forestry
+seq	10623	human_castlowlvlalchemy_fire	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	10624	human_casthighlvlalchemy_fire	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	10795	human_cooking_walkmerge_norestart	skill_cooking	configs/cooking.seq	medium	cooking anim
+seq	10916	human_glaive_ralos01_uncharged_special	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	10937	human_cutting_knife	skill_cooking	configs/cooking.seq	medium	food cutting anim
+seq	11087	human_getoutbed_delayed	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	near perilousmoons
+seq	11088	human_getoutbed_left_delayed	quests/quest_perilousmoons	configs/perilousmoons.seq	medium	near perilousmoons
+seq	11094	human_herbing_vial_restart	skill_herblore	configs/herblore.seq	high	herbing; names
+seq	11095	human_herbing_grind_restart	skill_herblore	configs/herblore.seq	high	herbing; names
+seq	11142	human_crafting_bone_claws	bosses/boss_tormented_demons	configs/tormented_demons.seq	medium	names tormented demons item
+seq	11285	human_fall_loop	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near wgs
+seq	11286	human_getup_from_slip	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near wgs
+seq	11419	human_death_idle	general	configs/death.seq	low	generic death idle
+seq	11426	human_castweaken_walkmerge	skill_magic	configs/magic.seq	medium	spell cast anim
+seq	11441	human_fall_and_get_up	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near wgs
+seq	11444	human_deadman_armageddon_reward_teleport_01	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	11512	human_craft_rancor	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11513	human_halberd_virulence_01	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11514	human_halberd_virulence_02	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11515	human_halberd_virulence_03	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11517	human_halberd_virulence_04	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11518	human_craft_rancor_02	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11522	human_craft_rancor_start	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11523	human_craft_rancor_end	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	11589	human_knockdown_loop_nodelay	quests/quest_meatandgreet	configs/meatandgreet.seq	low	near meatandgreet
+seq	11634	human_machinery_alchemy01_agitator01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near
+seq	11639	human_machinery_alchemy01_alembic01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near
+seq	11644	human_machinery_alchemy01_retort01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near
+seq	11646	human_grape_stomp	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near
+seq	11745	human_fishing_casting_npc	skill_fishing	configs/fishing.seq	high	fishing anim; names
+seq	11806	human_killerwatt_electricshock_long	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
+seq	11807	human_killerwatt_electricshock_merge	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
+seq	11808	human_killerwatt_electricshock_long_merge	quests/quest_curseofarrav	configs/curseofarrav.seq	medium	near curseofarrav
+seq	11906	human_case01_open	seasonal	configs/seasonal.seq	medium	near animated_case01 seasonal
+seq	11907	human_case01_idle	seasonal	configs/seasonal.seq	medium	near animated_case01 seasonal
+seq	11908	human_case01_idle_kingdom01	seasonal	configs/seasonal.seq	medium	near animated_case01 seasonal
+seq	11909	human_case01_close	seasonal	configs/seasonal.seq	medium	near animated_case01 seasonal
+seq	12019	human_male_prayer_scroll_read_01_deadeye	skill_prayer	configs/prayer.seq	medium	prayer scroll read
+seq	12020	human_male_prayer_scroll_read_01_mystic_vigour	skill_prayer	configs/prayer.seq	medium	prayer scroll read
+seq	12022	human_female_prayer_scroll_read_02_deadeye	skill_prayer	configs/prayer.seq	medium	prayer scroll read
+seq	12023	human_female_prayer_scroll_read_02_mystic_vigour	skill_prayer	configs/prayer.seq	medium	prayer scroll read
+seq	12091	human_climb_trellis	general	configs/climbing.seq	low	generic climb; near mixed
+seq	12197	human_hammer_heft	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	low	near ids chasm
+seq	12198	human_hammer_hit_loop	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	low	near ids chasm
+seq	12199	human_hammer_flip	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.seq	low	near ids chasm
+seq	12203	human_furnace_nostall	skill_smithing	configs/smithing.seq	low	furnace anim guess
+seq	12206	human_lead_actor_dead_01_loop	quests/quest_nightatthetheatre	configs/nightatthetheatre.seq	low	actor; near custodia
+seq	12214	human_fade_out	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12215	human_fade_out_30	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12216	human_fade_in	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12217	human_fade_in_30	quests/quest_shadowsofcustodia	configs/shadowsofcustodia.seq	medium	near shadowsofcustodia
+seq	12394	human_eye_of_ayak_special	minigames/minigame_dom	configs/dom.seq	medium	Doom of Mokhaiotl item; near dom
+seq	12403	human_craft_confliction	minigames/minigame_dom	configs/dom.seq	medium	Doom of Mokhaiotl item; near dom
+seq	12526	human_eat_withsound	general	configs/eating.seq	medium	generic eating anim
+seq	13080	human_feed_pet_fish_mayor	quests/quest_currentaffairs	configs/currentaffairs.seq	medium	names currentaffairs
+seq	13136	human_cut_food	skill_cooking	configs/cooking.seq	medium	food cutting anim
+seq	13137	human_cut_food_quick	skill_cooking	configs/cooking.seq	medium	food cutting anim
+seq	13520	hazardous_water_cursed_1x1_01_idle_01	quests/quest_graveyard	configs/graveyard.seq	medium	used by graveyard locs
+seq	13701	human_deadman_annihilation_reward_teleport_full	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13702	human_deadman_annihilation_reward_teleport_01	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13703	human_deadman_annihilation_reward_teleport_02	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13704	human_deadman_annihilation_reward_teleport_03	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13705	human_deadman_annihilation_reward_teleport_04	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13706	human_deadman_annihilation_reward_teleport_05	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13707	human_deadman_annihilation_reward_teleport_06	minigames/minigame_deadman	configs/deadman.seq	high	deadman stem
+seq	13753	human_karambit_attack	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	13754	human_karambit_spec	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	13755	human_karambit_inspect	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	13761	human_lithic_sceptre_spec_01	skill_combat	configs/combat.seq	medium	weapon anim; near combat
+seq	13811	human_cowboss_teleport	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13815	human_cowquest_sick	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13821	human_ibans_orn_walk_f	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13822	human_ibans_orn_walk_l	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13823	human_ibans_orn_walk_r	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13824	human_ibans_orn_walk_b	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13825	human_ibans_orn_run_f	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13826	human_ibans_orn_ready	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13827	human_ibans_orn_melee	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13828	human_ibans_orn_sea_cast	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13829	human_ibans_orn_swamp_cast	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13830	human_ibans_orn_cast	quests/quest_idesofmilk	configs/idesofmilk.seq	high	stem; near idesofmilk
+seq	13869	human_mining_demonic_pact	seasonal	configs/seasonal.seq	medium	league mining anim
+seq	13945	human_craft_rupture_start	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	13946	human_craft_rupture_end	bosses/boss_araxxor	configs/araxxor.seq	medium	Araxxor item crafting; near
+seq	13992	human_death_fade	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	13997	human_disgruntled_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	13998	human_disgruntled_idle_noheld	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	14001	human_confused_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	14002	human_confused_idle_noheld	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	14005	human_dazed_run	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near ids bloodmoonrises
+seq	14260	human_felling_charge_slow01	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14261	human_felling_charge_slow02	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14262	human_felling_charge_fast01	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14263	human_felling_swing01	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14264	human_felling_botch01	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14265	human_felling_tap01	skill_woodcutting	configs/woodcutting.seq	medium	felling axe anim
+seq	14413	human_createfire_single	skill_firemaking	configs/firemaking.seq	high	firemaking anim; names
+seq	14416	human_herbing_vial_only	skill_herblore	configs/herblore.seq	high	herbing; names
+seq	14417	human_explodingvial_noheld	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	low	near ids bloodmoonrises
+seq	14451	human_golem_activate	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14454	human_golem_powered_down_idle	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14455	human_golem_despawn	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14457	human_golem_broken_activate	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14458	human_golem_chisel	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14459	human_golem_chisel_end	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14460	human_golem_walk_into_water	areas/area_wyrmscraig	configs/wyrmscraig.seq	low	golem chisel names wyrmscraig
+seq	14467	human_hallowfell_chop	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	14469	human_hallowfell_smash	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	14470	human_hallowfell_slash	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	14471	human_hallowfell_block	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	14472	human_hallowfell_defend	areas/area_guthixian_archive	configs/guthixian_archive.seq	low	near ids archive
+seq	14476	human_catch_and_hang	quests/quest_toweroflife	configs/toweroflife.seq	low	near ids toweroflife
+seq	14477	human_hang_let_go	quests/quest_toweroflife	configs/toweroflife.seq	low	near ids toweroflife
+seq	14478	human_drop_one_floor	quests/quest_toweroflife	configs/toweroflife.seq	low	near ids toweroflife
+seq	14510	human_drink_charting_bottle	quests/quest_crabquest	configs/crabquest.seq	medium	names crabquest
+seq	14532	human_doom_scorpion_01_player_death_01_fast	minigames/minigame_dom	configs/dom.seq	medium	Doom of Mokhaiotl item; near dom
+seq	15054	dungeonkit_guthixian03_steppingstone_despawn_03	areas/area_guthixian_archive	configs/guthixian_archive.seq	high	script user; family archive
+seq	15175	human_jump_stones_merge	quests/quest_writingsonthewall	configs/writingsonthewall.seq	medium	near wotw
+seq	15258	human_drowning_looped	quests/quest_graveyard	configs/graveyard.seq	medium	near graveyard

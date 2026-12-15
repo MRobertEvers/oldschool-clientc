@@ -470,8 +470,13 @@ HEADERS = {
         "// A world with its own version of a script names that file instead.\n",
     "spawn.packsources":
         "// The .spawn files the %(world)s world builds, one path from the content root\n"
-        "// per line, sorted: the order is the load order (an npc's roster position).\n",
+        "// per line, in load order (an npc's roster position): a new file goes at the\n"
+        "// end, a renamed or replaced file keeps its line's place. Never re-sorted.\n",
 }
+# The lists whose order is behaviour: the spawn files load in list order (the
+# server's npc roster order). Every other list is sorted by path; its order
+# reaches no pack (records pack by id, sscompile sorts the scripts itself).
+ORDERED = ("spawn.packsources",)
 for _t in RECORD_LISTS:
     HEADERS["%s.packsources" % _t] = (
         "// The .%s record files the %%(world)s world builds, one path from the content\n"
@@ -541,8 +546,13 @@ def read_list(path):
 
 
 def write_list(path, world, paths):
-    text = HEADERS[os.path.basename(path)] % {"world": world}
-    text += "".join(p + "\n" for p in sorted(set(paths)))
+    name = os.path.basename(path)
+    text = HEADERS[name] % {"world": world}
+    if name in ORDERED:
+        ordered = list(dict.fromkeys(paths))   # the given order, each once
+    else:
+        ordered = sorted(set(paths))
+    text += "".join(p + "\n" for p in ordered)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
@@ -619,9 +629,9 @@ def check(content, worlds, only=None):
                     problems.append("%s: %s is named twice (first on line %d)" % (where, p, seen[p]))
                     continue
                 seen[p] = n
-                if prev is not None and p < prev:
-                    problems.append("%s: %s is out of order (the lists are sorted by path)"
-                                    % (where, p))
+                if prev is not None and p < prev and name not in ORDERED:
+                    problems.append("%s: %s is out of order (the lists are sorted by path; "
+                                    "only spawn.packsources keeps its load order)" % (where, p))
                 prev = p
                 if not os.path.isfile(os.path.join(content, p)):
                     problems.append("%s: %s does not exist" % (where, p))

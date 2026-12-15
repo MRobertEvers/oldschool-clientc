@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	179	human_pray_loop	skill_prayer	configs/prayer.seq	medium	prayer anim
+seq	392	human_sword_lunge	skill_combat	configs/combat.seq	medium	weapon anim
+seq	416	human_staff_def	skill_combat	configs/combat.seq	medium	weapon anim
+seq	417	human_stafforb_spike	skill_combat	configs/combat.seq	medium	weapon anim
+seq	418	human_stafforb_pound	skill_combat	configs/combat.seq	medium	weapon anim
+seq	421	human_stafforb_def	skill_combat	configs/combat.seq	medium	weapon anim
+seq	436	human_scythe_def	skill_combat	configs/combat.seq	medium	weapon anim
+seq	439	human_scythe_spin	skill_combat	configs/combat.seq	medium	weapon anim
+seq	529	human_rockfall	general	configs/rockfall.seq	low	generic rockfall
+seq	530	human_swingingbouldertrap2	general	configs/trap.seq	low	trap anim
+seq	531	human_swingingbouldertrap	general	configs/trap.seq	low	trap anim
+seq	532	human_speartrap	general	configs/trap.seq	low	trap anim
+seq	533	human_springtrap	general	configs/trap.seq	low	trap anim
+seq	547	human_opendoor	general	configs/door.seq	medium	generic door anim
+seq	548	human_opendesertdoor	areas/area_desert	configs/desert.seq	medium	desert door
+seq	550	human_opendoorl	general	configs/door.seq	medium	generic door anim
+seq	551	human_opendoorr	general	configs/door.seq	medium	generic door anim
+seq	745	human_monkeybars_ready	skill_agility	configs/agility.seq	medium	monkey bars obstacle
+seq	747	human_pipesqueeze_ready	general	configs/misc.seq	low	generic misc anim
+seq	750	human_ropeswing	skill_agility	configs/agility.seq	low	rope swing obstacle
+seq	761	human_sidestep_falll	general	configs/misc.seq	low	generic misc anim
+seq	779	human_tackled	minigames/game_gnomeball	configs/gnomeball.seq	medium	gnome ball tackle
+seq	825	human_ready_dh	skill_combat	configs/combat.seq	low	weapon ready guess
+seq	1105	human_ropeswing_long_miss	skill_agility	configs/agility.seq	low	rope swing obstacle
+seq	1352	human_sittingdown_scratch	minigames/game_gamesroom/general	configs/general.seq	medium	names gamesroom
+seq	1353	human_sittingdown_think	minigames/game_gamesroom/general	configs/general.seq	medium	names gamesroom
+seq	1354	human_sittingdown_move	minigames/game_gamesroom/general	configs/general.seq	medium	names gamesroom
+seq	1831	human_rubber_chicken_running	general	configs/novelty.seq	low	novelty anim
+seq	2059	human_readbook_posh	minigames/game_tearsofguthix	configs/tearsofguthix.seq	low	near ids tog
+seq	2093	human_openingchest_start	skill_thieving	configs/thieving.seq	low	chest/wall lock picking guess
+seq	2095	human_openingchest_end	skill_thieving	configs/thieving.seq	low	chest/wall lock picking guess
+seq	2096	human_pick_wall_start	skill_thieving	configs/thieving.seq	low	chest/wall lock picking guess
+seq	2097	human_pick_wall_middle	skill_thieving	configs/thieving.seq	low	chest/wall lock picking guess
+seq	2098	human_pick_wall_end	skill_thieving	configs/thieving.seq	low	chest/wall lock picking guess
+seq	2117	human_woodcutting_infernal_axe	skill_woodcutting	configs/woodcutting.seq	high	woodcutting script user
+seq	2409	human_shield_crafting_combat	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	2410	human_shield_crafting_poison	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	2411	human_shield_crafting_disease	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	2710	human_pull_magearena_lever	areas/area_mage_arena	configs/mage_arena.seq	high	mage arena lever
+seq	2780	human_play_with_pet_fish_blue	general	configs/pet_fish.seq	low	pet fish anim
+seq	2782	human_talk_to_pet_fish_blue	general	configs/pet_fish.seq	low	pet fish anim
+seq	2783	human_play_with_pet_fish_green	general	configs/pet_fish.seq	low	pet fish anim
+seq	2785	human_talk_to_pet_fish_green	general	configs/pet_fish.seq	low	pet fish anim
+seq	2786	human_play_with_pet_fish_spine	general	configs/pet_fish.seq	low	pet fish anim
+seq	2788	human_talk_to_pet_fish_spine	general	configs/pet_fish.seq	low	pet fish anim
+seq	2792	churn_milk_long	general_use	configs/general_use.seq	high	dairy scripts
+seq	2797	human_protest_ready	general	configs/misc.seq	low	generic misc anim
+seq	3041	human_shrink	general	configs/misc.seq	low	generic misc anim
+seq	3268	human_speartrap_into_sidestep	general	configs/trap.seq	low	trap anim
+seq	3269	human_speartrap_into_sidestepl	general	configs/trap.seq	low	trap anim
+seq	3270	human_speartrap_walk_sidestep	general	configs/trap.seq	low	trap anim
+seq	3271	human_speartrap_ready_sidestep	general	configs/trap.seq	low	trap anim
+seq	3272	human_speartrap_walk_sidestepl	general	configs/trap.seq	low	trap anim
+seq	3273	human_speartrap_ready_sidestepl	general	configs/trap.seq	low	trap anim
+seq	3274	human_speartrap_outof_sidestep	general	configs/trap.seq	low	trap anim
+seq	3275	human_speartrap_outof_sidestepl	general	configs/trap.seq	low	trap anim
+seq	3276	human_speartrap_walk_sidestep_long_l	general	configs/trap.seq	low	trap anim
+seq	3277	human_speartrap_walk_sidestep_long	general	configs/trap.seq	low	trap anim
+seq	3278	human_speartrap_walk_sidestep_caught_l	general	configs/trap.seq	low	trap anim
+seq	3279	human_speartrap_walk_sidestep_caught	general	configs/trap.seq	low	trap anim
+seq	3416	human_real_swimming_into_ready	general	configs/swimming.seq	low	swimming anim
+seq	3417	human_ready_into_real_swimming	general	configs/swimming.seq	low	swimming anim
+seq	3419	human_real_swimming_death	general	configs/swimming.seq	low	swimming anim
+seq	3421	human_real_swimming_climb_anchor	general	configs/swimming.seq	low	swimming anim
+seq	3422	human_real_swimming_bombdive	general	configs/swimming.seq	low	swimming anim
+seq	3423	human_real_swimming_into_bombdive	general	configs/swimming.seq	low	swimming anim
+seq	3622	human_sink_activate	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3623	human_sink_stepback	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3624	human_pump_sink	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3625	human_pump_sink_kettle	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3626	human_spike_trap_hit	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3627	human_spike_trap_miss	quests/quest_misthalinmystery	configs/misthalinmystery.seq	medium	near misthalinmystery
+seq	3634	human_plant_trap_hit_start	skill_construction	configs/construction.seq	high	POH trap; near
+seq	3635	human_plant_trap_hit_end	skill_construction	configs/construction.seq	high	POH trap; near
+seq	3636	human_plant_trap_hit_loop	skill_construction	configs/construction.seq	high	POH trap; near
+seq	3653	human_study_ready	skill_construction	configs/construction.seq	low	near ids construction
+seq	3686	human_sit_eat	general	configs/sit.seq	low	generic sit anim
+seq	3694	human_picklock_cagedoor_inwater	skill_construction	configs/construction.seq	low	near ids construction
+seq	3701	human_rub_fairy_house	skill_construction	configs/construction.seq	low	near ids construction
+seq	4136	human_sit_eat_diag	general	configs/sit.seq	low	generic sit anim
+seq	4425	human_moonclan_turnonspot	areas/area_lunar_isle	configs/lunar_isle.seq	medium	moon clan; lunar isle
+seq	4970	skillcapes_spot_herblore	skill_herblore	configs/herblore.seq	medium	skillcape of herblore
+seq	5064	gub_xmas_human_snowball_throw_spot	seasonal	configs/seasonal.seq	high	xmas spotanim user
+seq	6575	human_spellcast_arceuus_teleport	skill_magic	configs/magic.seq	medium	spell anim
+seq	7049	human_poh_build_dwh	skill_construction	configs/construction.seq	medium	POH build anim
+seq	7212	human_rockfall_merge	general	configs/rockfall.seq	low	generic rockfall
+seq	7386	human_shield_crafting_leather	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	7387	human_shield_crafting_snakeskin	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	7391	human_rockhammer_hit	skill_slayer	configs/slayer.seq	high	rock hammer; names slayer
+seq	7392	human_rockpick_hit	quests/quest_itexam	configs/itexam.seq	medium	names itexam
+seq	7633	human_running_fan	general	configs/run.seq	low	generic run anim
+seq	7702	human_swim_cavewall	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7703	human_swim_fast	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7704	human_swim_shipwall	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7705	human_swim_hole_enter	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7706	human_swim_hole_leave	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7708	human_swim_steal_fail	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7709	human_swim_steal_success	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7710	human_swim_steal_fail_end	areas/area_fossil_island	configs/fossil_island.seq	medium	near fossil island
+seq	7831	human_shield_crafting_green_dhide	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	7832	human_shield_crafting_blue_dhide	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	7833	human_shield_crafting_red_dhide	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	7834	human_shield_crafting_black_dhide	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	8047	myq4_safalaan_boom	quests/quest_tasteofhope	configs/tasteofhope.seq	high	used by tasteofhope
+seq	8181	human_swim_get_in	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.seq	medium	near mfwm
+seq	8182	human_swim_get_out	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.seq	medium	near mfwm
+seq	8184	human_spear_wall_spec	skill_combat	configs/combat.seq	medium	weapon anim
+seq	8321	human_sun_prayer	skill_prayer	configs/prayer.seq	low	sun prayer guess
+seq	8346	human_mining_zalcano_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8349	human_mining_zalcano_pickaxe_noreachforward	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8351	human_mining_zalcano_bronze_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8352	human_mining_zalcano_iron_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8354	human_mining_zalcano_steel_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8355	human_mining_zalcano_mithril_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8357	human_mining_zalcano_rune_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8358	human_mining_zalcano_gilded_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8359	human_mining_zalcano_dragon_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8360	human_mining_zalcano_dragon_pickaxe_pretty	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8361	human_mining_zalcano_zalcano_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8362	human_mining_zalcano_infernal_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8364	human_mining_zalcano_crystal_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8524	human_relic_unlock	seasonal	configs/seasonal.seq	medium	league relic
+seq	8583	human_nightmare_wake	bosses/boss_nightmare	configs/nightmare.seq	high	nightmare stem; near
+seq	8584	human_nightmare_sleep	bosses/boss_nightmare	configs/nightmare.seq	high	nightmare stem; near
+seq	8638	human_sword_slash_withdagger	skill_combat	configs/combat.seq	medium	weapon anim
+seq	8778	human_openheavychest	general	configs/chest.seq	low	generic chest
+seq	8789	human_mining_zalcano_league_trailblazer_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8837	human_pour_pot	skill_cooking	configs/cooking.seq	low	names cooking
+seq	8838	human_sculpt_clay	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	8889	human_mining_zalcano_trailblazer_pickaxe_no_infernal	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	8894	human_smithing_noreplace	skill_smithing	configs/smithing.seq	medium	smithing anim
+seq	8911	human_smithing_imcando_hammer	skill_smithing	configs/smithing.seq	medium	smithing anim
+seq	8912	human_poh_build_imcando_hammer	skill_construction	configs/construction.seq	medium	POH build anim
+seq	8913	human_poh_build_floor_imcando_hammer	skill_construction	configs/construction.seq	medium	POH build anim
+seq	8914	human_poh_build_wall_imcando_hammer	skill_construction	configs/construction.seq	medium	POH build anim
+seq	8976	human_prepare_offering	skill_magic	configs/magic.seq	medium	spell anim
+seq	8979	human_spellcast_shadowveil	skill_magic	configs/magic.seq	medium	spell anim
+seq	8980	human_spellcast_degrime	skill_magic	configs/magic.seq	medium	spell anim
+seq	8981	human_prepare_degrime	skill_magic	configs/magic.seq	medium	spell anim
+seq	9008	human_sittingdown_ready_gz	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9009	human_sittingdown_scratch_gz	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9010	human_sittingdown_think_gz	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9011	human_sittingdown_move_gz	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9012	human_sittingdown_ready_gz_blue	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9013	human_sittingdown_scratch_gz_blue	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9014	human_sittingdown_think_gz_blue	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9015	human_sittingdown_move_gz_blue	quests/quest_kingdomdivided	configs/kingdomdivided.seq	low	gz variants near kingdomdivided
+seq	9158	human_spellcast_dmm	minigames/minigame_deadman	configs/deadman.seq	medium	dmm = deadman
+seq	9274	human_relic_unlock_female	seasonal	configs/seasonal.seq	medium	league relic
+seq	9328	lotg_claw_out_of_ground_dust_spotanim	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	used by landofthegoblins
+seq	9351	human_poh_build_dwh_ornament	skill_construction	configs/construction.seq	medium	POH build anim
+seq	9361	human_runecraft_walkmerge	minigames/minigame_gotr	configs/gotr.seq	low	near gotr
+seq	9415	human_prepare_offering_loop	skill_magic	configs/magic.seq	medium	spell anim
+seq	9458	human_push_priority	quests/quest_sleepinggiants	configs/sleepinggiants.seq	low	near ids sleepinggiants
+seq	9961	human_special_accursed	skill_combat	configs/combat.seq	medium	weapon anim
+seq	9962	human_special_ursine	skill_combat	configs/combat.seq	medium	weapon anim
+seq	9963	human_special02_ursine	skill_combat	configs/combat.seq	medium	weapon anim
+seq	9964	human_special01_webweaver	skill_combat	configs/combat.seq	medium	weapon anim
+seq	10046	human_poh_build_dwh_bh_corrupted	skill_construction	configs/construction.seq	medium	POH build anim
+seq	10095	human_picklock_cagedoor_alt	skill_thieving	configs/thieving.seq	low	lock picking; near mixed
+seq	10409	human_running_30	general	configs/run.seq	low	generic run anim
+seq	10410	human_running_60	general	configs/run.seq	low	generic run anim
+seq	10411	human_quick_sprint_30	general	configs/run.seq	low	generic run anim
+seq	10412	human_quick_sprint_60	general	configs/run.seq	low	generic run anim
+seq	10534	human_pheasant_feathers_crafting	forestry	configs/forestry.seq	medium	forestry pheasant; names
+seq	10655	human_spellcast_dmm_noheld	minigames/minigame_deadman	configs/deadman.seq	medium	dmm = deadman
+seq	11060	human_special_atlatl_01	skill_combat	configs/combat.seq	medium	weapon anim
+seq	11091	human_pickuptable_walkmerge_noheld	general	configs/misc.seq	low	generic misc anim
+seq	11102	human_pray_blessed_bone_shards_01	skill_prayer	configs/prayer.seq	medium	prayer anim
+seq	11118	human_spellspear_run	skill_combat	configs/combat.seq	medium	weapon anim
+seq	11119	human_spellspear_stab	skill_combat	configs/combat.seq	medium	weapon anim
+seq	11120	human_spellspear_ready	skill_combat	configs/combat.seq	medium	weapon anim
+seq	11127	human_poh_build_elder_maul	skill_construction	configs/construction.seq	medium	POH build anim
+seq	11128	human_poh_build_elder_maul_ornament	skill_construction	configs/construction.seq	medium	POH build anim
+seq	11131	human_sitting_transition_standing	general	configs/sit.seq	low	generic sit anim
+seq	11420	human_stamp_delayanim	general	configs/misc.seq	low	generic misc anim
+seq	11805	human_monkeybars_walk_long	skill_agility	configs/agility.seq	medium	monkey bars obstacle
+seq	11812	human_special_khopesh	skill_combat	configs/combat.seq	medium	weapon anim
+seq	11840	human_mining_zalcano_trailblazer_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	11841	human_mining_zalcano_trailblazer_reloaded_pickaxe	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	11842	human_mining_zalcano_trailblazer_reloaded_pickaxe_no_infernal	bosses/boss_zalcano	configs/zalcano.seq	high	zalcano stem; whole family
+seq	12016	human_teleport_giantsoul_amulet_01	bosses/boss_royal_titans	configs/royal_titans.seq	medium	giant soul amulet
+seq	12200	human_smithing_enter	skill_smithing	configs/smithing.seq	medium	smithing anim
+seq	12201	human_smithing_idle	skill_smithing	configs/smithing.seq	medium	smithing anim
+seq	12332	human_sword_slash_withsound	quests/quest_scrambled	configs/scrambled.seq	low	near scrambled
+seq	12334	human_staff_block_leather_hit_3	quests/quest_scrambled	configs/scrambled.seq	low	near scrambled
+seq	12336	human_spear_spike_withsound	quests/quest_scrambled	configs/scrambled.seq	low	near scrambled
+seq	12337	human_spear_block_leather_hit_3	quests/quest_scrambled	configs/scrambled.seq	low	near scrambled
+seq	12339	human_straighten_up	quests/quest_scrambled	configs/scrambled.seq	low	near scrambled
+seq	12527	human_stamp_merge	general	configs/misc.seq	low	generic misc anim
+seq	12609	human_shoulder_parrot_unarmed_idle	quests/quest_pandemonium	configs/pandemonium.seq	low	near pandemonium
+seq	13077	human_skillcape_sailing	sailing	configs/sailing.seq	medium	sailing cape
+seq	13078	human_pickupfloor_and_wave	general	configs/misc.seq	low	generic misc anim
+seq	13079	human_play_with_pet_fish_mayor	quests/quest_currentaffairs	configs/currentaffairs.seq	medium	names currentaffairs
+seq	13081	human_talk_to_pet_fish_mayor	quests/quest_currentaffairs	configs/currentaffairs.seq	medium	names currentaffairs
+seq	13252	human_repairkit	sailing	configs/sailing.seq	high	sailing stem
+seq	13297	human_sailing_sail01_small01_luffing01_reset01	sailing	configs/sailing.seq	high	sailing stem
+seq	13298	human_sailing_sail01_large01_luffing01_reset01	sailing	configs/sailing.seq	high	sailing stem
+seq	13299	human_sailing_alpha_helm_raft01_trim_sails03	sailing	configs/sailing.seq	high	sailing stem
+seq	13301	human_sailing_charting_telescope01	sailing	configs/sailing.seq	high	sailing stem
+seq	13302	human_sailing_charting_writing01	sailing	configs/sailing.seq	high	sailing stem
+seq	13303	human_sailing_charting_troll01	sailing	configs/sailing.seq	high	sailing stem
+seq	13304	human_sailing_charting_duck_pickup01	sailing	configs/sailing.seq	high	sailing stem
+seq	13305	human_sailing_charting_duck_place01	sailing	configs/sailing.seq	high	sailing stem
+seq	13310	human_sailing_anchor01_small01_drop01	sailing	configs/sailing.seq	high	sailing stem
+seq	13317	human_sailing_anchor01_large01_pull01	sailing	configs/sailing.seq	high	sailing stem
+seq	13318	human_sailing_anchor01_small01_pull01	sailing	configs/sailing.seq	high	sailing stem
+seq	13325	human_sailing_cannon01_small01_engage01	sailing	configs/sailing.seq	high	sailing stem
+seq	13327	human_sailing_cannon01_small01_idle01	sailing	configs/sailing.seq	high	sailing stem
+seq	13342	human_sailing_alpha_helm_raft01_trim_sails01	sailing	configs/sailing.seq	high	sailing stem
+seq	13343	human_sailing_alpha_helm_raft01_trim_sails01_loop	sailing	configs/sailing.seq	high	sailing stem
+seq	13344	human_sailing_alpha_helm_raft01_trim_sails02	sailing	configs/sailing.seq	high	sailing stem
+seq	13354	human_sailing_alpha_helm_small01_trim_sails01_loop	sailing	configs/sailing.seq	high	sailing stem
+seq	13355	human_sailing_alpha_helm_small01_trim_sails02	sailing	configs/sailing.seq	high	sailing stem
+seq	13362	human_sailing_helm_3x8_active01	sailing	configs/sailing.seq	high	sailing stem
+seq	13363	human_sailing_helm_3x8_active01_loop	sailing	configs/sailing.seq	high	sailing stem
+seq	13365	human_sailing_helm_3x8_trim_sails01_loop	sailing	configs/sailing.seq	high	sailing stem
+seq	13366	human_sailing_helm_3x8_trim_sails02	sailing	configs/sailing.seq	high	sailing stem
+seq	13591	human_sailing_salvage01_large01_drop01	sailing	configs/sailing.seq	high	sailing stem
+seq	13592	human_sailing_salvage01_large01_idle01	sailing	configs/sailing.seq	high	sailing stem
+seq	13593	human_sailing_salvage01_large01_interact01	sailing	configs/sailing.seq	high	sailing stem
+seq	13594	human_sailing_salvage01_large01_reset01	sailing	configs/sailing.seq	high	sailing stem
+seq	13816	human_spider_silk_crafting	skill_crafting	configs/crafting.seq	low	crafting anim; names mixed
+seq	13909	human_sun_prayer_walkmerge	skill_prayer	configs/prayer.seq	low	sun prayer guess
+seq	13991	human_reachforladder_walkmerge	general	configs/ladder.seq	medium	generic ladder anim
+seq	13995	human_pleased_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	13996	human_suspecting_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14000	human_smug_idle	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	medium	near bloodmoonrises
+seq	14233	human_myq6_agility_sprint_f	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14234	human_myq6_agility_slide_f	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14235	human_myq6_agility_stile	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14236	human_myq6_agility_sprint_transition	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14237	human_myq6_agility_run	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14238	human_myq6_wyrd_roll	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14240	human_myq6_agility_hillslide_f	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14241	human_myq6_agility_slide_fail	quests/quest_bloodmoonrises	configs/bloodmoonrises.seq	high	myq6 stem
+seq	14285	human_stymphike_idle	skill_hunter	configs/hunter.seq	medium	near hunter
+seq	14286	human_stymphike_idle_start	skill_hunter	configs/hunter.seq	medium	near hunter
+seq	14409	human_sword_slash_then_def_then_die	skill_combat	configs/combat.seq	medium	weapon anim
+seq	14411	human_sword_slash_then_def_then_die_quick	skill_combat	configs/combat.seq	medium	weapon anim
+seq	14418	human_squeeze	general	configs/misc.seq	low	generic misc anim
+seq	14425	human_teleport_other_impact_priority	skill_magic	configs/magic.seq	medium	spell anim
+seq	14426	human_teleport_other_casting_priority	skill_magic	configs/magic.seq	medium	spell anim
+seq	14427	human_pray_lowprio	skill_prayer	configs/prayer.seq	medium	prayer anim
+seq	14503	human_play_shell_1	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14504	human_play_shell_2	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14505	human_play_shell_3	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14506	human_play_shell_4	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14507	human_play_shell_5	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14508	human_play_shell_6	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	14509	human_play_shell_7	quests/quest_crabquest	configs/crabquest.seq	high	names crabquest
+seq	15159	human_sit	general	configs/sit.seq	low	generic sit anim
+seq	15174	human_spot_jump_merge	quests/quest_writingsonthewall	configs/writingsonthewall.seq	medium	near wotw
+seq	15252	human_sitting_transition_standing_priority	general	configs/sit.seq	low	generic sit anim
+seq	15253	human_sitting_transition_standing_initial_delay	general	configs/sit.seq	low	generic sit anim
+seq	15254	human_sitting_transition_standing_initial_delay_priority	general	configs/sit.seq	low	generic sit anim

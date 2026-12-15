@@ -141,11 +141,11 @@ gem cutting (`opal 150` = 15, `dragonstone 1375` = 137.5), leather
 
 | where | what |
 |---|---|
-| `areas/alkharid/scripts/tanner.rs2` | tanning — cowhide→leather/hard leather, 5 dragonhides→leather, Al Kharid + Canifis (Sbott) pricing. Complete against [Tanning](https://oldschool.runescape.wiki/w/Tanning) except snakeskin (§1.6) |
+| `areas/area_alkharid/scripts/tanner.rs2` | tanning — cowhide→leather/hard leather, 5 dragonhides→leather, Al Kharid + Canifis (Sbott) pricing. Complete against [Tanning](https://oldschool.runescape.wiki/w/Tanning) except snakeskin (§1.6) |
 | `skill_smithing/scripts/smelting/smelting.rs2:38-42` | the furnace `[oplocu]` — `bucket_sand`/`soda_ash` → `@smelt_glass`, `gold_bar` → `@craft_gold_menu`, `silver_bar` → `@craft_silver`. **This is the seam**; new furnace recipes are added here, not in a second `[oplocu]` |
 | `skill_fletching/scripts/bolts.rs2` | `@make_bolt_tips` — called from crafting's `[opheldu,chisel]` |
 | `general_use/scripts/pickables.rs2:156` | `[oploc2,flax]` — flax never depletes at this revision |
-| `areas/draynor/scripts/aggie.rs2` | red / yellow / blue dye maker |
+| `areas/area_draynor/scripts/aggie.rs2` | red / yellow / blue dye maker |
 | 30 quest scripts | crafting XP rewards + quest-local crafts (§1.23) |
 
 ### 0.2 Stat wiring is complete — no work required
@@ -416,7 +416,7 @@ gauntlets 60 / 1+1 / 62 (`splitbark_gauntlets` 3391) · boots 60 / 1+1 / 62
 (`splitbark_greaves` 3393) · helm 61 / 2+2 / 124 (`splitbark_helm` 3385) ·
 legs 62 / 3+3 / 186 (`splitbark_legs` 3389) · body 62 / 4+4 / 248
 (`splitbark_body` 3387).
-`minigame_mortton` and `areas/wizard_tower/scripts/armourmaking_wizard.rs2`
+`minigame_mortton` and `areas/area_wizard_tower/scripts/armourmaking_wizard.rs2`
 already reference these objs.
 
 **[Mixed hide armour](https://oldschool.runescape.wiki/w/Mixed_hide_armour)** —

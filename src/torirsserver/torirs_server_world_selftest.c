@@ -24558,7 +24558,7 @@ ToriRSServer_WorldSelftest(void)
              * docs/DEATH_ATK_DEF_ANIMS.md and docs/NPC_SOUNDS_ANIMS.md).
              *
              * The bat rather than the goblin: the goblin has an authored block
-             * in `areas/lumbridge/configs/lumbridge.npc`, and an authored block
+             * in `areas/area_lumbridge/configs/lumbridge.npc`, and an authored block
              * always wins over the generated one, so its sounds are -1 by
              * design. Checking it would assert that the feature does nothing.
              */
@@ -24637,7 +24637,7 @@ ToriRSServer_WorldSelftest(void)
                  *
                  * The bat above is a generated block, so it only proves the
                  * generated path. Every npc a new player meets is in
-                 * `areas/lumbridge/configs/lumbridge.npc` — hand-written, and
+                 * `areas/area_lumbridge/configs/lumbridge.npc` — hand-written, and
                  * hand-written blocks stated no sound at all, so the whole
                  * Lumbridge roster swung, flinched and died in silence while the
                  * ledger held `goblin_attack` / `goblin_hit` / `goblin_death` the
@@ -58270,7 +58270,7 @@ ToriRSServer_WorldSelftest(void)
          * `[biohazard]` varp block and `^biohazard_*` ladder are exactly
          * what the finished quest uses today, not a stub.
          *
-         * The one real bug found: `areas/varrock/scripts/east_gate.rs2`'s
+         * The one real bug found: `areas/area_varrock/scripts/east_gate.rs2`'s
          * `[label,varrock_east_gate]` (the south-east Varrock members gate,
          * where a guard searches and confiscates the smuggled vials while
          * `%biohazard` is in [given_distillator, found_secret)) runs its own

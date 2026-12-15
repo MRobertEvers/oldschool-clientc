@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	5544	ghost_update_normal_summoning	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	10119	ghost_update_tendrill_attack_merge	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	11595	ghost_update_tendrill_death_thrall	skill_magic	configs/magic.seq	low	Arceuus thrall; near kingdomdivided
+seq	11744	ghost_update_tendrill_defend_thrall	skill_magic	configs/magic.seq	low	Arceuus thrall; near kingdomdivided
+seq	5547	ghost_update_tendrill_despawn	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	9047	ghost_update_thrall_spawn	skill_magic	configs/magic.seq	low	Arceuus thrall; near kingdomdivided
+seq	119	ghost_walk	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	120	ghost_walkbackwards	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	121	ghost_walkleft	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	122	ghost_walkright	general	configs/ghost.seq	low	generic ghost anims; mixed near
+seq	13027	giant_ants_attack	general	configs/ants.seq	low	near ids general and sailing
+seq	13028	giant_ants_death	general	configs/ants.seq	low	near ids general and sailing
+seq	13029	giant_ants_defend	general	configs/ants.seq	low	near ids general and sailing
+seq	7184	giant_basic_inject_grow	general	configs/giant.seq	medium	generic giant creature anims
+seq	7173	giant_basic_spell	general	configs/giant.seq	medium	generic giant creature anims
+seq	7176	giant_basic_spell_loop	general	configs/giant.seq	medium	generic giant creature anims
+seq	7183	giant_basic_stamp	general	configs/giant.seq	medium	generic giant creature anims
+seq	132	giant_casting	general	configs/giant.seq	medium	generic giant creature anims
+seq	15243	giant_crawling_hand_update_attack	quests/quest_ragandboneman	configs/ragandboneman.seq	high	near ids ragandboneman
+seq	15244	giant_crawling_hand_update_death	quests/quest_ragandboneman	configs/ragandboneman.seq	high	near ids ragandboneman
+seq	15245	giant_crawling_hand_update_defend	quests/quest_ragandboneman	configs/ragandboneman.seq	high	near ids ragandboneman
+seq	10957	giant_frog_jump	general	configs/frog.seq	low	near ids mixed
+seq	2374	giant_frog_kiss	macro_frog	configs/macro_frog.seq	high	frog kiss random event
+seq	133	giant_teleport	general	configs/giant.seq	medium	generic giant creature anims
+seq	134	giant_teleport_reverse	general	configs/giant.seq	medium	generic giant creature anims
+seq	4672	giant_update_ice_attack	general	configs/giant.seq	medium	generic giant creature anims
+seq	4673	giant_update_ice_death	general	configs/giant.seq	medium	generic giant creature anims
+seq	138	giantrat_attack	general	configs/giant.seq	medium	generic giant creature anims
+seq	139	giantrat_block	general	configs/giant.seq	medium	generic giant creature anims
+seq	141	giantrat_death	general	configs/giant.seq	medium	generic giant creature anims
+seq	140	giantrat_ready	general	configs/giant.seq	medium	generic giant creature anims
+seq	137	giantrat_walk	general	configs/giant.seq	medium	generic giant creature anims
+seq	9447	giants_foundry_crucible_pour01	quests/quest_sleepinggiants	configs/sleepinggiants.seq	high	Giants Foundry; near sleepinggiants
+seq	9448	giants_foundry_crucible_stop01	quests/quest_sleepinggiants	configs/sleepinggiants.seq	high	Giants Foundry; near sleepinggiants
+seq	9443	giants_foundry_work_preform	quests/quest_sleepinggiants	configs/sleepinggiants.seq	high	Giants Foundry; near sleepinggiants
+seq	9444	giants_foundry_work_preform_loop	quests/quest_sleepinggiants	configs/sleepinggiants.seq	high	Giants Foundry; near sleepinggiants
+seq	147	giantspider_casting	general	configs/giant.seq	medium	generic giant creature anims
+seq	148	giantspider_teleport	general	configs/giant.seq	medium	generic giant creature anims
+seq	149	giantspider_teleport_reverse	general	configs/giant.seq	medium	generic giant creature anims
+seq	3107	candle_effect	general	configs/misc.seq	medium	used by torch locs of many folders
+seq	7242	glidermap_longflight	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 glider; near same quest
+seq	7243	glidermap_shortflight	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 glider; near same quest
+seq	1653	gloop_transport_spotanim	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	gloop; near ghostsahoy
+seq	7244	glough_inject	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	high	MM2 glider; near same quest
+seq	788	glowingorb	general	configs/misc.seq	low	near ids mixed
+seq	789	glowingorbs	general	configs/misc.seq	low	near ids mixed
+seq	12044	gnome_attackunarmed	areas/area_gnome	configs/gnome.seq	medium	gnome combat anims; near area_gnome
+seq	12047	gnome_blockshield	areas/area_gnome	configs/gnome.seq	medium	gnome combat anims; near area_gnome
+seq	198	gnome_cast_teleport	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	200	gnome_catch	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	204	gnome_dodge_tackle	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	206	gnome_getup	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	210	gnome_human_tackle	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	207	gnome_human_tackle_fail	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	209	gnome_human_tackle_fail_getup	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	203	gnome_tackled	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	201	gnome_throw	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	2330	gnome_tickle	areas/area_gnome	configs/gnome.seq	medium	gnome combat anims; near area_gnome
+seq	4227	xbows_human_walk_b	skill_combat	configs/combat.seq	medium	crossbow anim used by many npcs
+seq	202	gnome_walk_withball	minigames/game_gnomeball	configs/gnomeball.seq	high	gnomeball anims; near same
+seq	1605	goal_lazio	general	configs/misc.seq	low	near ids mixed
+seq	14461	goat_hunting_jump_death	skill_hunter	configs/hunter.seq	low	goat hunting; near archive
+seq	14463	goat_hunting_telegrab_death	skill_hunter	configs/hunter.seq	low	goat hunting; near archive
+seq	14464	goat_hunting_telegrab_end	skill_hunter	configs/hunter.seq	low	goat hunting; near archive
+seq	2130	goblin_bow	npc	configs/goblin.seq	low	generic goblin anim
+seq	2129	goblin_dance	npc	configs/goblin.seq	low	generic goblin anim
+seq	6133	goblin_update_casting_spotanim	quests/quest_championschallenge	configs/championschallenge.seq	low	goblin champion anims
+seq	6134	goblin_update_champion_casting	quests/quest_championschallenge	configs/championschallenge.seq	low	goblin champion anims
+seq	6135	goblin_update_champion_drain	quests/quest_championschallenge	configs/championschallenge.seq	low	goblin champion anims
+seq	1138	godsorb	areas/area_godwars	configs/godwars.seq	low	god orb; used by unplaced loc
+seq	7031	godwars_ancient_ork_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	14522	godwars_bandos_attack_nosound	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	14523	godwars_bandos_ranged_nosound	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7023	godwars_bandos_spot	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	14521	godwars_bandos_walk_nosound	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7015	godwars_dying_paladin_dead	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7014	godwars_dying_paladin_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6986	godwars_ea_boulder_move_down	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6985	godwars_ea_boulder_move_up	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6983	godwars_ea_player_move_boulder	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6984	godwars_ea_player_move_boulder_south	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6990	godwars_goblin_banner_walking	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6989	godwars_goblin_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7007	godwars_godsword_armadyl_spot	skill_combat	configs/combat.seq	medium	godsword special spotanims
+seq	7011	godwars_godsword_bandos_spot	skill_combat	configs/combat.seq	medium	godsword special spotanims
+seq	7009	godwars_godsword_saradomin_spot	skill_combat	configs/combat.seq	medium	godsword special spotanims
+seq	7005	godwars_godsword_zamorak_spot	skill_combat	configs/combat.seq	medium	godsword special spotanims
+seq	7041	godwars_human_crawling	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6991	godwars_imp_magi_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6992	godwars_imp_magi_attack_spotanim	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6988	godwars_ripple_anim	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7003	godwars_saradomin_sword_attack_spot	skill_combat	configs/combat.seq	medium	godsword special spotanims
+seq	6994	godwars_surface_swim	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6997	godwars_swim_attack	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6999	godwars_swim_death	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6998	godwars_swim_defend	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6995	godwars_swim_forward	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	6996	godwars_swim_ready	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	7025	godwars_waterfall_slow	areas/area_godwars	configs/godwars.seq	high	stem godwars; near area_godwars
+seq	8209	golden_tench_attack	skill_fishing	configs/fishing.seq	medium	golden tench fishing spot
+seq	8208	golden_tench_ready	skill_fishing	configs/fishing.seq	medium	golden tench fishing spot
+seq	1910	golem_display_open	quests/quest_golem	configs/golem.seq	medium	near ids golem
+seq	1911	golem_display_close	quests/quest_golem	configs/golem.seq	medium	near ids golem
+seq	5347	golem_ranged_attack	general	configs/golem.seq	low	near ids mixed
+seq	5348	golem_rock_projectile_spotanim	general	configs/golem.seq	low	near ids mixed
+seq	5861	great_brain_robbery_statue_pulling	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	high	stem great_brain_robbery
+seq	1876	green_beer_glows	quests/quest_thefeud	configs/thefeud.seq	low	near ids thefeud
+seq	1641	green_gloop	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	gloop; near ghostsahoy
+seq	1642	green_gloop2	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	gloop; near ghostsahoy
+seq	1643	green_gloop3	quests/quest_ghostsahoy	configs/ghostsahoy.seq	medium	gloop; near ghostsahoy
+seq	13042	gren_approach_trap	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13035	gren_attack	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13036	gren_ball_ready	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13037	gren_curl_ball	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13034	gren_eating_pawya	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13038	gren_evade_trap	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13039	gren_ready	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13040	gren_uncurl_ball	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	13041	gren_walk	skill_hunter	configs/hunter.seq	low	gren eats pawya; guess hunter
+seq	6514	grim_experiment_no2_proj_attack	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6503	grim_giant_defend	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6527	grim_player_gramaphone_windup	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6530	grim_player_growing	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6528	grim_player_kicking_gramaphone	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6529	grim_player_shrinking	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6525	grim_spitting	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	6526	grim_story_telling	quests/quest_grimtales	configs/grimtales.seq	high	stem grim; grim tales
+seq	11046	grimy_lizard_death	areas/area_varlamore	configs/varlamore.seq	medium	used by varlamore npc
+seq	11045	grimy_lizard_melee	areas/area_varlamore	configs/varlamore.seq	medium	used by varlamore npc
+seq	12557	gryphon_boss_death01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	12552	gryphon_boss_melee_attack01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	12554	gryphon_boss_ranged01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	12546	gryphon_boss_spawn01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	12553	gryphon_boss_spit01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	12555	gryphon_boss_whirlwind01	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	5059	gub_reindeer_emote	seasonal	configs/seasonal.seq	high	christmas event anims
+seq	5062	gub_snow_fall	seasonal	configs/seasonal.seq	high	christmas event anims
+seq	5067	gub_xmas_human_snowball_making	seasonal	configs/seasonal.seq	high	christmas event anims
+seq	5063	gub_xmas_human_snowball_throw	seasonal	configs/seasonal.seq	high	christmas event anims
+seq	3454	guide_egg_spin	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	3456	guide_flour_spin	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	3453	guide_if_question	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	3458	guide_interface_down	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	3457	guide_interface_up	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	3455	guide_milk_spin	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	100guide interfaces; near RFD
+seq	2801	half_wood_walk	quests/quest_rumdeal	configs/rumdeal.seq	medium	near ids rumdeal
+seq	2827	half_zombie_punch	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	medium	near ids brain robbery
+seq	2840	hamlet_head_all	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	low	near ids mixed
+seq	2838	hamlet_head_loop	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	low	near ids mixed
+seq	2837	hamlet_head_start	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	low	near ids mixed
+seq	2839	hamlet_head_stop	quests/quest_thegreatbrainrobbery	configs/thegreatbrainrobbery.seq	low	near ids mixed
+seq	3037	handsand_sand_magic	quests/quest_handinthesand	configs/handinthesand.seq	high	stem handsand
+seq	5211	hang_on_lasso	skill_hunter	configs/hunter.seq	medium	hunter tool anim
+seq	3601	hangman_hangs	skill_construction	configs/construction.seq	medium	near ids construction
+seq	4237	harmless_island_cave_horror_howl	areas/area_mos_leharmless	configs/mos_leharmless.seq	medium	declared harmless_island family
+seq	4235	harmless_island_jungle_horror_attackb	areas/area_mos_leharmless	configs/mos_leharmless.seq	medium	declared harmless_island family
+seq	1453	hauntedmine_cart_travel	quests/quest_hauntedmine	configs/hauntedmine.seq	high	stem hauntedmine
+seq	1455	hauntedmine_cartleft	quests/quest_hauntedmine	configs/hauntedmine.seq	high	stem hauntedmine
+seq	1456	hauntedmine_cartright	quests/quest_hauntedmine	configs/hauntedmine.seq	high	stem hauntedmine
+seq	1454	hauntedmine_cartstart	quests/quest_hauntedmine	configs/hauntedmine.seq	high	stem hauntedmine
+seq	13519	hazardous_water_cursed_2x2_01_idle_02	sailing	configs/sailing.seq	high	sailing hazard; near sailing
+seq	13514	hazardous_water_cursed_idle_01	sailing	configs/sailing.seq	high	sailing hazard; near sailing
+seq	13522	hazardous_water_profane_3x3_01_idle_01	sailing	configs/sailing.seq	high	sailing hazard; near sailing
+seq	652	heal_casting	general	configs/healing.seq	medium	used by npcs of many folders
+seq	3519	hear_no_evil_monkey_sleeping_1	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids RFD
+seq	3520	hear_no_evil_monkey_sleeping_2	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids RFD
+seq	3521	hear_no_evil_monkey_sleeping_3	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids RFD
+seq	3522	hear_no_evil_monkey_sleeping_4	quests/quest_recipefordisaster	configs/recipefordisaster.seq	low	near ids RFD
+seq	158	hell_attack	npc	configs/hellhound.seq	medium	generic hellhound anims
+seq	159	hell_block	npc	configs/hellhound.seq	medium	generic hellhound anims
+seq	161	hell_death	npc	configs/hellhound.seq	medium	generic hellhound anims
+seq	160	hell_ready	npc	configs/hellhound.seq	medium	generic hellhound anims
+seq	157	hell_walk	npc	configs/hellhound.seq	medium	generic hellhound anims
+seq	12535	hermit_crab_enter_shell	areas/area_great_conch	configs/great_conch.seq	high	declared great conch hermit crab
+seq	12534	hermit_crab_exit_shell	areas/area_great_conch	configs/great_conch.seq	high	declared great conch hermit crab
+seq	11919	herspori_seed_start_spot	seasonal	configs/seasonal.seq	high	leagues hespori spotanims
+seq	4321	ork_update_death	npc	configs/ork.seq	medium	generic ork; many users
+seq	11915	herspray_attack	seasonal	configs/seasonal.seq	high	leagues hespori spotanims
+seq	11917	herspray_ready	seasonal	configs/seasonal.seq	high	leagues hespori spotanims
+seq	11916	herspray_walk	seasonal	configs/seasonal.seq	high	leagues hespori spotanims
+seq	11918	hespori_seed_proj	seasonal	configs/seasonal.seq	high	leagues hespori spotanims
+seq	106	fairy_walk	quests/quest_fairytale2	configs/fairytale2.seq	medium	fairy walk; fairytale users
+seq	13632	hh_bone_ball_burst_short	bosses/boss_gryphon	configs/gryphon.seq	high	gryphon boss family
+seq	9314	high_priest_finally_dying	quests/quest_landofthegoblins	configs/landofthegoblins.seq	high	near ids landofthegoblins
+seq	4784	hobgoblin_spear_attack	npc	configs/hobgoblin.seq	low	generic hobgoblin; near mixed
+seq	9136	hodsun_spider_boss_walk_small	bosses/boss_araxxor	configs/araxxor.seq	low	near ids araxxor
+seq	11874	home_teleport_echoes_full	seasonal	configs/seasonal.seq	high	league home teleport
+seq	11875	home_teleport_human_echoes_1	seasonal	configs/seasonal.seq	high	league home teleport
+seq	5144	zep_test_balloon_projectile	quests/quest_enlightenedjourney	configs/enlightenedjourney.seq	high	used by zep balloon spotanims
+seq	11876	home_teleport_human_echoes_2	seasonal	configs/seasonal.seq	high	league home teleport
+seq	11877	home_teleport_human_echoes_3	seasonal	configs/seasonal.seq	high	league home teleport
+seq	11878	home_teleport_human_echoes_4	seasonal	configs/seasonal.seq	high	league home teleport
+seq	11879	home_teleport_human_echoes_5	seasonal	configs/seasonal.seq	high	league home teleport
+seq	8811	home_teleport_human_fire_1	seasonal	configs/seasonal.seq	high	league home teleport
+seq	8812	home_teleport_human_fire_2	seasonal	configs/seasonal.seq	high	league home teleport
+seq	8813	home_teleport_human_fire_3	seasonal	configs/seasonal.seq	high	league home teleport
+seq	8815	home_teleport_human_fire_4	seasonal	configs/seasonal.seq	high	league home teleport
+seq	8817	home_teleport_human_fire_5	seasonal	configs/seasonal.seq	high	league home teleport
+seq	14500	horror_crab_hide_loop	quests/quest_crabquest	configs/crabquest.seq	medium	near ids crabquest
+seq	1316	horror_crab_reveal	general	configs/crab.seq	medium	generic crab anim
+seq	3399	hot_cake_juggle	quests/quest_recipefordisaster	configs/recipefordisaster.seq	high	names RFD records
+seq	13738	hotfoot_grace_teleport	seasonal	configs/seasonal.seq	high	near ids seasonal
+seq	10602	human_2h_axe_attack	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10597	human_2h_axe_chopping	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10603	human_2h_axe_defend	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10598	human_2h_axe_ready	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10600	human_2h_axe_run	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10601	human_2h_axe_special	forestry	configs/forestry.seq	medium	near ids forestry
+seq	10599	human_2h_axe_walk	forestry	configs/forestry.seq	medium	near ids forestry
+seq	11605	human_alchemy01_hopper01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near same
+seq	11619	human_alchemy01_lever01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near same
+seq	1788	cave_slime_walks	general	configs/slime.seq	medium	used by dt2 and swamp slime
+seq	11604	human_alchemy01_mill01_interact01	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near same
+seq	11602	human_aldarin_worker_02_wobblewalk	minigames/minigame_mastering_mixology	configs/mastering_mixology.seq	high	mixology; near same
+seq	6278	human_ape_attack	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	6279	human_ape_defend	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	4646	human_ape_idle	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	6277	human_ape_run	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	4682	human_ape_walk_f	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	6276	human_ape_walk_b	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	6268	human_ape_walk_l	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	6275	human_ape_walk_r	quests/quest_mm	configs/mm.seq	medium	monkey form anims; Monkey Madness
+seq	2306	human_applecrush	skill_cooking	configs/cooking.seq	low	apple press; near mixed
+seq	11511	human_aranea_boots_wade	quests/quest_heartofdarkness	configs/heartofdarkness.seq	low	aranea boots; near mixed
+seq	396	human_axe_smash	quests/quest_arena	configs/arena.seq	low	near ids arena
+seq	3000	human_ball_attack	minigames/game_gnomeball	configs/gnomeball.seq	medium	names gnomeball records
+seq	3002	human_ball_defend	minigames/game_gnomeball	configs/gnomeball.seq	medium	names gnomeball records
+seq	3001	human_ball_kick_attack	minigames/game_gnomeball	configs/gnomeball.seq	medium	names gnomeball records
+seq	9270	human_banner_league03_attack	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9271	human_banner_league03_block	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9263	human_banner_league03_idle	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9269	human_banner_league03_run	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9268	human_banner_league03_turn	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9264	human_banner_league03_walk_f	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9265	human_banner_league03_walk_b	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9266	human_banner_league03_walk_l	seasonal	configs/seasonal.seq	high	league banner anims
+seq	9267	human_banner_league03_walk_r	seasonal	configs/seasonal.seq	high	league banner anims
+seq	2553	human_become_skeleton_death	general	configs/human.seq	low	generic human anim; mixed
+seq	8549	human_biped_template_1x1	general	configs/human.seq	medium	template anims
+seq	8550	human_biped_template_2x2	general	configs/human.seq	medium	template anims
+seq	7245	human_blown_end	quests/quest_monkeymadnessii	configs/monkeymadnessii.seq	medium	near ids MM2
+seq	785	human_blown_end_getup_priority	general	configs/human.seq	low	generic human anim; mixed
+seq	368	human_blown_middle_priority	general	configs/human.seq	low	generic human anim; mixed
+seq	12333	human_blunt_pound_withsound	minigames/minigame_ent_totems	configs/ent_totems.seq	low	ent smash; near mixed
+seq	402	human_blunt_pummel	skill_combat	configs/combat.seq	low	weapon anim; near combat
+seq	7934	human_bobrun	quests/quest_dragonslayer2	configs/dragonslayer2.seq	medium	near ids dragonslayer2
+seq	11432	human_bone_sacrifice_delayanim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.seq	medium	near ids wgs
+seq	11577	human_butler_run_male_01	quests/quest_deathontheisle	configs/deathontheisle.seq	medium	near ids deathontheisle
+seq	11578	human_butler_run_female_01	quests/quest_deathontheisle	configs/deathontheisle.seq	medium	near ids deathontheisle
+seq	5209	human_butterflynet_swing	skill_hunter	configs/hunter.seq	medium	hunter tool anim
+seq	9848	human_card_attack01	general	configs/card.seq	low	card anims; mixed near
+seq	9853	human_card_defend	general	configs/card.seq	low	card anims; mixed near
+seq	9847	human_card_ready	general	configs/card.seq	low	card anims; mixed near
+seq	9850	human_card_run01	general	configs/card.seq	low	card anims; mixed near
+seq	9849	human_card_walk01	general	configs/card.seq	low	card anims; mixed near
+seq	9851	human_card_walk01_l	general	configs/card.seq	low	card anims; mixed near

@@ -128,7 +128,7 @@ The root owns the two permanent base varps, state constants, cave/temple,
 key, crypt, Oldak/Yu'biusk, journal and completion handlers. Shared trigger
 ownership must stay centralized:
 
-- `areas/draynor/scripts/aggie.rs2` dispatches Aggie's LOTG branch;
+- `areas/area_draynor/scripts/aggie.rs2` dispatches Aggie's LOTG branch;
 - `areas/falador/scripts/makeover_mage.rs2` dispatches the Makeover Mage branch;
 - `skill_herblore/scripts/brew_potion.rs2` owns unfinished-potion use routing;
 - `quest_golem/scripts/golem_portal.rs2` owns black mushroom grinding/ink;

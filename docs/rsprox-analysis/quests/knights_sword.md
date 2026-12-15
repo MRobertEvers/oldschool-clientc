@@ -7,7 +7,7 @@ Sessions (both rev 241.1, world 631, 2026-10-24, the owner's "Knights Sword" upl
 - **index 3224** (rsprox.net 3241, rev 233): the cupboard's catch rule and its revert ([1963..2420]).
 - **index 3122** (rsprox.net 3139, rev 232): mining sounds.
 
-Our side was a LostCity (2004) port: `quests/quest_squire/scripts/quest_squire.rs2`, `areas/falador/scripts/squire.rs2`, `areas/port_sarim/scripts/thurgo.rs2`, `areas/varrock/scripts/reldo.rs2`, `areas/falador/scripts/sir_vyvin.rs2`. Branches no recording takes use the OSRS wiki transcripts (Transcript:The_Knight's_Sword, Transcript:Thurgo, Transcript:Reldo, Transcript:Squire) and are marked *unverified* in the scripts.
+Our side was a LostCity (2004) port: `quests/quest_squire/scripts/quest_squire.rs2`, `areas/falador/scripts/squire.rs2`, `areas/area_port_sarim/scripts/thurgo.rs2`, `areas/area_varrock/scripts/reldo.rs2`, `areas/falador/scripts/sir_vyvin.rs2`. Branches no recording takes use the OSRS wiki transcripts (Transcript:The_Knight's_Sword, Transcript:Thurgo, Transcript:Reldo, Transcript:Squire) and are marked *unverified* in the scripts.
 
 Verification: `test/quests/squire.lua` now walks the recorder's own path (every talk and every menu choice of 4369 and 4370) and records `ticklog.tsv`; run on scriptrun with `TORIRS_SCRIPTRUN_WIRELOG`. The page sequence of both transcripts was diffed against ours line by line (`docs/rsprox-analysis/quests/tools/ks_page_seq.py`): **every recorded page, menu, mesbox, objectbox, stage write and quest message has its identical line in ours** (speaker side, chathead seq, text with every `<br>`, menu title and rows, objectbox obj and zoom). The one remaining difference is the level-up (below).
 

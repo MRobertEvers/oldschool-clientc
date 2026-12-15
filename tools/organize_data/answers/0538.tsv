@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	46318	0	general	configs/0.loc	low	numeric name; near ids only
+loc	84	00	general	configs/00.loc	low	numeric name; near ids only
+loc	58502	25th_grid_blank	areas/varrock	configs/varrock.loc	low	placed varrock only
+loc	14124	43_fairy_mushroom_ring	general	configs/43_fairy.loc	medium	fairy ring mushrooms; near general
+loc	6405	4d_standing_torch1	general	configs/4d_standing.loc	medium	family general; names general
+loc	6407	4d_standing_torch2	general	configs/4d_standing.loc	medium	family general; names general
+loc	6409	4d_standing_torch3	general	configs/4d_standing.loc	medium	family general; names general
+loc	6411	4d_standing_torch4	general	configs/4d_standing.loc	medium	family general; names general
+loc	14139	52_fairy_mushroom_ring	general	configs/52_fairy.loc	medium	fairy ring mushrooms; near general
+loc	14141	52_fairy_mushroom_ring_corner	general	configs/52_fairy.loc	medium	fairy ring mushrooms; near general
+loc	14140	52_fairy_mushroom_ring_edge	general	configs/52_fairy.loc	medium	fairy ring mushrooms; near general
+loc	14159	63_fairy_mushroom_ring_cornera	general	configs/63_fairy.loc	medium	fairy ring mushrooms; near general
+loc	14158	63_fairy_mushroom_ring_edgea	general	configs/63_fairy.loc	medium	fairy ring mushrooms; near general
+loc	14157	63_fairy_mushroom_ringa	general	configs/63_fairy.loc	medium	fairy ring mushrooms; near general
+loc	56451	aec_illusion_debug_cube	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56452	aec_illusion_falloff_1	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56455	aec_illusion_falloff_3	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56456	aec_illusion_falloff_4	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56457	aec_illusion_falloff_5	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56458	aec_illusion_falloff_6	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56461	aec_illusion_falloff_8	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56462	aec_illusion_falloff_9	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56463	aec_illusion_falloff_10	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56464	aec_illusion_falloff_11	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56454	aec_illusion_falloff_2l	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56453	aec_illusion_falloff_2r	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56460	aec_illusion_falloff_7l	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56459	aec_illusion_falloff_7r	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56465	aec_illusion_ground_decor1	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56466	aec_illusion_ground_decor2	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56467	aec_illusion_ground_decor3	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	56450	aec_illusion_tile	areas/area_varlamore	configs/varlamore.loc	low	near varlamore and custodia
+loc	50878	afl_catbed	quests/quest_atfirstlight	configs/atfirstlight.loc	high	stem afl; used by loc
+loc	53012	afl_catbed_noop	quests/quest_atfirstlight	configs/atfirstlight.loc	high	stem afl; used by loc
+loc	60618	agility_oneway_left_icon	skill_agility	configs/agility.loc	medium	agility icon; near skill_agility
+loc	10249	agrith_wizard_rubble	quests/quest_shadowstorm	configs/shadowstorm.loc	low	names shadowstorm records
+loc	5486	ahoy_abode_wall_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5427	ahoy_ghostship_tall_wall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5400	ahoy_ghostshiphigherwall_back	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5401	ahoy_ghostshiphigherwall_backedgel	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5402	ahoy_ghostshiphigherwall_backedger	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5399	ahoy_ghostshiphigherwall_low	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	16658	ahoy_new_furnace_door_left	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	Phasmatys furnace post quest
+loc	16659	ahoy_new_furnace_door_right_mirror	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	Phasmatys furnace post quest
+loc	16660	ahoy_new_furnace_glow	areas/area_port_phasmatys	configs/port_phasmatys.loc	medium	Phasmatys furnace post quest
+loc	5449	ahoy_town_wall	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5451	ahoy_town_wall_insidecorner	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	5450	ahoy_town_wall_outsidecorner	quests/quest_ghostsahoy	configs/ghostsahoy.loc	high	stem ahoy; neighbours
+loc	15682	aide_chair	general	configs/aide.loc	medium	aide family; many areas
+loc	18494	aide_fishing_net	general	configs/aide.loc	medium	aide family; many areas
+loc	15694	aide_lantern	general	configs/aide.loc	medium	aide family; many areas
+loc	15687	aide_poorrug_corner	general	configs/aide.loc	medium	aide family; many areas
+loc	15688	aide_poorrug_side	general	configs/aide.loc	medium	aide family; many areas
+loc	15681	aide_rockingchair	general	configs/aide.loc	medium	aide family; many areas
+loc	18496	aide_shutterwindow	general	configs/aide.loc	medium	aide family; many areas
+loc	57659	aide_shutterwindow_offsetx1	general	configs/aide.loc	medium	aide family; many areas
+loc	57660	aide_shutterwindow_offsetx2	general	configs/aide.loc	medium	aide family; many areas
+loc	50941	aide_shutterwindow_offsetz1	general	configs/aide.loc	medium	aide family; many areas
+loc	57658	aide_shutterwindow_offsetz2	general	configs/aide.loc	medium	aide family; many areas
+loc	15689	aide_torch	general	configs/aide.loc	medium	aide family; many areas
+loc	55061	aldarin_alchemist_lecturn	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin town; neighbours varlamore
+loc	55012	aldarin_costume01_winestained01	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin town; neighbours varlamore
+loc	55018	aldarin_facade01_balcony01_m	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin town; neighbours varlamore
+loc	55014	aldarin_pillar01_curtain01_m	areas/area_varlamore	configs/varlamore.loc	medium	Aldarin town; neighbours varlamore
+loc	46703	ancient_essence_rock_inactive	skill_mining	configs/mining.loc	medium	rock; near skill_mining
+loc	57131	arch_auburn02_aqueduct02	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57132	arch_auburn02_aqueduct01_foliage01	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57133	arch_auburn02_aqueduct01_t_junction01	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57134	arch_auburn02_aqueduct01_t_junction02	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57139	arch_auburn03_aqueduct01_foliage01	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57140	arch_auburn03_aqueduct01_t_junction01	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	57141	arch_auburn03_aqueduct01_t_junction02	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	52757	arch_civitas02_aqueduct02	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	52120	arch_civitas11_gate01	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	52121	arch_civitas11_gate02	areas/area_varlamore	configs/varlamore.loc	medium	family arch_ varlamore
+loc	1882	archedcage_blackbackb_l	general	configs/archedcage.loc	low	near ids only
+loc	1883	archedcage_blackbackb_r	general	configs/archedcage.loc	low	near ids only
+loc	1510	archeddoorclosed	doors	configs/doors.loc	medium	door; no area
+loc	1509	archeddooropen	doors	configs/doors.loc	medium	door; no area
+loc	56965	archery_target1	minigames/game_ranging	configs/ranging.loc	medium	archery target ranging guild
+loc	56966	archery_target2	minigames/game_ranging	configs/ranging.loc	medium	archery target ranging guild
+loc	51029	architecture_aqueduct_imcando01_light01	areas/area_camdozaal	configs/camdozaal.loc	medium	imcando stem Camdozaal
+loc	51032	architecture_block_imcando02_dark01	areas/area_camdozaal	configs/camdozaal.loc	medium	imcando stem Camdozaal
+loc	33213	arctic_squirrel	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	low	near ids; squirrel
+loc	60068	area_lighthouse_ghetto_shelf5	sailing	configs/sailing.loc	low	near ids only
+loc	59725	sailing_shipyard_boat01	sailing	configs/sailing.loc	high	stem sailing
+loc	17539	area_sanguine_ghetto_shelf_climb	areas/area_meiyerditch	configs/meiyerditch.loc	medium	ghetto Meiyerditch; neighbours
+loc	17540	area_sanguine_ghetto_shelf_climb_down	areas/area_meiyerditch	configs/meiyerditch.loc	medium	ghetto Meiyerditch; neighbours
+loc	17965	area_sanguine_mine_minerocks_04	skill_mining	configs/mining.loc	medium	family minerocks skill_mining
+loc	17981	area_sanguine_myreque_secret_wall_inactive	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.loc	medium	Myreque secret wall
+loc	17858	area_sanguine_underpass_broken	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17863	area_sanguine_underpass_entrance	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17857	area_sanguine_underpass_fixed	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17860	area_sanguine_underpass_lamp	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17859	area_sanguine_underpass_var	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17861	area_sanguine_underpass_wall_top	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	17862	area_sanguine_underpass_wall_top5	areas/area_daeyalt_mine	configs/daeyalt_mine.loc	medium	neighbours daeyalt_mine
+loc	61467	armoury_wall_drakan01_shield01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61470	armoury_wall_drakan01_shield01_e	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61471	armoury_wall_drakan01_shield01_w	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61472	armoury_wall_drakan01_spear01	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61477	armoury_wall_drakan01_spear02	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61473	armoury_wall_drakan01_spear01_n	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61474	armoury_wall_drakan01_spear01_s	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61478	armoury_wall_drakan01_spear02_n	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	61481	armoury_wall_drakan01_spear02_w	areas/area_castle_drakan	configs/castle_drakan.loc	high	stem drakan; neighbours
+loc	23587	atjun_dugupsoil_squished_1	areas/area_shilo	configs/shilo.loc	medium	atjun Shilo family
+loc	1047	axeshopsign	general	configs/axeshopsign.loc	low	shop sign; near general
+loc	212	backsail	general	configs/backsail.loc	low	near general; Sail
+loc	23546	balancing_ledge_wall	skill_agility	configs/agility.loc	medium	Walk-across ledge
+loc	26708	banktable_breakroute	interface_bank	configs/bank.loc	low	bank table; near ids
+loc	47320	banner_birthday01_default01	seasonal	configs/seasonal.loc	medium	birthday banner event
+loc	47321	banner_birthday01_default02	seasonal	configs/seasonal.loc	medium	birthday banner event
+loc	52315	banner_varlamore01_default02_1x2	areas/area_varlamore	configs/varlamore.loc	high	stem varlamore; neighbours
+loc	12314	banquet_table_lft	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	neighbours RfD banquet
+loc	12315	banquet_table_mid_lft	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	neighbours RfD banquet
+loc	34415	molch_temple_path_3	areas/area_kebos	configs/kebos.loc	medium	family molch_temple_path kebos
+loc	12316	banquet_table_mid_rht	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	neighbours RfD banquet
+loc	12317	banquet_table_rht	quests/quest_recipefordisaster	configs/recipefordisaster.loc	high	neighbours RfD banquet
+loc	6575	icthalarins_cart_with_dome_roof	quests/quest_icthlarin	configs/icthlarin.loc	medium	neighbours icthlarin
+loc	470	barberspole	areas/varrock	configs/varrock.loc	low	barber; neighbours varrock
+loc	58597	basalt_floor_detail_1_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	58598	basalt_floor_detail_2_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	58599	basalt_step_1_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	58600	basalt_step_2_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	58601	basalt_step_3_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	58602	basalt_step_4_darkgrey	general	configs/basalt.loc	low	near ids only
+loc	46853	basic_wall_hidden_door	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	near ids only
+loc	46855	basic_wall_hidden_door_mossy	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	near ids only
+loc	46856	basic_wall_hidden_door_mossy_no_padlock	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	near ids only
+loc	46854	basic_wall_hidden_door_no_padlock	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	near ids only
+loc	46857	basic_wall_hidden_door_old	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	near ids only
+loc	14014	bat_skeleton	quests/quest_ragandboneman	configs/ragandboneman.loc	high	rag and bone neighbours
+loc	9569	battlements_thin	general	configs/battlements.loc	low	near general
+loc	9570	battlements_thin_cut	general	configs/battlements.loc	low	near general
+loc	9571	battlements_thin_cut_mirror	general	configs/battlements.loc	low	near general
+loc	14015	bear_skull	quests/quest_ragandboneman	configs/ragandboneman.loc	high	rag and bone neighbours
+loc	17322	qip_digsite_logpile	quests/quest_itexam	configs/itexam.loc	medium	digsite log pile; neighbours
+loc	37626	bgsound_blustery_wind_2_16	general	configs/bgsound.loc	medium	family bgsound general
+loc	43835	bgsound_gotr_guardian_under_water_loop_01	minigames/minigame_gotr	configs/gotr.loc	high	family bgsound_gotr
+loc	43839	bgsound_gotr_guardian_under_water_loop_03	minigames/minigame_gotr	configs/gotr.loc	high	family bgsound_gotr
+loc	29413	bgsound_leagues_6_yama_lair_rumbling_loop	areas/area_yamas_lair	configs/yamas_lair.loc	medium	yama lair; neighbours
+loc	57653	bgsound_mok_dungeon_water_stream_03	minigames/minigame_dom	configs/dom.loc	high	mok stem; family dom
+loc	39053	bgsound_morytania_essence_loop	minigames/minigame_sepulchre	configs/sepulchre.loc	low	near sepulchre ids
+loc	50659	bgsound_pedestal_heart	general	configs/bgsound.loc	low	near general
+loc	52837	bgsound_rockface_low_wind_bed_01	areas/area_varlamore	configs/varlamore.loc	low	near varlamore
+loc	37562	bgsound_rt_fire_large	bosses/boss_royal_titans	configs/royal_titans.loc	medium	rt stem royal titans
+loc	49464	bgsound_rune_altar_ambience_3	general	configs/bgsound.loc	medium	family bgsound rune altar
+loc	49465	bgsound_rune_altar_ambience_2	general	configs/bgsound.loc	medium	family bgsound rune altar
+loc	58531	bgsound_sailing_barracuda_trials	sailing	configs/sailing.loc	medium	stem sailing
+loc	58530	bgsound_sailing_clock	sailing	configs/sailing.loc	medium	stem sailing
+loc	58528	bgsound_sailing_cooking_loop_2	sailing	configs/sailing.loc	medium	stem sailing
+loc	60535	bgsound_sailing_fetid_swamp_gas	sailing	configs/sailing.loc	medium	stem sailing
+loc	60534	bgsound_sailing_fetid_waters_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60540	bgsound_sailing_flecked_waters_icy_wind	sailing	configs/sailing.loc	medium	stem sailing
+loc	60539	bgsound_sailing_northern_ocean_icy_seas_wind	sailing	configs/sailing.loc	medium	stem sailing
+loc	58529	bgsound_sailing_northern_ocean_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60533	bgsound_sailing_profane_waters_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60531	bgsound_sailing_stomry_seas_water_wind_loop_01	sailing	configs/sailing.loc	medium	stem sailing
+loc	60538	bgsound_sailing_sunbaked_seas_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60537	bgsound_sailing_sunset_ocean_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60536	bgsound_sailing_tangled_kelp_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	60532	bgsound_sailing_unquiet_ocean_water_wind_loop	sailing	configs/sailing.loc	medium	stem sailing
+loc	50660	bgsound_torch_crackling	general	configs/bgsound.loc	low	near general
+loc	24450	bgsound_vm_digsite_cleaning	areas/varrock	configs/varrock.loc	medium	vm Varrock museum
+loc	41361	bim_cart	quests/quest_belowicemountain	configs/belowicemountain.loc	high	stem bim; names quest
+loc	60752	birthday_banner01_anni25_hanging01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60753	birthday_banner01_anni25_hanging02	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60754	birthday_banner01_anni25_hanging03	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60755	birthday_banner01_anni25_hanging04	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50029	birthday_banner01_year	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60746	birthday_banner01_year_hanging01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60747	birthday_banner01_year_hanging02	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60748	birthday_banner01_year_hanging03	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60749	birthday_banner01_year_hanging04	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60750	birthday_banner01_year_hanging05	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60751	birthday_banner01_year_hanging06	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50030	birthday_banner01_year_raised01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60757	birthday_bunting01_middle01_offset01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50045	birthday_bunting01_middle01_variant01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50075	birthday_bunting01_middle01_variant02	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	39930	con_contract_varrock_mid_table_regular	skill_construction	configs/construction.loc	high	used by con_contract hotspot
+loc	60758	birthday_bunting01_middle01_variant02_corner	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50076	birthday_bunting01_post01_variant01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50077	birthday_bunting01_post01_variant02	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	56086	birthday_confetti01_corner01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	56084	birthday_confetti01_default01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	56085	birthday_confetti01_sparse01	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	56087	birthday_confetti01_sparse02	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50037	birthday_falador_party_room_support	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50031	birthday_falador_party_room_table	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50032	birthday_falador_party_room_table_end	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	50033	birthday_falador_party_room_table_end_mirror	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	28678	birthday_party_room_curtains	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	16375	birthday_party_room_curtains_big	seasonal	configs/seasonal.loc	medium	birthday event decor
+loc	60646	black_wall02	general	configs/black.loc	low	near general
+loc	1909	blackpaintedbrickwall_1	general	configs/blackpaintedbrickwall.loc	low	near general
+loc	1910	blackpaintedbrickwall_2	general	configs/blackpaintedbrickwall.loc	low	near general
+loc	60773	blocking_milk	quests/quest_idesofmilk	configs/idesofmilk.loc	high	cowboss idesofmilk neighbours
+loc	43689	blood_fountain	skill_runecraft	configs/runecraft.loc	low	blood temple; near gotr
+loc	43690	blood_skew_steps	skill_runecraft	configs/runecraft.loc	low	blood temple; near gotr
+loc	43691	blood_skew_steps_corner	skill_runecraft	configs/runecraft.loc	low	blood temple; near gotr
+loc	61146	bloodsplatter3_light_offset_a	areas/area_vampyrium	configs/vampyrium.loc	medium	neighbours vampyrium
+loc	61147	bloodsplatter3_light_offset_b	areas/area_vampyrium	configs/vampyrium.loc	medium	neighbours vampyrium
+loc	61148	bloodsplatter3_light_offset_c	areas/area_vampyrium	configs/vampyrium.loc	medium	neighbours vampyrium
+loc	61149	bloodsplatter3_light_offset_d	areas/area_vampyrium	configs/vampyrium.loc	medium	neighbours vampyrium
+loc	43480	bloodtemple_crystal_blood	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43502	bloodtemple_dark_wave	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43506	bloodtemple_glow01_small01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43505	bloodtemple_glow01_tall01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43507	bloodtemple_glow01_wide01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43503	bloodtemple_rain01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43504	bloodtemple_rain02	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43508	bloodtemple_skeleton	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43482	bloodtemple_skull_floating01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43483	bloodtemple_skull_floating02	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43500	bloodtemple_skull_floating03	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	43501	bloodtemple_skull_pile01	skill_runecraft	configs/runecraft.loc	medium	blood altar temple
+loc	26576	blue_fire	general	configs/blue.loc	low	names general
+loc	2419	blue_icon	general	configs/blue.loc	low	near ids only
+loc	1041	bluemoonsign	areas/varrock	configs/varrock.loc	low	Blue Moon Inn sign
+loc	1388	body_root1	skill_woodcutting	configs/woodcutting.loc	low	near woodcutting
+loc	1389	body_root2	skill_woodcutting	configs/woodcutting.loc	low	near woodcutting
+loc	1385	body_roots_1	skill_woodcutting	configs/woodcutting.loc	low	near woodcutting
+loc	1386	body_roots_2	skill_woodcutting	configs/woodcutting.loc	low	near woodcutting
+loc	1387	body_roots_3	skill_woodcutting	configs/woodcutting.loc	low	near woodcutting
+loc	1233	bodyvine_corner	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1235	bodyvine_diag1	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1236	bodyvine_diag2	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1237	bodyvine_diag3	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1238	bodyvine_diagfiller	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1239	bodyvine_end	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1240	bodyvine_end_diag	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1234	bodyvine_junction	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	1232	bodyvine_straight	areas/area_shilo	configs/shilo.loc	low	near shilo
+loc	14016	bone_crate_1	quests/quest_ragandboneman	configs/ragandboneman.loc	high	rag and bone neighbours
+loc	14017	bone_crate_2	quests/quest_ragandboneman	configs/ragandboneman.loc	high	rag and bone neighbours
+loc	7835	bone_lair_black_blank_corner_space_01	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	14879	bone_lair_black_blank_plinth_space_01	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7833	bone_lair_black_blank_space_01	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7834	bone_lair_black_blank_space	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7830	bone_lair_corner_peice_04	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7831	bone_lair_crumpled_wall_01	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7832	bone_lair_crumpled_wall_01_m	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7823	bone_lair_wall_01	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7824	bone_lair_wall_02	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7825	bone_lair_wall_03	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7826	bone_lair_wall_04	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7827	bone_lair_wall_05	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7828	bone_lair_wall_06	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	7829	bone_lair_wall_corner_03	minigames/game_clanwars	configs/clanwars.loc	medium	bone lair neighbours clanwars
+loc	21761	bone_pillar_01	general	configs/bone.loc	low	near general
+loc	21762	bone_pillar_grad_01	general	configs/bone.loc	low	near general
+loc	51659	bones_wyrm01_colossal03	areas/area_varlamore	configs/varlamore.loc	medium	family bones_wyrm varlamore
+loc	27468	hosidius_fence_vine_end_m	areas/area_hosidius	configs/hosidius.loc	high	stem hosidius
+loc	10789	boulder_group	general	configs/boulder.loc	low	near general

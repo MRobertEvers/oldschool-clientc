@@ -259,7 +259,7 @@ anywhere in the interface or the container.
 | Sell-op handler on shopside's `items` grid | Corpus gap (§2, §3) — shopside's own script isn't in this decompile; re-decompile before scoping precisely | **not implemented**, exact op shape unconfirmed |
 | A `.varp` overlay declaring `bank_closing` (backs `shop_quantity`) `transmit=yes` | Without it the quantity-mode selector resets every session; any write must be read-modify-write since the varp is shared with bank's own bit ranges | **not declared** anywhere — `server/scripts/osrs243/interface_bank/configs/bank.varp` doesn't mention it |
 | Restock-over-time mechanism | LostCity ticks stock back toward a baseline every world tick (§6) | **not implemented** — no restock concept exists in ToriRSServer at all |
-| `[opnpc]` triggers that call an actual `openshop` | Currently stubbed on purpose: `generalshopkeeper1`'s op3 just says "I've nothing to trade just now" (`areas/lumbridge/scripts/tutors.rs2`); `bob.rs2` states outright the shop container/`oc_cost`/`oc_param` machinery doesn't exist yet | **stubbed, acknowledged in-content** |
+| `[opnpc]` triggers that call an actual `openshop` | Currently stubbed on purpose: `generalshopkeeper1`'s op3 just says "I've nothing to trade just now" (`areas/area_lumbridge/scripts/tutors.rs2`); `bob.rs2` states outright the shop container/`oc_cost`/`oc_param` machinery doesn't exist yet | **stubbed, acknowledged in-content** |
 
 ---
 

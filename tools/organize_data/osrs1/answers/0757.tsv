@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	4687	npc_4687	npc	configs/ice_giant.npc	medium	Ice giant; generic
+npc	4702	npc_4702	npc	configs/black_demon.npc	medium	Black Demon; generic
+npc	4703	npc_4703	npc	configs/black_demon.npc	medium	Black Demon; generic
+npc	4705	npc_4705	npc	configs/black_demon.npc	medium	Black Demon; generic
+npc	4706	npc_4706	npc	configs/moss_giant.npc	medium	Moss giant; generic
+npc	4707	npc_4707	areas/area_lumbridge	configs/lumbridge.npc	low	combat tutor; near lumbridge tutors
+npc	4711	npc_4711	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4712	npc_4712	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4713	npc_4713	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4714	npc_4714	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4715	npc_4715	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4717	npc_4717	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	near and names quest
+npc	4718	npc_4718	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	Meiyerditch citizen; near quest ids
+npc	4720	npc_4720	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	Meiyerditch citizen; near quest ids
+npc	4762	npc_4762	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	near darknessofhallowvale ids
+npc	4764	npc_4764	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	near darknessofhallowvale ids
+npc	4766	npc_4766	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	near darknessofhallowvale ids
+npc	4772	npc_4772	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4773	npc_4773	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4774	npc_4774	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4775	npc_4775	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4776	npc_4776	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4777	npc_4777	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4778	npc_4778	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4779	npc_4779	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4780	npc_4780	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4781	npc_4781	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4782	npc_4782	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyres; near quest ids
+npc	4792	npc_4792	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4793	npc_4793	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4794	npc_4794	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4795	npc_4795	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4796	npc_4796	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4799	npc_4799	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4800	npc_4800	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4803	npc_4803	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4804	npc_4804	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4805	npc_4805	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4806	npc_4806	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4807	npc_4807	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4808	npc_4808	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4809	npc_4809	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4810	npc_4810	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4811	npc_4811	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4812	npc_4812	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4813	npc_4813	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4814	npc_4814	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4815	npc_4815	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4816	npc_4816	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4817	npc_4817	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4821	npc_4821	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4822	npc_4822	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4823	npc_4823	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4824	npc_4824	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4825	npc_4825	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4826	npc_4826	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4827	npc_4827	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4828	npc_4828	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4829	npc_4829	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4830	npc_4830	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4831	npc_4831	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4832	npc_4832	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4833	npc_4833	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4834	npc_4834	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4835	npc_4835	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4836	npc_4836	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4837	npc_4837	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4838	npc_4838	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4839	npc_4839	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4840	npc_4840	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4841	npc_4841	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4842	npc_4842	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4843	npc_4843	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4844	npc_4844	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4845	npc_4845	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4846	npc_4846	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4847	npc_4847	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4848	npc_4848	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4849	npc_4849	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4850	npc_4850	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4851	npc_4851	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4852	npc_4852	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	medium	vampyre cast; near quest ids
+npc	4853	npc_4853	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4854	npc_4854	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4855	npc_4855	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4857	npc_4857	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4858	npc_4858	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4859	npc_4859	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4860	npc_4860	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace
+npc	4861	npc_4861	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	Sarius/Vanstrom; names darkmeyer
+npc	4862	npc_4862	quests/quest_darknessofhallowvale	configs/darknessofhallowvale.npc	low	Sarius/Vanstrom; names darkmeyer
+npc	4863	npc_4863	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4864	npc_4864	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4865	npc_4865	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4866	npc_4866	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4867	npc_4867	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4868	npc_4868	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4869	npc_4869	quests/quest_seaslug	configs/seaslug.npc	medium	Kennith/Holgart; names seaslug
+npc	4871	npc_4871	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4874	npc_4874	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4875	npc_4875	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4877	npc_4877	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4880	npc_4880	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4881	npc_4881	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4882	npc_4882	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4891	npc_4891	quests/quest_theslugmenace	configs/theslugmenace.npc	medium	names theslugmenace; near ids
+npc	4897	npc_4897	quests/quest_recruitmentdrive	configs/recruitmentdrive.npc	medium	Sir Tinley; names recruitmentdrive
+npc	4898	npc_4898	npc	configs/hobgoblin.npc	low	Hobgoblin; generic
+npc	4899	npc_4899	areas/area_lumbridge	configs/lumbridge.npc	low	tutor; near lumbridge ids
+npc	4903	npc_4903	areas/area_lumbridge	configs/lumbridge.npc	low	tutor; near lumbridge ids
+npc	4907	npc_4907	areas/area_lumbridge	configs/lumbridge.npc	low	tutor; near lumbridge ids
+npc	4908	npc_4908	skill_fishing	configs/fishing.npc	medium	Fishing spot; names fishing
+npc	4912	npc_4912	quests/quest_elementalworkshopii	configs/elementalworkshopii.npc	medium	names elementalworkshopii
+npc	4915	npc_4915	quests/quest_elementalworkshopii	configs/elementalworkshopii.npc	medium	names elementalworkshopii
+npc	4916	npc_4916	quests/quest_elementalworkshopii	configs/elementalworkshopii.npc	medium	names elementalworkshopii
+npc	4919	npc_4919	quests/quest_elementalworkshopii	configs/elementalworkshopii.npc	medium	names elementalworkshopii
+npc	4922	npc_4922	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4923	npc_4923	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4926	npc_4926	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4927	npc_4927	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4938	npc_4938	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4939	npc_4939	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4942	npc_4942	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4943	npc_4943	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4944	npc_4944	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4945	npc_4945	npc	configs/giant_rat.npc	low	Giant rat; generic
+npc	4947	npc_4947	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4948	npc_4948	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4949	npc_4949	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4950	npc_4950	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4951	npc_4951	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4952	npc_4952	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4953	npc_4953	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4954	npc_4954	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4955	npc_4955	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4956	npc_4956	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4958	npc_4958	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4959	npc_4959	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4961	npc_4961	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4962	npc_4962	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4963	npc_4963	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4964	npc_4964	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4965	npc_4965	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4966	npc_4966	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	My Arm cast; names quest
+npc	4969	npc_4969	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	Drunken dwarf leg; names quest
+npc	4970	npc_4970	quests/quest_myarmsbigadventure	configs/myarmsbigadventure.npc	medium	Drunken dwarf leg; names quest
+npc	4974	npc_4974	transport_ship	configs/transport_ship.npc	low	Captain Barnaby ferry; no area
+npc	4975	npc_4975	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4984	npc_4984	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4985	npc_4985	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4986	npc_4986	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4987	npc_4987	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4988	npc_4988	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4993	npc_4993	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4994	npc_4994	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4995	npc_4995	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	4999	npc_4999	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	5000	npc_5000	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	5001	npc_5001	quests/quest_desertrescue	configs/desertrescue.npc	medium	Tourist Trap cast; near ids
+npc	5002	npc_5002	quests/quest_desertrescue	configs/desertrescue.npc	medium	Guard; near Tourist Trap guards
+npc	5017	npc_5017	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5018	npc_5018	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5019	npc_5019	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5023	npc_5023	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5024	npc_5024	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5025	npc_5025	quests/quest_desertrescue	configs/desertrescue.npc	low	Gublinch/Jack; near desertrescue ids
+npc	5026	npc_5026	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5027	npc_5027	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5040	npc_5040	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5041	npc_5041	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5042	npc_5042	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5043	npc_5043	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5044	npc_5044	minigames/minigame_barbarianassault	configs/barbarianassault.npc	high	Penance/egg launcher; names BA
+npc	5049	npc_5049	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5050	npc_5050	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5051	npc_5051	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5052	npc_5052	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5062	npc_5062	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5063	npc_5063	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5064	npc_5064	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5065	npc_5065	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	medium	Auguste; names enlightenedjourney
+npc	5066	npc_5066	quests/quest_enlightenedjourney	configs/enlightenedjourney.npc	low	near enlightenedjourney ids
+npc	5067	npc_5067	npc	configs/shark.npc	low	Shark; generic
+npc	5068	npc_5068	npc	configs/shark.npc	low	Shark; generic
+npc	5069	npc_5069	npc	configs/shark.npc	low	Shark; generic
+npc	5070	npc_5070	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5071	npc_5071	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5077	npc_5077	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5078	npc_5078	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5090	npc_5090	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5091	npc_5091	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5092	npc_5092	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5093	npc_5093	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5094	npc_5094	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5095	npc_5095	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5096	npc_5096	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5097	npc_5097	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5101	npc_5101	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5102	npc_5102	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5106	npc_5106	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5107	npc_5107	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5108	npc_5108	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5112	npc_5112	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5113	npc_5113	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5118	npc_5118	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5119	npc_5119	skill_hunter	configs/hunter.npc	medium	hunting creature; near and names hunter
+npc	5124	npc_5124	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5125	npc_5125	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5126	npc_5126	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5127	npc_5127	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5128	npc_5128	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5129	npc_5129	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5134	npc_5134	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5135	npc_5135	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5136	npc_5136	quests/quest_eaglepeak	configs/eaglepeak.npc	medium	Nickolaus/eagle cast; names quest
+npc	5139	npc_5139	skill_hunter	configs/hunter.npc	low	names skill_hunter 4
+npc	5141	npc_5141	quests/quest_eaglepeak	configs/eaglepeak.npc	low	near eaglepeak ids
+npc	5142	npc_5142	quests/quest_eaglepeak	configs/eaglepeak.npc	low	near eaglepeak ids
+npc	5143	npc_5143	quests/quest_eaglepeak	configs/eaglepeak.npc	low	near eaglepeak ids
+npc	5144	npc_5144	quests/quest_eaglepeak	configs/eaglepeak.npc	low	near eaglepeak ids
+npc	5145	npc_5145	quests/quest_eaglepeak	configs/eaglepeak.npc	low	near eaglepeak ids
+npc	5148	npc_5148	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5149	npc_5149	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5150	npc_5150	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5151	npc_5151	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5152	npc_5152	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5153	npc_5153	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5154	npc_5154	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5155	npc_5155	areas/area_lumbridge	configs/lumbridge.npc	low	Sheep; near lumbridge lambs
+npc	5157	npc_5157	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5158	npc_5158	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5159	npc_5159	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5160	npc_5160	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5161	npc_5161	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5162	npc_5162	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5163	npc_5163	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5164	npc_5164	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5165	npc_5165	general_use	configs/sheep.npc	low	Sheep; near general_use sheep
+npc	5174	npc_5174	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5175	npc_5175	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5176	npc_5176	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5177	npc_5177	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5178	npc_5178	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5179	npc_5179	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5180	npc_5180	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5181	npc_5181	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5182	npc_5182	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5183	npc_5183	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5184	npc_5184	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower
+npc	5185	npc_5185	quests/quest_itwatchtower	configs/itwatchtower.npc	medium	ogre cast; used_by chain itwatchtower

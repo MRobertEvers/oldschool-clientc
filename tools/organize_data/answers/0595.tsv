@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+struct	93	struct_93	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	299	struct_299	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	300	struct_300	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	301	struct_301	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	302	struct_302	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	303	struct_303	interface_settings_side	configs/settings_side.struct	low	near settings; enum 4803/3508 only
+struct	305	struct_305	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	306	struct_306	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	307	struct_307	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	308	struct_308	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	309	struct_309	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	310	struct_310	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	311	struct_311	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	312	struct_312	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	313	struct_313	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	314	struct_314	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	315	struct_315	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	316	struct_316	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	318	struct_318	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	319	struct_319	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	320	struct_320	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	322	struct_322	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	324	struct_324	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	325	struct_325	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	329	struct_329	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	330	struct_330	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	331	struct_331	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	332	struct_332	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	333	struct_333	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	334	struct_334	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	335	struct_335	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	336	struct_336	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	337	struct_337	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	338	struct_338	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	339	struct_339	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	344	struct_344	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	345	struct_345	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	346	struct_346	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	347	struct_347	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	352	struct_352	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	353	struct_353	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	354	struct_354	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	355	struct_355	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	356	struct_356	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	357	struct_357	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	358	struct_358	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	359	struct_359	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	424	struct_424	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	360	struct_360	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	361	struct_361	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	362	struct_362	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	363	struct_363	areas/area_clan_hall	configs/clan_hall.struct	low	clan piano keys; clan hall
+struct	364	struct_364	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	365	struct_365	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	367	struct_367	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	368	struct_368	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	369	struct_369	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	370	struct_370	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	371	struct_371	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct		pyre_logs	minigames/game_mortton	configs/flamtaer_pyre.struct	high	pyre params; pyre loc/obj users
+struct	372	struct_372	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	373	struct_373	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	374	struct_374	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	375	struct_375	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	376	struct_376	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	377	struct_377	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	391	struct_391	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	392	struct_392	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	393	struct_393	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	394	struct_394	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	937	struct_937	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	395	struct_395	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	396	struct_396	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	397	struct_397	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	398	struct_398	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	401	struct_401	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	402	struct_402	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	403	struct_403	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	406	struct_406	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	407	struct_407	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	408	struct_408	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	409	struct_409	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	411	struct_411	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	412	struct_412	minigames/minigame_toa	configs/toa.struct	high	ToA raid titles/invocations text
+struct	588	struct_588	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	589	struct_589	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	590	struct_590	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	591	struct_591	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	689	struct_689	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	690	struct_690	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	691	struct_691	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	692	struct_692	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	693	struct_693	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	694	struct_694	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	695	struct_695	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	696	struct_696	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	697	struct_697	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	698	struct_698	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	699	struct_699	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	700	struct_700	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	701	struct_701	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	702	struct_702	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	703	struct_703	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	704	struct_704	skill_combat	configs/combat.struct	low	combat path tasks; no owner
+struct	717	struct_717	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	724	struct_724	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	725	struct_725	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	726	struct_726	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	727	struct_727	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	728	struct_728	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	729	struct_729	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	730	struct_730	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	731	struct_731	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	732	struct_732	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	733	struct_733	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	734	struct_734	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	735	struct_735	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	736	struct_736	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	737	struct_737	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	738	struct_738	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	740	struct_740	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	741	struct_741	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	742	struct_742	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	743	struct_743	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	744	struct_744	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	745	struct_745	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	746	struct_746	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	747	struct_747	interface_collection	configs/collection.struct	low	near ids only
+struct	748	struct_748	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	749	struct_749	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	750	struct_750	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	751	struct_751	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	765	struct_765	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	766	struct_766	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	767	struct_767	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	768	struct_768	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	771	struct_771	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	772	struct_772	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	773	struct_773	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	774	struct_774	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	776	struct_776	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	780	struct_780	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	781	struct_781	interface_chrome	configs/chrome.struct	low	welcome screen/crm popups
+struct	782	struct_782	interface_chrome	configs/chrome.struct	low	welcome screen/crm popups
+struct	783	struct_783	interface_chrome	configs/chrome.struct	low	welcome screen/crm popups
+struct	784	struct_784	interface_chrome	configs/chrome.struct	low	welcome screen/crm popups
+struct	785	struct_785	interface_chrome	configs/chrome.struct	low	welcome screen/crm popups
+struct	844	struct_844	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	845	struct_845	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	846	struct_846	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	847	struct_847	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	848	struct_848	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	849	struct_849	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	852	struct_852	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	853	struct_853	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	854	struct_854	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	883	struct_883	interface_logout	configs/logout.struct	low	world/website links of logout panel
+struct	888	struct_888	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	889	struct_889	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	908	struct_908	interface_settings_side	configs/settings_side.struct	low	near settings; enum 4803/3508 only
+struct	948	struct_948	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	951	struct_951	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	952	struct_952	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	953	struct_953	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	954	struct_954	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	955	struct_955	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	968	struct_968	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	975	struct_975	interface_settings_side	configs/settings_side.struct	low	near settings; enum 4803/3508 only
+struct	976	struct_976	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	989	struct_989	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	996	struct_996	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1012	struct_1012	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1022	struct_1022	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1055	struct_1055	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1078	struct_1078	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1079	struct_1079	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1081	struct_1081	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1084	struct_1084	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1085	struct_1085	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1086	struct_1086	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1087	struct_1087	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1088	struct_1088	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1089	struct_1089	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1090	struct_1090	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1091	struct_1091	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1092	struct_1092	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1093	struct_1093	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1094	struct_1094	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	6261	struct_6261	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	1095	struct_1095	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1096	struct_1096	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1097	struct_1097	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1098	struct_1098	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1099	struct_1099	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1100	struct_1100	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1101	struct_1101	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1103	struct_1103	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1106	struct_1106	interface_settings_side	configs/settings_side.struct	low	near settings; enum 4803/3508 only
+struct	1108	struct_1108	seasonal	configs/seasonal.struct	medium	Leagues settings entries
+struct	1109	struct_1109	seasonal	configs/seasonal.struct	medium	Leagues settings entries
+struct	1110	struct_1110	seasonal	configs/seasonal.struct	medium	Leagues settings entries
+struct	1111	struct_1111	seasonal	configs/seasonal.struct	medium	Leagues settings entries
+struct	1112	struct_1112	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	1113	struct_1113	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	1114	struct_1114	interface_settings_side	configs/settings_side.struct	low	boss notification options; enums 4213/4214
+struct	1122	struct_1122	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1127	struct_1127	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	1128	struct_1128	general	configs/league_relics.struct	medium	league relic perks; names general dbrows
+struct	1136	struct_1136	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1137	struct_1137	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1138	struct_1138	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1139	struct_1139	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1140	struct_1140	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1141	struct_1141	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1142	struct_1142	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1143	struct_1143	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1144	struct_1144	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1145	struct_1145	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1146	struct_1146	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1147	struct_1147	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1148	struct_1148	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1149	struct_1149	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1150	struct_1150	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1151	struct_1151	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1152	struct_1152	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1153	struct_1153	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1154	struct_1154	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1155	struct_1155	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1156	struct_1156	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1157	struct_1157	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1158	struct_1158	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1159	struct_1159	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1160	struct_1160	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1161	struct_1161	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1162	struct_1162	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1163	struct_1163	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1164	struct_1164	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1165	struct_1165	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1166	struct_1166	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1167	struct_1167	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	4442	struct_4442	interface_combat_achievements	configs/ca.struct	medium	combat achievements tasks; user enum
+struct	1168	struct_1168	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1169	struct_1169	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	4658	struct_4658	interface_settings_side	configs/settings_side.struct	medium	settings entry; enum 4024/4025 users
+struct	1170	struct_1170	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1171	struct_1171	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1172	struct_1172	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1173	struct_1173	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1174	struct_1174	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1175	struct_1175	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1176	struct_1176	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1177	struct_1177	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1178	struct_1178	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1179	struct_1179	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1180	struct_1180	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks
+struct	1181	struct_1181	seasonal	configs/seasonal.struct	medium	league XP/mastery/tasks

@@ -34,11 +34,11 @@
  *                                                    interface_chat/configs/chat.constant
  *   ~p_choice2 / ~p_choice3 / ~p_choice2_header      interface_chat/scripts/chat.rs2
  *   switch_int ... case 1 :                          quests/quest_cook/scripts/quest_cook.rs2
- *   case default :                                   areas/alkharid/scripts/tanner.rs2
- *   "Start the <Quest> quest?", @q_mes@...</col>,    areas/ardougne_east/scripts/brother_omad.rs2
+ *   case default :                                   areas/area_alkharid/scripts/tanner.rs2
+ *   "Start the <Quest> quest?", @q_mes@...</col>,    areas/area_ardougne_east/scripts/brother_omad.rs2
  *   ~objbox
  *   inv_freespace / inv_add / inv_total              quests/quest_animalmagnetism/scripts/anma.rs2
- *   loc_change(<loc>, <ticks>)                       areas/alkharid/scripts/misc_locs.rs2
+ *   loc_change(<loc>, <ticks>)                       areas/area_alkharid/scripts/misc_locs.rs2
  *   [opheld1,<obj>], ~mesbox                         areas/area_gnome/scripts/gnome_cocktail_guide.rs2
  *   [proc,<name>]()(boolean), return(true)           areas/area_gnome/scripts/gnome_restaurant.rs2
  *   [debugproc,<name>], p_telejump(<coord>)          quests/quest_cook/scripts/quest_cook.rs2,
@@ -56,7 +56,7 @@
  *   %varp_torirs_map_instance_handle, npc_add           ([proc,iom_arena_enter], [proc,iom_arena_leave])
  *   ~fade_screen, ~cutscene_lock / _hud_lock /       general/scripts/fade_move.rs2,
  *   _unlock / _hud_unlock, cam_moveto, cam_lookat    general/scripts/cutscene_frame.rs2
- *   maxrange, defaultmode=patrol, patrol<N>          areas/lumbridge/configs/lumbridge.npc [hans]
+ *   maxrange, defaultmode=patrol, patrol<N>          areas/area_lumbridge/configs/lumbridge.npc [hans]
  *   ^journal_todo / _highlight / _done,              quests/quest_cook/scripts/cook_journal.rs2,
  *   ~quest_journal                                   interface_questjournal/configs/questjournal.constant
  */

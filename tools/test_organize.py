@@ -245,9 +245,11 @@ def write_lists(tree, rev, types):
               "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
 
 
-def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None):
+def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None, allow_unpack=True):
     args = [cp, "organize", os.path.join(root, "pack", world, "pack_revconfig_%s.ini" % world).replace(os.sep, "/"),
             "--resolved", resolved, "--report", report]
+    if allow_unpack:
+        args.append("--allow-unpack")
     if missed:
         args.append("--missed=" + missed)
     return run(args, what or "organize %s (--missed=%s)" % (world, missed), want_rc)
@@ -302,7 +304,7 @@ def main():
         dry = os.path.join(work, "dry")
         run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
              "--resolved",
-             resolved, "--missed=standard", "--dry-run", dry], "a --missed=standard dry run")
+             resolved, "--missed=standard", "--dry-run", dry, "--allow-unpack"], "a --missed=standard dry run")
         town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
         check("[fx_absent]\nsize=5\nparam=default\nscope=temp\nrestock=no\nallstock=no\nstackall=no\n"
               "stock=empty\n" in town, "  standard: the missed record states the table's values")
@@ -317,7 +319,7 @@ def main():
             (("scope", "perm"), ("restock", "no"), ("allstock", "yes"), ("stackall", "no"), ("stock", "empty"))))
         dry = os.path.join(work, "dry_eff")
         run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
-             "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run", dry],
+             "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run", dry, "--allow-unpack"],
             "a --missed=effective dry run")
         town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
         check("[fx_absent]\nsize=5\nparam=default\nscope=perm\nrestock=no\nallstock=yes\nstackall=no\n"
@@ -326,12 +328,19 @@ def main():
         write(eff, "".join(l for l in read(eff).splitlines(True) if "\tstock\t" not in l))
         out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
                    "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run",
-                   os.path.join(work, "dry_eff2")], "a missed field with no effective value fails", 1)
+                   os.path.join(work, "dry_eff2"), "--allow-unpack"], "a missed field with no effective value fails", 1)
         check("inv [fx_absent]: --missed=effective: no effective value for stock" in out, "  ... naming it")
         out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
                    "--resolved", resolved, "--missed=effective", "--dry-run", os.path.join(work, "dry_eff3")],
                   "--missed=effective without --effective is refused", 1)
         check("go together" in out and snapshot(root) == snap, "  ... and nothing in the tree moved")
+
+        # 6e. a record whose home is `_unpack`, without --allow-unpack: an error
+        # naming it (the dump is the cache's raw dump, which git does not keep)
+        out = organize(cp, root, REV, resolved, os.path.join(work, "r1b"), allow_unpack=False, want_rc=1,
+                       what="a record resolved to _unpack fails the run without --allow-unpack")
+        check("resolved to _unpack: the dump is the cache's raw dump, which git does not keep" in out and
+              snapshot(root) == snap, "  ... naming it, and nothing in the tree moved")
 
         # The real run, both worlds, --missed=keep.
         organize(cp, root, REV, resolved, os.path.join(work, "r2"))

@@ -493,7 +493,7 @@ the default login camera looks past it.
   roster (`tools/gen_spawns.py` rewrites that directory wholesale from an
   external dump that predates the April 2026 update), so they are spawned from
   a hand-authored `canoes/configs/canoes.spawn` instead — the same escape hatch
-  `areas/lumbridge/configs/lumbridge.spawn` already uses.
+  `areas/area_lumbridge/configs/lumbridge.spawn` already uses.
 - Axe success rates: the wiki publishes a per-axe/per-level probability curve
   for the *chop*. The station chop is modelled on the same `stat_random`
   low/high interpolation woodcutting uses rather than that curve, and

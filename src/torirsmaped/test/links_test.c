@@ -78,9 +78,9 @@ test_tanner(void)
         const char* want;
         enum ToriRSMapEdLinkOrigin origin;
     } cases[] = {
-        { "osrs243", "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OWN },
-        { "torirs", "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OFFICIAL },
-        { "torirs_extras", "server/scripts/torirs_extras/replaces/areas/alkharid/scripts/tanner.rs2",
+        { "osrs243", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OWN },
+        { "torirs", "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", TORIRSMAPED_LINK_OFFICIAL },
+        { "torirs_extras", "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2",
             TORIRSMAPED_LINK_OWN_COPY },
     };
     for( size_t c = 0; c < sizeof(cases) / sizeof(cases[0]); c++ )
@@ -132,7 +132,7 @@ test_compile_sets(void)
     CHECK(!ToriRSMapEd_CompileSetHas(&a, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"),
         "osrs243 compiles no world's copy");
     CHECK(ToriRSMapEd_CompileSetHas(&x, "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2")
-              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/replaces/areas/alkharid/scripts/tanner.rs2"),
+              && !ToriRSMapEd_CompileSetHas(&t, "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2"),
         "torirs_extras compiles torirs's copies; torirs none of torirs_extras's");
     CHECK(t.file_count < a.file_count + 200 && t.file_count > a.file_count && x.file_count > t.file_count,
         "the sets grow by the worlds' own files (osrs243 %d, torirs %d, torirs_extras %d)", a.file_count,
@@ -184,7 +184,7 @@ test_torirs_lookups(void)
 
     n = ToriRSMapEd_LinksForEntity(&set, &index, "npc", "hans", NULL, rows, ROWS);
     hit = effective(rows, n, "opnpc1");
-    CHECK(hit && strcmp(hit->rel, "server/scripts/osrs243/areas/lumbridge/scripts/hans.rs2") == 0,
+    CHECK(hit && strcmp(hit->rel, "server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2") == 0,
         "hans: %d handler rows, [opnpc1,hans] at %s:%d", n, hit ? hit->rel : "(none)", hit ? hit->line : 0);
     CHECK(effective(rows, n, "ai_queue5") != NULL, "hans's ai_queue5 is found as an npc trigger");
 
@@ -299,7 +299,7 @@ test_add_rules(void)
         "rule 3, this one only: %s (%s)", plan.rel, plan.note);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "tanner", NULL, "opnpc1", NULL, NULL, &plan);
-    CHECK(rule == 4 && strcmp(plan.copy_of, "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2") == 0,
+    CHECK(rule == 4 && strcmp(plan.copy_of, "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2") == 0,
         "rule 4: [opnpc1,tanner] is official: make torirs's copy of %s:%d", plan.copy_of, plan.copy_line);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &t, &it, "npc", "", NULL, "opnpc1", NULL, "fishfolk", &plan);
@@ -307,7 +307,7 @@ test_add_rules(void)
         "rule 5: a quest context -> %s", plan.rel);
 
     rule = ToriRSMapEd_LinksPlanAdd(g_content, &a, &ia, "npc", "tanner", NULL, "ai_queue20", NULL, NULL, &plan);
-    CHECK(rule == 1 && strcmp(plan.rel, "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2") == 0
+    CHECK(rule == 1 && strcmp(plan.rel, "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2") == 0
               && strstr(plan.note, "every world built on it") != NULL,
         "on a labelled revision the revision's own file: %s (%s)", plan.rel, plan.note);
 
@@ -524,7 +524,7 @@ test_make_copy(const char* scratch)
     char why[200];
     const struct ToriRSMapEdLink* hit;
     int n;
-    const char* official = "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2";
+    const char* official = "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2";
     char* sources_before = NULL;
     long sources_size = 0;
 
@@ -532,12 +532,12 @@ test_make_copy(const char* scratch)
     mkdir(root, 0755);
     CHECK(copy_tree_part(root, "pack/torirs") && copy_tree_part(root, "pack/torirs_extras")
               && copy_tree_part(root, "server/scripts/torirs")
-              && copy_tree_part(root, "server/scripts/osrs243/areas/alkharid")
+              && copy_tree_part(root, "server/scripts/osrs243/areas/area_alkharid")
               && copy_tree_part(root, "server/scripts/osrs243/skill_cooking"),
         "a scratch copy of part of the tree");
     CHECK(ToriRSMapEd_CompileSetLoad(root, "torirs", &set, why, sizeof(why)), "torirs's set over the copy");
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, official, &plan) == TORIRSMAPED_COPY_OK
-              && strcmp(plan.copy, "server/scripts/torirs/replaces/areas/alkharid/scripts/tanner.rs2") == 0
+              && strcmp(plan.copy, "server/scripts/torirs/replaces/areas/area_alkharid/scripts/tanner.rs2") == 0
               && strlen(plan.hash) == 16,
         "Make torirs's copy of tanner.rs2 -> %s (official hash %s)", plan.copy, plan.hash);
     {
@@ -547,7 +547,7 @@ test_make_copy(const char* scratch)
         char from[1400];
         char path[1400];
         FILE* f;
-        snprintf(path, sizeof(path), "%s/server/scripts/torirs/replaces/areas/alkharid/scripts", root);
+        snprintf(path, sizeof(path), "%s/server/scripts/torirs/replaces/areas/area_alkharid/scripts", root);
         snprintf(from, sizeof(from), "%s/%s", root, official);
         CHECK(make_dirs(path), "the copy's folder is made");
         snprintf(path, sizeof(path), "%s/%s", root, plan.copy);
@@ -617,7 +617,7 @@ test_make_copy(const char* scratch)
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/torirs/thistle/thistle.spawn", &plan)
               == TORIRSMAPED_COPY_REFUSED,
         "a .spawn is refused: %s", plan.why);
-    CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/areas/alkharid/configs/x.npc", &plan)
+    CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/areas/area_alkharid/configs/x.npc", &plan)
               == TORIRSMAPED_COPY_REFUSED,
         "a record file is refused: %s", plan.why);
     CHECK(ToriRSMapEd_LinksPlanCopy(root, &set, "server/scripts/osrs243/nowhere/scripts/none.rs2", &plan)

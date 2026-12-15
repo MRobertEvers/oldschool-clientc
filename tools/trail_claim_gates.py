@@ -34,7 +34,7 @@ import os
 import re
 import sys
 
-GENERATED = "trail/scripts/trail_claim_bindings.rs2"
+GENERATED = "minigames/game_trail/scripts/trail_claim_bindings.rs2"
 
 
 def parse_blocks(path):

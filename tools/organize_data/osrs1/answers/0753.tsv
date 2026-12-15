@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	2187	npc_2187	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2193	npc_2193	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2196	npc_2196	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2202	npc_2202	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2203	npc_2203	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2205	npc_2205	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2206	npc_2206	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2207	npc_2207	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2208	npc_2208	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2209	npc_2209	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2210	npc_2210	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2211	npc_2211	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2212	npc_2212	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2213	npc_2213	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2214	npc_2214	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2215	npc_2215	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2216	npc_2216	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2217	npc_2217	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2218	npc_2218	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2231	npc_2231	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2233	npc_2233	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2236	npc_2236	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2241	npc_2241	areas/area_falador	configs/falador.npc	medium	piglet; names falador
+npc	2243	npc_2243	areas/area_falador	configs/falador.npc	medium	piglet; names falador
+npc	2244	npc_2244	areas/area_lumbridge	configs/lumbridge.npc	medium	Lumbridge Guide
+npc	2245	npc_2245	quests/quest_arena	configs/arena.npc	low	Khazard trooper
+npc	2246	npc_2246	quests/quest_arena	configs/arena.npc	low	Khazard trooper
+npc	2252	npc_2252	npc	configs/crow.npc	low	generic crow
+npc	2253	npc_2253	quests/quest_swansong	configs/swansong.npc	low	Wise Old Man; linked to 3820 swansong
+npc	2256	npc_2256	skill_thieving	configs/thieving.npc	medium	paladin pickpocket
+npc	2257	npc_2257	quests/quest_entertheabyss	configs/entertheabyss.npc	medium	mage of zamorak; names entertheabyss
+npc	2258	npc_2258	quests/quest_entertheabyss	configs/entertheabyss.npc	medium	mage of zamorak; names entertheabyss
+npc	2259	npc_2259	quests/quest_entertheabyss	configs/entertheabyss.npc	medium	mage of zamorak; names entertheabyss
+npc	2260	npc_2260	quests/quest_entertheabyss	configs/entertheabyss.npc	medium	mage of zamorak; names entertheabyss
+npc	2261	npc_2261	quests/quest_entertheabyss	configs/entertheabyss.npc	medium	mage of zamorak; names entertheabyss
+npc	2272	npc_2272	minigames/minigame_roguesden	configs/roguesden.npc	medium	spin blades; names roguesden
+npc	2273	npc_2273	minigames/minigame_roguesden	configs/roguesden.npc	medium	spin blades; names roguesden
+npc	2274	npc_2274	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
+npc	2277	npc_2277	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
+npc	2278	npc_2278	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
+npc	2279	npc_2279	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
+npc	2281	npc_2281	quests/quest_gobdip	configs/gobdip.npc	medium	goblin; names gobdip
+npc	2286	npc_2286	quests/quest_recruitmentdrive	configs/recruitmentdrive.npc	high	Sir Tinley; names and near
+npc	2292	npc_2292	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2295	npc_2295	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2296	npc_2296	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2297	npc_2297	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2298	npc_2298	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2299	npc_2299	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2300	npc_2300	areas/area_desert	configs/desert.npc	medium	magic carpet rug merchants
+npc	2302	npc_2302	areas/area_desert	configs/desert.npc	low	unnamed; names desert
+npc	2303	npc_2303	areas/area_desert	configs/desert.npc	low	unnamed; names desert
+npc	2307	npc_2307	skill_farming	configs/farming.npc	low	near skill_farming
+npc	2314	npc_2314	npc	configs/chicken.npc	medium	generic chicken
+npc	2318	npc_2318	areas/area_falador	configs/falador.npc	medium	piglet; names falador
+npc	2320	npc_2320	areas/area_falador	configs/falador.npc	medium	piglet; names falador
+npc	2329	npc_2329	skill_farming	configs/farming.npc	low	near skill_farming
+npc	2349	npc_2349	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2350	npc_2350	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2351	npc_2351	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2354	npc_2354	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2355	npc_2355	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2358	npc_2358	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2359	npc_2359	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2360	npc_2360	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2361	npc_2361	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2362	npc_2362	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2364	npc_2364	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2366	npc_2366	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2367	npc_2367	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2368	npc_2368	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2369	npc_2369	areas/area_tirannwn	configs/tirannwn.npc	medium	Lletya elves; near tirannwn
+npc	2370	npc_2370	quests/quest_mourningsendparti	configs/mourningsendparti.npc	low	names mourningsendparti
+npc	2371	npc_2371	quests/quest_mourningsendparti	configs/mourningsendparti.npc	low	names mourningsendparti
+npc	2372	npc_2372	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2373	npc_2373	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2374	npc_2374	areas/area_ardougne_west	configs/mourner.npc	medium	mourner; ardougne west mourner file
+npc	2375	npc_2375	quests/quest_rovingelves	configs/rovingelves.npc	medium	Eluned; names rovingelves
+npc	2376	npc_2376	quests/quest_rovingelves	configs/rovingelves.npc	medium	Eluned; names rovingelves
+npc	2381	npc_2381	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2382	npc_2382	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2383	npc_2383	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2384	npc_2384	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2385	npc_2385	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2386	npc_2386	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2387	npc_2387	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2388	npc_2388	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2389	npc_2389	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2390	npc_2390	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2391	npc_2391	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2392	npc_2392	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2393	npc_2393	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2394	npc_2394	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2395	npc_2395	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2396	npc_2396	quests/quest_curseoftheemptylord	configs/curseoftheemptylord.npc	medium	unnamed; names/near curseoftheemptylord
+npc	2403	npc_2403	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2404	npc_2404	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2405	npc_2405	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2406	npc_2406	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2407	npc_2407	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2408	npc_2408	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2409	npc_2409	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2432	npc_2432	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2433	npc_2433	areas/area_keldagrim	configs/keldagrim.npc	low	Keldagrim dwarf; names keldagrim
+npc	2434	npc_2434	quests/quest_arena	configs/arena.npc	medium	ogre shaman; names arena
+npc	2435	npc_2435	quests/quest_viking	configs/viking.npc	medium	Jarvald; names viking
+npc	2436	npc_2436	quests/quest_viking	configs/viking.npc	medium	Jarvald; names viking
+npc	2437	npc_2437	quests/quest_viking	configs/viking.npc	medium	Jarvald; names viking
+npc	2438	npc_2438	quests/quest_viking	configs/viking.npc	medium	Jarvald; names viking
+npc	2441	npc_2441	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2442	npc_2442	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2443	npc_2443	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2444	npc_2444	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2445	npc_2445	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2446	npc_2446	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2447	npc_2447	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2448	npc_2448	quests/quest_horror	configs/horror.npc	low	lighthouse doors; near horror
+npc	2452	npc_2452	quests/quest_crabquest	configs/crabquest.npc	low	giant rock crab; names crabquest
+npc	2455	npc_2455	quests/quest_horror	configs/horror.npc	medium	dagannoth; names horror
+npc	2456	npc_2456	quests/quest_horror	configs/horror.npc	medium	dagannoth; names horror
+npc	2457	npc_2457	quests/quest_horror	configs/horror.npc	low	Wallasalki; near horror
+npc	2459	npc_2459	macro_freaky_forester	configs/macro_freaky_forester.npc	high	pheasant; names freaky forester
+npc	2460	npc_2460	macro_freaky_forester	configs/macro_freaky_forester.npc	high	pheasant; names freaky forester
+npc	2461	npc_2461	macro_freaky_forester	configs/macro_freaky_forester.npc	high	pheasant; names freaky forester
+npc	2462	npc_2462	macro_freaky_forester	configs/macro_freaky_forester.npc	high	pheasant; names freaky forester
+npc	2463	npc_2463	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2464	npc_2464	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2465	npc_2465	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2466	npc_2466	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2467	npc_2467	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2468	npc_2468	macro_events	configs/macro_events.npc	low	evil chicken random event
+npc	2469	npc_2469	macro_frog	configs/macro_frog.npc	medium	frog random event
+npc	2470	npc_2470	macro_frog	configs/macro_frog.npc	medium	frog random event
+npc	2473	npc_2473	macro_frog	configs/macro_frog.npc	medium	frog random event
+npc	2478	npc_2478	macro_evil_bob_island	configs/macro_evil_bob_island.npc	medium	Evil Bob random event
+npc	2479	npc_2479	macro_evil_bob_island	configs/macro_evil_bob_island.npc	medium	Evil Bob random event
+npc	2480	npc_2480	macro_evil_bob_island	configs/macro_evil_bob_island.npc	medium	Evil Bob random event
+npc	2483	npc_2483	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2484	npc_2484	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2485	npc_2485	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2486	npc_2486	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2487	npc_2487	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2488	npc_2488	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2489	npc_2489	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2490	npc_2490	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2491	npc_2491	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2492	npc_2492	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2496	npc_2496	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2497	npc_2497	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2498	npc_2498	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2499	npc_2499	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2500	npc_2500	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2501	npc_2501	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2502	npc_2502	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2503	npc_2503	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2504	npc_2504	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2505	npc_2505	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2506	npc_2506	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2507	npc_2507	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2508	npc_2508	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2509	npc_2509	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2510	npc_2510	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2511	npc_2511	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2512	npc_2512	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2513	npc_2513	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2514	npc_2514	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2515	npc_2515	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2516	npc_2516	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2517	npc_2517	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2518	npc_2518	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2519	npc_2519	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2520	npc_2520	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2521	npc_2521	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2522	npc_2522	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2523	npc_2523	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2524	npc_2524	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2525	npc_2525	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2526	npc_2526	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2527	npc_2527	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2528	npc_2528	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2529	npc_2529	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2530	npc_2530	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2531	npc_2531	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2532	npc_2532	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2533	npc_2533	quests/quest_tbwt	configs/tbwt.npc	medium	Tai Bwo Wannai cast; names tbwt
+npc	2541	npc_2541	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2542	npc_2542	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2543	npc_2543	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2544	npc_2544	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2545	npc_2545	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2546	npc_2546	macro_jekyll	configs/macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	2550	npc_2550	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2551	npc_2551	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2552	npc_2552	quests/quest_kingdomdivided	configs/kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	2567	npc_2567	quests/quest_swansong	configs/swansong.npc	low	Wise Old Man; linked to 3820 swansong
+npc	2568	npc_2568	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2569	npc_2569	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2570	npc_2570	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2571	npc_2571	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2572	npc_2572	areas/draynor	configs/draynor.npc	low	Draynor market people
+npc	2573	npc_2573	macro_pillory	configs/macro_pillory.npc	medium	pillory guard random event
+npc	2578	npc_2578	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	low	Elfinlocks; near gardenoftranquility
+npc	2582	npc_2582	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	trolley; names gardenoftranquility
+npc	2583	npc_2583	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	trolley; names gardenoftranquility
+npc	2584	npc_2584	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	trolley; names gardenoftranquility
+npc	2585	npc_2585	quests/quest_gardenoftranquility	configs/gardenoftranquility.npc	medium	trolley; names gardenoftranquility
+npc	2590	npc_2590	areas/area_varrock	configs/varrock.npc	low	King Roald; game knowledge
+npc	2591	npc_2591	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2592	npc_2592	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2595	npc_2595	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2596	npc_2596	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2597	npc_2597	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2604	npc_2604	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2605	npc_2605	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2606	npc_2606	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2607	npc_2607	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2608	npc_2608	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2609	npc_2609	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2610	npc_2610	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2612	npc_2612	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2613	npc_2613	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2614	npc_2614	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2615	npc_2615	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2616	npc_2616	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2624	npc_2624	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2625	npc_2625	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2627	npc_2627	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2628	npc_2628	areas/area_mor_ul_rek	configs/mor_ul_rek.npc	medium	TzHaar; near mor_ul_rek
+npc	2630	npc_2630	minigames/minigame_fightcave	configs/fightcave.npc	medium	fight cave monsters; names fightcave
+npc	2631	npc_2631	minigames/minigame_fightcave	configs/fightcave.npc	medium	fight cave monsters; names fightcave
+npc	2632	npc_2632	minigames/minigame_fightcave	configs/fightcave.npc	medium	fight cave monsters; names fightcave
+npc	2646	npc_2646	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2647	npc_2647	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2651	npc_2651	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2652	npc_2652	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2653	npc_2653	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2654	npc_2654	quests/quest_atailoftwocats	configs/atailoftwocats.npc	high	names/near atailoftwocats
+npc	2660	npc_2660	areas/area_varrock	configs/varrock.npc	low	Reldo; library
+npc	2661	npc_2661	areas/area_varrock	configs/varrock.npc	low	Reldo; library
+npc	2675	npc_2675	npc	configs/man.npc	low	generic man
+npc	2682	npc_2682	npc	configs/rat.npc	medium	generic rat
+npc	2688	npc_2688	npc	configs/hobgoblin.npc	medium	generic hobgoblin
+npc	2689	npc_2689	npc	configs/frog.npc	medium	generic frog
+npc	2693	npc_2693	npc	configs/duck.npc	medium	generic duck
+npc	2699	npc_2699	npc	configs/guard.npc	low	generic guard
+npc	2704	npc_2704	areas/area_port_sarim	configs/port_sarim.npc	low	guard; names port_sarim
+npc	2705	npc_2705	npc	configs/guard.npc	low	generic guard
+npc	2707	npc_2707	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	low	seagull; names birdsandthewasps
+npc	2708	npc_2708	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	low	seagull; names birdsandthewasps
+npc	2714	npc_2714	quests/quest_curseofarrav	configs/curseofarrav.npc	low	zombie; names curseofarrav

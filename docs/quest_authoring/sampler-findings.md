@@ -66,7 +66,7 @@ yellow 0 when roughly 10 of each were expected, and the cause was not found. The
 showed several drops stacked on the kill tile, so a `click_obj` by bead name may face the wrong copy.
 Count only ZERO-BAR deaths as kills, and log `t.world.obj_near` for every colour right after each
 death, before any pickup. Content imps do not teleport when damaged
-(`areas/lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
+(`areas/area_lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
 and never while in combat.
 
 ## Sample sonnet-b35 (2026-09-29)
@@ -287,7 +287,7 @@ back. All 34 and all 222 shots matched their names.*
 (a) A `goto_tile` INSIDE A DUNGEON CAN JUMP A GATE THAT THE GUIDE NAMES ONLY AS AN ITEM. Bear Your
 Soul went down the Taverley ladder (2884,9796) and then `goto_tile`d to the Cerberus cave mouth at
 2874,9846. That hop skips the dusty-key gate, `deepdungeondoor` at 2924,9803
-(`areas/taverly/dungeon/scripts/jail_doors.rs2`). QH lists the gate only as the required item
+(`areas/area_dungeon/scripts/jail_doors.rs2`). QH lists the gate only as the required item
 "Dusty key, or another way to get into the deep Taverley Dungeon", and helper_coverage read FULL.
 The fix is cheap: put `dusty_key` in the setup (it is a required item, not one a guide step has you
 get), use it on the gate, and walk to `hellhound_cave_entrance_a_01`. Before each `goto_tile`, read

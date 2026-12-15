@@ -1,7 +1,7 @@
 # ladder bonevoyage quest_dir=quest_bonevoyage guide=src/main/java/com/questhelper/helpers/quests/bonevoyage/BoneVoyage.java steps=22 legs=1:1-22@s0
 #(leg.n s<stage> step kind target (x,y,z); npc:x = NpcID.X, loc:x = ObjectID.X, obj:x = ItemID.X, x? = no content symbol; trig = OSRS-Content/osrs-content/server/scripts/<file>:<line>, op1 first, +N more; items = means the row above's)
 leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
-1	1	0	talkToHaig	NpcStep	npc:curator	3257,3448,0	Talk to Curator Haig in the Varrock Museum.			Have you any interesting news? | Sign me up! | Yes.	areas/varrock/scripts/curator.rs2:8 opnpc1; +2
+1	1	0	talkToHaig	NpcStep	npc:curator	3257,3448,0	Talk to Curator Haig in the Varrock Museum.			Have you any interesting news? | Sign me up! | Yes.	areas/area_varrock/scripts/curator.rs2:8 opnpc1; +2
 1	2	5	talkToForeman	NpcStep	npc:vm_canal_barge_foremen_talking	3364,3445,0	Talk to the Barge Foreman north of the Dig Site.				quests/quest_bonevoyage/scripts/bonevoyage.rs2:114 opnpc1
 1	3	10	talkToSawmillOperator	NpcStep	npc:poh_sawmill_opp	3302,3492,0	Talk to the Sawmill Operator north east of Varrock.			I'm here on behalf of the museum archaeological team.	quests/quest_bonevoyage/scripts/bonevoyage.rs2:136 opnpc1
 1	4	11	talkToOperatorInGuildFromGate	ObjectStep<goTalkToOperatorInGuild[default]	loc:wcguild_gater	1657,3504,0	Attempt to enter the Woodcutting Guild on Zeah to talk to the guild's sawmill operator.		Sawmill proposal		skill_woodcutting/scripts/woodcutting_guild.rs2:6 oploc1; +1
@@ -14,8 +14,8 @@ leg	n	stage	step	kind	target	point	text	substeps	items	dialog	triggers
 1	11	23	boardBargeAfterJack	NpcStep	npc:fossilquest_barge_guard_port_prequest	3362,3446,0	Return to the barge.			Can I go onto the barge?	quests/quest_bonevoyage/scripts/bonevoyage.rs2:234 opnpc1; +4
 1	12	23	talkToNavigatorAgain	NpcStep	npc:fossilquest_lead_navigator_quest	3363,3453,1	Talk to the Lead Navigator again.				quests/quest_bonevoyage/scripts/bonevoyage.rs2:271 opnpc1; +2
 1	13	25	talkToOddOldMan	NpcStep	npc:rag_odd_old_man	3360,3505,0	Talk to the Odd Old Man north of the Dig Site.			Talk about lucky charms. | I'm making a cursed voyage.	quests/quest_ragandboneman/scripts/ragandboneman.rs2:6 opnpc1
-1	14	25	talkToApoth	NpcStep	npc:apothecary	3195,3405,0	Talk to the Apothecary in south west Varrock.		Marrentill potion (unf); Vodka	Talk about something else. | Talk about Bone Voyage.	areas/varrock/scripts/apothecary.rs2:8 opnpc1; +1
-1	15	25	talkToApothAgain	NpcStep	npc:apothecary	3195,3405,0	Talk to the Apothecary again.		=	Talk about something else. | Talk about Bone Voyage.	areas/varrock/scripts/apothecary.rs2:8 opnpc1; +1
+1	14	25	talkToApoth	NpcStep	npc:apothecary	3195,3405,0	Talk to the Apothecary in south west Varrock.		Marrentill potion (unf); Vodka	Talk about something else. | Talk about Bone Voyage.	areas/area_varrock/scripts/apothecary.rs2:8 opnpc1; +1
+1	15	25	talkToApothAgain	NpcStep	npc:apothecary	3195,3405,0	Talk to the Apothecary again.		=	Talk about something else. | Talk about Bone Voyage.	areas/area_varrock/scripts/apothecary.rs2:8 opnpc1; +1
 1	16	25	boardBargeWithCharm	NpcStep	npc:fossilquest_barge_guard_port_prequest	3362,3446,0	Board the barge.		Bone charm	Can I go onto the barge?	quests/quest_bonevoyage/scripts/bonevoyage.rs2:234 opnpc1; +4
 1	17	25	boardBargeWithPotion	NpcStep	npc:fossilquest_barge_guard_port_prequest	3362,3446,0	Board the barge.		Potion of sealegs	Can I go onto the barge?	quests/quest_bonevoyage/scripts/bonevoyage.rs2:234 opnpc1; +4
 1	18	25	boardBargeWithPotionAndCharm	NpcStep	npc:fossilquest_barge_guard_port_prequest	3362,3446,0	Board the barge.	boardBargeWithCharm boardBargeWithPotion	Bone charm; Potion of sealegs	Can I go onto the barge?	quests/quest_bonevoyage/scripts/bonevoyage.rs2:234 opnpc1; +4

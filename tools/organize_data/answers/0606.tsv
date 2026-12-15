@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	14113	varbit_pvpa_loadout_c_inv_00	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	18770	varbit_sailing_charting_generic_crab_eyes_complete	sailing	configs/sailing.varbit	high	sailing stem
+varbit	14114	varbit_pvpa_loadout_c_inv_01	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14115	varbit_pvpa_loadout_c_inv_02	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14116	varbit_pvpa_loadout_c_inv_03	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14117	varbit_pvpa_loadout_c_inv_04	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14118	varbit_pvpa_loadout_c_inv_05	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14119	varbit_pvpa_loadout_c_inv_06	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14120	varbit_pvpa_loadout_c_inv_07	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14121	varbit_pvpa_loadout_c_inv_08	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14122	varbit_pvpa_loadout_c_inv_09	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14123	varbit_pvpa_loadout_c_inv_10	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14124	varbit_pvpa_loadout_c_inv_11	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14125	varbit_pvpa_loadout_c_inv_12	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14126	varbit_pvpa_loadout_c_inv_13	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14127	varbit_pvpa_loadout_c_inv_14	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	499	varbit_thzfe_makebrutalarrow	quests/quest_zogreflesheaters	configs/quest_zogreflesheaters.varbit	high	varp zogreflesheaters
+varbit	14128	varbit_pvpa_loadout_c_inv_15	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14129	varbit_pvpa_loadout_c_inv_16	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	9362	varbit_trawler_hull_15	minigames/game_trawler	configs/trawler.varbit	high	family trawler
+varbit	14130	varbit_pvpa_loadout_c_inv_17	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14131	varbit_pvpa_loadout_c_inv_18	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14132	varbit_pvpa_loadout_c_inv_19	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14133	varbit_pvpa_loadout_c_inv_20	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14134	varbit_pvpa_loadout_c_inv_21	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14135	varbit_pvpa_loadout_c_inv_22	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14136	varbit_pvpa_loadout_c_inv_23	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14137	varbit_pvpa_loadout_c_inv_24	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14138	varbit_pvpa_loadout_c_inv_25	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14139	varbit_pvpa_loadout_c_inv_26	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14140	varbit_pvpa_loadout_c_inv_27	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14043	varbit_pvpa_loadout_c_spellbook	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14142	varbit_pvpa_loadout_c_worn_back	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14149	varbit_pvpa_loadout_c_worn_feet	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14143	varbit_pvpa_loadout_c_worn_front	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14148	varbit_pvpa_loadout_c_worn_hands	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14141	varbit_pvpa_loadout_c_worn_hat	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14147	varbit_pvpa_loadout_c_worn_legs	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14146	varbit_pvpa_loadout_c_worn_lhand	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14151	varbit_pvpa_loadout_c_worn_quiver	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14144	varbit_pvpa_loadout_c_worn_rhand	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14150	varbit_pvpa_loadout_c_worn_ring	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14145	varbit_pvpa_loadout_c_worn_torso	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14014	varbit_pvpa_stagingarea_iamready	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14015	varbit_pvpa_stagingarea_timeremaining	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14020	varbit_pvpa_transmit_1v1roundcount	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14023	varbit_pvpa_transmit_battletype	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14024	varbit_pvpa_transmit_build	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14025	varbit_pvpa_transmit_caneditbuild	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14022	varbit_pvpa_transmit_challengeorbattlearea	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14161	varbit_pvpa_transmit_viewingrunepouch	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14026	varbit_pvpa_unrankedduel_transmit_iacceptbuild	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14029	varbit_pvpa_unrankedduel_transmit_iacceptloadout	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14031	varbit_pvpa_unrankedduel_transmit_opponentspellbook	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	14028	varbit_pvpa_unrankedduel_transmit_progress	minigames/game_pvparena	configs/pvparena.varbit	high	pvpa stem
+varbit	16248	varbit_pvptut_boss_expert_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16213	varbit_pvptut_boss_medium_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16212	varbit_pvptut_combo_eating_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16195	varbit_pvptut_freeze_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16204	varbit_pvptut_gear_switch_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4398	varbit_pvptut_loadout_a_inv_00	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4409	varbit_pvptut_loadout_a_inv_01	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4410	varbit_pvptut_loadout_a_inv_02	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4411	varbit_pvptut_loadout_a_inv_03	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4412	varbit_pvptut_loadout_a_inv_04	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4413	varbit_pvptut_loadout_a_inv_05	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4414	varbit_pvptut_loadout_a_inv_06	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4415	varbit_pvptut_loadout_a_inv_07	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4416	varbit_pvptut_loadout_a_inv_08	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4417	varbit_pvptut_loadout_a_inv_09	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	4418	varbit_pvptut_loadout_a_inv_10	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5567	varbit_pvptut_loadout_a_inv_11	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5568	varbit_pvptut_loadout_a_inv_12	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5569	varbit_pvptut_loadout_a_inv_13	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5570	varbit_pvptut_loadout_a_inv_14	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5571	varbit_pvptut_loadout_a_inv_15	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5572	varbit_pvptut_loadout_a_inv_16	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5573	varbit_pvptut_loadout_a_inv_17	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5574	varbit_pvptut_loadout_a_inv_18	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5575	varbit_pvptut_loadout_a_inv_19	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	5576	varbit_pvptut_loadout_a_inv_20	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8143	varbit_pvptut_loadout_a_inv_21	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8144	varbit_pvptut_loadout_a_inv_22	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8145	varbit_pvptut_loadout_a_inv_23	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8146	varbit_pvptut_loadout_a_inv_24	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8147	varbit_pvptut_loadout_a_inv_25	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8148	varbit_pvptut_loadout_a_inv_26	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8149	varbit_pvptut_loadout_a_inv_27	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8151	varbit_pvptut_loadout_a_worn_back	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8158	varbit_pvptut_loadout_a_worn_feet	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8152	varbit_pvptut_loadout_a_worn_front	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8157	varbit_pvptut_loadout_a_worn_hands	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8150	varbit_pvptut_loadout_a_worn_hat	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8156	varbit_pvptut_loadout_a_worn_legs	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8155	varbit_pvptut_loadout_a_worn_lhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8160	varbit_pvptut_loadout_a_worn_quiver	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8153	varbit_pvptut_loadout_a_worn_rhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8159	varbit_pvptut_loadout_a_worn_ring	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8154	varbit_pvptut_loadout_a_worn_torso	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	8162	varbit_pvptut_loadout_b_inv_00	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16014	varbit_pvptut_loadout_b_inv_01	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16015	varbit_pvptut_loadout_b_inv_02	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16016	varbit_pvptut_loadout_b_inv_03	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16017	varbit_pvptut_loadout_b_inv_04	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16018	varbit_pvptut_loadout_b_inv_05	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16019	varbit_pvptut_loadout_b_inv_06	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16020	varbit_pvptut_loadout_b_inv_07	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16021	varbit_pvptut_loadout_b_inv_08	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16022	varbit_pvptut_loadout_b_inv_09	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16023	varbit_pvptut_loadout_b_inv_10	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16024	varbit_pvptut_loadout_b_inv_11	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16027	varbit_pvptut_loadout_b_inv_12	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16028	varbit_pvptut_loadout_b_inv_13	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	17756	varbit_quetzal_auburnvalley	skill_hunter	configs/hunter.varbit	medium	quetzal varp hunter; alt transport
+varbit	16029	varbit_pvptut_loadout_b_inv_14	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16030	varbit_pvptut_loadout_b_inv_15	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16032	varbit_pvptut_loadout_b_inv_16	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16033	varbit_pvptut_loadout_b_inv_17	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16034	varbit_pvptut_loadout_b_inv_18	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16035	varbit_pvptut_loadout_b_inv_19	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16036	varbit_pvptut_loadout_b_inv_20	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16037	varbit_pvptut_loadout_b_inv_21	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16038	varbit_pvptut_loadout_b_inv_22	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16039	varbit_pvptut_loadout_b_inv_23	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16040	varbit_pvptut_loadout_b_inv_24	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16041	varbit_pvptut_loadout_b_inv_25	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16042	varbit_pvptut_loadout_b_inv_26	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16043	varbit_pvptut_loadout_b_inv_27	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16177	varbit_pvptut_loadout_b_spellbook	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16045	varbit_pvptut_loadout_b_worn_back	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16052	varbit_pvptut_loadout_b_worn_feet	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16046	varbit_pvptut_loadout_b_worn_front	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16051	varbit_pvptut_loadout_b_worn_hands	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16044	varbit_pvptut_loadout_b_worn_hat	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16050	varbit_pvptut_loadout_b_worn_legs	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16049	varbit_pvptut_loadout_b_worn_lhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16054	varbit_pvptut_loadout_b_worn_quiver	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16047	varbit_pvptut_loadout_b_worn_rhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16053	varbit_pvptut_loadout_b_worn_ring	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16048	varbit_pvptut_loadout_b_worn_torso	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16055	varbit_pvptut_loadout_c_inv_00	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16056	varbit_pvptut_loadout_c_inv_01	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16057	varbit_pvptut_loadout_c_inv_02	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16058	varbit_pvptut_loadout_c_inv_03	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16060	varbit_pvptut_loadout_c_inv_04	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16061	varbit_pvptut_loadout_c_inv_05	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16062	varbit_pvptut_loadout_c_inv_06	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16063	varbit_pvptut_loadout_c_inv_07	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16064	varbit_pvptut_loadout_c_inv_08	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16065	varbit_pvptut_loadout_c_inv_09	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16066	varbit_pvptut_loadout_c_inv_10	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16067	varbit_pvptut_loadout_c_inv_11	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16068	varbit_pvptut_loadout_c_inv_12	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16069	varbit_pvptut_loadout_c_inv_13	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16070	varbit_pvptut_loadout_c_inv_14	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16071	varbit_pvptut_loadout_c_inv_15	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16072	varbit_pvptut_loadout_c_inv_16	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16077	varbit_pvptut_loadout_c_inv_17	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16078	varbit_pvptut_loadout_c_inv_18	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16086	varbit_pvptut_loadout_c_inv_19	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16087	varbit_pvptut_loadout_c_inv_20	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16095	varbit_pvptut_loadout_c_inv_21	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16096	varbit_pvptut_loadout_c_inv_22	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16104	varbit_pvptut_loadout_c_inv_23	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16105	varbit_pvptut_loadout_c_inv_24	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16113	varbit_pvptut_loadout_c_inv_25	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16114	varbit_pvptut_loadout_c_inv_26	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16122	varbit_pvptut_loadout_c_inv_27	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16185	varbit_pvptut_loadout_c_spellbook	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16131	varbit_pvptut_loadout_c_worn_back	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16159	varbit_pvptut_loadout_c_worn_feet	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16132	varbit_pvptut_loadout_c_worn_front	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16158	varbit_pvptut_loadout_c_worn_hands	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16123	varbit_pvptut_loadout_c_worn_hat	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16150	varbit_pvptut_loadout_c_worn_legs	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16149	varbit_pvptut_loadout_c_worn_lhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16168	varbit_pvptut_loadout_c_worn_quiver	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16140	varbit_pvptut_loadout_c_worn_rhand	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16167	varbit_pvptut_loadout_c_worn_ring	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16141	varbit_pvptut_loadout_c_worn_torso	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	9672	varbit_dov_shield_horvik	quests/quest_defenderofvarrock	configs/quest_defenderofvarrock.varbit	high	dov stem; users
+varbit	16186	varbit_pvptut_loadout_default_tab	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16194	varbit_pvptut_prayer_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16315	varbit_pvptut_score_combo_eating_stage	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16308	varbit_pvptut_score_gear_switch_update	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16305	varbit_pvptut_score_prayer_extended_stage	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16303	varbit_pvptut_score_special_attack_stage	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16992	varbit_pvptut_score_vengeance_stage	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16203	varbit_pvptut_special_attack_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	16991	varbit_pvptut_vengeance_complete	minigames/minigame_pvptutorial	configs/pvptutorial.varbit	high	pvptut stem; varp
+varbit	9619	varbit_quest_start_highlight	interface_questjournal	configs/questjournal.varbit	medium	quest start highlight
+varbit	9622	varbit_quest_start_highlight_filter_requirements	interface_questjournal	configs/questjournal.varbit	medium	quest start highlight
+varbit	13889	varbit_questlist_disable_headers	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13781	varbit_questlist_disable_text_shadow	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13777	varbit_questlist_hide_completed	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13775	varbit_questlist_hide_in_progress	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13779	varbit_questlist_hide_lackrecs	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13778	varbit_questlist_hide_lackreqs	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13773	varbit_questlist_hide_miniquests	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13776	varbit_questlist_hide_not_started	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13774	varbit_questlist_hide_quests	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13890	varbit_questlist_hide_unavailable	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13780	varbit_questlist_larger_text	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	13772	varbit_questlist_sort_type	interface_questjournal	configs/questjournal.varbit	high	questlist varp interface
+varbit	14828	varbit_quickprayer_selected_ruinous	skill_prayer	configs/prayer.varbit	high	prayer varp
+varbit	9586	varbit_rat_boss_biologist_npc	areas/varrock	configs/varrock.varbit	low	Scurrius sewer boss; no folder
+varbit	9581	varbit_rat_boss_food_pile_player_eat_delay	areas/varrock	configs/varrock.varbit	low	Scurrius sewer boss; no folder
+varbit	13683	varbit_rcu_pouch_degradation_colossal	skill_runecraft	configs/runecraft.varbit	high	pouch degradation runecraft
+varbit	14856	varbit_rebuke_unlocked	quests/quest_deserttreasureii	configs/quest_deserttreasureii.varbit	high	dt2 rewards varp
+varbit	12346	varbit_regen_indicator_disabled	interface_settings_side	configs/settings_side.varbit	medium	settings varp
+varbit	13331	varbit_resurrection_cosmetic_toggles_ghost	skill_magic	configs/magic.varbit	medium	arceuus thrall spells
+varbit	13330	varbit_resurrection_cosmetic_toggles_skeleton	skill_magic	configs/magic.varbit	medium	arceuus thrall spells
+varbit	13329	varbit_resurrection_cosmetic_toggles_zombie	skill_magic	configs/magic.varbit	medium	arceuus thrall spells
+varbit	1334	varbit_rightclick_report_abuse_disabled	interface_chrome	configs/chrome.varbit	medium	chat filter varp
+varbit	16438	varbit_rondache_charges	areas/area_guthixian_archive	configs/guthixian_archive.varbit	low	tfa rewards varp
+varbit	9686	varbit_rune_pouch_loadout_a_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9690	varbit_rune_pouch_loadout_a_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9696	varbit_rune_pouch_loadout_a_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	982	varbit_garden_delphiniums_varbit	quests/quest_gardenoftranquility	configs/quest_gardenoftranquility.varbit	high	garden varp quest
+varbit	9700	varbit_rune_pouch_loadout_a_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9681	varbit_rune_pouch_loadout_a_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9682	varbit_rune_pouch_loadout_a_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9717	varbit_rune_pouch_loadout_a_rune1_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9725	varbit_rune_pouch_loadout_a_rune1_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9722	varbit_rune_pouch_loadout_a_rune2_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9726	varbit_rune_pouch_loadout_a_rune2_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9705	varbit_rune_pouch_loadout_b_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9707	varbit_rune_pouch_loadout_b_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9708	varbit_rune_pouch_loadout_b_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9712	varbit_rune_pouch_loadout_b_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9685	varbit_rune_pouch_loadout_b_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9687	varbit_rune_pouch_loadout_b_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9688	varbit_rune_pouch_loadout_b_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9689	varbit_rune_pouch_loadout_b_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9713	varbit_rune_pouch_loadout_c_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9715	varbit_rune_pouch_loadout_c_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9716	varbit_rune_pouch_loadout_c_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9718	varbit_rune_pouch_loadout_c_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9691	varbit_rune_pouch_loadout_c_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9694	varbit_rune_pouch_loadout_c_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9695	varbit_rune_pouch_loadout_c_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9697	varbit_rune_pouch_loadout_c_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9721	varbit_rune_pouch_loadout_d_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9723	varbit_rune_pouch_loadout_d_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9724	varbit_rune_pouch_loadout_d_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9706	varbit_rune_pouch_loadout_d_cap3_bitsa	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9709	varbit_rune_pouch_loadout_d_cap3_bitsb	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9714	varbit_rune_pouch_loadout_d_cap3_bitsc	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9698	varbit_rune_pouch_loadout_d_rune1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9699	varbit_rune_pouch_loadout_d_rune2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9703	varbit_rune_pouch_loadout_d_rune3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	9704	varbit_rune_pouch_loadout_d_rune4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17972	varbit_rune_pouch_loadout_e_cap1	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17976	varbit_rune_pouch_loadout_e_cap2	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17980	varbit_rune_pouch_loadout_e_cap3	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch
+varbit	17984	varbit_rune_pouch_loadout_e_cap4	interface_bank	configs/bank.varbit	medium	used by bank cs2; rune pouch

@@ -47,6 +47,9 @@ COMMENT = ("//", ";", "#")
 REV = "osrs243"
 BATCH = 250
 HOLDOUT_PER_BATCH = 6
+# The owner (2026-12-15): "All files should have a home in the core folders":
+# from the batches tools/organize_unpack.py writes on, nothing stays.
+NO_STAY_FROM = 500
 AUTO_PCT = 0.9
 AUTO_MIN = 20
 # A file that is not a home: the generated server layers and the examine text
@@ -58,7 +61,10 @@ SCRIPT_TOKEN = re.compile(r"[a-z_][a-z0-9_]*")
 
 
 def parse_blocks(path, keep_lines=False):
-    """[(name, {key: [values]}, line)] of a record file."""
+    """[(name, {key: [values]}, line)] of a record file. A `server_param=`
+    line (a param only the server states, docs/ORGANIZE.md) is the record's
+    param like any `param=` line, read under `param`: evidence does not ask
+    which layer stated it."""
     out = []
     cur = None
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -76,7 +82,8 @@ def parse_blocks(path, keep_lines=False):
             v = v.split(" //")[0].strip()
             if v == "default":
                 continue
-            cur[1][k.strip()].append(v)
+            k = k.strip()
+            cur[1]["param" if k == "server_param" else k].append(v)
     return out
 
 
@@ -1339,7 +1346,8 @@ type	id	name	home_folder	home_file	confidence	reason
                    that type when it has one)
   confidence       high | medium | low
   reason           at most eight words
-  or, to leave the record in _unpack: home_folder `stay`, home_file `-`
+  or, to leave the record in _unpack: home_folder `stay`, home_file `-` (batches before
+  0500 only; from 0500 every record gets a folder: unsure is confidence `low` with the reason)
 """)
 
 
@@ -1402,11 +1410,15 @@ def validate(args):
                 if folder != "stay" and folder not in folders and folder not in proposed:
                     problems.append("%s:%d: %s: folder %s is neither in taxonomy.md nor proposed"
                                     % (ans, n_line, n, folder))
+                if folder == "stay" and int(b) >= NO_STAY_FROM:
+                    problems.append("%s:%d: %s: `stay` is no answer from batch %04d on (give the best folder, "
+                                    "confidence low)" % (ans, n_line, n, NO_STAY_FROM))
                 if conf not in ("high", "medium", "low"):
                     problems.append("%s:%d: confidence %r" % (ans, n_line, conf))
                 if len(reason.split()) > 8:
                     problems.append("%s:%d: reason longer than eight words" % (ans, n_line))
-                if folder != "stay":
+                # (a `<type>_<id>` name is no family: unnamed records are not one)
+                if folder != "stay" and not (n.startswith(t + "_") and n[len(t) + 1:].isdigit()):
                     fam[(t, stem_of(n))].add(folder)
                 if (b, t, n) in key:
                     total += 1

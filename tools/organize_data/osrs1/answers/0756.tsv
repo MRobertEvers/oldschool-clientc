@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	3828	npc_3828	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3829	npc_3829	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3830	npc_3830	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3831	npc_3831	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3832	npc_3832	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3833	npc_3833	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3834	npc_3834	quests/quest_swansong	configs/swansong.npc	medium	near ids swansong cast
+npc	3835	npc_3835	areas/area_kalphite	configs/kalphite.npc	high	Kalphite Queen; names area_kalphite
+npc	3836	npc_3836	areas/area_kalphite	configs/kalphite.npc	high	Kalphite Queen; names area_kalphite
+npc	3837	npc_3837	quests/quest_belowicemountain	configs/belowicemountain.npc	medium	names belowicemountain
+npc	3838	npc_3838	quests/quest_swansong	configs/swansong.npc	low	Wise Old Man; near swansong ids
+npc	3839	npc_3839	quests/quest_swansong	configs/swansong.npc	low	Wise Old Man; near swansong ids
+npc	3844	npc_3844	npc	configs/skeleton_mage.npc	medium	Skeleton Mage; generic creature
+npc	3848	npc_3848	skill_fishing	configs/fishing.npc	high	Fishing spot; names skill_fishing
+npc	3849	npc_3849	skill_fishing	configs/fishing.npc	high	Fishing spot; names skill_fishing
+npc	3851	npc_3851	npc	configs/skeleton_mage.npc	medium	Skeleton Mage; generic creature
+npc	3852	npc_3852	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3853	npc_3853	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3854	npc_3854	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3855	npc_3855	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3872	npc_3872	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3873	npc_3873	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3874	npc_3874	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3875	npc_3875	macro_evil_twin	configs/evil_twin.npc	medium	Suspect; evil twin random event
+npc	3914	npc_3914	areas/area_miscellania	configs/miscellania.npc	low	Gardener; near Miscellania ids
+npc	3941	npc_3941	areas/area_miscellania	configs/miscellania.npc	low	Guard; near royaltrouble ids
+npc	4021	npc_4021	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4022	npc_4022	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4023	npc_4023	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4024	npc_4024	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4025	npc_4025	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4026	npc_4026	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4027	npc_4027	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4028	npc_4028	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4029	npc_4029	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4030	npc_4030	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4031	npc_4031	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4032	npc_4032	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4033	npc_4033	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4034	npc_4034	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4035	npc_4035	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4036	npc_4036	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4037	npc_4037	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4038	npc_4038	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4039	npc_4039	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4040	npc_4040	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4041	npc_4041	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4042	npc_4042	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4043	npc_4043	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4044	npc_4044	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4045	npc_4045	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4046	npc_4046	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4047	npc_4047	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4048	npc_4048	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4049	npc_4049	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4050	npc_4050	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4051	npc_4051	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4052	npc_4052	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4053	npc_4053	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4054	npc_4054	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4055	npc_4055	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4056	npc_4056	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4057	npc_4057	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4058	npc_4058	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4059	npc_4059	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4060	npc_4060	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4061	npc_4061	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4062	npc_4062	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4063	npc_4063	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4064	npc_4064	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4065	npc_4065	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4066	npc_4066	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4067	npc_4067	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4068	npc_4068	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4069	npc_4069	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4070	npc_4070	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4071	npc_4071	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4072	npc_4072	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4073	npc_4073	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4074	npc_4074	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4075	npc_4075	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4076	npc_4076	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4077	npc_4077	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4078	npc_4078	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4079	npc_4079	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4080	npc_4080	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4081	npc_4081	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4082	npc_4082	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4083	npc_4083	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4084	npc_4084	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4085	npc_4085	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4086	npc_4086	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4087	npc_4087	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4088	npc_4088	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4089	npc_4089	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4090	npc_4090	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4091	npc_4091	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4092	npc_4092	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4093	npc_4093	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4094	npc_4094	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4095	npc_4095	skill_construction	configs/construction.npc	medium	Elemental balance; names skill_construction
+npc	4236	npc_4236	skill_construction	configs/construction.npc	medium	near construction; names construction
+npc	4238	npc_4238	skill_construction	configs/construction.npc	medium	near construction; names construction
+npc	4240	npc_4240	skill_construction	configs/construction.npc	medium	near construction; names construction
+npc	4242	npc_4242	skill_construction	configs/construction.npc	medium	near construction; names construction
+npc	4244	npc_4244	skill_construction	configs/construction.npc	medium	near construction; names construction
+npc	4253	npc_4253	quests/quest_sheepherder	configs/sheepherder.npc	low	names sheepherder
+npc	4254	npc_4254	quests/quest_sheepherder	configs/sheepherder.npc	low	names sheepherder
+npc	4255	npc_4255	quests/quest_sheepherder	configs/sheepherder.npc	low	names sheepherder
+npc	4256	npc_4256	quests/quest_sheepherder	configs/sheepherder.npc	low	names sheepherder
+npc	4257	npc_4257	npc	configs/guard.npc	low	generic Guard talk-to
+npc	4259	npc_4259	npc	configs/guard.npc	low	generic Guard talk-to
+npc	4260	npc_4260	npc	configs/guard.npc	low	generic Guard talk-to
+npc	4261	npc_4261	npc	configs/goblin.npc	low	generic Goblin attack
+npc	4264	npc_4264	npc	configs/goblin.npc	low	generic Goblin attack
+npc	4273	npc_4273	npc	configs/goblin.npc	low	generic Goblin attack
+npc	4291	npc_4291	minigames/minigame_warriorsguild	configs/warriorsguild.npc	medium	Cyclops; near warriors guild ids
+npc	4299	npc_4299	areas/area_burthorpe	configs/burthorpe.npc	low	Ref/Guard; near burthorpe ids
+npc	4300	npc_4300	areas/area_burthorpe	configs/burthorpe.npc	low	Ref/Guard; near burthorpe ids
+npc	4301	npc_4301	areas/area_burthorpe	configs/burthorpe.npc	low	Ref/Guard; near burthorpe ids
+npc	4303	npc_4303	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4304	npc_4304	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4305	npc_4305	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4306	npc_4306	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4307	npc_4307	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4308	npc_4308	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4309	npc_4309	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4310	npc_4310	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4311	npc_4311	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	low	Guard; near deathtothedorgeshuun ids
+npc	4313	npc_4313	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4315	npc_4315	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4317	npc_4317	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4318	npc_4318	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4319	npc_4319	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4320	npc_4320	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4321	npc_4321	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4331	npc_4331	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4332	npc_4332	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4333	npc_4333	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4334	npc_4334	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4335	npc_4335	quests/quest_deathtothedorgeshuun	configs/deathtothedorgeshuun.npc	medium	H.A.M./Sigmund; near and names quest
+npc	4337	npc_4337	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4338	npc_4338	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4339	npc_4339	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4340	npc_4340	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4341	npc_4341	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4342	npc_4342	areas/dorgeshkaan	configs/dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	4363	npc_4363	npc	configs/monkey.npc	low	Monkey; generic
+npc	4364	npc_4364	quests/quest_birdsandthewasps	configs/birdsandthewasps.npc	low	Swarm; names birdsandthewasps
+npc	4381	npc_4381	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4382	npc_4382	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4383	npc_4383	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4384	npc_4384	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4385	npc_4385	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4386	npc_4386	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4387	npc_4387	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4388	npc_4388	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4389	npc_4389	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4390	npc_4390	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4391	npc_4391	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4392	npc_4392	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4393	npc_4393	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4395	npc_4395	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4396	npc_4396	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4397	npc_4397	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4398	npc_4398	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4399	npc_4399	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4401	npc_4401	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4402	npc_4402	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4404	npc_4404	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4405	npc_4405	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4406	npc_4406	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4415	npc_4415	areas/area_stronghold	configs/stronghold.npc	medium	Stronghold of Security cast; near sos_
+npc	4420	npc_4420	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4421	npc_4421	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4422	npc_4422	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4423	npc_4423	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4424	npc_4424	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4425	npc_4425	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4426	npc_4426	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4427	npc_4427	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4428	npc_4428	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4429	npc_4429	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4430	npc_4430	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4431	npc_4431	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4432	npc_4432	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4433	npc_4433	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4434	npc_4434	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4435	npc_4435	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4436	npc_4436	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4437	npc_4437	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4451	npc_4451	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4452	npc_4452	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4453	npc_4453	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4454	npc_4454	quests/quest_fairytale2	configs/fairytale2.npc	high	names fairytale2; near ids
+npc	4461	npc_4461	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	low	juvinate; names inaidofthemyreque
+npc	4462	npc_4462	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	low	juvinate; names inaidofthemyreque
+npc	4463	npc_4463	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	low	juvinate; names inaidofthemyreque
+npc	4464	npc_4464	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	low	juvinate; names inaidofthemyreque
+npc	4465	npc_4465	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.npc	low	juvinate; names inaidofthemyreque
+npc	4470	npc_4470	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4471	npc_4471	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4472	npc_4472	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4473	npc_4473	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4474	npc_4474	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4475	npc_4475	quests/quest_fairytale2	configs/fairytale2.npc	low	Tree spirit; names fairytale2
+npc	4487	npc_4487	npc	configs/goblin.npc	low	Goblin; generic
+npc	4493	npc_4493	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	goblin generals; names quest
+npc	4494	npc_4494	quests/quest_anothersliceofham	configs/anothersliceofham.npc	medium	goblin generals; names quest
+npc	4495	npc_4495	quests/quest_gobdip	configs/gobdip.npc	medium	Grubfoot; names gobdip
+npc	4496	npc_4496	quests/quest_gobdip	configs/gobdip.npc	medium	Grubfoot; names gobdip
+npc	4498	npc_4498	quests/quest_gobdip	configs/gobdip.npc	medium	Grubfoot; names gobdip
+npc	4500	npc_4500	npc	configs/scarab_swarm.npc	low	Scarab swarm; generic
+npc	4521	npc_4521	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	Enchanted broom/bucket; names quest
+npc	4522	npc_4522	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	Enchanted broom/bucket; names quest
+npc	4523	npc_4523	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	Enchanted broom/bucket; names quest
+npc	4524	npc_4524	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	Enchanted broom/bucket; names quest
+npc	4525	npc_4525	quests/quest_lunardiplomacy	configs/lunardiplomacy.npc	high	Enchanted broom/bucket; names quest
+npc	4534	npc_4534	npc	configs/moss_giant.npc	medium	Moss giant; generic
+npc	4536	npc_4536	areas/area_lunar_isle	configs/lunar_isle.npc	medium	Lokar; near and names lunar_isle
+npc	4537	npc_4537	areas/area_lunar_isle	configs/lunar_isle.npc	medium	Lokar; near and names lunar_isle
+npc	4538	npc_4538	areas/area_lunar_isle	configs/lunar_isle.npc	medium	Lokar; near and names lunar_isle
+npc	4570	npc_4570	areas/area_lumbridge	configs/lumbridge.npc	low	Crow; names lumbridge
+npc	4571	npc_4571	areas/area_lumbridge	configs/lumbridge.npc	low	Crow; names lumbridge
+npc	4613	npc_4613	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4614	npc_4614	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4615	npc_4615	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4616	npc_4616	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4617	npc_4617	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4618	npc_4618	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4619	npc_4619	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4620	npc_4620	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4621	npc_4621	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4622	npc_4622	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4623	npc_4623	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4624	npc_4624	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4625	npc_4625	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4626	npc_4626	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4627	npc_4627	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4628	npc_4628	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4629	npc_4629	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4630	npc_4630	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4633	npc_4633	quests/quest_theeyesofglouphrie	configs/theeyesofglouphrie.npc	high	names quest; used_by chain
+npc	4649	npc_4649	quests/quest_regicide	configs/regicide.npc	low	Tyras guard; regicide
+npc	4656	npc_4656	transport_charter	configs/transport_charter.npc	low	Trader crewmember; charter
+npc	4657	npc_4657	quests/quest_demon	configs/demon.npc	low	Sir Prysin; demon slayer
+npc	4662	npc_4662	quests/quest_demon	configs/demon.npc	low	Denath; demon slayer
+npc	4663	npc_4663	quests/quest_demon	configs/demon.npc	low	Denath; demon slayer
+npc	4685	npc_4685	npc	configs/ice_giant.npc	medium	Ice giant; generic
+npc	4686	npc_4686	npc	configs/ice_giant.npc	medium	Ice giant; generic

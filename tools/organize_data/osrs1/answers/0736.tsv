@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	19892	loc_19892	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19893	loc_19893	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19895	loc_19895	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19896	loc_19896	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19898	loc_19898	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19899	loc_19899	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19901	loc_19901	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19902	loc_19902	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19904	loc_19904	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19905	loc_19905	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19907	loc_19907	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19908	loc_19908	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19910	loc_19910	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19912	loc_19912	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19913	loc_19913	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19927	loc_19927	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19946	loc_19946	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19947	loc_19947	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19948	loc_19948	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19949	loc_19949	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19951	loc_19951	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19952	loc_19952	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19953	loc_19953	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19954	loc_19954	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19955	loc_19955	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19956	loc_19956	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19957	loc_19957	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19958	loc_19958	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19959	loc_19959	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19960	loc_19960	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19961	loc_19961	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19962	loc_19962	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19963	loc_19963	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19964	loc_19964	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19965	loc_19965	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19966	loc_19966	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19968	loc_19968	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19969	loc_19969	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19970	loc_19970	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19971	loc_19971	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19974	loc_19974	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19990	loc_19990	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19991	loc_19991	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19992	loc_19992	quests/quest_eaglepeak	configs/eaglepeak.loc	high	near ids; squares 30_76/31_77
+loc	19993	loc_19993	ladders_stairs	configs/ladders.loc	low	climb op, area unknown
+loc	19994	loc_19994	quests/quest_eaglepeak	configs/eaglepeak.loc	medium	names eaglepeak records
+loc	19995	loc_19995	areas/area_ardougne_east	configs/ardougne_east.loc	low	placed Ardougne east
+loc	20002	loc_20002	areas/rimmington	configs/rimmington.loc	low	placed Rimmington only
+loc	20003	loc_20003	areas/rimmington	configs/rimmington.loc	low	placed Rimmington only
+loc	20004	loc_20004	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20005	loc_20005	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20006	loc_20006	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20007	loc_20007	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20008	loc_20008	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20009	loc_20009	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20010	loc_20010	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20011	loc_20011	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20012	loc_20012	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20013	loc_20013	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20014	loc_20014	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20015	loc_20015	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20016	loc_20016	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20017	loc_20017	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20018	loc_20018	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20019	loc_20019	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20020	loc_20020	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20025	loc_20025	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20029	loc_20029	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20033	loc_20033	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20037	loc_20037	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20041	loc_20041	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20042	loc_20042	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20043	loc_20043	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20044	loc_20044	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20051	loc_20051	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20052	loc_20052	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20053	loc_20053	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20054	loc_20054	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20055	loc_20055	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20064	loc_20064	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	medium	Yanille squares; near itwatchtower
+loc	20066	loc_20066	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20067	loc_20067	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20068	loc_20068	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20069	loc_20069	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20070	loc_20070	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20071	loc_20071	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20072	loc_20072	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20073	loc_20073	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20074	loc_20074	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20075	loc_20075	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20076	loc_20076	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20077	loc_20077	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20078	loc_20078	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20079	loc_20079	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20080	loc_20080	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20081	loc_20081	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20082	loc_20082	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20083	loc_20083	quests/quest_itwatchtower	configs/quest_itwatchtower.loc	high	shaman melting anim; names quest
+loc	20098	loc_20098	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20099	loc_20099	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20100	loc_20100	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20101	loc_20101	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20102	loc_20102	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20103	loc_20103	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20104	loc_20104	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20105	loc_20105	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20107	loc_20107	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20108	loc_20108	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20111	loc_20111	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20112	loc_20112	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20113	loc_20113	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20114	loc_20114	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20115	loc_20115	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20116	loc_20116	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20118	loc_20118	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20129	loc_20129	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20130	loc_20130	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20131	loc_20131	quests/quest_animalmagnetism	configs/animalmagnetism.loc	low	near ids split with BA
+loc	20152	loc_20152	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20153	loc_20153	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20154	loc_20154	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20155	loc_20155	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20156	loc_20156	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20157	loc_20157	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20158	loc_20158	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20159	loc_20159	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20160	loc_20160	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20161	loc_20161	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20162	loc_20162	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20163	loc_20163	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20169	loc_20169	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20170	loc_20170	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20172	loc_20172	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20173	loc_20173	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20174	loc_20174	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20175	loc_20175	minigames/minigame_barbarianassault	configs/barbarianassault.loc	high	squares 29_84/29_85; near BA
+loc	20176	loc_20176	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20177	loc_20177	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20179	loc_20179	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20180	loc_20180	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20181	loc_20181	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20182	loc_20182	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	squares 40_82/40_153; near BA split
+loc	20195	loc_20195	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	Barbarian door at outpost
+loc	20196	loc_20196	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	Barbarian door at outpost
+loc	20212	loc_20212	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	squares 29_84/29_85
+loc	20213	loc_20213	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	squares 29_84/29_85
+loc	20214	loc_20214	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	squares 29_84/29_85
+loc	20215	loc_20215	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	squares 29_84/29_85
+loc	20218	loc_20218	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20219	loc_20219	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20220	loc_20220	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20221	loc_20221	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20222	loc_20222	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20223	loc_20223	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20224	loc_20224	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20225	loc_20225	areas/area_ardougne_underground	configs/ardougne_underground.loc	low	square 40_82 same as 20179
+loc	20228	loc_20228	minigames/minigame_barbarianassault	configs/barbarianassault.loc	low	deposit box at outpost
+loc	20236	loc_20236	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20240	loc_20240	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20244	loc_20244	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20245	loc_20245	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20246	loc_20246	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20248	loc_20248	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20249	loc_20249	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20252	loc_20252	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20253	loc_20253	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20254	loc_20254	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20257	loc_20257	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20258	loc_20258	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20267	loc_20267	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20268	loc_20268	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20269	loc_20269	minigames/minigame_barbarianassault	configs/barbarianassault.loc	medium	BA squares; near BA
+loc	20271	loc_20271	quests/quest_contact	configs/contact.loc	medium	Odd markings, floor spikes: Contact traps
+loc	20272	loc_20272	quests/quest_contact	configs/contact.loc	medium	Odd markings, floor spikes: Contact traps
+loc	20273	loc_20273	quests/quest_contact	configs/contact.loc	medium	Odd markings, floor spikes: Contact traps
+loc	20276	loc_20276	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20282	loc_20282	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20283	loc_20283	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20288	loc_20288	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20289	loc_20289	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20290	loc_20290	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20291	loc_20291	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20293	loc_20293	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20294	loc_20294	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20295	loc_20295	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20296	loc_20296	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20301	loc_20301	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20302	loc_20302	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20303	loc_20303	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20304	loc_20304	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20305	loc_20305	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20306	loc_20306	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20307	loc_20307	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20308	loc_20308	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20309	loc_20309	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20310	loc_20310	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20311	loc_20311	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20312	loc_20312	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20313	loc_20313	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20315	loc_20315	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20316	loc_20316	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20317	loc_20317	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20318	loc_20318	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20319	loc_20319	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20320	loc_20320	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20321	loc_20321	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20331	loc_20331	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20333	loc_20333	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20334	loc_20334	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20336	loc_20336	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20337	loc_20337	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20338	loc_20338	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20339	loc_20339	quests/quest_contact	configs/contact.loc	medium	desert squares 50_144/51_43; near contact
+loc	20355	loc_20355	quests/quest_contact	configs/contact.loc	low	Sophanem squares
+loc	20360	loc_20360	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20361	loc_20361	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20363	loc_20363	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20366	loc_20366	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20380	loc_20380	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20381	loc_20381	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20382	loc_20382	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20383	loc_20383	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20384	loc_20384	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20385	loc_20385	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20389	loc_20389	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20390	loc_20390	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20391	loc_20391	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20392	loc_20392	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20393	loc_20393	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20394	loc_20394	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20395	loc_20395	quests/quest_contact	configs/contact.loc	medium	Sophanem squares 51_43
+loc	20396	loc_20396	areas/area_mortmyre	configs/mortmyre.loc	medium	placed Mort Myre only
+loc	20397	loc_20397	areas/area_mortmyre	configs/mortmyre.loc	medium	placed Mort Myre only
+loc	20401	loc_20401	skill_mining	configs/rocks.loc	low	squares of Ore vein neighbours; unnamed
+loc	20403	loc_20403	skill_mining	configs/rocks.loc	low	squares of Ore vein neighbours; unnamed
+loc	20404	loc_20404	skill_mining	configs/rocks.loc	low	squares of Ore vein neighbours; unnamed
+loc	20405	loc_20405	skill_mining	configs/rocks.loc	low	squares of Ore vein neighbours; unnamed
+loc	20406	loc_20406	skill_mining	configs/rocks.loc	low	squares of Ore vein neighbours; unnamed
+loc	20407	loc_20407	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20408	loc_20408	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20410	loc_20410	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20411	loc_20411	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20412	loc_20412	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20413	loc_20413	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20414	loc_20414	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20415	loc_20415	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20416	loc_20416	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20417	loc_20417	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20418	loc_20418	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect
+loc	20419	loc_20419	skill_mining	configs/rocks.loc	medium	Ore vein Mine/Prospect

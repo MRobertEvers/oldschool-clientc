@@ -9,7 +9,7 @@ after the miniquest with Temple of the Eye in progress.
 
 Content: `quests/quest_entertheabyss/` (script, `.varp`, `.inv`), the shared
 essence teleport `skill_runecraft/scripts/essence_mine.rs2`, Aubury
-(`areas/varrock/scripts/aubury.rs2`), Cromperty
+(`areas/area_varrock/scripts/aubury.rs2`), Cromperty
 (`areas/area_ardougne_east/scripts/wizard_cromperty.rs2`). Test:
 `test/quests/entertheabyss.lua`.
 

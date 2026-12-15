@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	3596	loc_3596	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3597	loc_3597	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3598	loc_3598	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3599	loc_3599	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3600	loc_3600	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3601	loc_3601	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3602	loc_3602	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3603	loc_3603	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3604	loc_3604	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3606	loc_3606	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3607	loc_3607	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3609	loc_3609	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3611	loc_3611	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3613	loc_3613	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3614	loc_3614	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3615	loc_3615	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3619	loc_3619	minigames/game_agilityarena	configs/agilityarena.loc	medium	43_149 Brimhaven arena; near agilityarena
+loc	3620	loc_3620	minigames/game_mortton	configs/mortton.loc	medium	placed 54_51 mortton high
+loc	3621	loc_3621	minigames/game_mortton	configs/mortton.loc	medium	placed 54_51 mortton high
+loc	3622	loc_3622	minigames/game_mortton	configs/mortton.loc	medium	placed 54_51 mortton high
+loc	3623	loc_3623	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3624	loc_3624	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3625	loc_3625	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3626	loc_3626	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3628	loc_3628	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3629	loc_3629	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3630	loc_3630	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3631	loc_3631	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3632	loc_3632	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3635	loc_3635	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3637	loc_3637	areas/area_godwars	configs/godwars.loc	low	anim godsorb names godwars
+loc	3638	loc_3638	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3639	loc_3639	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3640	loc_3640	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3641	loc_3641	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3642	loc_3642	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3643	loc_3643	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3645	loc_3645	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3646	loc_3646	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3647	loc_3647	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3648	loc_3648	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3649	loc_3649	macro_maze	configs/macro_maze.loc	medium	45_71 maze event; near macro_maze
+loc	3651	loc_3651	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3652	loc_3652	macro_mime	configs/macro_mime.loc	medium	31_74 mime event; near macro_mime
+loc	3653	loc_3653	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3654	loc_3654	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3655	loc_3655	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3656	loc_3656	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3657	loc_3657	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3658	loc_3658	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3659	loc_3659	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3660	loc_3660	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3661	loc_3661	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3663	loc_3663	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3664	loc_3664	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3666	loc_3666	areas/area_slayer_tower	configs/slayer_tower.loc	low	placed slayer tower; near death
+loc	3667	loc_3667	areas/area_slayer_tower	configs/slayer_tower.loc	low	placed slayer tower; near death
+loc	3668	loc_3668	areas/area_slayer_tower	configs/slayer_tower.loc	low	placed slayer tower; near death
+loc	3669	loc_3669	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3670	loc_3670	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3671	loc_3671	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3672	loc_3672	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3673	loc_3673	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3674	loc_3674	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3675	loc_3675	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3678	loc_3678	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3682	loc_3682	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3683	loc_3683	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3684	loc_3684	quests/quest_death	configs/death.loc	low	near death ids; placed spread
+loc	3688	loc_3688	quests/quest_death	configs/death.loc	low	near death ids; placed spread
+loc	3689	loc_3689	quests/quest_death	configs/death.loc	low	near death ids; placed spread
+loc	3690	loc_3690	quests/quest_death	configs/death.loc	low	near death ids; placed spread
+loc	3691	loc_3691	quests/quest_death	configs/death.loc	low	near death ids; placed spread
+loc	3693	loc_3693	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3695	loc_3695	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3698	loc_3698	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3699	loc_3699	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3700	loc_3700	quests/quest_death	configs/death.loc	medium	Burthorpe squares; near death plateau
+loc	3702	loc_3702	general	configs/scenery.loc	low	spread north squares; near death
+loc	3703	loc_3703	general	configs/scenery.loc	low	spread north squares; near death
+loc	3704	loc_3704	general	configs/scenery.loc	low	spread north squares; near death
+loc	3705	loc_3705	general	configs/scenery.loc	low	spread north squares; near death
+loc	3706	loc_3706	general	configs/scenery.loc	low	spread north squares; near death
+loc	3707	loc_3707	general	configs/scenery.loc	low	spread north squares; near death
+loc	3708	loc_3708	general	configs/scenery.loc	low	spread north squares; near death
+loc	3709	loc_3709	general	configs/scenery.loc	low	spread north squares; near death
+loc	3710	loc_3710	general	configs/scenery.loc	low	spread north squares; near death
+loc	3711	loc_3711	general	configs/scenery.loc	low	spread north squares; near death
+loc	3712	loc_3712	general	configs/scenery.loc	low	spread north squares; near death
+loc	3713	loc_3713	general	configs/scenery.loc	low	spread north squares; near death
+loc	3714	loc_3714	general	configs/scenery.loc	low	spread north squares; near death
+loc	3715	loc_3715	general	configs/scenery.loc	low	spread north squares; near death
+loc	3716	loc_3716	general	configs/scenery.loc	low	spread north squares; near death
+loc	3717	loc_3717	general	configs/scenery.loc	low	spread north squares; near death
+loc	3718	loc_3718	general	configs/scenery.loc	low	spread north squares; near death
+loc	3719	loc_3719	general	configs/scenery.loc	low	spread north squares; near death
+loc	3720	loc_3720	general	configs/scenery.loc	low	spread north squares; near death
+loc	3721	loc_3721	general	configs/scenery.loc	low	spread north squares; near death
+loc	3724	loc_3724	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3729	loc_3729	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3731	loc_3731	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3732	loc_3732	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3733	loc_3733	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3734	loc_3734	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3737	loc_3737	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3738	loc_3738	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3739	loc_3739	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3740	loc_3740	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3749	loc_3749	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3750	loc_3750	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3751	loc_3751	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3753	loc_3753	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3754	loc_3754	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3755	loc_3755	ladders_stairs	configs/ladders.loc	low	unknown square 38_75; near ladders
+loc	3778	loc_3778	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3779	loc_3779	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3792	loc_3792	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3793	loc_3793	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3796	loc_3796	quests/quest_troll	configs/troll.loc	low	troll stronghold cells 44_157; near troll
+loc	3812	loc_3812	areas/area_burthorpe	configs/burthorpe.loc	low	placed Burthorpe; near ladders doors
+loc	3818	loc_3818	quests/quest_eadgar	configs/eadgar.loc	low	44_157 troll; near eadgar
+loc	3819	loc_3819	quests/quest_eadgar	configs/eadgar.loc	low	44_157 troll; near eadgar
+loc	3834	loc_3834	areas/area_kalphite	configs/kalphite.loc	medium	placed kalphite
+loc	3855	loc_3855	ladders_stairs	configs/ladders.loc	low	near ids only
+loc	3864	loc_3864	areas/area_taverly	configs/taverly.loc	low	placed taverly; near tbwt woodcutting
+loc	3865	loc_3865	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3866	loc_3866	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3867	loc_3867	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3871	loc_3871	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3872	loc_3872	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3878	loc_3878	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	3894	loc_3894	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3895	loc_3895	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3896	loc_3896	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3897	loc_3897	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3898	loc_3898	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3899	loc_3899	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3900	loc_3900	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3907	loc_3907	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3908	loc_3908	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3909	loc_3909	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3910	loc_3910	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3911	loc_3911	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3920	loc_3920	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3926	loc_3926	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3934	loc_3934	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3935	loc_3935	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3936	loc_3936	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3940	loc_3940	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3942	loc_3942	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3943	loc_3943	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3948	loc_3948	general	configs/scenery.loc	low	varrock and ice cave spread
+loc	3949	loc_3949	general	configs/scenery.loc	low	varrock and ice cave spread
+loc	3950	loc_3950	general	configs/scenery.loc	low	varrock and ice cave spread
+loc	3951	loc_3951	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3952	loc_3952	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3953	loc_3953	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3954	loc_3954	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3955	loc_3955	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3956	loc_3956	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3957	loc_3957	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3958	loc_3958	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3959	loc_3959	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3960	loc_3960	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3961	loc_3961	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3965	loc_3965	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3966	loc_3966	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3975	loc_3975	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3979	loc_3979	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3981	loc_3981	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3982	loc_3982	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3988	loc_3988	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3989	loc_3989	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	3991	loc_3991	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4003	loc_4003	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4007	loc_4007	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4009	loc_4009	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4010	loc_4010	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4011	loc_4011	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4012	loc_4012	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4013	loc_4013	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4014	loc_4014	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4015	loc_4015	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4016	loc_4016	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4018	loc_4018	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4019	loc_4019	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4021	loc_4021	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4022	loc_4022	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4023	loc_4023	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4026	loc_4026	quests/quest_regicide	configs/regicide.loc	medium	Tyras camp squares; near regicide
+loc	4027	loc_4027	skill_mining	configs/rocks.loc	high	pile of rock; lostcity skill_mining
+loc	4028	loc_4028	skill_mining	configs/rocks.loc	high	pile of rock; lostcity skill_mining
+loc	4029	loc_4029	skill_mining	configs/rocks.loc	high	pile of rock; lostcity skill_mining
+loc	4033	loc_4033	areas/area_alkharid	configs/alkharid.loc	low	near ids only
+loc	4034	loc_4034	quests/quest_eadgar	configs/eadgar.loc	medium	taverly; near eadgar washing line
+loc	4037	loc_4037	quests/quest_eadgar	configs/eadgar.loc	medium	taverly; near eadgar washing line
+loc	4038	loc_4038	quests/quest_eadgar	configs/eadgar.loc	medium	taverly; near eadgar washing line
+loc	4040	loc_4040	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	east ardougne; near mourningsend
+loc	4041	loc_4041	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	east ardougne; near mourningsend
+loc	4042	loc_4042	quests/quest_mourningsendparti	configs/mourningsendparti.loc	low	east ardougne; near mourningsend
+loc	4045	loc_4045	areas/area_gnome	configs/gnome.loc	medium	placed gnome 37_52
+loc	4046	loc_4046	areas/area_mortmyre	configs/mortmyre.loc	low	mist anim; near mortmyre
+loc	4047	loc_4047	areas/area_mortmyre	configs/mortmyre.loc	low	mist anim; near mortmyre
+loc	4058	loc_4058	skill_agility	configs/agility.loc	high	gnome obstacle pipe rope
+loc	4059	loc_4059	skill_agility	configs/agility.loc	high	gnome obstacle pipe rope
+loc	4094	loc_4094	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4095	loc_4095	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4096	loc_4096	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4097	loc_4097	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4098	loc_4098	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4099	loc_4099	minigames/game_mortton	configs/mortton.loc	high	funeral pyre anim mortton
+loc	4136	loc_4136	minigames/game_mortton	configs/mortton.loc	low	near mortton ids
+loc	4137	loc_4137	minigames/game_mortton	configs/mortton.loc	low	near mortton ids
+loc	4145	loc_4145	quests/quest_viking	configs/viking.loc	medium	near viking; placed rellekka
+loc	4190	loc_4190	ladders_stairs	configs/ladders.loc	low	unknown square; near ladders
+loc	4191	loc_4191	ladders_stairs	configs/ladders.loc	low	unknown square; near ladders
+loc	4192	loc_4192	general	configs/scenery.loc	low	fire anim spread squares
+loc	4193	loc_4193	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4194	loc_4194	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4195	loc_4195	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4196	loc_4196	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4197	loc_4197	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4198	loc_4198	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4199	loc_4199	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4200	loc_4200	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4201	loc_4201	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4202	loc_4202	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4203	loc_4203	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4204	loc_4204	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4205	loc_4205	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4206	loc_4206	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4207	loc_4207	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4208	loc_4208	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4209	loc_4209	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4210	loc_4210	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4214	loc_4214	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4218	loc_4218	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4219	loc_4219	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4220	loc_4220	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4221	loc_4221	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4222	loc_4222	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4223	loc_4223	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4224	loc_4224	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4225	loc_4225	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4226	loc_4226	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4227	loc_4227	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4228	loc_4228	areas/area_rellekka	configs/rellekka.loc	medium	placed 41_57 Rellekka
+loc	4229	loc_4229	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris
+loc	4232	loc_4232	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris
+loc	4235	loc_4235	areas/area_rellekka	configs/rellekka.loc	low	rellekka plus piscatoris

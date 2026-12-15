@@ -179,7 +179,7 @@ nothing writes the variable, but its locs already have server op bindings — li
 
 | id | name | bits | states | locs | placed | hidden@0 | bound by |
 |---:|---|---|---:|---:|---:|---:|---|
-| 5714 | `osm_user` | chat_filter_assist 19..19 | 2 | 3 | 3 | 0 | `areas/heroes_guild/scripts/fountain_of_heroes.rs2`, `minigames/minigame_fountain_of_rune/scripts/fountain_of_rune.rs2` |
+| 5714 | `osm_user` | chat_filter_assist 19..19 | 2 | 3 | 3 | 0 | `areas/area_heroes_guild/scripts/fountain_of_heroes.rs2`, `minigames/minigame_fountain_of_rune/scripts/fountain_of_rune.rs2` |
 
 ### raids — 1 var(s), 3 placements
 
@@ -321,7 +321,7 @@ nothing writes the variable, but its locs already have server op bindings — li
 
 | id | name | bits | states | locs | placed | hidden@0 | bound by |
 |---:|---|---|---:|---:|---:|---:|---|
-| 14673 | `wildoutlever_vis` | settings_tracking 20..21 | 4 | 1 | 1 | 0 | `areas/ardougne_east/scripts/wilderness_lever.rs2` |
+| 14673 | `wildoutlever_vis` | settings_tracking 20..21 | 4 | 1 | 1 | 0 | `areas/area_ardougne_east/scripts/wilderness_lever.rs2` |
 
 ## `read_only` — 1 variables
 

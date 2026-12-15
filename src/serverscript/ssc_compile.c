@@ -3833,7 +3833,7 @@ SSC_DeclarePrepare(
      * [login,_]): the tree carried a backlog of 67 of these and now
      * carries none, so the only thing a duplicate can be from here
      * is a regression. Two files that both need one npc or loc share
-     * it the way areas/lumbridge/scripts/fred_the_farmer.rs2 and
+     * it the way areas/area_lumbridge/scripts/fred_the_farmer.rs2 and
      * quest_coldwar do — one trigger, branching into a `[label,...]`
      * the other file owns.
      */

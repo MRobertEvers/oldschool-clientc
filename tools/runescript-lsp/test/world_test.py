@@ -35,9 +35,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 
-TANNER = "server/scripts/osrs243/areas/alkharid/scripts/tanner.rs2"
-TANNER_EXTRAS = "server/scripts/torirs_extras/replaces/areas/alkharid/scripts/tanner.rs2"
-TANNER_TORIRS = "server/scripts/torirs/replaces/areas/alkharid/scripts/tanner.rs2"
+TANNER = "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2"
+TANNER_EXTRAS = "server/scripts/torirs_extras/replaces/areas/area_alkharid/scripts/tanner.rs2"
+TANNER_TORIRS = "server/scripts/torirs/replaces/areas/area_alkharid/scripts/tanner.rs2"
 COOKING = "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2"
 COOKING_TORIRS = "server/scripts/torirs/replaces/skill_cooking/scripts/cooking.rs2"
 THISTLE = "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2"

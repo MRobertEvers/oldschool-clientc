@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	9617	loc_9617	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9618	loc_9618	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9619	loc_9619	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9620	loc_9620	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9623	loc_9623	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9626	loc_9626	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9627	loc_9627	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9628	loc_9628	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9629	loc_9629	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9630	loc_9630	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9640	loc_9640	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9641	loc_9641	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9642	loc_9642	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9643	loc_9643	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9644	loc_9644	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9645	loc_9645	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9646	loc_9646	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9647	loc_9647	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9648	loc_9648	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9649	loc_9649	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9650	loc_9650	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9651	loc_9651	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9652	loc_9652	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9653	loc_9653	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9654	loc_9654	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9655	loc_9655	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9656	loc_9656	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9657	loc_9657	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9658	loc_9658	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9659	loc_9659	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9660	loc_9660	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9669	loc_9669	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9670	loc_9670	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9671	loc_9671	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9673	loc_9673	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9674	loc_9674	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9675	loc_9675	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9676	loc_9676	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9677	loc_9677	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9678	loc_9678	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9679	loc_9679	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9680	loc_9680	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9681	loc_9681	areas/rimmington	configs/rimmington.loc	medium	placed rimmington high
+loc	9691	loc_9691	areas/rimmington	configs/rimmington.loc	low	near rimmington; weak placement
+loc	9692	loc_9692	areas/rimmington	configs/rimmington.loc	low	near rimmington; weak placement
+loc	9693	loc_9693	areas/rimmington	configs/rimmington.loc	low	near rimmington; weak placement
+loc	9701	loc_9701	areas/rimmington	configs/rimmington.loc	low	near rimmington; weak placement
+loc	9708	loc_9708	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9709	loc_9709	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9710	loc_9710	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9711	loc_9711	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9713	loc_9713	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9714	loc_9714	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9716	loc_9716	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9717	loc_9717	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9718	loc_9718	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9719	loc_9719	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9720	loc_9720	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9722	loc_9722	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9726	loc_9726	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9727	loc_9727	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9728	loc_9728	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9729	loc_9729	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9730	loc_9730	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9731	loc_9731	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9732	loc_9732	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9733	loc_9733	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9734	loc_9734	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9735	loc_9735	skill_mining	configs/rocks.loc	high	Rocks Mine/Prospect; mining rocks
+loc	9743	loc_9743	areas/area_port_sarim	configs/port_sarim.loc	medium	placed port sarim high
+loc	9746	loc_9746	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72 area
+loc	9747	loc_9747	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72 area
+loc	9748	loc_9748	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9749	loc_9749	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9750	loc_9750	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9776	loc_9776	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9777	loc_9777	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9778	loc_9778	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9779	loc_9779	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9780	loc_9780	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9781	loc_9781	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9782	loc_9782	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9783	loc_9783	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9784	loc_9784	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9785	loc_9785	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9786	loc_9786	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9787	loc_9787	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9788	loc_9788	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9789	loc_9789	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9790	loc_9790	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9791	loc_9791	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9792	loc_9792	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9793	loc_9793	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9794	loc_9794	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9795	loc_9795	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9796	loc_9796	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9797	loc_9797	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9798	loc_9798	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9799	loc_9799	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9800	loc_9800	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9801	loc_9801	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9802	loc_9802	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9803	loc_9803	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9804	loc_9804	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9805	loc_9805	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9806	loc_9806	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9807	loc_9807	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9808	loc_9808	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9809	loc_9809	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9810	loc_9810	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9811	loc_9811	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9812	loc_9812	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9813	loc_9813	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9814	loc_9814	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9815	loc_9815	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9816	loc_9816	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9817	loc_9817	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9818	loc_9818	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9819	loc_9819	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9820	loc_9820	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9821	loc_9821	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9822	loc_9822	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9823	loc_9823	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9824	loc_9824	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9825	loc_9825	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9826	loc_9826	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	low	near ids only
+loc	9827	loc_9827	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9828	loc_9828	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9829	loc_9829	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9830	loc_9830	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9831	loc_9831	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9832	loc_9832	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9833	loc_9833	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9834	loc_9834	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9835	loc_9835	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9836	loc_9836	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9837	loc_9837	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9838	loc_9838	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9839	loc_9839	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9840	loc_9840	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9841	loc_9841	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9842	loc_9842	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9843	loc_9843	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9844	loc_9844	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9845	loc_9845	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9846	loc_9846	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9847	loc_9847	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9848	loc_9848	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9849	loc_9849	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9850	loc_9850	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9851	loc_9851	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9852	loc_9852	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9853	loc_9853	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9854	loc_9854	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9855	loc_9855	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9856	loc_9856	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9857	loc_9857	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9858	loc_9858	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9859	loc_9859	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9860	loc_9860	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9861	loc_9861	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9862	loc_9862	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9863	loc_9863	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9864	loc_9864	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9865	loc_9865	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9866	loc_9866	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9867	loc_9867	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9868	loc_9868	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9869	loc_9869	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9870	loc_9870	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9871	loc_9871	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9872	loc_9872	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9873	loc_9873	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9874	loc_9874	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9875	loc_9875	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9876	loc_9876	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9877	loc_9877	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9878	loc_9878	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9879	loc_9879	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9880	loc_9880	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9881	loc_9881	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9882	loc_9882	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9883	loc_9883	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9884	loc_9884	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9885	loc_9885	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9886	loc_9886	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9887	loc_9887	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9888	loc_9888	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9889	loc_9889	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9890	loc_9890	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9891	loc_9891	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9892	loc_9892	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9893	loc_9893	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9894	loc_9894	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9895	loc_9895	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9896	loc_9896	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9897	loc_9897	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9938	loc_9938	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9939	loc_9939	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9940	loc_9940	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9941	loc_9941	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9942	loc_9942	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9943	loc_9943	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9944	loc_9944	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9945	loc_9945	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9946	loc_9946	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9947	loc_9947	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9948	loc_9948	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9949	loc_9949	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9950	loc_9950	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9951	loc_9951	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9952	loc_9952	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9953	loc_9953	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9954	loc_9954	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9955	loc_9955	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9956	loc_9956	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9957	loc_9957	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9958	loc_9958	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9959	loc_9959	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9960	loc_9960	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9961	loc_9961	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9962	loc_9962	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9963	loc_9963	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9964	loc_9964	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9965	loc_9965	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9966	loc_9966	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9967	loc_9967	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9968	loc_9968	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9969	loc_9969	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9970	loc_9970	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9971	loc_9971	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9972	loc_9972	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	names MEPII records; near MEPII
+loc	9974	loc_9974	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	low	near ids only
+loc	9975	loc_9975	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	low	near ids only
+loc	9987	loc_9987	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9989	loc_9989	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9990	loc_9990	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9991	loc_9991	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9992	loc_9992	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9993	loc_9993	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9994	loc_9994	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9995	loc_9995	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9996	loc_9996	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9997	loc_9997	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9998	loc_9998	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	9999	loc_9999	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10000	loc_10000	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10001	loc_10001	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10023	loc_10023	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10024	loc_10024	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	medium	near MEPII; placed 29_72

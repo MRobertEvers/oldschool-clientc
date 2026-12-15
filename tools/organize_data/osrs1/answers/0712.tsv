@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	5939	loc_5939	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5940	loc_5940	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5941	loc_5941	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5942	loc_5942	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5943	loc_5943	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5944	loc_5944	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5945	loc_5945	areas/area_misthalin_underground	configs/misthalin_underground.loc	medium	near swamp_cavewall; placed 50_149 swamp cave
+loc	5950	loc_5950	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5951	loc_5951	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5952	loc_5952	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5953	loc_5953	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5954	loc_5954	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5955	loc_5955	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5956	loc_5956	skill_agility	configs/agility.loc	low	near swamp cave stepping stones; placed swamp
+loc	5957	loc_5957	areas/area_keldagrim	configs/keldagrim.loc	low	placed keldagrim; near only otherwise
+loc	5958	loc_5958	areas/area_keldagrim	configs/keldagrim.loc	low	placed keldagrim; near only otherwise
+loc	5962	loc_5962	areas/area_mage_arena	configs/mage_arena.loc	medium	near magearena levers; placed mage arena
+loc	5963	loc_5963	areas/area_keldagrim	configs/keldagrim.loc	medium	anim dwarf_rock_cannonball; placed keldagrim
+loc	5982	loc_5982	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_lights; placed keldagrim
+loc	5983	loc_5983	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_lights; placed keldagrim
+loc	5984	loc_5984	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_lights; placed keldagrim
+loc	5988	loc_5988	areas/area_keldagrim	configs/keldagrim.loc	low	near dwarf_rock_pool; unplaced
+loc	5989	loc_5989	skill_mining	configs/mining.loc	medium	Mineral vein Mine Prospect
+loc	5990	loc_5990	skill_mining	configs/mining.loc	medium	Mineral vein Mine Prospect
+loc	5991	loc_5991	skill_mining	configs/mining.loc	medium	Mineral vein Mine Prospect
+loc	5993	loc_5993	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_rock_pool; placed keldagrim
+loc	5994	loc_5994	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_rock_pool; placed keldagrim
+loc	5995	loc_5995	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_rock_pool; placed keldagrim
+loc	5996	loc_5996	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_rock_pool; placed keldagrim
+loc	5997	loc_5997	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_rock_pool; placed keldagrim
+loc	6000	loc_6000	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6001	loc_6001	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6002	loc_6002	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6003	loc_6003	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6004	loc_6004	areas/area_keldagrim	configs/keldagrim.loc	low	near dwarf_cave_entrance; unplaced
+loc	6005	loc_6005	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6006	loc_6006	areas/area_keldagrim	configs/keldagrim.loc	medium	placed keldagrim; near dwarf_cave_entrance
+loc	6007	loc_6007	areas/area_keldagrim	configs/keldagrim.loc	low	near dwarf_cave_entrance; unplaced
+loc	6008	loc_6008	areas/area_keldagrim	configs/keldagrim.loc	low	near dwarf_cave_entrance; unplaced
+loc	6010	loc_6010	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6011	loc_6011	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6013	loc_6013	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6014	loc_6014	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6015	loc_6015	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6016	loc_6016	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6017	loc_6017	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6018	loc_6018	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6019	loc_6019	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6020	loc_6020	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6021	loc_6021	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6022	loc_6022	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6023	loc_6023	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6024	loc_6024	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6025	loc_6025	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6026	loc_6026	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6027	loc_6027	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6028	loc_6028	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6029	loc_6029	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6030	loc_6030	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6031	loc_6031	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_fire_small; placed keldagrim
+loc	6034	loc_6034	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6035	loc_6035	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6039	loc_6039	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6040	loc_6040	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6041	loc_6041	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6042	loc_6042	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf ship parts; placed keldagrim
+loc	6046	loc_6046	areas/area_keldagrim	configs/keldagrim.loc	low	near dwarfrock bookcase; unplaced
+loc	6047	loc_6047	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6048	loc_6048	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6049	loc_6049	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6050	loc_6050	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6051	loc_6051	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6052	loc_6052	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6053	loc_6053	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6054	loc_6054	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6055	loc_6055	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6056	loc_6056	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6057	loc_6057	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6058	loc_6058	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6059	loc_6059	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6060	loc_6060	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6061	loc_6061	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6062	loc_6062	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6063	loc_6063	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_raft_boiler; placed keldagrim
+loc	6098	loc_6098	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6099	loc_6099	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6116	loc_6116	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6117	loc_6117	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6118	loc_6118	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6119	loc_6119	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6120	loc_6120	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6121	loc_6121	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6122	loc_6122	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6123	loc_6123	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6124	loc_6124	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6125	loc_6125	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6126	loc_6126	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6127	loc_6127	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6128	loc_6128	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6129	loc_6129	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6130	loc_6130	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6131	loc_6131	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6132	loc_6132	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6133	loc_6133	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6134	loc_6134	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6135	loc_6135	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6136	loc_6136	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6137	loc_6137	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6138	loc_6138	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6139	loc_6139	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6140	loc_6140	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6141	loc_6141	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6142	loc_6142	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6143	loc_6143	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6144	loc_6144	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6145	loc_6145	areas/area_keldagrim	configs/keldagrim.loc	medium	dwarf keldagrim doors placed keldagrim only
+loc	6168	loc_6168	skill_thieving	configs/thieving.loc	medium	market stalls; near dwarf_market stalls
+loc	6169	loc_6169	skill_thieving	configs/thieving.loc	medium	market stalls; near dwarf_market stalls
+loc	6171	loc_6171	skill_thieving	configs/thieving.loc	medium	market stalls; near dwarf_market stalls
+loc	6177	loc_6177	general	crate	medium	Crate in keldagrim and seers
+loc	6209	loc_6209	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6210	loc_6210	areas/area_keldagrim	configs/keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6214	loc_6214	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6215	loc_6215	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6216	loc_6216	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6217	loc_6217	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6218	loc_6218	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6219	loc_6219	areas/area_desert	configs/desert.loc	low	placed desert; near barrel_ranging unclear
+loc	6233	loc_6233	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_fountain; placed desert
+loc	6234	loc_6234	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_fountain; placed desert
+loc	6235	loc_6235	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_fountain; placed desert
+loc	6247	loc_6247	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6248	loc_6248	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6251	loc_6251	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6252	loc_6252	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6253	loc_6253	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6254	loc_6254	quests/quest_thefeud	configs/thefeud.loc	medium	near feud props; placed desert
+loc	6270	loc_6270	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_pet_cages; placed desert
+loc	6271	loc_6271	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_pet_cages; placed desert
+loc	6272	loc_6272	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_pet_cages; placed desert
+loc	6273	loc_6273	quests/quest_thefeud	configs/thefeud.loc	medium	near feud_pet_cages; placed desert
+loc	6287	loc_6287	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6288	loc_6288	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6289	loc_6289	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6291	loc_6291	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6293	loc_6293	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6300	loc_6300	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6303	loc_6303	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6304	loc_6304	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6305	loc_6305	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6306	loc_6306	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6310	loc_6310	quests/quest_golem	configs/golem.loc	medium	near golem_; names golem quest
+loc	6315	loc_6315	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6318	loc_6318	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6319	loc_6319	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6320	loc_6320	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6321	loc_6321	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6322	loc_6322	quests/quest_golem	configs/golem.loc	medium	near golem_stairs; quest beats ladders
+loc	6339	loc_6339	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6340	loc_6340	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6341	loc_6341	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6342	loc_6342	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6343	loc_6343	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6344	loc_6344	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6345	loc_6345	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6346	loc_6346	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6347	loc_6347	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6348	loc_6348	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6349	loc_6349	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6350	loc_6350	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6351	loc_6351	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6352	loc_6352	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6353	loc_6353	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6354	loc_6354	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6355	loc_6355	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6356	loc_6356	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6357	loc_6357	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6358	loc_6358	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6359	loc_6359	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6360	loc_6360	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6361	loc_6361	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6362	loc_6362	quests/quest_golem	configs/golem.loc	medium	near golem_plinth; placed desert
+loc	6365	loc_6365	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6366	loc_6366	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6367	loc_6367	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6368	loc_6368	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6369	loc_6369	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6370	loc_6370	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6371	loc_6371	quests/quest_golem	configs/golem.loc	medium	near golem_demon_door
+loc	6374	loc_6374	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6375	loc_6375	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6376	loc_6376	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6377	loc_6377	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6378	loc_6378	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6380	loc_6380	quests/quest_golem	configs/golem.loc	medium	near golem_insidestairs; quest beats stairs
+loc	6384	loc_6384	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6386	loc_6386	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6387	loc_6387	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6388	loc_6388	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6389	loc_6389	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6390	loc_6390	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6393	loc_6393	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6394	loc_6394	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6395	loc_6395	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6396	loc_6396	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6397	loc_6397	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6398	loc_6398	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6399	loc_6399	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6400	loc_6400	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6401	loc_6401	quests/quest_spiritsoftheelid	configs/spiritsoftheelid.loc	low	near desert_water_cave; placement mixed
+loc	6405	loc_6405	general	torch	low	near 4d_standing_torch; fire anim
+loc	6407	loc_6407	general	torch	low	near 4d_standing_torch; fire anim
+loc	6409	loc_6409	general	torch	low	near 4d_standing_torch; fire anim
+loc	6411	loc_6411	general	torch	low	near 4d_standing_torch; fire anim
+loc	6417	loc_6417	general	torch	low	near 4d_standing_torch; fire anim
+loc	6422	loc_6422	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6424	loc_6424	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6426	loc_6426	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6428	loc_6428	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6430	loc_6430	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6432	loc_6432	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	near fd_mirror; names deserttreasure
+loc	6437	loc_6437	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; vampire tomb
+loc	6438	loc_6438	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; vampire tomb
+loc	6440	loc_6440	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; vampire tomb
+loc	6453	loc_6453	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6458	loc_6458	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6459	loc_6459	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6460	loc_6460	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6463	loc_6463	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6464	loc_6464	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6465	loc_6465	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6466	loc_6466	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6467	loc_6467	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6468	loc_6468	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6469	loc_6469	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6470	loc_6470	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6471	loc_6471	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near fd_/icegate deserttreasure only
+loc	6480	loc_6480	quests/quest_troll	configs/troll.loc	low	near trollrescue_ice; one placement
+loc	6482	loc_6482	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6485	loc_6485	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6488	loc_6488	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6491	loc_6491	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6495	loc_6495	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6496	loc_6496	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; obelisk columns
+loc	6505	loc_6505	ladders_stairs	configs/ladders.loc	low	near desert_ladder; unplaced
+loc	6518	loc_6518	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; near dt_ locs
+loc	6519	loc_6519	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; near dt_ locs
+loc	6520	loc_6520	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; near dt_ locs
+loc	6522	loc_6522	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; near dt_ locs
+loc	6525	loc_6525	quests/quest_deserttreasure	configs/deserttreasure.loc	medium	names deserttreasure; near dt_ locs

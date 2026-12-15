@@ -1,0 +1,127 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	5691	enum_5691	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5692	enum_5692	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5693	enum_5693	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5694	enum_5694	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5695	enum_5695	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5696	enum_5696	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5697	enum_5697	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5698	enum_5698	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5699	enum_5699	seasonal	configs/seasonal.enum	medium	torirs_league mastery clientscripts
+enum	5700	enum_5700	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5701	enum_5701	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5702	enum_5702	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5703	enum_5703	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5704	enum_5704	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5705	enum_5705	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5706	enum_5706	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5707	enum_5707	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5708	enum_5708	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5709	enum_5709	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5710	enum_5710	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5711	enum_5711	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5712	enum_5712	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	3129	enum_3129	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5714	enum_5714	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5717	enum_5717	seasonal	configs/seasonal.enum	low	leagues-like; near ids only
+enum	5718	enum_5718	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5450	enum_5450	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5719	enum_5719	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5720	enum_5720	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5721	enum_5721	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5722	enum_5722	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum		weight_reducing_carried	player	configs/player.enum	high	weight_reducing.rs2 script
+enum	5725	enum_5725	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5726	enum_5726	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5727	enum_5727	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5728	enum_5728	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5729	enum_5729	seasonal	configs/seasonal.enum	medium	league struct/relic/task data
+enum	5730	enum_5730	skill_prayer	configs/prayers.enum	low	jogre bones; names prayer, magic
+enum	5731	enum_5731	seasonal	configs/seasonal.enum	low	leagues-like; near ids only
+enum	5734	enum_5734	interface_combat_achievements	configs/ca.enum	medium	ca_offhand rewards; names ca
+enum	5735	enum_5735	seasonal	configs/seasonal.enum	low	leagues-like; near ids only
+enum	5736	enum_5736	seasonal	configs/seasonal.enum	low	leagues-like; near ids only
+enum	5737	enum_5737	general	configs/bingo.enum	low	jagex bingo dbrow; names general
+enum	5750	enum_5750	interface_skill_guide	configs/skill_guide.enum	medium	skillguide_v2_tabs clientscript
+enum	5763	enum_5763	interface_questjournal	configs/questjournal.enum	low	questlist column text
+enum	5764	enum_5764	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5765	enum_5765	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5766	enum_5766	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5767	enum_5767	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5774	enum_5774	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5791	enum_5791	skill_crafting	configs/crafting.enum	low	cloth obj values; names crafting
+enum	3268	enum_3268	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5828	enum_5828	skill_fishing	configs/fishing.enum	low	names fishing items
+enum	5829	enum_5829	skill_fishing	configs/fishing.enum	low	names fishing items
+enum	5844	enum_5844	shop	configs/shop.enum	medium	omnishop clientscripts
+enum	5845	enum_5845	quests/quest_ruffsituation	configs/ruffsituation.enum	high	dog breeds; names dogq
+enum	5852	enum_5852	skill_fletching	configs/fletching.enum	low	ogre arrow parts; names fletching
+enum	5853	enum_5853	skill_combat	configs/combat.enum	medium	zogre brutal ammo; names combat
+enum	5859	enum_5859	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5860	enum_5860	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5861	enum_5861	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5862	enum_5862	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5863	enum_5863	skill_herblore	configs/herblore.enum	medium	vial/potion enums name herblore
+enum	5868	enum_5868	sailing	configs/sailing.enum	medium	sailing chart scripts and names
+enum	5869	enum_5869	sailing	configs/sailing.enum	medium	sailing chart scripts and names
+enum	5870	enum_5870	sailing	configs/sailing.enum	medium	sailing chart scripts and names
+enum	5891	enum_5891	sailing	configs/sailing.enum	medium	sailing chart scripts and names
+enum	5903	enum_5903	sailing	configs/sailing.enum	medium	sailing chart scripts and names
+enum	5904	enum_5904	sailing	configs/sailing.enum	low	brut_fish_cuts; near sailing
+enum	5906	enum_5906	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5917	enum_5917	interface_skill_guide	configs/skill_guide.enum	low	stats icons; stats_init
+enum	5918	enum_5918	interface_skill_guide	configs/skill_guide.enum	medium	skill guide clientscripts
+enum	5921	enum_5921	interface_skill_guide	configs/skill_guide.enum	medium	skill guide clientscripts
+enum	5922	enum_5922	interface_skill_guide	configs/skill_guide.enum	medium	skill guide clientscripts
+enum	5926	enum_5926	interface_settings_side	configs/settings_side.enum	medium	deviceopt clientscripts
+enum	5927	enum_5927	interface_settings_side	configs/settings_side.enum	low	percent strings; struct_2852
+enum	5928	enum_5928	interface_settings_side	configs/settings_side.enum	low	percent strings; struct_2852
+enum	5932	enum_5932	interface_settings_side	configs/settings_side.enum	medium	deviceopt clientscripts
+enum	5933	enum_5933	interface_settings_side	configs/settings_side.enum	medium	deviceopt clientscripts
+enum	5936	enum_5936	seasonal	configs/seasonal.enum	medium	easter26 event pets
+enum	5937	enum_5937	seasonal	configs/seasonal.enum	medium	easter26 event pets
+enum	5942	enum_5942	seasonal	configs/seasonal.enum	low	leagues-like; near ids only
+enum	5943	enum_5943	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5950	enum_5950	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5951	enum_5951	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5952	enum_5952	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5953	enum_5953	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	3124	enum_3124	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5954	enum_5954	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5955	enum_5955	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5956	enum_5956	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5957	enum_5957	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5958	enum_5958	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5960	enum_5960	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5961	enum_5961	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5972	enum_5972	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5973	enum_5973	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5974	enum_5974	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5975	enum_5975	skill_construction	configs/construction.enum	high	poh users or enum_3077/3304
+enum	5976	enum_5976	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5977	enum_5977	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5978	enum_5978	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5979	enum_5979	seasonal	configs/seasonal.enum	medium	league tasks, tutorial, map coords
+enum	5981	enum_5981	general	configs/struct_lists.enum	low	enum_3908 variants; near mixed
+enum	5984	enum_5984	seasonal	configs/seasonal.enum	high	torirs_league_relic_pickaxe_check
+enum	5992	enum_5992	general	configs/struct_lists.enum	low	enum_3908 variants; near mixed
+enum	5999	enum_5999	minigames/minigame_pvptutorial	configs/pvptutorial.enum	high	pvptut clientscripts and names
+enum	6000	enum_6000	minigames/minigame_pvptutorial	configs/pvptutorial.enum	high	pvptut clientscripts and names
+enum		spellbook_spell_rune_count	skill_magic	configs/magic.enum	medium	spell rune counts by name
+enum	6002	enum_6002	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ loadout items; names LMS
+enum	6003	enum_6003	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ loadout items; names LMS
+enum	6004	enum_6004	areas/area_last_man_standing	configs/last_man_standing.enum	low	br_ items; mixed names
+enum	6008	enum_6008	areas/area_last_man_standing	configs/last_man_standing.enum	low	br_ items; mixed names
+enum	6013	enum_6013	minigames/minigame_pvptutorial	configs/pvptutorial.enum	high	pvptut clientscripts and names
+enum	6014	enum_6014	minigames/minigame_pvptutorial	configs/pvptutorial.enum	high	pvptut clientscripts and names
+enum	6015	enum_6015	areas/area_last_man_standing	configs/last_man_standing.enum	medium	br_ loadout items; names LMS
+enum	6016	enum_6016	general	configs/pets.enum	medium	pet objs all in general
+enum	6057	enum_6057	areas/area_guthixian_archive	configs/guthixian_archive.enum	high	tfa_ clientscripts and names
+enum	6058	enum_6058	areas/area_guthixian_archive	configs/guthixian_archive.enum	high	tfa_ clientscripts and names
+enum	6066	enum_6066	areas/area_guthixian_archive	configs/guthixian_archive.enum	high	tfa_ clientscripts and names
+enum	6076	enum_6076	general	configs/struct_lists.enum	low	enum_3908 variants; near mixed
+enum	6077	enum_6077	general	configs/struct_lists.enum	low	enum_3908 variants; near mixed
+enum	6099	enum_6099	quests/quest_graveyard	configs/graveyard.enum	high	graveyard locs; names graveyard
+enum	6101	enum_6101	general	configs/number_words.enum	low	number word strings; script500x
+enum	6102	enum_6102	general	configs/number_words.enum	low	number word strings; script500x
+enum	6103	enum_6103	general	configs/number_words.enum	low	number word strings; script500x

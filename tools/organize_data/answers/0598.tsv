@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+struct	4123	struct_4123	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	2885	struct_2885	interface_collection	configs/collection.struct	medium	collection log category; users there
+struct	4124	struct_4124	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4125	struct_4125	seasonal	configs/seasonal.struct	medium	league perk names; icons used by relic structs
+struct	4132	struct_4132	interface_combat_achievements	configs/ca.struct	low	near ids only
+struct	4133	struct_4133	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4134	struct_4134	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4148	struct_4148	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4149	struct_4149	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4156	struct_4156	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4157	struct_4157	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4204	struct_4204	player	configs/player.struct	low	ironman group tasks; no group folder
+struct	4205	struct_4205	player	configs/player.struct	low	ironman group tasks; no group folder
+struct	4206	struct_4206	player	configs/player.struct	low	ironman group tasks; no group folder
+struct	4207	struct_4207	player	configs/player.struct	low	ironman group tasks; no group folder
+struct	4208	struct_4208	player	configs/player.struct	low	ironman group tasks; no group folder
+struct	4209	struct_4209	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4210	struct_4210	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4211	struct_4211	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4212	struct_4212	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4213	struct_4213	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4214	struct_4214	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4215	struct_4215	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4216	struct_4216	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4217	struct_4217	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4218	struct_4218	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4219	struct_4219	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4220	struct_4220	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4221	struct_4221	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4222	struct_4222	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4223	struct_4223	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4224	struct_4224	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4438	struct_4438	interface_combat_achievements	configs/ca.struct	high	combat achievement tier/boss; users there
+struct	4225	struct_4225	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4226	struct_4226	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4227	struct_4227	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4228	struct_4228	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4229	struct_4229	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4230	struct_4230	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4231	struct_4231	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4232	struct_4232	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4233	struct_4233	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4234	struct_4234	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4235	struct_4235	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4236	struct_4236	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4237	struct_4237	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4238	struct_4238	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4239	struct_4239	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4240	struct_4240	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4241	struct_4241	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4242	struct_4242	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4243	struct_4243	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4244	struct_4244	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4245	struct_4245	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4246	struct_4246	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4247	struct_4247	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4248	struct_4248	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4249	struct_4249	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4250	struct_4250	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4251	struct_4251	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4252	struct_4252	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4286	struct_4286	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4288	struct_4288	seasonal	configs/seasonal.struct	low	event blurb; near ids mixed
+struct	4336	struct_4336	quests/quest_sleepinggiants	configs/sleepinggiants.struct	low	Kovac grog; near sleepinggiants
+struct	4362	struct_4362	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4363	struct_4363	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4364	struct_4364	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4365	struct_4365	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4369	struct_4369	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4377	struct_4377	interface_settings_side	configs/settings_side.struct	low	near ids only
+struct	4384	struct_4384	seasonal	configs/seasonal.struct	low	cosmetic reward; weak
+struct	4387	struct_4387	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4388	struct_4388	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4389	struct_4389	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4390	struct_4390	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4391	struct_4391	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4392	struct_4392	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4444	struct_4444	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4445	struct_4445	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4449	struct_4449	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4450	struct_4450	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4451	struct_4451	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4452	struct_4452	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4453	struct_4453	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4456	struct_4456	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4457	struct_4457	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4458	struct_4458	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4459	struct_4459	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4460	struct_4460	skill_fishing	configs/fishing.struct	medium	fishing catch rod/product
+struct	4461	struct_4461	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4462	struct_4462	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4493	struct_4493	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4496	struct_4496	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4499	struct_4499	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4504	struct_4504	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4533	struct_4533	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4534	struct_4534	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4535	struct_4535	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4536	struct_4536	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4537	struct_4537	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4538	struct_4538	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4539	struct_4539	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4540	struct_4540	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4541	struct_4541	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4542	struct_4542	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4543	struct_4543	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4544	struct_4544	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4545	struct_4545	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4546	struct_4546	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4547	struct_4547	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4549	struct_4549	interface_logout	configs/logout.struct	low	world switcher filters
+struct	4551	struct_4551	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4570	struct_4570	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4571	struct_4571	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4572	struct_4572	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4573	struct_4573	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4677	struct_4677	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4678	struct_4678	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	4733	struct_4733	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4688	struct_4688	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4691	struct_4691	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4692	struct_4692	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4693	struct_4693	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4694	struct_4694	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	994	struct_994	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4700	struct_4700	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4701	struct_4701	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4702	struct_4702	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4704	struct_4704	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4705	struct_4705	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4707	struct_4707	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4708	struct_4708	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4709	struct_4709	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4710	struct_4710	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4712	struct_4712	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4713	struct_4713	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4714	struct_4714	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4715	struct_4715	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4716	struct_4716	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4717	struct_4717	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4718	struct_4718	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4720	struct_4720	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4721	struct_4721	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4723	struct_4723	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4703	struct_4703	seasonal	configs/seasonal.struct	medium	league relic/perk status icon
+struct	4724	struct_4724	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4725	struct_4725	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4727	struct_4727	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4729	struct_4729	seasonal	configs/seasonal.struct	medium	league relic description
+struct	4734	struct_4734	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4936	struct_4936	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4952	struct_4952	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	4960	struct_4960	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	4975	struct_4975	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5117	struct_5117	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	5857	struct_5857	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5858	struct_5858	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5859	struct_5859	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5860	struct_5860	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5861	struct_5861	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5862	struct_5862	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5863	struct_5863	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5864	struct_5864	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5865	struct_5865	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5866	struct_5866	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5867	struct_5867	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5868	struct_5868	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5869	struct_5869	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5870	struct_5870	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5871	struct_5871	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5872	struct_5872	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5873	struct_5873	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5874	struct_5874	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5875	struct_5875	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5876	struct_5876	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5877	struct_5877	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5878	struct_5878	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5879	struct_5879	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5880	struct_5880	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	5887	struct_5887	seasonal	configs/seasonal.struct	high	league ornament kit; name says Leagues
+struct	5888	struct_5888	seasonal	configs/seasonal.struct	high	league ornament kit; name says Leagues
+struct	5895	struct_5895	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5897	struct_5897	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5898	struct_5898	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5899	struct_5899	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5900	struct_5900	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5901	struct_5901	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5902	struct_5902	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5903	struct_5903	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5904	struct_5904	interface_chrome	configs/chrome.struct	low	status effect timer icon; no folder
+struct	5971	struct_5971	seasonal	configs/seasonal.struct	low	thresholds; ids beside league relics
+struct	5972	struct_5972	seasonal	configs/seasonal.struct	low	thresholds; ids beside league relics
+struct	5973	struct_5973	seasonal	configs/seasonal.struct	low	thresholds; ids beside league relics
+struct	5974	struct_5974	seasonal	configs/seasonal.struct	low	thresholds; ids beside league relics
+struct	5975	struct_5975	seasonal	configs/seasonal.struct	low	thresholds; ids beside league relics
+struct	5976	struct_5976	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5977	struct_5977	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5978	struct_5978	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5979	struct_5979	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5980	struct_5980	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5981	struct_5981	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5982	struct_5982	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5983	struct_5983	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5984	struct_5984	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5985	struct_5985	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	5986	struct_5986	seasonal	configs/seasonal.struct	medium	league region info; dbrow region_*
+struct	6217	struct_6217	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6220	struct_6220	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6221	struct_6221	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6222	struct_6222	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6224	struct_6224	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6229	struct_6229	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6230	struct_6230	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6231	struct_6231	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6234	struct_6234	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6235	struct_6235	seasonal	configs/seasonal.struct	medium	league first-completion list
+struct	6239	struct_6239	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6240	struct_6240	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6241	struct_6241	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6242	struct_6242	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6243	struct_6243	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6244	struct_6244	interface_friends	configs/friends.struct	low	clan settings/broadcasts; no clan folder
+struct	6245	struct_6245	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	6246	struct_6246	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	6247	struct_6247	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	6249	struct_6249	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	6265	struct_6265	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6266	struct_6266	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6267	struct_6267	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6268	struct_6268	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6269	struct_6269	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6270	struct_6270	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6271	struct_6271	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6272	struct_6272	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6273	struct_6273	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6274	struct_6274	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6275	struct_6275	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6276	struct_6276	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6277	struct_6277	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6278	struct_6278	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6279	struct_6279	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	3008	struct_3008	interface_settings_side	configs/settings_side.struct	medium	settings entry; many users
+struct	6280	struct_6280	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6281	struct_6281	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6282	struct_6282	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6283	struct_6283	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6284	struct_6284	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6285	struct_6285	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6286	struct_6286	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6287	struct_6287	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6288	struct_6288	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6289	struct_6289	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6290	struct_6290	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6291	struct_6291	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6292	struct_6292	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6293	struct_6293	general	configs/dynamic_builders_demo.struct	low	dynamic builders demo parts

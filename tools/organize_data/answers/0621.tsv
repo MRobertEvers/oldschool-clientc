@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	3271	varp_3271	areas/area_godwars	configs/godwars.varp	low	near ids only; name stem of neighbours
+varp	3272	varp_3272	areas/area_godwars	configs/godwars.varp	low	near ids only; name stem of neighbours
+varp	3273	varp_3273	areas/area_godwars	configs/godwars.varp	low	near ids only; name stem of neighbours
+varp	3274	varp_3274	areas/area_godwars	configs/godwars.varp	low	near ids only; name stem of neighbours
+varp	3396	varp_3396	minigames/minigame_gotr	configs/gotr.varp	low	near ids gotr agree
+varp	3407	varp_3407	quests/quest_templeoftheeye	configs/templeoftheeye.varp	medium	near ids templeoftheeye agree
+varp	3414	varp_3414	quests/quest_entertheabyss	configs/entertheabyss.varp	low	near ids entertheabyss agree
+varp	3422	varp_3422	quests/quest_beneathcursedsands	configs/beneathcursedsands.varp	low	near ids beneathcursedsands agree
+varp	3425	varp_3425	quests/quest_beneathcursedsands	configs/beneathcursedsands.varp	medium	near ids beneathcursedsands agree
+varp	3437	varp_3437	quests/quest_sleepinggiants	configs/sleepinggiants.varp	medium	near ids sleepinggiants agree
+varp	3438	varp_3438	quests/quest_sleepinggiants	configs/sleepinggiants.varp	medium	near ids sleepinggiants agree
+varp	3441	varp_3441	quests/quest_sleepinggiants	configs/sleepinggiants.varp	medium	near ids sleepinggiants agree
+varp	3442	varp_3442	quests/quest_sleepinggiants	configs/sleepinggiants.varp	medium	near ids sleepinggiants agree
+varp	5858	varp_pvptut_loadouts_7	minigames/minigame_pvptutorial	configs/pvptutorial.varp	high	named; its users and name family
+varp	3451	varp_3451	quests	configs/misc.varp	low	near ids quests agree
+varp	3452	varp_3452	quests	configs/misc.varp	low	near ids quests agree
+varp	3462	varp_3462	minigames/game_pvparena	configs/pvparena.varp	low	near ids pvparena agree
+varp	3463	varp_3463	minigames/game_pvparena	configs/pvparena.varp	low	near ids pvparena agree
+varp	3577	varp_3577	interface_music	configs/music.varp	low	near ids music agree
+varp	3578	varp_3578	interface_music	configs/music.varp	low	near ids music agree
+varp	3579	varp_3579	interface_music	configs/music.varp	low	near ids music agree
+varp	3580	varp_3580	interface_music	configs/music.varp	low	near ids music agree
+varp	3581	varp_3581	interface_music	configs/music.varp	low	near ids music agree
+varp	3582	varp_3582	interface_music	configs/music.varp	low	near ids music agree
+varp	3583	varp_3583	interface_music	configs/music.varp	low	near ids music agree
+varp	3584	varp_3584	interface_music	configs/music.varp	low	near ids music agree
+varp	3599	varp_3599	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3600	varp_3600	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3601	varp_3601	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3602	varp_3602	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3609	varp_3609	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3610	varp_3610	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3611	varp_3611	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3612	varp_3612	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3613	varp_3613	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3614	varp_3614	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3615	varp_3615	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3616	varp_3616	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3617	varp_3617	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3618	varp_3618	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3619	varp_3619	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3620	varp_3620	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3621	varp_3621	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3622	varp_3622	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3623	varp_3623	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3624	varp_3624	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3625	varp_3625	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp		varp_torirs_hunter_trap3_expire	skill_hunter	configs/hunter.varp	medium	named; its users and name family
+varp	3626	varp_3626	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3627	varp_3627	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3628	varp_3628	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3629	varp_3629	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3630	varp_3630	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3631	varp_3631	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3632	varp_3632	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3644	varp_3644	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3648	varp_3648	minigames/minigame_toa	configs/toa.varp	low	near ids only; name stem of neighbours
+varp	3649	varp_3649	minigames/minigame_toa	configs/toa.varp	low	near ids only; name stem of neighbours
+varp	3650	varp_3650	minigames/minigame_toa	configs/toa.varp	low	near ids only; name stem of neighbours
+varp	3651	varp_3651	minigames/minigame_toa	configs/toa.varp	low	near ids only; name stem of neighbours
+varp	3661	varp_3661	quests	configs/misc.varp	medium	near ids quests agree
+varp	3662	varp_3662	quests	configs/misc.varp	medium	near ids quests agree
+varp	3663	varp_3663	quests	configs/misc.varp	medium	near ids quests agree
+varp	3664	varp_3664	quests	configs/misc.varp	medium	near ids quests agree
+varp	3695	varp_3695	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3696	varp_3696	minigames/minigame_toa	configs/toa.varp	medium	near ids toa agree
+varp	3705	varp_3705	general	configs/misc.varp	low	near ids general agree
+varp	3738	varp_3738	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	3744	varp_3744	quests/quest_secretsofthenorth	configs/secretsofthenorth.varp	low	near ids only; name stem of neighbours
+varp	3746	varp_3746	quests/quest_secretsofthenorth	configs/secretsofthenorth.varp	low	near ids only; name stem of neighbours
+varp	3747	varp_3747	quests/quest_secretsofthenorth	configs/secretsofthenorth.varp	low	near ids only; name stem of neighbours
+varp	3751	varp_3751	interface_bank	configs/bank.varp	low	near ids bank agree
+varp	3753	varp_3753	bosses/boss_muspah	configs/muspah.varp	low	near ids only; name stem of neighbours
+varp	3754	varp_3754	bosses/boss_muspah	configs/muspah.varp	low	near ids only; name stem of neighbours
+varp	3760	varp_3760	bosses/boss_muspah	configs/muspah.varp	low	near ids only; name stem of neighbours
+varp	3764	varp_3764	minigames/minigame_wildy_bosses	configs/wildy_bosses.varp	medium	near ids wildy_bosses agree
+varp	3767	varp_3767	quests/quest_totem	configs/totem.varp	low	near ids only; name stem of neighbours
+varp	3768	varp_3768	quests/quest_totem	configs/totem.varp	low	near ids only; name stem of neighbours
+varp	3769	varp_3769	quests/quest_totem	configs/totem.varp	low	near ids only; name stem of neighbours
+varp	3772	varp_3772	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	3790	varp_3790	general	configs/misc.varp	medium	near ids general agree
+varp	3811	varp_3811	general	configs/misc.varp	medium	near ids general agree
+varp	3875	varp_3875	shop	configs/shop.varp	medium	near ids shop agree
+varp	3876	varp_3876	shop	configs/shop.varp	medium	near ids shop agree
+varp	3877	varp_3877	shop	configs/shop.varp	medium	near ids shop agree
+varp	3878	varp_3878	shop	configs/shop.varp	medium	near ids shop agree
+varp	3898	varp_3898	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3899	varp_3899	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3900	varp_3900	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3901	varp_3901	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3902	varp_3902	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3903	varp_3903	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3904	varp_3904	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3905	varp_3905	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3913	varp_3913	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3914	varp_3914	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	3919	varp_3919	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3920	varp_3920	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3922	varp_3922	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3924	varp_3924	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3926	varp_3926	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3928	varp_3928	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3929	varp_3929	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3932	varp_3932	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3934	varp_3934	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3936	varp_3936	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3938	varp_3938	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	3944	varp_3944	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	near ids deserttreasureii agree
+varp	3945	varp_3945	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	near ids deserttreasureii agree
+varp	3946	varp_3946	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	near ids deserttreasureii agree
+varp	3955	varp_3955	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	near ids only; name stem of neighbours
+varp	3960	varp_3960	quests/quest_deserttreasureii	configs/deserttreasureii.varp	low	near ids deserttreasureii agree
+varp	3975	varp_3975	bosses/boss_dt2	configs/dt2.varp	low	near ids only; name stem of neighbours
+varp	3976	varp_3976	bosses/boss_dt2	configs/dt2.varp	low	near ids only; name stem of neighbours
+varp	3978	varp_3978	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3979	varp_3979	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3980	varp_3980	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3981	varp_3981	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3982	varp_3982	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3983	varp_3983	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3984	varp_3984	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3985	varp_3985	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	3990	varp_3990	minigames/minigame_deadman	configs/deadman.varp	low	near ids deadman agree
+varp	3993	varp_3993	quests/quest_pathofglouphrie	configs/pathofglouphrie.varp	low	near ids pathofglouphrie agree
+varp	4001	varp_4001	skill_mining	configs/mining.varp	low	near ids mining agree
+varp	4003	varp_4003	skill_mining	configs/mining.varp	low	near ids mining agree
+varp	4005	varp_4005	forestry	configs/forestry.varp	low	near ids forestry agree
+varp	4010	varp_4010	minigames/game_shootingstars	configs/shootingstars.varp	low	near ids shootingstars agree
+varp	4012	varp_4012	minigames/game_shootingstars	configs/shootingstars.varp	low	near ids shootingstars agree
+varp	4013	varp_4013	minigames/game_shootingstars	configs/shootingstars.varp	low	near ids shootingstars agree
+varp	4014	varp_4014	minigames/game_shootingstars	configs/shootingstars.varp	low	near ids shootingstars agree
+varp	4018	varp_4018	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4019	varp_4019	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4020	varp_4020	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4021	varp_4021	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4023	varp_4023	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	1633	varp_fossil_perm_transmit_noprotect	areas/area_fossil_island	configs/fossil_island.varp	medium	named; its users and name family
+varp	4024	varp_4024	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4025	varp_4025	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4026	varp_4026	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4027	varp_4027	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4028	varp_4028	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4029	varp_4029	interface_loottools	configs/loottools.varp	low	near ids loottools agree
+varp	4035	varp_4035	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4058	varp_4058	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4060	varp_4060	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4063	varp_4063	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4073	varp_4073	seasonal	configs/seasonal.varp	low	near ids seasonal agree
+varp	4080	varp_4080	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	4081	varp_4081	interface_collection	configs/collection_kc.varp	low	near ids collection agree
+varp	4098	varp_4098	interface_loottools	configs/loottools.varp	medium	near ids loottools agree
+varp	4099	varp_4099	interface_loottools	configs/loottools.varp	medium	near ids loottools agree
+varp	4121	varp_4121	interface_loottools	configs/loottools.varp	medium	near ids loottools agree
+varp	4125	varp_4125	general	configs/misc.varp	low	near ids general agree
+varp	4126	varp_4126	general	configs/misc.varp	low	near ids general agree
+varp	4146	varp_4146	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4155	varp_4155	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4163	varp_4163	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4164	varp_4164	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4166	varp_4166	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4167	varp_4167	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4168	varp_4168	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4169	varp_4169	quests/quest_perilousmoons	configs/perilousmoons.varp	medium	near ids perilousmoons agree
+varp	4174	varp_4174	skill_thieving	configs/thieving.varp	low	near ids thieving agree
+varp	4181	varp_4181	areas/area_varlamore	configs/varlamore.varp	low	near ids only; name stem of neighbours
+varp	4188	varp_4188	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4189	varp_4189	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4190	varp_4190	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4191	varp_4191	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4192	varp_4192	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4193	varp_4193	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4194	varp_4194	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4195	varp_4195	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4196	varp_4196	minigames/minigame_colosseum	configs/colosseum.varp	low	near ids colosseum agree
+varp	4198	varp_4198	seasonal	configs/seasonal.varp	low	near ids seasonal agree
+varp	4205	varp_4205	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	1002	varp_atjun_tasks_3	interface_diaries	configs/diaries.varp	high	named; its users and name family
+varp	4208	varp_4208	skill_agility	configs/agility.varp	low	near ids agility agree
+varp	4212	varp_4212	areas/area_lovakengj	configs/lovakengj.varp	medium	near ids lovakengj agree
+varp	4213	varp_4213	areas/area_lovakengj	configs/lovakengj.varp	medium	near ids lovakengj agree
+varp	4214	varp_4214	areas/area_lovakengj	configs/lovakengj.varp	medium	near ids lovakengj agree
+varp	4215	varp_4215	areas/area_lovakengj	configs/lovakengj.varp	medium	near ids lovakengj agree
+varp	4216	varp_4216	areas/area_lovakengj	configs/lovakengj.varp	medium	near ids lovakengj agree
+varp	4230	varp_4230	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	medium	near ids whileguthixsleeps agree
+varp	4241	varp_4241	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	low	near ids only; name stem of neighbours
+varp	4247	varp_4247	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	low	near ids whileguthixsleeps agree
+varp	4248	varp_4248	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varp	low	near ids whileguthixsleeps agree
+varp	4255	varp_4255	skill_magic	configs/magic.varp	low	near ids magic agree
+varp	4261	varp_4261	bosses/boss_araxxor	configs/araxxor.varp	low	near ids only; name stem of neighbours
+varp	4262	varp_4262	bosses/boss_araxxor	configs/araxxor.varp	low	near ids only; name stem of neighbours
+varp	4263	varp_4263	bosses/boss_araxxor	configs/araxxor.varp	low	near ids only; name stem of neighbours
+varp	4264	varp_4264	bosses/boss_araxxor	configs/araxxor.varp	low	near ids only; name stem of neighbours
+varp	4266	varp_4266	bosses/boss_araxxor	configs/araxxor.varp	low	near ids only; name stem of neighbours
+varp	4269	varp_4269	general	configs/misc.varp	low	near ids general agree
+varp	817	varp_fairyring_destination1	general	configs/misc.varp	medium	named; its users and name family
+varp	4389	varp_4389	quests/quest_heartofdarkness	configs/heartofdarkness.varp	low	near ids only; name stem of neighbours
+varp	4390	varp_4390	quests/quest_heartofdarkness	configs/heartofdarkness.varp	low	near ids only; name stem of neighbours
+varp	4393	varp_4393	quests/quest_heartofdarkness	configs/heartofdarkness.varp	low	near ids only; name stem of neighbours
+varp	4405	varp_4405	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4406	varp_4406	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4407	varp_4407	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4408	varp_4408	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4409	varp_4409	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4410	varp_4410	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids only; name stem of neighbours
+varp	4417	varp_4417	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	medium	near ids mastering_mixology agree
+varp	4418	varp_4418	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	medium	near ids mastering_mixology agree
+varp	4419	varp_4419	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	medium	near ids mastering_mixology agree
+varp	4420	varp_4420	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	medium	near ids mastering_mixology agree
+varp	4439	varp_4439	areas/area_varlamore	configs/varlamore.varp	medium	near ids varlamore agree
+varp	4442	varp_4442	areas/area_varlamore	configs/varlamore.varp	low	near ids only; name stem of neighbours
+varp	4443	varp_4443	areas/area_varlamore	configs/varlamore.varp	low	near ids only; name stem of neighbours
+varp	4445	varp_4445	areas/area_varlamore	configs/varlamore.varp	low	near ids only; name stem of neighbours
+varp	4447	varp_4447	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids hueycoatl agree
+varp	4448	varp_4448	bosses/boss_hueycoatl	configs/hueycoatl.varp	low	near ids hueycoatl agree
+varp	5290	varp_music_playlist_2_2	interface_music	configs/music.varp	high	named; its users and name family
+varp	4450	varp_4450	skill_farming	configs/farming.varp	low	near ids farming agree
+varp	4484	varp_4484	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	low	near ids only; name stem of neighbours
+varp	4485	varp_4485	minigames/minigame_mastering_mixology	configs/mastering_mixology.varp	low	near ids only; name stem of neighbours
+varp	4499	varp_4499	quests/quest_curseofarrav	configs/curseofarrav.varp	low	near ids curseofarrav agree
+varp	4500	varp_4500	quests/quest_curseofarrav	configs/curseofarrav.varp	low	near ids curseofarrav agree
+varp	4501	varp_4501	quests/quest_curseofarrav	configs/curseofarrav.varp	low	near ids curseofarrav agree
+varp	4508	varp_4508	player	configs/player.varp	medium	near ids player agree
+varp	4597	varp_4597	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4604	varp_4604	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4607	varp_4607	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4608	varp_4608	seasonal	configs/seasonal.varp	medium	near ids seasonal agree
+varp	4649	varp_4649	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4650	varp_4650	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4651	varp_4651	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4654	varp_4654	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4656	varp_4656	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4657	varp_4657	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4659	varp_4659	bosses/boss_royal_titans	configs/royal_titans.varp	low	near ids only; name stem of neighbours
+varp	4689	varp_4689	general	configs/misc.varp	medium	near ids general agree
+varp	4702	varp_4702	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4703	varp_4703	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4704	varp_4704	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4705	varp_4705	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4706	varp_4706	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4707	varp_4707	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4708	varp_4708	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4710	varp_4710	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids only; name stem of neighbours
+varp	4712	varp_4712	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids yamas_lair agree
+varp	4713	varp_4713	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids yamas_lair agree
+varp	4714	varp_4714	areas/area_yamas_lair	configs/yamas_lair.varp	low	near ids yamas_lair agree
+varp	4717	varp_4717	minigames/minigame_chasm_of_fire	configs/chasm_of_fire.varp	medium	near ids chasm_of_fire agree
+varp	4722	varp_4722	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	4723	varp_4723	interface_combat_achievements	configs/ca.varp	low	near ids combat_achievements agree
+varp	4729	varp_4729	interface_grandexchange	configs/ge.varp	medium	near ids grandexchange agree
+varp	4732	varp_4732	minigames/game_trail	configs/trail.varp	low	near ids trail agree
+varp	4739	varp_4739	quests/quest_finaldawn	configs/finaldawn.varp	low	near ids only; name stem of neighbours
+varp	4740	varp_4740	quests/quest_finaldawn	configs/finaldawn.varp	low	near ids only; name stem of neighbours
+varp	4742	varp_4742	quests/quest_finaldawn	configs/finaldawn.varp	low	near ids only; name stem of neighbours
+varp	4750	varp_4750	quests/quest_scrambled	configs/scrambled.varp	medium	near ids scrambled agree
+varp	4751	varp_4751	quests/quest_scrambled	configs/scrambled.varp	medium	near ids scrambled agree
+varp	4752	varp_4752	quests/quest_scrambled	configs/scrambled.varp	medium	near ids scrambled agree

@@ -4,6 +4,17 @@ The owner's rules: "For introducing a new cache from jagex, that is where the
 'all.X' from 'unpacking' comes from. Adopt the '_unpack' process that LostCity
 server does." and "_unpack is just the raw dump".
 
+**The dump is not kept by git** (the owner, 2026-12-15: "54k files should not stay
+in _unpack. All files should have a home in the core folders. The _unpack files
+shouldn't even be checked into git."). `server/scripts/<rev>/_unpack/` is ignored by
+the content repository: every record of a committed revision has a home, no
+committed `.packsources` names a dump (tools/check_world_files.py fails on one once
+the dump is ignored), `cachepack organize` refuses a record resolved to `_unpack`
+(`--allow-unpack` only for a mapping in progress, never for a commit), and what a
+revision was unpacked from is written to the tracked `pack/<rev>/unpack.origin`.
+A new revision's dump exists only in the working tree of whoever introduces it,
+until its records have homes. Unlike LostCity, which keeps its `_unpack` in git.
+
 This page is the step-by-step for a new revision (say `osrs244` over `osrs243`),
 then the reference: the command, the exact form of what it writes, and the traps.
 
@@ -100,11 +111,13 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    it to a home of osrs243 first (a no-op for osrs243's build), then copy as
    above. Delete the `.merge` file when every pair is done; no build reads it.
 
-7. **New records (`all.<type>`).** They are already in the right place: the new
-   revision's `pack/osrs244/<type>.packsources` names
-   `server/scripts/osrs244/_unpack/all.<type>`. As each one gets a home (an area,
-   quest, minigame or skill folder; `tools/organize_records.py`), MOVE its block
-   there, add any server keys in the home, list the home in packsources. Nothing is
+7. **New records (`all.<type>`).** While you work, the new revision's
+   `pack/osrs244/<type>.packsources` names `server/scripts/osrs244/_unpack/all.<type>`
+   (in your working tree only: git does not keep it). Every one must get a home
+   before anything is committed (an area, quest, minigame or skill folder; the
+   mapping and `tools/organize_unpack.py` build the evidence and the classifier
+   batches, `tools/organize_apply.py resolve --require-homes` must report 0 in
+   `_unpack`, and `cachepack organize` moves them: docs/ORGANIZE.md). Nothing is
    ever added to a block in `_unpack`.
 
 8. **Removed records (`.removed`).** osrs244's lists must not name a file that
@@ -121,8 +134,10 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    git -C OSRS-Content status --short     # nothing: the dump regenerates exactly
    ```
 
-   A record a listed file (other than the dump itself) states is left out, so the
-   regenerated `all.<type>` equals what is committed, byte for byte. Any
+   With every record homed it writes no `all.<type>` at all: that is the check that
+   nothing was left behind. (While records are still in the dump:) a record a listed
+   file (other than the dump itself) states is left out, so the
+   regenerated `all.<type>` equals what organize left, byte for byte. Any
    difference is an edit made inside `_unpack`, or a record moved without being
    listed.
 
@@ -231,7 +246,9 @@ previous = none
 (`cache` is the dat2's size and crc32; `previous` is `<rev> <size> <crc32>` for a
 comparison.) It holds nothing authored or generated about a record, nothing that
 varies between two runs of one command, and no list names it, so the folder's
-records are still the raw dump. Commit it with the dump.
+records are still the raw dump. The same text is written to `pack/<rev>/unpack.origin`,
+which IS committed (the dump folder is not); `.unpacked` stays beside a local dump
+for refusal (b).
 
 ## Refusals
 

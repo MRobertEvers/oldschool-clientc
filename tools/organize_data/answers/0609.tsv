@@ -1,0 +1,89 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	17889	varbit_worn_items_prospector_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17891	varbit_worn_items_prospector_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17888	varbit_worn_items_prospector_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17900	varbit_worn_items_pyromancer_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17902	varbit_worn_items_pyromancer_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17899	varbit_worn_items_pyromancer_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17901	varbit_worn_items_pyromancer_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17898	varbit_worn_items_pyromancer_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17933	varbit_worn_items_rc_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	18180	varbit_pet_menagerie_skillpetsailing	skill_construction	configs/construction.varbit	high	base varp home; users agree
+varbit	17935	varbit_worn_items_rc_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17932	varbit_worn_items_rc_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17934	varbit_worn_items_rc_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13800	varbit_worn_items_rc_outfit	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13804	varbit_worn_items_rc_outfit_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13801	varbit_worn_items_rc_outfit_hat	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13803	varbit_worn_items_rc_outfit_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13802	varbit_worn_items_rc_outfit_top	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17911	varbit_worn_items_rogue_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17913	varbit_worn_items_rogue_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17914	varbit_worn_items_rogue_gloves	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17910	varbit_worn_items_rogue_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17912	varbit_worn_items_rogue_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17937	varbit_worn_items_rogue_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	16350	varbit_worn_items_scythe_of_vitur	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	10535	varbit_worn_items_set_text	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17905	varbit_worn_items_shayzien_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17907	varbit_worn_items_shayzien_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	3103	varbit_eaglepeak_puzzle3_winch3	quests/quest_eaglepeak	configs/eaglepeak.varbit	high	base varp home; users agree
+varbit	17909	varbit_worn_items_shayzien_gloves	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17904	varbit_worn_items_shayzien_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17906	varbit_worn_items_shayzien_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17903	varbit_worn_items_shayzien_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17908	varbit_worn_items_slayer_helmet	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13967	varbit_worn_items_smithing_uniform	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13970	varbit_worn_items_smithing_uniform_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13971	varbit_worn_items_smithing_uniform_gloves	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13969	varbit_worn_items_smithing_uniform_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13968	varbit_worn_items_smithing_uniform_top	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17874	varbit_worn_items_spirit_angler	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17879	varbit_worn_items_spirit_angler_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17876	varbit_worn_items_spirit_angler_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	130	varbit_130	quests/quest_mm	configs/mm.varbit	high	base varp home; users agree
+varbit	17878	varbit_worn_items_spirit_angler_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17877	varbit_worn_items_spirit_angler_top	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17921	varbit_worn_items_swampbark_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17920	varbit_worn_items_swampbark_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17922	varbit_worn_items_swampbark_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	11792	varbit_worn_items_swampbark_set	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17875	varbit_worn_items_trawler_bonus	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	3342	varbit_tol_pipe_piece2_active	quests/quest_toweroflife	configs/toweroflife.varbit	high	base varp home; users agree
+varbit	17883	varbit_worn_items_trawler_bonus_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17880	varbit_worn_items_trawler_bonus_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17882	varbit_worn_items_trawler_bonus_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17881	varbit_worn_items_trawler_bonus_top	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	16349	varbit_worn_items_tumekens_shadow	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	16351	varbit_worn_items_twisted_bow	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17944	varbit_worn_items_virtus_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17942	varbit_worn_items_virtus_mask	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17943	varbit_worn_items_virtus_top	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	14864	varbit_worn_items_virtusset	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	13081	varbit_worn_items_zarytexbow	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17929	varbit_worn_items_zealot_body	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17931	varbit_worn_items_zealot_boots	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17928	varbit_worn_items_zealot_head	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	17930	varbit_worn_items_zealot_legs	interface_equipment	configs/equipment.varbit	high	base varp and setbonus cs agree
+varbit	2469	varbit_xbows_pouch_num1	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2470	varbit_xbows_pouch_num2	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2471	varbit_xbows_pouch_num3	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2004	varbit_gadderanks_warhammer_give	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.varbit	high	base varp home; users agree
+varbit	2472	varbit_xbows_pouch_num4	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2473	varbit_xbows_pouch_slot1	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2474	varbit_xbows_pouch_slot2	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2475	varbit_xbows_pouch_slot3	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	2476	varbit_xbows_pouch_slot4	skill_combat	configs/combat.varbit	medium	bolt pouch; base varp
+varbit	14524	varbit_xmarksthespot_speedrun_trophies	quests	configs/quests.varbit	medium	speedrun trophy varps in quests
+varbit	13092	varbit_xptracker_attack_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	10842	varbit_wgs_sarim_teleport_used	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.varbit	high	base varp home; users agree
+varbit	13094	varbit_xptracker_defence_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	13095	varbit_xptracker_hitpoints_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	13091	varbit_xptracker_ranged_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	13670	varbit_xptracker_slayer_lastkillxp	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	13669	varbit_xptracker_slayer_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	13093	varbit_xptracker_strength_multiplier	interface_chrome	configs/chrome.varbit	medium	xp tracker overlay; chrome xpdrops
+varbit	15437	varbit_zarosian_medal_magic_timer	player	configs/player.varbit	low	buff bar timers; base no home
+varbit	15438	varbit_zarosian_medal_prayer_timer	player	configs/player.varbit	low	buff bar timers; base no home
+varbit	4897	varbit_zeah_playerhasvisited	quests/quest_clientofkourend	configs/clientofkourend.varbit	low	used by kourend quest script
+varbit	4917	varbit_zeah_shayzien_metcrimefighter	areas/area_shayzien	configs/shayzien.varbit	medium	shayzien crime fighter

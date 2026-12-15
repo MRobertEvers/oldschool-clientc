@@ -32,7 +32,7 @@ drive around them): `fixAllLamps` narrated by a mesbox that sets the eight light
 mesbox (`onesmallfavour_puzzles.rs2:114`); `talkToAggie` (`onesmallfavour_relay.rs2:20`); Tassie
 hands an empty pot with no soft clay (`onesmallfavour_relay.rs2:52-59`); Horvik never takes the
 pigeon cages and hands chicken cages for the salts instead
-(`areas/varrock/scripts/horvik.rs2:20-33`, `talkToHorvikFinal`), and pigeons spawn only three at a
+(`areas/area_varrock/scripts/horvik.rs2:20-33`, `talkToHorvikFinal`), and pigeons spawn only three at a
 time.
 
 ## Dragon Slayer: the guild master's questions and the Oracle's magic door (sonnet-b36; FIXED seam31)
@@ -158,7 +158,7 @@ with a `content_bug` that names the missing source. The ladder notes say the sam
 
 The quest's other hand-ins, the potato sacks, red and yellow dye, silk and the bowl, were
 `::give`n too. Each is the same finding: the guide has you obtain them. Silk has a source in the
-world (`areas/alkharid/scripts/silk_trader.rs2`). The b50 reviewer did not trace the dye, sack,
+world (`areas/area_alkharid/scripts/silk_trader.rs2`). The b50 reviewer did not trace the dye, sack,
 potato or bowl sources. Grep the content for the `inv_add` before you write that leg. Do not
 assume an item has no source.
 

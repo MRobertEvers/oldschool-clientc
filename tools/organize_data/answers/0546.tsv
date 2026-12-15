@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	53397	luc2_dwt_stream_wall	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53338	luc2_ladder_rim	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53336	luc2_ladder_rim_cnr	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53337	luc2_ladder_rim_edge	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53339	luc2_lunar_rune_cave_wall_top	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53340	luc2_lunar_rune_cave_wall_top_crnr	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53341	luc2_lunar_rune_cave_wall_top_crnr2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	54037	luc2_mov_tiles_b	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	54003	luc2_mov_wall_invisible	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53986	luc2_mov_wall_top	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53987	luc2_mov_wall_top_fade	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53988	luc2_mov_wall_top_fade_corner1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53989	luc2_mov_wall_top_fade_corner2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53581	luc2_outpost_cave_entrance	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53567	luc2_outpost_snow_floor_01	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	20807	drill_haystack	macro_drill_demon	configs/macro_drill_demon.loc	high	family drill_haystack
+loc	53569	luc2_outpost_snow_floor_03	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53570	luc2_outpost_snow_floor_04	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53571	luc2_outpost_snow_floor_05	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53572	luc2_outpost_snow_floor_06	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53573	luc2_outpost_snow_floor_07	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53574	luc2_outpost_snow_floor_08	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53575	luc2_outpost_snow_floor_09	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53310	luc2_rug_centre	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53312	luc2_rug_corner	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53311	luc2_rug_edge	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53323	luc2_tile_02	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53324	luc2_tile_03	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53325	luc2_tile_04	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53326	luc2_tile_05	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53327	luc2_tile_06	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53328	luc2_tile_07	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53329	luc2_tile_08	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53330	luc2_tile_09	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53331	luc2_tile_10	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53333	luc2_tile_11	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53335	luc2_tile_12	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53332	luc2_tile_10_mirror	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53334	luc2_tile_11_mirror	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	13092	lumbridge_poh_roof_1	skill_construction	configs/construction.loc	high	family lumbridge_poh_roof
+loc	13093	lumbridge_poh_roof_2	skill_construction	configs/construction.loc	high	family lumbridge_poh_roof
+loc	20857	macro_bee_fencing	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	20859	macro_inactive_beehive	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	20862	macro_mind_chair_left	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	20863	macro_mind_chair_right	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	20860	macro_mind_chair_back	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	20861	macro_mind_chair_base	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	54689	mag_combat_leave	minigames/minigame_magearena2	configs/magearena2.loc	low	mag_ combat gate; mage arena guess
+loc	5961	magearena_lever_down	areas/area_mage_arena	configs/mage_arena.loc	medium	stem magearena; neighbours mage arena
+loc	33425	maggot_king_blood	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	maggot king; names rfd
+loc	33426	maggot_king_head_clickbox	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	maggot king; names rfd
+loc	33423	maggot_king_poisonous_bile	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	maggot king; names rfd
+loc	33424	maggot_king_sticky_bile	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	maggot king; names rfd
+loc	56392	magic_hunter_exit	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56397	magic_hunter_infernal_rift	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56398	magic_hunter_infernal_torch	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56399	magic_hunter_lightning_flicker	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56400	magic_hunter_lightning_flicker_offset01	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56401	magic_hunter_lightning_flicker_offset02	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56395	magic_hunter_rune_activating	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56394	magic_hunter_rune_active	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56393	magic_hunter_rune_inactive	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	56396	magic_hunter_start	areas/area_varlamore	configs/varlamore.loc	low	near varlamore ids only
+loc	2842	magicalshield	quests/quest_itwatchtower	configs/itwatchtower.loc	low	near watchtower ids only
+loc	58939	sailing_bt_crystal_amlodd_parent	sailing	configs/sailing.loc	high	sailing records named
+loc	10752	magictraining_outer_wall_three	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	10751	magictraining_outer_wall_two	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	10731	magictraining_skewsteps_l	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	30189	taverley_dragon_steps_up	areas/area_taverly	configs/taverly.loc	medium	stairs placed taverly
+loc	10730	magictraining_skewsteps_r	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	10753	magictraining_tower_wall	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	10754	magictraining_tower_wall_blank	minigames/minigame_mta	configs/mta.loc	high	stem magictraining; neighbours mta
+loc	50430	mah3_cellar_floor_half	quests/quest_curseofarrav	configs/curseofarrav.loc	high	stem mah3; neighbours same
+loc	5120	makeovermage_icon	general	configs/icons.loc	low	shared map icon
+loc	50829	maplink_icon_unclickable	general	configs/icons.loc	low	shared map icon
+loc	48873	marble_floor_pattern_f	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48868	marble_floor_pattern_a	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48877	marble_floor_pattern_a_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48869	marble_floor_pattern_b	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48878	marble_floor_pattern_b_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48870	marble_floor_pattern_c	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48879	marble_floor_pattern_c_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48871	marble_floor_pattern_d	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48880	marble_floor_pattern_d_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48872	marble_floor_pattern_e	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48881	marble_floor_pattern_e_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48882	marble_floor_pattern_f_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48874	marble_floor_pattern_g	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48883	marble_floor_pattern_g_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48875	marble_floor_pattern_h	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48884	marble_floor_pattern_h_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48876	marble_floor_pattern_i	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48885	marble_floor_pattern_i_darker	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	14013	mastadon_ribs	general	configs/bones.loc	low	bones; near general
+loc	27066	max_boat	general	configs/max.loc	low	max_ family; near general
+loc	27067	max_log	general	configs/max.loc	low	max_ family; near general
+loc	27064	max_log_waiting	general	configs/max.loc	low	max_ family; near general
+loc	48888	metal_floor_trim_corner01	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48889	metal_floor_trim_corner02	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48886	metal_floor_trim_edge01	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	48887	metal_floor_trim_edge01_decor	quests/quest_deserttreasureii	configs/deserttreasureii.loc	low	near dt2 ids
+loc	225	middlesaill	general	configs/ship.loc	low	ship sail; near general
+loc	226	middlesailr	general	configs/ship.loc	low	ship sail; near general
+loc	1783	milltop1	general	configs/roofs.loc	medium	family general; near general roofs
+loc	1785	milltop3	general	configs/roofs.loc	medium	family general; near general roofs
+loc	20869	mind_lecturn	quests/quest_gettingahead	configs/gettingahead.loc	low	near ga_ ids only
+loc	4945	mine_cart_flooded	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	near hauntedmine ids
+loc	4935	mine_support_ceiling	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	near hauntedmine ids
+loc	4936	mine_support_wall	quests/quest_hauntedmine	configs/hauntedmine.loc	medium	near hauntedmine ids
+loc	4032	minimap_floor	general	configs/misc.loc	low	generic minimap floor
+loc	4673	misc_ulby_throneroomdoor_inactive	areas/area_miscellania	configs/miscellania.loc	medium	stem misc; neighbours miscellania
+loc	4047	misty	areas/area_mortmyre	configs/mortmyre.loc	low	near mortmyre fog trees
+loc	54929	mm_conveyor_number_1	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	stem mm_conveyor; neighbour mixology
+loc	54930	mm_conveyor_number_2	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	stem mm_conveyor; neighbour mixology
+loc	54931	mm_conveyor_number_3	minigames/minigame_mastering_mixology	configs/mastering_mixology.loc	high	stem mm_conveyor; neighbour mixology
+loc	22546	molanisk_cavewall01	areas/dorgeshkaan	configs/dorgeshkaan.loc	low	near dorgesh ids only
+loc	22547	molanisk_cavewall01_mirror	areas/dorgeshkaan	configs/dorgeshkaan.loc	low	near dorgesh ids only
+loc	22548	molanisk_cavewall_stones01	areas/dorgeshkaan	configs/dorgeshkaan.loc	low	near dorgesh ids only
+loc	22544	molanisk_notonwall	areas/dorgeshkaan	configs/dorgeshkaan.loc	low	near dorgesh ids only
+loc	22545	molanisk_onwall	areas/dorgeshkaan	configs/dorgeshkaan.loc	low	near dorgesh ids only
+loc	12212	mole_ramp_mid_01_mirror	areas/area_mole_hole	configs/mole_hole.loc	high	stem mole; neighbours same
+loc	12213	mole_ramp_mid_02_mirror	areas/area_mole_hole	configs/mole_hole.loc	high	stem mole; neighbours same
+loc	56379	mossykey_chest_open	minigames/minigame_bryophyta	configs/bryophyta.loc	high	family mossykey_chest
+loc	59984	motd_cauldron	sailing	configs/sailing.loc	medium	near sailing markers
+loc	59983	motd_coral	sailing	configs/sailing.loc	medium	near sailing markers
+loc	7448	mountain_dark_no_ore_1	general	configs/mountain.loc	low	generic mountain rock
+loc	7449	mountain_dark_no_ore_2	general	configs/mountain.loc	low	generic mountain rock
+loc	7450	mountain_dark_no_ore_3	general	configs/mountain.loc	low	generic mountain rock
+loc	8825	mourning_cavewall_top	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	50912	cavekit_rock01_default01_dark01	general	configs/cavekit.loc	medium	family general; many areas
+loc	8826	mourning_cavewall_top5	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8736	mourning_orchard_applebarrel_steps	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8735	mourning_orchard_applebarrel_tether	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8824	mourning_shorter_cavewall_top	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	6383	mourning_temple_floor_depth1	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	6385	mourning_temple_floor_depth3	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8827	mourning_top_higher	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8832	mourning_track_points_a	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8833	mourning_track_points_b	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8834	mourning_track_points_c	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	8835	mourning_track_points_d	quests/quest_mourningsendpartii	configs/mourningsendpartii.loc	high	stem mourning; neighbours same
+loc	1786	mroof1	general	configs/roofs.loc	medium	family general; near general roofs
+loc	1787	mroof2	general	configs/roofs.loc	medium	family general; near general roofs
+loc	1788	mroof3	general	configs/roofs.loc	medium	family general; near general roofs
+loc	1789	mroof4	general	configs/roofs.loc	medium	family general; near general roofs
+loc	328	mudpatch2	general	configs/dugupsoil.loc	medium	family mudpatch general
+loc	183	mudpiledown	general	configs/dugupsoil.loc	medium	family mudpatch general
+loc	10090	mudskipper_sign	areas/rimmington	configs/rimmington.loc	low	Mudskipper Point near Rimmington
+loc	20985	mummy_update_ash_breakup_male	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	low	mummy anim; near pyramidplunder
+loc	20986	mummy_update_ash_breakup_female	minigames/minigame_pyramidplunder	configs/pyramidplunder.loc	low	mummy anim; near pyramidplunder
+loc	26138	murder_qip_chalkoutline_01	quests/quest_murder	configs/murder.loc	high	stem murder_qip
+loc	26139	murder_qip_chalkoutline_02	quests/quest_murder	configs/murder.loc	high	stem murder_qip
+loc	747	museum_marble	general	configs/museum.loc	low	museum marble; near general
+loc	1002	museumbarriers_withsign2	general	configs/museum.loc	medium	family general
+loc	46698	muspah_spike_invisible	bosses/boss_muspah	configs/muspah.loc	high	stem muspah; neighbours same
+loc	46699	muspah_spike_surrounded_invisible	bosses/boss_muspah	configs/muspah.loc	high	stem muspah; neighbours same
+loc	12774	myq2_fishtestrock	quests/quest_inaidofthemyreque	configs/inaidofthemyreque.loc	medium	stem myq2; neighbours myreque
+loc	44259	necropolisbones4	areas/area_desert	configs/desert.loc	medium	neighbours area_desert
+loc	21740	new_mushroom_darker	general	configs/fungus.loc	low	nasty fungus siblings general
+loc	55167	obstacle_tightrope_avium01_diagonal	skill_agility	configs/agility.loc	high	family obstacle_tightrope
+loc	1723	oddwall1closed	areas/edgeville	configs/edgeville.loc	low	odd wall; edgeville siblings
+loc	1724	oddwall1open	areas/edgeville	configs/edgeville.loc	low	odd wall; edgeville siblings
+loc	6874	ogre_cavedoorl_inactive	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_cavedoor zogre
+loc	6873	ogre_cavedoorr_inactive	quests/quest_zogreflesheaters	configs/zogreflesheaters.loc	medium	near ogre_cavedoor zogre
+loc	37393	ogreguardgatel_open	quests/quest_itwatchtower	configs/itwatchtower.loc	low	ogre guard gate; guess
+loc	37394	ogreguardgater_open	quests/quest_itwatchtower	configs/itwatchtower.loc	low	ogre guard gate; guess
+loc	19169	oldcastlesteps_sides1	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	19170	oldcastlesteps_sides2	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	1645	oldcastlewallbattlementroof	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5730	oldroofedgeoutsidewall_al	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5754	oldroofedgeoutsidewall_al_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5776	oldroofedgeoutsidewall_al_thatched	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5731	oldroofedgeoutsidewall_ar	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5755	oldroofedgeoutsidewall_ar_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5777	oldroofedgeoutsidewall_ar_thatched	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5728	oldroofedgeoutsidewalll	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5752	oldroofedgeoutsidewalll_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	15366	poh_crude_garden_6	skill_construction	configs/construction.loc	high	family poh_crude_garden
+loc	5729	oldroofedgeoutsidewallr	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5753	oldroofedgeoutsidewallr_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5725	oldroofoutsidewall_a	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5749	oldroofoutsidewall_a_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5773	oldroofoutsidewall_a_thatched	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5726	oldroofoutsidewall_al	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5750	oldroofoutsidewall_al_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5774	oldroofoutsidewall_al_thatched	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5727	oldroofoutsidewall_ar	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5751	oldroofoutsidewall_ar_greyslate	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	5775	oldroofoutsidewall_ar_thatched	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	7131	fai_varrock_rotten_food02	general	configs/rotten_food.loc	medium	family general; many areas
+loc	1655	oldstone_arched_doorbase_r	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	1652	oldstone_arched_doortop	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	43284	oozing_rock	quests/quest_landofthegoblins	configs/landofthegoblins.loc	high	names lotg; neighbours lotg
+loc	1745	opencastledoubledoorl_perm	doors	configs/doors.loc	low	door; no area
+loc	1746	opencastledoubledoorr_perm	doors	configs/doors.loc	low	door; no area
+loc	1737	openoddwall_l	areas/edgeville	configs/edgeville.loc	medium	near oddwall edgeville
+loc	1735	openoddwall_r	areas/edgeville	configs/edgeville.loc	medium	near oddwall edgeville
+loc	1831	orangecurtainedposhbigwindow	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	23110	ornatewall_swampy_offset	general	configs/walls.loc	low	near general
+loc	27057	overseer	bosses/boss_abyssal_sire	configs/abyssal_sire.loc	medium	names sire records
+loc	1906	paintedbrickwall_2_skew	general	configs/roofs_walls.loc	medium	near general old roofs and walls
+loc	60565	painting_scrongly01	sailing	configs/sailing.loc	medium	neighbours sailing shipyard
+loc	58057	pandemonium_bar_01b	quests/quest_pandemonium	configs/pandemonium.loc	high	stem pandemonium
+loc	58059	pandemonium_bar_01d	quests/quest_pandemonium	configs/pandemonium.loc	high	stem pandemonium
+loc	58060	pandemonium_bar_01e	quests/quest_pandemonium	configs/pandemonium.loc	high	stem pandemonium
+loc	1067	paramayahostelsign	areas/varrock	configs/varrock.loc	low	near varrock plaques
+loc	9320	pattern_carpet_corner1	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9321	pattern_carpet_corner2	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9322	pattern_carpet_corner3	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9323	pattern_carpet_corner4	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9328	pattern_coat_rack	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9330	pattern_drawers	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9331	pattern_drawers_books	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9335	pattern_empty_desk	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9332	pattern_rat_wheel	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9333	pattern_rocking_horse	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9324	pattern_toys_corner	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9334	pattern_wall_blk	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9325	pattern_wall_deco1	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9326	pattern_wall_deco2	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9327	pattern_wall_deco3	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9351	pattern_wall_sharelight	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9352	pattern_wall_term_right	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9353	pattern_wall_term_left	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9329	pattern_wardrobe	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9336	pattern_window	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9337	pattern_window_join_right	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	9350	pattern_window_join_left	areas/area_varlamore	configs/varlamore.loc	low	school scenery; cam torum varlamore
+loc	12466	pen_wall	general	configs/pen_wall.loc	low	pen wall; doors siblings
+loc	12473	pen_wall_broken	general	configs/pen_wall.loc	low	pen wall; doors siblings
+loc	12471	pen_walll	general	configs/pen_wall.loc	low	pen wall; doors siblings
+loc	12472	pen_wallr	general	configs/pen_wall.loc	low	pen wall; doors siblings
+loc	12141	pew_left	general	configs/pew.loc	medium	family pew general
+loc	12142	pew_right	general	configs/pew.loc	medium	family pew general
+loc	12143	pew_middle	general	configs/pew.loc	medium	family pew general
+loc	40700	phoenix_burnt_grass_1	areas/area_isle_of_souls	configs/isle_of_souls.loc	medium	placed isle of souls
+loc	40701	phoenix_burnt_grass_2	areas/area_isle_of_souls	configs/isle_of_souls.loc	medium	placed isle of souls
+loc	40702	phoenix_burnt_grass_3	areas/area_isle_of_souls	configs/isle_of_souls.loc	medium	placed isle of souls
+loc	40703	phoenix_burnt_grass_4	areas/area_isle_of_souls	configs/isle_of_souls.loc	medium	placed isle of souls
+loc	813	pier3_edge_hillskew_mirror	general	configs/pier.loc	medium	near general pier
+loc	58589	pile_fish01_default01	sailing	configs/sailing.loc	low	near sailing ids
+loc	33407	pile_of_buckets	general	configs/misc.loc	low	generic buckets
+loc	52547	pillar_civitas01_city06	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52533	pillar_civitas01_city03_lower01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52540	pillar_civitas01_city05_notes01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52541	pillar_civitas01_city05_notes02	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52491	pillar_civitas01_colosseum02	minigames/minigame_colosseum	configs/colosseum.loc	high	family pillar_civitas01_colosseum
+loc	52399	pillar_civitas01_default01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52400	pillar_civitas01_default02	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52117	pillar_civitas01_museum02	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52553	pillar_civitas01_palace02	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52554	pillar_civitas01_palace03	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52557	pillar_civitas01_palace04	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52563	pillar_civitas01_palace06	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52551	pillar_civitas01_palace01_higher01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city
+loc	52552	pillar_civitas01_palace01_lower01	areas/area_varlamore	configs/varlamore.loc	high	family pillar_civitas01_city

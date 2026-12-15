@@ -1,0 +1,77 @@
+type	id	name	home_folder	home_file	confidence	reason
+hitsplat	26	hitsplat_block	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	12	hitsplat_block_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	13	hitsplat_block_other	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	1	hitsplat_blocked_icon	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	28	hitsplat_damage	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	43	hitsplat_damage_max_me	player	configs/player.hitsplat	medium	player damage script only
+hitsplat	16	hitsplat_damage_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	17	hitsplat_damage_other	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	6	hitsplat_heal	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	68	hitsplat_poison	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	2	hitsplat_poison_max_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	65	hitsplat_poison_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	66	hitsplat_poison_other	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	34	hitsplat_shield	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	44	hitsplat_shield_max_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	18	hitsplat_shield_me	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	19	hitsplat_shield_other	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	5	hitsplat_teal	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	3	hitsplat_yellow	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	4	hitsplat_yellow_alt	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	7	hitsplat_7	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	8	hitsplat_8	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	9	hitsplat_9	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	10	hitsplat_10	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	11	hitsplat_11	general	configs/hitsplat.hitsplat	low	scripts in toa, archive, cox
+hitsplat	14	hitsplat_14	minigames/minigame_toa	configs/toa.hitsplat	high	toa chain; toa_crondis
+hitsplat	20	hitsplat_20	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	21	hitsplat_21	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	22	hitsplat_22	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	24	hitsplat_24	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	25	hitsplat_25	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	27	hitsplat_27	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	29	hitsplat_29	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	30	hitsplat_30	areas/area_guthixian_archive	configs/guthixian_archive.hitsplat	medium	archive scripts and chain
+hitsplat	31	hitsplat_31	areas/area_guthixian_archive	configs/guthixian_archive.hitsplat	medium	archive scripts and chain
+hitsplat	32	hitsplat_32	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	33	hitsplat_33	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	35	hitsplat_35	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	36	hitsplat_36	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	37	hitsplat_37	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	38	hitsplat_38	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	39	hitsplat_39	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	40	hitsplat_40	general	configs/hitsplat.hitsplat	low	scripts in toa, archive, cox
+hitsplat	41	hitsplat_41	minigames/minigame_toa	configs/toa.hitsplat	high	toa chain; toa_crondis
+hitsplat	42	hitsplat_42	minigames/minigame_toa	configs/toa.hitsplat	high	toa chain; toa_crondis
+hitsplat	45	hitsplat_45	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	46	hitsplat_46	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	47	hitsplat_47	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	48	hitsplat_48	player	configs/player.hitsplat	medium	player damage script only
+hitsplat	49	hitsplat_49	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	15	hitsplat_15	minigames/minigame_toa	configs/toa.hitsplat	high	toa chain; toa_crondis
+hitsplat	50	hitsplat_50	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	51	hitsplat_51	minigames/minigame_chasm_of_fire	configs/yama.hitsplat	medium	yama shield chain
+seq	12264	vmq4_impact_cultist_magic_water_01	quests/quest_finaldawn	configs/finaldawn.seq	high	vmq4 family; spotanim users
+hitsplat	52	hitsplat_52	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+loc	34024	dragonfruit_tree_3_diseased	skill_farming	configs/farming.loc	high	fruit tree patch loc
+hitsplat	53	hitsplat_53	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	54	hitsplat_54	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	55	hitsplat_55	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	56	hitsplat_56	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	57	hitsplat_57	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	58	hitsplat_58	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	59	hitsplat_59	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	76	hitsplat_76	minigames/minigame_wintertodt	configs/wintertodt.hitsplat	high	wintertodt warmth script
+hitsplat	60	hitsplat_60	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+varbit	2149	varbit_royal_misc_diarychapter1read	quests/quest_royaltrouble	configs/royaltrouble.varbit	high	royal_ family; quest scripts
+hitsplat	61	hitsplat_61	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	62	hitsplat_62	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+npc	3397	100_mm_awowogei_cutscene_wander	quests/quest_recipefordisaster	configs/recipefordisaster.npc	high	100_ stem; rfd script
+hitsplat	63	hitsplat_63	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids
+hitsplat	64	hitsplat_64	skill_combat	configs/combat.hitsplat	medium	combat script or chain
+hitsplat	69	hitsplat_69	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	70	hitsplat_70	general	configs/hitsplat.hitsplat	medium	core hit family; many folders
+hitsplat	74	hitsplat_74	areas/area_guthixian_archive	configs/guthixian_archive.hitsplat	medium	archive scripts and chain
+hitsplat	77	hitsplat_77	skill_combat	configs/combat.hitsplat	low	names combat; near ids
+hitsplat	82	hitsplat_82	minigames/minigame_toa	configs/toa.hitsplat	low	toa chain; near ids

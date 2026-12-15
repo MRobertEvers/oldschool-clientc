@@ -1,0 +1,3 @@
+areas/area_tapoyauik	Tapoyauik: ice rocks and dungeonkit locs share one stem and square 21_70; other batches already file records there.
+minigames/minigame_trouble_brewing	Trouble Brewing minigame: its steam pump loc, with neighbours already filed there.
+quests/quest_touristtrap	Tourist Trap quest: tourtrap_* locs and its cast already filed there by neighbouring ids.

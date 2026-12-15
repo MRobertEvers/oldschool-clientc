@@ -188,8 +188,8 @@ note was stale. Nothing to build here.
 
 | NPC | Talk-to | Teleport | file |
 |---|---|---|---|
-| Aubury | `[opnpc1,aubury]` | `[opnpc4,aubury]` | `areas/varrock/scripts/aubury.rs2` |
-| Archmage Sedridor | live | live | `areas/wizard_tower/scripts/sedridor.rs2` |
+| Aubury | `[opnpc1,aubury]` | `[opnpc4,aubury]` | `areas/area_varrock/scripts/aubury.rs2` |
+| Archmage Sedridor | live | live | `areas/area_wizard_tower/scripts/sedridor.rs2` |
 | Wizard Distentor | `[opnpc1,guild_wizard]` | `[opnpc3,guild_wizard]` | `areas/area_yanille/scripts/yanille_thin_npcs.rs2` |
 | Wizard Cromperty | `[opnpc1,ardounge_wizard]`+aliases | `[opnpc3,...]` | `areas/area_ardougne_east/scripts/wizard_cromperty.rs2` |
 | Brimstail | `[opnpc1,gnome_brimstail]` | `[opnpc3,gnome_brimstail]` | `areas/area_gnome/scripts/brimstail.rs2` |

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	19696	hunting_polar_cavewall_top_higher	skill_hunter	configs/hunter.loc	high	family hunting_ skill_hunter
+loc	58914	hunting_polar_ice_rock2x2_lightgrey	skill_hunter	configs/hunter.loc	high	family hunting_ skill_hunter
+loc	58915	hunting_polar_ice_rock3x3_lightgrey	skill_hunter	configs/hunter.loc	high	family hunting_ skill_hunter
+loc	58916	hunting_polar_ice_rock4x4_lightgrey	skill_hunter	configs/hunter.loc	high	family hunting_ skill_hunter
+loc	58913	hunting_polar_ice_rock_lighgrey	skill_hunter	configs/hunter.loc	high	family hunting_ skill_hunter
+loc	57725	hw25_scarecrow	seasonal	configs/seasonal.loc	high	hw25 siblings in seasonal
+loc	57729	hw25_spooky_lamp	seasonal	configs/seasonal.loc	high	hw25 siblings in seasonal
+loc	57727	hw25_spooky_painting	seasonal	configs/seasonal.loc	high	hw25 siblings in seasonal
+loc	33212	ice_wolf_4	quests/quest_makingfriendswithmyarm	configs/makingfriendswithmyarm.loc	low	near my2arm ids; names rfd/arena
+loc	6469	icefloor_ledge_e	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6465	icefloor_ledge_five	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	5040	icefloor_ledge_flat	quests/quest_troll	configs/troll.loc	low	near trollrescue ids
+loc	6464	icefloor_ledge_four	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	5041	icefloor_ledge_one	quests/quest_troll	configs/troll.loc	low	near trollrescue ids
+loc	6458	icefloor_ledge_one_offset	quests/quest_troll	configs/troll.loc	low	near trollrescue ids
+loc	6467	icefloor_ledge_q	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6470	icefloor_ledge_r	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6466	icefloor_ledge_six	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6459	icefloor_ledge_six_offset	quests/quest_troll	configs/troll.loc	low	near trollrescue ids
+loc	6471	icefloor_ledge_t	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6463	icefloor_ledge_three	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	5042	icefloor_ledge_two	quests/quest_troll	configs/troll.loc	low	near trollrescue ids
+loc	6468	icefloor_ledge_w	quests/quest_deserttreasure	configs/deserttreasure.loc	low	near icegate ids
+loc	6654	icthalarins_bridge_icon	areas/area_desert	configs/desert.loc	medium	family icthalarins in area_desert
+loc	6650	icthalarins_bridge_mid	areas/area_desert	configs/desert.loc	medium	family icthalarins in area_desert
+loc	6597	icthalarins_crumblywalllow	areas/area_desert	configs/desert.loc	medium	family icthalarins in area_desert
+loc	6598	icthalarins_crumblywalllow2	areas/area_desert	configs/desert.loc	medium	family icthalarins in area_desert
+loc	6577	icthalarins_guideropes2	areas/area_desert	configs/desert.loc	medium	family icthalarins in area_desert
+loc	38080	ig_ivy_short_upper	areas/area_mausoleum	configs/mausoleum.loc	high	family ig_ mausoleum
+loc	38061	ig_mausoleum_door_arch	areas/area_mausoleum	configs/mausoleum.loc	high	family ig_ mausoleum
+loc	38087	ig_plant_mortmyre_thinner	areas/area_mausoleum	configs/mausoleum.loc	high	family ig_ mausoleum
+loc	15509	ii_fencing	areas/varrock	configs/varrock.loc	low	ii_ fencing placed varrock
+loc	25006	ii_wheatgrnd1m	areas/varrock	configs/varrock.loc	low	ii_ fencing placed varrock
+loc	25012	ii_wheatgrnd7m	areas/varrock	configs/varrock.loc	low	ii_ fencing placed varrock
+loc	15428	poh_throne_room_3_lumbridge	skill_construction	configs/construction.loc	high	poh build script user
+loc	16081	ilm_hot_falloff1	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16082	ilm_hot_falloff2	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16083	ilm_hot_falloff3	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16084	ilm_hot_falloff4	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16085	ilm_hot_falloff5	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16086	ilm_hot_falloff6	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16087	ilm_hot_falloff7	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16088	ilm_hot_falloff8	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16089	ilm_hot_falloff9	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16090	ilm_hot_falloff_10	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16091	ilm_hot_falloff_11	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16092	ilm_hot_falloff_12	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16096	ilm_hot_falloff_13	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16093	ilm_hot_falloff_12a	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16094	ilm_hot_falloff_12b	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16095	ilm_hot_falloff_12c	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	16097	ilm_hot_gas	quests/quest_recipefordisaster	configs/recipefordisaster.loc	medium	near 100_ilm rfd records
+loc	2855	inaccarnilleanbookcase	quests/quest_hazeelcult	configs/hazeelcult.loc	medium	Carnillean house; hazeel cult
+loc	1748	invisible_type8_blocking_size7	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	32740	invisible_type8_blocking_size5	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	42838	invisible_type8_blocking_size3	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	47348	invisible_type8_blocking_size2	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	47349	invisible_type8_blocking_size2_active	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	43877	invisible_type8_blocking_size3_active	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	50702	invisible_type8_fullblocking_size3_active	general	configs/invisible.loc	medium	shared invisible blocker; many users
+loc	59745	chum_station_3x8a	sailing	configs/sailing.loc	high	sailing chum station dbrow
+loc	44548	inviswall_active_blocking	general	configs/invisible.loc	low	invisible wall; near toa and general
+loc	1053	jewellerssign	general	configs/signs.loc	low	generic shop sign
+loc	29086	jogre_steps_model	areas/area_karamja	configs/karamja.loc	low	Jogre dungeon on Karamja
+loc	1042	jollyboarsign	areas/varrock	configs/varrock.loc	medium	Jolly Boar Inn sign
+loc	62067	jovkai_throne	areas/area_vampyrium	configs/vampyrium.loc	medium	near jovkai vampyrium records
+loc	43473	kalphite_ironman_brazier_multi_on	areas/area_kalphite	configs/kalphite.loc	high	stem kalphite; neighbours same
+loc	46429	kebos_farming_guild_border_corner_nograss	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	46432	kebos_farming_guild_border_corner_nograss_dark	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	46430	kebos_farming_guild_border_corner_outside_nograss	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	46433	kebos_farming_guild_border_corner_outside_nograss_dark	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	46431	kebos_farming_guild_border_straight_nograss_dark	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	34452	kebos_farming_guild_wall_diag_inside	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	34453	kebos_farming_guild_wall_diag_inside_filler	areas/area_kebos	configs/kebos.loc	medium	kebos farming guild; neighbours kebos
+loc	6167	keldagrim_floor_depth1	areas/area_keldagrim	configs/keldagrim.loc	high	family keldagrim_floor_depth
+loc	6170	keldagrim_floor_depth4	areas/area_keldagrim	configs/keldagrim.loc	high	family keldagrim_floor_depth
+loc	6172	keldagrim_floor_depth6	areas/area_keldagrim	configs/keldagrim.loc	high	family keldagrim_floor_depth
+loc	57639	kore4_pisc_wall_default01	areas/area_piscarilius	configs/piscarilius.loc	medium	stem pisc; kourend piscarilius
+loc	57640	kore4_pisc_wall_window01	areas/area_piscarilius	configs/piscarilius.loc	medium	stem pisc; kourend piscarilius
+loc	27231	korind_centre_floor_shay_1	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27232	korind_centre_floor_shay_2	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27233	korind_centre_floor_shay_3	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27234	korind_centre_floor_shay_4	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27235	korind_centre_floor_shay_5	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27236	korind_centre_floor_shay_6	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27237	korind_centre_floor_shay_7	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27238	korind_centre_floor_shay_8	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27239	korind_centre_floor_shay_9	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27240	korind_centre_floor_shay_10	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27241	korind_centre_floor_shay_11	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27242	korind_centre_floor_shay_12	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	30034	olm_crystal_attack_large	minigames/minigame_cox	configs/cox.loc	high	used by cox_olm script
+loc	27243	korind_centre_floor_shay_13	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27244	korind_centre_floor_shay_14	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27245	korind_centre_floor_shay_15	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27246	korind_centre_floor_shay_16	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27247	korind_centre_floor_shay_17	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27248	korind_centre_floor_shay_18	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27293	korind_centre_floor_shay_19	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27294	korind_centre_floor_shay_20	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27295	korind_centre_floor_shay_21	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27296	korind_centre_floor_shay_22	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27297	korind_centre_floor_shay_23	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27298	korind_centre_floor_shay_24	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27299	korind_centre_floor_shay_25	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27300	korind_centre_floor_shay_26	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27301	korind_centre_floor_shay_27	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27302	korind_centre_floor_shay_28	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27303	korind_centre_floor_shay_29	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27304	korind_centre_floor_shay_30	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27305	korind_centre_floor_shay_31	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27306	korind_centre_floor_shay_32	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27307	korind_centre_floor_shay_33	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27308	korind_centre_floor_shay_34	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27309	korind_centre_floor_shay_35	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27310	korind_centre_floor_shay_36	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27311	korind_centre_floor_shay_37	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27312	korind_centre_floor_shay_38	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27313	korind_centre_floor_shay_39	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27314	korind_centre_floor_shay_40	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27315	korind_centre_floor_shay_41	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27316	korind_centre_floor_shay_42	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27317	korind_centre_floor_shay_43	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27318	korind_centre_floor_shay_44	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27319	korind_centre_floor_shay_45	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27320	korind_centre_floor_shay_46	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27321	korind_centre_floor_shay_47	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27322	korind_centre_floor_shay_48	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27323	korind_centre_floor_shay_49	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27324	korind_centre_floor_shay_50	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27325	korind_centre_floor_shay_51	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27326	korind_centre_floor_shay_52	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27327	korind_centre_floor_shay_53	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27328	korind_centre_floor_shay_54	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27329	korind_centre_floor_shay_55	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27330	korind_centre_floor_shay_56	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27331	korind_centre_floor_shay_57	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27332	korind_centre_floor_shay_58	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27333	korind_centre_floor_shay_59	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	27334	korind_centre_floor_shay_60	areas/area_shayzien	configs/shayzien.loc	high	stem shay; neighbours shayzien
+loc	13466	kourend_arch_footpath_01	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	13467	kourend_arch_footpath_02	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	13468	kourend_arch_footpath_03	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	13469	kourend_arch_footpath_04	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	39706	wildy_hub_pier_half	areas/area_ferox_enclave	configs/ferox_enclave.loc	high	family wildy_hub_pier
+loc	13470	kourend_arch_footpath_05	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	13471	kourend_arch_footpath_06	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	13474	kourend_arch_footpath_09	general	configs/kourend_arch_footpath.loc	medium	family general
+loc	31715	kourendwoodland_roses	general	configs/kourendwoodland.loc	medium	placed arceuus shayzien piscarilius
+loc	31714	kourendwoodland_statue	general	configs/kourendwoodland.loc	medium	placed arceuus shayzien piscarilius
+loc	21708	lair_yellow_lava_pit	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21710	lair_yellow_lava_pit_001	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21711	lair_yellow_lava_pit_01	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21712	lair_yellow_lava_pit_02	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21713	lair_yellow_lava_pit_03	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21714	lair_yellow_lava_pit_04	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21715	lair_yellow_lava_pit_05	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21716	lair_yellow_lava_pit_06	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21717	lair_yellow_lava_pit_07	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21718	lair_yellow_lava_pit_08	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21748	lair_yellow_lava_pit_09	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21751	lair_yellow_lava_pit_m_001	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21752	lair_yellow_lava_pit_m_01	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21753	lair_yellow_lava_pit_m_02	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	63283	tfa_records_room_pond	areas/area_guthixian_archive	configs/guthixian_archive.loc	high	stem tfa_; neighbours same
+loc	21754	lair_yellow_lava_pit_m_03	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21755	lair_yellow_lava_pit_m_04	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21756	lair_yellow_lava_pit_m_05	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21757	lair_yellow_lava_pit_m_06	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21758	lair_yellow_lava_pit_m_07	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21759	lair_yellow_lava_pit_m_08	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21760	lair_yellow_lava_pit_m_09	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21709	lair_yellow_lava_pit_corner	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	37351	trawler_hull_leak	minigames/game_trawler	configs/trawler.loc	high	18 trawler hull users
+loc	5908	lamp_oil_still	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	near swamp caves records
+loc	5909	lamp_oil_still_0	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	near swamp caves records
+loc	5910	lamp_oil_still_1	areas/area_misthalin_underground	configs/misthalin_underground.loc	low	near swamp caves records
+loc	47789	lassar_church01_skeleton01_corpse01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47790	lassar_church01_skeleton01_corpse02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47791	lassar_church01_skeleton01_corpse03_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47785	lassar_church01_skeleton01_group01_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47786	lassar_church01_skeleton01_group02_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47787	lassar_church01_skeleton01_group03_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	47788	lassar_church01_skeleton01_group04_shadow	areas/area_lassar_undercity	configs/lassar_undercity.loc	high	stem lassar; neighbours same
+loc	60022	last_light_spiralstairs_middle_inactive	ladders_stairs	configs/ladders.loc	medium	sibling spiral stairs
+loc	20196	lava_lair_floor_001	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21696	lava_lair_floor_01	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21697	lava_lair_floor_02	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21698	lava_lair_floor_03	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21699	lava_lair_floor_04	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21700	lava_lair_floor_05	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21701	lava_lair_floor_06	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21749	lava_lair_floor_05_m	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21750	lava_lair_floor_06_m	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21702	lava_lair_floor_07_end	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	21703	lava_lair_floor_08_end	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	20195	lava_lair_floor_corner	areas/area_karamja	configs/karamja.loc	low	near karam dungeon lava
+loc	34806	lawtemple_cavewall_face1	areas/entrana	configs/entrana.loc	low	law temple on Entrana
+loc	34807	lawtemple_cavewall_top	areas/entrana	configs/entrana.loc	low	law temple on Entrana
+loc	34808	lawtemple_cavewall_top5	areas/entrana	configs/entrana.loc	low	law temple on Entrana
+loc	34809	lawtemple_cavewall_top_higher	areas/entrana	configs/entrana.loc	low	law temple on Entrana
+loc	6478	legends_cavewall_back	quests/quest_legends	configs/legends.loc	medium	legends cave wall
+loc	6479	legends_cavewall_backtop	quests/quest_legends	configs/legends.loc	medium	legends cave wall
+loc	1820	lever_inactive_down	ladders_stairs	configs/ladders.loc	low	lever near dragon king levers
+loc	61005	lever_sangvesti_floor01_down01	areas/area_vampyrium	configs/vampyrium.loc	high	sangvesti stem; neighbours vampyrium
+loc	61004	lever_sangvesti_floor01_up01	areas/area_vampyrium	configs/vampyrium.loc	high	sangvesti stem; neighbours vampyrium
+loc	61003	lever_sangvesti_wall01_down01	areas/area_vampyrium	configs/vampyrium.loc	high	sangvesti stem; neighbours vampyrium
+loc	61002	lever_sangvesti_wall01_up01	areas/area_vampyrium	configs/vampyrium.loc	high	sangvesti stem; neighbours vampyrium
+loc	4940	lift_back	quests/quest_hauntedmine	configs/hauntedmine.loc	high	siblings lift_side hauntedmine
+loc	4939	lift_back_l	quests/quest_hauntedmine	configs/hauntedmine.loc	high	siblings lift_side hauntedmine
+loc	4941	lift_back_r	quests/quest_hauntedmine	configs/hauntedmine.loc	high	siblings lift_side hauntedmine
+loc	46129	light_godray01_large02	general	configs/godray.loc	medium	family general
+loc	51537	light_imcando01_lamp01	areas/area_keldagrim	configs/keldagrim.loc	medium	names keldagrim records
+loc	20867	light_mind_all	areas/area_stronghold	configs/stronghold.loc	low	beam names stronghold; near ga_
+loc	20868	light_mind_beam	areas/area_stronghold	configs/stronghold.loc	low	beam names stronghold; near ga_
+loc	20866	light_mind_center	areas/area_stronghold	configs/stronghold.loc	low	beam names stronghold; near ga_
+loc	20864	light_mind_corner	areas/area_stronghold	configs/stronghold.loc	low	beam names stronghold; near ga_
+loc	20865	light_mind_mid	areas/area_stronghold	configs/stronghold.loc	low	beam names stronghold; near ga_
+loc	13431	lighthouse_fairy_mushroom_ring	areas/area_shayzien	configs/shayzien.loc	low	near shayzien flags
+loc	60067	lighthouse_ivy01_small02	sailing	configs/sailing.loc	medium	siblings in sailing
+loc	749	lineofsight_ruler	general	configs/misc.loc	low	generic debug ruler
+loc	219	longsternl	general	configs/ship.loc	low	ship stern; near general
+loc	220	longsternr	general	configs/ship.loc	low	ship stern; near general
+loc	223	longsternrailingl	general	configs/ship.loc	low	ship stern; near general
+loc	224	longsternrailingr	general	configs/ship.loc	low	ship stern; near general
+loc	625	longtable_decrative	general_use	configs/general_use.loc	medium	near general_use tables
+loc	626	longtable_decrative_end	general_use	configs/general_use.loc	medium	near general_use tables
+loc	627	longtable_decrative_mid	general_use	configs/general_use.loc	medium	near general_use tables
+loc	28495	lova_roof_on_grid	areas/area_lovakengj	configs/lovakengj.loc	high	stem lova; neighbours same
+loc	53351	luc2_bkf_tile1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53352	luc2_bkf_tile2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53353	luc2_bkf_tile3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53354	luc2_bkf_tile_edge1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53355	luc2_bkf_tile_edge2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53356	luc2_bkf_tile_edge3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53357	luc2_bkf_tile_edge4	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53870	luc2_cave_wall_top_crnr_inner_high	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53873	luc2_cave_wall_top_crnr_inner_low	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53871	luc2_cave_wall_top_crnr_outer_high	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53874	luc2_cave_wall_top_crnr_outer_low	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53869	luc2_cave_wall_top_high	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53872	luc2_cave_wall_top_low	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53315	luc2_churchdoorl_inactive	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53316	luc2_churchdoorr_inactive	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53309	luc2_cutscene_stalagmite_small	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53308	luc2_cutscene_stalagmite_twin	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53459	luc2_dwt_bridge_support1_gl_water	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53460	luc2_dwt_bridge_support2_gl_water	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53491	luc2_dwt_ground_stream1	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53492	luc2_dwt_ground_stream2	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53493	luc2_dwt_ground_stream3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53494	luc2_dwt_ground_stream4	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53471	luc2_dwt_rock_water_bits_gl_water	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53467	luc2_dwt_rock_water_gl_water	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53469	luc2_dwt_rock_water_small_gl_water	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
+loc	53473	luc2_dwt_rocks_small1_lvl3	quests/quest_whileguthixsleeps	configs/whileguthixsleeps.loc	high	stem luc2 while guthix sleeps
