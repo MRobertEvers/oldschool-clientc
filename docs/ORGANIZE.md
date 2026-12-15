@@ -217,26 +217,43 @@ written is there with its reason.
 of its own written in layers (its client keys in `configs/<world>/`, a
 generated layer, its server fields in a feature file) becomes ONE block in its
 `configs/<world>/` file, exactly what the packer merged; emptied server and
-generated files are deleted and taken out of every list. A record whose server
-layers state what a client can hold and its client body does not (an npc's
-cache bonuses, `attackrate`) would change the world's client: under
-`--same-client` (the apply's proof: every client byte-identical) it stays
-split, said, and its generated layer is folded under its authored server block,
-so no generated file is left:
+generated files are deleted and taken out of every list. A param the client
+layer stated stays `param`; a param only a server or generated layer stated
+becomes `server_param` (below), so the world's client stays the same bytes; a
+block whose client layer had no param line states `param=default`. Where the
+client and the server disagree today (a param with two values, a client field
+a server layer states otherwise) the tool writes nothing and lists each, to be
+settled by hand:
 
 ```sh
-python3 tools/organize_worlds.py --content $T --world torirs --same-client
-python3 tools/organize_worlds.py --content $T --world torirs_extras --same-client
+python3 tools/organize_worlds.py --content $T --world torirs
+python3 tools/organize_worlds.py --content $T --world torirs_extras
+python3 tools/organize_worlds.py --content $T --world torirs_extras --check   # 0 split
 ```
 
-Without `--same-client` (the owner's rule, "the client and server should never
-disagree"; run after the apply is accepted, as its own content commit) a world's
-OWN record is made whole and its client gains those lines, each printed; a
-world's copy of a revision record stays split (its client is Jagex's).
+The apply (content 36cd3172ff) made 56 records whole with the rule of the day
+(only those whose server layers stated nothing a client could hold); the other
+97 (torirs 3, torirs_extras 94) were made whole with `server_param` after two
+disagreements were settled with the server's values (rs2012_obj_24338
+`attackrate` 5, rs2012_obj_24339 `rangeattack` 0). A second run changes nothing.
 
-On content 9f87b8d9d1: torirs 37 made whole, 6 files deleted, 3 left split;
-torirs_extras 19 made whole, 3 deleted, 94 left split, 85 generated layers
-folded. A second run changes nothing.
+### The server's own params: `server_param`
+
+`param=<name>,<value>` is cache data: packed into the client and the server.
+`server_param=<name>,<value>` is the same param for the SERVER only ("The client
+and server should never disagree. The server may have additional fields."): the
+server's record holds it exactly as a `param` line (one param table for the
+engine and the scripts), and no client body ever carries it. It merges by param
+name like `param`; one name stated both ways in a record is refused, naming the
+record. An unknown name or a wrong value type is the same error as for `param`.
+`param=default` keeps saying the client gets no params, so a block whose params
+are all the server's states `param=default` beside its `server_param` lines;
+there is no `server_param=default`. The key is declared in the packer's list-key
+handling (cachepack.h `CP_KEY_SERVER_PARAM`, cp_merge.c), not in
+`fields/<type>.ini`: a register field is a required server key, which would put
+a marker on every record. It works for every type that carries params (npc,
+obj, loc, inv, struct, ...). The editor's Record panel shows its rows as
+`server_param:<name>`; `make -C src test-server-param` holds the rule.
 
 **6. Regenerate the dump from the cache** (it writes `client.crcs` and checks
 every home block's client keys against the cache):
