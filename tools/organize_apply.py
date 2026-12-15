@@ -129,6 +129,7 @@ class Revision:
         self.generated = {}   # type -> {name: [path]}
         self.ids = {}         # type -> {name: id}
         self.folders = set()  # folders under server/scripts/<rev>/ (relative to it)
+        self.examined = {}    # type -> {name}: stated by an examine.<type> file (its text is data)
         pack = os.path.join(content, "pack", rev)
         root = "server/scripts/%s/" % rev
         export_dir = "configs/%s/" % rev
@@ -144,6 +145,8 @@ class Revision:
                 if p == export_dir + "all." + t or dump:
                     self.cache[t] += [n for n, _ in headers(path)]
                     continue
+                if os.path.basename(p).startswith("examine."):
+                    self.examined.setdefault(t, set()).update(n for n, _ in headers(path))
                 kind = self.generated if GENERATED.search("/" + p) else self.feature
                 if not p.startswith(root) and kind is self.feature:
                     continue  # not the revision's (a world's own file)
@@ -262,6 +265,14 @@ def folder_renames(rev, mp, lines, path):
                 "yes" if mp.spell[old] in rev.folders else "no", count[old], scripts))
 
 
+def family(name):
+    """fallback.py's name family: the name without its trailing numbers and
+    form words (`_f`, `_open`, ...)."""
+    f = re.sub(r"(_?\d+)+$", "", name)
+    f = re.sub(r"_(f|m|male|female|left|right|open|closed|lit|unlit|full|empty|noted|cert)$", "", f)
+    return f or name
+
+
 def is_aspect(path, root):
     rel = path[len(root):]
     return rel.split("/")[0] in ASPECT_FOLDERS or bool(ASPECT_FILES.match(os.path.basename(rel)))
@@ -359,6 +370,11 @@ def resolve(rev, mp):
             if home == UNPACK and key in mp.fallback:
                 fb = mp.fallback[key]
                 home, source = root + fb[0], "fallback:" + fb[1]
+            elif home == UNPACK and name in rev.examined.get(t, ()):
+                # Its examine text is authored data the dump does not hold:
+                # a family home, as fallback.py's rule (3) gives one.
+                folder = "npc" if t == "npc" else "general"
+                home, source = root + "%s/configs/%s.%s" % (folder, family(name), t), "fallback:examine"
             out.append((t, rid, name, home, source))
             # the checks
             if home != UNPACK:

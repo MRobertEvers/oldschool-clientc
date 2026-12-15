@@ -1646,9 +1646,6 @@ organize_type(
         outfile_add(outset_get(&outs, R->home), r);
         T.to_home++;
     }
-    if( g_report.errors_count )
-        ok = 0;
-
     /* Each output: its records in order, then written (staged). */
     for( int i = 0; i < T.file_count; i++ )
     {
@@ -2118,10 +2115,11 @@ cp_organize_run(
     printf("cachepack organize %s (revision %s, --missed=%s)%s\n", ctx->world_dir, ctx->rev_name,
            opts->missed == CP_ORGANIZE_MISSED_STANDARD ? "standard" : "keep",
            opts->dry_run ? ", dry run" : "");
-    for( int t = 0; t < CP_TYPE_COUNT && ok; t++ )
-        ok = organize_type(ctx, &run, &resolved, (enum CP_TypeId)t, &written);
-    for( int t = 0; t < CP_TYPE_COUNT && ok; t++ )
-        ok = rewrite_list(ctx, &run, (enum CP_TypeId)t, &written);
+    /* Every type, even after one failed: the reports then say everything. */
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        ok = organize_type(ctx, &run, &resolved, (enum CP_TypeId)t, &written) && ok;
+    for( int t = 0; t < CP_TYPE_COUNT; t++ )
+        ok = rewrite_list(ctx, &run, (enum CP_TypeId)t, &written) && ok;
     if( g_report.errors_count )
         ok = 0;
     snprintf(path, sizeof(path), "%s/organize.deleted", opts->report);
