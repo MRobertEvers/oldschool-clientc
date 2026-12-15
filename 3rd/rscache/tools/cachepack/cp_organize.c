@@ -933,15 +933,20 @@ home_block(
             int found = -1;
             int stated = 0;
 
+            const struct RSCache_RegisterField* field;
+
             snprintf(key, sizeof(key), "%.*s", (int)(eq - line), line);
+            field = cp_register_find(T->fields, key);
+            /* A list or indexed field is stated by any of its lines
+             * (`stock=`, `patrol3=`, `levelrequire1=`). */
             for( int i = 0; i < b->count; i++ )
             {
-                if( strcmp(b->lines[i].key, key) == 0 )
-                {
+                if( !(field ? field_line(field, b->lines[i].key) : strcmp(b->lines[i].key, key) == 0) )
+                    continue;
+                if( found < 0 )
                     found = i;
-                    stated = !cp_value_is_default(b->lines[i].value);
-                    break;
-                }
+                if( !cp_value_is_default(b->lines[i].value) )
+                    stated = 1;
             }
             if( stated || cp_value_is_default(eq + 1) )
                 continue;
