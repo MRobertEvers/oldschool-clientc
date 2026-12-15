@@ -31,8 +31,8 @@ usage(void)
         "  cachepack unpack REV CACHE [PREVIOUS_CACHE [--previous-rev NAME]] --src DIR\n"
         "                   [--types a,b] [--organized PACKSOURCES]... [--redump]\n"
         "                   (the _unpack raw dump: server/scripts/REV/_unpack/, docs/UNPACK.md)\n"
-        "  cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep\n"
-        "                   [--dry-run DIR] [--report DIR]\n"
+        "  cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep|effective\n"
+        "                   [--effective TSV] [--dry-run DIR] [--report DIR]\n"
         "                   (each record of the world's revision written whole to its home,\n"
         "                   docs/ORGANIZE.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
@@ -531,6 +531,10 @@ organize_command(
             opts.missed = CP_ORGANIZE_MISSED_STANDARD;
         else if( strcmp(argv[i], "--missed=keep") == 0 )
             opts.missed = CP_ORGANIZE_MISSED_KEEP;
+        else if( strcmp(argv[i], "--missed=effective") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_EFFECTIVE;
+        else if( strcmp(argv[i], "--effective") == 0 && i + 1 < argc )
+            opts.effective = argv[++i];
         else if( strcmp(argv[i], "--dry-run") == 0 && i + 1 < argc )
             opts.dry_run = argv[++i];
         else if( strcmp(argv[i], "--report") == 0 && i + 1 < argc )
@@ -546,14 +550,22 @@ organize_command(
     if( !path || path[0] == '-' || !opts.resolved )
     {
         fprintf(stderr, "usage: cachepack organize <pack revconfig> --resolved <resolved.tsv> "
-                        "--missed=standard|keep [--dry-run DIR] [--report DIR] [--scripts-dir DIR]\n");
+                        "--missed=standard|keep|effective [--effective TSV] [--dry-run DIR] [--report DIR] "
+                        "[--scripts-dir DIR]\n");
         return 1;
     }
     if( opts.missed == CP_ORGANIZE_MISSED_UNSET )
     {
         fprintf(stderr, "cachepack: organize: refused: say what a record with an absent server field "
-                        "becomes: --missed=standard (the table's values, like every other record) or "
-                        "--missed=keep (today's lines, listed as exceptions)\n");
+                        "becomes: --missed=standard (the table's values, like every other record), "
+                        "--missed=keep (today's lines, listed as exceptions) or --missed=effective "
+                        "--effective <tsv> (the engine's effective values: tools/organize_apply.py "
+                        "effective)\n");
+        return 1;
+    }
+    if( (opts.missed == CP_ORGANIZE_MISSED_EFFECTIVE) != (opts.effective != NULL) )
+    {
+        fprintf(stderr, "cachepack: organize: refused: --missed=effective and --effective <tsv> go together\n");
         return 1;
     }
     if( !opts.report )

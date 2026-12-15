@@ -33,7 +33,7 @@ file or stays in the dump). Re-run it whenever the mapping or the tree changes;
 
 ```sh
 cachepack organize <tree>/pack/<world>/pack_revconfig_<world>.ini \
-    --resolved tools/organize_data/resolved.tsv --missed=keep|standard \
+    --resolved tools/organize_data/resolved.tsv --missed=effective --effective <tsv> \
     [--dry-run <dir>] [--report <dir>] [--scripts-dir <dir>]
 ```
 
@@ -58,10 +58,37 @@ cachepack organize <tree>/pack/<world>/pack_revconfig_<world>.ini \
   over the home, as the server section was over the export), until the owner rules.
 - `--missed`: a record that leaves a server field the revision's table
   (`pack/<rev>/<type>.serverfields`) states unstated (`key=default` or no line).
-  `keep` writes today's lines (listed in `organize.missed.tsv` as exceptions to
-  the no-absent-fields rule); `standard` writes the table's value, like every other
-  record (behaviour changes where the engine seeded something else: the checker
-  lists them). Without the switch the command refuses.
+  `effective` (the policy the apply uses) writes the value the engine EFFECTIVELY
+  has for it today, from `--effective <tsv>` (below): nothing invented, nothing of
+  the cache's lost; a missed field the file gives no line is an error. `keep`
+  writes today's lines (listed in `organize.missed.tsv` as exceptions to the
+  no-absent-fields rule); `standard` writes the table's value, like every other
+  record (it loses cache-derived data: an obj's requirement params, npc params).
+  Without the switch the command refuses. Under `effective` and `standard` a
+  record the fallback homed only for its absent fields stays in the dump when its
+  block then says what the dump says.
+
+### The effective values: `tools/organize_apply.py effective`
+
+```sh
+python3 tools/organize_apply.py effective --content <tree> --rev osrs243 \
+    --dump <the behaviour checker's a.dump of the revision's build> \
+    --missed <organize.missed.tsv of a --missed=keep dry run> --out effective.tsv
+```
+
+One row per line to write, `type name field line why`. The value is read from
+what the engine holds (the checker's dump, src/torirsserver/test/
+servcache_semantic.c: the npc def, the params as the script ops answer them, the
+obj requirements, the varp and inv defs) and spelled in the register's words
+(fields/<type>.ini `values`, the id tables' names). Where today's raw value has
+no word, the word that BEHAVES the same is written and `why` names the engine
+code: an npc's facing -1 spawns south (npc_spawn); an unset healthbar is the bar
+of the npc's size (npc_headbar_id); an unstated defaultmode is the one its radius
+derives (ToriRSServer_WorldNpcDefaultMode); a -1 anim is `null`; a param with no
+row is its declared default (what npc_param/oc_param answer); the npc def's
+damagetype field has no reader (npc_param's answer is kept). An npc that had no
+def gets one (every field stated makes a band): its cache bonuses and attack
+rate are then seeded like every other npc's (`gains a def`).
 - Lists: every world whose `<type>.packsources` names the same files of the
   revision gets the revision's new files (homes, parked files, the dump) in their
   place; its own lines stay. A world naming another set of the revision's files is
@@ -95,21 +122,149 @@ packed config groups against it and fails naming the group; `cachepack unpack
 --organized` names the home block (`file:line`) whose client key says other than
 the cache.
 
-## Applying it to the content (part 2)
+## Applying it to the content (part 2): the runbook
 
-1. Commit the serverfields tables (`pack/osrs243/<type>.serverfields`).
-2. `organize_apply.py resolve` (osrs243; osrs1 with `--mapping none`).
-3. `cachepack organize` the revision's world first, then each world over it
-   (`--scripts-dir` for a world whose scripts compile outside the tree), with the
-   owner's `--missed` choice.
-4. `cachepack unpack <rev> <cache> --src <tree> --organized pack/<rev>/<type>.packsources...`
-   (every list): writes client.crcs and must leave `_unpack` byte for byte as
-   organize wrote it (osrs1's `all.enum`: the old export spells 19 component values
-   as numbers, the unpack by name; commit the unpack's).
-5. Build every world; clients identical, the behaviour checker zero.
-6. What still reads the export (fix before or with the content commit):
-   sscompile's varbit bases (`ssc_symbols.c` reads only `configs/<rev>/all.varbit`),
-   the content staleness checks (`check-content-staleness`: their generators read
-   the export and the generated files organize folds), the editor's readers
-   (`editor_vars.c`, `torirs_maped_accounts.c`, `torirs_maped_catalog.c`,
-   `torirs_maped_links.c`).
+Proven by dry runs (package pk4, content 9f87b8d9d1): every world built from
+the organized tree has its client byte for byte the base's, and the behaviour
+checker's differences are exactly the list in "What the checker shows" below.
+`W` is a scratch folder outside the tree; `T` the content worktree being
+organized (a branch of its own, never the owner's checkout); every command runs
+from the repository root, in WSL or on Linux (a Windows tree organizes the same,
+but the proof builds ran in WSL).
+
+**0. Before you start.**
+- The code is merged: `cachepack organize --missed=effective`,
+  `tools/organize_apply.py effective`, sscompile reading varbit.packsources,
+  tools/home_blocks.py and the generators on it.
+- The editor no longer reads the export or the generated files: every row of
+  package ew's `AFTER_ORGANIZE.md` (scratch `impl/wp_ew/`) that is not marked
+  step 5 is done, or the editor's record panels open the wrong files after
+  step 7. The editor server's Submit must also recompile scripts when a
+  `.varbit` file or `varbit.packsources` changes (torirspack_submit.c, the
+  `trusted_scripts_same` test beside `.varp` / `varp.packsources`).
+- `cache.osrs243` and `cache.osrs1` are at the repository root.
+
+**1. Build the base and keep it.** From `T` as it is (`make -C src
+torirsserver-servcache-world WORLD=<w>` per world, or the four steps of its
+recipe): keep each world's pair (`client/`, `server/`) in `W/base/<w>`. Then the
+checker's dump of the revision's own pair:
+
+```sh
+make -C src servcache-semantic
+TORIRSSERVER_SERVER_REVCONFIG=$T/pack/osrs243/server_revconfig_osrs243.ini \
+  python3 tools/servcache_semantic_check.py W/base/osrs243 W/base/osrs243 \
+  --content $T --out W/sem_base       # 0 differences; W/sem_base/a.dump is the dump
+```
+
+**2. The content changes the code needs, as their own content commit.**
+- `server/scripts/torirs_extras/curses/configs/curses.varp`, block
+  `[varp_torirs_prayer_curses_0]`: `wholewrite=allow` with the comment
+  "curses.varbit lays varbit_torirs_prayer_allactive_curses (bits 0-19) over this
+  varp for the prayer clientscripts, so it is a carrier; every write here is
+  curse_set's setbit/clearbit of one curse's own bit". sscompile now reads the
+  world's own `.varbit` files (varbit.packsources), so `curses.rs2:44` is a whole
+  write of a carrier and torirs_extras does not compile without it. Before, the
+  compiler never saw that varbit (3,060 carrier varps; 3,062 with it).
+- The serverfields tables: `pack/osrs243/{loc,npc,obj,varp,inv}.serverfields`
+  (scratch `impl/wp_pk2/tables/`).
+- Rebuild torirs_extras: its server differs from the base only in varp 6273's
+  `wholewrite` (the checker: `varp 6273 ww 0 -> 1`).
+
+**3. Resolve the mapping** (commit the tables with the code if they changed):
+
+```sh
+python3 tools/organize_apply.py resolve --content $T --rev osrs243 --out tools/organize_data/resolved.tsv
+python3 tools/organize_apply.py resolve --content $T --rev osrs1 --mapping none --out W/resolved.osrs1.tsv
+```
+
+Both must end `0 problem(s)`. On content 9f87b8d9d1 the osrs243 table is the one
+committed (207,422 records).
+
+**4. The missed records and their effective values.** A `--missed=keep` dry run
+names them, the base dump gives their values:
+
+```sh
+3rd/rscache/tools/cachepack/cachepack organize $T/pack/osrs243/pack_revconfig_osrs243.ini \
+  --resolved tools/organize_data/resolved.tsv --missed=keep --dry-run W/keep
+python3 tools/organize_apply.py effective --content $T --rev osrs243 \
+  --dump W/sem_base/a.dump --missed W/keep/organize.missed.tsv --out W/effective.tsv
+```
+
+Expect 4,442 records (loc 1,799, obj 1,330, npc 777, varp 493, inv 43), 65,813
+lines, 545 npcs that gain a def, `0 problem(s)`.
+
+**5. Organize, the revision first, then each world over it.** A world whose
+scripts compile outside the tree needs them first (`make -C src
+torirsserver-scripts-<w> WORLD_SCRIPTS_OUT=W/scripts_<w>`):
+
+```sh
+for w in osrs243 torirs torirs_extras; do
+  3rd/rscache/tools/cachepack/cachepack organize $T/pack/$w/pack_revconfig_$w.ini \
+    --resolved tools/organize_data/resolved.tsv --missed=effective --effective W/effective.tsv \
+    --report W/report_$w $( [ $w = osrs243 ] || echo --scripts-dir W/scripts_$w )
+done
+3rd/rscache/tools/cachepack/cachepack organize $T/pack/osrs1/pack_revconfig_osrs1.ini \
+  --resolved W/resolved.osrs1.tsv --missed=effective --effective W/effective.tsv --report W/report_osrs1
+```
+
+Each must end `0 error(s)`; no `*.parked.*` file may appear (the parked list is
+empty). osrs243 writes 6,266 files (4,943 new) and deletes 46; the two worlds
+write the same files again (nothing changes: they follow the revision); osrs1
+writes 16 and deletes 14. Read `W/report_*/organize.lines.tsv`: every line not
+written is there with its reason.
+
+**6. Regenerate the dump from the cache** (it writes `client.crcs` and checks
+every home block's client keys against the cache):
+
+```sh
+for rev in osrs243 osrs1; do
+  cp -a $T/server/scripts/$rev/_unpack W/unpack_by_organize_$rev
+  3rd/rscache/tools/cachepack/cachepack unpack $rev cache.$rev --src $T \
+    $(for f in $T/pack/$rev/*.packsources; do case $f in */script.*|*/spawn.*) ;; *) echo --organized $f;; esac; done)
+  diff -r W/unpack_by_organize_$rev $T/server/scripts/$rev/_unpack
+done
+```
+
+`0 value differences` each; osrs243's dump the same bytes as organize's; osrs1's
+differs in `all.enum` only (the old export spells 19 component values as numbers,
+the unpack by name): commit the unpack's.
+
+**7. Build every world from `T` and check.** The recipes as they are, the
+staleness checks included (`make -C src check-content-staleness` must pass: its
+generators read the lists and update their home blocks in place since package
+pk4). Then, per world, `tools/servcache_semantic_check.py W/base/<w> <new pair>`
+(the explained list: scratch `impl/wp_pk4/explain.py` sorts every difference
+into the rows below and names any other UNEXPECTED). Expected:
+- clients: all four byte-identical to the base;
+- servers: osrs1 differs in 32/4 (the inputs list) and its reference table only;
+  osrs243, torirs, torirs_extras in 2/5, 2/6, 2/9, 2/10, 2/16 (inv, loc, npc,
+  obj, varp: the bands now state every field), 32/4 and 255/2, 255/32;
+- the checker: exactly the list below.
+
+**8. Commit, in this order, on the content branch:** step 2's changes; then the
+organized tree (homes, deleted files, rewritten `.packsources`, `_unpack`,
+`client.crcs`) as ONE commit naming this runbook. Then the code repository's
+pointer, with resolved.tsv if it changed. Never a half-organized tree: a world
+whose list names no export but whose homes are missing does not build.
+
+**9. Afterwards**: `make -C src check-maped` on Linux and Windows; the devstore
+serve tests; the slow live e2e targets (the editor reads homes now).
+
+### What the checker shows (content 9f87b8d9d1; the same in osrs243, torirs and torirs_extras)
+
+Each line names the field, how the checker compares it, and why the difference
+is not a change of behaviour, or that it is one:
+
+| field | records | compared | what |
+|---|---|---|---|
+| npcdef `face` -1 -> 6 | 682 | raw | same behaviour: npc_spawn faces `facing < 0` south (6); the only reader |
+| npcdef `hb` -2 -> the bar of the npc's size | 682 | raw | same behaviour: npc_headbar_id turns UNSET into healthbar_for_size(npc->size) |
+| npcdef `mode` 0/0 -> 1/1 (678), 0/1 (2) | 680 | raw | same behaviour: an unstated mode is wander when (nomove ? 0 : wanderrange) > 0, else none |
+| npcdef `dt` 2 -> 0 | 682 | raw | same behaviour: the def's damagetype is bound and never read; npc_param answers the declared default 0 as before |
+| npcdef `bonus` | 16 | behaviour | accepted: the npc gains a def, so its cache bonuses are seeded (npc_def_seed_from_cache) |
+| eparam npc 16777221 (attackrange) absent -> 1 | 681 | behaviour | real, unobserved: npc_param(attackrange) answers the engine's 1 instead of the declared 0; its only readers (elvarg.rs2, cox_minions.rs2, fightcave_selftest.rs2) ask their own npcs, none of these |
+| varp 6273 `ww` 0 -> 1 (torirs_extras) | 1 | behaviour | step 2's content change |
+
+loc, varp, inv and obj records: no difference. Every other field the checker
+compares (the anims, the drop, the sounds, the attack rate, the xp multiplier,
+the obj params and requirements) is the base's.

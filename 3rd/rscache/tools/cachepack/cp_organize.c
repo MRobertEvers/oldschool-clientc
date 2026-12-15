@@ -117,6 +117,11 @@ struct Report
 
 static struct Report g_report;
 
+/* `--effective`: "type\tname\tfield" -> its lines (`key=value`, joined by
+ * '\n'), and why. Loaded once per run (cp_organize_run). */
+static struct Resolved g_effective;
+static const char* const k_policy_names[] = { "unset", "standard", "keep", "effective" };
+
 static unsigned
 str_hash(const char* s)
 {
@@ -276,6 +281,67 @@ resolved_load(
                     f[2]);
             fclose(in);
             return 0;
+        }
+        resolved_add(r, key, f[3], f[4]);
+    }
+    fclose(in);
+    return 1;
+}
+
+/* `type name field line why`, one row per line; a field's rows join in order. */
+static int
+effective_load(
+    struct Resolved* r,
+    const char* path)
+{
+    FILE* in = fopen(path, "rb");
+    char line[4096];
+    int n = 0;
+
+    memset(r, 0, sizeof(*r));
+    if( !in )
+    {
+        fprintf(stderr, "cachepack: organize: --effective %s: %s\n", path, strerror(errno));
+        return 0;
+    }
+    while( fgets(line, sizeof(line), in) )
+    {
+        char* f[5];
+        char* p = line;
+        int k = 0;
+        char key[700];
+        int at;
+
+        n++;
+        line[strcspn(line, "\r\n")] = '\0';
+        if( n == 1 || !line[0] )
+            continue;
+        while( k < 5 )
+        {
+            f[k++] = p;
+            p = strchr(p, '\t');
+            if( !p )
+                break;
+            *p++ = '\0';
+        }
+        if( k != 5 || !strchr(f[3], '=') )
+        {
+            fprintf(stderr, "cachepack: organize: %s:%d: not `type name field key=value why`\n", path, n);
+            fclose(in);
+            return 0;
+        }
+        snprintf(key, sizeof(key), "%s\t%s\t%s", f[0], f[1], f[2]);
+        at = resolved_find(r, key);
+        if( at >= 0 )
+        {
+            size_t size = strlen(r->homes[at]) + strlen(f[3]) + 2;
+            char* joined = malloc(size);
+
+            assert(joined);
+            snprintf(joined, size, "%s\n%s", r->homes[at], f[3]);
+            free(r->homes[at]);
+            r->homes[at] = joined;
+            continue;
         }
         resolved_add(r, key, f[3], f[4]);
     }
@@ -869,10 +935,58 @@ missing_add(
 }
 
 /*
- * A home block: the merged lines, then (by --missed) the table's value for a
- * server field the record leaves unstated, then `key=default` for every key
- * still unstated. Returns how many server fields the record left unstated
- * that the table states (0: not missed); `fields_out` names them.
+ * `--missed=effective`: the lines tools/organize_apply.py effective gave the
+ * record's field (`field` is the table's key, `param:<name>` for a param), or
+ * NULL after reporting the error: a missed field with no effective value is
+ * never written as the table's, nor left absent.
+ */
+static const char*
+effective_lines(
+    struct OrgType* T,
+    const struct CP_MergedRecord* rec,
+    const char* field)
+{
+    char key[700];
+    int at;
+
+    snprintf(key, sizeof(key), "%s\t%s\t%s", T->type->name, rec->debugname, field);
+    at = resolved_find(&g_effective, key);
+    if( at < 0 )
+    {
+        org_error("%s [%s]: --missed=effective: no effective value for %s (run tools/organize_apply.py "
+                  "effective on this tree and the checker's dump of its build)",
+                  T->type->name, rec->debugname, field);
+        return NULL;
+    }
+    return g_effective.homes[at];
+}
+
+/* The next line of `lines` ('\n'-joined `key=value`) into key/value; the
+ * rest after it, or NULL at the end. */
+static const char*
+effective_next(
+    const char* lines,
+    char* key,
+    size_t key_size,
+    char* value,
+    size_t value_size)
+{
+    const char* end = strchr(lines, '\n');
+    size_t n = end ? (size_t)(end - lines) : strlen(lines);
+    const char* eq = memchr(lines, '=', n);
+
+    assert(eq);
+    snprintf(key, key_size, "%.*s", (int)(eq - lines), lines);
+    snprintf(value, value_size, "%.*s", (int)(n - (size_t)(eq - lines) - 1), eq + 1);
+    return end ? end + 1 : NULL;
+}
+
+/*
+ * A home block: the merged lines, then (by --missed) the table's value, or the
+ * engine's effective one, for a server field the record leaves unstated, then
+ * `key=default` for every key still unstated. Returns how many server fields
+ * the record left unstated that the table states (0: not missed);
+ * `fields_out` names them.
  */
 static int
 home_block(
@@ -903,11 +1017,34 @@ home_block(
             int last = -1;
             int marker = -1;
 
+            const char* value = eq + 1;
+            char pkey[128];
+            char pvalue[512];
+
             if( block_has_param(b, name) )
                 continue;
             missed++;
             snprintf(fields_out + used, fields_size - used, "%sparam:%s", used ? "," : "", name);
-            if( T->opts->missed != CP_ORGANIZE_MISSED_STANDARD )
+            if( T->opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE )
+            {
+                char field[160];
+                const char* lines;
+
+                snprintf(field, sizeof(field), "param:%s", name);
+                lines = effective_lines(T, rec, field);
+                if( !lines )
+                    continue;
+                effective_next(lines, pkey, sizeof(pkey), pvalue, sizeof(pvalue));
+                if( strcmp(pkey, "param") != 0 || strncmp(pvalue, name, strlen(name)) != 0 ||
+                    pvalue[strlen(name)] != ',' )
+                {
+                    org_error("%s [%s]: --effective gives %s the line `%s=%s`", T->type->name, rec->debugname,
+                              field, pkey, pvalue);
+                    continue;
+                }
+                value = pvalue;
+            }
+            else if( T->opts->missed != CP_ORGANIZE_MISSED_STANDARD )
                 continue;
             for( int i = 0; i < b->count; i++ )
             {
@@ -921,12 +1058,12 @@ home_block(
             if( marker >= 0 )
             {
                 free(b->lines[marker].value);
-                b->lines[marker].value = strdup(eq + 1);
+                b->lines[marker].value = strdup(value);
                 assert(b->lines[marker].value);
                 b->lines[marker].origin = NULL;
             }
             else
-                block_push(b, "param", eq + 1, NULL, 0, last >= 0 ? last + 1 : -1);
+                block_push(b, "param", value, NULL, 0, last >= 0 ? last + 1 : -1);
             continue;
         }
         {
@@ -953,6 +1090,44 @@ home_block(
                 continue;
             missed++;
             snprintf(fields_out + used, fields_size - used, "%s%s", used ? "," : "", key);
+            if( T->opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE )
+            {
+                /* The field's lines in order: the first takes the place of its
+                 * `key=default` line (or goes last), the rest follow it. */
+                const char* lines = effective_lines(T, rec, key);
+                int at = found;
+                int first = 1;
+
+                while( lines )
+                {
+                    char lkey[128];
+                    char lvalue[512];
+
+                    lines = effective_next(lines, lkey, sizeof(lkey), lvalue, sizeof(lvalue));
+                    if( !(field ? field_line(field, lkey) : strcmp(lkey, key) == 0) )
+                    {
+                        org_error("%s [%s]: --effective gives %s the line `%s=%s`", T->type->name,
+                                  rec->debugname, key, lkey, lvalue);
+                        break;
+                    }
+                    if( first && at >= 0 )
+                    {
+                        free(b->lines[at].key);
+                        free(b->lines[at].value);
+                        b->lines[at].key = strdup(lkey);
+                        b->lines[at].value = strdup(lvalue);
+                        assert(b->lines[at].key);
+                        assert(b->lines[at].value);
+                        b->lines[at].origin = NULL;
+                    }
+                    else if( at >= 0 )
+                        block_push(b, lkey, lvalue, NULL, 0, ++at);
+                    else
+                        block_push(b, lkey, lvalue, NULL, 0, -1);
+                    first = 0;
+                }
+                continue;
+            }
             if( T->opts->missed != CP_ORGANIZE_MISSED_STANDARD )
                 continue;
             if( found >= 0 )
@@ -1560,7 +1735,8 @@ organize_type(
         /* `--missed=standard`: a record the fallback homed only because its
          * fields were absent takes the table's values like every other, and
          * so stays in the dump when nothing else sets it apart. */
-        if( !R->to_unpack && opts->missed == CP_ORGANIZE_MISSED_STANDARD &&
+        if( !R->to_unpack &&
+            (opts->missed == CP_ORGANIZE_MISSED_STANDARD || opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE) &&
             strcmp(R->source, "fallback:absent") == 0 && R->cache_file >= 0 )
             R->to_unpack = 2;
         if( R->to_unpack )
@@ -1588,14 +1764,16 @@ organize_type(
 
                 memset(&b, 0, sizeof(b));
                 {
-                    enum CP_OrganizeMissed was = T.opts->missed;
+                    /* Under effective, the dump explains the record only when
+                     * the engine's own values ARE the table's (its block then
+                     * equals the dump block); otherwise the table's. */
                     struct CP_OrganizeOptions o = *T.opts;
 
-                    o.missed = CP_ORGANIZE_MISSED_STANDARD;
+                    if( o.missed != CP_ORGANIZE_MISSED_EFFECTIVE )
+                        o.missed = CP_ORGANIZE_MISSED_STANDARD;
                     T.opts = &o;
                     missed = home_block(&T, rec, &b, fields, sizeof(fields));
                     T.opts = opts;
-                    (void)was;
                 }
                 if( missed )
                 {
@@ -1638,11 +1816,12 @@ organize_type(
                     free(y);
                 }
                 block_free(&b);
-                if( explained && opts->missed == CP_ORGANIZE_MISSED_STANDARD )
+                if( explained && (opts->missed == CP_ORGANIZE_MISSED_STANDARD ||
+                                  opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE) )
                 {
                     T.missed_filled++;
-                    fprintf(g_report.missed, "%s\t%s\t_unpack\tstandard\t%s\n", T.type->name, rec->debugname,
-                            fields);
+                    fprintf(g_report.missed, "%s\t%s\t_unpack\t%s\t%s\n", T.type->name, rec->debugname,
+                            k_policy_names[opts->missed], fields);
                 }
                 else if( R->to_unpack == 2 )
                     R->to_unpack = 0; /* its fallback home, then */
@@ -1809,12 +1988,12 @@ organize_type(
                 missed = home_block(&T, rec, &b, fields, sizeof(fields));
                 if( missed )
                 {
-                    if( opts->missed == CP_ORGANIZE_MISSED_STANDARD )
-                        T.missed_filled++;
-                    else
+                    if( opts->missed == CP_ORGANIZE_MISSED_KEEP )
                         T.missed_kept++;
+                    else
+                        T.missed_filled++;
                     fprintf(g_report.missed, "%s\t%s\t%s\t%s\t%s\n", T.type->name, rec->debugname, o->rel,
-                            opts->missed == CP_ORGANIZE_MISSED_STANDARD ? "standard" : "keep", fields);
+                            k_policy_names[opts->missed], fields);
                 }
                 /* A parked contradiction: the cache's value here, the server's
                  * in the parked file. */
@@ -1954,7 +2133,7 @@ organize_type(
     printf("  %-11s %6d record(s): %ld to homes, %ld in _unpack; %d file(s) read, %d written; missed %ld "
            "(%s); %ld parked line(s); comments %ld written, %ld reported; lines %ld superseded, %ld restated\n",
            T.type->name, T.merged.count, T.to_home, T.to_unpack, T.file_count, outs.count,
-           T.missed_filled + T.missed_kept, opts->missed == CP_ORGANIZE_MISSED_STANDARD ? "standard" : "kept",
+           T.missed_filled + T.missed_kept, opts->missed == CP_ORGANIZE_MISSED_KEEP ? "kept" : k_policy_names[opts->missed],
            T.parked, T.comments_written, T.comments_reported, T.lines_superseded, T.lines_restated);
 
 done:
@@ -2248,6 +2427,12 @@ cp_organize_run(
     assert(opts->report);
     if( !resolved_load(&resolved, opts->resolved) )
         return 0;
+    assert(opts->missed != CP_ORGANIZE_MISSED_EFFECTIVE || opts->effective);
+    if( opts->missed == CP_ORGANIZE_MISSED_EFFECTIVE && !effective_load(&g_effective, opts->effective) )
+    {
+        resolved_free(&resolved);
+        return 0;
+    }
     memset(&written, 0, sizeof(written));
     memset(&g_report, 0, sizeof(g_report));
     /* A real run is staged whole first: nothing in the tree moves unless every
@@ -2262,6 +2447,7 @@ cp_organize_run(
     {
         fprintf(stderr, "cachepack: organize: cannot make %s\n", opts->report);
         resolved_free(&resolved);
+        resolved_free(&g_effective);
         return 0;
     }
     g_report.lines = fopen(path, "wb");
@@ -2275,7 +2461,7 @@ cp_organize_run(
     fprintf(g_report.lines, "file:line\twhy\twhat\n");
     fprintf(g_report.missed, "type\tname\thome\tpolicy\tfields the table states and the record does not\n");
     printf("cachepack organize %s (revision %s, --missed=%s)%s\n", ctx->world_dir, ctx->rev_name,
-           opts->missed == CP_ORGANIZE_MISSED_STANDARD ? "standard" : "keep",
+           k_policy_names[opts->missed],
            opts->dry_run ? ", dry run" : "");
     /* Every type, even after one failed: the reports then say everything. */
     for( int t = 0; t < CP_TYPE_COUNT; t++ )
@@ -2339,6 +2525,7 @@ cp_organize_run(
         free(written.listed[t]);
     }
     resolved_free(&resolved);
+    resolved_free(&g_effective);
     return ok;
 }
 
