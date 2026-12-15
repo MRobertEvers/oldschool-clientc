@@ -5,6 +5,7 @@
 
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -663,6 +664,55 @@ Builder_SscSetWorld(
     return 1;
 }
 
+/* One of a world's lists staged under its root: every file it names, at the
+ * same path from the world root as from the content root, so the compiler
+ * reads each line the build reads (under --content-root <world root>) and an
+ * unsaved script put over the stage in its place. A listed file the tree no
+ * longer has goes from the stage too: the build would not find it either.
+ * A list that does not read stages nothing; the compiler says why it does not
+ * read. */
+static void
+stage_list(
+    struct Builder_Ssc* ssc,
+    const char* list,
+    const char* const* tails,
+    int tail_count)
+{
+    struct RSCache_PackSources sources;
+    char why[512];
+
+    if( !RSCache_PackSourcesRead(list, tails, tail_count, &sources, why, sizeof(why)) )
+        return;
+    for( int i = 0; i < sources.count; i++ )
+    {
+        const char* rel = sources.paths[i];
+        char source[PATH_MAX];
+        char target[PATH_MAX];
+        struct stat info;
+        struct stat staged;
+
+        if( strncmp(rel, "server/scripts/", 15) == 0 && is_put(ssc, rel + 15) )
+            continue;
+        if( snprintf(source, sizeof(source), "%s/%s", ssc->content_root, rel) >= (int)sizeof(source)
+            || snprintf(target, sizeof(target), "%s/%s", ssc->world_root, rel) >= (int)sizeof(target) )
+            continue;
+        if( stat(source, &info) != 0 || !S_ISREG(info.st_mode) )
+        {
+            if( unlink(target) == 0 )
+                ssc->last_dropped++;
+            continue;
+        }
+        if( stat(target, &staged) == 0 && staged.st_size == info.st_size && staged.st_mtime == info.st_mtime )
+        {
+            ssc->last_kept++;
+            continue;
+        }
+        if( copy_file(source, target, &info) )
+            ssc->last_copied++;
+    }
+    RSCache_PackSourcesFree(&sources);
+}
+
 int
 Builder_SscStage(struct Builder_Ssc* ssc)
 {
@@ -679,6 +729,29 @@ Builder_SscStage(struct Builder_Ssc* ssc)
     ssc->last_kept = 0;
     if( !make_dirs(ssc->stage) || !make_dirs(ssc->out) )
         return 0;
+    if( ssc->world[0] )
+    {
+        /* A world: exactly the files its lists name (the script list and the
+         * two record lists the compiler reads beside it, the dbtable columns
+         * and the varps' whole-write declarations), nothing walked. Until
+         * 2026-12-14 the world's stage was the walk of server/scripts, and the
+         * dbtable files dbtable.packsources names from configs/ were not
+         * under the world root: no column resolved and every Check failed. */
+        static const char* const script_tails[] = { ".rs2", ".constant" };
+        static const char* const dbtable_tails[] = { ".dbtable" };
+        static const char* const varp_tails[] = { ".varp" };
+        char list[PATH_MAX];
+        const char* slash = strrchr(ssc->sources, '/');
+        int const dir_length = slash ? (int)(slash - ssc->sources) : 0;
+
+        stage_list(ssc, ssc->sources, script_tails, 2);
+        snprintf(list, sizeof(list), "%.*s/dbtable.packsources", dir_length, ssc->sources);
+        stage_list(ssc, list, dbtable_tails, 1);
+        snprintf(list, sizeof(list), "%.*s/varp.packsources", dir_length, ssc->sources);
+        stage_list(ssc, list, varp_tails, 1);
+        ssc->staged = 1;
+        return 1;
+    }
     stage_tree(&walk, "");
     drop_stale(&walk, "");
     ssc->staged = 1;

@@ -345,34 +345,34 @@ write_file_atomic(
 
 /* ---- a file the editor makes joins the open revconfig's list --------------- */
 
+/* A record file of every config type (cachepack's cp_types.c), wherever it
+ * lives: the type's own list. */
+static const char* const k_list_types[][2] = {
+    { ".underlay", "underlay.packsources" }, { ".overlay", "overlay.packsources" },
+    { ".idk", "idk.packsources" },           { ".inv", "inv.packsources" },
+    { ".loc", "loc.packsources" },           { ".enum", "enum.packsources" },
+    { ".npc", "npc.packsources" },           { ".obj", "obj.packsources" },
+    { ".param", "param.packsources" },       { ".seq", "seq.packsources" },
+    { ".spotanim", "spotanim.packsources" }, { ".varbit", "varbit.packsources" },
+    { ".varp", "varp.packsources" },         { ".varc", "varc.packsources" },
+    { ".hitsplat", "hitsplat.packsources" }, { ".healthbar", "healthbar.packsources" },
+    { ".struct", "struct.packsources" },     { ".mapelement", "mapelement.packsources" },
+    { ".dbrow", "dbrow.packsources" },       { ".dbtable", "dbtable.packsources" },
+};
+
 const char*
 Editor_HostListFor(const char* rel)
 {
     size_t length;
 
-    /* A record file of every config type (cachepack's cp_types.c), wherever
-     * it lives: the type's own list. */
-    static const char* const k_types[][2] = {
-        { ".underlay", "underlay.packsources" }, { ".overlay", "overlay.packsources" },
-        { ".idk", "idk.packsources" },           { ".inv", "inv.packsources" },
-        { ".loc", "loc.packsources" },           { ".enum", "enum.packsources" },
-        { ".npc", "npc.packsources" },           { ".obj", "obj.packsources" },
-        { ".param", "param.packsources" },       { ".seq", "seq.packsources" },
-        { ".spotanim", "spotanim.packsources" }, { ".varbit", "varbit.packsources" },
-        { ".varp", "varp.packsources" },         { ".varc", "varc.packsources" },
-        { ".hitsplat", "hitsplat.packsources" }, { ".healthbar", "healthbar.packsources" },
-        { ".struct", "struct.packsources" },     { ".mapelement", "mapelement.packsources" },
-        { ".dbrow", "dbrow.packsources" },       { ".dbtable", "dbtable.packsources" },
-    };
-
     assert(rel);
     length = strlen(rel);
-    for( size_t t = 0; t < sizeof(k_types) / sizeof(k_types[0]); t++ )
+    for( size_t t = 0; t < sizeof(k_list_types) / sizeof(k_list_types[0]); t++ )
     {
-        size_t n = strlen(k_types[t][0]);
+        size_t n = strlen(k_list_types[t][0]);
 
-        if( length > n && strcmp(rel + length - n, k_types[t][0]) == 0 )
-            return k_types[t][1];
+        if( length > n && strcmp(rel + length - n, k_list_types[t][0]) == 0 )
+            return k_list_types[t][1];
     }
     if( strncmp(rel, "server/scripts/", 15) != 0 )
         return NULL;
@@ -531,6 +531,211 @@ Editor_HostListTextEdit(
     *out = merged;
     *out_length = w;
     return 1;
+}
+
+/* ---- the lists against the world's own folders ----------------------------- */
+
+struct lists_check
+{
+    const char* content_dir;
+    const char* world;
+    Editor_HostListProblem problem;
+    void* context;
+    /* "<list>\n<path>" for every line of every list and every
+     * `// unlisted: <path>` note (as "<list>\n<path>" too), sorted. */
+    char** named;
+    int named_count;
+    int named_capacity;
+    int errors;
+};
+
+static void
+lists_check_name(
+    struct lists_check* check,
+    const char* list,
+    const char* path,
+    size_t length)
+{
+    size_t const list_length = strlen(list);
+    char* entry;
+
+    if( check->named_count == check->named_capacity )
+    {
+        check->named_capacity = check->named_capacity ? check->named_capacity * 2 : 256;
+        check->named = ToriMem_Realloc(ToriMem_Editor(), check->named, sizeof(*check->named) * (size_t)check->named_capacity);
+        assert(check->named);
+    }
+    entry = ToriMem_Alloc(ToriMem_Editor(), list_length + length + 2);
+    assert(entry);
+    memcpy(entry, list, list_length);
+    entry[list_length] = '\n';
+    memcpy(entry + list_length + 1, path, length);
+    entry[list_length + 1 + length] = '\0';
+    check->named[check->named_count++] = entry;
+}
+
+static int
+lists_check_cmp(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+/* One list: each path line's file must be there; its lines and its
+ * `// unlisted:` notes are remembered for the folder walk. */
+static void
+lists_check_list(
+    struct lists_check* check,
+    const char* list)
+{
+    static const char k_unlisted[] = "// unlisted: ";
+    char rel[300];
+    char path[1500];
+    struct EditorHost_Blob blob;
+    int line = 0;
+
+    snprintf(rel, sizeof(rel), "pack/%s/%s", check->world, list);
+    snprintf(path, sizeof(path), "%s/%s", check->content_dir, rel);
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+    {
+        check->errors++;
+        check->problem(check->context, 1, rel, 0, rel, "missing: every world has all its lists, and a build stops without it");
+        return;
+    }
+    for( size_t at = 0; at < blob.size; )
+    {
+        size_t end;
+        size_t next;
+        int const is_path = list_line(blob.data, blob.size, at, &end, &next);
+
+        line++;
+        if( !is_path )
+        {
+            if( end - at > sizeof(k_unlisted) - 1 && memcmp(blob.data + at, k_unlisted, sizeof(k_unlisted) - 1) == 0 )
+            {
+                size_t const from = at + sizeof(k_unlisted) - 1;
+                size_t to = from;
+
+                while( to < end && blob.data[to] != ' ' && blob.data[to] != '\t' )
+                    to++;
+                lists_check_name(check, list, blob.data + from, to - from);
+            }
+            at = next;
+            continue;
+        }
+        {
+            char file[1500];
+            char subject[1100];
+            char message[1700];
+            struct stat info;
+
+            snprintf(file, sizeof(file), "%s/%.*s", check->content_dir, (int)(end - at), blob.data + at);
+            if( stat(file, &info) != 0 || !S_ISREG(info.st_mode) )
+            {
+                check->errors++;
+                snprintf(message, sizeof(message), "%.*s does not exist: the next build stops on this line", (int)(end - at),
+                    blob.data + at);
+                snprintf(subject, sizeof(subject), "%.*s", (int)(end - at), blob.data + at);
+                check->problem(check->context, 1, rel, line, subject, message);
+            }
+        }
+        lists_check_name(check, list, blob.data + at, end - at);
+        at = next;
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/* The files under `rel` (a folder from the content root) that a list takes
+ * and no list line or note names. */
+static void
+lists_check_walk(
+    struct lists_check* check,
+    const char* rel)
+{
+    char dir_path[1500];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(dir_path, sizeof(dir_path), "%s/%s", check->content_dir, rel);
+    dir = opendir(dir_path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char child[1100];
+        char full[1700];
+        struct stat info;
+        const char* list;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(child, sizeof(child), "%s/%s", rel, entry->d_name);
+        snprintf(full, sizeof(full), "%s/%s", check->content_dir, child);
+        if( stat(full, &info) != 0 )
+            continue;
+        if( S_ISDIR(info.st_mode) )
+        {
+            lists_check_walk(check, child);
+            continue;
+        }
+        list = Editor_HostListFor(child);
+        if( !list || !S_ISREG(info.st_mode) )
+            continue;
+        {
+            char key[1200];
+            const char* probe = key;
+            char message[1500];
+
+            snprintf(key, sizeof(key), "%s\n%s", list, child);
+            if( check->named_count > 0
+                && bsearch(&probe, check->named, (size_t)check->named_count, sizeof(*check->named), lists_check_cmp) )
+                continue;
+            snprintf(message, sizeof(message),
+                "in no revconfig: pack/%s/%s does not name it, so no build reads it (a save in the editor adds the "
+                "line; or say `// unlisted: %s <why>` there)",
+                check->world, list, child);
+            check->problem(check->context, 0, child, 1, child, message);
+        }
+    }
+    closedir(dir);
+}
+
+int
+Editor_HostListsCheck(
+    const char* content_dir,
+    const char* world,
+    Editor_HostListProblem problem,
+    void* context)
+{
+    struct lists_check check;
+    char rel[300];
+
+    assert(content_dir);
+    assert(world);
+    assert(world[0]);
+    assert(problem);
+    memset(&check, 0, sizeof(check));
+    check.content_dir = content_dir;
+    check.world = world;
+    check.problem = problem;
+    check.context = context;
+    lists_check_list(&check, "script.packsources");
+    lists_check_list(&check, "spawn.packsources");
+    for( size_t t = 0; t < sizeof(k_list_types) / sizeof(k_list_types[0]); t++ )
+        lists_check_list(&check, k_list_types[t][1]);
+    if( check.named_count > 0 )
+        qsort(check.named, (size_t)check.named_count, sizeof(*check.named), lists_check_cmp);
+    /* The world's own folders: what only its lists build (a revision's
+     * included, when the open revconfig is the revision). */
+    snprintf(rel, sizeof(rel), "configs/%s", world);
+    lists_check_walk(&check, rel);
+    snprintf(rel, sizeof(rel), "server/scripts/%s", world);
+    lists_check_walk(&check, rel);
+    for( int i = 0; i < check.named_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), check.named[i]);
+    ToriMem_Free(ToriMem_Editor(), check.named);
+    return check.errors;
 }
 
 /* FNV-1a of a file, the hash Make copy's note records (torirs_maped_links.c
@@ -2362,7 +2567,13 @@ local_doc_save(
     }
 
     /* A record save rewrites one block of its file (all.<type>, or the
-     * world's own <name>.<type>) and no other byte. */
+     * world's own <name>.<type>) and no other byte. A record file it makes
+     * (Copy to new, a cache record's world copy, an import, a server
+     * overlay) joins the open revconfig's <type>.packsources in the same
+     * save; one its removal leaves with nothing in it goes, and its line
+     * with it: until 2026-12-14 only scripts and spawn files did, and every
+     * build after a Copy to new stopped at "npc.names names record(s) no
+     * file of the world states". */
     {
         struct EditorHost_Blob file = { NULL, 0 };
         size_t start = 0;
@@ -2371,6 +2582,8 @@ local_doc_save(
         size_t at = 0;
         char* merged;
         int found;
+        int const existed = access(path, F_OK) == 0;
+        int blank = 1;
 
         status = read_whole_file(path, &file);
         if( status == EDITOR_HOST_IO_ERROR )
@@ -2406,7 +2619,20 @@ local_doc_save(
             memcpy(merged + at, file.data + end, file.size - end);
             at += file.size - end;
         }
-        status = write_file_atomic(host, path, merged, at);
+        for( size_t i = 0; i < at && blank; i++ )
+            blank = merged[i] == ' ' || merged[i] == '\t' || merged[i] == '\r' || merged[i] == '\n';
+        if( blank && !text )
+        {
+            status = existed ? host_remove(host, path) : EDITOR_HOST_OK;
+            if( status == EDITOR_HOST_OK && existed )
+                list_note_file(host, relative, 0);
+        }
+        else
+        {
+            status = write_file_atomic(host, path, merged, at);
+            if( status == EDITOR_HOST_OK && !existed )
+                list_note_file(host, relative, 1);
+        }
         ToriMem_Free(ToriMem_Editor(), merged);
         Editor_HostBlobFree(&file);
         return status;
@@ -2484,6 +2710,18 @@ Editor_HostLocalWriteFile(
         return status;
     snprintf(path, sizeof(path), "%s/%s", local->content_dir, relative);
     return write_file_atomic(local, path, data, length);
+}
+
+void
+Editor_HostLocalListNote(
+    struct EditorHost* host,
+    const char* relative,
+    int present)
+{
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(relative);
+    list_note_file(host->user_data, relative, present);
 }
 
 /* ---- open in the user's editor ---------------------------------------------- */

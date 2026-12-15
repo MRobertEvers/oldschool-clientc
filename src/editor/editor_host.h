@@ -303,6 +303,33 @@ Editor_HostListTextEdit(
     char** out,
     size_t* out_length);
 
+/** One problem Editor_HostListsCheck found: where it is said, `file` (from
+ *  the content root) and its 1-based `line` (0: the whole file); `subject`,
+ *  the content file it is about (the gone file a list line names, the file
+ *  no list names, or the missing list itself); an error or a warning. */
+typedef void (*Editor_HostListProblem)(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message);
+
+/** Revconfig `world`'s lists (pack/<world>/script.packsources,
+ *  spawn.packsources and every <type>.packsources) against its own folders
+ *  (configs/<world>/, server/scripts/<world>/), before a build trips over
+ *  them: an ERROR for a list missing and for each line whose file is gone
+ *  (the build stops on it), a WARNING for each file a list takes that no
+ *  list names ("in no revconfig": nothing builds it; a list's
+ *  `// unlisted: <path> <why>` line says it is meant). The world Check and
+ *  the Changes panel both report what this finds. Returns the errors. */
+int
+Editor_HostListsCheck(
+    const char* content_dir,
+    const char* world,
+    Editor_HostListProblem problem,
+    void* context);
+
 struct EditorHost
 {
     const struct EditorHost_VTable* vtable;
@@ -493,6 +520,18 @@ Editor_HostLocalWriteFile(
     const char* relative,
     const void* data,
     size_t length);
+
+/** `relative` (a path from the content root) joins (`present`) or leaves the
+ *  open revconfig's list (Editor_HostListFor), as the local host's own saves
+ *  do it: the one writer of a list line, for a file that went or came by
+ *  another way than a save (a Changes panel Discard that removed a file
+ *  HEAD lacks). A path no list takes, or no open revconfig: nothing. Only
+ *  pack/<open revconfig>/ is ever written. `host` must be a local binding. */
+void
+Editor_HostLocalListNote(
+    struct EditorHost* host,
+    const char* relative,
+    int present);
 
 /** Calls the binding's free_ and clears the host. NULL-tolerant.
  *

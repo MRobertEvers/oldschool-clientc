@@ -30,6 +30,11 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #       against the name tables torirsserver-scripts-<world> uses -- not the
 #       tree's walk of server/scripts, which never enters a `.revision` folder
 #       and so checked none of the world's own or editor-made scripts.
+# The lists check (editor/editor_host_local.c, Editor_HostListsCheck) and what
+# that file needs, linked into the tool as test-editor-lists links them.
+MAPED_CHECK_LINK_SRCS = editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
+	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_alloc.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 MAPED_CHECK_DIR ?=
 MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
 	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
@@ -42,7 +47,9 @@ maped-script-check: sscompile
 	@[ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc_main.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.h ] \
-		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host_local.c ] \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host.h ] \
+		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(MAPED_CHECK_LINK_SRCS) \
 			editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 	@$(abspath $(OBJ_DIR))/maped_script_check $(abspath $(SSC_BIN)) $(TORIRSSERVER_CONTENT_DIR) \
 		$(abspath $(MAPED_CHECK_DIR)) $(MAPED_CHECK_WORLD_ARGS)
@@ -60,7 +67,7 @@ maped-script-check: sscompile
 test-editor-records:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_records_test $(TORIMEM_SRCS) editor/editor_cfg.c \
-		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
+		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_records_test
 
 test-editor: test-editor-records
@@ -74,7 +81,7 @@ test-editor: test-editor-records
 .PHONY: test-maped-script-check
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(MAPED_CHECK_LINK_SRCS) \
 		editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 ifeq ($(OS),Windows_NT)
 	$(CC) -O2 -o $(OBJ_DIR)/sh_script_exe.exe platform/test/sh_script_exe.c

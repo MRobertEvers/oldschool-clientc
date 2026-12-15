@@ -13,10 +13,11 @@ committed-pack server caches) would ship it.
 
 And a world's lists name every file it builds (the owner's ruling "Revconfigs
 spell out EVERY FILE ALWAYS"; tools/revconfig_lists.py): pack/<world>/
-script.packsources and spawn.packsources hold one path per line, sorted, each once,
-each a file that exists, no folder line and no `<official> -> <copy>` line, and
-a file under the world's own server/scripts/<world>/ that no list names is
-reported "in no revconfig" (unless the list says `// unlisted: <path> <why>`).
+script.packsources, spawn.packsources and every <type>.packsources hold one path
+per line, sorted, each once, each a file that exists, no folder line and no
+`<official> -> <copy>` line, and a file under the world's own configs/<world>/
+or server/scripts/<world>/ that no list names is reported "in no revconfig"
+(unless the list says `// unlisted: <path> <why>`).
 
 Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
 
@@ -36,9 +37,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import revconfig_lists  # noqa: E402
 
-# The lists the readers take today (configs.sources joins them with the
-# record readers).
-LISTS = ["script.packsources", "spawn.packsources"]
+# Every list a world has: the scripts, the spawn files and each config type's
+# record files (until 2026-12-14 only the first two were checked, and a record
+# file the editor made with no line in npc.packsources stopped every build).
+LISTS = list(revconfig_lists.LISTS)
 
 # Index -> the kind folder a world's own files of it live in
 # (tools/pack_revconfig_init.py WORLD_KIND_DIRS, the generator's rule).

@@ -425,8 +425,9 @@ def file_bytes(path):
 
 def check_copy(run, reply, sources_before, label):
     """make_copy's files after a Save: the copy is the official file byte for
-    byte, and script.packsources gained exactly its two lines (the hash comment
-    and the arrow), appended, once."""
+    byte, and in script.packsources the copy's line replaced the official
+    line after the save (a `// official-hash` note above it), every other
+    line as it was (the lists name every file; no arrow lines)."""
     official = os.path.join(run.tree, reply.get("official", ""))
     copy = os.path.join(run.tree, reply.get("copy", ""))
     sources = os.path.join(run.tree, "pack", "torirs", "script.packsources")
@@ -434,15 +435,29 @@ def check_copy(run, reply, sources_before, label):
               "%s: the copy %s is the official file byte for byte" % (label, reply.get("copy")),
               "%d vs %d bytes" % (os.path.getsize(official) if os.path.isfile(official) else -1,
                                   os.path.getsize(copy) if os.path.isfile(copy) else -1))
-    after = file_bytes(sources)
-    added = after[len(sources_before):] if after.startswith(sources_before) else None
-    run.check(added is not None, "%s: script.packsources kept every byte it had (appended to, not rewritten)" % label,
-              "%d -> %d bytes" % (len(sources_before), len(after)))
-    if added is not None:
-        lines = [line for line in added.decode("utf-8", "replace").splitlines() if line.strip()]
-        arrows = [line for line in lines if "->" in line]
-        run.check(len(arrows) == 1 and reply.get("copy", "") in arrows[0] and len(lines) <= 3,
-                  "%s: script.packsources gained one arrow line" % label, json.dumps(lines)[:300])
+    official_rel = reply.get("official", "").replace("\\", "/")
+    copy_rel = reply.get("copy", "").replace("\\", "/")
+    before = sources_before.decode("utf-8", "replace").splitlines()
+    after = file_bytes(sources).decode("utf-8", "replace").splitlines()
+
+    def paths(lines):
+        return [line.strip() for line in lines if line.strip() and not line.lstrip().startswith(("//", ";", "#"))]
+
+    before_paths = paths(before)
+    after_paths = paths(after)
+    at = after.index(copy_rel) if copy_rel in after else -1
+    run.check(official_rel in before_paths and official_rel not in after_paths and after_paths.count(copy_rel) == 1,
+              "%s: the copy's line replaced the official line after the save" % label,
+              "official %s: %s -> %s; copy %s: %d line(s)" % (official_rel, official_rel in before_paths,
+                                                            official_rel in after_paths, copy_rel,
+                                                            after_paths.count(copy_rel)))
+    run.check(at > 0 and after[at - 1].startswith("// official-hash ") and official_rel in after[at - 1],
+              "%s: a note above the copy's line holds the official file's hash" % label,
+              after[at - 1] if at > 0 else "no copy line")
+    run.check(sorted(set(before_paths) - {official_rel}) == sorted(set(after_paths) - {copy_rel})
+              and not any("->" in line for line in after_paths),
+              "%s: every other line of script.packsources as it was, no arrow line" % label,
+              json.dumps(sorted(set(after_paths) ^ set(before_paths)))[:300])
 
 
 def main():
@@ -577,8 +592,10 @@ def main():
             reply, _ = run.step("make_copy npc:farmer round %d" % (n + 1), "make_copy", 0, 0, entity="npc:farmer")
             if reply.get("ok"):
                 check_copy(run, reply, sources_now, "make_copy round %d" % (n + 1))
-            # Undo takes both files back in the session: two unsaved documents.
-            run.step("undo the copy round %d" % (n + 1), "action", 0, 2, action="edit.undo")
+            # Undo takes the copy back in the session: one unsaved document
+            # (the list is no document: the save that removes the copy gives
+            # the official file its line back, list_note_file).
+            run.step("undo the copy round %d" % (n + 1), "action", 0, 1, action="edit.undo")
             run.save()
             run.check(file_bytes(sources) == sources_now and run.git_status() == status_before,
                       "round %d: after Undo and Save the tree is as before the copy" % (n + 1),

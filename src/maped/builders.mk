@@ -35,7 +35,7 @@ BUILDER_TEST_SRCS = $(BUILDER_CORE_SRCS) editor/builder/builder_panels.c editor/
 	editor/editor_jm2.c ui/uitree_debug_overlay.c ui/torirs_chrome_exec.c \
 	ui/torirs_chrome_exec_kind.c ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 	editor/editor_hotkeys.c input/torirs_keymap.c editor/panels/edpanel_common.c \
-	editor/test/builder_test.c
+	editor/test/builder_test.c $(RSCACHE_DIR)/src/rscache_packsources.c
 .PHONY: test-builder
 test-builder: sscompile
 	mkdir -p $(OBJ_DIR)
