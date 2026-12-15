@@ -75,7 +75,10 @@ TOKEN = re.compile(r"[A-Za-z0-9_]*[A-Za-z][A-Za-z0-9_]*")
 VAR_TOKEN = re.compile(r"%([A-Za-z0-9_]+)")
 STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 HOOK = re.compile(r'"([a-z0-9_]+)\(')
-NAMELESS = re.compile(r"^[a-z]+_\d+$")
+def nameless(t, n):
+    """A record whose name is only its type and id (`enum_1143`,
+    `varbit_6992`): no name at all. `bricks_1` is a name."""
+    return n.startswith(t + "_") and n[len(t) + 1:].isdigit()
 
 # A declared value type (enum/param/dbtable column) -> the record type it names.
 VALUE_TYPE = {"obj": "obj", "namedobj": "obj", "npc": "npc", "loc": "loc", "struct": "struct",
@@ -610,7 +613,7 @@ class Planner:
         self.prefix_files = {}
         for (t, n) in tree.homes:
             f = tree.home_folder(t, n)
-            if f and not NAMELESS.match(n):
+            if f and not nameless(t, n):
                 rel = sorted(tree.homes[(t, n)])[0][len(tree.root) + len(f) + 1:]
                 for p in orec.name_prefixes(n):
                     self.prefix[(t, p)][f] += 1
@@ -680,7 +683,7 @@ class Planner:
         sp = g.spawned.get((t, n))
         if sp and len(sp) == 1:
             out["spawn_folder"] = next(iter(sp))
-        if not NAMELESS.match(n):
+        if not nameless(t, n):
             for p in orec.name_prefixes(n):
                 c = self.prefix.get((t, p))
                 if not c:
@@ -911,7 +914,7 @@ def plan_family(tree, t, n, held_out=None):
         for (tt, nm), h in tree.homes.items():
             _FAM.setdefault((tt, orec.stem_of(nm)), collections.Counter())[tree.home_folder(tt, nm)] += 1
     s = orec.stem_of(n)
-    if NAMELESS.match(n):
+    if nameless(t, n):
         return None
     c = _FAM.get((t, s))
     if not c:
@@ -1076,7 +1079,7 @@ def build(args):
                 kinds.add("link")
             if d.get("names_records_of"):
                 kinds.add("names_homed_records")
-            named = not NAMELESS.match(n)
+            named = not nameless(t, n)
             for kk in kinds:
                 ev_kinds[t][kk] += 1
             ev_kinds[t]["any" if kinds else "none"] += 1
@@ -1185,12 +1188,12 @@ def write_batches(args, tree, g, plan, squares, res, descs):
     whole name families, adjacent ids; HOLDOUT_PER_BATCH homed records mixed in
     (their homes in --key, outside the agents' folder)."""
     def bkey(d):
-        named = not NAMELESS.match(d["n"])
+        named = not nameless(d["t"], d["n"])
         return (d["t"], not named, orec.stem_of(d["n"]) if named else "", d["id"] if isinstance(d["id"], int) else 0)
     descs = sorted(descs, key=bkey)
     groups = collections.OrderedDict()
     for d in descs:
-        named = not NAMELESS.match(d["n"])
+        named = not nameless(d["t"], d["n"])
         groups.setdefault((d["t"], orec.stem_of(d["n"]) if named else "#"), []).append(d)
     batches, cur = [], []
     for (t, stem), recs in groups.items():

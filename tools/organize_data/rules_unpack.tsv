@@ -3110,6 +3110,7 @@ obj	12400	cert_wom_head	cert_of	=obj:wom_head	=
 obj	21638	cert_wyvern_visage	cert_of	=obj:wyvern_visage	=
 obj	28814	cert_zombie_axe_broken	cert_of	=obj:zombie_axe_broken	=
 obj	30325	cert_zombie_helmet_broken	cert_of	=obj:zombie_helmet_broken	=
+obj	30327	coins_1	name_prefix	general	configs/coins.obj
 obj	4076	crystalshard_dagger	users_one_folder	skill_slayer	configs/slayer.obj
 obj	10666	dummy_adamant_heraldic_kiteshield1	users_one_folder	minigames/minigame_tempoross	configs/tempoross.obj
 obj	10669	dummy_adamant_heraldic_kiteshield2	users_one_folder	minigames/minigame_tempoross	configs/tempoross.obj

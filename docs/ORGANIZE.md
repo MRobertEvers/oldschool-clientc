@@ -29,6 +29,23 @@ gives the table of a revision with no mapping (osrs1: every record keeps its tre
 file or stays in the dump). Re-run it whenever the mapping or the tree changes;
 `make -C src test-organize-apply` holds its rules.
 
+The records the first rounds left in the dump (the owner, 2026-12-15: "54k files
+should not stay in _unpack. All files should have a home in the core folders.")
+are placed by `tools/organize_unpack.py build` from the ORGANIZED tree: it builds
+who uses each dump record (config records by their typed values, server scripts,
+clientscripts, interfaces, map squares, spawn files, the world map; a clientscript,
+interface or unhomed record takes its folders from its own users, through any
+chain) and writes `tools/organize_data/rules_unpack.tsv` (rules.tsv's format; each
+rule applied only for a type where it gives the home records already have in at
+least 90% of held-out cases), the classifier batches from 0500 (no `stay` there),
+`rules_tables_proposed.tsv` (LostCity's filing of floors and identity kits, for the
+owner) and the remainder (no name and no user). In resolve, a `rules_unpack.tsv`
+line homes a record the rest of the mapping leaves in `_unpack`, a `stay` answer
+included; a home `=<type>:<name>` follows that record (a cert or placeholder form
+its item's file; a varbit with no user of its own the file of its varp's name,
+`x.varp` -> `x.varbit`), resolved after every other record. Answers of batch 0500 on
+are round 4 (`reconcile/overrides4.tsv`).
+
 ## 2. The move: `cachepack organize`
 
 ```sh
