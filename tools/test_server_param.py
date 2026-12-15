@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """`server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own params")
 on test_organize's small world: the client pack never carries it (the client
-groups are the same bytes with and without the line), the server's record is
-the one the same value stated as `param` gives (one param table), and a name
-stated as both `param` and `server_param` is refused, naming the record. No
-content tree, no Jagex cache. (That the server holds it is shown on the real
-worlds: the behaviour checker compares their params, docs/ORGANIZE.md.)"""
+groups are the same bytes with and without the line); a server-only param
+stated `param` is refused at its file:line ("is server only: write
+server_param"); a name stated as both `param` and `server_param` is refused,
+naming the record. No content tree, no Jagex cache. (That the server holds a
+server_param as a param is shown on the real worlds: the behaviour checker
+compares their params, docs/ORGANIZE.md; the labelled revision's row check,
+"Jagex's cache does not state it on this record", is shown there too.)"""
 
 import argparse
 import os
@@ -61,13 +63,19 @@ def main():
         sp = t.pack(cp, root, "fxw", cache, os.path.join(work, "server_param"))
         t.check(sp["client"] == before["client"], "server_param: the client pack is the same bytes without it")
 
+        # A server-only param (a bare name of param.names) stated `param`:
+        # refused, naming the record and its file:line.
         text = t.read(os.path.join(root, town)).replace("server_param=fx_price,7", "param=fx_price,7")
         t.write(os.path.join(root, town), text)
-        as_param = t.pack(cp, root, "fxw", cache, os.path.join(work, "param"))
-        t.check(as_param["server"] == sp["server"],
-                "the server's record is the same as the param stated `param` (one param table)")
+        out = t.pack(cp, root, "fxw", cache, os.path.join(work, "param"), want_rc=1,
+                     what="a server-only param stated as param")
+        t.check("[fx_shop]: " in out and "town.inv:" in out
+                and "param `fx_price` is server only: write server_param" in out,
+                "a server-only param stated `param`: refused at its file:line")
 
-        set_line(root, town, "param=fx_price,7\n", "server_param=fx_price,8")
+        text = t.read(os.path.join(root, town)).replace("param=fx_price,7", "server_param=fx_price,7")
+        t.write(os.path.join(root, town), text)
+        set_line(root, town, "server_param=fx_price,7\n", "param=fx_price,8")
         out = t.pack(cp, root, "fxw", cache, os.path.join(work, "both"), want_rc=1,
                      what="a name stated as param and as server_param")
         t.check("[fx_shop]: param `fx_price` is stated as `param` and as `server_param`" in out,

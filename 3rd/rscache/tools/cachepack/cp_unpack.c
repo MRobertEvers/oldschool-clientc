@@ -746,14 +746,25 @@ line_is_param(const char* line)
     return strncmp(line, "param=", 6) == 0;
 }
 
-/* Is param `name` (the part of `param=<name>,...` before the comma) stated
- * in `lines`? */
+/* A `param=` or `server_param=` line's text after its `=`, else NULL. */
+static const char*
+line_param_value(const char* line)
+{
+    if( strncmp(line, "param=", 6) == 0 )
+        return line + 6;
+    if( strncmp(line, "server_param=", 13) == 0 )
+        return line + 13;
+    return NULL;
+}
+
+/* Is param `name` (the part of `[server_]param=<name>,...` before the comma)
+ * stated in `lines`? */
 static int
 lines_state_param(
     const struct CP_Lines* lines,
     const char* table_line)
 {
-    const char* name = table_line + 6;
+    const char* name = line_param_value(table_line);
     size_t length = strcspn(name, ",");
 
     for( int i = 0; i < lines->count; i++ )
@@ -782,7 +793,6 @@ add_server_fields(
     const struct CP_Lines* table = server_table(ctx, type_id);
     struct CP_Lines out;
     int params_at = -1;
-    int params_written = 0;
 
     if( !table )
     {
@@ -795,27 +805,24 @@ add_server_fields(
         if( line_is_param(lines->lines[i]) )
             params_at = i;
     }
+    /* The table's params follow the cache's (a `param=default` marker stays:
+     * the client gets none); the table states them `server_param`, the
+     * server's alone (docs/ORGANIZE.md, "The server's own params"). */
     for( int i = 0; i < lines->count; i++ )
     {
-        int marker = line_is_param(lines->lines[i]) && cp_value_is_default(lines->lines[i] + 6);
-
-        if( !marker )
-            cp_lines_addf(&out, "%s", lines->lines[i]);
+        cp_lines_addf(&out, "%s", lines->lines[i]);
         if( i != params_at )
             continue;
         for( int t = 0; t < table->count; t++ )
         {
-            if( !line_is_param(table->lines[t]) || lines_state_param(lines, table->lines[t]) )
+            if( !line_param_value(table->lines[t]) || lines_state_param(lines, table->lines[t]) )
                 continue;
             cp_lines_addf(&out, "%s", table->lines[t]);
-            params_written++;
         }
-        if( marker && !params_written )
-            cp_lines_addf(&out, "%s", lines->lines[i]);
     }
     for( int t = 0; t < table->count; t++ )
     {
-        if( !line_is_param(table->lines[t]) )
+        if( !line_param_value(table->lines[t]) )
             cp_lines_addf(&out, "%s", table->lines[t]);
     }
     cp_lines_clear(lines);

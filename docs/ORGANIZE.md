@@ -263,6 +263,14 @@ server's record holds it exactly as a `param` line (one param table for the
 engine and the scripts), and no client body ever carries it. It merges by param
 name like `param`; one name stated both ways in a record is refused, naming the
 record. An unknown name or a wrong value type is the same error as for `param`.
+Since part 4 the rule has no exception (the owner: "Yes the server only param
+lines become server_param"): every `param=` line of a record is in that world's
+client cache, and the packer refuses the others at file:line: a server-only
+param (a bare name of the world's `param.names`) stated `param` ("is server
+only: write server_param"), and, for a labelled revision, a Jagex param the
+record's `.order` row does not list in `249[...]` ("Jagex's cache does not state
+it on this record: write server_param"). The row is no longer a filter; it is
+the cache's stored order and this check.
 `param=default` keeps saying the client gets no params, so a block whose params
 are all the server's states `param=default` beside its `server_param` lines;
 there is no `server_param=default`. The key is declared in the packer's list-key
@@ -499,3 +507,50 @@ is not a change of behaviour, or that it is one:
 loc, varp, inv and obj records: no difference. Every other field the checker
 compares (the anims, the drop, the sounds, the attack rate, the xp multiplier,
 the obj params and requirements) is the base's.
+
+## Part 4: server_param everywhere (the runbook)
+
+The owner's rule without exception: a record's `param=` line is in its world's
+client cache; every other param line is `server_param=`. `tools/server_param_convert.py`
+rewrites a tree to it, in place: (a) a server-only param (a bare name of
+`pack/<rev>/param.names` or of a world root's `param.names`), (b) a labelled
+revision's Jagex param its `.order` row does not list, (c) a param of a
+revision record no client holds (`pack/<rev>/client.crcs`); a world's own Jagex
+param stays `param` (its client carries it today). It keeps every line's
+position, value and comment; states `param=default` where a block is left with
+only server params (every key stated: the client gets none); converts
+`pack/<rev>/*.serverfields`; and stops, writing nothing, on a record that would
+state one name both ways or a world-only record stating a Jagex param.
+
+Re-run it on any organized tree (pk6's second organize included), then prove:
+
+```sh
+# W: scratch; B: pairs of the tree BEFORE (scratch impl/wp_pk7/build.sh), T: the tree
+python3 tools/server_param_convert.py --content $T --check            # what would change (exit 1)
+python3 tools/server_param_convert.py --content $T --report W/counts.tsv
+python3 tools/server_param_convert.py --content $T --check            # 0 change(s): idempotent
+for rev in osrs243 osrs1; do                                           # the dumps: the writer agrees
+  cp -a $T/server/scripts/$rev/_unpack W/u_$rev
+  3rd/rscache/tools/cachepack/cachepack unpack $rev cache.$rev --src $T \
+    $(for f in $T/pack/$rev/*.packsources; do case $f in */script.*|*/spawn.*) ;; *) echo --organized $f;; esac; done)
+  diff -r W/u_$rev $T/server/scripts/$rev/_unpack                     # nothing but .unpacked
+done
+make -C src check-content-staleness TORIRSSERVER_CONTENT_DIR=$T
+# the four worlds from nothing (the recipes' steps), then per world:
+#   clients: 0 groups differ from B; osrs243 and osrs1 equal cache.osrs243 / cache.osrs1 in every group
+#   servers: only 32/4 (the inputs manifest) and 255/32 differ
+#   tools/servcache_semantic_check.py B/<w> <new pair>: 0 differences
+```
+
+On content 60953c828f (package pk7): 1,306,279 lines converted (osrs243 npc
+190,320 (a) + 25,330 (b), obj 706,781, loc 383,627, struct 163; torirs loc 18,
+obj 40; torirs_extras and osrs1 0; (c) 0), 96,831 `param=default` stated, 38
+serverfields lines; 8.5 s; no stop. All four clients 0 groups differ, osrs243
+0 of 121,692 and osrs1 0 of 39,799 against the official caches, servers 32/4
+and 255/32 only, the checker 0 on all four; the dumps regenerated identical;
+check-content-staleness passes; osrs243 from nothing 51 s (52 s before).
+
+Commit the converted tree as ONE content commit, then the code's pin. The
+packer refuses the old form, so code at or after the commit "server_param
+everywhere" builds only converted content: merge them together.
+

@@ -73,15 +73,17 @@ def block(keys, name, stated):
 
 def dump_block(keys, name, stated, table=()):
     """The dump's form of a record (docs/UNPACK.md): the export's block, a
-    table's params in place of `param=default` and its other fields at the end,
-    in the unpack's reading order (cp_unpack.c reorder: name/desc, then
-    model/shape/head, then recol/retex, then the rest as they came)."""
+    table's params (`server_param`, the server's) after the record's params
+    (a `param=default` marker stays: the client gets none) and its other
+    fields at the end, in the unpack's reading order (cp_unpack.c reorder:
+    name/desc, then model/shape/head, then recol/retex, then the rest as they
+    came)."""
     lines = block(keys, name, stated).rstrip("\n").split("\n")[1:]
-    params = [l for l in table if l.startswith("param=")]
-    if params and "param=default" in lines:
-        at = lines.index("param=default")
-        lines[at:at + 1] = params
-    lines += [l for l in table if not l.startswith("param=")]
+    params = [l for l in table if l.startswith("server_param=")]
+    if params:
+        at = max(i for i, l in enumerate(lines) if l.startswith("param="))
+        lines[at + 1:at + 1] = params
+    lines += [l for l in table if not l.startswith("server_param=")]
 
     def rank(l):
         if l.startswith(("name=", "desc=")):
@@ -228,10 +230,10 @@ def main():
         t_root = os.path.join(work, "table")
         shutil.copytree(pristine, t_root)
         write(os.path.join(t_root, "pack", "osrs242", "npc.serverfields"),
-              "// the table\nhitpoints=10\nparam=attackrate,4\n")
+              "// the table\nhitpoints=10\nserver_param=attackrate,4\n")
         run(cp, ["unpack", "osrs242", prev_cache, "--src", t_root], "full dump with a table")
         t_got = read(os.path.join(t_root, "server", "scripts", "osrs242", "_unpack", "all.npc"))
-        table = ("param=attackrate,4", "hitpoints=10")
+        table = ("server_param=attackrate,4", "hitpoints=10")
         t_want = dump_block(keys, "pu_a", A, table) + dump_block(keys, "pu_b", B, table)
         check(t_got == t_want, "a table's params join the param map, its other fields end the block")
         if t_got != t_want:
