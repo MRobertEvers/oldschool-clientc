@@ -659,7 +659,18 @@ test_changes(
     check(!change_of(changes, "maps/torirs_extras/m50_50.jm2"), "CHANGES: another revconfig's edit is not listed");
     row = change_of(changes, "revconfig/torirs/client_revconfig_torirs_ui.ini");
     check(row && row->repo == TORIRSMAPED_RC_REPO_MAIN, "CHANGES: the repository's revconfig/torirs/ is read too");
-    check(changes->count == 3, "CHANGES: exactly those three");
+    /* Made beside the editor, the spawn file is in no list: a row of its own
+     * from the lists check, after git's. */
+    {
+        int unlisted = 0;
+
+        for( uint32_t i = 0; i < changes->count; i++ )
+            unlisted += strcmp(changes->rows[i].code, "!N") == 0
+                        && strcmp(changes->rows[i].path, "server/scripts/torirs/areas/edited/configs/m50_50.spawn") == 0
+                        && changes->rows[i].group == TORIRSMAPED_RC_GROUP_SPAWNS;
+        check(unlisted == 1, "CHANGES: the spawn file no list names is in no revconfig (!N)");
+    }
+    check(changes->count == 4, "CHANGES: exactly those four");
 
     check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "maps/torirs/m50_50.jm2", &discard) && discard.ok,
         discard.reason);
@@ -683,6 +694,33 @@ test_changes(
     check(text && strcmp(text, "extras square, edited\n") == 0, "DISCARD: nothing else was touched");
     free(text);
     check(ask_changes(host, changes) && changes->count == 1, "CHANGES after discarding: only the repository's row");
+
+    /* A file the editor made and listed: Discard removes it and its line,
+     * so the list is HEAD's again and the next build finds no line whose
+     * file is gone. */
+    put(content, "server/scripts/torirs/thistle/scripts/new.rs2", "[proc,n]\n");
+    put(content, "pack/torirs/script.packsources",
+        "server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/new.rs2\n"
+        "server/scripts/torirs/thistle/scripts/t.rs2\n");
+    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "server/scripts/torirs/thistle/scripts/new.rs2", &discard)
+              && discard.ok,
+        "DISCARD: a new listed script");
+    snprintf(path, sizeof(path), "%s/pack/torirs/script.packsources", content);
+    text = slurp(path);
+    check(text && !strstr(text, "new.rs2") && strstr(text, "thistle/scripts/t.rs2"),
+        "DISCARD: its line left the world's script.packsources with it");
+    free(text);
+    check(ask_changes(host, changes) && changes->count == 1, "CHANGES: the list is HEAD's again");
+
+    /* A list line whose file is gone: the row the next build would stop on. */
+    put(content, "pack/torirs/npc.packsources", "// torirs\nconfigs/torirs/gone.npc\n");
+    check(ask_changes(host, changes), changes->note);
+    row = change_of(changes, "configs/torirs/gone.npc");
+    check(row && strcmp(row->code, "!G") == 0 && row->repo == TORIRSMAPED_RC_REPO_CONTENT,
+        "CHANGES: a listed file that is gone (!G)");
+    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "pack/torirs/npc.packsources", &discard) && discard.ok,
+        discard.reason);
+    check(ask_changes(host, changes) && changes->count == 1, "CHANGES: the list discarded, the row gone");
     free(changes);
 }
 

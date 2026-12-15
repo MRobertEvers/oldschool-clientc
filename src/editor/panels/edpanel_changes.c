@@ -107,6 +107,10 @@ changes_host(struct EditorUi* ui)
 static const char*
 changes_code_text(const char* code)
 {
+    /* The editor server's lists check (Editor_HostListsCheck): what git
+     * cannot say. */
+    if( code[0] == '!' )
+        return code[1] == 'G' ? "listed, gone" : "in no revconfig";
     if( code[0] == '?' )
         return "new";
     if( code[0] == 'D' || code[1] == 'D' )

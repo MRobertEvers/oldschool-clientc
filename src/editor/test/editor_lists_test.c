@@ -111,6 +111,34 @@ slurp(
     return text;
 }
 
+/* Whether the file is absent. */
+static int
+slurp_missing(
+    const char* root,
+    const char* rel)
+{
+    char path[1300];
+    FILE* f;
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    f = fopen(path, "rb");
+    if( !f )
+        return 1;
+    fclose(f);
+    return 0;
+}
+
+static void
+remove_rel(
+    const char* root,
+    const char* rel)
+{
+    char path[1300];
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    remove(path);
+}
+
 static int
 edit_is(
     const char* text,
@@ -259,8 +287,122 @@ test_host(const char* scratch)
     check(strcmp(slurp(root, "pack/wld/spawn.packsources"), "// wld\nserver/scripts/rev/z/m50_50.spawn\n") == 0,
           "its line is gone");
 
+    /* A record file a save makes (Copy to new, a server overlay, a cache
+     * record's world copy) joins its type's list in the same save; the
+     * removal of its last record takes the file and the line away. Until
+     * 2026-12-14 a record save made the file and no line, and every build
+     * after it stopped. */
+    put(root, "pack/wld/npc.packsources", "// wld\nconfigs/rev/all.npc\n");
+    put(root, "configs/rev/all.npc", "[man]\nname=Man\n");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@world:wld/copy.npc", 0, "[copy]\nname=Copy\n",
+              strlen("[copy]\nname=Copy\n"))
+              == EDITOR_HOST_OK,
+          "a new record saves into a new world file");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"), "// wld\nconfigs/rev/all.npc\nconfigs/wld/copy.npc\n") == 0,
+          "the world's npc.packsources names the new record file");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@wld/copy/configs/copy.npc", 0,
+              "[copy]\nwanderrange=2\n", strlen("[copy]\nwanderrange=2\n"))
+              == EDITOR_HOST_OK,
+          "its server overlay saves into a new file of the world's server folder");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"),
+                 "// wld\nconfigs/rev/all.npc\nconfigs/wld/copy.npc\nserver/scripts/wld/copy/configs/copy.npc\n") == 0,
+          "and that file joins the list too, in its sorted place");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second@world:wld/copy.npc", 0,
+              "[second]\nname=Second\n", strlen("[second]\nname=Second\n"))
+              == EDITOR_HOST_OK
+              && strstr(slurp(root, "configs/wld/copy.npc"), "[second]") != NULL,
+          "a second record in that file");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"),
+                 "// wld\nconfigs/rev/all.npc\nconfigs/wld/copy.npc\nserver/scripts/wld/copy/configs/copy.npc\n") == 0,
+          "a save into a file that exists changes no list");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:copy@world:wld/copy.npc", 0, NULL, 0)
+              == EDITOR_HOST_OK
+              && strstr(slurp(root, "configs/wld/copy.npc"), "[second]") != NULL,
+          "one of two records removed: the file stays");
+    check(host.vtable->doc_save(host.user_data, EDITOR_DOC_CFG, "npc:second@world:wld/copy.npc", 0, NULL, 0)
+              == EDITOR_HOST_OK
+              && slurp_missing(root, "configs/wld/copy.npc"),
+          "the last record removed: the file goes");
+    check(strcmp(slurp(root, "pack/wld/npc.packsources"),
+                 "// wld\nconfigs/rev/all.npc\nserver/scripts/wld/copy/configs/copy.npc\n") == 0,
+          "and its line with it");
+    check(strstr(slurp(root, "pack/rev/script.packsources"), "copy") == NULL, "no revision's list was written");
+
     host.vtable->session(host.user_data, 0);
     host.vtable->free_(host.user_data);
+}
+
+/* ---- the lists check (Editor_HostListsCheck) ---- */
+
+struct problems
+{
+    int errors;
+    int warnings;
+    char said[4000];
+};
+
+static void
+problem_note(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message)
+{
+    struct problems* p = context;
+    size_t const used = strlen(p->said);
+
+    (void)message;
+    p->errors += is_error;
+    p->warnings += !is_error;
+    snprintf(p->said + used, sizeof(p->said) - used, "%s %s:%d %s\n", is_error ? "E" : "W", file, line, subject);
+}
+
+static void
+test_check(const char* scratch)
+{
+    static const char* const lists[] = { "script", "spawn", "underlay", "overlay", "idk", "inv", "loc", "enum",
+                                         "npc", "obj", "param", "seq", "spotanim", "varbit", "varp", "varc",
+                                         "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable" };
+    char root[1100];
+    char rel[200];
+    struct problems p;
+
+    snprintf(root, sizeof(root), "%s/checked", scratch);
+    for( size_t i = 0; i < sizeof(lists) / sizeof(lists[0]); i++ )
+    {
+        snprintf(rel, sizeof(rel), "pack/w/%s.packsources", lists[i]);
+        put(root, rel, "// w\n");
+    }
+    put(root, "pack/w/script.packsources", "// w\nserver/scripts/w/a.rs2\n");
+    put(root, "pack/w/npc.packsources", "// w\nconfigs/w/w.npc\n// unlisted: configs/w/later.npc a later quest\n");
+    put(root, "server/scripts/w/a.rs2", "[proc,a]\n");
+    put(root, "server/scripts/w/.revision", "w\n");
+    put(root, "configs/w/w.npc", "[w]\n");
+    put(root, "configs/w/later.npc", "[later]\n");
+    put(root, "configs/w/npc.names", "1=w\n");
+    memset(&p, 0, sizeof(p));
+    check(Editor_HostListsCheck(root, "w", problem_note, &p) == 0 && p.warnings == 0,
+          "lists that name every file of the world's own folders, each there: nothing to say");
+
+    put(root, "server/scripts/w/b.rs2", "[proc,b]\n");
+    put(root, "configs/w/made_by_hand.loc", "[x]\n");
+    put(root, "pack/w/npc.packsources", "// w\nconfigs/w/gone.npc\nconfigs/w/w.npc\n// unlisted: configs/w/later.npc a later quest\n");
+    memset(&p, 0, sizeof(p));
+    check(Editor_HostListsCheck(root, "w", problem_note, &p) == 1, "one list line whose file is gone: one error");
+    check(strstr(p.said, "E pack/w/npc.packsources:2 configs/w/gone.npc\n") != NULL, "said at the list's line, about the gone file");
+    check(p.warnings == 2 && strstr(p.said, "W server/scripts/w/b.rs2:1 server/scripts/w/b.rs2\n") != NULL
+              && strstr(p.said, "W configs/w/made_by_hand.loc:1 configs/w/made_by_hand.loc\n") != NULL,
+          "a script and a record file no list names: in no revconfig, each a warning");
+    check(strstr(p.said, "later.npc") == NULL && strstr(p.said, "npc.names") == NULL,
+          "a file a list's // unlisted: line names, and a file no list takes, are not said");
+
+    put(root, "pack/w/varc.packsources", "");
+    remove_rel(root, "pack/w/varc.packsources");
+    memset(&p, 0, sizeof(p));
+    check(Editor_HostListsCheck(root, "w", problem_note, &p) == 2 && strstr(p.said, "E pack/w/varc.packsources:0") != NULL,
+          "a world list missing is an error");
 }
 
 int
@@ -275,6 +417,7 @@ main(
     }
     test_text_edit();
     test_host(argv[1]);
+    test_check(argv[1]);
     printf("editor_lists_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

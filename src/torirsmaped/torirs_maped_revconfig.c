@@ -937,6 +937,36 @@ rc_changes_mark_unsubmitted(
     }
 }
 
+/* A problem of the revconfig's lists as a Changes row (the panel says
+ * "in no revconfig" / "listed, gone"). */
+static void
+rc_changes_list_problem(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message)
+{
+    struct ToriRSMapEdRcChanges* changes = context;
+    struct ToriRSMapEdRcChange* row;
+
+    (void)file;
+    (void)line;
+    (void)message;
+    if( changes->count >= TORIRSMAPED_RC_CHANGES_MAX )
+    {
+        changes->more++;
+        return;
+    }
+    row = &changes->rows[changes->count++];
+    memset(row, 0, sizeof(*row));
+    row->repo = TORIRSMAPED_RC_REPO_CONTENT;
+    row->group = ToriRSMapEdRc_GroupOf(TORIRSMAPED_RC_REPO_CONTENT, subject);
+    snprintf(row->code, sizeof(row->code), "%s", is_error ? "!G" : "!N");
+    snprintf(row->path, sizeof(row->path), "%s", subject);
+}
+
 static void
 rc_changes_service(struct ToriRSMapEd* maped)
 {
@@ -995,6 +1025,10 @@ rc_changes_service(struct ToriRSMapEd* maped)
                                                        "failed there)",
             world);
     rc_changes_mark_unsubmitted(maped, changes);
+    /* And what git cannot see: the revconfig's lists against its own
+     * folders (Editor_HostListsCheck), as rows of their own, "!N" a file in
+     * no revconfig and "!G" a file a list names that is gone. */
+    (void)Editor_HostListsCheck(maped->content_dir, world, rc_changes_list_problem, changes);
     changes->state = TORIRSMAPED_RC_CHANGES_READY;
 }
 
@@ -1181,6 +1215,10 @@ rc_discard(
                     discard->path, strerror(errno));
                 return;
             }
+            /* A file the editor made leaves the list that named it with it:
+             * a list line whose file is gone stops the next build. */
+            if( discard->repo == TORIRSMAPED_RC_REPO_CONTENT )
+                Editor_HostLocalListNote(&maped->files, discard->path, 0);
             discard->ok = 1;
             snprintf(discard->reason, sizeof(discard->reason), "removed %s (HEAD does not have it)", discard->path);
             return;

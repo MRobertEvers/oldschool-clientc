@@ -26,6 +26,7 @@
 #endif
 #include "builder_ssc.h"
 
+#include "editor/editor_host.h"
 #include "mem/torirs_mem.h"
 #include "platform/launch_sessions.h"
 
@@ -61,6 +62,35 @@ read_whole(
     fclose(file);
     *out_length = (size_t)(size > 0 ? size : 0);
     return text;
+}
+
+/* A problem of the world's lists, as one more diagnostic of the job: a list
+ * line whose file is gone is an error (the build would stop on it), a file
+ * in no revconfig a warning (nothing builds it). */
+static void
+list_problem(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message)
+{
+    struct Builder_SscResult* result = context;
+
+    (void)subject;
+    struct Builder_SscDiag* diag;
+
+    if( result->diag_count >= BUILDER_SSC_DIAGS_MAX )
+    {
+        result->diags_dropped += is_error;
+        return;
+    }
+    diag = &result->diags[result->diag_count++];
+    snprintf(diag->file, sizeof(diag->file), "%s", file);
+    diag->line = line;
+    diag->warning = !is_error;
+    snprintf(diag->message, sizeof(diag->message), "%s", message);
 }
 
 /** Every file under `root`/`rel` onto the stage, then gone. Returns the
@@ -182,6 +212,17 @@ main(
         printf("check: %d unsaved script(s) over the stage\n", puts_count);
     printf("check: compiling (sscompile)\n");
     (void)Builder_SscRun(ssc, BUILDER_SSC_COMPILE, result);
+    /* The world's lists against its own folders: a line whose file is gone
+     * and a file no list names are said here, before a Submit's build trips
+     * over the first or silently leaves out the second. */
+    if( world && (result->status == BUILDER_SSC_OK || result->status == BUILDER_SSC_FAILED) )
+    {
+        int const errors = Editor_HostListsCheck(argv[2], world, list_problem, result);
+
+        printf("check: world %s: its lists checked against its own folders (%d error(s))\n", world, errors);
+        if( errors > 0 )
+            result->status = BUILDER_SSC_FAILED;
+    }
     for( int i = 0; i < result->diag_count; i++ )
     {
         Builder_SscFormatDiag(&result->diags[i], line, sizeof(line));

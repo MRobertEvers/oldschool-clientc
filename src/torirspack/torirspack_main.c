@@ -2367,6 +2367,14 @@ torirspack_command(
             cp_track_ignore(scripts);
             cp_prevbuild_forget_under(&prevbuild, scripts);
         }
+        /* The spawn list likewise: the layout only asks whether it is there
+         * (torirspack_policy.c), and its lines feed the server's spawns index
+         * alone, built from them every build. Kept as a read of the layout, a
+         * spawn file added (the list one line longer) packed every index
+         * again (2026-12-14, maped-live-e2e "RUN (spawn) follows the previous
+         * generation"). */
+        if( S->loaded && S->carried.sources.spawns[0] )
+            cp_prevbuild_forget_under(&prevbuild, S->carried.sources.spawns);
         /* Each type's name tables are read for its own index (the configs
          * index): a record's new name moves that index, not the S-> */
         if( S->loaded )
