@@ -292,6 +292,30 @@ def main():
               "stock=empty\n" in town, "  standard: the missed record states the table's values")
         check("inv\tfx_absent\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
         check(snapshot(root) == snap, "  ... and the dry run touched nothing in the tree")
+        # 6d. --missed=effective: the values tools/organize_apply.py effective
+        # gives (here by hand, other than the table's), never the table's; a
+        # missed field it gives no value is an error; the switch needs the file.
+        eff = os.path.join(work, "effective.tsv")
+        write(eff, "type\tname\tfield\tline\twhy\n" + "".join(
+            "inv\tfx_absent\t%s\t%s=%s\ttest\n" % (k, k, v) for k, v in
+            (("scope", "perm"), ("restock", "no"), ("allstock", "yes"), ("stackall", "no"), ("stock", "empty"))))
+        dry = os.path.join(work, "dry_eff")
+        run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+             "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run", dry],
+            "a --missed=effective dry run")
+        town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
+        check("[fx_absent]\nsize=5\nparam=default\nscope=perm\nrestock=no\nallstock=yes\nstackall=no\n"
+              "stock=empty\n" in town, "  effective: the missed record states the effective values")
+        check("\teffective\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
+        write(eff, "".join(l for l in read(eff).splitlines(True) if "\tstock\t" not in l))
+        out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+                   "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run",
+                   os.path.join(work, "dry_eff2")], "a missed field with no effective value fails", 1)
+        check("inv [fx_absent]: --missed=effective: no effective value for stock" in out, "  ... naming it")
+        out = run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
+                   "--resolved", resolved, "--missed=effective", "--dry-run", os.path.join(work, "dry_eff3")],
+                  "--missed=effective without --effective is refused", 1)
+        check("go together" in out and snapshot(root) == snap, "  ... and nothing in the tree moved")
 
         # The real run, both worlds, --missed=keep.
         organize(cp, root, REV, resolved, os.path.join(work, "r2"))

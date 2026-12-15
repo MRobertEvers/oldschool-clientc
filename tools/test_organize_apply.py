@@ -120,6 +120,66 @@ def mapping(root, overrides_round=1, bad_type=False, undeclared=False):
     return m
 
 
+DEFAULT_NPC = ("hp 10 att 1 str 1 def 1 mag 0 rng 0 resp 25 timer 0 dd 2 wr 5 bw 1 bs 0 mr 0 nm 0 ts -1 "
+               "face -1 hm 0 hr 0 mx 7 gc 1 ret 1 fm 0 hb -2 hs 1 ar 4 arng 1 dt 2 anims -1 -1 -1 drop -1 "
+               "snd -1 -1 -1 sndr 0 0 hbi 0 mode 0/0 bonus 0 0 0 0 0 0 0 0 0 0 0 0 patrol 0")
+
+
+def effective(root):
+    """organize_apply.py effective: a checker dump and a keep run's missed list ->
+    each missed field's effective value, spelled, with the engine's reason."""
+    c = os.path.join(root, "eff")
+    write(os.path.join(c, "pack/rv/param.packsources"), "configs/a.param\n")
+    write(os.path.join(c, "configs/a.param"),
+          "[damagetype]\ntype=int\ndefault=0\n\n[attack_anim]\ntype=seq\ndefault=null\n\n"
+          "[combat_xp_multiplier]\ntype=int\ndefault=0\n\n[rune_type]\ntype=int\n\n")
+    write(os.path.join(c, "pack/rv/npc.packsources"), "configs/a.npc\n")
+    write(os.path.join(c, "configs/a.npc"), "[small_npc]\nsize=1\n\n[big_npc]\nsize=5\n\n")
+    dump = os.path.join(root, "a.dump")
+    write(dump, "sym 0 1 small_npc 0\nsym 0 2 big_npc 0\nsym 2 7 a_loc 0\nsym 6 3 a_varp 0\n"
+                "sym 13 16777217 attack_anim 1\nsym 13 16777222 damagetype 1\n"
+                "sym 13 16777321 combat_xp_multiplier 1\nsym 13 100 rune_type 0\n"
+                "npcdefault -1 " + DEFAULT_NPC + "\nnpcdef 1 " + DEFAULT_NPC + "\n"
+                "npcdef 2 " + DEFAULT_NPC.replace("wr 5", "wr 0") + "\n"
+                "varp 3 slot 3 transmit 1 protect 0 perm 0 clientcode -1 ww 0 wr 0\n")
+    missed = os.path.join(root, "missed.tsv")
+    tsv(missed, ["type", "name", "home", "policy", "fields"],
+        [["npc", "small_npc", "h", "keep", "facing,healthbar,defaultmode,param:attack_anim,param:damagetype,"
+                                           "param:combat_xp_multiplier,attack"],
+         ["npc", "big_npc", "h", "keep", "healthbar,defaultmode"],
+         ["loc", "a_loc", "h", "keep", "param:rune_type"],
+         ["varp", "a_varp", "h", "keep", "transmit,scope"]])
+    out = os.path.join(root, "effective.tsv")
+    p = subprocess.run([sys.executable, os.path.join(HERE, "organize_apply.py"), "effective", "--content", c,
+                        "--rev", "rv", "--dump", dump, "--missed", missed, "--out", out],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(p.stdout.decode())
+    rows = {}
+    with open(out, encoding="utf-8") as f:
+        for i, line in enumerate(f):
+            r = line.rstrip("\n").split("\t")
+            if i:
+                rows[(r[1], r[2])] = (r[3], r[4])
+    check(p.returncode == 0 and len(rows) == 12, "effective: every missed field gets a line")
+    check(rows[("small_npc", "facing")][0] == "facing=south" and "same behaviour" in rows[("small_npc", "facing")][1],
+          "effective: facing -1 is stated south (the spawn's), as the same behaviour")
+    check(rows[("small_npc", "healthbar")][0] == "healthbar=healthbar_standard_30" and
+          rows[("big_npc", "healthbar")][0] == "healthbar=healthbar_standard_80",
+          "effective: an unset bar is the bar of the npc's size")
+    check(rows[("small_npc", "defaultmode")][0] == "defaultmode=wander" and
+          rows[("big_npc", "defaultmode")][0] == "defaultmode=none",
+          "effective: an unstated mode is the one the radius derives")
+    check(rows[("small_npc", "param:attack_anim")][0] == "param=attack_anim,null" and
+          rows[("small_npc", "param:damagetype")][0] == "param=damagetype,0" and
+          rows[("small_npc", "param:combat_xp_multiplier")][0] == "param=combat_xp_multiplier,0",
+          "effective: anims -1 are null; damagetype and the xp multiplier are what npc_param answers")
+    check(rows[("small_npc", "attack")] == ("attack=1", "engine field (npcdef); gains a def"),
+          "effective: an engine field as the def has it, and the npc that gains a def said")
+    check(rows[("a_loc", "param:rune_type")][0] == "param=rune_type,0", "effective: a param with no row: its default")
+    check(rows[("a_varp", "transmit")][0] == "transmit=yes" and rows[("a_varp", "scope")][0] == "scope=temp",
+          "effective: a varp's flags as the engine holds them")
+
+
 def main():
     root = tempfile.mkdtemp(prefix="organize_apply_")
     try:
@@ -167,6 +227,7 @@ def main():
         rc, text, t = run(c, mapping(root, undeclared=True), out)
         check(rc == 1 and "folder areas/nowhere is neither in the tree nor declared" in text,
               "check: an undeclared folder")
+        effective(root)
     finally:
         shutil.rmtree(root, ignore_errors=True)
     print("%d check(s) failed" % len(FAILS) if FAILS else "all checks passed")

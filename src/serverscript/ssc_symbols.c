@@ -1697,6 +1697,20 @@ SSC_SymbolsLoadVarbitBases(
 {
     const char* ns = varbit_namespace();
     char path[1024];
+
+    if( !ns )
+        return -1;
+    assert(symbols);
+    assert(dir);
+    snprintf(path, sizeof(path), "%s/all.%s", dir, ns);
+    return SSC_SymbolsLoadVarbitFile(symbols, path);
+}
+
+int
+SSC_SymbolsLoadVarbitFile(
+    struct SSC_Symbols* symbols,
+    const char* path)
+{
     FILE* file;
     char line[512];
     char varbit_name[SSC_MAX_NAME] = "";
@@ -1704,11 +1718,8 @@ SSC_SymbolsLoadVarbitBases(
     int end_bit = -1;
     int32_t base = -1;
 
-    if( !ns )
-        return -1;
     assert(symbols);
-    assert(dir);
-    snprintf(path, sizeof(path), "%s/all.%s", dir, ns);
+    assert(path);
     file = symbols_fopen(symbols, path);
     if( !file )
         return -1;

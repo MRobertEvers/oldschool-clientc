@@ -4963,7 +4963,7 @@ service_build(
                 ToriMem_Free(ToriMem_Compiler(), rel);
                 continue;
             }
-            /* The world's lists (script, dbtable and varp packsources) and a
+            /* The world's lists (script, dbtable, varp and varbit packsources) and a
              * `.constant` they name: all are part of the configuration (and
              * its key). */
             if( given->sources_list )
@@ -4976,7 +4976,8 @@ service_build(
                 constant_listed |= strcmp(list_rel, rel) == 0;
                 constant_listed |= strncmp(list_rel, rel, dir_length) == 0 &&
                                    (strcmp(rel + dir_length, "dbtable.packsources") == 0 ||
-                                    strcmp(rel + dir_length, "varp.packsources") == 0);
+                                    strcmp(rel + dir_length, "varp.packsources") == 0 ||
+                                    strcmp(rel + dir_length, "varbit.packsources") == 0);
                 ToriMem_Free(ToriMem_Compiler(), list_rel);
             }
             if( constant_listed )

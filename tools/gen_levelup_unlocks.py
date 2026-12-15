@@ -17,6 +17,8 @@ import argparse
 import os
 import sys
 
+import home_blocks
+
 # The skill guide's own skill numbering (the first field of `skill_features:skill`,
 # and the first argument of clientscript `levelup_chatbox_transmit` 7781: Attack
 # 1, Magic 4, Prayer 7, Thieving 10, Woodcutting 18, Construction 22 in the
@@ -32,18 +34,16 @@ GUIDE_TO_STAT = {
 OUT = "server/scripts/osrs243/levelup/configs/levelup_unlocks.generated.dbrow"
 
 
-def unlock_levels(dbrow_path):
+def unlock_levels(tree):
+    """Per stat, the levels `skill_features` rows name: every dbrow osrs243's list
+    names (the export before `cachepack organize`, the homes and the dump after)."""
     levels = {stat: set() for stat in GUIDE_TO_STAT.values()}
-    in_table = False
-    with open(dbrow_path, encoding="latin-1") as f:
-        for line in f:
-            line = line.rstrip("\n")
-            if line.startswith("["):
-                in_table = False
-            elif line == "table=skill_features":
-                in_table = True
-            elif in_table and line.startswith("data=skill,"):
-                fields = line[len("data=skill,"):].split(",")
+    for lines in home_blocks.records(tree, "osrs243", "dbrow").values():
+        if ("table", "skill_features") not in lines:
+            continue
+        for key, value in lines:
+            if key == "data" and value.startswith("skill,"):
+                fields = value[len("skill,"):].split(",")
                 guide, level = int(fields[0]), int(fields[1])
                 if guide in GUIDE_TO_STAT and 1 < level <= 99:
                     levels[GUIDE_TO_STAT[guide]].add(level)
@@ -74,17 +74,13 @@ def main():
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 
-    text = render(unlock_levels(os.path.join(args.tree, "configs/osrs243/all.dbrow")))
-    path = os.path.join(args.tree, OUT)
-    if args.check:
-        with open(path) as f:
-            if f.read() != text:
-                print(f"{path} is stale: rerun tools/gen_levelup_unlocks.py", file=sys.stderr)
-                return 1
-        return 0
-    with open(path, "w") as f:
-        f.write(text)
-    print(path)
+    text = render(unlock_levels(args.tree))
+    # The rows' `table` and `data` lines, in place wherever the list says each
+    # row is (tools/home_blocks.py): this generator owns those keys.
+    if home_blocks.sync(args.tree, "osrs243", "dbrow", text, args.check, "gen_levelup_unlocks"):
+        print("gen_levelup_unlocks: stale: rerun tools/gen_levelup_unlocks.py" if args.check
+              else "gen_levelup_unlocks: not written", file=sys.stderr)
+        return 1
     return 0
 
 

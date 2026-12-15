@@ -35,7 +35,11 @@
  * A record with a server field the table states but the record leaves unstated
  * (`key=default`, or no line) is MISSED: `--missed=standard` writes the
  * table's value, `--missed=keep` writes today's lines (absent fields and all)
- * and lists it as an exception. Without the switch the command refuses.
+ * and lists it as an exception, `--missed=effective --effective <tsv>` writes
+ * the value the engine EFFECTIVELY has for it today, as
+ * `tools/organize_apply.py effective` spelled it from the behaviour checker's
+ * dump of the world's build (a missed field the table has no line for is an
+ * error). Without the switch the command refuses.
  *
  * Every non-blank line of every revision file is written to a home or reported
  * (`organize.lines.tsv`: file:line, why); a revision file left with no record
@@ -53,12 +57,18 @@ enum CP_OrganizeMissed
     CP_ORGANIZE_MISSED_UNSET = 0,
     CP_ORGANIZE_MISSED_STANDARD,
     CP_ORGANIZE_MISSED_KEEP,
+    CP_ORGANIZE_MISSED_EFFECTIVE,
 };
 
 struct CP_OrganizeOptions
 {
     const char* resolved;
     enum CP_OrganizeMissed missed;
+    /** `--effective <tsv>` (required by --missed=effective): `type name field
+     *  line why` rows, `field` a table key (`facing`, `param:attack_anim`),
+     *  `line` a whole `key=value` line; several rows for one field are its
+     *  lines in order (`levelrequire1=`, `levelrequire2=`). */
+    const char* effective;
     /** NULL: write into the content tree. */
     const char* dry_run;
     /** Where the reports go (the dry-run folder when NULL). */

@@ -34,6 +34,8 @@ import glob
 import json
 import os
 import sys
+
+import home_blocks
 import urllib.parse
 import urllib.request
 
@@ -172,6 +174,7 @@ def main() -> None:
         out.append("[%s]" % name)
         out.append("param=demon,yes // %s (npc %d)" % (title, npc_id))
         out.append("")
+    home_blocks.layer_writable(imm.CONTENT, "osrs243", "npc", OUT, "gen_npc_demon")
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(out).rstrip() + "\n")

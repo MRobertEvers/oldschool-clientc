@@ -394,6 +394,19 @@ SSC_SymbolsLoadVarbitBases(
     const char* dir);
 
 /**
+ * One varbit record file's carriers and widths (SSC_SymbolsLoadVarbitBases's
+ * step): a listed world reads exactly the files its varbit.packsources names
+ * (the revision's homes, `_unpack/all.varbit`, the world's own), so a varbit
+ * is read where it is authored and nowhere else. Call after the pack
+ * directories, as SSC_SymbolsLoadVarbitBases. Returns the carrier varps known
+ * so far, or -1 when the file does not open.
+ */
+int
+SSC_SymbolsLoadVarbitFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
+/**
  * Read `wholewrite=allow` out of every `*.varp` under a directory tree.
  *
  * The escape hatch for the carrier rule, and it is content's to state, not a

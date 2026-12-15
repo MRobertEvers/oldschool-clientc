@@ -62647,11 +62647,11 @@ loc	29779	raids_storage_2	server/scripts/osrs243/minigames/minigame_cox/configs/
 loc	29780	raids_storage_3	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	rule:single_script_folder
 loc	29781	raids_wall_1	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29782	raids_wall_2	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
-loc	29783	raids_wall_top_corner_inner	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
-loc	29784	raids_wall_top_corner_outer	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
-loc	29785	raids_wall_top_edge	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
-loc	29786	raids_wall_top_filled	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
-loc	29787	raids_wall_top_plane	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
+loc	29783	raids_wall_top_corner_inner	_unpack	unmapped
+loc	29784	raids_wall_top_corner_outer	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0193
+loc	29785	raids_wall_top_edge	_unpack	unmapped
+loc	29786	raids_wall_top_filled	_unpack	unmapped
+loc	29787	raids_wall_top_plane	_unpack	unmapped
 loc	29788	raids_wall_top_door	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29789	raids_doorway	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	rule:single_script_folder
 loc	29790	raids_skull1	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
@@ -62675,7 +62675,7 @@ loc	29807	raids_pillar2	server/scripts/osrs243/minigames/minigame_cox/configs/co
 loc	29808	raids_pillar3	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29809	raids_pillar4	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29810	raids_pillar5	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
-loc	29811	raids_olmic_head	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
+loc	29811	raids_olmic_head	_unpack	unmapped
 loc	29812	raids_floor_water_plane	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29813	raids_floor_water_plane_skull1	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
 loc	29814	raids_floor_water_plane_skull2	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0275
@@ -62899,7 +62899,7 @@ loc	30031	raids_houndmaster_book	server/scripts/osrs243/minigames/minigame_cox/c
 loc	30032	olm_acid_pool	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	rule:single_script_folder
 loc	30033	olm_crystal_attack_small	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	rule:single_script_folder
 loc	30034	olm_crystal_attack_large	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	rule:single_script_folder
-loc	30035	raids_olmic_head2	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	tree
+loc	30035	raids_olmic_head2	_unpack	unmapped
 loc	30036	raids_floor_sand_edge1	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0274
 loc	30037	raids_floor_sand_edge2	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0274
 loc	30038	raids_floor_sand_edge3	server/scripts/osrs243/minigames/minigame_cox/configs/cox.loc	answer:0274
@@ -75807,7 +75807,7 @@ loc	42939	nex_fight_barrier_outer_busy	server/scripts/osrs243/areas/area_godwars
 loc	42940	nex_fight_barrier_outer_priv_busy	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	rule:single_script_folder
 loc	42941	nex_fight_barrier_inner_busy	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	answer:0257
 loc	42942	nex_shadow_smash	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	rule:single_script_folder
-loc	42943	nex_icicle_1	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	tree
+loc	42943	nex_icicle_1	server/scripts/osrs243/general/configs/nex_icicle.loc	fallback:examine
 loc	42944	nex_icicle_2	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	rule:name_family
 loc	42945	nex_barrier_side	server/scripts/osrs243/areas/area_godwars/configs/godwars.loc	answer:0257
 loc	42946	nex_barrier_side_mirror	_unpack	unmapped
@@ -84225,7 +84225,7 @@ loc	51357	bridgekit_cave_planks05_mirror	server/scripts/osrs243/general/configs/
 loc	51358	pmoon_lizard_bush	server/scripts/osrs243/skill_hunter/configs/moss_lizard.loc	rule:single_script_folder
 loc	51359	pmoon_lizard_rock	server/scripts/osrs243/skill_hunter/configs/moss_lizard.loc	rule:single_script_folder
 loc	51360	pmoon_trap_set	server/scripts/osrs243/skill_hunter/configs/moss_lizard.loc	rule:single_script_folder
-loc	51361	pmoon_trap_activated	server/scripts/osrs243/skill_hunter/configs/moss_lizard.loc	tree
+loc	51361	pmoon_trap_activated	server/scripts/osrs243/skill_hunter/configs/hunter.loc	answer:0159
 loc	51362	pmoon_range	server/scripts/osrs243/quests/quest_perilousmoons/configs/perilousmoons.loc	answer:0266
 loc	51363	hunter_pitfall_full_antelope_sunlight_180	server/scripts/osrs243/skill_hunter/configs/hunter.loc	answer:0231
 loc	51364	pmoon_barrier_fabric01_short01	server/scripts/osrs243/quests/quest_perilousmoons/configs/perilousmoons.loc	answer:0265
@@ -104296,7 +104296,7 @@ npc	6236	tbwt_tiadeche_multinpc_house	server/scripts/osrs243/areas/area_karamja/
 npc	6237	tbwt_tinsay_multinpc_island	server/scripts/osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc	rule:single_script_folder
 npc	6238	tbwt_tinsay_multinpc_house	server/scripts/osrs243/areas/area_karamja/configs/karamja.npc	rule:single_script_folder
 npc	6239	tbwt_tamayu_multinpc_jungle	server/scripts/osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc	rule:single_script_folder
-npc	6240	tbwt_tamayu_multinpc_house	server/scripts/osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc	tree
+npc	6240	tbwt_tamayu_multinpc_house	server/scripts/osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc	answer:0139
 npc	6241	slug2_holgart_jeb	server/scripts/osrs243/quests/quest_theslugmenace/configs/theslugmenace.npc	answer:0037
 npc	6242	slug2_oniall	server/scripts/osrs243/quests/quest_theslugmenace/configs/theslugmenace.npc	rule:stem_table
 npc	6243	slug2_hobb	server/scripts/osrs243/quests/quest_theslugmenace/configs/theslugmenace.npc	rule:stem_table
